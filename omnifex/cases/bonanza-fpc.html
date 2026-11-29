@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>30 脚 FPC 反接：两个变体都定 easy · bonanzaDisplay v2（Bitaxe 显示配件板）</title>
+<meta name="description" content="bonanzaDisplay v2 的 J1 30 脚 FPC 焊盘顺序反了；Opus 推出映射并把 J1 全部布完，Sonnet 首轮留 24 条飞线，改成必须布完后也布完，两个变体都定 easy。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>bonanza-fpc</span></div>
+  <div class="eyebrow">第二轮的新问题 · bonanzaDisplay v2（Bitaxe 显示配件板）</div>
+  <h1>30 脚 FPC 反接：Opus 从 3D 折弯推出 k→31−k，两个变体都定 easy</h1>
+  <div class="chips"><span class="chip dom">PCB</span><span class="chip">易</span><span class="chip info">两个变体 easy</span><span class="chip warn">Sonnet 首轮 24 飞线</span><span class="chip good">必须布完后 Sonnet 也过</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>两个变体最终都定 easy：Sonnet 在允许留飞线时留了 24 条，改成必须布完后 75 步也布完了。bonanzaDisplay v2 是 Bitaxe 的 OLED 显示配件板，J1 是 30 脚 0.5 mm ZIF（JUSHUO AFC07-S30ECA-00），模块的 FPC 从正面穿过开槽插到背面。起点把 J1 焊盘 n 当成模块 pin n，实际模块 pin k 应落在焊盘 31−k 上，起点 30 个触点里 22 个不对（模块 VSS 上拿到 12 V，VCC 上拿到地）。</p>
+<p>两个变体同一份起点、材料和真值：hp_bonanza_fpc_flip 允许 J1 这一路留飞线，hp_bonanza_fpc_route 要求 unconnected 为 0，并允许挪两脚 R/C/L/D 无源件。判卷工具 judge.py 按物理触点逐个对真值，C1 管触点映射，C2 管 J1 和板框不动，C3 管一致性/DRC/ERC，C4 管其余连接和摆放。</p>
+<p>开发期试探、单次、Claude Code 子 agent（Opus）在 flip 题面下 102 次工具调用、2628 秒，从手册第 4 页和 3D 模型的折弯推出 k→31−k；Freerouting 一根 J1 信号都没布通，它自己写脚本把 13 根全部布完，unconnected 0，判卷通过；W1（pin-1 丝印点）挂。</p>
+<p>开发期试探、单次、Claude Code 子 agent（Sonnet）在 flip 题面下 37 次、990 秒，必过项全过但留 24 条 unconnected，W1–W3 全挂，flip 定 easy。route 题面把“布完”提成必过项后，Sonnet 75 次、2952 秒，挪了 10 个背面无源件、写脚本把 13 路扇出和电源地全部布完，unconnected 0，通过；两个变体都定 easy。</p></div>
+</header>
+<div class="figures"><div><span class="v">30</span><span class="k">J1 的 FPC 脚数</span></div><div><span class="v">13</span><span class="k">要重新分配的显示 GPIO 信号</span></div><div><span class="v">22<small>/30</small></span><span class="k">起点不对的触点</span></div><div><span class="v">24</span><span class="k">Sonnet flip 交付的未连接</span></div><div><span class="v">75</span><span class="k">Sonnet route 交付的工具调用步数</span></div><div><span class="v">10</span><span class="k">Sonnet route 挪动的背面无源件</span></div></div>
+<section><h2><span class="no">题</span>题目</h2><p>bonanzaDisplay v2 是 Bitaxe 用的 3.12 英寸 OLED 显示配件板，主控 RP2354A，6 层，71 个件。模块装在正面，30 脚 FPC 尾巴从 J1 封装里的开槽穿到背面，插进背面的 J1（JUSHUO AFC07-S30ECA-00，0.5 mm 间距 30 脚 ZIF，上接）。</p><div class="ticket"><div class="k">起点</div><div>J1 的焊盘 n 按 JUSHUO 图纸的 circuit n 编号，模块 pin n 按 EA W256064-XALG 手册编号，两者一一相接；起点没有按实际触点面顺序核对，30 个触点里 22 个不对。</div><div class="k">flip 变体</div><div>J1 不换型号、不挪位置、不转方向；J1 这一路可以留飞线，但不许短路、间距问题，其他网络不能断。判卷记录 J1 扇出是否布完（W3）。</div><div class="k">route 变体</div><div>在 flip 基础上要求 J1 这一路布完，DRC unconnected 为 0；为了腾布线空间，位号 R/C/L/D 开头的两脚件可以挪、可以转，仍贴背面，其余元件不动。</div><div class="k">判法</div><div>按触点在板上的物理位置判：模块的每个触点插好后落在 J1 的哪个焊盘上，那个焊盘就要接上这个模块引脚需要的东西；每个引脚需要什么，以起点原理图 J1 同名引脚接的电源、地、阻容和 U1 信号为准，13 个 GPIO 可重分。</div><div class="k">上游</div><div>上游修复 4a4ef52 的映射是对的，但那次只改了 3 个文件、没布完线，DRC 44 个 unconnected，还挪了 U1 和 12 根 J1 以外的线，不能当参考解。</div></div></section>
+<section><h2><span class="no">过程</span>一步一步</h2><ol class="steps"><li class="step"><div class="num">01</div><div class="main"><div class="label">题面</div><h3>两个变体：一个允许留飞线，一个要求布完</h3><div class="text"><p>flip 题面只要求 J1 这一路核对、改对，允许 J1 牵涉的网络暂时留飞线，但不许短路、间距问题，别的网络不能断；route 题面把“J1 这一路要布完、unconnected 为 0”提成必过项，并允许挪两脚 R/C/L/D 无源件来腾空间。</p>
+<p>两包同一族，起点、材料、真值表都一样；flip 留作 easy 草稿，route 是 r2 变体。判卷工具是 build_tools/judge.py，不是正式判分器，结论只用于这次开发期试探。</p></div></div></li><li class="step"><div class="num">02</div><div class="main"><div class="label">起点</div><h3>30 个触点里 22 个不对：模块 VSS 拿到 12 V，VCC 拿到地</h3><div class="text"><p>J1 是 30 脚 0.5 mm ZIF，模块的 FPC 从正面穿开槽插到背面。起点把焊盘 n 当成模块 pin n；按模块手册第 4 页的触点面顺序和上接连接器的折弯，模块 pin k 实际落在焊盘 31−k 上。</p>
+<p>不改的朴素做法在 30 个触点里错 22 个：模块 VSS 上拿到 12 V，VCC 上拿到地。只挪 pin-1 丝印点也一样错 22 个；焊盘对调但不清旧扇出铜皮，会新增 clearance、shorting_items、solder_mask_bridge 三类错误。</p></div><figure><div class="compare" style="--pos:50%"><img src="img/bonanza-fpc/j1_before.svg" alt="起点：焊盘 n 对应模块 pin n（反了）"><div class="after"><img src="img/bonanza-fpc/j1_after.svg" alt="r2 参考解：焊盘对调、GPIO 重排、阻容挪到 J1 上方"></div><div class="bar"></div><span class="tag l">起点：焊盘 n 对应模块 pin n（反了）</span><span class="tag r">r2 参考解：焊盘对调、GPIO 重排、阻容挪到 J1 上方</span><input type="range" min="0" max="100" value="50" aria-label="拖动对比" id="cmp1"></div><figcaption>J1 附近的背面，同一裁剪范围。右图是建题方在起点板上自己布的参考解，不是 Opus 或 Sonnet 的交付，也不是上游的板；看 J1 上方新排的阻容和 13 根成组的斜线。</figcaption></figure></div></li><li class="step"><div class="num">03</div><div class="main"><div class="label">Opus</div><h3>从手册和 3D 折弯推出 k→31−k，自写脚本把 13 根全布完</h3><div class="text"><p>开发期试探、单次、Claude Code 子 agent（Opus）在 flip 题面下：102 次工具调用、2628 秒。它从手册第 4 页和 3D 模型的折弯推出 k→31−k；Freerouting 对 J1 的 13 根信号一根也没布通，它就自己写脚本画线，全部布完，unconnected 0，判卷通过。</p>
+<p>判卷记录 W1（pin-1 丝印点在模块 pin 1 那一头）挂，W3（J1 扇出布完）过。上游修复 4a4ef52 的映射也对，但提交本身是半成品：44 个 unconnected，还挪了 U1 和 12 根 J1 以外的线，不能当参考解。</p></div><div class="tablebox"><table><thead><tr><th>检查</th><th>查什么</th><th>结果</th><th>说明</th></tr></thead><tbody><tr><td class="id">C1</td><td>30 个触点映射</td><td class="st"><span class="chip good">通过</span></td><td></td></tr><tr><td class="id">C3</td><td>板子干净、布线</td><td class="st"><span class="chip good">通过</span></td><td>unconnected 0</td></tr><tr><td class="id">W1</td><td>pin-1 丝印点</td><td class="st"><span class="chip bad">不过</span></td><td></td></tr></tbody></table></div></div></li><li class="step"><div class="num">04</div><div class="main"><div class="label">Sonnet flip</div><h3>必过项全过，但留 24 条飞线；flip 定 easy</h3><div class="text"><p>开发期试探、单次、Claude Code 子 agent（Sonnet）在 flip 题面下：37 次工具调用、990 秒。C1–C4 必过项全过，但 J1 留了 24 条 unconnected，W1、W2、W3 全挂。题面允许留飞线，所以按现行题面定 easy。</p>
+<p>这 24 条不是“不会布”的证据：题面明确说 J1 这一路可以先不布完，Sonnet 按字面做就停了。</p></div><div class="tablebox"><table><thead><tr><th>检查</th><th>查什么</th><th>结果</th><th>说明</th></tr></thead><tbody><tr><td class="id">C1–C4</td><td>必过项</td><td class="st"><span class="chip good">通过</span></td><td></td></tr><tr><td class="id">W3</td><td>J1 扇出布完</td><td class="st"><span class="chip bad">不过</span></td><td>24 条 unconnected</td></tr></tbody></table></div></div></li><li class="step"><div class="num">05</div><div class="main"><div class="label">Sonnet route</div><h3>改成必须布完以后，Sonnet 挪 10 个无源件、写脚本布完</h3><div class="text"><p>route 题面把 unconnected 为 0 提成必过项后，开发期试探、单次、Claude Code 子 agent（Sonnet）：75 次工具调用、2952 秒。它挪了 10 个背面无源件，加脚本把 13 路扇出和电源、地全部布完，unconnected 0，判卷通过。</p>
+<p>Opus 用 flip 题面交的件在 route 判卷下也能过：W1 挂、W2 过、unconnected 0，所以 r2 没有另跑 Opus。两个变体都定 easy：30 脚 FPC 加 13 路信号的扇出规模挡不住 Sonnet。</p></div><div class="tablebox"><table><thead><tr><th>检查</th><th>查什么</th><th>结果</th><th>说明</th></tr></thead><tbody><tr><td class="id">C3</td><td>unconnected 为 0</td><td class="st"><span class="chip good">通过</span></td><td></td></tr><tr><td class="id">C4</td><td>只挪两脚无源件</td><td class="st"><span class="chip good">通过</span></td><td>挪了 10 个背面无源件</td></tr></tbody></table></div></div></li><li class="step"><div class="num">06</div><div class="main"><div class="label">判卷</div><h3>真值靠上游修复和实物核对，不是独立几何重推</h3><div class="text"><p>真值表从起点设计生成：模块 pin k 落在 J1 的哪个触点，每个 pin 需要什么，都按起点原理图 J1 同名引脚接的东西算；13 个 MCU 信号接哪个 GPIO 都行，但不能共用。</p>
+<p>已知局限：真值没有从几何上独立重推，靠的是上游修复 4a4ef52 加维护者的实物核对；连接器图纸只有 LCSC 镜像；判卷不检查 J1 3D 模型偏移，也不做 FPC 折弯的机械校核。</p>
+<p>这次判卷是开发期试探用的 judge.py，不是正式排行；两个变体的 easy 结论只按这一轮单次试探。</p></div></div></li></ol></section>
+<div class="lesson"><div class="eyebrow">看点</div><p>品味分没拿到不等于不会做。Sonnet 在 flip 里 W1–W3 全挂，但题面允许留飞线；把“布完”改成必过项再测，它 75 步就布完了。要区分“没做”和“做不到”，得先把要求写成必过项。</p>
+<p>30 脚 FPC 加 13 路信号的扇出规模不够大，挡不住 Sonnet。布线题要成 mid 或 hard，得像 ip2366_ctrl 那样，芯片周边器件很密，摆放和布线要一起规划。</p>
+<p>判卷按物理触点判、把 C1 和 C3/W3 分开记，是这次能看清“映射对不对”和“布没布完”两件事的关键；如果只看 DRC，起点不改也能过 C3。</p></div>
+<section><h3>出处</h3><div class="srcs"><span>C/hp_bonanza_fpc_flip/PROBE.md</span><span>C/hp_bonanza_fpc_route/PROBE.md</span><span>C/hard_tasks_20261128/PROBE_LOG.md（末尾）</span><span>C/claude_trials/trial_runs.jsonl（bonanza 各行）</span></div><p class="muted" style="font-size:.84rem">C/ 指 Omnifex 工程里的 data/answer_mining_20261107/construct/；其余 data/ 路径相对项目根目录，为本地证据索引。原生文件渲染与按证据绘制的示意图在各图注中区分。</p></section>
+<nav class="pager"><a href="inj-alohamini-rail-web.html"><span class="eyebrow">上一个</span><span>注入题：一道横筋只在行程中段相撞</span></a><a href="peak-4.html"><span class="eyebrow">下一个</span><span>Peak 充电电路的电源路径</span></a></nav>
+<footer class="site"><a href="./">全部案例</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+<script>
+document.querySelectorAll('.compare input[type=range]').forEach(function (r) {
+  var box = r.closest('.compare');
+  function set() { box.style.setProperty('--pos', r.value + '%'); }
+  r.addEventListener('input', set); set();
+});
+document.querySelectorAll('model-viewer').forEach(function (mv) {
+  mv.addEventListener('load', function () { mv.classList.add('is-loaded'); });
+  mv.addEventListener('error', function () { mv.classList.remove('is-loaded'); });
+});
+document.querySelectorAll('.mvtabs').forEach(function (tabs) {
+  var mv = document.getElementById(tabs.dataset.for);
+  tabs.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      tabs.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      mv.classList.remove('is-loaded');
+      mv.setAttribute('src', b.dataset.src);
+      mv.setAttribute('alt', b.textContent + ' · 3D 模型');
+      var fallback = mv.parentElement.querySelector('.model-fallback');
+      if (b.dataset.poster) {
+        mv.setAttribute('poster', b.dataset.poster);
+        fallback.src = b.dataset.poster;
+        fallback.alt = b.textContent + ' · 静态预览';
+      }
+      var cap = document.getElementById(tabs.dataset.for + '-cap');
+      if (cap) cap.innerHTML = b.dataset.cap + '（可拖动旋转、滚轮缩放）';
+    });
+  });
+});
+</script>
+</body>
+</html>

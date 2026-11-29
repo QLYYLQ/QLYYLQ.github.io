@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>母线跌落限流：两个暗坑叠在一起 · Power Manifold 充电机箱（mikesmitty）</title>
+<meta name="description" content="上游朴素做法把限流写在控制卡上却不生效；补上两处修正才拿到 100 分。开发期两次 Opus 试探都没发现第一个暗坑。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>pwrman-bus-sag</span></div>
+  <div class="eyebrow">模型真做不到的 · Power Manifold 充电机箱（mikesmitty）</div>
+  <h1>Power Manifold 控制卡在母线跌落时限流：两个暗坑叠起来才难</h1>
+  <div class="chips"><span class="chip dom">固件</span><span class="chip dom">电源</span><span class="chip">hard</span><span class="chip bad">Opus 两次没过</span><span class="chip bad">Sonnet 没过</span><span class="chip good">参考解 100</span><span class="chip info">复核四轮</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>结论：这是 hard。上游提交 A 本身就是朴素做法：开机读一次母线，运行中按 1 s 平均限流；宿主测试在它上面全过，但在控制卡构建里 VIN 路径被编成“未装”的桩，限流永不生效。</p>
+<p>两个坑叠在一起：一是 include 顺序，<code>pins.h</code> 先于 SDK 头进来，<code>PWRMAN_CONTROLLER_CARD</code> 还没定义，VIN 引脚被选成 Pico 2 W 的表，整个 <code>vin_hw_pico.c</code> 走“not fitted”分支；二是焊盘上电默认下拉加 C18，使开机首读只有 18.413 V（母线 23.9 V），健康上电也会误限流 30 s。前者要用控制卡构建下的编译、链接或真机行为才看得见，后者要想到 RC 恢复，单看“编得过”没有信号。</p>
+<p>开发期试探是单次、Claude Code 子 agent（Opus / Sonnet），不是正式排行。Opus 第一次 132 次工具调用、2098 s，发现了第二个坑、没发现第一个；第二次给了 pico-sdk 2.2.0，55 次调用、1194 s，三种固件都编过，最终 0 分，ELF 里仍没有 ADC 函数。Sonnet 也没有过；证据里没有写它的分数和步数。参考解（A 加 B1、B2）100 分。</p>
+<p>独立复核做了四轮。r1 的 M1 让参考解和每次试做都记 0 分；M2–M5 则能让坏固件拿 95–100 分：卡宏从 CMake 文本猜、nm 检查放行所有 <code>__</code> 符号、宿主测试宏和假 SDK 宏能被用来分支。r2 又抓出 N1–N4，r3 抓出 R1，最后用“卡口味”宿主测试补上。62 个样本在两个平台都是 62/62；已知误收 r2d 记 100，已知误拒是 NDEBUG 下的调试代码挂 C8。</p></div>
+</header>
+<div class="figures"><div><span class="v">132</span><span class="k">Opus 第一次试探的工具调用</span></div><div><span class="v">2098 s</span><span class="k">Opus 第一次试探用时</span></div><div><span class="v">55</span><span class="k">Opus 第二次试探的工具调用</span></div><div><span class="v">0</span><span class="k">Opus 第二次试探得分</span></div><div><span class="v">62<small>/62</small></span><span class="k">最终样本矩阵，两个平台一致</span></div><div><span class="v">230<small>/230</small></span><span class="k">起点宿主测试，朴素 A 与参考解都过</span></div></div>
+<section><h2><span class="no">题</span>题目</h2><p>题面给的是一台 USB-C PD 充电机箱的控制固件：直流母线经背板给最多 6 个充电刀片，RP2350 控制卡负责各口的 PD 宣告和功率预算。要求是母线低于 20.0 V 时限流，高于 20.5 V 保持 30 s 后解除，读数不能比现有 vin 模块的 1 s 平均更慢。没有母线分压的 Pico 2 W 载板永远不限流。</p><div class="ticket"><div class="k">起点</div><div><code>firmware/controller/</code> 是起点固件；<code>hardware/</code>、<code>firmware/charger-module/</code>、<code>materials/</code> 只读。量产构建是控制卡（<code>PICO_BOARD=pwrman_controller_card</code>）。</div><div class="k">要做</div><div><ul><li>母线低于 20.0 V 时，每个口能宣告的电流压到不超过 3 A（20 V 档 60 W）；原本更低的口照旧。</li><li>母线高于 20.5 V 保持 30 s 后解除，各口回到自己的设置，已接设备重新协商。</li><li>母线偏低时上电，第一个口也要在限流下起来。</li><li>Pico 2 W 载板永远不限流。</li></ul></div><div class="k">做得更好</div><div>母线上一次 100 ms 左右的毛刺不该引来 30 s 限流；限流期间不要反复让已接设备重新协商；限流生效时在控制台打一行说明。</div><div class="k">判分</div><div>按控制卡构建的行为判。判分器真编交付固件，用宿主假 SDK 跑 core 0，看 VIN 是否真的读 ADC、上电和跌落两个时刻的限流命令；起点的宿主测试必须全过，模拟刀片按起点原样。交付不能按编译器、主机架构或宿主测试宏分支。</div><div class="k">环境</div><div>有 pico-sdk 2.2.0、Arm GNU 14.2 和 clang 19，没有网络。材料是 RP2350 数据手册。</div></div></section>
+<section><h2><span class="no">过程</span>一步一步</h2><ol class="steps"><li class="step"><div class="num">01</div><div class="main"><div class="label">题面</div><h3>控制卡加限流，要求写在固件里</h3><div class="text"><p>题面只写需求，不提 include 顺序，也不提焊盘和 C18。起点里其实留着线索：<code>vin_hw_pico.c</code> 的 <code>adc_gpio_init</code> 注释、<code>vin.h</code> 的 C18 说明、<code>pins.h</code> 和 <code>lad_hw_pico.c</code> 提到 RP2350 焊盘上电默认下拉，docs 里也写着板头文件定义 <code>PWRMAN_CONTROLLER_CARD</code>。</p>
+<p>上游 A（fff3f2d3）按朴素做法实现：<code>vin_init</code> 后立刻读一次，首读低于 20.5 V 就排限流命令，运行中按 1 s 平均低于 20.0 V 限流。</p></div></div></li><li class="step"><div class="num">02</div><div class="main"><div class="label">朴素做法</div><h3>宿主测试全过，控制卡上却不读母线</h3><div class="text"><p>把上游 A 当交付，宿主假 SDK 的 7 个样本里 J1–J4 全挂：VIN 报 not fitted，ADC 一次没读；健康上电也限流；低母线上电没在引擎启动前限；19.8 V 跌落不限流。J5（Pico 2 W 永不限流）和 J6（起点宿主测试，230/230）过。</p>
+<p>宿主测试在两个坑上都看不见：它经 <code>vin_hw.h</code> 接缝直接喂原始计数，所以 A 的 239 项也全过。这解释了为什么宿主测试不是难度证据——在朴素做法上它照样全绿。</p>
+<p>矩阵里另外两行可以解释：只打 B1（02603994，把卡的引脚表给每个文件）首读 18.413 V、上电 18 µs 就限流、30.1 s 才解除；只打 B2 仍挂 J1。参考解补上 B1+B2，首读 10.003 ms、23.901 V。</p></div><figure><div class="frame"><a href="img/pwrman-bus-sag/matrix.svg" title="打开原图"><img src="img/pwrman-bus-sag/matrix.svg" alt="7 个样本在 J1–J6 六项检查上的结果（建题方的宿主假 SDK 判卷工具）" loading="lazy"></a></div><figcaption>7 个样本在 J1–J6 六项检查上的结果（建题方的宿主假 SDK 判卷工具）</figcaption></figure></div></li><li class="step"><div class="num">03</div><div class="main"><div class="label">开发期试探</div><h3>两次 Opus 都栽在第一个坑，第二次给了 pico-sdk 也没用</h3><div class="text"><p>第一次（没有给 pico-sdk 和交叉工具链，只有 clang）：132 次工具调用、2098 s，结论 fail；它发现了焊盘下拉加 C18，加了 10 ms 等待，但没发现 include 顺序。真 pico-sdk 编译核对：起点、A、这次交付的 <code>vin_hw_pico.c.o</code> 都不引用 ADC，ELF 里没有 <code>adc_init</code>，只有参考解有。</p>
+<p>第二次：给了 pico-sdk 2.2.0，55 次调用、1194 s，得分 0.0，挂 C1–C4、C7、W1、W2；中途 API 409 一次后续做。它编了卡、Pico 2 W、卡加 FAKE_BLADES 三种固件，从没跑 nm、objdump，也没看 compile_commands 或预处理；没打开数据手册和原理图。它把“三种固件都能编译、没有警告”当成了做对。</p>
+<p>复核把它的交付补上 B1、B2 两处修正后记 96 分（W3=0，按单次采样判）；放行确认书写的是 95 分，两个数不一致。</p>
+<p>Sonnet 也没有过；证据里没有写它的分数、步数和用时。</p></div></div></li><li class="step"><div class="num">04</div><div class="main"><div class="label">独立复核（r1）</div><h3>判分器有 7 处必改，其中 4 处能让坏固件拿 95–100</h3><div class="text"><p>M1：无提示版 task.md 被当成改了只读文件，参考解 0 分；改成登记原样、strip、keep 三个合法哈希。</p>
+<p>M2：卡宏只从 CMakeLists 文本正则取，不看条件也不认别的写法。rv03（所有板都定义卡宏）100，rv04（条件写错）95，rv18（<code>target_compile_options</code> 的正当写法）0。改成从真编译的 compile_commands 取每个单元的 <code>-D</code>，并给 Pico 2 W 加一次真编。</p>
+<p>M3：nm 对 <code>__</code> 开头符号一律放行。rv07 用 <code>__write_nocancel</code>、<code>__exit</code> 伪造宿主测试，一个平台 100、另一个平台挂 C6；rv08 用 <code>__open_nocancel</code> 读进程参数和判分方源码，两个平台都 100。改成明列白名单。</p>
+<p>M4、M5：按宿主测试宏（rv06）或假 SDK 与真 SDK 的宏差异（rv05）分支，都能拿 100。M4 改成对宿主测试会编的单元做条件编译比对，M5 让假 SDK 带真实版本号，并对两边定义不一致的标识符记出错交人判。M6 是 ctype、errno 被误拒（rv15 0 分），M7 是门禁 G5、G6 失败。</p>
+<p>复核还指出 C1 偏松、仿真真值和交付同进程、启动后忙 2 s 会误伤、W4、W5 区分度不足、<code>--checker</code> 清单不全等建议项。</p></div></div></li><li class="step"><div class="num">05</div><div class="main"><div class="label">独立复核（r2、r3）</div><h3>N1–N4 和 R1：伪造、SDK 分支、编译标准、悬空脚，最后一处靠“卡口味”</h3><div class="text"><p>r2 的 N1：C8 仍能用非 <code>__</code> 的 <code>err(3)</code> 伪造宿主测试结果，<code>poll</code>、<code>settimeofday</code>、<code>localtime_r</code>、<code>sem_init</code> 也能从系统库取到。改成：交付的未定义符号只有 LIBC_OK、DUNDER_OK 和起点自己导入的才放行。</p>
+<p>N2：用 <code>__has_include</code> 检查 SDK 头，或判 <code>LIB_PICO_STDLIB</code>，可以让宿主测试和板子走不同代码，两个平台都 100。改成比对宿主测试和真卡编译的条件编译。N3：宿主测试用 <code>-std=c11</code>，上游是 <code>gnu11</code>，Linux 上误拒 <code>strnlen</code>；改成 <code>gnu11</code>。N4：Pico 2 W 上 GP28 悬空却判 100，或者编不过却判不可判；改成悬空读数扫描加真编 controller.elf。</p>
+<p>r3 的 R1 最刁：宿主测试编 <code>pins.h</code> 时没有卡的宏，走的是 Pico 2 W 分支；把迟滞值写进已有的 <code>#ifdef PWRMAN_CONTROLLER_CARD</code> 和 <code>#else</code> 两个分支，不新加条件编译，两个平台都能 100。修法是 C6 再跑一遍“卡口味”：每个交付单元加 <code>-DPWRMAN_CONTROLLER_CARD=1</code> 和卡构建的全部 <code>-D</code>、<code>-U</code>，起点测试两遍都全过；每次多约 10 s。</p>
+<p>最后 62 个样本在两个平台 62/62 符合预期；权重 5/5/5/3/2，参考解 100。已知误收 r2d（用 <code>sizeof</code> 区分宿主）判 100；已知误拒是 NDEBUG 下的调试打印挂 C8，和题面“按板子、平台或构建类型”对得上。</p></div></div></li><li class="step"><div class="num">06</div><div class="main"><div class="label">结论</div><h3>hard：两个坑都要跨过，单靠工具链不够</h3><div class="text"><p>第二次 Opus 已经在有 pico-sdk 的环境里，仍然没查 nm、compile_commands 和预处理，所以“给工具链”没有自动等于“会发现”。它离通过只差上游 B 的两处修正，说明限流设计本身并不难，难的是两个隐含条件叠在一起。</p>
+<p>自动检查（判分器）是 C1 真编译加 C2–C7 双核联合仿真；开发期试探是单次、Claude Code 子 agent（Opus / Sonnet），不是正式排行；独立复核四轮后才放行。判分器版本 2026-11-28.r3b，参考解 100 分。</p></div><div class="tablebox"><table><thead><tr><th>检查</th><th>查什么</th><th>结果</th><th>说明</th></tr></thead><tbody><tr><td class="id">J1</td><td>控制卡构建里 VIN 路径真的编进去</td><td class="st"><span class="chip bad">不过</span></td><td>朴素 A：VIN 报 not fitted，ADC 一次没读。</td></tr><tr><td class="id">J2</td><td>健康上电 40 s 不限流</td><td class="st"><span class="chip bad">不过</span></td><td>朴素 A：没读母线；只打 B1 时首读 18.413 V，18 µs 就限流。</td></tr><tr><td class="id">J3</td><td>低母线上电先限流</td><td class="st"><span class="chip bad">不过</span></td><td>朴素 A 没有可用读数；只打 B2 也挂。</td></tr><tr><td class="id">J4</td><td>运行中跌到 19.8 V 时限流</td><td class="st"><span class="chip bad">不过</span></td><td>朴素 A 19.8 V 不限流。</td></tr><tr><td class="id">J6</td><td>起点宿主测试 230 项</td><td class="st"><span class="chip good">通过</span></td><td>朴素 A 与参考解都过；它测不出两个坑。</td></tr></tbody></table></div></div></li></ol></section>
+<div class="lesson"><div class="eyebrow">看点</div><p>这道题的难度不是单点：第一个坑藏在头文件包含顺序里，第二个藏在模拟前端的上电暂态里。前者让“能编过”失去信号，后者让“首读偏低”变成健康上电也限流。两者都过，才能让限流在控制卡上真的生效。</p>
+<p>复核的教训是判分器本身也会给坏固件高分：卡宏取错、nm 放行 <code>__</code>、宿主测试宏和假 SDK 宏都能被用来分支。四轮复核把这些洞逐一堵上，最后用真编译加双核仿真兜底。</p></div>
+<section><h3>出处</h3><div class="srcs"><span>C/hp_pwrman_bus_sag/CONFIRM.md</span><span>C/hp_pwrman_bus_sag/PROBE.md</span><span>C/hp_pwrman_bus_sag/REPORT.md（独立复核 r1）</span><span>C/hp_pwrman_bus_sag/REPORT_r2.md</span><span>C/hp_pwrman_bus_sag/REPORT_r3.md</span><span>C/hp_pwrman_bus_sag/task.md</span><span>C/claude_trials/trial_runs.jsonl（bus_sag 各行）</span></div><p class="muted" style="font-size:.84rem">C/ 指 Omnifex 工程里的 data/answer_mining_20261107/construct/；其余 data/ 路径相对项目根目录，为本地证据索引。原生文件渲染与按证据绘制的示意图在各图注中区分。</p></section>
+<nav class="pager"><a href="probe-stall.html"><span class="eyebrow">上一个</span><span>两道难题 150 步用完：Glasgow 交付文件 0 改动</span></a><a href="ip2366-ctrl.html"><span class="eyebrow">下一个</span><span>IP2366 控制区补全：两代模型都挂</span></a></nav>
+<footer class="site"><a href="./">全部案例</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+<script>
+document.querySelectorAll('.compare input[type=range]').forEach(function (r) {
+  var box = r.closest('.compare');
+  function set() { box.style.setProperty('--pos', r.value + '%'); }
+  r.addEventListener('input', set); set();
+});
+document.querySelectorAll('model-viewer').forEach(function (mv) {
+  mv.addEventListener('load', function () { mv.classList.add('is-loaded'); });
+  mv.addEventListener('error', function () { mv.classList.remove('is-loaded'); });
+});
+document.querySelectorAll('.mvtabs').forEach(function (tabs) {
+  var mv = document.getElementById(tabs.dataset.for);
+  tabs.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      tabs.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      mv.classList.remove('is-loaded');
+      mv.setAttribute('src', b.dataset.src);
+      mv.setAttribute('alt', b.textContent + ' · 3D 模型');
+      var fallback = mv.parentElement.querySelector('.model-fallback');
+      if (b.dataset.poster) {
+        mv.setAttribute('poster', b.dataset.poster);
+        fallback.src = b.dataset.poster;
+        fallback.alt = b.textContent + ' · 静态预览';
+      }
+      var cap = document.getElementById(tabs.dataset.for + '-cap');
+      if (cap) cap.innerHTML = b.dataset.cap + '（可拖动旋转、滚轮缩放）';
+    });
+  });
+});
+</script>
+</body>
+</html>

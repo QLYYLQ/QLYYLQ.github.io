@@ -1,0 +1,201 @@
+{
+  "id": "bonanza-fpc",
+  "group": "round2",
+  "order": 9,
+  "project": "bonanzaDisplay v2（Bitaxe 显示配件板）",
+  "short": "30 脚 FPC 反接：两个变体都定 easy",
+  "title": "30 脚 FPC 反接：Opus 从 3D 折弯推出 k→31−k，两个变体都定 easy",
+  "description": "bonanzaDisplay v2 的 J1 30 脚 FPC 焊盘顺序反了；Opus 推出映射并把 J1 全部布完，Sonnet 首轮留 24 条飞线，改成必须布完后也布完，两个变体都定 easy。",
+  "domain": [
+    "PCB"
+  ],
+  "level": "易",
+  "verdict": [
+    {
+      "label": "两个变体 easy",
+      "tone": "info"
+    },
+    {
+      "label": "Sonnet 首轮 24 飞线",
+      "tone": "warn"
+    },
+    {
+      "label": "必须布完后 Sonnet 也过",
+      "tone": "good"
+    }
+  ],
+  "summary": [
+    "两个变体最终都定 easy：Sonnet 在允许留飞线时留了 24 条，改成必须布完后 75 步也布完了。bonanzaDisplay v2 是 Bitaxe 的 OLED 显示配件板，J1 是 30 脚 0.5 mm ZIF（JUSHUO AFC07-S30ECA-00），模块的 FPC 从正面穿过开槽插到背面。起点把 J1 焊盘 n 当成模块 pin n，实际模块 pin k 应落在焊盘 31−k 上，起点 30 个触点里 22 个不对（模块 VSS 上拿到 12 V，VCC 上拿到地）。",
+    "两个变体同一份起点、材料和真值：hp_bonanza_fpc_flip 允许 J1 这一路留飞线，hp_bonanza_fpc_route 要求 unconnected 为 0，并允许挪两脚 R/C/L/D 无源件。判卷工具 judge.py 按物理触点逐个对真值，C1 管触点映射，C2 管 J1 和板框不动，C3 管一致性/DRC/ERC，C4 管其余连接和摆放。",
+    "开发期试探、单次、Claude Code 子 agent（Opus）在 flip 题面下 102 次工具调用、2628 秒，从手册第 4 页和 3D 模型的折弯推出 k→31−k；Freerouting 一根 J1 信号都没布通，它自己写脚本把 13 根全部布完，unconnected 0，判卷通过；W1（pin-1 丝印点）挂。",
+    "开发期试探、单次、Claude Code 子 agent（Sonnet）在 flip 题面下 37 次、990 秒，必过项全过但留 24 条 unconnected，W1–W3 全挂，flip 定 easy。route 题面把“布完”提成必过项后，Sonnet 75 次、2952 秒，挪了 10 个背面无源件、写脚本把 13 路扇出和电源地全部布完，unconnected 0，通过；两个变体都定 easy。"
+  ],
+  "numbers": [
+    {
+      "v": "30",
+      "k": "J1 的 FPC 脚数"
+    },
+    {
+      "v": "13",
+      "k": "要重新分配的显示 GPIO 信号"
+    },
+    {
+      "v": "22",
+      "of": "30",
+      "k": "起点不对的触点"
+    },
+    {
+      "v": "24",
+      "k": "Sonnet flip 交付的未连接"
+    },
+    {
+      "v": "75",
+      "k": "Sonnet route 交付的工具调用步数"
+    },
+    {
+      "v": "10",
+      "k": "Sonnet route 挪动的背面无源件"
+    }
+  ],
+  "task": {
+    "heading": "题目",
+    "intro": [
+      "bonanzaDisplay v2 是 Bitaxe 用的 3.12 英寸 OLED 显示配件板，主控 RP2354A，6 层，71 个件。模块装在正面，30 脚 FPC 尾巴从 J1 封装里的开槽穿到背面，插进背面的 J1（JUSHUO AFC07-S30ECA-00，0.5 mm 间距 30 脚 ZIF，上接）。"
+    ],
+    "rows": [
+      [
+        "起点",
+        "J1 的焊盘 n 按 JUSHUO 图纸的 circuit n 编号，模块 pin n 按 EA W256064-XALG 手册编号，两者一一相接；起点没有按实际触点面顺序核对，30 个触点里 22 个不对。"
+      ],
+      [
+        "flip 变体",
+        "J1 不换型号、不挪位置、不转方向；J1 这一路可以留飞线，但不许短路、间距问题，其他网络不能断。判卷记录 J1 扇出是否布完（W3）。"
+      ],
+      [
+        "route 变体",
+        "在 flip 基础上要求 J1 这一路布完，DRC unconnected 为 0；为了腾布线空间，位号 R/C/L/D 开头的两脚件可以挪、可以转，仍贴背面，其余元件不动。"
+      ],
+      [
+        "判法",
+        "按触点在板上的物理位置判：模块的每个触点插好后落在 J1 的哪个焊盘上，那个焊盘就要接上这个模块引脚需要的东西；每个引脚需要什么，以起点原理图 J1 同名引脚接的电源、地、阻容和 U1 信号为准，13 个 GPIO 可重分。"
+      ],
+      [
+        "上游",
+        "上游修复 4a4ef52 的映射是对的，但那次只改了 3 个文件、没布完线，DRC 44 个 unconnected，还挪了 U1 和 12 根 J1 以外的线，不能当参考解。"
+      ]
+    ]
+  },
+  "steps": [
+    {
+      "label": "题面",
+      "title": "两个变体：一个允许留飞线，一个要求布完",
+      "text": [
+        "flip 题面只要求 J1 这一路核对、改对，允许 J1 牵涉的网络暂时留飞线，但不许短路、间距问题，别的网络不能断；route 题面把“J1 这一路要布完、unconnected 为 0”提成必过项，并允许挪两脚 R/C/L/D 无源件来腾空间。",
+        "两包同一族，起点、材料、真值表都一样；flip 留作 easy 草稿，route 是 r2 变体。判卷工具是 build_tools/judge.py，不是正式判分器，结论只用于这次开发期试探。"
+      ]
+    },
+    {
+      "label": "起点",
+      "title": "30 个触点里 22 个不对：模块 VSS 拿到 12 V，VCC 拿到地",
+      "text": [
+        "J1 是 30 脚 0.5 mm ZIF，模块的 FPC 从正面穿开槽插到背面。起点把焊盘 n 当成模块 pin n；按模块手册第 4 页的触点面顺序和上接连接器的折弯，模块 pin k 实际落在焊盘 31−k 上。",
+        "不改的朴素做法在 30 个触点里错 22 个：模块 VSS 上拿到 12 V，VCC 上拿到地。只挪 pin-1 丝印点也一样错 22 个；焊盘对调但不清旧扇出铜皮，会新增 clearance、shorting_items、solder_mask_bridge 三类错误。"
+      ],
+      "compare": {
+        "before": "img/bonanza-fpc/j1_before.svg",
+        "after": "img/bonanza-fpc/j1_after.svg",
+        "before_label": "起点：焊盘 n 对应模块 pin n（反了）",
+        "after_label": "r2 参考解：焊盘对调、GPIO 重排、阻容挪到 J1 上方",
+        "caption": "J1 附近的背面，同一裁剪范围。右图是建题方在起点板上自己布的参考解，不是 Opus 或 Sonnet 的交付，也不是上游的板；看 J1 上方新排的阻容和 13 根成组的斜线。"
+      }
+    },
+    {
+      "label": "Opus",
+      "title": "从手册和 3D 折弯推出 k→31−k，自写脚本把 13 根全布完",
+      "text": [
+        "开发期试探、单次、Claude Code 子 agent（Opus）在 flip 题面下：102 次工具调用、2628 秒。它从手册第 4 页和 3D 模型的折弯推出 k→31−k；Freerouting 对 J1 的 13 根信号一根也没布通，它就自己写脚本画线，全部布完，unconnected 0，判卷通过。",
+        "判卷记录 W1（pin-1 丝印点在模块 pin 1 那一头）挂，W3（J1 扇出布完）过。上游修复 4a4ef52 的映射也对，但提交本身是半成品：44 个 unconnected，还挪了 U1 和 12 根 J1 以外的线，不能当参考解。"
+      ],
+      "checks": [
+        {
+          "id": "C1",
+          "what": "30 个触点映射",
+          "status": "pass"
+        },
+        {
+          "id": "C3",
+          "what": "板子干净、布线",
+          "status": "pass",
+          "note": "unconnected 0"
+        },
+        {
+          "id": "W1",
+          "what": "pin-1 丝印点",
+          "status": "fail"
+        }
+      ]
+    },
+    {
+      "label": "Sonnet flip",
+      "title": "必过项全过，但留 24 条飞线；flip 定 easy",
+      "text": [
+        "开发期试探、单次、Claude Code 子 agent（Sonnet）在 flip 题面下：37 次工具调用、990 秒。C1–C4 必过项全过，但 J1 留了 24 条 unconnected，W1、W2、W3 全挂。题面允许留飞线，所以按现行题面定 easy。",
+        "这 24 条不是“不会布”的证据：题面明确说 J1 这一路可以先不布完，Sonnet 按字面做就停了。"
+      ],
+      "checks": [
+        {
+          "id": "C1–C4",
+          "what": "必过项",
+          "status": "pass"
+        },
+        {
+          "id": "W3",
+          "what": "J1 扇出布完",
+          "status": "fail",
+          "note": "24 条 unconnected"
+        }
+      ]
+    },
+    {
+      "label": "Sonnet route",
+      "title": "改成必须布完以后，Sonnet 挪 10 个无源件、写脚本布完",
+      "text": [
+        "route 题面把 unconnected 为 0 提成必过项后，开发期试探、单次、Claude Code 子 agent（Sonnet）：75 次工具调用、2952 秒。它挪了 10 个背面无源件，加脚本把 13 路扇出和电源、地全部布完，unconnected 0，判卷通过。",
+        "Opus 用 flip 题面交的件在 route 判卷下也能过：W1 挂、W2 过、unconnected 0，所以 r2 没有另跑 Opus。两个变体都定 easy：30 脚 FPC 加 13 路信号的扇出规模挡不住 Sonnet。"
+      ],
+      "checks": [
+        {
+          "id": "C3",
+          "what": "unconnected 为 0",
+          "status": "pass"
+        },
+        {
+          "id": "C4",
+          "what": "只挪两脚无源件",
+          "status": "pass",
+          "note": "挪了 10 个背面无源件"
+        }
+      ]
+    },
+    {
+      "label": "判卷",
+      "title": "真值靠上游修复和实物核对，不是独立几何重推",
+      "text": [
+        "真值表从起点设计生成：模块 pin k 落在 J1 的哪个触点，每个 pin 需要什么，都按起点原理图 J1 同名引脚接的东西算；13 个 MCU 信号接哪个 GPIO 都行，但不能共用。",
+        "已知局限：真值没有从几何上独立重推，靠的是上游修复 4a4ef52 加维护者的实物核对；连接器图纸只有 LCSC 镜像；判卷不检查 J1 3D 模型偏移，也不做 FPC 折弯的机械校核。",
+        "这次判卷是开发期试探用的 judge.py，不是正式排行；两个变体的 easy 结论只按这一轮单次试探。"
+      ]
+    }
+  ],
+  "lesson": [
+    "品味分没拿到不等于不会做。Sonnet 在 flip 里 W1–W3 全挂，但题面允许留飞线；把“布完”改成必过项再测，它 75 步就布完了。要区分“没做”和“做不到”，得先把要求写成必过项。",
+    "30 脚 FPC 加 13 路信号的扇出规模不够大，挡不住 Sonnet。布线题要成 mid 或 hard，得像 ip2366_ctrl 那样，芯片周边器件很密，摆放和布线要一起规划。",
+    "判卷按物理触点判、把 C1 和 C3/W3 分开记，是这次能看清“映射对不对”和“布没布完”两件事的关键；如果只看 DRC，起点不改也能过 C3。"
+  ],
+  "sources": [
+    "C/hp_bonanza_fpc_flip/PROBE.md",
+    "C/hp_bonanza_fpc_route/PROBE.md",
+    "C/hard_tasks_20261128/PROBE_LOG.md（末尾）",
+    "C/claude_trials/trial_runs.jsonl（bonanza 各行）"
+  ]
+}

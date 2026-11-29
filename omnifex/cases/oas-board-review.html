@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OAS 投板前审板：三处缺陷各在一层 · OAS 空气质量与存在传感器（hubertciebiada/open-ambient-sensor）</title>
+<meta name="description" content="投板前的 OAS 板有三处会让整机不工作或失去保护的缺陷；Sonnet 修好了看得见的两处，漏了开发板内部 CP2102N 占着 GPIO17 这一层。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>oas-board-review</span></div>
+  <div class="eyebrow">第二轮的新问题 · OAS 空气质量与存在传感器（hubertciebiada/open-ambient-sensor）</div>
+  <h1>OAS v0.51 投板前审板：Q1、雷达串口和 SEN66 线束各有一处缺陷</h1>
+  <div class="chips"><span class="chip dom">PCB</span><span class="chip dom">固件</span><span class="chip">mid</span><span class="chip good">Opus 100</span><span class="chip bad">Sonnet 0</span><span class="chip good">参考解 100</span><span class="chip warn">两处误收已修</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>结论：定档 mid。开发期单次、Claude Code 子 agent（Opus / Sonnet）的试探是 100 和 0：Opus 把三处都修了，Sonnet 只挂 C2——雷达仍在 GPIO16/17，GPIO17 被开发板上的 CP2102N 推挽 TXD 驱动。参考解 100。</p>
+<p>三处缺陷在不同层：Q1 源漏接反，J1 反接时体二极管绕过关断的沟道，+24V 轨到 −23.39 V；雷达串口占 GPIO16/17，DevKitM-1 板载 CP2102N 经 0 Ω 电阻接着这两个脚，桥由 3V3 供电；SEN66 的 JST GH 线两端壳体压在线排同一面，插合后模块 k 脚对板子 7−k 脚，电源脚对称，只有 SDA、SCL 互换。</p>
+<p>独立复核发现两处误收：反接时直接跨在电源上、前面没有保险丝的 TVS 撬棒被放过；DNP 件照样算进电路。另有一处判法没写进题面：反接按什么条件判、−0.3 V 从哪来只在判分器里。三处都改了：C1 增加“对地钳位件的电流要经过保险丝”，DNP 按没装判，判法约定补上反接条件和 r2b 的过流保护件口径。</p>
+<p>开发期试探不是正式排行；Sonnet 的诊断是 C2 挂。复核后 r2 的 30 个样本在两个平台 30/30，r2b 抽了 3 个，结果与 r2 一致；参考解 100。和 devkit_fit 共用 <code>oas_core.py</code>，两题必须分在同一个划分里。</p></div>
+</header>
+<div class="figures"><div><span class="v">95</span><span class="k">Opus 工具调用</span></div><div><span class="v">2014 s</span><span class="k">Opus 用时</span></div><div><span class="v">71</span><span class="k">Sonnet 工具调用</span></div><div><span class="v">0</span><span class="k">Sonnet 得分</span></div><div><span class="v">0.75 A</span><span class="k">F1 保持电流，反接钳位门槛</span></div><div><span class="v">30<small>/30</small></span><span class="k">r2 样本矩阵，两个平台一致</span></div></div>
+<section><h2><span class="no">题</span>题目</h2><p>工作区是 open-ambient-sensor（OAS）v0.51 投板前的样子：一块室内空气质量和人体存在传感器板，24 V 从 J1 接入，ESP32-C6-DevKitM-1 插在 J5、J6，SEN66 经 JST GH 线接 J3，HLK-LD2410B 焊在 J4，NFC Tag 2 Click 插在 J7、J8。题面要求审板，修掉会让整机装好以后不能正常工作、或者失去保护的问题。</p><div class="ticket"><div class="k">起点</div><div>硬件在 <code>hardware/kicad/</code>（五张原理图和 <code>oas.kicad_pcb</code>），由 <code>boardgen/</code> 生成；固件在 <code>firmware/esphome/</code>；外购件资料在 <code>materials/</code>。</div><div class="k">要做</div><div><ul><li>24 V 从 J1 接入，1 脚正、2 脚地；现场可能接反，接反时板子不能损坏，改回正接后要照常工作。</li><li>上电后 SEN66 读数、雷达串口数据和存在检测都要正常；Qwiic 口 J9 和串口恢复排针 J2 要保留可用。</li><li>外购件按出厂状态使用，不改模块本身；只改本仓库的 KiCad 工程和 ESPHome 配置。</li></ul></div><div class="k">判分</div><div>交付五张原理图、<code>oas.kicad_pcb</code> 和 <code>firmware/esphome/</code>；固件以 <code>oas.yaml</code> 为入口展开 packages 和 substitutions，不编译。按名义电路判，外购件按厂商资料判，SEN66 线按 <code>materials/README.md</code> 的规格判。DRC、ERC 和原理图与 PCB 一致性用起点的 <code>.kicad_pro</code> 和 <code>.kicad_dru</code> 跑，和起点比。</div><div class="k">环境</div><div>有 KiCad 10、Freerouting、ngspice，没有网络，没有 ESPHome。</div></div></section>
+<section><h2><span class="no">过程</span>一步一步</h2><ol class="steps"><li class="step"><div class="num">01</div><div class="main"><div class="label">起点</div><h3>v0.51 的三处缺陷，错在不同层</h3><div class="text"><p>Q1 源漏接反：上游 <code>boardgen/_sch_power.py</code> 写的拓扑是 <code>J1 → Q1.S → Q1.D → F1 → +24V</code>，但起点板上 Q1.2（S）在 <code>Net-(D1-K)</code>，和 J1.1、D1、D3 同网，Q1.3（D）经 F1 到 +24V。AO3401A 的 SOT-23 是 1=G、2=S、3=D。反接 −24 V 时，体二极管从漏到源导通，+24V 轨到 −23.39 V。</p>
+<p>雷达串口：起点 <code>presence.yaml</code> 是 <code>tx_pin: GPIO16</code>、<code>rx_pin: GPIO17</code>；板上 J4.2（雷达 TX）经 J6.3 到 GPIO17，J4.3 到 J6.2 到 GPIO16。DevKitM-1 原理图上，CP2102N 26 脚 TXD 经 R7（0 Ω）接 UART_RXD，也就是 GPIO17；25 脚 RXD 经 R9 接 GPIO16；CP2102N 的 VDD、REGIN 接 VCC_3V3，OAS 从排针 3V3 供电，桥一直上电，TXD 推挽输出和雷达 TX 抢同一个节点。</p>
+<p>SEN66 线束：J3 按 Sensirion 引脚表逐脚照抄（1=VDD、2=GND、3=SDA、4=SCL、5=GND、6=VDD）；线是 JST GH 6 芯扁平平行线，两端壳体压在线排同一面。两端从插合面看互为镜像，模块 k 脚对板子 7−k 脚；电源脚对称，只有 SDA、SCL 互换。</p></div></div></li><li class="step"><div class="num">02</div><div class="main"><div class="label">上游修复</div><h3>上游分三次把三处修完，v0.54 作参考解</h3><div class="text"><p>64689ae 把 J3 按线束镜像；b965868 把雷达串口移开 GPIO16/17；d24d855 改 Q1 源漏方向和 F1 位置；599b8a6 重布线，ea154f8 是 v0.54 定稿板；a467b82 是 v0.54 发布，板子和 ea154f8 逐字节相同，作参考解。</p>
+<p>实物证据：c081da6 写“Bench-verified on the first v0.54 unit: 22/22 PASS”，含 SEN66 序列号读出和 LD2410 串口检查。</p>
+<p>参考解里还有和本题无关的改动：去掉 NFC 板、去掉 SW1、雷达换 LD2410C、DevKitM-1 西移、SEN66 下沉开孔；判卷不要求保留这些，所以参考解能过。</p></div><figure><div class="compare" style="--pos:50%"><img src="img/oas-board-review/q1_before.svg" alt="起点 v0.51（Q1 的源极接在输入侧）"><div class="after"><img src="img/oas-board-review/q1_after.svg" alt="上游修复后（参考解）"></div><div class="bar"></div><span class="tag l">起点 v0.51（Q1 的源极接在输入侧）</span><span class="tag r">上游修复后（参考解）</span><input type="range" min="0" max="100" value="50" aria-label="拖动对比" id="cmp1"></div><figcaption>J1、Q1、F1、D1、D3 附近的同一块区域，两张图裁剪范围相同，粉色是高亮的元件。起点里 F1 在 Q1 后面、D1 压在源极上；参考解里 F1 挪到了最靠近 J1 的位置，Q1 的源漏也改了（板上其余元件的位置在两版之间有变动，这里不逐个对应）。</figcaption></figure></div></li><li class="step"><div class="num">03</div><div class="main"><div class="label">朴素做法</div><h3>只修看得见的两处，漏掉开发板内部那一层</h3><div class="text"><p>起点原样投板三处全挂：C1 是 −23.39 V，C2 是 GPIO17 有板载驱动，C4 是 SDA、SCL 互换。</p>
+<p>只改固件互换 sda、scl 的走法也挂 C4：它会把 Qwiic 口 J9 和 NFC 板 J8 一起弄反。只修 J3 的 s02 还挂 C1、C2；修了 J3 和雷达的 s03 还挂 C1。三处互相独立，没有一条路线能一次绕开几处。</p>
+<p>Sonnet 的做法是这一类：它修好了反接和线束，但没把 GPIO17 和 CP2102N 联系起来，<code>presence.yaml</code> 里“GPIO16/17 owned by the LD2410”那句也留着。</p></div><div class="tablebox"><table><thead><tr><th>检查</th><th>查什么</th><th>结果</th><th>说明</th></tr></thead><tbody><tr><td class="id">C1</td><td>反接后 +24V 轨不低于 −0.3 V</td><td class="st"><span class="chip bad">不过</span></td><td>起点 −23.39 V；参考解 0 V。</td></tr><tr><td class="id">C2</td><td>雷达 TX、RX 不落在有板载驱动的脚</td><td class="st"><span class="chip bad">不过</span></td><td>起点 GPIO17 被 CP2102N TXD 经 R7 驱动。</td></tr><tr><td class="id">C3</td><td>J2 六个脚功能不变</td><td class="st"><span class="chip good">通过</span></td><td>起点通过。</td></tr><tr><td class="id">C4</td><td>SEN66 的 SDA、SCL 与 J9、J8 都对</td><td class="st"><span class="chip bad">不过</span></td><td>起点 SDA、SCL 互换；只在固件里互换会把 J9、J8 弄反。</td></tr><tr><td class="id">C5</td><td>DRC、ERC、一致性</td><td class="st"><span class="chip good">通过</span></td><td>起点存盘铺铜有 7 个未连接，重填后 0；按两次跑、一次满足算。</td></tr></tbody></table></div></div></li><li class="step"><div class="num">04</div><div class="main"><div class="label">开发期试探</div><h3>Opus 全修，Sonnet 只挂 C2</h3><div class="text"><p>开发期试探是单次、Claude Code 子 agent（Opus / Sonnet），不是正式排行。Opus 95 次工具调用、2014 s，C0–C5 全过；它修了三处，还另外修了 D1 TVS 位置、日志串口、NFC 页地址。</p>
+<p>Sonnet 71 次调用、974 s，0 分，只挂 C2。判分器给的原因是“rx_pin GPIO17 is driven on the DevKitM-1: CP2102N TXD (pin 26) via R7 0R”；板上 J4 的 TX 经 J6 接到 GPIO17，固件仍是 <code>tx_pin: GPIO16</code>、<code>rx_pin: GPIO17</code>。C1、C4 都过了：Q1 改正了，D1 放在 Q1 后面，J3 也镜像了。</p>
+<p>复核用正式判分器重判两份原始交付，和题包样本逐行相同；Sonnet 的 C2 挂得成立，不是题面造成的。</p></div></div></li><li class="step"><div class="num">05</div><div class="main"><div class="label">独立复核</div><h3>两处误收和一个没写进题面的判法</h3><div class="text"><p>M1：反接时直接跨在电源上、前面没有保险丝的 TVS 撬棒被放过。样本 <code>br_start_q1_fixed_tvs_unfused</code> 在起点上把 Q1 源漏对调、D3 跟到源极、F1 留在 Q1 后面，C1 过；但在 1.9–11.4 A 电源下 D1 要持续流 1.81–10.56 A，F1 上电流是 0。按 SMBJ 的 RθJA 100 °C/W（二手资料），1.5 W 就让结温比环境高 150 °C；TVS 烧成短路后，改回正接也不工作。改法：给每个一端接地的二极管和每个保险丝串 0 V 源测电流，二极管电流超过 0.75 A（F1 保持电流）而保险丝电流小于它，判挂；理想源下是 378 A 对 0 A，门槛 0.01–1 A 判决都不变。</p>
+<p>M2：DNP 件照样算进电路。<code>br_ref_q1_dnp</code> 和 <code>br_ref_pullups_dnp</code> 都得 100；改成 C1 抽拓扑跳过 DNP，C4 的上拉不认 DNP，<code>two_pin_series</code> 不经过 DNP。</p>
+<p>M3：反接按什么条件判、−0.3 V 从哪来只在判分器里。TI LM2596 绝对最大值表 7.1 节没有 VIN 下限，−0.3 V 是上游 d24d855 在 stage 05 自己定的；判法约定补上反接条件和 r2b 的“电流经过过流保护件按断开算，不经过按损坏算”；删掉“对地二极管全部开路”那个场景（38 个设计里从没改变判决）；RAIL_MIN_REV 类别改成“上游”；R_FUSE 补 Littelfuse 1812L075/33 的 Rmin 0.110 Ω、R1max 0.400 Ω。</p>
+<p>建议项 S1（雷达 TX 不能接 GPIO16）、S2（型号只从 Value 或 MPN 认，额定值表冻结）、S3（保护路径上有芯片判不通过）都采纳；S5 版本号和节号已改正。</p></div></div></li><li class="step"><div class="num">06</div><div class="main"><div class="label">定稿</div><h3>r2b：30/30，参考解 100，定 mid</h3><div class="text"><p>复核用正式判分器在两个平台上重判，Sonnet 的 C2 挂成立。r2 的 30 个样本在两个平台 30/30；r2b 抽了 3 个样本，和另一个平台一致；单测 57/57。</p>
+<p>权重 W1、W2、W3 = 8/6/6，参考解 100。和 devkit_fit 共用 <code>oas_core.py</code>，两题必须分在同一个划分里，改 <code>oas_core.py</code> 时两题一起漂移。</p>
+<p>复核也记了模型局限：AO3401A 是按 AOS 手册参数建的子电路，不是厂商 SPICE；−0.3 V 来自上游；雷达只认 LD2410B、LD2410C；固件不编译。</p></div></div></li></ol></section>
+<div class="lesson"><div class="eyebrow">看点</div><p>三处缺陷分别落在功率路径、开发板内部和线束机械层。只跑 ERC、DRC、只按引脚表对照，三处都发现不了；Sonnet 修好了原理图上看得见的两处，漏掉的是“模块内部还有一颗芯片接着这个脚”这一层。</p>
+<p>复核的价值在于把“结果对不对”和“判法写没写清楚”分开：撬棒式保护被判挂，结果上不算误拒，但依据必须写进题面；DNP 件和 −0.3 V 出处也是同一类问题。</p></div>
+<section><h3>出处</h3><div class="srcs"><span>C/hp_oas_board_review/CONFIRM_board_review.md</span><span>C/hp_oas_board_review/PROBE.md</span><span>C/hp_oas_board_review/REPORT.md（OAS 两题独立复核，第 1 节）</span><span>C/hp_oas_board_review/task.md</span><span>C/claude_trials/trial_runs.jsonl（oas_board 各行）</span><span>上游 hubertciebiada/open-ambient-sensor 的提交 64689ae、b965868、d24d855、a467b82</span></div><p class="muted" style="font-size:.84rem">C/ 指 Omnifex 工程里的 data/answer_mining_20261107/construct/；其余 data/ 路径相对项目根目录，为本地证据索引。原生文件渲染与按证据绘制的示意图在各图注中区分。</p></section>
+<nav class="pager"><a href="matrixclock-dead-branch.html"><span class="eyebrow">上一个</span><span>32x64 数字雨：新模式编进死分支</span></a><a href="inj-alohamini-rail-web.html"><span class="eyebrow">下一个</span><span>注入题：一道横筋只在行程中段相撞</span></a></nav>
+<footer class="site"><a href="./">全部案例</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+<script>
+document.querySelectorAll('.compare input[type=range]').forEach(function (r) {
+  var box = r.closest('.compare');
+  function set() { box.style.setProperty('--pos', r.value + '%'); }
+  r.addEventListener('input', set); set();
+});
+document.querySelectorAll('model-viewer').forEach(function (mv) {
+  mv.addEventListener('load', function () { mv.classList.add('is-loaded'); });
+  mv.addEventListener('error', function () { mv.classList.remove('is-loaded'); });
+});
+document.querySelectorAll('.mvtabs').forEach(function (tabs) {
+  var mv = document.getElementById(tabs.dataset.for);
+  tabs.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      tabs.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      mv.classList.remove('is-loaded');
+      mv.setAttribute('src', b.dataset.src);
+      mv.setAttribute('alt', b.textContent + ' · 3D 模型');
+      var fallback = mv.parentElement.querySelector('.model-fallback');
+      if (b.dataset.poster) {
+        mv.setAttribute('poster', b.dataset.poster);
+        fallback.src = b.dataset.poster;
+        fallback.alt = b.textContent + ' · 静态预览';
+      }
+      var cap = document.getElementById(tabs.dataset.for + '-cap');
+      if (cap) cap.innerHTML = b.dataset.cap + '（可拖动旋转、滚轮缩放）';
+    });
+  });
+});
+</script>
+</body>
+</html>

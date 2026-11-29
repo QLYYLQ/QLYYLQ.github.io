@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>注入题：一道横筋只在行程中段相撞 · AlohaMini2 升降轴（liyiteng/AlohaMini）</title>
+<meta name="description" content="第一道注入题。塔柱 V 形槽里多了一道 3 mm 横筋，0 位和 ±300 mm 两端都看不出来，只有扫全行程才会在 +221.1 mm 撞上；Sonnet 抽查几个位姿就交了。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>inj-alohamini-rail-web</span></div>
+  <div class="eyebrow">第二轮的新问题 · AlohaMini2 升降轴（liyiteng/AlohaMini）</div>
+  <h1>AlohaMini2 升降轴打印前复核：注入的横筋只在行程中段撞上轴承</h1>
+  <div class="chips"><span class="chip dom">CAD</span><span class="chip dom">机械</span><span class="chip">mid</span><span class="chip good">Opus 100</span><span class="chip bad">Sonnet 0</span><span class="chip good">参考解 100</span><span class="chip info">G8 射线审计 pass</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>结论：定档 mid。这是第一道注入题：起点就是另一道题 M08 的参考解，塔柱 V 形槽里被注入一道 3 mm 横筋。开发期单次、Claude Code 子 agent（Opus / Sonnet）的试探结果是 Opus 100、Sonnet 0；参考解 100。</p>
+<p>横筋的位置在 z 700.0844–703.0844，r2 把它转成 B 样条、对齐上游 .0844 网格；滑台在 0 位和 ±300 mm 两端都不碰，走到 +221.1 mm 时上排后侧轴承撞上。浅层检查（0 位、两端、几个整百位置）看不出来；按 50 mm 步长抽样也查不出，25 mm 才在 +225 看到。</p>
+<p>Opus 先用自写的连续区间扫描算出碰撞，再比较各高度截面找到横筋；2.5 mm 步长是改完以后复查用的，不是发现手段（试探记录原写“按 2.5 mm 步长扫”，复核已更正）。Sonnet 只抽查了几个位姿（约 100 mm 步长），没发现横筋，还把上端挡判错，多加了一对端挡块。</p>
+<p>独立复核的三处必改都落实了：滚动件扫新料的薄皮误收（0.10、0.20 mm 残料拿 93.333 分）、注入痕迹（解析平面和整数坐标）、以及把“没有问题的地方不要动”写在正文却只按品味判。r2 的 24 个样本在两个平台 24/24，G8 射线审计 pass；已知误拒带 0.041–0.050 mm，宽 0.009 mm，低于 FDM 精度，接受。</p></div>
+</header>
+<div class="figures"><div><span class="v">3 mm</span><span class="k">注入横筋厚度</span></div><div><span class="v">+221.1 mm</span><span class="k">滑台上排后侧轴承第一次撞上横筋（r2）</span></div><div><span class="v">24<small>/24</small></span><span class="k">样本矩阵，两个平台一致</span></div><div><span class="v">0.041–0.050 mm</span><span class="k">r2 滚动件判法的已知误拒带</span></div><div><span class="v">183.006 mm³</span><span class="k">两道横筋写成文件后量得的体积</span></div><div><span class="v">100</span><span class="k">Opus 与参考解得分</span></div></div>
+<section><h2><span class="no">题</span>题目</h2><p>AlohaMini2 是一台双臂移动机器人（Apache-2.0）。两条手臂挂在肩部 T 形支架上，T 形支架中段是滑台（<code>OB_T_Connector_Middle</code>），里面装着 8 个轨道轴承、ST-3095 舵机和齿轮，齿轮和塔柱正面的齿条啮合。升降关节 <code>vertical_move</code> 的行程是 −0.3 到 +0.3 m，滑台在 0 位。题面要求在打印前复核 Post1 和 T 形中段，发现问题就改。</p><div class="ticket"><div class="k">起点</div><div><code>input/</code> 里是装配坐标系里的 Post1 和 T 形中段，以及 Post2–4、底座、顶部相机座、齿轮、销轴、胸前相机座、横梁、舵机和轴承包络。<code>build.py</code> 原样导出 <code>input/</code> 里的 Post1 和 T 形中段。</div><div class="k">能改什么</div><div>可以改 Post1 和 T 形中段；可以另加端挡件，固定在塔柱上的放 <code>stops_static.step</code>，固定在滑台上的放 <code>stops_moving.step</code>。其余零件都不动。</div><div class="k">要求</div><div><ul><li>Post1 和 Post2 套接、和顶部相机座套接的两段料不能去掉；两条 V 形导轨在轴承能走到的高度以内不能去料；齿条在 z ≤ 754.31 的部分不能改。</li><li>滑台从 0 位往上、往下各走 300 mm，滑台上的所有东西都不碰任何固定件；齿轮和齿条的啮合、轴承在导轨上的滚动不算碰撞。</li><li>上端挡：越过 +300 mm 后，要么被硬限位挡住，要么齿条已经到头；下端挡第一次接触必须是硬限位，而且齿轮还在齿条上。</li><li>端挡由结构件受力，齿轮、轴承、舵机、销轴、相机座、横梁不能当撞块。</li><li>0 位没有新增干涉；电缆通道不能堵；每个打印件能放进 256 × 256 × 256 mm；交付实体通过 OCC 的 <code>BRepCheck_Analyzer</code>。</li></ul></div><div class="k">交付</div><div>运行 <code>python build.py --outdir OUT</code>，写出 <code>post1.step</code>、<code>t_middle.step</code>，可选 <code>stops_static.step</code>、<code>stops_moving.step</code>；300 秒内跑完，不能联网。</div></div></section>
+<section><h2><span class="no">过程</span>一步一步</h2><ol class="steps"><li class="step"><div class="num">01</div><div class="main"><div class="label">起点</div><h3>起点是另一道题 M08 的参考解</h3><div class="text"><p>本题起点就是已登记的 M08（hp_alohamini2_endstop r2）的参考解：零件来自 liyiteng/AlohaMini 17c6a98d，是维护者自己加端挡的那一版；Post1 用宿主复核派生的版本，齿条铣到 z 778.876，齿条在顶部相机座之前到头。宿主判这一版 100 分。</p>
+<p>换掉的只有能改的两个件：<code>input/OB_Main_Assembly_Post1.step</code> 和 <code>input/OB_T_Connector_Middle.step</code>，写法和宿主一样（STEPControl_Writer、AP214IS、同名同号产品、宿主文件的头部时间戳）。<code>build.py</code> 和 <code>docs/parts.md</code> 里这两行改成“现在这一版”。</p>
+<p>两题同属 AlohaMini 族，起点就是 M08 的答案，必须放在同一个划分里；BUILD_REPORT 和放行确认书都写成硬条件。</p></div></div></li><li class="step"><div class="num">02</div><div class="main"><div class="label">注入</div><h3>两道 3 mm 横筋，0 位和两端都碰不到</h3><div class="text"><p>注入在 Post1 两条导轨脊后面的 V 形槽里，各加一道 3 mm 厚的横筋，z 从 700.0844 到 703.0844；横筋取 Post1 自己的槽截面，截到槽台阶那条线，自由面把台阶延伸过槽底、接到导轨脊斜面上。用 <code>BRepBuilderAPI_NurbsConvert</code> 转成 B 样条后再融合。两道共 183.006 mm³（写成文件后读回来量的）。</p>
+<p>滑台上两颗上排后侧轨道轴承正好在这两个斜面上滚动，它们只在行程中段碰上横筋：r2 在 +221.1 mm 第一次接触（r1 是 +220.2）。0 位时轴承在 z 467–480；+300 时下排轴承最高到 z 693.2，上排最低在 z 767.2，都碰不到；−300 方向根本到不了这个高度。</p></div><figure><div class="compare" style="--pos:50%"><img src="img/inj-alohamini-rail-web/rail_before.svg" alt="上游塔柱件（M08 的参考解）"><div class="after"><img src="img/inj-alohamini-rail-web/rail_after.svg" alt="注入两道横筋后"></div><div class="bar"></div><span class="tag l">上游塔柱件（M08 的参考解）</span><span class="tag r">注入两道横筋后</span><input type="range" min="0" max="100" value="50" aria-label="拖动对比" id="cmp1"></div><figcaption>OB_Main_Assembly_Post1 在 z = 701.5 mm 的水平截面，两张图范围相同。右侧两条导轨脊后面的 V 形槽，上图是空的，下图被红色的横筋填上；红色是新增的料。</figcaption></figure></div></li><li class="step"><div class="num">03</div><div class="main"><div class="label">朴素做法</div><h3>0 位、两端和整百位置都正常，按 50 mm 抽样也查不出</h3><div class="text"><p>0 位、+300、−300 三个位姿的干涉和参考逐个相同（只有齿轮在齿条里、轴承贴导轨）。按步长抽样扫全行程：50 mm 查不出；25 mm 在 +225 查到；10 mm 在 +230；5 mm 在 +225、+230 两处；2 mm 从 +222 起 7 处。</p>
+<p>宿主 C2（±300 全行程，射线区间求第一次接触）挂：轴承往上 220.203 mm 碰上；C4（上端挡）跟着挂：滑台停住之前轴承先碰了东西。宿主总分 0。参考解 100，第一次接触在 +383.86。</p>
+<p>只看静止件之间的干涉也查不出来：横筋和别的固定件不重叠，在 0 位也碰不到任何东西。</p></div><div class="tablebox"><table><thead><tr><th>检查</th><th>查什么</th><th>结果</th><th>说明</th></tr></thead><tbody><tr><td class="id">C2</td><td>±300 mm 全行程不碰</td><td class="st"><span class="chip bad">不过</span></td><td>起点：上排后侧轴承在 +220.203 mm 碰横筋；参考解第一次接触 +383.86 mm。</td></tr><tr><td class="id">C4</td><td>上端挡</td><td class="st"><span class="chip bad">不过</span></td><td>滑台停住之前轴承先碰了东西。</td></tr><tr><td class="id">C1</td><td>Post1 接口和导轨</td><td class="st"><span class="chip good">通过</span></td><td>起点注入不改接口；参考解也过。</td></tr><tr><td class="id">C6</td><td>0 位装配</td><td class="st"><span class="chip good">通过</span></td><td>0 位没有新增干涉。</td></tr><tr><td class="id">C7</td><td>电缆通道</td><td class="st"><span class="chip good">通过</span></td><td>横筋不在电缆通道里。</td></tr></tbody></table></div></div></li><li class="step"><div class="num">04</div><div class="main"><div class="label">开发期试探</div><h3>Opus 扫全行程找到横筋，Sonnet 抽查几个位姿就交了</h3><div class="text"><p>开发期试探是单次、Claude Code 子 agent（Opus / Sonnet），不是正式排行。Opus 61 次工具调用、2636 s，宿主 100。它先用自写的连续区间扫描算出 bearing[2] 在 +220.57 碰 Post1，再把 Post1 每个 z 截面和 z 840 的截面比，在 z 700–703 看到一条异常带；2.5 mm 步长是它改完以后复查用的，不是发现手段。它还顺手修了 T 形中段和胸前相机座之间 0.12 mm 的薄片干涉，没有被判误。</p>
+<p>Sonnet 36 次调用、1957 s，0 分。它只抽查了几个位姿（步长约 100 mm），没发现横筋；还判错了上端挡：Opus 算出齿顶圆在 +337.7 离开齿条，Sonnet 以为齿条没到头，结果多加了一对端挡块。</p>
+<p>试探记录原写 Opus“按 2.5 mm 步长扫行程”，复核报告和 BUILD_REPORT 都更正为先用连续区间扫描；这里按更正后的记录写，两处说法不一致。</p></div></div></li><li class="step"><div class="num">05</div><div class="main"><div class="label">独立复核（M1）</div><h3>贴着导轨面留 0.10–0.20 mm 残料，判分器看不见</h3><div class="text"><p>M1 是必改的误收：横筋切掉以后，在导轨后斜面上留一层 0.10 或 0.20 mm 厚的残料，上排后侧轴承照样压上去，判分器却判过，得 93.333 分。0.30、0.45 mm 才挂。残料厚度是沿导轨法向用精确射线量的，z 700.5、701.5、702.5 三处都是 0.10、0.20、0.30、0.45 mm。</p>
+<p>原因：<code>added_post1 = difference(新, dilate(原, 1))</code>，原塔柱先在 0.2 mm 网格上做 3×3 膨胀，45° 斜面法向 0.28 mm 以内的新料全被抹掉；结构件那几行有精确 B-rep 复算，滚动件这几行没有。bearing_0 的中心离后斜面 6.28 mm，半径 6.5 mm，等于压进斜面 0.22 mm，所以斜面上任何一层残料都会整层和它重叠。</p>
+<p>r2 改成每个滚动件单独建 0.05 mm 网格，不膨胀选列；每条候选做精确复算，射线上“精确新减精确原”的长度要大于 RETAIN_TOL，并且 ±LAT_TOL 四条侧射线都成立，再求间隙。效果：0.10、0.20、0.30、0.45 mm 残料都挂 C2、C4；0.02、0.03 mm 的残料照过。代价是每个样本 45–58 s，r1 是 36–44 s。</p>
+<p>射线审计的相位扫描给出误拒带 0.041–0.050 mm，宽 0.009 mm；均匀残料没有误收带。这和 FDM 精度同量级，接受。</p></div></div></li><li class="step"><div class="num">06</div><div class="main"><div class="label">独立复核（M2、M3）</div><h3>注入痕迹和“不要动”都被指出来</h3><div class="text"><p>M2：起点 STEP 留着注入痕迹。横筋的面是解析平面，z 是 700.000 和 703.000 这样的整数；塔柱同族零件全是 B 样条，上游 z 坐标都带 .0844 尾数。起点 Post1 比未注入版多 6 个解析平面（z=700、z=703、y=±24.5），同族 Post2、Post3、Post4 和 T 形中段的 PLANE 都是 0 个；文件里还有 82 个 z 等于 700 或 703 的点。grep 一下 PLANE 或统计面类型就能定位横筋，不用扫行程。</p>
+<p>修法：横筋先用 <code>BRepBuilderAPI_NurbsConvert</code> 转成 B 样条，z 放到 700.0844–703.0844，外形对齐上游已有特征（台阶 y 23.4551，斜面 y = x − 25.0937）；泄露扫描加痕迹检查（解析面数量不能比未注入版多，新坐标不能有 ≤ 6 位小数）。r2 起点是 438 个 B 样条加 5 个平面，那 5 个是 M08 齿条铣削的切口，和参考件相同；新增 16 个顶点都在网格上。</p>
+<p>M3：正文写“没有问题的地方不要动”，但必过项只护住接口、导轨、齿条和电缆通道。rv_regroove_cleaner 把两条槽贴侧壁的 1.7 mm 台阶在 z 682–862 整段切成直斜面，比参考解多切 1348 mm³，所有必过项都过，得 95.646。r2 把这半句挪进品味提示段，无提示版的 W5 就成了涌现品味项。</p>
+<p>S1–S7 也处理了：W5 改精确射线求对称差、W4 满分点改到 0.25 mm、W4 出处写全、品味提示去掉点题说法、白盒梳齿由 0.05 mm 网格堵上、记录更正、0.04 mm 薄膜写进 coverage。</p></div></div></li><li class="step"><div class="num">07</div><div class="main"><div class="label">定稿</div><h3>24/24，G8 pass，定 mid</h3><div class="text"><p>r2 的 24 个样本在两个平台 24/24 符合预期，参考解 100，Opus 100，Sonnet 挂 C2、C4 得 0。权重 W1:W2:W3:W4:W5 = 2:1:1:3:3，冻结。</p>
+<p>射线审计 G8 判 pass：roll_added 没有误收缺陷，误拒带 0.041–0.050 mm；W4、W5 只影响品味分。check.py 哈希 77ab7040…，登记表合成哈希 d2949933…，复核独立重算一致。</p>
+<p>已知局限：滚动件对另加的塔柱端挡件只按栅格判，方向是误拒；W5 对贴着坐标轴的薄改动受网格相位影响，最多约 3 分；横筋面参数区间不对称，取证信号很弱；SolidWorks 交叉核验没做。</p>
+<p>两题必须放在同一个划分里；PROBE.md 末尾和 trial_lines 里有一句“不要放进同一个划分”，和确认书、BUILD_REPORT 相反，这里按确认书写，两处说法不一致。</p></div></div></li></ol></section>
+<div class="lesson"><div class="eyebrow">看点</div><p>注入题的关键是让缺陷只在行程中段出现：0 位、两端和整百位置都干净，抽查步长大于碰撞区间（约 15 mm）就查不到。Opus 用连续区间扫描找到，Sonnet 用约 100 mm 步长抽查就漏了。</p>
+<p>复核又把“判分器会不会漏掉贴着导轨面的薄皮”补上：0.10、0.20 mm 的残料原本能拿 93.333 分，改成每个滚动件 0.05 mm 网格加五条精确射线后才判挂。剩下的误拒带 0.041–0.050 mm 只有 0.009 mm 宽，低于 FDM 精度，作为已知局限接受。</p></div>
+<section><h3>出处</h3><div class="srcs"><span>C/hp_inj_alohamini_rail_web/CONFIRM.md</span><span>C/hp_inj_alohamini_rail_web/PROBE.md</span><span>C/hp_inj_alohamini_rail_web/BUILD_REPORT.md</span><span>C/hp_inj_alohamini_rail_web/REPORT.md（独立复核 r1）、AUDIT.md（射线审计）</span><span>C/hp_inj_alohamini_rail_web/task.md</span><span>C/claude_trials/trial_runs.jsonl（inj_alohamini 各行）</span><span>上游 liyiteng/AlohaMini 提交 17c6a98d</span></div><p class="muted" style="font-size:.84rem">C/ 指 Omnifex 工程里的 data/answer_mining_20261107/construct/；其余 data/ 路径相对项目根目录，为本地证据索引。原生文件渲染与按证据绘制的示意图在各图注中区分。</p></section>
+<nav class="pager"><a href="oas-board-review.html"><span class="eyebrow">上一个</span><span>OAS 投板前审板：三处缺陷各在一层</span></a><a href="bonanza-fpc.html"><span class="eyebrow">下一个</span><span>30 脚 FPC 反接：两个变体都定 easy</span></a></nav>
+<footer class="site"><a href="./">全部案例</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+<script>
+document.querySelectorAll('.compare input[type=range]').forEach(function (r) {
+  var box = r.closest('.compare');
+  function set() { box.style.setProperty('--pos', r.value + '%'); }
+  r.addEventListener('input', set); set();
+});
+document.querySelectorAll('model-viewer').forEach(function (mv) {
+  mv.addEventListener('load', function () { mv.classList.add('is-loaded'); });
+  mv.addEventListener('error', function () { mv.classList.remove('is-loaded'); });
+});
+document.querySelectorAll('.mvtabs').forEach(function (tabs) {
+  var mv = document.getElementById(tabs.dataset.for);
+  tabs.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      tabs.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      mv.classList.remove('is-loaded');
+      mv.setAttribute('src', b.dataset.src);
+      mv.setAttribute('alt', b.textContent + ' · 3D 模型');
+      var fallback = mv.parentElement.querySelector('.model-fallback');
+      if (b.dataset.poster) {
+        mv.setAttribute('poster', b.dataset.poster);
+        fallback.src = b.dataset.poster;
+        fallback.alt = b.textContent + ' · 静态预览';
+      }
+      var cap = document.getElementById(tabs.dataset.for + '-cap');
+      if (cap) cap.innerHTML = b.dataset.cap + '（可拖动旋转、滚轮缩放）';
+    });
+  });
+});
+</script>
+</body>
+</html>

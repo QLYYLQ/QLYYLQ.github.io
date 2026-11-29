@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IP2366 控制区补全：两代模型都挂 · IP2366 140 W 充电模块（D5012 公开副本）</title>
+<meta name="description" content="D5012 补全题 ip2366_ctrl：把 U1 和周边 22 个阻容的 layout 删掉让模型补回。QFN-40、0.4 mm 脚距、62 处连接，Sonnet 和 Opus 都因未连接失败，参考解 93.63 分。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>ip2366-ctrl</span></div>
+  <div class="eyebrow">模型真做不到的 · IP2366 140 W 充电模块（D5012 公开副本）</div>
+  <h1>IP2366 控制芯片区删掉 layout 再补回：Sonnet 和 Opus 都没连完</h1>
+  <div class="chips"><span class="chip dom">PCB</span><span class="chip">难</span><span class="chip bad">Sonnet 未通过</span><span class="chip bad">Opus 未通过</span><span class="chip warn">定档 hard</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>结论是 hard 成立：Sonnet 和 Opus 都没把 U1 周边的连接补完。这是 D5012 补全题第一批里的 ip2366_ctrl：从公开脱敏副本建题，把 IP2366 控制芯片区（U1 加 22 个阻容，共 23 件）的 layout 删掉，23 件挪到板框外，原来连它们的走线和过孔也删除，模型要摆回板内并按原理图补齐。起点 DRC 报 62 处未连接；另有 17 条大于 5 mm 的边界长线在区域外被整条剪掉，最长 69.1 mm。参考解是原布局，93.63 分。</p>
+<p>开发期试探、单次、Claude Code 子 agent（Sonnet）先跑，不是正式排行：72 次工具调用、5862 秒，0 分。自动检查挂 C3（18 处未连接）、C4（新增 1 处 clearance）、C7（少 1 个 GND 过孔）、C8（C15 出板）。它用 Freerouting 剩 74 处没布通，自写栅格布线器最后还剩 11 处信号开路，另有 GND 脚没接上铺铜。</p>
+<p>开发期试探、单次、Claude Code 子 agent（Opus）随后跑：112 次工具调用、15101 秒（约 4.2 小时），也是 0 分。自动检查挂 C3：4 根信号线 U1_33、U1_15、U1_13、U1_28 没连上，另有 C17.2 的 GND 焊盘没接；用 .8b 重判结论不变。U1 回到了原位，但周围阻容摆得把几个引脚的扇出路径堵死；自写栅格布线器加拆线重布最好剩 4 根，Freerouting 跑了 5 次，每次剩 15 处以上。</p>
+<p>难点不在“藏得深”，而在挤满的芯片周边要把摆放和布线一起规划。同一批的第二道 ip2366_pwr（四开关升降压的功率级）作对照：Sonnet 单次试探通过，93.06 分（60 次工具调用、1469 s；0.4 mm 脚距的引脚也引出来了，没加缝合过孔，W11 得 0），定 easy。同样是补全，功率级不挤，控制区挤。</p></div>
+</header>
+<div class="figures"><div><span class="v">23</span><span class="k">被挪出板外的元件（U1 加 22 个阻容）</span></div><div><span class="v">62</span><span class="k">起点 DRC 未连接，也就是要补的连接数</span></div><div><span class="v">18</span><span class="k">Sonnet 交付的 C3 未连接</span></div><div><span class="v">4</span><span class="k">Opus 交付没连上的信号线</span></div><div><span class="v">5</span><span class="k">Opus 重跑 Freerouting 的次数，每次剩 15 处以上</span></div><div><span class="v">4.2 h</span><span class="k">Opus 这次试探的用时（15101 秒）</span></div></div>
+<section><h2><span class="no">题</span>题目</h2><p>题面给的是 D5012 公开脱敏副本里的 IP2366 140 W 充电模块，双层，约 61 × 31 mm。一次误操作把 U1 和周边 22 个阻容挪到板框外，原来连它们的走线和过孔也删了；元件、封装、网络都还在。</p><div class="ticket"><div class="k">起点</div><div>U1（IP2366，QFN-40，5 × 5 mm，0.4 mm 脚距）和 22 个阻容共 23 件全部在正面，被挪到板框右侧待摆区；起点 89 个封装、221 段走线、102 个过孔、41 块铺铜，DRC 62 处未连接。</div><div class="k">要做</div><div><ul><li>把 23 件摆回板内，全部连通，不留飞线。</li><li>不能改电路：不加件、不删件、不换封装、不改焊盘、不改值。</li><li>23 件以外的元件不挪、不转、不换面；已有走线、过孔、铺铜、板框保持原样。</li><li>新件的 courtyard 不重叠、焊盘和 courtyard 不出板；新铜不能带 DRC 错误。</li></ul></div><div class="k">边界网</div><div>17 条大于 5 mm 的边界长线在区域外被整条剪掉，要跨板重连，最长 R12_1 69.1 mm。</div><div class="k">判分</div><div>自动检查 C0–C8 必过，W1–W8 加权；参考解是原布局，93.63 分。题面用板上实际最细线 0.2 mm 作线宽下限。</div></div></section>
+<section><h2><span class="no">过程</span>一步一步</h2><ol class="steps"><li class="step"><div class="num">01</div><div class="main"><div class="label">建题</div><h3>删掉 U1 周边 23 件，起点留下 62 处未连接</h3><div class="text"><p>建题时把 IP2366 控制区整块删掉：删 324 段走线、43 个过孔，0 块铺铜、0 个铜层图形；23 件挪到板框外，转角归零。起点剩 89 个封装、221 段走线、102 个过孔、41 块铺铜，DRC 62 处未连接。</p>
+<p>区域外的 17 条边界长线也被整条剪掉，最长 R12_1 69.1 mm。参考解就是原布局重灌铜，DRC 0 处未连接，自动检查 93.6279 分。</p>
+<p>建题报告明确说这一轮没有独立复核、没有模型试做，权重未冻结；只有 verify_pkg 的独立重算，本题通过。</p></div><div class="tablebox"><table><thead><tr><th>检查</th><th>查什么</th><th>结果</th><th>说明</th></tr></thead><tbody><tr><td class="id">verify</td><td>独立重算</td><td class="st"><span class="chip good">通过</span></td><td>verify_pkg --regrade 逐样本重判，14 道 ok；本题参考解 93.6279</td></tr></tbody></table></div></div></li><li class="step"><div class="num">02</div><div class="main"><div class="label">对比</div><h3>起点与 Opus 交付：U1 周围还是开路线</h3><div class="text"><p>左图是题面起点，U1 和周边 23 件已经被挪到板框外，区域内只剩飞线；右图是 Opus 的交付，U1 回到原位，但周围仍有 4 根信号线和 C17.2 的 GND 没连上。</p></div><figure><div class="compare" style="--pos:50%"><img src="img/ip2366-ctrl/start.svg" alt="题面起点（周边已删）"><div class="after"><img src="img/ip2366-ctrl/opus_end.svg" alt="Opus 试探交付（4 根信号线开路）"></div><div class="bar"></div><span class="tag l">题面起点（周边已删）</span><span class="tag r">Opus 试探交付（4 根信号线开路）</span><input type="range" min="0" max="100" value="50" aria-label="拖动对比" id="cmp1"></div><figcaption>同一裁剪范围（全板加右侧）。左图：U1 和 22 个阻容被挪到板框右侧外面，青色线是 62 处未连接；右图：Opus 交付，U1 回到原位，KiCad DRC 仍报 4 处信号未连接（青色线），判分器另记 C17.2 的 GND 焊盘没接。</figcaption></figure><figure><div class="frame"><a href="img/ip2366-ctrl/opus_zoom.svg" title="打开原图"><img src="img/ip2366-ctrl/opus_zoom.svg" alt="Opus 交付，U1 周围放大：QFN-40 的 0.4 mm 脚距四周挤满阻容，剩下的四处未连接（青色）都在这里。" loading="lazy"></a></div><figcaption>Opus 交付，U1 周围放大：QFN-40 的 0.4 mm 脚距四周挤满阻容，剩下的四处未连接（青色）都在这里。</figcaption></figure></div></li><li class="step"><div class="num">03</div><div class="main"><div class="label">Sonnet</div><h3>Sonnet 0 分：C3 18 处未连接，Freerouting 剩 74 处</h3><div class="text"><p>开发期试探、单次、Claude Code 子 agent（Sonnet）：72 次工具调用、5862 秒，0 分。自动检查挂 C3（18 处未连接）、C4（新增 1 处 clearance）、C7（少 1 个 GND 过孔）、C8（C15 出板）。</p>
+<p>它先试 Freerouting，剩 74 处没布通；改写栅格布线器后最好剩 11 处信号开路，另有 GND 脚没接上铺铜。</p></div><div class="tablebox"><table><thead><tr><th>检查</th><th>查什么</th><th>结果</th><th>说明</th></tr></thead><tbody><tr><td class="id">C3</td><td>连通性</td><td class="st"><span class="chip bad">不过</span></td><td>18 处未连接</td></tr><tr><td class="id">C4</td><td>DRC</td><td class="st"><span class="chip bad">不过</span></td><td>新增 1 处 clearance</td></tr><tr><td class="id">C7</td><td>保留过孔</td><td class="st"><span class="chip bad">不过</span></td><td>少 1 个 GND 过孔</td></tr><tr><td class="id">C8</td><td>在板内</td><td class="st"><span class="chip bad">不过</span></td><td>C15 出板</td></tr></tbody></table></div></div></li><li class="step"><div class="num">04</div><div class="main"><div class="label">Opus</div><h3>Opus 0 分：4 根信号线开路，4.2 小时没连完</h3><div class="text"><p>开发期试探、单次、Claude Code 子 agent（Opus）：112 次工具调用、15101 秒（约 4.2 小时），0 分。自动检查挂 C3：U1_33、U1_15、U1_13、U1_28 四根信号线没连上，另有 C17.2 的 GND 焊盘没接。</p>
+<p>U1 回到了原位，但它把周围阻容摆得把 U1 几个引脚的扇出路径堵死。自写栅格布线器加拆线重布最好剩 4 根；Freerouting 跑了 5 次，每次剩 15 处以上。</p>
+<p>用判分器 .8b 重判，结论不变；原先记的“GND 铺铜孤岛”落实为 C17.2 没连上，属于真缺陷，不是浮空碎铜。</p></div><div class="tablebox"><table><thead><tr><th>检查</th><th>查什么</th><th>结果</th><th>说明</th></tr></thead><tbody><tr><td class="id">C3</td><td>4 根信号线与 C17.2 GND</td><td class="st"><span class="chip bad">不过</span></td><td>U1_33、U1_15、U1_13、U1_28 开路；C17.2 未接</td></tr></tbody></table></div></div></li><li class="step"><div class="num">05</div><div class="main"><div class="label">定档</div><h3>两道都挂，定 hard；功率级对照是 easy</h3><div class="text"><p>自动检查两轮都是 0 分：Sonnet 的 C3 18 处未连接、C4、C7、C8，以及 Opus 的 C3 四根信号线，都成立，所以定 hard。这不是题面没说清，也不是判分器误判，是模型确实没把连接补完。</p>
+<p>难点是挤满的芯片周边：U1 是 QFN-40、0.4 mm 脚距，周围 22 个阻容和 17 条跨板长线，摆放时就要给扇出留路；Opus 把 U1 放回原位却堵死扇出，是这一类难点的直接证据。</p>
+<p>对照：同批第二道 ip2366_pwr（功率级）Sonnet 一次通过，93.06 分，定 easy（同一轮开发期探针里 DeepSeek 在这道上失败，见“DS 能不能替代 Sonnet 当难度探针”）。</p></div></div></li></ol></section>
+<div class="lesson"><div class="eyebrow">看点</div><p>这道题挡住的是布局和布线一起规划的能力，不是“藏得深”的检查。芯片放回原位不等于做对：周围阻容一旦把扇出路径堵死，后面再补线也补不回来。</p>
+<p>Sonnet 和 Opus 都挂在未连接上，Opus 用了 4.2 小时、Freerouting 5 次仍剩 4 根；这类失败比“没找到某个隐藏缺陷”更稳定，也更接近真实 PCB 工作。</p>
+<p>同一块板上，功率级补全 Sonnet 一次就过，控制区补全两代模型都不行：决定难度的是周边有多挤，而不是“补全”这个题型。</p></div>
+<section><h3>出处</h3><div class="srcs"><span>C/d5012_completion/ip2366_ctrl/BUILD_REPORT.md</span><span>C/d5012_completion/BATCH_REPORT.md</span><span>C/claude_trials/trial_runs.jsonl（cp_pcb_ip2366_ctrl、ip2366_pwr 各行）</span><span>本页的板图只用 D5012 公开脱敏副本里的文件渲染</span></div><p class="muted" style="font-size:.84rem">C/ 指 Omnifex 工程里的 data/answer_mining_20261107/construct/；其余 data/ 路径相对项目根目录，为本地证据索引。原生文件渲染与按证据绘制的示意图在各图注中区分。</p></section>
+<nav class="pager"><a href="pwrman-bus-sag.html"><span class="eyebrow">上一个</span><span>母线跌落限流：两个暗坑叠在一起</span></a><a href="ds-probe-calibration.html"><span class="eyebrow">下一个</span><span>DS 不能替代 Sonnet 当难度探针</span></a></nav>
+<footer class="site"><a href="./">全部案例</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+<script>
+document.querySelectorAll('.compare input[type=range]').forEach(function (r) {
+  var box = r.closest('.compare');
+  function set() { box.style.setProperty('--pos', r.value + '%'); }
+  r.addEventListener('input', set); set();
+});
+document.querySelectorAll('model-viewer').forEach(function (mv) {
+  mv.addEventListener('load', function () { mv.classList.add('is-loaded'); });
+  mv.addEventListener('error', function () { mv.classList.remove('is-loaded'); });
+});
+document.querySelectorAll('.mvtabs').forEach(function (tabs) {
+  var mv = document.getElementById(tabs.dataset.for);
+  tabs.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      tabs.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      mv.classList.remove('is-loaded');
+      mv.setAttribute('src', b.dataset.src);
+      mv.setAttribute('alt', b.textContent + ' · 3D 模型');
+      var fallback = mv.parentElement.querySelector('.model-fallback');
+      if (b.dataset.poster) {
+        mv.setAttribute('poster', b.dataset.poster);
+        fallback.src = b.dataset.poster;
+        fallback.alt = b.textContent + ' · 静态预览';
+      }
+      var cap = document.getElementById(tabs.dataset.for + '-cap');
+      if (cap) cap.innerHTML = b.dataset.cap + '（可拖动旋转、滚轮缩放）';
+    });
+  });
+});
+</script>
+</body>
+</html>
