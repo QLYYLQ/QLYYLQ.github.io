@@ -12,6 +12,7 @@ import socketserver
 import subprocess
 import sys
 import threading
+import uuid
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CASES = ROOT / "omnifex" / "cases"
@@ -42,10 +43,10 @@ def first_image(c):
 
 
 def shoot(port, src_rel, out, w, h, fit="cover", pos="center", prof=None):
-    tmp = ROOT / ("_thumb_tmp_%d.html" % os.getpid())
+    tmp = ROOT / ("_thumb_tmp_%d_%s.html" % (os.getpid(), uuid.uuid4().hex[:8]))  # 每次一个新文件名：同名 URL 会被 Chrome 的 HTTP 缓存复用，导致不同案例拿到同一张图
     tmp.write_text(PAGE % (w, h, fit, pos, src_rel), encoding="utf-8")
     png = out.with_suffix(".png")
-    subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--user-data-dir=" + prof,
+    subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--user-data-dir=" + prof, "--disk-cache-size=1", "--aggressive-cache-discard",
                     "--window-size=%d,%d" % (w, h), "--virtual-time-budget=6000", "--screenshot=" + str(png),
                     "http://127.0.0.1:%d/%s" % (port, tmp.name)],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
