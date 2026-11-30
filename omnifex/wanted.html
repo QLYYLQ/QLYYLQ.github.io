@@ -144,6 +144,12 @@ table.summary tr:last-child td{border-bottom:0}
   .task-head h3{font-size:19px}
   .st small{max-width:none}
 }
+details.more{margin-top:12px;border-top:1px solid var(--rule);padding-top:8px}
+details.more summary{cursor:pointer;font-family:var(--font-label);font-weight:600;font-size:14px;color:var(--mask);padding:4px 0}
+.dir{border-top:1px solid var(--rule);padding:10px 0 2px;margin-top:8px}
+.dir h5{font-family:var(--font-label);font-size:14px;margin:0 0 4px}
+.dir p{margin:0 0 6px;font-size:14px}
+.dir .label{margin-right:6px}
 </style>
 </head>
 <body>
@@ -161,16 +167,16 @@ table.summary tr:last-child td{border-bottom:0}
 
 <main class="wrap">
   <section class="sheet">
-    <div class="eyebrow">2026-11-30 · 11 道候选题</div>
+    <div class="eyebrow">2026-11-30 · 54 道候选题</div>
     <h1>参考解需求</h1>
-    <p class="lede">Omnifex 是让 AI 改真实开源项目的电路板和外壳、再自动判分的评测。每道题都需要一份参考解，证明这道题做得出来、判分器也判得对。这页列出的 11 道候选题，目前都还没有能直接用的参考解。其中 4 道准备外包（1 道已定，3 道待定），2 道由 agent 自己做，4 道还在评估，1 道暂不做。每道题写了项目、要改什么、上游答案为什么不能直接用、要交什么文件、怎么验收、需要的技能和工时，方便外部工程师判断能不能接。</p>
+    <p class="lede">Omnifex 是让 AI 改真实开源项目的电路板和外壳、再自动判分的评测。每道题都需要一份参考解，证明这道题做得出来、判分器也判得对。这页列出的 54 道候选题，目前都还没有能直接用的参考解。前 11 道是第一批：4 道准备外包，4 道由 agent 自己做，3 道评估后暂缓或暂不做。后面 43 道（D 组）是以前觉得做不了、现在想找人做的题：要实物、要专家、源格式要人工重建，或者上游答案不能用。每道题写了项目、要改什么、以前为什么没做、要交什么文件、怎么验收、需要的技能和工时，方便外部工程师判断能不能接。</p>
 
     <div class="tblock">
-      <div><b>11</b><span>候选题总数</span></div>
-      <div><b>4</b><span>人力外包：1 已定 + 3 待定</span></div>
-      <div><b>2</b><span>自己做（agent）</span></div>
-      <div><b>4</b><span>评估中</span></div>
-      <div><b>1</b><span>暂不做</span></div>
+      <div><b>54</b><span>候选题总数</span></div>
+      <div><b>43</b><span>人力外包（含 D 组建议 39）</span></div>
+      <div><b>6</b><span>agent（含 D 组建议 2）</span></div>
+      <div><b>2</b><span>D 组待定</span></div>
+      <div><b>3</b><span>评估后暂缓或暂不做</span></div>
     </div>
 
     <div class="hero-grid">
@@ -187,15 +193,15 @@ table.summary tr:last-child td{border-bottom:0}
         <p>先看总表，判断谁做、值不值得做，再读对应小节。状态是当前的安排。验收一栏只写自动检查会看什么，不写判分代码，也不贴参考解。工时标“估”的是按参考解范围另估的，标“记录”的是项目记录里的数。</p>
       </section>
     </div>
-    <p class="note">几处记录互相对不上，页内照实标出：Miniscope 的许可证，ThunderScope、PicoPOST 的档位估计。许可证没查到的写“未核实”。配图只用已发布的案例页里的现成图片，没有新做渲染。</p>
+    <p class="note">几处记录互相对不上，页内照实标出：Miniscope 的许可证，ThunderScope 的档位估计。许可证没查到的写“未核实”。第一批的配图都是案例页已发布的图；D 组另有几张从许可证允许的上游 KiCad 文件新渲染的图。</p>
   </section>
 
   <section class="sheet" id="summary">
     <h2>总表</h2>
-    <p class="note" style="margin-top:0">先人力外包，后 agent，最后是暂不做的；组内大致按价值从高到低。评估中的题写出了建议的做法，是否立项还没定。点编号跳到对应小节。</p>
+    <p class="note" style="margin-top:0">先人力外包，后 agent，再是暂缓或暂不做的，最后是 D 组；组内大致按价值从高到低。点编号跳到对应小节。</p>
     <div class="table-scroll" style="margin-top:14px">
       <table class="summary">
-        <caption class="sr-only">11 道候选题的总表</caption>
+        <caption class="sr-only">54 道候选题的总表</caption>
         <thead>
           <tr>
             <th scope="col">编号</th>
@@ -250,7 +256,7 @@ table.summary tr:last-child td{border-bottom:0}
             <td>8–12 h（记录）</td>
             <td><span class="val val-mid">中</span></td>
           </tr>
-          <tr class="group-row"><td colspan="8">B · agent：自己做 / 评估中（6 道）</td></tr>
+          <tr class="group-row"><td colspan="8">B · agent：自己做（4 道）</td></tr>
           <tr>
             <td><a href="#t-S13G8-03">S13G8-03</a></td>
             <td>ThunderScope Rev5</td>
@@ -266,37 +272,17 @@ table.summary tr:last-child td{border-bottom:0}
             <td>flake 外壳</td>
             <td>修好参数化圆角 / 倒角的拓扑引用，使 KeyboardSize 任意切换都能重建；修不全就缩题。</td>
             <td>agent（自己做）</td>
-            <td><span class="st st-done">自己做（agent）<small>正在复现并尝试重做参考解；修不全就缩题</small></span></td>
+            <td><span class="st st-done">自己做（agent）<small>缩题版参考解已做出；底壳另列外包卡 D-flake</small></span></td>
             <td>机械 CAD</td>
             <td>4–8 h（估）</td>
             <td><span class="val val-high">高</span></td>
           </tr>
           <tr>
-            <td><a href="#t-S12E3-01">S12E3-01</a></td>
-            <td>TDR 采样保持</td>
-            <td>先在 ngspice 里复现 2.2 pF 下缓冲器振荡，再定一组不振荡、关断快速稳定的参考值。</td>
-            <td>agent（建议，未定）</td>
-            <td><span class="st st-eval">评估中<small>正在用 ngspice 复现</small></span></td>
-            <td>原理图、仿真</td>
-            <td>3–6 h（估）</td>
-            <td><span class="val val-mid">中</span></td>
-          </tr>
-          <tr>
-            <td><a href="#t-S4H2b-02">S4H2b-02</a></td>
-            <td>NabuCasa Yellow</td>
-            <td>把 56×56 散热器对准 CM4 SoC，避开 8 条走线、过孔和 C66，DRC 到 0。</td>
-            <td>agent（建议，未定）</td>
-            <td><span class="st st-eval">评估中</span></td>
-            <td>PCB 布线</td>
-            <td>6–10 h（估）</td>
-            <td><span class="val val-mid">中</span></td>
-          </tr>
-          <tr>
             <td><a href="#t-S8A3-02">S8A3-02</a></td>
             <td>PicoPOST</td>
             <td>恢复 rev5 的 ISA 总线复位，同时保持 rev6 兼容，交 PIO 固件参考解。</td>
-            <td>agent（建议，未定）</td>
-            <td><span class="st st-eval">评估中</span></td>
+            <td>agent（自己做）</td>
+            <td><span class="st st-done">自己做（agent）<small>排队建题</small></span></td>
             <td>固件、仿真</td>
             <td>6–10 h（估）</td>
             <td><span class="val val-mid">中</span></td>
@@ -305,13 +291,33 @@ table.summary tr:last-child td{border-bottom:0}
             <td><a href="#t-S4H4c-04">S4H4c-04</a></td>
             <td>LibreSolar PWM 2420</td>
             <td>按 v0.3 板加后续修正，做出比较器分压、滤波和固件增益一致的完整参考。</td>
-            <td>agent（建议，未定）</td>
-            <td><span class="st st-eval">评估中</span></td>
+            <td>agent（自己做）</td>
+            <td><span class="st st-done">自己做（agent）<small>排队建题</small></span></td>
             <td>原理图、PCB 布线、固件、仿真</td>
             <td>8–12 h（估）</td>
             <td><span class="val val-mid">中</span></td>
           </tr>
-          <tr class="group-row"><td colspan="8">C · 暂不做（1 道，留档说明）</td></tr>
+          <tr class="group-row"><td colspan="8">C · 暂缓或暂不做（3 道）</td></tr>
+          <tr>
+            <td><a href="#t-S12E3-01">S12E3-01</a></td>
+            <td>TDR 采样保持</td>
+            <td>先在 ngspice 里复现 2.2 pF 下缓冲器振荡，再定一组不振荡、关断快速稳定的参考值。</td>
+            <td>agent 暂不做</td>
+            <td><span class="st st-pause">评估完，agent 暂不做<small>如有射频实测条件，可外包做实测标定（待定）</small></span></td>
+            <td>原理图、仿真</td>
+            <td>3–6 h（估）</td>
+            <td><span class="val val-mid">中</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-S4H2b-02">S4H2b-02</a></td>
+            <td>NabuCasa Yellow</td>
+            <td>把 56×56 散热器对准 CM4 SoC，避开 8 条走线、过孔和 C66，DRC 到 0。</td>
+            <td>agent（暂缓）</td>
+            <td><span class="st st-pause">评估完，暂缓<small>参考解初稿已有；优先做更难的题</small></span></td>
+            <td>PCB 布线</td>
+            <td>6–10 h（估）</td>
+            <td><span class="val val-mid">中</span></td>
+          </tr>
           <tr>
             <td><a href="#t-S7M04-03">S7M04-03</a></td>
             <td>1590A tremolo</td>
@@ -321,6 +327,437 @@ table.summary tr:last-child td{border-bottom:0}
             <td>原理图、仿真</td>
             <td>6–10 h（估）</td>
             <td><span class="val val-low">低</span></td>
+          </tr>
+          <tr class="group-row"><td colspan="8">D · 以前没做成、想找人做（43 道）</td></tr>
+          <tr>
+            <td><a href="#t-ar4-robot-source">D01</a></td>
+            <td>AR4 六轴机械臂</td>
+            <td>AR4 MK5 用 STL 与 PDF 手册重建六轴机械臂参数化 CAD。</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>机械 CAD、仿真</td>
+            <td>约 60–120 h（估）</td>
+            <td><span class="val val-high">高</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-atlas-charlieplex-to-matrix">D02</a></td>
+            <td>Atlas LED 键盘</td>
+            <td>Atlas 键盘：把 charlieplex 驱动改成矩阵并做可投板参考解</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>PCB 布线、原理图、固件</td>
+            <td>约 40–80 h（估）</td>
+            <td><span class="val val-high">高</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-charybdis-trackball-electronics">D03</a></td>
+            <td>Charybdis trackball 电子部分</td>
+            <td>Charybdis 重做 trackball 板 3.3 V、六针座和 PAW 转接板</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>PCB 布线、原理图、机械 CAD</td>
+            <td>约 40–80 h（估）</td>
+            <td><span class="val val-high">高</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-drive-hardware-hv-gate-clamp">D04</a></td>
+            <td>drive-hardware-dev</td>
+            <td>drive-hardware 高压伺服补栅极上电顺序模型与 Vgs 钳位参考解</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>电源、仿真、原理图、实物测试</td>
+            <td>约 16–24 h（估）</td>
+            <td><span class="val val-high">高</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-dummy-arm-reducer-motor42">D05</a></td>
+            <td>Dummy-Robot</td>
+            <td>Dummy 机械臂换减速器并加长臂，同步运动学与 Motor-42 双编码器板壳。</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>机械 CAD、固件、仿真、PCB 布线、原理图、Altium、实物测试</td>
+            <td>约 200 h（估）</td>
+            <td><span class="val val-high">高</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-echoplayer-headphone-jack-map">D06</a></td>
+            <td>echoplayer</td>
+            <td>echoplayer 实测耳机座触点，修正引脚映射并交付可复核参考解。</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>PCB 布线、原理图、实物测试</td>
+            <td>约 8–12 h（估）</td>
+            <td><span class="val val-high">高</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-electronbot-cam-mic-kicad-servo">D07</a></td>
+            <td>ElectronBot</td>
+            <td>ElectronBot 舵机板加摄像头麦克风，转 KiCad 并修舵机装配与薄壁</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>PCB 布线、原理图、机械 CAD、Fusion、Altium、固件、实物测试</td>
+            <td>约 160 h（估）</td>
+            <td><span class="val val-high">高</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-faze4-arm-limit-switch-cad">D08</a></td>
+            <td>Faze4 六轴机械臂</td>
+            <td>重建 Faze4 六轴机械臂的可编辑 CAD，并补限位开关模型</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>机械 CAD、仿真</td>
+            <td>约 40–80 h（估）</td>
+            <td><span class="val val-high">高</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-flake-bottom-shell">D09</a></td>
+            <td>Flake 分体键盘</td>
+            <td>修好 flake 底壳特征树，使 S/M/L 任意切换三个 Body 都不坏</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>机械 CAD、Fusion</td>
+            <td>约 12–20 h（估）</td>
+            <td><span class="val val-high">高</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-framework-input-modules-pogo-bom-levelshift">D10</a></td>
+            <td>Framework 输入模块（InputModules）</td>
+            <td>Framework 输入模块换 2.0 mm pogo，并处理装配清单与电平适配</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>原理图、PCB 布线</td>
+            <td>约 40–60 h（估）</td>
+            <td><span class="val val-high">高</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-haasoscope-pro-eagle-rework">D11</a></td>
+            <td>Haasoscope Pro</td>
+            <td>Haasoscope Pro：把三个 Eagle 改版做成可判分的 KiCad 参考解</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>原理图、PCB 布线、电源、射频测量、固件</td>
+            <td>约 30–45 h（估）</td>
+            <td><span class="val val-high">高</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-hackberry-left-hand-cad">D12</a></td>
+            <td>HACKberry</td>
+            <td>为 HACKberry 左手版重建机械件，补舵机方向与标定参考</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>PCB 布线、固件、实物测试、机械 CAD</td>
+            <td>约 16–24 h（估）</td>
+            <td><span class="val val-high">高</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-hackrf-rf-rework-and-switch">D13</a></td>
+            <td>HackRF</td>
+            <td>把 HackRF Lollipop 的 Eagle RF 区重排转成 KiCad 并重排</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>原理图、PCB 布线、射频测量</td>
+            <td>约 8–12 h（估）</td>
+            <td><span class="val val-high">高</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-hdmi-pi-lt6911uxc-4k60">D14</a></td>
+            <td>HDMI-PI</td>
+            <td>HDMI-PI 换 LT6911UXC 做 4K60 并补齐原理图缺值</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>原理图、PCB 布线、固件、仿真、射频测量、Altium、实物测试</td>
+            <td>约 160 h（估）</td>
+            <td><span class="val val-high">高</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-koch-v1-1-leader-base-fits">D15</a></td>
+            <td>Koch v1.1</td>
+            <td>Koch v1.1：补齐底座壁厚、沉孔、螺钉可达和 XL330 打印替代件</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>SolidWorks、机械 CAD、实物测试</td>
+            <td>约 60–90 h（估）</td>
+            <td><span class="val val-high">高</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-ktac-tbeam-multi-process-enclosure">D16</a></td>
+            <td>Meshtastic K-TAC T-Beam</td>
+            <td>K-TAC T-Beam 外壳改 SLA 攻丝、打印面板并重排电池包络</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>Fusion、实物测试、机械 CAD</td>
+            <td>约 40–60 h（估）</td>
+            <td><span class="val val-high">高</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-lelamp-structure-source">D17</a></td>
+            <td>LeLamp 台灯机器人</td>
+            <td>把 LeLamp 台灯的 3MF 结构件重建为可编辑 CAD 并验证装配</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>机械 CAD、仿真</td>
+            <td>约 30–60 h（估）</td>
+            <td><span class="val val-high">高</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-miniscope-rigidflex-s1-reference">D18</a></td>
+            <td>Miniscope v4</td>
+            <td>为 Miniscope v4 刚柔结合板补一版可布通、可判分的参考解</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>PCB 布线</td>
+            <td>约 12–20 h（估）</td>
+            <td><span class="val val-high">高</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-splinter-v4-board-case-qmk">D19</a></td>
+            <td>Splinter v3→v4 分体键盘</td>
+            <td>Splinter v4 重画左右板与外壳，并把 QMK 移植到 Liatris。</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>PCB 布线、原理图、固件、机械 CAD</td>
+            <td>约 80–160 h（估）</td>
+            <td><span class="val val-high">高</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-teres-i-keyboard-low-speed-boards">D20</a></td>
+            <td>Olimex TERES-I</td>
+            <td>改 TERES-I 低速键盘板的 GPIO/HID、ISP 排针和线束制造包</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>PCB 布线、原理图、固件、机械 CAD</td>
+            <td>约 40–60 h（估）</td>
+            <td><span class="val val-high">高</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-ubertooth-eagle-rf-boards">D21</a></td>
+            <td>Ubertooth</td>
+            <td>Ubertooth 把两版 Eagle 板转成 KiCad，完成 Broccoli 布局与 3V3 拆分。</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>原理图、PCB 布线、电源、射频测量</td>
+            <td>约 16–24 h（估）</td>
+            <td><span class="val val-high">高</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-xuan-controlunit-32pin-interface">D22</a></td>
+            <td>XUAN</td>
+            <td>XUAN：ControlUnit 40 针接口改 Atlas Pi 32 针并核对整机装配</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>原理图、PCB 布线、机械 CAD、Fusion、Altium、实物测试</td>
+            <td>约 120 h（估）</td>
+            <td><span class="val val-high">高</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-ctrl-foc-lite-i2c-tim3-conflict">D23</a></td>
+            <td>Ctrl-FOC-Lite</td>
+            <td>Ctrl-FOC-Lite 修复 PB5 上 I2C1 与 TIM3 的引脚复用冲突。</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>原理图、PCB 布线、固件、Altium</td>
+            <td>约 40 h（估）</td>
+            <td><span class="val val-mid">中</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-cynthion-r13-s2-reference">D24</a></td>
+            <td>Cynthion r1.3.0</td>
+            <td>Cynthion r1.3.0 缩范围补 USB PHY、电源时序与外壳接地参考解</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>原理图、PCB 布线、电源</td>
+            <td>约 24–40 h（估）</td>
+            <td><span class="val val-mid">中</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-esp32-picodk-imu-fsync-fix">D25</a></td>
+            <td>ESP32-PicoDK</td>
+            <td>ESP32-PicoDK 修复 MPU6050 FSYNC 与 AD0 网络</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>Altium、PCB 布线、固件</td>
+            <td>约 16–24 h（估）</td>
+            <td><span class="val val-mid">中</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-glasgow-vio-short-recovery">D26</a></td>
+            <td>Glasgow</td>
+            <td>Glasgow Vio 短路恢复：复现台架三现象并交付修复参考解</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>电源、仿真、原理图、实物测试</td>
+            <td>约 20–28 h（估）</td>
+            <td><span class="val val-mid">中</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-helloword-keyboard-manufacturing-fixes">D27</a></td>
+            <td>HelloWord-Keyboard</td>
+            <td>修复 HelloWord 键盘的钻孔层、铣槽宽度、轴座方向和电气问题</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>PCB 布线、原理图、实物测试</td>
+            <td>约 100 h（估）</td>
+            <td><span class="val val-mid">中</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-holocubic-mainboard-power-imu-ironman">D28</a></td>
+            <td>HoloCubic</td>
+            <td>修 HoloCubic 主板 MPU6050 与 LDO，重建 Ironman 外壳</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>原理图、PCB 布线、电源、机械 CAD、Altium、实物测试</td>
+            <td>约 100 h（估）</td>
+            <td><span class="val val-mid">中</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-jubilee-v6-fan-shroud">D29</a></td>
+            <td>Jubilee</td>
+            <td>Jubilee：量出 V6 调高行程，改风扇罩并交付不干涉参考解</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>机械 CAD、实物测试</td>
+            <td>约 10–14 h（估）；含行程查证或实测、STL 重建和扫掠验证。</td>
+            <td><span class="val val-mid">中</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-mmm-flex-encoder-3d">D30</a></td>
+            <td>Mighty-Micro-Motors 柔性编码板</td>
+            <td>Mighty-Micro-Motors 柔性编码板 3D 弯折与装配参考解</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>机械 CAD、仿真、PCB 布线</td>
+            <td>约 40–80 h（估）</td>
+            <td><span class="val val-mid">中</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-moteus-r4-eagle-recovery">D31</a></td>
+            <td>moteus</td>
+            <td>为 moteus r4 Eagle 线补一版可布通、可导入 KiCad 的参考解</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>原理图、PCB 布线、电源</td>
+            <td>约 24–36 h（估）</td>
+            <td><span class="val val-mid">中</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-neurband-revc-assembly">D32</a></td>
+            <td>neurband</td>
+            <td>neurband Rev C 转板并改壳，验证竖插折叠装配与耳座。</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>PCB 布线、机械 CAD</td>
+            <td>约 20–28 h（估）</td>
+            <td><span class="val val-mid">中</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-open-servo-core-wide-code-cal">D33</a></td>
+            <td>open-servo-core</td>
+            <td>台架标定 open-servo-core 的 ADC 宽码表，并补六个消费者的补偿</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>固件、实物测试、仿真</td>
+            <td>约 24–32 h（估）</td>
+            <td><span class="val val-mid">中</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-ottercam-mipi-lane-map">D34</a></td>
+            <td>OtterCam-s3</td>
+            <td>为 OtterCam 取得 OS05A10 引脚表并重布五对 MIPI 线</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>PCB 布线</td>
+            <td>约 12–16 h（估）</td>
+            <td><span class="val val-mid">中</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-pslab-external-power-reference">D35</a></td>
+            <td>PSLab</td>
+            <td>为 PSLab 外部供电电路补一版可检查的原理图参考</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>原理图、电源</td>
+            <td>约 8–12 h（估）</td>
+            <td><span class="val val-mid">中</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-reachy-mini-stewart-linkage">D36</a></td>
+            <td>Reachy Mini</td>
+            <td>为 Reachy Mini 校核 Stewart 连杆、相机遮光罩和头部/天线限幅</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>仿真、固件、机械 CAD</td>
+            <td>约 40–60 h（估）</td>
+            <td><span class="val val-mid">中</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-sesame-power-board-v31">D37</a></td>
+            <td>Sesame 机器人分电板</td>
+            <td>修 Sesame 分电板 V3 的 USB-C PD 枚举与电池座反接</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>PCB 布线、原理图</td>
+            <td>约 20–40 h（估）</td>
+            <td><span class="val val-mid">中</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-uc2-opto-mechanical-modules">D38</a></td>
+            <td>UC2 模块化光学/显微系统</td>
+            <td>改造 UC2 的目镜、相机和 Z 台模块并重建参数化模型</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>仿真、机械 CAD</td>
+            <td>约 48–72 h（估）</td>
+            <td><span class="val val-mid">中</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-voron-trident-tap-mechanical">D39</a></td>
+            <td>Voron</td>
+            <td>Voron Trident/Tap 从 STL 重建支架与 r1，补装平、倒角参考解</td>
+            <td>人力外包</td>
+            <td><span class="st st-wait">人力外包（待接）</span></td>
+            <td>仿真、固件、实物测试、机械 CAD</td>
+            <td>约 12–16 h（估）</td>
+            <td><span class="val val-mid">中</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-cycloid-nano-planetary-reducer">D40</a></td>
+            <td>CycloidAcuratorNano</td>
+            <td>CycloidAcuratorNano 补同尺寸行星减速器，保持外壳与接口</td>
+            <td>待定</td>
+            <td><span class="st st-eval">待定</span></td>
+            <td>机械 CAD、仿真、实物测试</td>
+            <td>约 60 h（估）</td>
+            <td><span class="val val-mid">中</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-pocketpd-smt-position-package">D41</a></td>
+            <td>PocketPD</td>
+            <td>PocketPD：补可复核的 SMT 贴装坐标包和参数化外壳</td>
+            <td>待定</td>
+            <td><span class="st st-eval">待定</span></td>
+            <td>PCB 布线、原理图、机械 CAD</td>
+            <td>约 8–16 h（估）</td>
+            <td><span class="val val-mid">中</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-ethersweep-v4-routing-finish">D42</a></td>
+            <td>Ethersweep</td>
+            <td>补完 Ethersweep v4 剩余 12 条未连，处理 116 条网络冲突</td>
+            <td>agent</td>
+            <td><span class="st st-done">agent 可做</span></td>
+            <td>PCB 布线</td>
+            <td>约 8–12 h（估）</td>
+            <td><span class="val val-mid">中</span></td>
+          </tr>
+          <tr>
+            <td><a href="#t-hqdd1-can-daisy-chain">D43</a></td>
+            <td>hqdd1</td>
+            <td>hqdd1 把单 CAN 插座扩成菊链，同步原理图、PCB 与制造包。</td>
+            <td>agent</td>
+            <td><span class="st st-done">agent 可做</span></td>
+            <td>PCB 布线、原理图、固件、实物测试</td>
+            <td>约 12–20 h（估）</td>
+            <td><span class="val val-mid">中</span></td>
           </tr>
         </tbody>
       </table>
@@ -628,8 +1065,8 @@ table.summary tr:last-child td{border-bottom:0}
   <section class="group" id="agent">
     <div class="group-head">
       <span class="group-no">B</span>
-      <h2>agent：自己做 / 评估中</h2>
-      <p>ThunderScope 和 flake 已决定由 agent 自己做；另外四道在评估，记录建议交给 agent，是否立项待定。</p>
+      <h2>agent：自己做</h2>
+      <p>ThunderScope 和 flake 已决定由 agent 自己做；TDR 和 Yellow 已评估完，移到 C 组；PicoPOST 和 LibreSolar 排队建题，也由 agent 自己做。</p>
     </div>
 
     <article class="task sheet" id="t-S13G8-03">
@@ -699,9 +1136,9 @@ table.summary tr:last-child td{border-bottom:0}
         <div class="task-id">S12C3-01</div>
         <div>
           <h3>flake 外壳：任意 KeyboardSize 切换下的参数化圆角 / 倒角</h3>
-          <p class="task-sub">FreeCAD 特征树题；上游说修好了，但 0↔2 直接跳变仍坏。</p>
+          <p class="task-sub">FreeCAD 特征树题；上游只修好了 1→2 的顶板，底壳和 0↔2 跳变仍坏。缩题为顶壳和定位板。</p>
         </div>
-        <span class="st st-done">自己做（agent）<small>正在复现并尝试重做参考解；修不全就缩题</small></span>
+        <span class="st st-done">自己做（agent）<small>缩题版参考解已做出；底壳完整修复另列外包卡 D-flake</small></span>
       </header>
       <div class="task-meta">
         <div><span class="label">给谁做</span><b>agent（自己做）</b></div>
@@ -710,7 +1147,7 @@ table.summary tr:last-child td{border-bottom:0}
         <div><span class="label">价值</span><b>高</b><span class="small">唯一真正的 GUI 特征树题</span></div>
       </div>
 
-      <p class="project-line"><span class="label">项目</span> Flake 分体键盘<span class="sep">·</span><span class="label">上游仓库</span> <code>lever-tech/flake</code><span class="sep">·</span><span class="label">许可证</span> 未核实（记录里没有写）</p>
+      <p class="project-line"><span class="label">项目</span> Flake 分体键盘<span class="sep">·</span><span class="label">上游仓库</span> <code>lever-tech/flake</code><span class="sep">·</span><span class="label">许可证</span> CERN-OHL-W-2.0</p>
 
       <h4>背景</h4>
       <p>Flake 是分体键盘，外壳用 FreeCAD 参数化建模，支持 S / M / L 三种尺寸（KeyboardSize 0 / 1 / 2）。顶壳的圆角和倒角绑定在会随尺寸移动的边上；尺寸一变，引用就失效。上游 issue #15 报的就是顶板从 M 切到 L 时 Chamfer002 重算失败。上游 PR #17 声称修好了这个问题。</p>
@@ -724,7 +1161,7 @@ table.summary tr:last-child td{border-bottom:0}
         </ul>
       </div>
 
-      <p class="note" style="margin:0 0 14px">进展：正在复现上游的失败，并尝试重做参考解；修不全就缩小题面，缩题会写进题面。</p>
+      <p class="note" style="margin:0 0 14px">进展：已在 FreeCAD 1.1.4 复现，并做出缩题版参考解：顶壳和定位板（左右各一）在 S / M / L 之间任意切换都不坏，与上游 STEP 一致，顶壳体积最大误差约 0.033 mm³。底壳没有修好：一串旧的面和边引用连锁失效，上游 ad9a374 也没修；这部分完整修复单列为人力外包候选（见 D 组 flake 底壳）。缩题会写进题面。上游 ad9a374 只修好了 1→2 的定位板；0↔2 跳变时倒角仍会失效，M 尺寸下 Chamfer004 从打开起就是无效状态。</p>
 
       <div class="twocol">
         <section>
@@ -756,140 +1193,20 @@ table.summary tr:last-child td{border-bottom:0}
 
       <p class="case-link">相关链接：<a href="https://github.com/lever-tech/flake/issues/15">issue #15</a> · <a href="https://github.com/lever-tech/flake/pull/17">PR #17</a> · <a href="https://github.com/lever-tech/flake/blob/ad9a374/enclosure/Enclosure.FCStd">Enclosure.FCStd</a></p>
     </article>
-    <article class="task sheet" id="t-S12E3-01">
-      <header class="task-head">
-        <div class="task-id">S12E3-01</div>
-        <div>
-          <h3>TDR 采样保持：2.2 pF 下不振荡，关断后快速稳定</h3>
-          <p class="task-sub">先用 ngspice 复现，再定参考值；只有瞬态仿真看得见。</p>
-        </div>
-        <span class="st st-eval">评估中<small>正在用 ngspice 复现</small></span>
-      </header>
-      <div class="task-meta">
-        <div><span class="label">给谁做</span><b>agent（建议，未定）</b></div>
-        <div><span class="label">技能</span><b>原理图、仿真</b></div>
-        <div><span class="label">工时</span><b>3–6 h（估）</b><span class="small">先花 2–3 h 复现</span></div>
-        <div><span class="label">价值</span><b>中</b><span class="small">只有瞬态仿真看得出</span></div>
-      </div>
-
-      <p class="project-line"><span class="label">项目</span> TDR 时域反射计<span class="sep">·</span><span class="label">上游仓库</span> <code>MR-DOS/TDR_diploma_thesis</code><span class="sep">·</span><span class="label">许可证</span> 未核实（记录里没有写）</p>
-
-      <h4>背景</h4>
-      <p>这是一个毕业设计里的 TDR（时域反射计）硬件。采样保持缓冲器是 BF998 源极跟随器；采样桥 U208 关断后，由采样电容 C230 保持电压。修复前 C230 是 1.2 pF，原理图上已经写着“C230&gt;1p5 makes the buffer unstable”。上游 855cdcf 把 C230 改成 2.2 pF，并新增 R249=39 Ω、R250=120 Ω、R251=27 Ω 的阻尼 / 反馈网络。</p>
-
-      <div class="callout">
-        <h4>上游现在的情况，以及为什么不能直接当答案</h4>
-        <ul>
-          <li>KiCad 答案值（2.2 pF / 39 / 120 / 27 Ω）和论文最终 LTspice 值（3.3 pF / 27 / 220 / 30 Ω）不一致，参考解到底用哪一组要先定。</li>
-          <li>LTspice 仿真文件 <code>BF998.lib</code> 和 <code>Draft20.asc</code> 是答案提交 8 分钟后的 4c96ee2 才加的，起点和答案提交里都没有，无法直接复现“起点振荡、答案稳定”。</li>
-          <li>论文说 C230 大于 1.5 pF 时缓冲器在实测中振荡，随后由仿真确认；最终缓冲器 6 dB 带宽约 5.9 GHz、整条链约 1.93 GHz。这些是论文和提交说明里的事实，不是本页跑出来的结果。</li>
-        </ul>
-      </div>
-
-      <div class="twocol">
-        <section>
-          <h4>参考解要做什么</h4>
-          <ul>
-            <li>把 <code>Draft20.asc</code> 转成 ngspice，补 BF998 模型；先复现起点在 2.2 pF 下振荡、候选答案稳定。</li>
-            <li>在 2.2 pF / 3.3 pF 两组值之间扫描 C230 和阻尼网络，定一组满足“不振荡 + 关断快速稳定 + 带宽 / 隔离”的参考。</li>
-            <li>把仿真文件、模型和阈值出处落盘；如果复现不了，评估结论要写“记录不足”，不能硬定参考。</li>
-          </ul>
-        </section>
-        <section>
-          <h4>要交的文件</h4>
-          <ul>
-            <li>KiCad 原理图 / PCB（至少是采样保持部分的网表），以及最终选定的元件值说明。</li>
-            <li>ngspice 网表、BF998 模型、10 ns 瞬态和 AC 扫频的输入文件。</li>
-            <li>仿真日志和波形数据；参考值、阈值和出处的说明文档。</li>
-          </ul>
-        </section>
-      </div>
-
-      <div class="accept">
-        <h4>怎么验收（判分思路，不写代码）</h4>
-        <ul>
-          <li>10 ns 瞬态、最大步长 100 ps：关断后 2 ns 内过冲小于 5%，随后 8 ns 内包络衰减到 1% 以下，没有持续振荡。</li>
-          <li>AC 扫频 1 kHz–10 GHz：缓冲器 6 dB 带宽不低于 5.9 GHz，整链不低于 1.93 GHz。</li>
-          <li>关断桥馈通不差于原来的 1.2 pF / HSMS-282P 设计；品味项看阻尼网络是否额外牺牲带宽 / 噪声、是否把源极偏置拖出线性区、阻尼元件是否尽量少。</li>
-        </ul>
-      </div>
-
-      <p class="case-link">相关链接：<a href="https://github.com/MR-DOS/TDR_diploma_thesis/blob/855cdcf3818926b5a5c2f7c15b07f368b389fd2b/LaTeX/diplomova_prace_3_popis_zapojeni.tex">论文第 3 章</a> · <a href="https://github.com/MR-DOS/TDR_diploma_thesis/blob/e979c85628abdb6901d669fa1695a987afe31b52/Hardware/generator_sampler.sch">改前原理图</a></p>
-    </article>
-    <article class="task sheet" id="t-S4H2b-02">
-      <header class="task-head">
-        <div class="task-id">S4H2b-02</div>
-        <div>
-          <h3>NabuCasa Yellow：56×56 散热器对准 CM4 SoC</h3>
-          <p class="task-sub">SoC 中心只在 CM4 手册 Figure 4 里；推钉孔不能压走线、过孔和 C66。</p>
-        </div>
-        <span class="st st-eval">评估中</span>
-      </header>
-      <div class="task-meta">
-        <div><span class="label">给谁做</span><b>agent（建议，未定）</b></div>
-        <div><span class="label">技能</span><b>PCB 布线</b></div>
-        <div><span class="label">工时</span><b>6–10 h（估）</b></div>
-        <div><span class="label">价值</span><b>中</b><span class="small">图里读尺寸 + 散热器定位</span></div>
-      </div>
-
-      <p class="project-line"><span class="label">项目</span> Home Assistant Yellow（CM4 载板）<span class="sep">·</span><span class="label">上游仓库</span> <code>NabuCasa/yellow</code><span class="sep">·</span><span class="label">许可证</span> 未核实（记录里没有写）</p>
-
-      <h4>背景</h4>
-      <p>Home Assistant Yellow 是基于 Raspberry Pi CM4 的载板。板上的散热器 HS1 要压在 CM4 的 SoC 上，两个推钉孔要对上板孔。改前 HS1 是 60×60 mm 封装，位置在 (88.0125, 111)，3D 模型还是 62×40 mm 的错误件；CM4 封装在 (122.5, 80, 90)。上游 3def73d8 把 HS1 改成 56×56 mm，两个 3.2 mm NPTH 孔中心距 50×50 mm，位置移到 (118.0125, 76.975)，提交说明写“position the heatsink centered on the CM4 SoC”。</p>
-
-      <div class="callout">
-        <h4>上游现在的情况，以及为什么不能直接当答案</h4>
-        <ul>
-          <li>这个单提交答案把散热器居中后，两个推钉孔压在 8 条走线、+3V3 过孔和 C66 上，KiCad 10 跑出 20 条孔间距错。</li>
-          <li>到另一作者的 rev 0.3（076bbdf，大改）才修。现有答案不能直接当必过参考，要么另找参考，要么改题。</li>
-          <li>SoC 中心不在模块几何中心，也不在板上任何文字里；它只在 CM4 手册 Section 3.1 / Figure 4 的机械图里。文字只给模块 40×55 mm、4.7 mm 深、SoC 高度 2.378±0.11 mm，没有 SoC 中心的 x / y。散热器 56×56 和 50×50 孔距也只在项目 3D 模型 / 封装里。</li>
-        </ul>
-      </div>
-
-      <div class="twocol">
-        <section>
-          <h4>参考解要做什么</h4>
-          <ul>
-            <li>按 CM4 手册 Figure 4 定 SoC 中心，放 56×56、50×50 孔距的散热器，同时避开 8 条走线、+3V3 过孔和 C66。</li>
-            <li>可局部改线、移过孔或 C66，或微调散热器位置但保持居中公差；U2 / U3、板框和其他电路不动。</li>
-            <li>用 KiCad 10 冻结规则跑 DRC 到 0 条孔间距错，并核对 56×56 外形和 3.2 mm NPTH。</li>
-          </ul>
-        </section>
-        <section>
-          <h4>要交的文件</h4>
-          <ul>
-            <li>KiCad 板文件，更新后的 HS1 封装和 3D 模型引用。</li>
-            <li>SoC 中心的读数说明：Figure 4 的哪一版、哪一页，相对哪个连接器量。</li>
-            <li>DRC 报告（0 条孔间距错），以及 U2 / U3、Edge.Cuts、其他封装与改前一致的对比。</li>
-          </ul>
-        </section>
-      </div>
-
-      <div class="accept">
-        <h4>怎么验收（判分思路，不写代码）</h4>
-        <ul>
-          <li>HS1 外形中心与 CM4 SoC 中心的 x / y 偏差在容差内；F.Fab 外形 56×56 mm；两个 NPTH 孔径 3.2 mm、中心距 50×50 mm；孔在板内，与 CM4 和其他件无 3D 干涉。</li>
-          <li>DRC 的孔间距错为 0；U2 / U3 位置、Edge.Cuts 和其他封装位置与改前一致。</li>
-          <li>按名义几何判，不另设制造公差；SoC 中心以 CM4 手册 / 官方 STEP 为准。</li>
-        </ul>
-      </div>
-
-      <p class="case-link">相关链接：<a href="https://www.embedr.app/datasheets/ds_c770495f4810c165fc08">CM4 手册</a> · <a href="https://github.com/NabuCasa/yellow-3dshapes">yellow-3dshapes</a>（散热器 56×56 的 3D 模型）</p>
-    </article>
-    <article class="task sheet" id="t-S8A3-02">
+            <article class="task sheet" id="t-S8A3-02">
       <header class="task-head">
         <div class="task-id">S8A3-02</div>
         <div>
-          <h3>PicoPOST：恢复 rev5 的 ISA 总线复位，同时保持 rev6 兼容</h3>
-          <p class="task-sub">PIO 固件题；按键脚被 rev6 复用成 ISA 总线，旧固件按下去会当时钟 / 复位。</p>
+          <h3>PicoPOST：让同一份固件在 rev5 和 rev6 上都等对 ISA 总线复位脚</h3>
+          <p class="task-sub">PIO 固件题；评估后发现真正等错引脚的是 rev6，不是原先以为的 rev5。</p>
         </div>
-        <span class="st st-eval">评估中</span>
+        <span class="st st-done">自己做（agent）<small>排队建题</small></span>
       </header>
       <div class="task-meta">
-        <div><span class="label">给谁做</span><b>agent（建议，未定）</b></div>
+        <div><span class="label">给谁做</span><b>agent（自己做）</b></div>
         <div><span class="label">技能</span><b>固件、仿真</b></div>
         <div><span class="label">工时</span><b>6–10 h（估）</b></div>
-        <div><span class="label">价值</span><b>中</b><span class="small">PIO 行为层固件题</span></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">评估为 hard；方向容易判反</span></div>
       </div>
 
       <p class="project-line"><span class="label">项目</span> PicoPOST（ISA POST 诊断卡）<span class="sep">·</span><span class="label">上游仓库</span> <code>TheRetroWeb/PicoPOST</code>（记录里只有仓库名，没有完整链接）<span class="sep">·</span><span class="label">许可证</span> 未核实（记录里没有写）</p>
@@ -900,9 +1217,10 @@ table.summary tr:last-child td{border-bottom:0}
       <div class="callout">
         <h4>上游现在的情况，以及为什么不能直接当答案</h4>
         <ul>
-          <li>上游答案 2f72f889 增加了扩展器驱动和“找不到 MCP23009 就按 rev5 处理”的版本检测，但它自己的正文写着“TODO: v5 lost bus reset”。</li>
-          <li>PIO 的复位状态机写死成 rev6 的 ISA_RST 引脚，rev5 的总线复位丢了，所以“兼容 rev5”没有上游答案。</li>
-          <li>rev6 板在答案之后还在改：d263a96 是 final rev6，7f78296 修 remote 连接器引脚。版本对齐也要重核，不能直接拿答案提交时的板当最终板。</li>
+          <li>先前以为答案 2f72f889 丢了 rev5 的复位；评估后方向相反。rev5 的 ISA 复位接 GPIO26，rev6 接 GPIO22（rev6 的 GPIO26 改作 -12V 监测）。答案里 PIO 的复位等待写死等 GPIO26，所以 rev5 仍然对，真正等错脚的是 rev6；初始化代码里写的却是 22，两处不一致。答案正文自己的“TODO: v5 lost bus reset”描述的也不准。</li>
+          <li>答案还有一处会让 rev6 无法被识别：MCP23009 扩展器的地址写成 0x40，rev6 远程板的 ADDR 接地，按手册 7 位地址应为 0x20，0x40 不会应答，rev6 会被误判成 rev5，复位选脚也就选不到 22。上游到 1892677 才把它修掉。</li>
+          <li>rev6 板在答案之后还在改：d263a96 只改远程板布线，7f78296 只修远程板 J1 连接器的引脚顺序，主原理图和 Pico 引脚不变，固件与答案逐字节相同。起点板 26dd83ac 的主原理图与答案的相同，引脚结论对起点也成立。</li>
+          <li>评估估计最小补丁是 4 个文件、约 +15/−10 行（含地址修正）；答案另带一处 rev6 按键和显示的掩码错误，补它再约 +7/−7 行，属可选。结论没有在真实硬件上验证，MCP 地址来自手册、网表和上游主线代码。</li>
         </ul>
       </div>
 
@@ -928,13 +1246,13 @@ table.summary tr:last-child td{border-bottom:0}
       <div class="accept">
         <h4>怎么验收（判分思路，不写代码）</h4>
         <ul>
-          <li>用 pico-sdk 编译固件；解析 rev6 主板 / 远程板网表，核对按键网只连 MCP23009，ISA_CLK / RST 在 20 / 22，-12V 监测在 26。</li>
-          <li>用 mock I2C 执行按键扫描，检查四个键的 GPIO 位和极性；rev5 模型没有 MCP23009 时仍走旧直读路径。</li>
-          <li>周期级测试检查 rev5 的 ISA 总线复位时序，以及按键按下时不会误驱动 ISA_CLK / RST。不要求实物。</li>
+          <li>用 pico-sdk 编译固件；解析 rev5 和 rev6 的网表，核对 ISA 复位分别在 GPIO26 和 GPIO22，rev6 的按键网只连 MCP23009，-12V 监测在 GPIO26。</li>
+          <li>用假的 I2C 驱动跑按键扫描，检查四个键的位和极性；没有 MCP23009 时仍走旧的直读路径，有则按 0x20 识别为 rev6。</li>
+          <li>用 PIO 指令级模拟（或周期级测试）检查两版硬件各自等对复位脚，并且按键不会误驱动 ISA 时钟和复位。不要求实物；范围只限复位和引脚映射，不含 OLED 和界面。</li>
         </ul>
       </div>
 
-      <p class="case-link">口径说明：汇总表估 mid；另一份记录当时标 hard。页内按“只判按键 / ISA 映射和 rev5 复位”的较小范围写 6–10 h，不含 OLED、UI 等附加改动。</p>
+      <p class="case-link">口径说明：先前记录估 mid，评估结论是 hard（要跨网表、PIO 引脚语义和 C 初始化，方向很容易判反）。工时仍按上面较小的范围估，不含 OLED 和界面。</p>
     </article>
     <article class="task sheet" id="t-S4H4c-04">
       <header class="task-head">
@@ -943,13 +1261,13 @@ table.summary tr:last-child td{border-bottom:0}
           <h3>LibreSolar PWM 2420：比较器分压、滤波和固件增益的完整参考</h3>
           <p class="task-sub">1000 µF 负载上电不能误触发短路保护；真正的短路还要能快速断开。</p>
         </div>
-        <span class="st st-eval">评估中</span>
+        <span class="st st-done">自己做（agent）<small>排队建题</small></span>
       </header>
       <div class="task-meta">
-        <div><span class="label">给谁做</span><b>agent（建议，未定）</b></div>
+        <div><span class="label">给谁做</span><b>agent（自己做）</b></div>
         <div><span class="label">技能</span><b>原理图、PCB 布线、固件、仿真</b></div>
         <div><span class="label">工时</span><b>8–12 h（估）</b></div>
-        <div><span class="label">价值</span><b>中</b><span class="small">板 + 固件 + 仿真耦合</span></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">评估为 mid-hard；板 + 固件 + 仿真三联动</span></div>
       </div>
 
       <p class="project-line"><span class="label">项目</span> LibreSolar PWM 2420 LUS<span class="sep">·</span><span class="label">上游仓库</span> <code>LibreSolar/pwm-2420-lus</code> + <code>LibreSolar/charge-controller-firmware</code><span class="sep">·</span><span class="label">许可证</span> 未核实（记录里没有写）</p>
@@ -960,9 +1278,10 @@ table.summary tr:last-child td{border-bottom:0}
       <div class="callout">
         <h4>上游现在的情况，以及为什么不能直接当答案</h4>
         <ul>
-          <li>现有上游答案不完整：fb11fb7 时比较器参考是满 VREFINT，按 v0.3 接法永远不翻转，需要把后续 5b4df98 的 1/4 VREFINT 改动一起算进来。</li>
-          <li>issue #1 还认定 v0.3 接法本身是 bug，下一版没出。“1000 µF 误触发”只是原理图里的 Text Notes，不是现场症状；所以现有上游组合不能直接当参考。</li>
-          <li>v0.2.1 板的 R22 是 2.2k、R40=12k、R41=8.2k；v0.2.2 把 R22 改成 39k、C4=10n、加 470 nF 滤波，短路阈值从 &gt;400% 改成 &gt;200%；固件按新分压乘约 2.93 的硬件修正。v0.2 和 v0.3 不能混用同一换算。</li>
+          <li>现有上游答案不完整：固件 fb11fb7 配 v0.3 板时，比较器参考还是满 VREFINT，而 v0.3 把 R40/R41 移到 R22/C4 节点之后，分压比只有 0.1385，运放输出满幅时比较器输入最高 0.457 V，低于 VREFINT 的最小值 1.202 V，任何负载电流都不会翻转。需要把后续 5b4df98（参考改成 1/4 VREFINT）一起算进来。</li>
+          <li>加上 5b4df98 之后比较器能翻转，但仿真里的翻转电流约 30.3 A（约 151%），不是原理图注记写的“&gt;200%”；它也没修 ADC 和比较器共用分压带来的根因。v0.3 接法让 ADC 节点直流被拉到 0.341 倍，旧固件在 20 A 时只读到约 6.8 A，滤波时间常数从 v0.2.1 的 22 µs 变成约 133 µs，所以固件才需要乘约 2.93 的修正。issue #1 说 v0.3 接法本身有问题，这一点评估认为成立。</li>
+          <li>照 issue #1 字面“在运放输出处分成两路”还不够：比较器那一路没了滤波，1000 µF 上电浪涌会让它在合闸瞬间误触发（仿真峰值 1.34 V，超过 1.22 V 的参考）。评估里可行的拆法是 ADC 和比较器各自一路滤波：ADC 一路单独 R22/C4，比较器一路单独的滤波加 R40/R41，这样 ADC 恢复 22 µs，1000 µF 不误触发，短路仍能保护。</li>
+          <li>“1000 µF 不误触发”只在典型 VREFINT 和 50 mΩ 回路电阻的模型下成立：2200 µF 就会触发，VREFINT 取最小值时回路电阻约 0.10–0.15 Ω 也会触发；这些假设（含 Rds(on)、电池电压）手册里没有，是评估自己设的，题面必须写死。</li>
         </ul>
       </div>
 
@@ -970,7 +1289,7 @@ table.summary tr:last-child td{border-bottom:0}
         <section>
           <h4>参考解要做什么</h4>
           <ul>
-            <li>按 v0.3 板加 5b4df98 的组合出完整参考：分压从运放输出挪到 R22 / C4 滤波节点之后，比较器参考改为 1/4 VREFINT，固件 ADC 增益按新分压补硬件修正。</li>
+            <li>在 v0.3 板加 5b4df98 的基础上出完整参考：比较器参考改为 1/4 VREFINT，固件 ADC 增益与板上分压一致；可以直接用这个上游组合，也可以用“两路各自滤波”的拆法，两种都应被判过。</li>
             <li>用 ngspice 的 1000 µF 上电和硬短路两种工况验证比较器能翻转、上电不误触发；判断 v0.3 接法是否还要再改。</li>
             <li>保持 20 A 功率级、连接器和板框；只改负载电流采样 / 比较器和固件增益。</li>
           </ul>
@@ -988,9 +1307,9 @@ table.summary tr:last-child td{border-bottom:0}
       <div class="accept">
         <h4>怎么验收（判分思路，不写代码）</h4>
         <ul>
-          <li>ngspice 1000 µF 负载上电：比较器不触发；硬短路：在安全电流 / 时间内断开，不超出 20 A 功率级能承受的范围。</li>
-          <li>负载电流 ADC 换算与板上的分压一致；v0.3 固件能编译；v0.2 / v0.3 的增益分支不混用。</li>
-          <li>DRC 无短路；20 A 功率路径、连接器和板框不变。品味项看比较器阈值是否落在 200% 附近、滤波时间常数、器件是否靠近比较器。</li>
+          <li>不按精确网表或精确 diff 判，按“网表 + 固件常数 + 仿真行为”判：ngspice 里 1000 µF 上电时比较器不触发，硬短路时在规定时间内翻转并断开。</li>
+          <li>负载电流 ADC 换算与板上分压一致：20 A 读数在容差内；v0.2 和 v0.3 的增益分支不混用；固件能编译。</li>
+          <li>字面“只拆两路、比较器不加滤波”应不通过（上电误触发）；v0.3 + fb11fb7 应不通过（短路不保护）。DRC 无新增错误，20 A 功率路径、连接器和板框不变。品味项看比较器阈值是否接近题面写的 200%、滤波时间常数是否合理。题面若硬性要求 200%，上游组合自己也达不到，需要把 R41 从 8.2k 调到约 6.2k（仿真阈值约 40 A），代价是短路响应变慢。</li>
         </ul>
       </div>
 
@@ -1001,10 +1320,132 @@ table.summary tr:last-child td{border-bottom:0}
   <section class="group" id="paused">
     <div class="group-head">
       <span class="group-no">C</span>
-      <h2>暂不做</h2>
-      <p>这一道目前不立项，列在这里是为了说明它为什么不在上面的名单里。</p>
+      <h2>暂缓或暂不做</h2>
+      <p>这三道已经评估过，目前不立项或排在后面；列出来是为了说明它们为什么不在上面的名单里。TDR 要有实测条件才值得做，Yellow 已有参考解初稿、优先级靠后，tremolo 同族已有一道在建。</p>
     </div>
 
+<article class="task sheet" id="t-S12E3-01">
+      <header class="task-head">
+        <div class="task-id">S12E3-01</div>
+        <div>
+          <h3>TDR 采样保持：2.2 pF 下不振荡，关断后快速稳定</h3>
+          <p class="task-sub">能在仿真里复现，但结果依赖我们自定的测试电路；1.5 pF 阈值和 2 GHz 带宽在同一模型里互相矛盾。</p>
+        </div>
+        <span class="st st-pause">评估完，agent 暂不做<small>如有射频实测条件，可外包做实测标定（待定）</small></span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>agent 暂不做；实测标定待定</b></div>
+        <div><span class="label">技能</span><b>原理图、仿真</b></div>
+        <div><span class="label">工时</span><b>3–6 h（估）</b><span class="small">仿真侧；实测标定另计</span></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">仿真能做但不唯一；价值在实测标定</span></div>
+      </div>
+
+      <p class="project-line"><span class="label">项目</span> TDR 时域反射计<span class="sep">·</span><span class="label">上游仓库</span> <code>MR-DOS/TDR_diploma_thesis</code><span class="sep">·</span><span class="label">许可证</span> 未核实（记录里没有写）</p>
+
+      <h4>背景</h4>
+      <p>这是一个毕业设计里的 TDR（时域反射计）硬件。采样保持缓冲器是 BF998 源极跟随器；采样桥 U208 关断后，由采样电容 C230 保持电压。修复前 C230 是 1.2 pF，原理图上已经写着“C230&gt;1p5 makes the buffer unstable”。上游 855cdcf 把 C230 改成 2.2 pF，并新增 R249=39 Ω、R250=120 Ω、R251=27 Ω 的阻尼 / 反馈网络。</p>
+
+      <div class="callout">
+        <h4>上游现在的情况，以及为什么不能直接当答案</h4>
+        <ul>
+          <li>KiCad 答案值（2.2 pF / 39 / 120 / 27 Ω）和论文最终 LTspice 值（3.3 pF / 27 / 220 / 30 Ω）不一致，参考解到底用哪一组要先定。</li>
+          <li>LTspice 仿真文件 <code>BF998.lib</code> 和 <code>Draft20.asc</code> 是答案提交 8 分钟后的 4c96ee2 才加的，起点和答案提交里都没有，无法直接复现“起点振荡、答案稳定”。</li>
+          <li>评估里用 ngspice 复现了“2.2 pF 无阻尼振荡、加阻尼稳定”，但只在我们自己补的测试电路下成立：逐字照 Draft20 转录时，桥电流源关断态把桥顶和桥底推到 ±46 V，不是真实器件能达到的电压；给电流源加 3.3 V 钳位后无阻尼的 B 反而稳定，再补约 1 nH 的板级走线电感才重新在约 4 GHz 振荡。走线电感和驱动钳位电压都得由我们来定。</li>
+          <li>“C230 大于 1.5 pF 就振荡”和“带宽不低于 2 GHz”在同一个模型里对不上：走线电感 1 nH 时阈值落在 2.0–2.2 pF、带宽约 2.16 GHz；3 nH 时阈值才到 1.5 pF，带宽降到约 1.76 GHz。上游最终值（3.3 pF / 27 / 220 / 30 Ω）在 1 nH 时带宽只有约 1.86 GHz，在 3 nH 时约 1.53 GHz，设 2 GHz 下限会把上游自己的最终值判失败。</li>
+          <li>可行域太大：粗扫 150 个点，只有三个阻尼电阻都为 0 才失稳；单独串一个 10 Ω、22 Ω 或 39 Ω 的小电阻就能稳住且带宽仍在 2 GHz 以上，很容易绕过。</li>
+        </ul>
+      </div>
+
+      <div class="twocol">
+        <section>
+          <h4>参考解要做什么</h4>
+          <ul>
+            <li>把 <code>Draft20.asc</code> 转成 ngspice，补 BF998 模型；先复现起点在 2.2 pF 下振荡、候选答案稳定。</li>
+            <li>在 2.2 pF / 3.3 pF 两组值之间扫描 C230 和阻尼网络，定一组满足“不振荡 + 关断快速稳定 + 带宽 / 隔离”的参考。</li>
+            <li>把仿真文件、模型和阈值出处落盘；如果复现不了，评估结论要写“记录不足”，不能硬定参考。</li>
+          </ul>
+        </section>
+        <section>
+          <h4>要交的文件</h4>
+          <ul>
+            <li>KiCad 原理图 / PCB（至少是采样保持部分的网表），以及最终选定的元件值说明。</li>
+            <li>ngspice 网表、BF998 模型、10 ns 瞬态和 AC 扫频的输入文件。</li>
+            <li>仿真日志和波形数据；参考值、阈值和出处的说明文档。</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="accept">
+        <h4>怎么验收（判分思路，不写代码）</h4>
+        <ul>
+          <li>原先的判分思路是 200 ns 瞬态加 10 kHz–10 GHz 的 AC 扫频：看 3.5–4.5 GHz 带内有没有持续振荡，以及 6 dB 带宽。评估后认为现有条件不够出题：必须先固定走线电感、驱动钳位、C231 不装（论文正文按不装处理）和带宽定义，否则同一份提交在不同模型下会得出相反结论。</li>
+          <li>想让它成为可判的题，需要一块实物测量来标定模型：测出真实的走线电感和驱动能力，再定一个不会被小电阻绕过的指标。这一步需要射频测量条件，agent 在软件里做不了。</li>
+        </ul>
+      </div>
+
+      <p class="case-link">评估说明：仿真复现和扫描脚本已落盘，单次瞬态约 3–5 s，判分器技术上可行；暂不做的原因是上面的模型依赖和绕过问题。相关链接：<a href="https://github.com/MR-DOS/TDR_diploma_thesis/blob/855cdcf3818926b5a5c2f7c15b07f368b389fd2b/LaTeX/diplomova_prace_3_popis_zapojeni.tex">论文第 3 章</a> · <a href="https://github.com/MR-DOS/TDR_diploma_thesis/blob/e979c85628abdb6901d669fa1695a987afe31b52/Hardware/generator_sampler.sch">改前原理图</a></p>
+    </article>
+<article class="task sheet" id="t-S4H2b-02">
+      <header class="task-head">
+        <div class="task-id">S4H2b-02</div>
+        <div>
+          <h3>NabuCasa Yellow：56×56 散热器对准 CM4 SoC</h3>
+          <p class="task-sub">SoC 中心只在 CM4 手册 Figure 4 里；推钉孔不能压走线、过孔和 C66。</p>
+        </div>
+        <span class="st st-pause">评估完，暂缓<small>参考解初稿已有；优先做更难的题</small></span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>agent（暂缓）</b></div>
+        <div><span class="label">技能</span><b>PCB 布线</b></div>
+        <div><span class="label">工时</span><b>6–10 h（估）</b></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">评估为 mid；读图加局部改线</span></div>
+      </div>
+
+      <p class="project-line"><span class="label">项目</span> Home Assistant Yellow（CM4 载板）<span class="sep">·</span><span class="label">上游仓库</span> <code>NabuCasa/yellow</code><span class="sep">·</span><span class="label">许可证</span> 未核实（记录里没有写）</p>
+
+      <h4>背景</h4>
+      <p>Home Assistant Yellow 是基于 Raspberry Pi CM4 的载板。板上的散热器 HS1 要压在 CM4 的 SoC 上，两个推钉孔要对上板孔。改前 HS1 是 60×60 mm 封装，位置在 (88.0125, 111)，3D 模型还是 62×40 mm 的错误件；CM4 封装在 (122.5, 80, 90)。上游 3def73d8 把 HS1 改成 56×56 mm，两个 3.2 mm NPTH 孔中心距 50×50 mm，位置移到 (118.0125, 76.975)，提交说明写“position the heatsink centered on the CM4 SoC”。</p>
+
+      <div class="callout">
+        <h4>上游现在的情况，以及为什么不能直接当答案</h4>
+        <ul>
+          <li>这个单提交答案把散热器居中后，两个推钉孔压在 8 条走线、+3V3 过孔和 C66 上，KiCad 10 跑出 20 条孔间距错。</li>
+          <li>到另一作者的 rev 0.3（076bbdf，大改）才改：它把 U1 和 HS1 整体左移 3.1 mm，重画整条 CM4 扇出，DRC 仍有 257 条（起点 244 条），拆不出“只修散热器”的一处补丁，也不是干净参考。</li>
+          <li>评估里已经做出一版参考解初稿：HS1 严格居中于 SoC（偏差 0.0000 mm），56×56 外形和 50×50 孔距不变，孔下的走线局部改道；DRC 244 条，与起点同类型同数量，0 条未连接；两个孔到最近铜的距离是 0.25 mm 和 0.66 mm（规则 0.127 mm）。为了不新增违规，初稿把 HS1 库里的 courtyard 圆从 3.45 mm 缩到 1.80 mm（只改元数据，不改铜和孔）；保留原 courtyard 时会多出 3 条 courtyard 警告，上游两版也有同类警告。所以题面要写明只比较 error，或允许散热器压住 CM4 的 courtyard 警告。</li>
+          <li>评估判断为 mid：给 CM4 STEP 或直接给 SoC 中心尺寸时，读图不是难点，工作量在孔下的局部改线；只给 PDF 而模型不能读图，会卡在读图这一步。SoC 中心不在模块几何中心，也不在板上任何文字里；它只在 CM4 手册 Section 3.1 / Figure 4 的机械图里。文字只给模块 40×55 mm、4.7 mm 深、SoC 高度 2.378±0.11 mm，没有 SoC 中心的 x / y。散热器 56×56 和 50×50 孔距也只在项目 3D 模型 / 封装里。</li>
+        </ul>
+      </div>
+
+      <div class="twocol">
+        <section>
+          <h4>参考解要做什么</h4>
+          <ul>
+            <li>按 CM4 手册 Figure 4 定 SoC 中心，放 56×56、50×50 孔距的散热器，同时避开 8 条走线、+3V3 过孔和 C66。</li>
+            <li>可局部改线、移过孔或 C66，或微调散热器位置但保持居中公差；U2 / U3、板框和其他电路不动。</li>
+            <li>用 KiCad 10 冻结规则跑 DRC 到 0 条孔间距错，并核对 56×56 外形和 3.2 mm NPTH。</li>
+          </ul>
+        </section>
+        <section>
+          <h4>要交的文件</h4>
+          <ul>
+            <li>KiCad 板文件，更新后的 HS1 封装和 3D 模型引用（已有初稿可对照）。</li>
+            <li>SoC 中心的读数说明：Figure 4 的哪一版、哪一页，相对哪个连接器量。</li>
+            <li>DRC 报告（0 条孔间距错），以及 U2 / U3、Edge.Cuts、其他封装与改前一致的对比。</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="accept">
+        <h4>怎么验收（判分思路，不写代码）</h4>
+        <ul>
+          <li>HS1 外形中心与 CM4 SoC 中心的 x / y 偏差在容差内；F.Fab 外形 56×56 mm；两个 NPTH 孔径 3.2 mm、中心距 50×50 mm；孔在板内，与 CM4 和其他件无 3D 干涉。</li>
+          <li>DRC 的孔间距错为 0；U2 / U3 位置、Edge.Cuts 和其他封装位置与改前一致。</li>
+          <li>按名义几何判，不另设制造公差；SoC 中心以 CM4 手册 / 官方 STEP 为准。</li>
+        </ul>
+      </div>
+
+      <p class="case-link">相关链接：<a href="https://www.embedr.app/datasheets/ds_c770495f4810c165fc08">CM4 手册</a> · <a href="https://github.com/NabuCasa/yellow-3dshapes">yellow-3dshapes</a>（散热器 56×56 的 3D 模型）</p>
+    </article>
     <article class="task sheet" id="t-S7M04-03">
       <header class="task-head">
         <div class="task-id">S7M04-03</div>
@@ -1064,6 +1505,1154 @@ table.summary tr:last-child td{border-bottom:0}
       </div>
 
       <p class="case-link">暂不做说明：同族已有一道在建；记录里三个提交都在非默认分支，B 自称 quick dirty fix、没有实物验证。除非 TLE2426 宏模型证明修法稳定，否则不立项。</p>
+    </article>
+  </section>
+
+  <section class="group" id="wanted-more">
+    <div class="group-head">
+      <span class="group-no">D</span>
+      <h2>以前没做成、想找人做的题</h2>
+      <p>下面 43 张卡是以前被放弃、降级或标成“做不了”的题。有了人力外包之后，这些题重新列出来，欢迎外包工程师或 agent 来做参考解。</p>
+    </div>
+    <p>以前没做，原因大致四类：一是要实物，比如实测耳机座触点、打印试装、射频台架；二是源格式要人工重建，比如只有 Eagle、Altium、Fusion、Inventor、STL 或 3MF，评测环境里没法直接读和改；三是上游答案不能用，比如答案没投板、没人验证、改动夹带无关内容或本身有错；四是工作量大，比如整板重画加外壳加固件，不值得先让 agent 试。每张卡点开能看到背景、以前为什么没做、要交什么、怎么验收。</p>
+    <p class="note">这些卡由项目内部整理并抽查事实，没有逐张做过试做或判分器验证；工时、档位、给谁做都是估计，开工前请先联系项目负责人确认范围。许可证一栏取自 GitHub 的仓库许可证信息：没有许可证的项目，页面只给链接、不放上游文件，也没有新做渲染图；“GitHub 未识别”表示仓库里有许可文件但没能识别类型，未核实。配图只有两类：案例页已发布过的图，和许可证允许的上游 KiCad 文件新渲染的图。卡内“人力外包 / agent / 待定”是建议，不是已定安排。39 张建议人力外包，2 张 agent，2 张待定。</p>
+    <article class="task sheet" id="t-ar4-robot-source">
+      <header class="task-head">
+        <div class="task-id">D01</div>
+        <div>
+          <h3>把 AR4 MK5 机械臂的 STL/PDF 资料重建成可编辑 CAD 参考解</h3>
+          <p class="task-sub">只有 STL 和 PDF 手册，没有可编辑源；判分只能读网格。</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">整机六轴机械臂的网格和 PDF 重建工作量大，需要机械工程师。</span></div>
+        <div><span class="label">技能</span><b>机械 CAD、仿真</b></div>
+        <div><span class="label">工时</span><b>约 60–120 h（估）</b></div>
+        <div><span class="label">价值</span><b>高</b><span class="small">六轴整机装配复杂，AR4 适合做机械臂参考解，能检验网格重建和装配。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> AR4 六轴机械臂<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/Annin-Robotics/downloads">Annin-Robotics/downloads</a><span class="sep">·</span><span class="label">许可证</span> BSD-3-Clause</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>AR4 是六轴机械臂。项目记录写明 MK5 只有 STL 和 PDF 手册，参考解判分只能读网格。这个任务要求把底座、关节、连杆等关键件重建为参数化 CAD，按 PDF 手册核对关键尺寸，形成可用于装配和运动判分的参考解。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>项目记录写明 MK5 只有 STL 和 PDF 手册，判分只能读网格；没有可编辑源，也没有完整尺寸表。</p></div>
+        <h4>参考解（1 个方向）</h4>
+        <div class="dir"><h5>MK5 参数化重建</h5><p><span class="label">做什么</span> 从 STL 和 PDF 手册重建底座、关节和连杆，建立装配坐标、关节轴和关键孔位。</p><p><span class="label">交什么</span> STEP/FCStd 或参数化源、整机装配、尺寸表、BOM。</p><p><span class="label">怎么验收</span> 自动检查：重建件与原 STL 偏差、关节轴和孔位、PDF 手册关键尺寸、全行程扫掠。装配检查：打印件能装、线束走线不干涉。打印装配的实测需要附测量记录。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-atlas-charlieplex-to-matrix">
+      <header class="task-head">
+        <div class="task-id">D02</div>
+        <div>
+          <h3>把 Atlas 的 charlieplex 驱动改成矩阵，并做可投板的参考解</h3>
+          <p class="task-sub">拓扑难点很好，但两个上游提交带 AI 助手共同署名，v4.2/v4.3 都没投板。</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">上游提交带 AI 助手共同署名且未投板，需要独立重做并做实物验证。</span></div>
+        <div><span class="label">技能</span><b>PCB 布线、原理图、固件</b></div>
+        <div><span class="label">工时</span><b>约 40–80 h（估）</b></div>
+        <div><span class="label">价值</span><b>高</b><span class="small">板与固件耦合，现有题库缺 charlieplex 换矩阵这种拓扑题。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> Atlas LED 键盘<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/mwlaboratories/atlas">mwlaboratories/atlas</a><span class="sep">·</span><span class="label">许可证</span> 没有许可证</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>Atlas 项目的核心是把 LED/按键的 charlieplex 驱动换成矩阵驱动。照直保留 charlieplex 或只按单管重算，会在拓扑上走不通，需要重新设计走线和扫描方式。两个上游提交带 AI 助手共同署名，v4.2/v4.3 都没有投板，也没有实物。这次要独立重做矩阵化设计，交付可制造、可验证的板和固件。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>否决理由不是难度不够，而是答案不可用：两个上游提交带 AI 助手共同署名，且没有实物验证。项目记录还特别注明它是好素材，但 v4.2/v4.3 都没有投板。</p></div>
+        <h4>参考解（1 个方向）</h4>
+        <div class="dir"><h5>charlieplex→矩阵</h5><p><span class="label">做什么</span> 重新设计 LED/按键矩阵的走线和扫描方式，更新固件；保证每个键和每颗 LED 可单独寻址，板可制造。</p><p><span class="label">交什么</span> KiCad 原理图和 PCB、Gerber、固件源码、按键/LED 扫描测试记录。</p><p><span class="label">怎么验收</span> 自动检查网表矩阵行/列数和引脚分配、固件逐键逐灯扫描、DRC/ERC 不新增。实物检查需要附测量记录：投板后每个键和每颗 LED 都能单独响应，无鬼键或串亮。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-charybdis-trackball-electronics">
+      <header class="task-head">
+        <div class="task-id">D03</div>
+        <div>
+          <h3>重做 Charybdis 传感器板的 3.3 V 供电、控制板六针座和 PAW 转接板参考解</h3>
+          <p class="task-sub">两块板电源、电平和针序联动；两个仓库没有共同 release，PAW 模块没有官方 CAD</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">跨两个仓库的电源、电平和针序联动，缺共同 release 和模块 CAD，需要人工核对。</span></div>
+        <div><span class="label">技能</span><b>PCB 布线、原理图、机械 CAD</b></div>
+        <div><span class="label">工时</span><b>约 40–80 h（估）</b></div>
+        <div><span class="label">价值</span><b>高</b><span class="small">两块板加模块，适合布线微调和板间针序题；这类 trackball 电子联动题少见。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> Charybdis trackball 电子部分<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/Bastardkb/charybdis-pmw-3360-sensor-pcb">Bastardkb/charybdis-pmw-3360-sensor-pcb</a> <a href="https://github.com/Bastardkb/splinktegrated">Bastardkb/splinktegrated</a> <a href="https://github.com/Bastardkb/Charybdis">Bastardkb/Charybdis</a><span class="sep">·</span><span class="label">许可证</span> 没有许可证（charybdis-pmw-3360-sensor-pcb）；没有许可证（splinktegrated）；没有许可证（Charybdis）</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>Charybdis 是带 trackball 的分体键盘，PMW-3360 传感器板和控制板 splinktegrated 需要一起改。起点传感器板 c684eff 的 J1001 六针仍供 VDD_5V，SCLK/MOSI/NCS 经 TXS0104 电平转换；控制板 04453d9 还没有 trackball 连接器。上游答案 98c1632 去掉 XC6206 3.3 V LDO 和 TXS0104、保留 AP7331 2 V，J1001 pin6 改 VDD_3V3、pin3/4/5 直连；控制板 208a2a0 定义 J7 六针。另有一个 PAW 转接板 c370e2f，模块没有官方 CAD。这次要把传感器板、控制板和转接板做成可复核的参考解。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>项目记录写明两个仓库没有共同 release、版本对齐没核、README BOM 过期；PAW 转接板的上游提交带 AI 助手共同署名，模块又没有官方 CAD，因此被否决；splinktegrated 2.0 的答案 375c100 等 5 个提交在三个位置都没有找到。这些都需要重新对齐和验证。</p></div>
+        <h4>参考解（2 个方向）</h4>
+        <div class="dir"><h5>传感器板 3.3 V + 控制板六针</h5><p><span class="label">做什么</span> 从 c684eff 和 04453d9 出发，把传感器板改成 3.3 V 直连并移除电平转换，同时保留 2 V 核心 LDO；控制板补 J7 六针 trackball 座并对齐针序。</p><p><span class="label">交什么</span> 两块板的 KiCad 工程和 Gerber、BOM、六针接线说明。</p><p><span class="label">怎么验收</span> 自动检查：网表确认 XC6206 与 TXS0104 已移除、AP7331 2 V 保留、J1001 pin6=VDD_3V3、pin3/4/5 直连；J7 六针映射为 +3V3/ss_l/mosi_l/sc_l/miso_l/GND；DRC/ERC 不新增。实物检查：传感器板与控制板互连后 trackball 能读，需要附测量记录。</p></div><div class="dir"><h5>PAW 转接板</h5><p><span class="label">做什么</span> 重建 PAW 传感器转接板的机械件和板，确定模块安装、孔位和电气连接；模块没有官方 CAD，需要按实物或供应商图重建。</p><p><span class="label">交什么</span> STEP/FCStd 转接板模型、KiCad 板工程、装配说明。</p><p><span class="label">怎么验收</span> 自动检查：转接板与模块、主板的孔位和外形求交；电气连接与网表一致；DRC。实物检查：模块装上后能正常读，需要附测量记录。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-drive-hardware-hv-gate-clamp">
+      <header class="task-head">
+        <div class="task-id">D04</div>
+        <div>
+          <h3>drive-hardware 高压伺服栅极：建立上电顺序模型，交付不越 Vgs 的钳位参考解</h3>
+          <p class="task-sub">问题只有 issue 一句话，没有波形；判据要自建栅驱动和隔离电源模型</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">需要电源和栅驱专家建模型并上台架确认，项目记录里没有现成模型和波形。</span></div>
+        <div><span class="label">技能</span><b>电源、仿真、原理图、实物测试</b></div>
+        <div><span class="label">工时</span><b>约 16–24 h（估）</b></div>
+        <div><span class="label">价值</span><b>高</b><span class="small">电源和栅驱是缺少的专家题型；状态矩阵和 Vgs 限值可以脚本化，但模型必须人工核对。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> drive-hardware-dev<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/ExcessiveOverkill/drive-hardware-dev">ExcessiveOverkill/drive-hardware-dev</a><span class="sep">·</span><span class="label">许可证</span> CERN-OHL-W-2.0</p>
+      <figure class="figure-single">
+        <img src="wanted/img/drive-hardware-hv-gate-clamp/hv_servo_front.jpg" alt="HV servo drive v1 板正面" loading="lazy">
+        <figcaption>仓库里 HV servo drive v1 板的正面（KiCad 原生文件渲染，GitHub 记录的许可证 CERN-OHL-W-2.0）。看右侧三组栅极驱动和下半部的功率级，栅极钳位要改的就是这一带。</figcaption>
+      </figure>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>drive-hardware-dev 是 ExcessiveOverkill 的开源高压伺服驱动器，板上有栅极驱动和隔离 DC-DC。issue #5 说 DC-DC 不接时栅极可能被驱到负压；上游 dff3f45 有修复提交，但维护者没有给波形或台架记录，唯一的证据就是这一句话。要把它变成可判分的参考解，必须先把栅极驱动、隔离电源和上电/掉电顺序建成行为模型，确认 Vgs 在哪些时序会越限，再验证钳位/泄放/互锁方案。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>问题证据只有 issue #5 这一句话：DC-DC 不接时栅极可能被驱到负压，没有波形，也没有台架记录。项目记录要求自建栅驱动和隔离电源行为模型，但没有现成模型；Vgs 判据要靠自建模型，出处不足。修复提交 dff3f45 虽然存在，但没有可复现的模型和限值依据，不能直接当参考解。</p></div>
+        <h4>参考解（2 个方向）</h4>
+        <div class="dir"><h5>建上电顺序与栅驱动模型</h5><p><span class="label">做什么</span> 按驱动器手册和板图建栅极驱动加隔离 DC-DC 的 SPICE/行为模型，覆盖 DC-DC 先上、后上、不上，PWM 使能先后，母线放电等状态；用模型复现 issue #5 的负 Vgs，并给出各状态下的 Vgs 波形。</p><p><span class="label">交什么</span> ngspice/LTspice 测试台、器件模型清单、状态矩阵与波形报告。</p><p><span class="label">怎么验收</span> 模型能复现起点在指定状态下的 Vgs 越限；模型参数有手册或板图出处；第二个人按报告能重跑。</p></div><div class="dir"><h5>交付钳位参考解</h5><p><span class="label">做什么</span> 在原理图/BOM 上加钳位、泄放或互锁，使所有状态矩阵下 Vgs 不超过栅驱手册绝对最大值；不改变原有栅极电阻和驱动拓扑。</p><p><span class="label">交什么</span> 修改后的 KiCad 原理图/PCB、BOM、仿真报告、ERC/DRC。</p><p><span class="label">怎么验收</span> 用冻结模型跑状态矩阵，Vgs 不越限、无直通；原栅极驱动功能保留；ERC/DRC 不新增错误；如果做台架复核，需要附测量记录。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-dummy-arm-reducer-motor42">
+      <header class="task-head">
+        <div class="task-id">D05</div>
+        <div>
+          <h3>Dummy 机械臂换减速器并加长臂，同步运动学与整机 STEP，另做 Motor-42 双编码器与电机盖</h3>
+          <p class="task-sub">STEP 无建模草图，Altium 板文件是二进制；机械、固件、驱动板与盖壳要一起改并互相核对</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">需要机械减速器选型与实物装配；STEP 没有建模草图，Motor-42 是 Altium 二进制且要改盖壳。</span></div>
+        <div><span class="label">技能</span><b>机械 CAD、固件、仿真、PCB 布线、原理图、Altium、实物测试</b></div>
+        <div><span class="label">工时</span><b>约 200 h（估）</b></div>
+        <div><span class="label">价值</span><b>高</b><span class="small">机械臂 STEP、运动学固件和电机驱动板/盖壳相互耦合，机械、固件、板壳三线联动，参考价值高。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> Dummy-Robot<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/peng-zhihui/Dummy-Robot">peng-zhihui/Dummy-Robot</a><span class="sep">·</span><span class="label">许可证</span> 没有许可证</p>
+      <figure class="figure-single">
+        <img src="cases/img/motor42/board_front.svg" alt="Motor-42 驱动板正面" loading="lazy">
+        <figcaption>Motor-42 驱动板正面（案例页已发布的图）。F.Cu 铺铜覆盖大部分板面，SH1.0 连接器 P1–P5、按键 K1 / K2 和 U4 都在正面；Altium 工程经 KiCad 导入，仅作示意。</figcaption>
+      </figure>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>Dummy-Robot 是稚晖君的开源迷你机械臂，仓库有 9 个 Altium 工程和 4 个 STEP，整机模型 Dummy v164.step 约 34 MB，另有 42 电机上下盖。维护者确认 42 驱动板曾加过双编码器：8d76bd3f 增 P5、U8，删 R18、R19，三个 SH1.0 连接器换针数，47 个引脚换网络，15 个元件挪位，但项目记录没有配套电机盖壳的同步答案。issue #100 想换买得到的行星减速器，卡在 STEP 没有建模草图；issue #75 提出 MT6816 难买、0402 太密，想换 HAL3900、MT6511 或 MLX90363。这个任务要求换减速器并把一节臂加长，同时同步整机 STEP、运动学参数和关节限位。还要在 Motor-42 现有双编码器方向上改驱动板、换编码器芯片并改电机盖壳。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>issue #100 明确写着「STEP 无草图，不知如何改」，只有 2 条未读回复，仓库里没有修改提交。issue #75 的编码器替代没有对应提交，f762a10 早于该 issue，不对应。8d76bd3f 只解决了 Motor-42 双编码器的板级改动，项目记录里没有盖壳同步。9 个板工程都是 Altium 二进制（OLE），KiCad 导入只证明能读进来，没有和原网表、焊盘逐项核对过。</p></div>
+        <h4>参考解（3 个方向）</h4>
+        <div class="dir"><h5>关节减速器替换（行星或 3D 打印摆线）</h5><p><span class="label">做什么</span> 在保持相邻臂节接口和关节轴线的前提下，把买不到的谐波减速器换成现成行星减速器；或按 #60 的方向做可打印摆线减速器。重做关节壳、电机座、输出法兰和紧固件，给出所选减速器型号与速比。</p><p><span class="label">交什么</span> STEP 装配与全部改动零件、2D 接口尺寸图（PDF/DXF）、含减速器型号的 BOM、关节行程与干涉检查报告。</p><p><span class="label">怎么验收</span> 量测减速器输入/输出轴与关节轴的同轴度、安装孔位和关节行程；在关节全程做装配干涉检查；核对速比、额定扭矩与所选型号一致；相邻臂节的原接口不能被改掉。涉及实物量测的部分需要附测量记录。</p></div><div class="dir"><h5>加长一节臂并同步运动学/关节限位</h5><p><span class="label">做什么</span> 任选一节臂加长（加长量在交付说明中固定），更新整机 STEP、质量/惯量表、固件里的连杆长度、零位偏置和关节限位；重新做正逆解和自碰撞检查。</p><p><span class="label">交什么</span> 更新后的整机 STEP、改动零件 STEP/STL、固件参数改动说明或配置文件、正逆解与限位测试记录、质量/惯量表。</p><p><span class="label">怎么验收</span> 用 CAD 量出的连杆长度必须等于固件参数；正解再逆解回原关节角的误差在方案声明的容差内；每个关节的固件限位落在 CAD 无自碰撞区间内；加长后工作空间确有增加；固件能离线编译；基座和末端接口保持不变或有明确变更说明。</p></div><div class="dir"><h5>Motor-42 双编码器板、编码器芯片替代与电机盖壳</h5><p><span class="label">做什么</span> 在 8d76bd3f 的双编码器方向基础上，把 MT6816 换成 HAL3900、MT6511 或 MLX90363 中可采购的一颗，放宽 0402 密度；同步改原理图、PCB、连接器和固件配置，并修改 42 电机上下盖让新连接器和编码器板装得下；顺手修正 #152 的 DBG 丝印 GND/DIO 反接。</p><p><span class="label">交什么</span> Altium 工程或经核对的 KiCad 工程、原理图/PCB 网表与焊盘对照表、BOM、固件配置改动、电机上下盖 STEP、装配与间隙报告。</p><p><span class="label">怎么验收</span> 双编码器相关网络/器件与 8d76bd3f 的意图一致（新增/删除器件和三个 SH1.0 连接器针数都有对照清单）；所选编码器接口信号和供电正确；焊盘位号、网络、位置与原始工程逐项对齐，差异有清单；DRC 无新增；上下盖与连接器、编码器板、螺钉无干涉；DBG 丝印极性正确。装配与间隙的实测需要附测量记录。</p></div>
+      </details>
+      <p class="case-link">相关案例页：<a href="cases/motor42.html">Motor-42 外部编码器接口</a>（开发期试探记录）。</p>
+    </article>
+    <article class="task sheet" id="t-echoplayer-headphone-jack-map">
+      <header class="task-head">
+        <div class="task-id">D06</div>
+        <div>
+          <h3>实测 echoplayer 耳机座真实触点，修好引脚映射并交付可复核参考解</h3>
+          <p class="task-sub">数据手册的电气图是错的，唯一真值来自实物；参考解必须带测量证据。</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">真值只在实物上，必须有人拿板子测触点并复测。</span></div>
+        <div><span class="label">技能</span><b>PCB 布线、原理图、实物测试</b></div>
+        <div><span class="label">工时</span><b>约 8–12 h（估）</b></div>
+        <div><span class="label">价值</span><b>高</b><span class="small">真值只能靠实物测量，验收可脚本化，参考解本身也能当测量基线。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> echoplayer<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/amachronic/echoplayer">amachronic/echoplayer</a><span class="sep">·</span><span class="label">许可证</span> CERN-OHL-S-2.0</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>echoplayer 是 amachronic 的开源硬件项目，板上有耳机座。上游 e14b09d（PR #37）改过耳机座引脚，但维护者在 issue #12 里说明：数据手册的 electrical specification 图本身有错，真实引脚是作者拿实物量出来的，只有一句「which perhaps makes more sense given the geometry of the jack」。因此仓库里的修复虽然合了，却无法作为可追溯的参考答案；把 issue #12 原文附进公开资料又会直接把答案给出去。这个任务要求用实物把触点映射量清楚，再把它固化成参考解。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>项目记录曾把这个问题判为不可用：issue #12 说数据手册的 electrical specification 图本身错了，真引脚是作者对实物得出的，没有成文出处；结论是「真值只在实物上，没有可追溯的出处；附上 issue #12 等于给答案」。仓库里的 e14b09d 只能说明作者改过，不能证明哪个插座触点对应哪个焊盘，所以不能直接当参考解。</p></div>
+        <h4>参考解（2 个方向）</h4>
+        <div class="dir"><h5>实物测触点映射</h5><p><span class="label">做什么</span> 拿到 echoplayer 实物板或同型号耳机座，用万用表/蜂鸣档逐脚测插座触点与 PCB 焊盘的连通，记录插座各触点/各段到焊盘/网络的对应；同型号至少测两块板或两个插座，排除个体差异。</p><p><span class="label">交什么</span> 测量记录 CSV（触点、焊盘、网络、仪器读数）、带标记的照片或视频帧、简短测法说明。</p><p><span class="label">怎么验收</span> 第二个人按记录复测能复现同样的映射；映射与插座机械几何（插头插入方向、触点顺序）自洽；不依赖数据手册那张错图。实测结果需要附测量记录。</p></div><div class="dir"><h5>修板并交付参考解</h5><p><span class="label">做什么</span> 按测量结果改 KiCad 原理图/PCB，使耳机座每个触点接到正确网络；不改封装、位置和板框。</p><p><span class="label">交什么</span> 修正后的 KiCad 工程、ERC/DRC 报告、触点-网络对照表。</p><p><span class="label">怎么验收</span> 判分器按固定的实物映射表逐触点核对网络；耳机座封装/位置不变；ERC/DRC 不新增错误；音频通道与地/检测脚没有短路。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-electronbot-cam-mic-kicad-servo">
+      <header class="task-head">
+        <div class="task-id">D07</div>
+        <div>
+          <h3>ElectronBot 舵机板加摄像头/麦克风引出，主板改 KiCad，并修 4.3 g 舵机与薄壁装配</h3>
+          <p class="task-sub">Fusion 源在 A360、主板是 Altium；舵机实物比模型多一个减速箱凸起</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">需要拆 4.3 g 舵机实测、核对 A360 Fusion 源，Altium 转 KiCad 也要人工核对。</span></div>
+        <div><span class="label">技能</span><b>PCB 布线、原理图、机械 CAD、Fusion、Altium、固件、实物测试</b></div>
+        <div><span class="label">工时</span><b>约 160 h（估）</b></div>
+        <div><span class="label">价值</span><b>高</b><span class="small">同一项目里同时有板级接口、Altium 到 KiCad 重建、Fusion 结构修正和实物试装，板、壳、固件耦合明显。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> ElectronBot<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/peng-zhihui/ElectronBot">peng-zhihui/ElectronBot</a><span class="sep">·</span><span class="label">许可证</span> GPL-3.0（ElectronBot）</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>ElectronBot 是六舵机桌面机器人，采用 GPL-3.0，仓库里有 5 个 Altium 工程、5 块板的 Gerber 和 2 个 STEP，结构 Fusion 源在 A360。issue #172 要求在 ServoDrive 板上增加摄像头 DM/DP 和麦克风引出，不用 FPC，并附了一份未验证的 PCB5.zip。issue #110 曾把主板导入 KiCad，做了去 SWD 座、短 TF 卡座、CH910F、无源 3225 晶振和布线优化，但仓库里没有这份 KiCad 工程。issue #108/#140 说明实物 4.3 g 舵机有凸起的减速箱、模型是平的，装配放不进；#156/#115 还报告多处壁太薄。这次要把这几类改动做成可复核的参考解。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>issue #172 附的 PCB5.zip 只有评论者看过网络，没有验证也没有合并；issue #110 的改动在外部 gitee，不在本仓库；issue #108 需要拆舵机后盖、换 M1x10 螺丝，属于实物试装问题；Fusion 的 .f3z 源虽然已经下载，但转换记录写明还没转，板子又全是 Altium 二进制。</p></div>
+        <h4>参考解（3 个方向）</h4>
+        <div class="dir"><h5>ServoDrive 加摄像头 DM/DP 与麦克风引出</h5><p><span class="label">做什么</span> 在 ServoDrive 板上增加摄像头 USB D+/D- 和麦克风信号/供电的引出，使用线束连接器而不是 FPC；补 ESD 保护、去耦和地回流，安排差分对走线，并在舵机壳上开出摄像头/麦克风通道。</p><p><span class="label">交什么</span> 改过的原理图和 PCB（Altium 或 KiCad）、连接器与线束 BOM、DM/DP 走线规则和 DRC 报告、引脚表、带开孔的舵机壳 STEP。</p><p><span class="label">怎么验收</span> DM/DP 按 USB 2.0 差分对检查线宽、间距、长度差和地回流；连接器针序与线束定义一致；5 V/3.3 V 电流核算覆盖摄像头和麦克风；ESD 器件落在接口侧；不与舵机信号网络冲突；DRC 无新增；壳开孔与连接器位置对齐。</p></div><div class="dir"><h5>主板 Altium 转 KiCad 并按 #110 改版</h5><p><span class="label">做什么</span> 把主板完整导入 KiCad 后按 #110 的清单修改：去掉 SWD 座改成焊盘、TF 卡座换短款、USB 转 UART 换 CH910F、晶振改无源 3225，并重新优化布线；所有改动都要能对着原 Altium 工程核。</p><p><span class="label">交什么</span> .kicad_sch/.kicad_pcb 工程、与 Altium 导出网表和焊盘的对照表、DRC/ERC 报告、BOM、改动清单。</p><p><span class="label">怎么验收</span> 未改动部分的焊盘位号、编号、网络名和坐标与 Altium 原始工程对齐；列出的器件替换在原理图和 PCB 上一致；板框、安装孔和对外接口位置不变；DRC 无新增；固件/USB 配置与新 UART 芯片匹配。</p></div><div class="dir"><h5>4.3 g 舵机装配与薄壁修正</h5><p><span class="label">做什么</span> 实测 4.3 g 舵机的减速箱凸起、后盖和 M1x10 螺丝空间，更新结构模型里的舵机腔、推杆和底壳；把 #156/#115 报的薄壁加厚到所选 FDM 工艺能打印。</p><p><span class="label">交什么</span> 改过的 STEP/STL、舵机实测尺寸表、公差链与装配步骤、打印方向和最小壁厚报告。</p><p><span class="label">怎么验收</span> 模型包含减速箱凸起和 M1x10 螺丝头空间；舵机全行程内推杆与壳不干涉；装配顺序能拆后盖并装入舵机；最小壁厚和悬垂角满足声明的 FDM 规则；装好后摄像头/麦克风通道不被遮挡。需要附舵机实测尺寸和装配记录。</p></div>
+      </details>
+      <p class="case-link">同项目已有案例页：<a href="cases/a1fa04b7.html">ElectronBot SensorBoard</a>。</p>
+    </article>
+    <article class="task sheet" id="t-faze4-arm-limit-switch-cad">
+      <header class="task-head">
+        <div class="task-id">D08</div>
+        <div>
+          <h3>重建 Faze4 机械臂的可编辑 CAD，并补上限位开关模型</h3>
+          <p class="task-sub">参考解只有 STL/STEP 网格，限位开关位置没有模型</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">网格到参数化重建、六轴装配和限位开关布置都要机械工程师。</span></div>
+        <div><span class="label">技能</span><b>机械 CAD、仿真</b></div>
+        <div><span class="label">工时</span><b>约 40–80 h（估）</b></div>
+        <div><span class="label">价值</span><b>高</b><span class="small">补可编辑六轴装配和限位开关方向，机械臂类参考解价值高。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> Faze4 六轴机械臂<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/Source-Robotics/Faze4-Robotic-arm">Source-Robotics/Faze4-Robotic-arm</a><span class="sep">·</span><span class="label">许可证</span> CERN-OHL-S-2.0</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>Faze4 是 3D 打印六轴机械臂。现有参考解是 STL/STEP 网格，限位开关位置没有模型，判分只能读网格。这次要把关节、连杆、底座等关键件重建成参数化 CAD，并把限位开关的安装位置和触发几何补进装配，供后续运动/干涉判分使用。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>项目记录写明参考解是 STL/STEP 网格，限位开关位置没有模型；源格式和缺失模型让现有判分做不了。</p></div>
+        <h4>参考解（1 个方向）</h4>
+        <div class="dir"><h5>可编辑臂与限位开关</h5><p><span class="label">做什么</span> 从 STL/STEP 重建关键零件，补上限位开关和触发件，建立装配坐标和关节轴。</p><p><span class="label">交什么</span> STEP/FCStd 或参数化源、整机装配、限位开关模型、尺寸/BOM 表。</p><p><span class="label">怎么验收</span> 自动检查重建件与原网格偏差不超过扫描容差；关节轴、安装孔和接口不变；限位开关在行程端点触发且不干涉。装配检查：全行程扫掠无自碰撞。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-flake-bottom-shell">
+      <header class="task-head">
+        <div class="task-id">D09</div>
+        <div>
+          <h3>flake 外壳底壳：修好特征树里连锁失效的面和边引用</h3>
+          <p class="task-sub">顶壳和定位板的缩题版已有参考解；底壳的旧引用连锁失效，上游也没修。</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">FreeCAD 特征树里要逐个重建引用，图形界面里手工修更顺。</span></div>
+        <div><span class="label">技能</span><b>机械 CAD、Fusion</b></div>
+        <div><span class="label">工时</span><b>约 12–20 h（估）</b></div>
+        <div><span class="label">价值</span><b>高</b><span class="small">少见的 GUI 特征树修复题，结果能和上游 STEP 逐项比对。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> Flake 分体键盘<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/lever-tech/flake">lever-tech/flake</a><span class="sep">·</span><span class="label">许可证</span> CERN-OHL-W-2.0</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>Flake 是分体键盘，外壳用 FreeCAD 参数化建模，KeyboardSize 的 0 / 1 / 2 对应 S / M / L。在 FreeCAD 1.1.4 里复现：底壳（Bottom-Left）这个 Body 从打开起就是“已改动、不重算”的状态，切换尺寸后体积停在 M 的缓存值，不跟着变。顶壳和定位板已经有缩题版参考解，剩下底壳这部分。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>卡点不是某一个圆角。文件里保存的 ?Edge904、?Edge124、?Edge275 一开始就解析不了；旧版本保存的 Chamfer001、Chamfer004 等边引用在 1.1.4 重算时会丢；底壳还有一串面和外部几何引用（Sketch015 到 Chamfer006.Face47，Sketch016 到 Pocket024.Face23，Pocket032 的 UpToFace 到 Pocket024.Face58，Sketch027 到 Pocket024.Edge133）会连锁失效。只修圆角或者只抑制圆角，都不能让底壳更新。上游 ad9a374 也没有修底壳，只修好了 1→2 的定位板。</p></div>
+        <h4>参考解（1 个方向）</h4>
+        <div class="dir"><h5>重建底壳特征树</h5><p><span class="label">做什么</span> 在 FreeCAD 1.1.4 里把底壳依赖的失效面、边引用逐个换成稳定的引用（草图基准、命名参数或重做相关特征），使 KeyboardSize 在 0、1、2 之间任意切换时三个 Body 都能重算。保持开关、电池、螺钉接口和各尺寸的外形不变。</p><p><span class="label">交什么</span> 修好的 Enclosure.FCStd；S / M / L 三个尺寸导出的 STEP；失效引用清单和每处的修法；0 / 1 / 2 任意切换路径的逐特征状态记录。</p><p><span class="label">怎么验收</span> FreeCAD 里按多条切换路径（包括 0↔2 直接跳变）重算，三个 Body 都没有失效特征；各尺寸下体积、包围盒、与上游已发布 STEP 的对称差都在容差内一致；不能靠删圆角或整体加厚绕过。</p></div>
+      </details>
+      <p class="case-link">同一项目的缩题版题目见 <a href="#t-S12C3-01">S12C3-01</a>。</p>
+    </article>
+    <article class="task sheet" id="t-framework-input-modules-pogo-bom-levelshift">
+      <header class="task-head">
+        <div class="task-id">D10</div>
+        <div>
+          <h3>Framework 输入模块：2.0 mm pogo 接点换型、制造清单装配属性与 3.3→5 V 电平适配</h3>
+          <p class="task-sub">目标库 8 个 pad 共用同一 tstamp，装配合同要先冻结；三件事共用同一块 KiCad 板</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">电平适配需要专家做手册级核算，装配合同和重复 tstamp 的封装库也需要人工判定。</span></div>
+        <div><span class="label">技能</span><b>原理图、PCB 布线</b></div>
+        <div><span class="label">工时</span><b>约 40–60 h（估）</b></div>
+        <div><span class="label">价值</span><b>高</b><span class="small">同一块板把封装库、装配 BOM 和跨电压接口串起来，属于现有公开题目里较少的输入模块/制造属性题目。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> Framework 输入模块（InputModules）<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/FrameworkComputer/InputModules">FrameworkComputer/InputModules</a><span class="sep">·</span><span class="label">许可证</span> 没有许可证</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>Framework 的开源 InputModules 项目做可换输入模块，项目记录涉及 MinimalInputModule 和 MicrocontrollerInputModule 两块 KiCad 板。要做的三件事是：把 J1 的 1.6 mm 弹片接点换成 2.0 mm pogo 接点；按装配合同把裸接点、测试点、空孔和真正焊接件在 BOM/坐标里分开；给 3.3 V MCU 到 5 V SK6812MINI-E 增加带裕量的电平适配。三件事都还没有原生导入、跑 DRC 或做参考解。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>pogo 换型用的旧 KiCad 工程尚未载入，目标库 8 个 pad 重复使用同一 tstamp，得先验证 KiCad 载入和规范化，不能凭文件存在就当成可用起点。官方改后版把 H1/H2 排除了，与「H1/H2 是需装配的 Keystone 24929 SMT 紧固柱」的当前装配要求冲突，必须另做参考解。电平适配没有已发布修复或替代解，还要补参考电路、具体手册快照和噪声裕量合同。</p></div>
+        <h4>参考解（3 个方向）</h4>
+        <div class="dir"><h5>2.0 mm pogo 接点换型</h5><p><span class="label">做什么</span> 在 MinimalInputModule 上把 J1 的 1.6 mm 弹片接点改为 2.0 mm pogo 接点，8 个针号与原网络一一对应，接点做成直径 1.5 mm 的铜/阻焊开口。</p><p><span class="label">交什么</span> 改后 MinimalInputModule.kicad_pcb、.kicad_sch、封装库 .kicad_mod，以及重导的 Gerber/钻孔/BOM/坐标和 DRC 差值报告。</p><p><span class="label">怎么验收</span> 8 个针号与原网络一一对应，不能只改封装名；目标封装局部坐标 x=3/1/-1/-3 mm、y=±1.75 mm；接点无钢网开口、不进采购或贴装清单；同规则同灌铜流程下 DRC 无新增短路/间距错误；其余位号、网络、板框和安装孔不变。</p></div><div class="dir"><h5>制造清单区分裸接点、空孔与焊接件</h5><p><span class="label">做什么</span> 按冻结后的装配合同重导 MicrocontrollerInputModule 的 BOM、坐标和 DNP/排除标记：J1 裸 pogo、J2/J3 可不装排针、TP1–TP4 测试铜点、H3/H4 空孔、H1/H2 为 Keystone 24929 SMT 紧固柱。</p><p><span class="label">交什么</span> 重导的 BOM.csv、positions.csv、DNP/排除清单，以及记录源 SHA、KiCad 版本、单位和原点的导出参数。</p><p><span class="label">怎么验收</span> 裸接点、测试点、不装排针和空孔不进入采购及贴装清单；H1/H2 进入机械 SMT 装配清单且数量为 2；BOM、坐标、DNP 标记与合同一致；焊装件的坐标、面别、旋转与 PCB 一致；铜几何、网络、孔径和位置不变。</p></div><div class="dir"><h5>3.3 V MCU 到 5 V SK6812MINI-E 的电平适配</h5><p><span class="label">做什么</span> 在 LED 固定 5.0 V 供电、不能靠降 LED 电压绕过的前提下，设计 MCU→适配器→LED 的电平转换，并校核 VOH/VOL 与 VIH/VIL 裕量、反灌保护和 800 kHz 数据边沿余量。</p><p><span class="label">交什么</span> 改后原理图/PCB/BOM、所选器件手册页码与计算表、DRC 差值报告，可选静态仿真记录。</p><p><span class="label">怎么验收</span> 5.0 V 下 LED 的 VIH 要求 0.7×VDD=3.5 V，逐级裕量为正；器件方向、供电、使能、去耦和额定值正确并有反灌保护；800 kHz 下的传播延迟/边沿余量有依据；D6 位置/封装、MCU 原有 GPIO、板框、安装孔和 USB 不变。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-haasoscope-pro-eagle-rework">
+      <header class="task-head">
+        <div class="task-id">D11</div>
+        <div>
+          <h3>把 Haasoscope Pro 的三个 Eagle 改版做成可判分的 KiCad 参考解</h3>
+          <p class="task-sub">Eagle 9.6.2 工程；无 Eagle 与无头导入，三条改动涉及电源、射频和 USB 供电。</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">Eagle 源文件需要人工转换核对，三处又分别涉及电源、射频和固件判断，不能只靠自动转换。</span></div>
+        <div><span class="label">技能</span><b>原理图、PCB 布线、电源、射频测量、固件</b></div>
+        <div><span class="label">工时</span><b>约 30–45 h（估）</b></div>
+        <div><span class="label">价值</span><b>高</b><span class="small">一块板同时覆盖电源、射频和固件，补现有题库缺的耦合题型；Haasoscope 族已有两道，这是第三道。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> Haasoscope Pro<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/drandyhaas/HaasoscopePro">drandyhaas/HaasoscopePro</a><span class="sep">·</span><span class="label">许可证</span> MIT</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>Haasoscope Pro 的硬件以 Eagle 9.6.2 工程维护。三条待做改版分别涉及：把 2v5+ 改由 3v3 产生并把 1v2 从相应电源轨产生；在背板增加 1kHzOut50 与 ExtTrigIn 两个 SMA 并同步 FPGA 固件；检测 12 V 输入后断开 USB 5 V 的供电路径。三条改动都只有上游 Eagle 提交，没有可以直接加载、用于评分的 KiCad 参考解。外包需要把每条分别落成可 ERC/DRC、可做网表和几何比对的 KiCad 工程，并保留原板网络和接口。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>项目记录把这三条归入缺资料、缺格式一类：2ad6d75b 的备注是 Eagle 9.6.2、没有 Eagle 也没有无头原理图导入；2c0a38cc 的备注是 Eagle 9.6.2 加 FPGA 固件、没有 Eagle；97050edb 的备注是 Eagle 9.6.2、电源路径题需要转换。项目记录统计 12 道里 Eagle 占 8 道，说明这不是单题少文件，而是整条工具链读不了源格式。三条都没有上游 KiCad 参考，也没有现成评分工具。</p></div>
+        <h4>参考解（3 个方向）</h4>
+        <div class="dir"><h5>电源轨改版：2.5 V 与 1.2 V</h5><p><span class="label">做什么</span> 按上游改版把 2v5+ 从 3v3 产生、1v2 从相应电源轨产生，替换原 2v8+ 方案；保留原有负载、去耦和监控网络，核对上电顺序。</p><p><span class="label">交什么</span> KiCad 原理图与 PCB、网表、BOM、ERC/DRC 报告、电源上电顺序说明。</p><p><span class="label">怎么验收</span> 自动检查 2.5 V/1.2 V 轨的器件和网络连接符合需求、没有电源短路；ERC/DRC 不高于起点基线；人工复核上电顺序和余量。</p></div><div class="dir"><h5>背面 SMA 扩展与固件</h5><p><span class="label">做什么</span> 在背板增加 1kHzOut50 与 ExtTrigIn 两个 SMA，完成射频走线、地回流和面板开孔；同步 FPGA 引脚约束和固件改动。</p><p><span class="label">交什么</span> KiCad 工程、Gerber、固件补丁、引脚约束文件、射频走线和地回流说明。</p><p><span class="label">怎么验收</span> 自动检查两个 SMA 的射频网络连通、地过孔和面板开孔位置；固件能构建且引脚映射与原理图一致；DRC 不新增。</p></div><div class="dir"><h5>12 V 检测与 USB 5 V 断开</h5><p><span class="label">做什么</span> 实现检测到 12 V 输入时断开 USB 5 V 的供电路径，避免双电源反灌；保留只用 USB 供电时的功能。</p><p><span class="label">交什么</span> KiCad 原理图与 PCB、网表、上电时序或仿真说明、ERC/DRC 报告。</p><p><span class="label">怎么验收</span> 自动检查电源路径拓扑和器件连接；在给定输入组合下不出现双电源反灌；ERC/DRC 不新增。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-hackberry-left-hand-cad">
+      <header class="task-head">
+        <div class="task-id">D12</div>
+        <div>
+          <h3>HACKberry 左手版：重建可编辑机械件，补出舵机方向与标定参考解</h3>
+          <p class="task-sub">原生 CAD 只有 Inventor/STL；标定值和拇指方向只能靠实物调参。</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">要实物调舵机方向和标定值，Inventor/STL 也要人重建。</span></div>
+        <div><span class="label">技能</span><b>PCB 布线、固件、实物测试、机械 CAD</b></div>
+        <div><span class="label">工时</span><b>约 16–24 h（估）</b></div>
+        <div><span class="label">价值</span><b>高</b><span class="small">板、固件和镜像机构耦合，现有题目里缺“镜像装配后方向与标定”的题型；但标定值只能参照上游答案，自动检查要容许等价解。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> HACKberry<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/mission-arm/HACKberry">mission-arm/HACKberry</a> <a href="https://github.com/mission-arm/HACKberry">mission-arm/HACKberry</a><span class="sep">·</span><span class="label">许可证</span> 没有许可证（HACKberry）</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>HACKberry 是 mission-arm 的开源机械手项目，右手版已有，左手版要把 Arduino Micro 和舵机镜像安装。左手版的关键提交 2fe170e 把 Micro 转 180°，四个按键网从 A6/A5/A4/A3 换到 11/10/8/7；提交 c4a7506 只把 index、middle 的舵机映射反向，拇指没有反向，同时改了 indexMin 7→40 等 6 个标定常量。原生机械 CAD 是 Inventor，仓库里只有 STL 能用，标定值只能来自实物调参，拇指为什么不反向也没有出处。参考解需要把机械、固件和标定一起补齐，而不是只抄引脚表。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>引脚映射可以从 KiCad 焊盘网络核对出来，但标定值只能来自实物调参，拇指为什么不反向也没有出处。原生机械 CAD 是 Inventor，仓库里只有 STL，无法直接做可编辑装配检查。现有判据只能比对方向是否与上游答案一致，没有独立判据，所以不能直接当参考解。</p></div>
+        <h4>参考解（5 个方向）</h4>
+        <div class="dir"><h5>重建左手机械件</h5><p><span class="label">做什么</span> 从仓库 STL 和装配关系重建左手版的指节、掌部、舵机安装件为可编辑 STEP/FCStd，确认镜像后舵机安装方向、连杆和限位都能装；不改右手件接口。</p><p><span class="label">交什么</span> 可编辑 STEP/FCStd、STL、装配爆炸图或干涉检查报告。</p><p><span class="label">怎么验收</span> 左手件与舵机、连杆、轴承按名义装配无干涉；左右手镜像关系正确；原安装孔/接口不变；STL 可打印。</p></div><div class="dir"><h5>补出固件方向与标定</h5><p><span class="label">做什么</span> 在实物或可动样机上确认每个手指舵机的正方向和拇指方向，复现 6 个标定常量的调参过程；给出左手版固件配置和标定步骤。</p><p><span class="label">交什么</span> 固件配置文件或 patch、标定记录表、操作说明。</p><p><span class="label">怎么验收</span> 按交付配置烧录后，左手每个手指的张开/闭合方向与机械结构一致；标定值可复现；按键网与左手板 11/10/8/7 一致；不改变通信协议。需要附烧录和实测记录。</p></div><div class="dir"><h5>左手板开关对位</h5><p><span class="label">做什么</span> 在装配坐标系里叠加左手板与手壳 STEP，测量四个开关与对应拨杆的偏差，只移动开关及必要走线；右手板不动。</p><p><span class="label">交什么</span> 左手板 KiCad 工程与 Gerber、装配对比报告（截图和坐标表）、DRC 报告。</p><p><span class="label">怎么验收</span> 自动检查：SW1–SW4 中心与拨杆包络的轴向偏差落在扫描确定的区间内；板外形、安装孔和右手板不变；DRC 不新增。装配检查：板与手壳 STEP 求交无干涉，拨杆能压到开关行程。若做实物装配，需要附测量记录。</p></div><div class="dir"><h5>腕座盖给外展拨杆让位</h5><p><span class="label">做什么</span> 在给定的 HBarmMountBaseCover03、HBabductionLever02 和 HB_armMountU03 装配上，为外展拨杆挖出让位，保持腕座盖安装孔、螺钉座和外部接口不变。</p><p><span class="label">交什么</span> 改后的 HBarmMountBaseCover03 原生件或转换出的可编辑实体/STEP、保持装配坐标的装配 STEP、干涉与间隙报告。</p><p><span class="label">怎么验收</span> 在给定运动区间采样并对临界位置细化后，盖与拨杆扫掠体不相交且最小间隙达标；修改后的盖是单一有效实体，凹位壁厚达标；安装孔和定位面与原装配对齐；拨杆形状、转轴位置和运动范围不动。</p></div><div class="dir"><h5>左手板四个按键按机械尺寸表定位</h5><p><span class="label">做什么</span> 在 HandBoard_left_v1 上把 SW1–SW4 移到给定坐标并统一旋转 90°，重走受影响网络，再从原生工程重导制造包。</p><p><span class="label">交什么</span> 改后 HandBoard_v1.kicad_pcb、Gerber/钻孔、DRC 报告和开关坐标核对表。</p><p><span class="label">怎么验收</span> SW1:MAX1=(101.5611,102.9136)、SW2:MIN1=(113.1211,102.9136)、SW3:Thumb1=(124.4511,102.9136)、SW4:Middle1=(110.1411,128.9036)，四者旋转均 90°，容差以题目给定值为准；焊盘网络连通、无悬空旧走线；使用相同规则和灌铜设置，DRC 无新违规；Gerber/钻孔与最终原生板一致；板框、孔位、其余元件和网络拓扑不变。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-hackrf-rf-rework-and-switch">
+      <header class="task-head">
+        <div class="task-id">D13</div>
+        <div>
+          <h3>HackRF Lollipop 单板：把 Eagle 的 RF 区重排转成 KiCad 并重排</h3>
+          <p class="task-sub">RF 重排的上游源只有 Eagle .brd，没有 KiCad 参考。</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">射频走线、换料封装和可装配性都要人工核对，现有答案装不出来。</span></div>
+        <div><span class="label">技能</span><b>原理图、PCB 布线、射频测量</b></div>
+        <div><span class="label">工时</span><b>约 8–12 h（估）</b></div>
+        <div><span class="label">价值</span><b>高</b><span class="small">射频布局题，现有题库缺；源格式要人工转换。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> HackRF<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/greatscottgadgets/hackrf">greatscottgadgets/hackrf</a><span class="sep">·</span><span class="label">许可证</span> GPL-2.0</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>HackRF 是 greatscottgadgets 的公开硬件项目。提交 4f9cf4ae 是 Lollipop 单板的 RF 区重排，源文件只有 Eagle .brd，项目记录明确它与 a8ed70f2 的 HackRF One 改动不是配套提交。要做的是把它转成可加载的 KiCad 工程，在 KiCad 里完成同样的 RF 区重排，保持射频走线、地回流和屏蔽、接口位置。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>4f9cf4ae 只有 Eagle .brd，属于 Lollipop 单板，不是 HackRF One 改动的配套提交，没有可直接核对的 KiCad 参考；射频走线和隔离要人工把关。</p></div>
+        <h4>参考解（1 个方向）</h4>
+        <div class="dir"><h5>Lollipop RF 区重排参考</h5><p><span class="label">做什么</span> 把 4f9cf4ae 的 Eagle .brd 转成可加载的 KiCad 工程，完成 RF 区重排；保持射频走线、地回流和屏蔽/接口位置。</p><p><span class="label">交什么</span> KiCad 工程、Gerber、DRC 报告、RF 走线和地过孔说明。</p><p><span class="label">怎么验收</span> 自动检查射频网络连通、地过孔/回流、连接器和板框；DRC 不高于起点基线；人工抽检射频走线和隔离。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-hdmi-pi-lt6911uxc-4k60">
+      <header class="task-head">
+        <div class="task-id">D14</div>
+        <div>
+          <h3>HDMI-PI 把 TC358870XBG 换成 LT6911UXC 做 4K60，并补全原理图缺值</h3>
+          <p class="task-sub">引脚兼容只是 issue 里的说法；4K60 高速链路和固件初始化都没有上游答案</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">4K60 HDMI/MIPI 需要高速布线和实物屏验证，LT6911UXC 初始化也要专家。</span></div>
+        <div><span class="label">技能</span><b>原理图、PCB 布线、固件、仿真、射频测量、Altium、实物测试</b></div>
+        <div><span class="label">工时</span><b>约 160 h（估）</b></div>
+        <div><span class="label">价值</span><b>高</b><span class="small">现有 HDMI-PI 题只做 MiniDisplay 1080p，4K60 换芯片是新的高速接口题目，且要板、固件和实测一起做。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> HDMI-PI<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/peng-zhihui/HDMI-PI">peng-zhihui/HDMI-PI</a><span class="sep">·</span><span class="label">许可证</span> 没有许可证</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>HDMI-PI 是 HDMI 转 MIPI 模块，仓库有 5 个 Altium 工程，另有一个没有工程的 PcbDoc 文件，也没有 Gerber。现有页面只有 hdmi-pi-ylj2000 MiniDisplay，这项任务做东芝方案的升级。issue #44 问能否把 TC358870XBG 直接换成支持 4K60 的 LT6911UXC，并称封装引脚相同，但没人验证。另有 #18 指出原理图缺 R23/R25/R29 阻值、#34 指出 2520 有源晶振频率没标、#20 对 STM32 晶振负载电容存疑；仓库里还有一个 LT6911 转换目录，但 KiCad 探测只有 2 个封装、84 个焊盘，可能是游离焊盘，不能直接当答案。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>issue #44 只有追问，没有答复，封装和引脚兼容、4K60 都没有验证；#18 的数值只在评论图里，没有回写原理图；#34 和 #20 都未确认；源工程是 Altium 二进制，导入 KiCad 只能证明能读，没有和网表、焊盘核对；仓库没有 Gerber，无法用制造包反推；现有的 LT6911 转换目录也被记录为「2 个封装却有 84 个焊盘，可能是游离焊盘」。</p></div>
+        <h4>参考解（2 个方向）</h4>
+        <div class="dir"><h5>TC358870XBG 换 LT6911UXC 做 4K60</h5><p><span class="label">做什么</span> 逐脚核对 LT6911UXC 与 TC358870XBG 的封装和引脚定义，按 LT6911UXC 数据手册重做原理图/PCB：电源时序、参考时钟、I2C/SPI 配置、HDMI TMDS 输入、MIPI 输出和 ESD；同步改固件初始化和 EDID，保留原板外形与接口。</p><p><span class="label">交什么</span> 改过的 Altium 或 KiCad 原理图/PCB、BOM、叠层与阻抗表、固件初始化改动、分辨率/刷新率测试记录、EDID 文件。</p><p><span class="label">怎么验收</span> 引脚映射逐脚对照数据手册；TMDS 与 MIPI 差分对线宽/间距/长度和参考层满足方案声明；各路电源在上电时序内且不超限；DRC 无新增；固件能初始化 LT6911UXC 并输出 4K60，失败时能回退；EDID 与目标屏匹配。实测部分需要附测量记录。</p></div><div class="dir"><h5>原理图缺值与晶振/负载电容补齐</h5><p><span class="label">做什么</span> 补齐 #18 的 R23/R25/R29 阻值、#34 的 2520 有源晶振频率标注，并核对 #20 的 STM32 晶振到底是有源还是无源、需不需要负载电容；把所有结论回写到原理图和 BOM。</p><p><span class="label">交什么</span> 更新后的原理图、BOM、器件手册引用页、晶振与负载电容计算、ERC 报告。</p><p><span class="label">怎么验收</span> 三个缺值电阻都有值和依据；晶振类型、频率、负载电容与所选器件手册一致；原理图符号和 PCB 封装对应；ERC 无新增；BOM 与原理图一致。</p></div>
+      </details>
+      <p class="case-link">同项目已有 MiniDisplay 题：<a href="#t-hdmi-pi-ylj2000">hdmi-pi-ylj2000</a>。这张卡是 4K60 方向。</p>
+    </article>
+    <article class="task sheet" id="t-koch-v1-1-leader-base-fits">
+      <header class="task-head">
+        <div class="task-id">D15</div>
+        <div>
+          <h3>Koch v1.1：Leader 底座壁厚、沉孔啮合、螺钉可达与 XL330 从动轴替代件</h3>
+          <p class="task-sub">四条方向都只有 SolidWorks 原生历史，需要转 STEP 并做实物装配和打印验证。</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">SolidWorks 原生转 STEP、螺纹啮合量取和打印装配验证都要专业机械工程师。</span></div>
+        <div><span class="label">技能</span><b>SolidWorks、机械 CAD、实物测试</b></div>
+        <div><span class="label">工时</span><b>约 60–90 h（估）</b></div>
+        <div><span class="label">价值</span><b>高</b><span class="small">这道题覆盖壁厚、沉孔啮合、螺钉工具可达和打印替代件，是现有题库缺的多方向配合与紧固链题型。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> Koch v1.1<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/jess-moss/koch-v1-1">jess-moss/koch-v1-1</a><span class="sep">·</span><span class="label">许可证</span> Apache-2.0</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>Koch v1.1 是开源低成本机械臂，分 Leader 和 Follower 两套，硬件用 SolidWorks 原生模型和 3D 打印件，没有自制 PCB。项目记录给出四个方向：Leader 底座立柱拆支撑时破壁要加局部壁厚；底座沉孔深度要满足螺纹啮合窗口；卡扣底座改螺钉连接并保证工具可达；用打印件替代 XL330 从动轴支撑和端盖。四条都有上游提交，但多数只有 SolidWorks 原生历史，打印替代件那项的 PR #16 还没合并。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>项目记录显示，Leader 底座立柱这条只有 SolidWorks 原生历史，必须转成 STEP 并保存转换核对，评测不能依赖 SolidWorks。提交没给最小壁厚，也没有拆支撑强度实测。沉孔这条同样要把历史 SolidWorks 文件转成 STEP 并标定孔和台阶；螺钉规格、最小啮合和剩余壁厚要按该历史版本量取，不能直接套 8 月 29 日后的 M2x5 底座。卡扣改螺钉这条要转换两版 SolidWorks 文件，且该提交还改了夹爪和连杆，本题只能取底座/平台局部；螺母槽、公差和工具包络要量取。打印替代件这条的 PR #16 未合并，返修版本只是贡献者候选，起点版本没有打印替代件，供应件和配合尺寸也没独立核对。以上均出自项目记录。</p></div>
+        <h4>参考解（4 个方向）</h4>
+        <div class="dir"><h5>Leader 底座立柱拆支撑破壁：增加局部壁厚</h5><p><span class="label">做什么</span> 在 Leader_Base 立柱区域加局部壁厚，避免拆支撑时破壁，保持安装孔、底座安装面和外部配合区不变。</p><p><span class="label">交什么</span> 改后 Leader_Base.SLDPRT、离线转换的 STEP 及转换记录、指定立柱截面的最小壁厚报告。</p><p><span class="label">怎么验收</span> 重导出实体有效且连通；指定立柱区域沿孔轴截面的最小壁厚不低于冻结值；安装孔位置、孔径、底座安装面和外部配合区在容差内不变；修复区外做布尔差分体积检查，防止整体放大或填死孔；原版、修订版和只填孔故障样本分别用于验证。如做打印或拆支撑实测，需要附测量记录。</p></div><div class="dir"><h5>Leader 底座沉孔深度与螺纹啮合窗口</h5><p><span class="label">做什么</span> 修正 Leader_Base 的沉孔深度，使实际螺钉伸入长度和有效啮合落在给定上下限，同时保留沉孔底部最小壁厚。</p><p><span class="label">交什么</span> 改后 Leader_Base.SLDPRT、转换 STEP、螺钉伸入/啮合计算和孔台阶标注。</p><p><span class="label">怎么验收</span> 识别孔轴和台阶面后，实际伸入长度与有效啮合满足冻结上下限；螺钉头就位不碰邻件、端部不顶底、沉孔底保留最小壁厚；孔轴、外部安装面和修复区外几何不变；起点版本应因啮合窗口不通过，合格深度样本应通过。如按实物量取螺钉和孔，需要附测量记录。</p></div><div class="dir"><h5>卡扣底座改螺钉连接并保证装配工具可达</h5><p><span class="label">做什么</span> 把 Leader 底座与平台的卡扣连接改成四颗 M2x5 螺钉加四颗 M2 螺母的连接，检查四处紧固点的工具包络和装配路径。</p><p><span class="label">交什么</span> 改后 Leader_Base 与 Leader_Platform STEP、装配说明、紧固件 BOM 和工具可达报告。</p><p><span class="label">怎么验收</span> 四处孔轴和螺母定位槽匹配，螺钉啮合有效且不顶底；用工具包络和装配路径检查四处紧固可达，允许按步骤暂时拆下遮住两颗螺钉的驱动板；安装后底座与平台无非预期穿透；模型、装配说明和紧固件 BOM 一致；故意少一颗螺母或被永久遮挡的紧固点必须失败。如做实物装配验证，需要附测量记录。</p></div><div class="dir"><h5>用打印件替代 XL330 从动轴支撑与端盖</h5><p><span class="label">做什么</span> 为 XL330 从动轴设计打印的 idler 支撑和端盖，使同一套件在 Leader 和 Follower 两种装配中都能就位并保持转动间隙。</p><p><span class="label">交什么</span> 新增 XL330_Idler.step、XL330_Idler cap.step、对应 STL/SLDPRT，以及两种装配的就位和扫掠报告。</p><p><span class="label">怎么验收</span> 同一套 idler/端盖在 Leader 和 Follower 中均可就位，轴线、安装孔和止挡面满足冻结接口约束；转动件与固定件保持指定间隙，螺钉有足够啮合且不锁死关节；导出实体有效、连续并满足最小打印特征，给定转角扫掠不碰相邻结构；价差不算通过依据，强度和磨耗只在有匹配试验后单列。打印装配验证需要附测量记录。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-ktac-tbeam-multi-process-enclosure">
+      <header class="task-head">
+        <div class="task-id">D16</div>
+        <div>
+          <h3>K-TAC T-Beam：FDM 热熔螺母改 SLA 攻丝、CNC 面板改打印件与电池包络重排</h3>
+          <p class="task-sub">STEP 名 v4、F3Z 名 v3，版本不能认定对应；防水只是作者自报，没有密封实测。</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">FDM、SLA、CNC 多工艺都要打印/加工试装，v3/v4 版本不对应也需要人先核。</span></div>
+        <div><span class="label">技能</span><b>Fusion、实物测试、机械 CAD</b></div>
+        <div><span class="label">工时</span><b>约 40–60 h（估）</b></div>
+        <div><span class="label">价值</span><b>高</b><span class="small">这道题覆盖多制造工艺、紧固链和电池包络，是现有公开题目里缺的跨工艺外壳题目。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> Meshtastic K-TAC T-Beam<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/meshtastic/enclosures">meshtastic/enclosures</a> <a href="https://github.com/meshtastic/firmware">meshtastic/firmware</a> <a href="https://github.com/LilyGO/TTGO-T-Beam">LilyGO/TTGO-T-Beam</a> <a href="https://github.com/meshtastic/enclosures">meshtastic/enclosures</a><span class="sep">·</span><span class="label">许可证</span> 没有许可证（enclosures）；GPL-3.0（firmware）；没有许可证（TTGO-T-Beam）</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>Meshtastic K-TAC RTE-1 是给 LILYGO T-Beam 做的多工艺终端外壳，不是单只壳：中心框、前/后盖、左右 CNC 面板、OLED 框、保护片、双 21700 电池、板、外置 USB 和两枚防水按钮一起装配。FDM 热熔螺母与 SLA 直接攻丝共用其他件，CNC 面板还可以替换成打印件。项目记录给出三个改造方向：热熔螺母框体改 SLA 攻丝；CNC 装甲面板改打印件并保持显示叠层；改变电池包络并保持线束与维护空间。另有一项 Fusion 源重建，要从 3MF/F3Z 重建外壳实体。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>K-TAC 的 STEP 名为 v4、F3Z 名为 v3，不能认定完全对应；T-Beam M8N 的 CAD 与厂家 v0.7 原理图及当前固件 tbeam 配置也没有一一对齐，所以这次先以 v4 STEP 作为几何输入，电气改线暂缓。防水只是作者自报，这次没有密封实测；RF 电路和天线性能不在本题范围。</p></div>
+        <h4>参考解（4 个方向）</h4>
+        <div class="dir"><h5>FDM 热熔螺母框体改 SLA 直接攻丝</h5><p><span class="label">做什么</span> 把中心框的热熔螺母孔改成 SLA 直接攻丝孔，按冻结螺钉规格检查有效啮合、残余壁厚和相邻零件净空。</p><p><span class="label">交什么</span> 改后中心框 STEP、螺纹孔参数表、SLA 工艺说明和啮合/壁厚报告。</p><p><span class="label">怎么验收</span> 重建后孔径、孔轴和螺钉啮合窗口满足冻结值；有效啮合长度、残余壁厚和相邻零件净空达标；其他件的安装接口不变。实物试装需要附测量记录。</p></div><div class="dir"><h5>CNC 装甲面板改打印件并保持显示叠层</h5><p><span class="label">做什么</span> 把左右 CNC 装甲面板替换成打印件，保持前盖座、螺钉夹持、OLED 保护片叠层以及按键/接口行程。</p><p><span class="label">交什么</span> 改后面板/前盖 STEP、打印工艺包（厚度、悬垂、桥接）和叠层装配说明。</p><p><span class="label">怎么验收</span> 打印件厚度、悬垂和桥接满足冻结工艺合同；前盖座与螺钉夹持成立；OLED 保护片叠层和按键/接口行程不变；面板与中心框装配无干涉。实物打印试装需要附测量记录。</p></div><div class="dir"><h5>改变电池包络并保持线束与维护空间</h5><p><span class="label">做什么</span> 按新电池包络改固定结构，保持线束弯曲、连接器、板/OLED/按钮空间以及合盖和维修通道。</p><p><span class="label">交什么</span> 改后电池固定/壳体 STEP、线束路径与弯曲半径报告、合盖/维修说明。</p><p><span class="label">怎么验收</span> 电池被约束但不被挤压；线束弯曲和连接器空间满足冻结值；板、OLED、按钮包络与壳无干涉；合盖和维修路径可达。实物试装需要附测量记录。</p></div><div class="dir"><h5>Fusion 源重建</h5><p><span class="label">做什么</span> 从 3MF/F3Z 重建外壳实体，补参数和装配基准；核对板位、开口和卡扣。</p><p><span class="label">交什么</span> F3D/STEP 源、装配、偏差报告、可打印 STL。</p><p><span class="label">怎么验收</span> 自动检查：重建件与原 3MF 偏差、板位/孔位/开口、卡扣和合壳；导出 STL 可切片。实物检查：打印件能装板和合壳，需要附测量记录。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-lelamp-structure-source">
+      <header class="task-head">
+        <div class="task-id">D17</div>
+        <div>
+          <h3>把 LeLamp 的 3MF 结构件重建成可编辑 CAD，并验证 5 V 整机装配</h3>
+          <p class="task-sub">结构件只有 3MF 网格，没有可编辑源；还要补商品树莓派和舵机安装接口。</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">3MF 网格重建和会动整机的装配验证需要机械工程师。</span></div>
+        <div><span class="label">技能</span><b>机械 CAD、仿真</b></div>
+        <div><span class="label">工时</span><b>约 30–60 h（估）</b></div>
+        <div><span class="label">价值</span><b>高</b><span class="small">会动的 5 V 整机项目，现有题目里缺台灯机器人这类整机。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> LeLamp 台灯机器人<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/humancomputerlab/LeLamp">humancomputerlab/LeLamp</a><span class="sep">·</span><span class="label">许可证</span> GPL-3.0</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>LeLamp 是一台会动的 5 V 台灯机器人。项目记录显示，它的结构件只有 3MF 网格，没有可编辑源，现有检查只能读网格。这个需求是把灯臂、底座、关节等结构件重建成参数化 CAD，补上商品树莓派替换件和舵机的安装接口，并验证运动干涉。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>结构件只有 3MF 网格，没有可编辑源；3MF 本身不可编辑，现有检查无法做装配和运动干涉检查。</p></div>
+        <h4>参考解（1 个方向）</h4>
+        <div class="dir"><h5>3MF 转参数化结构</h5><p><span class="label">做什么</span> 重建灯臂、底座和关节，补 Pi、舵机和电源件安装位；保留原外形和走线空间。</p><p><span class="label">交什么</span> STEP/FCStd/SCAD 源、整机装配、BOM、干涉/行程检查报告。</p><p><span class="label">怎么验收</span> 自动检查重建件与原 3MF 的偏差、Pi 和舵机孔位、关节全行程扫掠无干涉、5 V 供电路径；装配检查确认整机可打印、可合壳。若做实物装配，需要附测量记录。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-miniscope-rigidflex-s1-reference">
+      <header class="task-head">
+        <div class="task-id">D18</div>
+        <div>
+          <h3>为 Miniscope v4 刚柔结合板补一版可判分的参考解</h3>
+          <p class="task-sub">上游自身还有 45 条未连和 TODO；要在冻结外框上重布</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">刚柔结合板的高密度重布可靠性要求高，交专业布线更稳。</span></div>
+        <div><span class="label">技能</span><b>PCB 布线</b></div>
+        <div><span class="label">工时</span><b>约 12–20 h（估）</b></div>
+        <div><span class="label">价值</span><b>高</b><span class="small">补刚柔结合和高密度布线方向；上游答案本身不可用，需要可靠参考解。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> Miniscope v4<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/Aharoni-Lab/Miniscope-v4">Aharoni-Lab/Miniscope-v4</a><span class="sep">·</span><span class="label">许可证</span> GPL-3.0</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>Miniscope v4 是 Aharoni-Lab 的项目，这块刚柔结合板是增加刚性走线的改版。起点提交 d692a3b0 自己仍有 45 条未连和 TODO，不能直接当完成态；项目记录里答案指向 51da0e9。当前没有在冻结外框、连接器和刚柔叠层上重布的参考解，也没有正式判分器。这次要交一版既能布通、又能保留刚柔过渡和装配约束的 KiCad 参考。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>项目记录把 d692a3b0 记为 45 条未连加 TODO，并写明参考解需要另做，答案指向 51da0e9；这个起点自身未完成，只能作为起点。项目记录的结论是参考解要在冻结外框上重布一版，当时没有。</p></div>
+        <h4>参考解（1 个方向）</h4>
+        <div class="dir"><h5>补全刚柔结合板参考解</h5><p><span class="label">做什么</span> 从 d692a3b0 的刚柔结合板起点（仍带 45 条未连和 TODO）出发，按 51da0e9 的冻结外框、连接器和叠层完成所有网络走线，清掉 TODO；保留刚柔分区、补强和弯曲区约束。</p><p><span class="label">交什么</span> KiCad 工程（原理图、PCB、规则）、Gerber、DRC 报告、改动说明、每个 TODO 的处理记录。</p><p><span class="label">怎么验收</span> 自动检查 0 未连、网表与起点一致、板框/连接器/叠层不变、DRC 不高于冻结基线；人工抽检刚柔过渡区补强和弯曲区走线。</p></div>
+      </details>
+      <p class="case-link">同项目另有一道 LED 驱动板题：<a href="#t-4bf05d77">4bf05d77</a>。</p>
+    </article>
+    <article class="task sheet" id="t-splinter-v4-board-case-qmk">
+      <header class="task-head">
+        <div class="task-id">D19</div>
+        <div>
+          <h3>重做 Splinter v4 的左右板、外壳和 QMK，使 Liatris 控制器方案可复现</h3>
+          <p class="task-sub">整板重画加壳加固件，工作量很大；上游称已实物验证，但上游提交带 AI 助手共同署名。</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">整板、外壳和 QMK 三套产物，工作量大，且需要实物装配验证。</span></div>
+        <div><span class="label">技能</span><b>PCB 布线、原理图、固件、机械 CAD</b></div>
+        <div><span class="label">工时</span><b>约 80–160 h（估）</b></div>
+        <div><span class="label">价值</span><b>高</b><span class="small">板、壳、固件三者耦合，适合做整机级参考解，能同时检验三套产物的一致性。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> Splinter v3→v4 分体键盘<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/andornaut/splinter-keyboard">andornaut/splinter-keyboard</a> <a href="https://github.com/andornaut/qmk_firmware">andornaut/qmk_firmware</a><span class="sep">·</span><span class="label">许可证</span> MIT（splinter-keyboard）；GPL-2.0（qmk_firmware）</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>Splinter 是一个分体键盘项目，v3 板使用 KB2040，v4 改用 Liatris 控制器；仓库同时包含 KiCad 板、Onshape 外壳和 QMK 固件。v3 的起点是左右板 KiCad 工程和整机 STEP，v4 的目标是重画后的左右板、铝/塑料外壳 STEP 以及 QMK 的 Splinter 键盘配置。已知的硬条件包括 VBUS 在 GP19、背装 MCU 的列序反向、TRRS ring1 不能接 VCC、数据线不能串电阻。这个任务要求把 v4 的板、壳、固件一起做成可投板、可装配、可编译的参考解。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>项目记录认为问题真实存在，但范围是整板重画、外壳和 QMK 三套产物；上游提交带 AI 助手共同署名，作者虽声明 built and working，仍需人工判断。</p></div>
+        <h4>参考解（1 个方向）</h4>
+        <div class="dir"><h5>v4 全套参考解</h5><p><span class="label">做什么</span> 从 v3 起点重画左右两块板，更新 Onshape 外壳，把 QMK 从 KB2040 移植到 Liatris；处理 VBUS 检测、背装列序、TRRS ring1 和数据线串阻四个已知坑。</p><p><span class="label">交什么</span> KiCad 左右板工程与 Gerber、Onshape/STEP 外壳源、QMK keyboard.json 与 config.h、装配说明。</p><p><span class="label">怎么验收</span> 自动检查：网表里 VBUS 只进 GP19 的检测网络、背装列序与键矩阵一致、TRRS ring1 不接 VCC、数据线无串联电阻；QMK 能编译；DRC/ERC 不新增。装配检查：左右板与外壳孔位、接口开口和合壳无干涉；实物验证分体连接和按键。装配与实物验证需要附测量记录。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-teres-i-keyboard-low-speed-boards">
+      <header class="task-head">
+        <div class="task-id">D20</div>
+        <div>
+          <h3>TERES-I：低速键盘板 GPIO/HID、ISP 排针让位与线束制造包</h3>
+          <p class="task-sub">范围限 PCB3/4/5 Rev.A；旧库、固件和金属键盘壳都要人核</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">旧 KiCad 库和固件要人收齐，ISP 排针压迫金属壳还需要实物试装。</span></div>
+        <div><span class="label">技能</span><b>PCB 布线、原理图、固件、机械 CAD</b></div>
+        <div><span class="label">工时</span><b>约 40–60 h（估）</b></div>
+        <div><span class="label">价值</span><b>高</b><span class="small">同机多板把 PCB、固件 HID 和机械高度串起来，补键盘/多板方向。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> Olimex TERES-I<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/OLIMEX/DIY-LAPTOP">OLIMEX/DIY-LAPTOP</a><span class="sep">·</span><span class="label">许可证</span> Apache-2.0</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>Olimex TERES-I 是模块化开源笔记本，同一仓库有主板、I/O 板、触摸键板、电源键板和键盘控制板，原生 KiCad 加 AVR 键盘固件。范围限定在 PCB3/4/5 Rev.A，这次有三个方向：低速键盘控制板换 GPIO 并保持 HID 协议；改 ISP 维护接口，消除排针对金属键盘壳的压迫；低速子板线束换型并保持成套制造包一致。完整机壳 CAD 有缺口，但这三个低速多板/固件方向仍可做。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>项目记录显示当时没有打开 KiCad 工程或编译固件，旧库需要收齐；完整机壳 CAD 缺口影响板壳题，但不妨碍低速多板/固件题目；硬件与固件许可要按具体目录核查，根元数据 Apache 不代表所有 LUFA/GPL 代码。</p></div>
+        <h4>参考解（3 个方向）</h4>
+        <div class="dir"><h5>低速键盘控制板换 GPIO 并保持 HID</h5><p><span class="label">做什么</span> 把键盘控制板的键矩阵和触摸板信号改到给定 AVR GPIO，更新端口寄存器/掩码、扫描去抖和 HID 数据包，保持外部 HID 协议不变。</p><p><span class="label">交什么</span> 改后 PCB3/4/5 Rev.A 的 KiCad 工程、固件源码、GPIO/HID 映射表和编译产物。</p><p><span class="label">怎么验收</span> 新网表的行列针与 GPIO 表逐项一致；对每个矩阵交叉点注入按下/释放序列，HID 事件与新键位表一致；轨迹球路径保持；固件能离线编译。</p></div><div class="dir"><h5>ISP 维护接口消除排针对金属键盘壳的压迫</h5><p><span class="label">做什么</span> 改 ISP 维护接口的排针高度或位置，给金属键盘壳留出绝缘净空和插拔通道，保持板安装高度和螺钉夹紧。</p><p><span class="label">交什么</span> 改后低速板 KiCad、板/排针/金属壳的装配 STEP、高度与绝缘间隙报告。</p><p><span class="label">怎么验收</span> 按冻结高度和绝缘区域检查板、排针、金属壳无干涉；螺钉夹紧和排针插拔通道可达；安装孔和外部接口不变；需要附实物试装和测量记录。</p></div><div class="dir"><h5>低速子板线束换型与成套制造包一致性</h5><p><span class="label">做什么</span> 更换低速子板两端连接器并重做线束定义，核对针号、镜像/翻面和左右键网络映射，重导成套制造包。</p><p><span class="label">交什么</span> 线束图、两块板的网表、连接器 BOM、Gerber/钻孔和制造说明。</p><p><span class="label">怎么验收</span> 两端连接器针号、线束镜像/翻面和左右键网络组合后，左/右键都映射到预定控制器输入；两板网表一致；制造包能从原生工程重导。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-ubertooth-eagle-rf-boards">
+      <header class="task-head">
+        <div class="task-id">D21</div>
+        <div>
+          <h3>把 Ubertooth Broccoli 与数字/模拟 3V3 拆分两版 Eagle 板做成可验收参考解</h3>
+          <p class="task-sub">两块都是 Eagle 板，一块带 legacy 原理图；没有 Eagle 工具链，无法加载或判分。</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">Ubertooth 的板级文件和 Eagle、legacy 格式都要人工转换与复核。</span></div>
+        <div><span class="label">技能</span><b>原理图、PCB 布线、电源、射频测量</b></div>
+        <div><span class="label">工时</span><b>约 16–24 h（估）</b></div>
+        <div><span class="label">价值</span><b>高</b><span class="small">两版改版都涉及 Eagle 转 KiCad 和电源分区，参考价值高。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> Ubertooth<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/greatscottgadgets/ubertooth">greatscottgadgets/ubertooth</a><span class="sep">·</span><span class="label">许可证</span> GPL-2.0</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>Ubertooth 是 greatscottgadgets 的公开硬件项目。项目记录里有两个待做改版：50e922b4 完成 Broccoli 布局，804b2205 把数字和模拟 3V3 分开。两块都是 Eagle 板文件，后者还带 legacy 原理图；当前工具链没有 Eagle，不能加载、ERC 或判分。这个任务要求把两版转成 KiCad，补成可布通、可检查的参考解，重点是电源分区和去耦，并保持原板网络和接口。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>项目记录把这两条归为源文件格式不可用：50e922b4 的备注是「Eagle .brd；无 Eagle」，804b2205 是「Eagle .brd + legacy .sch；无 Eagle」。项目记录统计有 8 道 Eagle 题，说明格式不可用是系统性问题；两条都没有 KiCad 参考或现成判分器。</p></div>
+        <h4>参考解（2 个方向）</h4>
+        <div class="dir"><h5>Broccoli 布局完成</h5><p><span class="label">做什么</span> 把 50e922b4 的 Broccoli Eagle 板转成 KiCad，补完布局和布线，保持原板地、接口位置和网络。</p><p><span class="label">交什么</span> KiCad 工程、Gerber、DRC 报告、地回流说明。</p><p><span class="label">怎么验收</span> 自动检查 0 未连、网表与起点一致、DRC 不高于基线；人工抽检地回流和接口位置。</p></div><div class="dir"><h5>数字/模拟 3V3 拆分</h5><p><span class="label">做什么</span> 把 804b2205 的 digital/analog 3V3 拆分成两路，补磁珠/滤波和去耦，清理 legacy .sch 到 KiCad 网表。</p><p><span class="label">交什么</span> KiCad 原理图与 PCB、网表、BOM、ERC/DRC 报告。</p><p><span class="label">怎么验收</span> 自动检查两路 3V3 网络上没有混接、滤波件和去耦在位；ERC/DRC 不新增；人工复核电源分区和地回流。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-xuan-controlunit-32pin-interface">
+      <header class="task-head">
+        <div class="task-id">D22</div>
+        <div>
+          <h3>XUAN 把 ControlUnit 的 40 针板间接口改成 Atlas Pi 32 针并核对整机装配</h3>
+          <p class="task-sub">新版 STM32F4 控制板未发布，仓库代码文件为 0，只能做板与结构。</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">板间接口和车身结构要一起核对，Rhino/A360 源需要人工转换，仓库又没有固件。</span></div>
+        <div><span class="label">技能</span><b>原理图、PCB 布线、机械 CAD、Fusion、Altium、实物测试</b></div>
+        <div><span class="label">工时</span><b>约 120 h（估）</b></div>
+        <div><span class="label">价值</span><b>高</b><span class="small">板与结构耦合的装配题，40/32 针不匹配是明确缺陷；但没有固件，价值略低于 Dummy/ElectronBot。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> XUAN<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/peng-zhihui/XUAN">peng-zhihui/XUAN</a><span class="sep">·</span><span class="label">许可证</span> 没有许可证（XUAN）</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>XUAN 是平衡自行车项目，仓库有 Atlas-Pi 载板和 ControlUnit 两个 Altium 工程、6 个 Rhino 3dm 文件和一个 STEP 压缩包，车身 Fusion 源在 A360。issue #25 指出 ControlUnit 的板间接口是 40 pin（树莓派兼容），而 Atlas Pi 用 32 pin，两者对不上。维护者回复这是旧版 MCU 板，新版基于 STM32F4 还没发布。仓库代码计数为 0，这道题只能做接口板改版和装配，不承诺固件。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>#25 没有修复，新版板未发布。项目记录显示 XUAN 的代码文件数为 0，仓库没有固件可改。车身原生是 6 个 Rhino 3dm 文件和 A360 Fusion，STEP 是作者从 Fusion 导出且注明可能有 BUG，必须先核对。</p></div>
+        <h4>参考解（2 个方向）</h4>
+        <div class="dir"><h5>ControlUnit 40 针改 Atlas Pi 32 针</h5><p><span class="label">做什么</span> 按 Atlas Pi 的 32 pin 定义重排板间接口，或做一块 40→32 的转接板；逐脚分配电源、地、USB、I2C、UART、GPIO 和差分对，保留 ControlUnit 的安装孔、板框和堆叠高度。</p><p><span class="label">交什么</span> 改过的原理图/PCB 或转接板工程、完整引脚映射表、BOM、Gerber、与 Atlas Pi 的装配 STEP。</p><p><span class="label">怎么验收</span> 自动检查 Atlas Pi 的 32 个引脚是否全部有明确去向，没有电源对地短路或双驱动；USB/差分对按规则布线；安装孔、连接器方向和堆叠高度与整机装配一致；DRC 无新增；Gerber 与 PCB 同版。</p></div><div class="dir"><h5>按 Rhino/STEP 核对整机装配与运动间隙</h5><p><span class="label">做什么</span> 从 6 个 Rhino 3dm 文件和 STEP 压缩包重建板、电池、车架和转向部件的装配，核对新接口板在转向和悬挂全行程内不碰车架，并检查连接器插拔空间。</p><p><span class="label">交什么</span> STEP 整机装配、干涉与间隙报告、连接器插拔通道图、必要的支架/垫块 STEP。</p><p><span class="label">怎么验收</span> 转向和悬挂全行程内新板、连接器和线束与车架/轮胎/电池无干涉；连接器有插拔手指空间；板与车架的固定点和减振方式明确；关键间隙在方案声明范围内。如做实物装配验证，需要附测量记录。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-ctrl-foc-lite-i2c-tim3-conflict">
+      <header class="task-head">
+        <div class="task-id">D23</div>
+        <div>
+          <h3>Ctrl-FOC-Lite 解决 PB5 上 I2C1_SMBA 与 TIM3_CH2 的复用冲突</h3>
+          <p class="task-sub">既要保住三相 PWM 又要开硬件 I2C1，Altium 工程需转 KiCad 逐网核对</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">需要 STM32 引脚复用和勘误判断，以及 Altium 转 KiCad 后的逐网核对，不是单纯走线。</span></div>
+        <div><span class="label">技能</span><b>原理图、PCB 布线、固件、Altium</b></div>
+        <div><span class="label">工时</span><b>约 40 h（估）</b></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">这是典型隐性约束题，能考原理图与固件一致性；项目小，没有外壳。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> Ctrl-FOC-Lite<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/peng-zhihui/Ctrl-FOC-Lite">peng-zhihui/Ctrl-FOC-Lite</a><span class="sep">·</span><span class="label">许可证</span> 没有许可证</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>Ctrl-FOC-Lite 是小型 FOC 无刷电机驱动板，无许可证，仓库有 1 个 Altium 工程和 ST 官方 Nucleo 参考设计。issue #31 指出 TIM3 CH2/CH3 重映射到 PB4/PB5 驱动 DRV8313，同时 PB6/PB7 留作 I2C1。I2C1 的 SMBA 脚就是 PB5，启用硬件 I2C1 后 CH2 会一直高电平，STM32 勘误里已写。评论者建议换到另一个定时器的 PWM 脚，但仓库没有修复提交。这个任务要求选一个不冲突的定时器和引脚组合，同时改原理图、PCB 与固件。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>issue #31 只有 1 条评论，没有提交；要同时读 STM32 勘误、原理图引脚复用和 DRV8313 三相时序；源工程是 Altium 二进制，KiCad 导入只证明能读，没和网表、焊盘核对。</p></div>
+        <h4>参考解（1 个方向）</h4>
+        <div class="dir"><h5>换定时器/引脚并同步原理图、PCB 和固件</h5><p><span class="label">做什么</span> 选一个不与 I2C1_SMBA 冲突的定时器和引脚组合，重排 DRV8313 的三相 PWM，保留电流采样和 PB6/PB7 的硬件 I2C1；同步改原理图、PCB 和固件引脚/定时器配置，并把 STM32 勘误依据写进交付说明。</p><p><span class="label">交什么</span> 改过的原理图/PCB（Altium 或 KiCad）、引脚复用表、固件配置改动、DRC/ERC 报告、编译记录、与原始工程的网表/焊盘对照。</p><p><span class="label">怎么验收</span> 硬件 I2C1 在 PB6/PB7 可用，且 PB5 不再承担 TIM3_CH2；三相 PWM 仍有互补输出和死区；电流采样通道不变；焊盘/网络对照无未解释差异；DRC/ERC 无新增；固件能离线编译。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-cynthion-r13-s2-reference">
+      <header class="task-head">
+        <div class="task-id">D24</div>
+        <div>
+          <h3>为 Cynthion r1.3.0 的 USB PHY、电源时序和外壳接地补一版参考解</h3>
+          <p class="task-sub">r1.2→r1.3 跨 30 个提交、6 层板，上游 DRC 从 11 变 16，需缩范围重做</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">6 层 USB PHY 和电源时序需要专业判断，而且上游发布态的 DRC 变差。</span></div>
+        <div><span class="label">技能</span><b>原理图、PCB 布线、电源</b></div>
+        <div><span class="label">工时</span><b>约 24–40 h（估）</b></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">补 USB PHY 和电源时序题型，但 Cynthion 族已有其他相关题目，边际价值中等。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> Cynthion r1.3.0<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/greatscottgadgets/cynthion-hardware">greatscottgadgets/cynthion-hardware</a><span class="sep">·</span><span class="label">许可证</span> CERN-OHL-P-2.0</p>
+      <figure class="figure-single">
+        <img src="wanted/img/cynthion-r13-s2-reference/board_front.jpg" alt="Cynthion 板正面" loading="lazy">
+        <figcaption>Cynthion 板正面（仓库主分支的 KiCad 文件渲染，许可证 CERN-OHL-P-2.0）。看中间的大封装和四周的 USB 接口、电源区，S2 要缩到的 USB PHY 和电源时序都在这块板上。</figcaption>
+      </figure>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>Cynthion 是 greatscottgadgets 的公开硬件项目。r1.2.0（4a0f97f7）到 r1.3.0（b4fc9240）跨 30 个提交、25 个文件，器件从 331 增到 344，板子是 6 层。上游发布态的 DRC 从 11 条变成 16 条，直接拿 r1.3.0 当参考会让「不新增 DRC」这一项不成立。项目记录建议把范围缩到 USB PHY、电源时序、外壳接地两三面才可判；需要人先做一版缩小范围的参考解。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>项目记录写明这一跨度是 30 个提交、DRC 从 11 变 16（变差）、+164593/−158986 行，结论是不能按原样做，要缩到 USB PHY、电源时序、外壳接地两三面才可判。b4fc9240 同时被另一个题目当作起点，不是可用的答案；项目记录里没有这一版的参考解。</p></div>
+        <h4>参考解（2 个方向）</h4>
+        <div class="dir"><h5>USB PHY 与电源时序</h5><p><span class="label">做什么</span> 把 r1.3.0 的改动缩到 USB PHY 和电源时序：检查 USB PHY 走线、ESD 和电源上电顺序，修掉新增 DRC 后形成参考。</p><p><span class="label">交什么</span> KiCad 工程、网表、DRC 报告、电源时序说明、USB PHY 走线说明。</p><p><span class="label">怎么验收</span> 自动检查 USB PHY 相关网络连通、电源轨器件和上电顺序网络；DRC 不高于 r1.2 基线；范围外改动为零。</p></div><div class="dir"><h5>外壳接地</h5><p><span class="label">做什么</span> 检查并补全 r1.3.0 的外壳接地：安装孔、屏蔽罩和机壳地连通，避免浮地或错误短接。</p><p><span class="label">交什么</span> KiCad 工程、接地网络说明、DRC 报告。</p><p><span class="label">怎么验收</span> 自动检查机壳地网络和安装孔连接、没有孤立铜；DRC 不新增；人工复核接地路径。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-esp32-picodk-imu-fsync-fix">
+      <header class="task-head">
+        <div class="task-id">D25</div>
+        <div>
+          <h3>ESP32-PicoDK：修复板载 MPU6050 的 FSYNC 同步引脚网络</h3>
+          <p class="task-sub">硬件是 Altium 二进制 PcbDoc；要先人工核导入保真，再判 FSYNC/AD0 网络</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">Altium 二进制导入保真和 Gerber 对照要人核，还要实物复现 IMU 采样。</span></div>
+        <div><span class="label">技能</span><b>Altium、PCB 布线、固件</b></div>
+        <div><span class="label">工时</span><b>约 16–24 h（估）</b></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">已知真实 bug 加 Altium 转换，能补现有公开题目里缺的导入保真与固件地址一致性检查。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> ESP32-PicoDK<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/peng-zhihui/ESP32-PicoDK">peng-zhihui/ESP32-PicoDK</a><span class="sep">·</span><span class="label">许可证</span> 没有许可证</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>ESP32-PicoDK 是稚晖君的开源 ESP32 开发板，硬件是 Altium 原生 PcbDoc/SchDoc，板上带 MPU6050。issue #10 报告只有第一组 IMU 数据有效，用户飞线后恢复，作者确认新版已修，修复提交 d45ab098 存在。项目记录给出一个方向：把不使用外部同步的 MPU6050 FSYNC 稳定接 GND，并让 AD0 电平与固件 I2C 地址一致。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>Altium 工程不能直接作为 PCB 起点，要先做导入伪影和 Gerber 核对；前后 PCB 都是二进制，项目记录只核对了文件存在与哈希，没有用 EDA 量过连接；许可范围还要另查，目前也没有可复现的硬件。</p></div>
+        <h4>参考解（1 个方向）</h4>
+        <div class="dir"><h5>MPU6050 FSYNC 网络修复</h5><p><span class="label">做什么</span> 在冻结的 Altium 原生板和原理图上修复 MPU6050 FSYNC 网络，使不使用外部同步时稳定接 GND，并核对 AD0 固定电平与固件 I2C 地址。</p><p><span class="label">交什么</span> 改后 Altium 原生板/原理图、KiCad 导入核对与 Gerber 对照、网络差值报告，以及固件地址约定说明。</p><p><span class="label">怎么验收</span> 重导连接图后 FSYNC 稳定接 GND，不是悬空或孤岛铜；AD0 电平与固件 I2C 地址一致，0x68/0x69 按冻结电平契约取一种；原生板几何和网络差值无新增短路/未连通；连续采样要另行实测或用受控模拟器，实物复现需要附测量记录；板框、孔位、USB/显示连接器、射频区和其他网络保持不变，只动低压逻辑侧。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-glasgow-vio-short-recovery">
+      <header class="task-head">
+        <div class="task-id">D26</div>
+        <div>
+          <h3>Glasgow Vio 短路恢复：用厂家模型复现台架三现象，交付可仿真的参考解</h3>
+          <p class="task-sub">三处都只在台架见过：热关断、pass gate 存电荷、0.22 Ω 下 9 MHz 振荡。</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">三处都是台架现象，必须有人上台架并核厂家模型。</span></div>
+        <div><span class="label">技能</span><b>电源、仿真、原理图、实物测试</b></div>
+        <div><span class="label">工时</span><b>约 20–28 h（估）</b></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">Glasgow 已有 1 道题，但「短路恢复 + 多现象仿真」是现有题目里缺的电源题目；判据可脚本化。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> Glasgow<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/GlasgowEmbedded/glasgow">GlasgowEmbedded/glasgow</a><span class="sep">·</span><span class="label">许可证</span> 0BSD</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>Glasgow 是 GlasgowEmbedded 的开源硬件项目，板上有 Vio、5V/3V3 和限流开关。issue #135 和 5 个提交记录了 Vio 短路到地再松开后板子锁死：限流开关热关断循环、LDO 无供电时 pass gate 存电荷、0.22 Ω 下 9 MHz 振荡。现有答案能改板，但三处都是台架现象，厂家模型能不能复现没有把握；参考解需要先用 TI 等厂家模型把起点锁死复现出来，再验证修复。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>三处都是台架现象：限流开关热关断循环、LDO pass gate 存电荷、0.22 Ω 下 9 MHz 振荡；厂家模型能不能复现没有把握，项目记录还把它归入「决定性事实只在台架或提交说明里、要编行为模型」的一类，并注明起点复现不出来这道题就退化。现有 5 个提交只能说明改了什么，不能证明模型能复现起点故障。</p></div>
+        <h4>参考解（2 个方向）</h4>
+        <div class="dir"><h5>复现三处台架现象</h5><p><span class="label">做什么</span> 用 TI 限流开关/LDO 的厂家模型搭 ngspice/LTspice 测试台，复现短路期间的热关断循环、松开时的 pass gate 存电荷和 0.22 Ω 下的 9 MHz 振荡；记录波形和关键参数。</p><p><span class="label">交什么</span> 仿真测试台、器件模型清单、起点/修复版波形对比、参数敏感性报告。</p><p><span class="label">怎么验收</span> 模型能复现起点锁死（三现象至少两处可重复）；模型参数有厂家手册出处；修复版波形与台架记录趋势一致，台架对比需要附测量记录。</p></div><div class="dir"><h5>交付修复与判据</h5><p><span class="label">做什么</span> 按复现结果改原理图/BOM（限流、泄放、门控或 BOM 换型），使 Vio 短路松开后 5V/3V3 自动恢复、短路电流受限、无持续振荡；给出可自动跑的判据。</p><p><span class="label">交什么</span> 修改后的 KiCad 原理图/BOM、仿真报告、判据说明。</p><p><span class="label">怎么验收</span> 冻结测试台跑短路-松开序列：5V/3V3 恢复、电流不超限、9 MHz 振荡衰减；ERC/DRC 不新增错误；如果上实物台架，需要附测量记录。</p></div>
+      </details>
+      <p class="case-link">同项目已有案例页：<a href="cases/glasgow.html">Glasgow</a>。</p>
+    </article>
+    <article class="task sheet" id="t-helloword-keyboard-manufacturing-fixes">
+      <header class="task-head">
+        <div class="task-id">D27</div>
+        <div>
+          <h3>HelloWord 键盘修钻孔层、铣槽宽度和轴座方向，并收尾 RGB 供电与断地</h3>
+          <p class="task-sub">硬件工程在立创EDA 而非 Altium，最新缺陷 2026 年 8 月才开且尚未确认。</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">立创EDA 源文件不在仓库里，需要人工导出制造包并打样核对，#192/#193 还要实物确认。</span></div>
+        <div><span class="label">技能</span><b>PCB 布线、原理图、实物测试</b></div>
+        <div><span class="label">工时</span><b>约 100 h（估）</b></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">DFM 和层错误与多个电气小缺陷集中在同一个真实键盘项目，适合检查制造包；但单点难度低、方向较碎。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> HelloWord-Keyboard<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/peng-zhihui/HelloWord-Keyboard">peng-zhihui/HelloWord-Keyboard</a><span class="sep">·</span><span class="label">许可证</span> GPL-3.0（HelloWord-Keyboard）</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>HelloWord-Keyboard 是带 RGB 和墨水屏的开源机械键盘，硬件工程在嘉立创/立创EDA 上。仓库里没有 Altium 工程，但提供全套 STP 和 23 个 STL。项目 issue #95 指出主控板把轴体和 RGB 孔画在 outline 层、钻孔层只有部分孔，嘉立创按钻孔文件加工导致板子没开孔；#90 指出 HUB2 的铣槽连接位不到 4 mm，会被审核要求加宽。此外，#85 指出 Delete 键封装方向反了；#29 指出 U14 处重复了一排 10K 上拉。另有 2026 年 8 月新开的 #193/#192，涉及 RGB 5V 供电和 QWER 行断地；#116 说 connect-ctrl 串口 TX/RX 没有交叉；#100/#102 报告墨水屏 9/10 脚和 C6 的问题。目标是在立创EDA 工程里完成这些修正，重新导出可制造的 Gerber 和钻孔文件。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>现有项目记录里没有可核对的修复提交：#95、#85 都只有报告，没有对应修复；#90 维护者未回复；#29 维护者确认可以去掉重复上拉，但没有提交；#193、#192 有 0 条评论、未确认；#116 只有报告者自述；#100、#102 的墨水屏问题也没有被验证。源文件是立创EDA 工程而不是仓库里的 Altium，导出制造包和逐层检查都要人工核对。</p></div>
+        <h4>参考解（3 个方向）</h4>
+        <div class="dir"><h5>钻孔层与铣槽制造包修正</h5><p><span class="label">做什么</span> 按 #95 把轴体孔、RGB 灯孔从 outline 层移到钻孔层并核对孔径；按 #90 把 HUB2 中间铣槽连接位加宽到 4 mm 以上，并评估两处弹簧针座是否改卧贴；重新导出 Gerber 和钻孔文件。</p><p><span class="label">交什么</span> 更新后的立创EDA 工程或制造包、Gerber、钻孔文件、层对照表、槽宽和孔位检查报告。</p><p><span class="label">怎么验收</span> 所有设计孔都出现在钻孔文件里且尺寸正确，outline 层只保留板框；板框闭合；铣槽宽度不小于 4 mm；弹簧针座封装与焊接面一致；Gerber/钻孔与 PCB 同版。</p></div><div class="dir"><h5>电气网络收尾（上拉、GND、RGB 供电、串口、墨屏）</h5><p><span class="label">做什么</span> 去掉 U14 处重复的 10K 上拉；核对并接通 QWER 行 GND；按 #193 给 RGB 灯珠提供满足额定电压的供电或换合适灯珠；按 #116 把 connect-ctrl 的 TX/RX 交叉；核对墨水屏 9/10 脚和 C6。</p><p><span class="label">交什么</span> 改过的原理图和 PCB、BOM、网络对照表、供电电压/电流计算、墨水屏接口核对记录。</p><p><span class="label">怎么验收</span> U13/U14 的上拉总数与方案一致；QWER 行 GND 连续；RGB 供电在灯珠额定范围内并核算压降；串口 TX/RX 正确交叉；墨屏 9/10 脚和 C6 与模块手册一致；DRC 无新增。若做实物验证，需要附测量记录。</p></div><div class="dir"><h5>Delete 键封装方向修正</h5><p><span class="label">做什么</span> 按 #85 把 Delete 键位封装旋转 180°，并对照最新立创工程确认其他键位没有同类方向错误。</p><p><span class="label">交什么</span> 更新后的 PCB、封装方向对照图、矩阵/丝印检查记录。</p><p><span class="label">怎么验收</span> Delete 键的封装方向与参考键位一致；旋转后矩阵行列和丝印不冲突；其他键位抽检无同类错误；DRC 无新增。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-holocubic-mainboard-power-imu-ironman">
+      <header class="task-head">
+        <div class="task-id">D28</div>
+        <div>
+          <h3>修 HoloCubic 主板 MPU6050 裸焊盘、复位 RC 与 250 mA LDO，并重建 Ironman 外壳 FDM 配合</h3>
+          <p class="task-sub">维护者让用户自己改 MPU6050 焊盘；Ironman 只有导出网格，无 Fusion 源</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">电源发热和 MPU6050 焊盘要实物复测，Ironman 外壳要从导出网格重建。</span></div>
+        <div><span class="label">技能</span><b>原理图、PCB 布线、电源、机械 CAD、Altium、实物测试</b></div>
+        <div><span class="label">工时</span><b>约 100 h（估）</b></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">同时补主板供电、IMU 缺陷和 Ironman 外壳，板壳耦合，整体规模中等。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> HoloCubic<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/peng-zhihui/HoloCubic">peng-zhihui/HoloCubic</a><span class="sep">·</span><span class="label">许可证</span> GPL-3.0</p>
+      <figure class="figure-single">
+        <img src="cases/img/31d91345/main_before_front.svg" alt="HoloCubic 主板改前正面" loading="lazy">
+        <figcaption>HoloCubic 主板改前正面（案例页已发布的图）：左侧凸耳上有一颗 WS2812B 灯 D1，板中部偏左是 8 脚 FFC 连接器 CON1。</figcaption>
+      </figure>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>HoloCubic 是带网络功能的伪全息透明显示桌面站，GPL-3.0，有 Ironman/Naive 两版共 4 个 Altium 工程、4 个 STEP、6 个 STL、1 个 Rhino .3dm。现有题目只覆盖 31d91345 的 Steam 外壳，这次要补主板电气问题和 Ironman 外壳。issue #52 指出 MPU6050 中央裸焊盘接了 GND 并打过孔，而数据手册要求不焊不接；#13 说 C7 0.1 µF 复位 RC 太短，改 1/10 µF 才能一键下载；#35/#48 指向 LP2992 只有 250 mA，开 WiFi 会重启或发热；#80 说 FDM 打的 ExtendedBoard 放不进 Ironman part1，想要 Fusion 源。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>#52 维护者确认问题但让用户自己去掉连线，仓库没有修复提交；#13 只有评论者经验，没有提交；#35 有人换 RT9080-33GJ5 改善但维护者未表态；#80 无评论、无 Fusion 源，仓库只有导出 STEP/STL/Rhino。</p></div>
+        <h4>参考解（3 个方向）</h4>
+        <div class="dir"><h5>MPU6050 裸焊盘与复位 RC 修正</h5><p><span class="label">做什么</span> 按数据手册去掉 MPU6050 中央裸焊盘的 GND 网络和过孔；调整 C7 的复位 RC 取值（按 #13 的方向在 1 µF 与 10 µF 之间选定并说明），必要时处理 R3，保证 Arduino IDE 一键下载。</p><p><span class="label">交什么</span> 改过的原理图和 PCB、BOM、DRC 报告、复位波形或下载成功率测试记录、改动说明。</p><p><span class="label">怎么验收</span> MPU6050 中央焊盘不再接 GND 且没有过孔；C7 和 R3 的最终值在方案声明范围内；一键下载在多次复位中稳定成功；DRC 无新增；其他网络和器件不动；需要附测量记录。</p></div><div class="dir"><h5>250 mA LDO 供电升级与热检查</h5><p><span class="label">做什么</span> 把 LP2992 250 mA 换成能带 ESP32 加 LCD 的 600 mA 级 SOT23-5 LDO（如 RT9080-33GJ5 或等效料），核对压差、输入电容、输出电容和散热，必要时改铺铜。</p><p><span class="label">交什么</span> 改过的原理图和 PCB、BOM、压差与功耗计算、3.3 V 负载测试记录、热像或温度测量报告。</p><p><span class="label">怎么验收</span> 3.3 V 在 WiFi 发射和 LCD 峰值负载下不跌出方案声明范围；LDO 结温低于所选封装限值；封装和引脚与所选料号一致；输入/输出电容满足手册；DRC 无新增；需要附测量记录。</p></div><div class="dir"><h5>Ironman 外壳 FDM 配合重建</h5><p><span class="label">做什么</span> 从仓库现有 STEP/STL/Rhino 导出重建 Ironman part1 与 ExtendedBoard 的安装腔，按 FDM 公差加大配合缝隙，保留原安装孔和外观接口；若重建参数化源，交可重建的源码。</p><p><span class="label">交什么</span> 修正后的 part1/ExtendedBoard STEP 或 STL、可重建的参数化源（若采用）、公差与打印方向说明、装配检查报告。</p><p><span class="label">怎么验收</span> ExtendedBoard 能沿装配方向放入 part1，全程不干涉；配合缝隙落在方案声明的 FDM 公差内；原安装孔、卡扣和外观开口不被改掉；最小壁厚和悬垂角满足打印规则。</p></div>
+      </details>
+      <p class="case-link">同项目已有 Steam 外壳题：<a href="#t-31d91345">31d91345</a>（<a href="cases/31d91345.html">案例页</a>）。这张卡是别的方向。</p>
+    </article>
+    <article class="task sheet" id="t-jubilee-v6-fan-shroud">
+      <header class="task-head">
+        <div class="task-id">D29</div>
+        <div>
+          <h3>Jubilee V6 热端风扇罩：补出可复核的调高行程并交付不干涉参考解</h3>
+          <p class="task-sub">上游答案只有 STL，且 groovemount 的可调行程没有出处；参考解必须先把行程量清楚。</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">行程没有出处，必须查文档或量实物；上游只有 STL，需要人工重建实体。</span></div>
+        <div><span class="label">技能</span><b>机械 CAD、实物测试</b></div>
+        <div><span class="label">工时</span><b>约 10–14 h（估）；含行程查证或实测、STL 重建和扫掠验证。</b></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">Jubilee 族已有一道；这道题的价值在运动行程加打印件让位，适合 CAD 扫掠类验收，但项目族不算新。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> Jubilee<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/machineagency/jubilee">machineagency/jubilee</a><span class="sep">·</span><span class="label">许可证</span> GitHub 未识别，未核实</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>Jubilee 是 machineagency 的开源硬件项目，Bondtech groovemount 挤出机上装 E3D V6 热端。issue #27 说热端调高时会碰风扇罩；上游 d740048 把风扇罩的 Z 最高从 42.13 降到 35.87，仓库源是 STL。这个题要沿整个可调行程扫热端包络，而 groovemount 的可调范围在仓库里没有出处，必须从 Jubilee/E3D 文档或实物量出来。没有行程，题面就写不成，参考解也无法验收。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>项目记录曾注明“STL 源，行程出处待找”，并写道“行程的出处还没找到。groovemount 的可调范围要从 Jubilee 文档或 E3D 手册取；取不到这道题就不成立”。上游 d740048 改的是风扇罩，Z 最高从 42.13 降到 35.87；仓库源是 STL，没有行程数据，也没有可编辑实体。</p></div>
+        <h4>参考解（2 个方向）</h4>
+        <div class="dir"><h5>量出 V6 调高行程</h5><p><span class="label">做什么</span> 从 Jubilee 文档、E3D groovemount/V6 尺寸图或实物，确定热端在 groovemount 里的可调范围（上下限和调节方式），给出处和测量记录。</p><p><span class="label">交什么</span> 行程测量/文档摘录报告（含上下限、来源页/照片）、热端包络 STEP 或尺寸表。</p><p><span class="label">怎么验收</span> 第二个人按报告能复现同样的行程上下限，需要附测量记录；来源可追溯（文档页码或实物测量）；包络与 V6 标准尺寸一致。</p></div><div class="dir"><h5>改风扇罩并交付参考解</h5><p><span class="label">做什么</span> 在起点 632aad5a 的风扇罩 STL 基础上重建实体，按量出的行程改风扇罩，使热端在整个行程里不碰风扇罩和工具板；风扇和挤出机安装孔不变。</p><p><span class="label">交什么</span> 可编辑 STEP/FCStd、STL、沿行程的扫掠干涉报告。</p><p><span class="label">怎么验收</span> 自动检查按题面冻结的行程细步长扫热端包络，和风扇罩/工具板都不相交；风扇/挤出机孔位不变；模型闭合可打印。实物验证需要附测量记录。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-mmm-flex-encoder-3d">
+      <header class="task-head">
+        <div class="task-id">D30</div>
+        <div>
+          <h3>为 Mighty-Micro-Motors 做柔性编码板 3D 弯折与装配参考解</h3>
+          <p class="task-sub">KiCad 只给 2D 板形，要沿保持架通道弯 270°；3D 柔性建模目前难以自动判</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">3D 柔性板建模和弯折仿真需要专门的工程能力。</span></div>
+        <div><span class="label">技能</span><b>机械 CAD、仿真、PCB 布线</b></div>
+        <div><span class="label">工时</span><b>约 40–80 h（估）</b></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">柔性板题型新，现有题目里少见；但判分建模成本高。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> Mighty-Micro-Motors 柔性编码板<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/techy-robot/Mighty-Micro-Motors">techy-robot/Mighty-Micro-Motors</a><span class="sep">·</span><span class="label">许可证</span> CERN-OHL-S-2.0</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>Mighty-Micro-Motors 是小型机器人执行器项目。项目记录写明，柔性编码板要沿保持架通道弯折，KiCad 只给 2D 板形；要判「走得过通道、能转 270°」需要 3D 柔性弯折建模，机械件只有 Onshape 导出 STEP。这个需求是交付柔性板 3D 模型、装配路径和可制造的板与支架。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>要沿保持架通道弯折，就得做 3D 柔性建模；KiCad 只给 2D 板形，只量结果判不了。机械件只有 Onshape 导出 STEP。</p></div>
+        <h4>参考解（1 个方向）</h4>
+        <div class="dir"><h5>柔性板 3D 弯折</h5><p><span class="label">做什么</span> 建立柔性板 3D 模型，按保持架通道扫掠，修板形和支架，检查 270° 弯折后的器件和焊盘。</p><p><span class="label">交什么</span> STEP/FCStd 柔性板模型、KiCad 板、弯折仿真报告、支架源。</p><p><span class="label">怎么验收</span> 自动检查：弯折路径与保持架无干涉、270° 弯折后的器件包络、DRC。仿真检查：柔性板应变和焊盘应力在报告阈值内；如做实物弯折，需要附测量记录。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-moteus-r4-eagle-recovery">
+      <header class="task-head">
+        <div class="task-id">D31</div>
+        <div>
+          <h3>为 moteus r4 Eagle 线补一版能布通、能导入 KiCad 的参考解</h3>
+          <p class="task-sub">r4.4 重灌铜后仍 52 条未连；Eagle 原理图不能无头导入，仓库无 Gerber 真值。</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">Eagle 无头导入和 52 条网络重布需要人核，参考解必须可靠。</span></div>
+        <div><span class="label">技能</span><b>原理图、PCB 布线、电源</b></div>
+        <div><span class="label">工时</span><b>约 24–36 h（估）</b></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">补电源和接口布线；moteus c1 已有类似题目，r4 线是第二道题，边际价值中等。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> moteus<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/mjbots/moteus">mjbots/moteus</a><span class="sep">·</span><span class="label">许可证</span> Apache-2.0</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>moteus 是 mjbots 的公开硬件项目。r4 线三个 Eagle 版本各有问题：r4.1（b84b0a65）不是送厂版，之后还有 5 个 r4.1 修补；r4.4（6c9a7f02）标题自己写「minus autorouting」，重灌铜后仍 52 条未连；r4.9（f8591bb4）导入 KiCad 后 2 个 fp_line 落在 UNDEFINED 层、DRC rc=3。仓库没有 Gerber，转换后没有铜皮真值可核，需要人先做可布通、可导入的参考。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>项目记录列出三项限制：r4.4 重灌铜后没布完（52 未连）、Eagle 原理图没有无头导入（kicad-cli sch 只有 erc/export/upgrade）、仓库没有 Gerber 可核。r4.9 另有 2 个 UNDEFINED fp_line、DRC rc=3；r4.1 明确不是送厂版。</p></div>
+        <h4>参考解（2 个方向）</h4>
+        <div class="dir"><h5>r4.4 布通参考</h5><p><span class="label">做什么</span> 在 r4.4 上补完剩余 52 条网络，保持网表、器件和主要接口位置；把结果转成可加载的 KiCad 工程。</p><p><span class="label">交什么</span> Eagle 或 KiCad 工程、Gerber、DRC 报告、未连清单和补线说明。</p><p><span class="label">怎么验收</span> 自动检查 0 未连、网表与起点一致、DRC 不高于起点基线；人工复核电源和接口走线。</p></div><div class="dir"><h5>r4.9 Eagle 到 KiCad 转换</h5><p><span class="label">做什么</span> 把 r4.9 转成 KiCad，修掉 2 个 UNDEFINED fp_line，清零导入 DRC，核对新增 SOIC-8 备用封装。</p><p><span class="label">交什么</span> KiCad 工程、DRC 报告、封装对照表、转换差异说明。</p><p><span class="label">怎么验收</span> 工程能加载、没有 UNDEFINED 层对象、DRC rc 不高于转换前；网表和封装与 Eagle 源一致。</p></div>
+      </details>
+      <p class="case-link">同项目已有案例页：<a href="cases/moteus-c1.html">moteus</a>（另一块板）。</p>
+    </article>
+    <article class="task sheet" id="t-neurband-revc-assembly">
+      <header class="task-head">
+        <div class="task-id">D32</div>
+        <div>
+          <h3>neurband Rev C：把 10.99 板转成可读格式，交付可竖插折叠装配的壳体参考解</h3>
+          <p class="task-sub">装配顺序不是量几何；板文件比评测环境新，必须人工转格式并做运动扫掠。</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">板文件要人转格式，装配顺序要人做运动扫掠和打印验证。</span></div>
+        <div><span class="label">技能</span><b>PCB 布线、机械 CAD</b></div>
+        <div><span class="label">工时</span><b>约 20–28 h（估）</b></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">装配顺序和运动扫掠是板壳题里少见的约束，参考价值明确。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> neurband<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/jlcjak/neurband">jlcjak/neurband</a><span class="sep">·</span><span class="label">许可证</span> 没有许可证</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>neurband 是 jlcjak 的开源硬件项目，Rev C 主板在预购前重排过，外壳由 FreeCAD Python 脚本生成底壳、上盖和按键帽。装配不是简单放进去：主板要先竖插到柔性板尾巴上，再折进底壳，电池引线还要有出口。评测环境的 KiCad 10.0.7 打不开 Rev C 的 10.99 板（version 20260901），卡扣数值又只能靠 DFM 裁量。这个任务要求先转板、再做运动扫掠验证，并复核耳座与板的接口。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>项目记录曾把这道题列为存疑：装配顺序不是「量一次几何」的约束，判分要做运动扫掠；板文件是 KiCad 10.99（version 20260901），评测环境的 KiCad 10.0.7 打不开。项目记录还写明板文件打不开，卡扣数值只能按 DFM 裁量。现有答案只有一个提交，既没有转好的板，也没有装配运动的验证。</p></div>
+        <h4>参考解（3 个方向）</h4>
+        <div class="dir"><h5>转板并导出装配包络</h5><p><span class="label">做什么</span> 把 Rev C 主板从 KiCad 10.99（version 20260901）转成 10.0.7 可读的工程，或导出 STEP/板框加器件包络；保留板框、安装孔、连接器和柔性板接口。</p><p><span class="label">交什么</span> 转换后的 KiCad 工程或 STEP、板框/器件包络、转换日志。</p><p><span class="label">怎么验收</span> 10.0.7 能打开或 STEP 能导入；板框、孔位、连接器位置与源一致；器件包络完整。</p></div><div class="dir"><h5>改壳并验证装配顺序</h5><p><span class="label">做什么</span> 改 base/lid/button cap，使主板能竖插到柔性板尾巴上再折进底壳，电池引线有出口，电池/器件不干涉，snap 能打印且能扣住；主板和柔性板接口位置不变。</p><p><span class="label">交什么</span> FreeCAD/STEP/STL、装配运动扫掠报告、打印参数建议。</p><p><span class="label">怎么验收</span> 按装配顺序做运动扫掠全程无干涉；电池仓/引线出口可用；snap 扣合量在打印公差内；接口位置不变。打印与装配实测需要附测量记录。</p></div><div class="dir"><h5>耳座 + 板</h5><p><span class="label">做什么</span> 复核板与耳座的接口，重做 CAD/PCB，打印后做佩戴和装配验证。</p><p><span class="label">交什么</span> KiCad 工程、STEP/FCStd 耳座、装配/佩戴报告。</p><p><span class="label">怎么验收</span> 自动检查：耳座与板孔位、DRC。实物检查：打印件与耳部模型的间隙、佩戴稳定性、板不压皮肤。需要附测量记录。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-open-servo-core-wide-code-cal">
+      <header class="task-head">
+        <div class="task-id">D33</div>
+        <div>
+          <h3>open-servo-core：台架标定 ADC 宽码表，交付六处消费者共用的补偿参考解</h3>
+          <p class="task-sub">宽码表只能台架测；仓库无补偿数据，Rust 工具链也缺</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">宽码表必须台架测，且要人配 Rust nightly/riscv32ec 工具链。</span></div>
+        <div><span class="label">技能</span><b>固件、实物测试、仿真</b></div>
+        <div><span class="label">工时</span><b>约 24–32 h（估）</b></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">补台架标定表加多消费者固件的方向，但工具链和台架门槛高，适合外包。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> open-servo-core<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/OpenServoCore/open-servo-core">OpenServoCore/open-servo-core</a><span class="sep">·</span><span class="label">许可证</span> Apache-2.0</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>open-servo-core 是 OpenServoCore 的开源伺服驱动器，固件用 Rust，ADC 要读电位器、分流电阻、两路 tap、电源轨和 NTC。宽码 ADC 的补偿表是每块板在台架上标定的，起点仓库里既没有数据也没有补偿；上游 #502/#503 只做了区间上移和全零表两处小修。参考解需要先在实物板上把宽码表测出来，再把同一规则扩到六个消费者，并用正确的 Rust nightly/riscv32ec 工具链编译验证。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>项目记录显示这道题卡在宽码表：每块板都要台架标定，起点没有任何补偿也没有数据，必须作为给定资料；CALIB 字段的地址和布局（0x0D1、16 B）要写进题目才判得了，等于提前公开接口。记录还写明宽码表要台架数据当输入，而现有构建环境没有 Rust nightly 和 RISC-V target。现有四个提交只有小修，没有台架表和六处消费者的完整补偿。</p></div>
+        <h4>参考解（2 个方向）</h4>
+        <div class="dir"><h5>台架测宽码表</h5><p><span class="label">做什么</span> 在至少一块 open-servo-core 板上，用可编程源/负载逐点扫 ADC 输入，记录每个通道的宽码区间、跳变点和补偿系数；给出测量夹具、扫描步长和重复性。</p><p><span class="label">交什么</span> 宽码表 CSV（通道 × 码值 × 补偿）、测量夹具说明、原始日志、重复性报告。</p><p><span class="label">怎么验收</span> 同一板重复测量在给定误差内一致；表覆盖六个消费者；测量条件（电压/温度/参考）写清；第二个人能按夹具复现；需要附测量记录。</p></div><div class="dir"><h5>扩到六个消费者并编译</h5><p><span class="label">做什么</span> 把宽码补偿规则应用到 pot、shunt、两个 tap、rail、NTC 六个消费者；补 CALIB 字段布局（0x0D1、16 B）；用 Rust nightly + riscv32ec target 编译，跑现有测试。</p><p><span class="label">交什么</span> 固件 patch、CALIB 字段说明、编译/测试日志、补偿前后对比。</p><p><span class="label">怎么验收</span> 六个消费者的补偿误差落在表定容差内；CALIB 字段地址/长度与冻结接口一致；固件可编译、现有测试通过；不改变通信协议。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-ottercam-mipi-lane-map">
+      <header class="task-head">
+        <div class="task-id">D34</div>
+        <div>
+          <h3>OtterCam MIPI CSI-2：取得 OS05A10 引脚表，交付 lane 纠正与等长参考解</h3>
+          <p class="task-sub">lane 映射只在 OmniVision 手册里且通常不公开，现有修正还混有上拉和丝印改动。</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">手册不公开，需要人拿厂家资料或实物核引脚；PCB 重布也要人做。</span></div>
+        <div><span class="label">技能</span><b>PCB 布线</b></div>
+        <div><span class="label">工时</span><b>约 12–16 h（估）</b></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">MIPI 等长是已有题型，但缺手册、要实物核引脚这一层是新的；同一项目的增量中等。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> OtterCam-s3<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/Jana-Marie/OtterCam-s3">Jana-Marie/OtterCam-s3</a><span class="sep">·</span><span class="label">许可证</span> GitHub 未识别，未核实</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>OtterCam-s3 是 Jana-Marie 的开源相机板，使用 OS05A10 传感器和 MIPI CSI-2。板上三条 lane 没有接到传感器的正确焊盘，五对差分线也没有等长；上游修正版把对内差从最大 4.0146 mm 收到最大 0.1368 mm。哪条 lane 该接哪个焊盘，这一事实只在 OmniVision 的 OS05A10 手册里，而这份手册通常不公开。参考解需要先取得或测出引脚表，再重布五对线并做等长。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>lane 接错焊盘这一层的事实只在 OmniVision 的 OS05A10 手册里，手册通常不公开；如果拿不到手册，就只能把映射写进题目，等于泄露答案。现有修正还混有增加上拉和修改丝印，板上是 KiCad 5。现有答案能改线，但 lane 映射的出处没有固定下来，参考解无法复核。</p></div>
+        <h4>参考解（2 个方向）</h4>
+        <div class="dir"><h5>取得或测出 OS05A10 引脚表</h5><p><span class="label">做什么</span> 通过厂家或代理取得 OS05A10 数据手册的引脚/封装图，或拿实物板用通断和封装对照确认每条 MIPI lane 的焊盘；记录 lane 极性、时钟/数据对和 D-PHY 顺序。</p><p><span class="label">交什么</span> 引脚表 CSV、手册页或照片证据、封装焊盘对照图。</p><p><span class="label">怎么验收</span> 引脚表与手册或实物复测一致；每条 lane 的 P/N、时钟/数据、D0–D3 顺序明确；来源可追溯。若用实物复测，需要附测量记录。</p></div><div class="dir"><h5>重布五对 MIPI 并等长</h5><p><span class="label">做什么</span> 按引脚表改 KiCad 5 板：把三条接错的 lane 改到正确焊盘，重布五对差分线，使对内差满足 MIPI 要求；不改变传感器和连接器位置。</p><p><span class="label">交什么</span> 修改后的 KiCad 工程、长度/对内差报告、DRC。</p><p><span class="label">怎么验收</span> 自动检查按确定的引脚表核对 lane 落点；五对对内差达到上游修正版的水平（最大 0.1368 mm）；DRC 不新增错误；连接器与传感器位置不变。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-pslab-external-power-reference">
+      <header class="task-head">
+        <div class="task-id">D35</div>
+        <div>
+          <h3>为 PSLab 的外部供电电路补一版原理图参考解</h3>
+          <p class="task-sub">上游改动只在 legacy .sch 原理图侧，PCB 能读但电路需求无法从现有文件直接判断。</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">legacy .sch 需要人工转换，外部电源的优先级和保护方案要工程判断。</span></div>
+        <div><span class="label">技能</span><b>原理图、电源</b></div>
+        <div><span class="label">工时</span><b>约 8–12 h（估）</b></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">补原理图和电源方向的题型，PSLab 此前没有已登记的同类题。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> PSLab<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/fossasia/pslab-hardware">fossasia/pslab-hardware</a><span class="sep">·</span><span class="label">许可证</span> Apache-2.0</p>
+      <figure class="figure-single">
+        <img src="wanted/img/pslab-external-power-reference/board_front.jpg" alt="PSLab 板正面" loading="lazy">
+        <figcaption>PSLab 板正面（仓库 schematics 目录里的 KiCad 板文件渲染，许可证 Apache-2.0）。看左上角的电源输入区。</figcaption>
+      </figure>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>PSLab 是 fossasia 的公开硬件项目。提交 09b6f5cd 的改动是「feat: external power circuit schematics」，只改 legacy .sch 原理图。PCB 文件能读，但需求落在原理图侧，现有文件无法直接用于自动检查。需要一版转成 KiCad 的外部供电原理图参考，必要时同步 PCB 网络，保证外部电源与原有供电不冲突。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>09b6f5cd 只有 legacy .sch 原理图，PCB 虽可读，需求却落在原理图侧，现有文件无法直接做网表核对。项目记录还统计到 2 个类似的 legacy 原理图或无 PCB 案例，说明旧格式需要人工转换并补参考解，不能直接用于自动检查。</p></div>
+        <h4>参考解（1 个方向）</h4>
+        <div class="dir"><h5>外部供电原理图参考</h5><p><span class="label">做什么</span> 在 PSLab 原理图上实现外部电源输入、选择和保护，明确与原有供电的优先级和防反灌；把 legacy .sch 转成 KiCad 并同步必要的 PCB 网络。</p><p><span class="label">交什么</span> KiCad 原理图、网表、ERC 报告、BOM、外部电源说明；如改 PCB，附 DRC 报告。</p><p><span class="label">怎么验收</span> 自动检查外部电源和原有供电的网络不冲突、输入端有保护和选择器件；ERC 不新增；如改 PCB，DRC 不高于起点基线。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-reachy-mini-stewart-linkage">
+      <header class="task-head">
+        <div class="task-id">D36</div>
+        <div>
+          <h3>Reachy Mini：Stewart 连杆长度、相机遮光罩与头部/天线限幅校核</h3>
+          <p class="task-sub">Onshape 工作区未冻结，网格 LFS 未取，连杆数据待核</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">Onshape 和 LFS 资产要先归档，Stewart 闭环运动学和相机视锥都要专业机械/运动学校核。</span></div>
+        <div><span class="label">技能</span><b>仿真、固件、机械 CAD</b></div>
+        <div><span class="label">工时</span><b>约 40–60 h（估）</b></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">Stewart 平台加视觉遮挡是较完整的运动学方向，但资产未冻结导致准备门槛高。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> Reachy Mini<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/pollen-robotics/reachy_mini">pollen-robotics/reachy_mini</a> <a href="https://github.com/pollen-robotics/reachy_mini">pollen-robotics/reachy_mini</a><span class="sep">·</span><span class="label">许可证</span> Apache-2.0（reachy_mini）</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>Reachy Mini 是 Pollen Robotics 的开源机器人，6 驱动 Stewart 头部加底座和 2 天线，连杆闭环、被动关节、相机、外壳、电池与运动范围互相耦合。运动学/URDF/硬件映射在同一仓 SHA，但 Onshape 是工作区 URL 未冻结，网格 LFS payload 也没取；当前摇臂 40 mm、杆 85 mm 只是可核线索。这次要处理的方向包括：换 Stewart 连杆长度并同步模型与可达空间；加相机/遮光罩并保持头部视野；用实体包络校核头部与天线的软件限幅；取回 LFS 碰撞网格做碰撞体和 IK 检查。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>要先归档制造 CAD 和 Git LFS 对象；Onshape 工作区未冻结，网格 LFS payload 未取，不能宣称离线齐全。</p></div>
+        <h4>参考解（4 个方向）</h4>
+        <div class="dir"><h5>更换 Stewart 连杆长度并同步模型与可达空间</h5><p><span class="label">做什么</span> 按题目给定值改摇臂/连杆长度，重建 CAD 和运动学模型，核对连杆中心距和可达空间。</p><p><span class="label">交什么</span> 改后 CAD/STEP、更新后的 URDF/运动学参数、可达空间报告。</p><p><span class="label">怎么验收</span> 重建 CAD 量出的连杆中心距与题目给定值一致；可达空间与运动学模型一致；分支和奇异位形不漏检。</p></div><div class="dir"><h5>加装相机/遮光罩并保持头部运动视野</h5><p><span class="label">做什么</span> 给相机加遮光罩，保证视锥不被壳沿或天线遮挡，并在头部运动范围内保持指定可见区域。</p><p><span class="label">交什么</span> 遮光罩/相机支架 STEP、装配模型、视锥与结构交叠报告。</p><p><span class="label">怎么验收</span> 检测视锥和结构交叠及指定可见区域；全运动范围不被壳沿/天线遮挡；安装接口不变。</p></div><div class="dir"><h5>用实体包络校核头部与天线的软件限幅</h5><p><span class="label">做什么</span> 用实体包络离线回放头部姿态，核对主动/被动关节软件限幅和头部到天线的最小距离。</p><p><span class="label">交什么</span> 包络模型、姿态回放记录、限幅/最小距离报告和修正后的配置。</p><p><span class="label">怎么验收</span> 离线回放姿态时主动/被动关节都不漏检；关节限幅和最小距离满足冻结值；限幅修正不破坏原有运动范围。</p></div><div class="dir"><h5>碰撞体与 IK 检查</h5><p><span class="label">做什么</span> 取回 LFS 碰撞网格，重建成可编辑碰撞体，补关节轴/限位，做 IK 采样和自碰撞检查。</p><p><span class="label">交什么</span> URDF/碰撞体、STEP 或网格源、IK 测试脚本/报告。</p><p><span class="label">怎么验收</span> 自动检查碰撞体与网格偏差、关节限位、IK 采样位姿和自碰撞；实物检查打印件装配和运动范围，需要附测量记录。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-sesame-power-board-v31">
+      <header class="task-head">
+        <div class="task-id">D37</div>
+        <div>
+          <h3>修 Sesame 分电板 V3 的 USB-C PD 枚举失败和电池座极性反接</h3>
+          <p class="task-sub">两个独立根因只给症状；源文件是嘉立创标准版 JSON，先要建解析和编辑链路。</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">嘉立创 JSON 源格式需要人工解析和编辑，两个根因也要人核。</span></div>
+        <div><span class="label">技能</span><b>PCB 布线、原理图</b></div>
+        <div><span class="label">工时</span><b>约 20–40 h（估）</b></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">纯 PCB，但源格式特殊，能补现有公开题目里缺的嘉立创工程题目。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> Sesame 机器人分电板<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/dorianborian/sesame-robot">dorianborian/sesame-robot</a><span class="sep">·</span><span class="label">许可证</span> Apache-2.0</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>Sesame 机器人的分电板 V3 有两处独立故障：CH224K（U8）的 pad4/5 直接并在 USB_D+/USB_D− 上，导致 USB-C 枚举失败；电池座 CN1 的 pad1=CN1_1、pad2=GND，把电池正负极接反。上游 V3.1 答案 b2d39a2 把 CH224K pad4/5 空置，CN1 改成 pad1=GND、pad2=CN1_2。起点 7fa2a22 的源文件是嘉立创标准版 JSON，不是 KiCad。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>两个独立根因只给症状，而且嘉立创标准版 JSON 要先做解析和编辑链路。现有工具链不能直接编辑这种源格式。</p></div>
+        <h4>参考解（1 个方向）</h4>
+        <div class="dir"><h5>V3.1 两处修复</h5><p><span class="label">做什么</span> 在嘉立创标准版工程里断开 CH224K 的 DP/DM 与 USB 数据线连接，纠正 CN1 电池座极性；导出制造文件和可检查的网表。</p><p><span class="label">交什么</span> 嘉立创标准版工程文件、Gerber、BOM、网表/连接表、修改说明。</p><p><span class="label">怎么验收</span> 自动检查：网表里 CH224K pad4/5 不接 USB_D+/USB_D−，CN1 pad1=GND、pad2=电池正极；连接性与 DRC。实物检查：USB-C PD 能枚举，电池供电极性正确，需要附测量记录。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-uc2-opto-mechanical-modules">
+      <header class="task-head">
+        <div class="task-id">D38</div>
+        <div>
+          <h3>UC2：目镜直径、相机封装和 Z 台物镜接口的光机模块改造</h3>
+          <p class="task-sub">原生是 648 IPT/80 IAM，历史快照已不维护；不能用 STL 代替同版几何。</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">Inventor IPT/IAM 要人转换，光学机械基准和行程净空也要专业 CAD 核对。</span></div>
+        <div><span class="label">技能</span><b>仿真、机械 CAD</b></div>
+        <div><span class="label">工时</span><b>约 48–72 h（估）</b></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">光学仪器模块化改造是现有题目缺的题型，但源格式重、历史快照已停维护。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> UC2 模块化光学/显微系统<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/openUC2/UC2-GIT">openUC2/UC2-GIT</a> <a href="https://github.com/openUC2/UC2-GIT">openUC2/UC2-GIT</a><span class="sep">·</span><span class="label">许可证</span> GitHub 未识别，未核实（UC2-GIT）</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>UC2 是模块化光学/显微系统，共用立方体、拼接基板、镜片插片、可调相机、物镜接口和 Z 台。仓库里有 11 个 SCAD、648 个 IPT、80 个 IAM，但固定的是 afc9de 历史快照，仓库说明明确该仓不再维护。这次有三个方向：换目镜直径并保持通用插片和立方体接口；换相机封装并维持可调焦行程和光轴；给 Z 台换物镜接口并保住全行程净空。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>IPT/IAM 没有转换或载入，不能直接用仓库里的 STL 代替原生同版几何；BOM 有一部分是外部可变 Google 表，需要另做固定的物料快照。光学成像性能也不能由无干涉或共轴几何单独证明，这道题只验证机械光路和数值接口。</p></div>
+        <h4>参考解（4 个方向）</h4>
+        <div class="dir"><h5>换目镜直径并保持插片/立方体接口</h5><p><span class="label">做什么</span> 按新的目镜外径和配合窗口改目镜支承与插片，保持立方体接口和通用插片兼容。</p><p><span class="label">交什么</span> 改后 IPT/STEP、插片模型和孔径/圆度/同轴度测量报告。</p><p><span class="label">怎么验收</span> 重建后量孔径、圆度、同轴度和剩余壁厚；插装路径可达；立方体接口不变。需要附测量记录。</p></div><div class="dir"><h5>换相机封装并维持调焦行程和光轴</h5><p><span class="label">做什么</span> 按新相机安装图、sensor 平面和插头包络重做可调相机插片，保持调焦行程和光轴。</p><p><span class="label">交什么</span> 改后可调相机插片 STEP、装配模型和多滑轨位置的光轴/偏心/倾角报告。</p><p><span class="label">怎么验收</span> 在多个滑轨位置验证相机光轴偏心、倾角和传感器平面范围；调焦行程满足给定值；插头包络无干涉。需要附光轴和行程测量记录。</p></div><div class="dir"><h5>Z 台换物镜接口并保住全行程净空</h5><p><span class="label">做什么</span> 按 MGN12、NEMA11 和约 ±12 mm 行程线索，重做 Z 台物镜接口并保持全行程净空和工具可达。</p><p><span class="label">交什么</span> 改后 Z 台/物镜接口 STEP、行程与净空报告、螺纹/安装规格对照。</p><p><span class="label">怎么验收</span> 螺纹/安装规格与厂家图一致；有效行程和工具可达性达标；全行程不与相邻结构干涉。</p></div><div class="dir"><h5>模块参数化</h5><p><span class="label">做什么</span> 从 STL/Inventor 重建模块壳体和光学座，补光轴、孔位和拼接接口。</p><p><span class="label">交什么</span> STEP/FCStd 源、装配、偏差报告、打印 STL。</p><p><span class="label">怎么验收</span> 自动检查：与原网格偏差、光学件孔位/光轴、模块拼接。实物检查：模块能拼、光学件能装。若做实物装配，需要附测量记录。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-voron-trident-tap-mechanical">
+      <header class="task-head">
+        <div class="task-id">D39</div>
+        <div>
+          <h3>Voron Trident/Tap 机械件：从 STL 重建可编辑模型并交付装平/倒角参考解</h3>
+          <p class="task-sub">Trident 上游答案只有 STL；两处都缺实测包络，需要可编辑实体和装平/倒角验证</p>
+        </div>
+        <span class="st st-wait">人力外包（待接）</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>人力外包</b><span class="small">要从 STL 重建实体，并拿真实滑车和 F7 包络做装平验证。</span></div>
+        <div><span class="label">技能</span><b>仿真、固件、实物测试、机械 CAD</b></div>
+        <div><span class="label">工时</span><b>约 12–16 h（估）</b></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">Voron 族已有其他题目，但「STL 源重建 + 实物包络」是少见的机械参考解题型；Trident 的板底让位和 Tap 的滑车倒角都能自动判干涉。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> Voron<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/VoronDesign/Voron-Trident">VoronDesign/Voron-Trident</a> <a href="https://github.com/VoronDesign/Voron-Tap">VoronDesign/Voron-Tap</a> <a href="https://github.com/VoronDesign/Voron-2">VoronDesign/Voron-2</a> <a href="https://github.com/VoronDesign/Voron-Stealthburner">VoronDesign/Voron-Stealthburner</a><span class="sep">·</span><span class="label">许可证</span> 没有许可证（Voron-Trident）；GPL-3.0（Voron-Tap）；GPL-3.0（Voron-2）；GPL-3.0（Voron-Stealthburner）</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>VoronDesign 的 Trident 是开源硬件项目，电子仓用两片打印支架固定 BTT Spider v2.2；Voron Tap 是同一家族的另一个项目。Trident 的 issue #57 报告板底保险丝 F7 与端子排下方干涉，上游 45922dba 只提交了新的 STL；Tap 的 issue #15/PR #17/#18 修了 r1 倒角，但维护者说不同厂家的 MGN12 滑车倒角规格不同，STEP 里那只滑车和 r1 是否真冲突没人量过。两处都需要把 STL 转成可编辑实体，并用实物或标准件包络把「装得平、不碰」判清楚。此外还包括四 Z 电机方向、扩大打印尺寸和更换热端后的机械核对。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>起点支架只有 STL，F3D/STEP 源有 32–84 MB，解题者需要把 STL 转成实体再改，或者自己重建。Tap 这边，维护者说不同厂家的 MGN12 倒角规格不同，STEP 里那只滑车和 r1 名义上冲不冲突没有人量过；Trident 的答案只有 STL，Tap 的答案又缺实测包络，两处都还不能直接当可复核参考解。</p></div>
+        <h4>参考解（5 个方向）</h4>
+        <div class="dir"><h5>Trident Spider v2.2 支架</h5><p><span class="label">做什么</span> 从提交 8db47d05 的 Spider_bracket_2pc.stl 重建可编辑实体（STEP/FCStd），按 BTT Spider v2.2 的 STEP/板图取板底器件包络（尤其 F7），在支架上做局部让位，使板子按名义坐在四个支撑面上时板底器件不受力；控制板方向、螺丝孔位和电子仓外形不变。</p><p><span class="label">交什么</span> 可编辑 STEP/FCStd、导出的 STL、板底包络与支架的干涉检查报告。</p><p><span class="label">怎么验收</span> 自动检查把冻结的 Spider v2.2 STEP 放到支架支撑面上，检查板底所有器件包络与支架不相交；四个支撑面共面；孔位和 XY 轮廓与起点一致；STL 可打印。</p></div><div class="dir"><h5>Tap r1 倒角</h5><p><span class="label">做什么</span> 实测多种常见 MGN12 滑车的倒角/端面几何（或取得厂家图），建立最坏情况包络；据此修 r1 的倒角，使滑车在名义安装和行程内不碰 r1，同时保留四个螺钉座和安装面。</p><p><span class="label">交什么</span> MGN12 滑车测量记录或厂家图、可编辑 r1 STEP/FCStd、STL、干涉检查报告。</p><p><span class="label">怎么验收</span> 按记录里的最坏滑车包络做静态和行程扫掠，r1 与滑车不相交；四个螺钉座位置和安装面不变；模型闭合可打印。需要附滑车测量记录。</p></div><div class="dir"><h5>四 Z 电机方向与机械朝向一致性</h5><p><span class="label">做什么</span> 按冻结的皮带路径和电机旋向求四角在世界 Z 方向的位移，核对同一正 Z 指令下四角同向同量。</p><p><span class="label">交什么</span> 传动映射与配置解析报告、四角位移表、修正后的配置。</p><p><span class="label">怎么验收</span> 离线解析配置并按冻结传动映射求四角位移，全部同向且同量；不依赖实物。</p></div><div class="dir"><h5>扩大打印尺寸时同步几何边界和调平配置</h5><p><span class="label">做什么</span> 按新床板/行程改四角支撑和限位空间，更新喷嘴/探针偏移及所有探测点和运动上限。</p><p><span class="label">交什么</span> 改后装配 STEP、可达包络/最大安全包络报告、更新后的 position_max 和 QGL 点配置。</p><p><span class="label">怎么验收</span> 从最终 CAD 求可达多边形和最大安全包络，与配置 position_max/QGL 点逐项一致；所有探测点和运动上限可达。</p></div><div class="dir"><h5>换热点后保持喷嘴基准与冷却/安装接口</h5><p><span class="label">做什么</span> 按新热端安装高度重做风道和探针避让，保持喷嘴尖端基准、喉管轴线和紧固工具可达。</p><p><span class="label">交什么</span> 改后工具头 STEP、喷嘴基准/喉管轴线测量报告、全行程干涉报告。</p><p><span class="label">怎么验收</span> 重建后量喷嘴基准和喉管轴线；风道出口/探针偏置避让；全行程不干涉；紧固工具可达。需要附测量记录。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-cycloid-nano-planetary-reducer">
+      <header class="task-head">
+        <div class="task-id">D40</div>
+        <div>
+          <h3>给 CycloidAcuratorNano 补一个同尺寸行星减速器版本</h3>
+          <p class="task-sub">上游只有摆线减速器 STEP，行星版没有现成答案；齿轮强度与打印可行性要靠机械判断</p>
+        </div>
+        <span class="st st-eval">待定</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>待定</b><span class="small">可以纯 CAD 交付并自动量几何，但行星齿轮强度和打印公差是否需要实物验证还没定。</span></div>
+        <div><span class="label">技能</span><b>机械 CAD、仿真、实物测试</b></div>
+        <div><span class="label">工时</span><b>约 60 h（估）</b></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">纯机械 CAD 题，行星减速器属于少见的机构设计；没有板级和固件耦合。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> CycloidAcuratorNano<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/peng-zhihui/CycloidAcuratorNano">peng-zhihui/CycloidAcuratorNano</a><span class="sep">·</span><span class="label">许可证</span> 没有许可证</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>CycloidAcuratorNano 是 3D 打印摆线减速器项目，没有许可证，仓库里没有 Altium 工程，只有 1 个 STEP。issue #8 问能不能出同尺寸的行星齿轮减速版本，没人回应。issue #4 曾建议把转子凸齿换成轴承、加钢珠或垫圈，维护者回复钢针和螺丝只起固定限位作用、摆线不是正圆弧不能换轴承、也不需要钢珠；issue #3 把 README 的轴承数量更正为 MR106 x2、MR74 x13。这次要在不改外壳包络和接口的前提下补出同尺寸行星减速器参考解。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>issue #8 没有人回应，也没有对应修改；仓库只有 1 个 STEP，没有参数化原生模型；issue #4 的轴承替代方案被维护者明确否定，不能照做；行星级的齿数、模数、背隙和轴承选型需要机械设计，不是改一个尺寸就能得到。</p></div>
+        <h4>参考解（1 个方向）</h4>
+        <div class="dir"><h5>同包络行星减速器设计</h5><p><span class="label">做什么</span> 在现有外壳包络和电机/输出接口内设计一级行星减速器，选定模数、齿数、行星轮数量、行星架和轴承（按更正后的 MR106 x2、MR74 x13 BOM），给出速比、背隙和扭矩估算。</p><p><span class="label">交什么</span> STEP 装配与零件 STEP/STL、可参数化源文件（若采用）、BOM、齿轮计算表（速比、重合度、背隙、扭矩）、打印方向与公差报告。</p><p><span class="label">怎么验收</span> 外轮廓和安装接口与原摆线减速器一致；速比与方案声明一致；整圈转动无干涉；齿轮重合度和背隙在声明容差内；轴承/轴配合正确；最小壁厚和悬垂角满足所选打印工艺；扭矩估算覆盖声明的负载。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-pocketpd-smt-position-package">
+      <header class="task-head">
+        <div class="task-id">D41</div>
+        <div>
+          <h3>PocketPD：从原生 KiCad 工程补出可复核的 SMT 贴装坐标包</h3>
+          <p class="task-sub">要先冻结 SKU、手焊/DNP 分类和厂家旋转约定；旧坐标文件已在 HW1.3 删除。</p>
+        </div>
+        <span class="st st-eval">待定</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>待定</b><span class="small">SKU、DNP 和手焊分类必须由人冻结，合同给定后可由 agent 做确定性导出。</span></div>
+        <div><span class="label">技能</span><b>PCB 布线、原理图、机械 CAD</b></div>
+        <div><span class="label">工时</span><b>约 8–16 h（估）</b></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">补的是现有题库较少的制造坐标包题型，但只改元数据、不动设计。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> PocketPD<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/CentyLab/PocketPD_HW">CentyLab/PocketPD_HW</a> <a href="https://github.com/CentyLab/PocketPD_HW">CentyLab/PocketPD_HW</a><span class="sep">·</span><span class="label">许可证</span> CC-BY-SA-4.0（PocketPD_HW）</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>PocketPD 是开源电源板（PicoPDSupply），KiCad 1 板，STEP 有 7 个（两种 SKU 各有上下壳），固件用 PlatformIO。Issue #1 里用户说手焊完成但部分位置靠推测，维护者回复已发布 V1.3 并建议从 KiCad 导出。这次要补出可复核的 BOM 和贴装坐标包；此外还有外壳参数化方向，需要从 STL/STEP 重建外壳，补板位、屏幕窗和接口开口。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>还没有经复核的参考坐标文件，必须先冻结 SKU、SMT/手焊/DNP 分类、坐标原点和厂家旋转约定。旧版本 PCB 坐标文件在 HW1.3 更新中删除，不能复用为真值。当时也没有运行 KiCad 导出或核实外部库依赖。以上均出自项目记录。</p></div>
+        <h4>参考解（2 个方向）</h4>
+        <div class="dir"><h5>可复核的 SMT 贴装坐标包</h5><p><span class="label">做什么</span> 从冻结的 PicoPDSupply 层级原理图和 PCB 重新导出 BOM 与位置文件，按选定 SKU 和手焊/DNP 策略核对所有应装件。</p><p><span class="label">交什么</span> BOM.csv、positions.csv、手焊/DNP 清单，以及记录源 SHA、KiCad 版本、单位/原点、导出参数的归档记录。</p><p><span class="label">怎么验收</span> 按位号集合核对所有应装件且数量一致，手焊件可单独归档；每个位置的 X/Y、面别、角度和封装与 PCB 对应，不能混用历史 HW1.2 坐标；冻结 SKU 的连接器和 BOM 一致；不改 PCB 设计来消除缺件；归档记录能确定性复算。</p></div><div class="dir"><h5>外壳参数化</h5><p><span class="label">做什么</span> 从 STL/STEP 重建外壳，补板位、屏幕窗和接口开口；保留装配基准。</p><p><span class="label">交什么</span> STEP/FCStd/SCAD 源、装配、偏差报告、可打印 STL。</p><p><span class="label">怎么验收</span> 自动检查与原网格偏差、板与壳孔位、屏幕/接口开口、合壳扫掠。实物检查需要附测量记录：打印件能装板。</p></div>
+      </details>
+      <p class="case-link">同项目已有案例页：<a href="cases/b336996d.html">PocketPD 主板装进现有外壳</a>。</p>
+    </article>
+    <article class="task sheet" id="t-ethersweep-v4-routing-finish">
+      <header class="task-head">
+        <div class="task-id">D42</div>
+        <div>
+          <h3>把 Ethersweep v4 的最后 12 条未连和 116 条网络冲突收尾成参考解</h3>
+          <p class="task-sub">自称可制造，实测仍有 12 条未连和 116 条网络冲突</p>
+        </div>
+        <span class="st st-done">agent 可做</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>agent</b><span class="small">KiCad 原生文件，连通性和 DRC 都能自动核验，适合先由 agent 收尾再人工复核。</span></div>
+        <div><span class="label">技能</span><b>PCB 布线</b></div>
+        <div><span class="label">工时</span><b>约 8–12 h（估）</b></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">补收尾型布线方向；上游答案还不完整，但有明确的可制造目标。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> Ethersweep<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/Neumi/ethersweep">Neumi/ethersweep</a><span class="sep">·</span><span class="label">许可证</span> GitHub 未识别，未核实</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>Ethersweep 是 Neumi 的公开硬件项目，v4 是 KiCad 6 板。6460b281 的提交标题写「layout version 4 in manufacturable state」，但项目记录显示，KiCad 6 解析结果是改动前 138 条未连、改动后仍有 12 条未连，另有 116 条 net_conflict。上游答案不是完整可制造状态，需要补完最后 12 条，或把任务改成「找出并修完剩余未连」。这是一道 KiCad 原生、可自动判连通性和 DRC 的收尾题。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>项目记录把 6460b281 归为缺参考：改动前 138 条未连，改动后仍有 12 条未连，另有 116 条 net_conflict；记录结论是要么补参考解把最后 12 条布完，要么把任务改成找出并修完剩余未连。它没有完整参考，也没有正式判分器。</p></div>
+        <h4>参考解（1 个方向）</h4>
+        <div class="dir"><h5>收尾布通</h5><p><span class="label">做什么</span> 在 6460b281 的 KiCad 6 板上补完剩余 12 条未连，处理 116 条 net_conflict，保持板框、器件和网表不变。</p><p><span class="label">交什么</span> KiCad 工程、Gerber、DRC 报告、未连/net_conflict 清单和逐项处理说明。</p><p><span class="label">怎么验收</span> 自动检查 0 未连、net_conflict 清零，或逐条给出有依据的豁免说明；DRC 不高于起点基线；网表和板框不变。</p></div>
+      </details>
+      
+    </article>
+    <article class="task sheet" id="t-hqdd1-can-daisy-chain">
+      <header class="task-head">
+        <div class="task-id">D43</div>
+        <div>
+          <h3>hqdd1：把单 CAN 插座扩展成菊链并同步制造包</h3>
+          <p class="task-sub">新增 J8 要同时改原理图、PCB、IPC 网表、BOM 和坐标；限 2S 低压工况</p>
+        </div>
+        <span class="st st-done">agent 可做</span>
+      </header>
+      <div class="task-meta">
+        <div><span class="label">给谁做</span><b>agent</b><span class="small">KiCad 10 原生，交付和验收都能从原生文件重导、做 DRC 差值和制造包自动核对。</span></div>
+        <div><span class="label">技能</span><b>PCB 布线、原理图、固件、实物测试</b></div>
+        <div><span class="label">工时</span><b>约 12–20 h（估）</b></div>
+        <div><span class="label">价值</span><b>中</b><span class="small">小型 PCB 加制造包的真实修订，适合作为 agent 可独立完成的参考解样本。</span></div>
+      </div>
+      <p class="project-line"><span class="label">项目</span> hqdd1<span class="sep">·</span><span class="label">上游仓库</span> <a href="https://github.com/IntegralIndustries/hqdd1">IntegralIndustries/hqdd1</a> <a href="https://github.com/IntegralIndustries/hqdd1">IntegralIndustries/hqdd1</a><span class="sep">·</span><span class="label">许可证</span> GitHub 未识别，未核实（hqdd1）</p>
+      <details class="more">
+        <summary>展开：背景、以前为什么没做、做什么、怎么验收</summary>
+        <h4>背景</h4>
+        <p>hqdd1 是 SimpleFOC STM32G431 的电机驱动板，KiCad 10 原生，带嘉立创生产文件。项目记录给出一个方向：把单 CAN 插座扩展成菊链，新增 J8，让 CAN_H/CAN_L 与既有网络连通且不交换，同时重导 BOM、坐标和制造包。上游有固定提交 914a4056，但没有该菊链修订的独立试装或通信回报。这个任务要求完成 J8 的板级修订，并交付可重导的制造包。</p>
+        <div class="callout"><h4>以前为什么没做</h4><p>KiCad 10 的载入、DRC 和差分还没跑，库和实际焊盘必须核对；作者同时上传了 autosave 文件，任务输入要明确用 hqdd_1.kicad_pcb 而不是 autosave；板级 STEP 文件前后 blob SHA 没变，不能拿现存 STEP 声称反映了新增 J8，板级 3D 要从原生文件重导。以上情况来自项目记录。</p></div>
+        <h4>参考解（2 个方向）</h4>
+        <div class="dir"><h5>单 CAN 插座扩展为菊链（R210）</h5><p><span class="label">做什么</span> 在 hqdd_1 上新增 J8，把两个引脚分别接到既有 CAN_H/CAN_L，保持不交换，并同步原理图、PCB、IPC 网表、BOM、位号清单和坐标；R3 终端按 DNP 合同处理。</p><p><span class="label">交什么</span> 改后的 hqdd_1.kicad_pcb、mcu.kicad_sch、power.kicad_sch、hqdd_1.kicad_pro、BOM，以及重导的 Gerber、坐标和板级 STEP。</p><p><span class="label">怎么验收</span> J8 两个引脚分别与既有 CAN_H/CAN_L 连通且不交换，原理图、PCB 和 IPC 网表一致；J8 在 BOM、位号清单、坐标中恰好一次，原 J4 和 R3 若移动则面别、位置、旋转同步；R3 终端 DNP 行为用故障样本证明；同规则同灌铜 DRC 无新增违规；从提交的原生文件重导制造包；电机三相、采样、电源、MCU/SWD/传感器网络和板框、安装接口不变，限 2S 输入。相关实测需要附测量记录。</p></div><div class="dir"><h5>双板重做与联调</h5><p><span class="label">做什么</span> 复核两块板的电源、CAN 和接口，重做 PCB 和固件；确认 CAN 终端跳线并做双板通信。</p><p><span class="label">交什么</span> 两块 KiCad 板、固件源码、BOM、双板联调记录。</p><p><span class="label">怎么验收</span> 自动检查：CAN 终端电阻/跳线、双板供电网络、DRC/ERC、固件编译。实物检查：两块板互连后 CAN 通信正常。需要附测量记录。</p></div>
+      </details>
+      
     </article>
   </section>
 
