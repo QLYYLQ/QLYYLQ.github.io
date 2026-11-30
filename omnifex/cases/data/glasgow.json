@@ -8,7 +8,7 @@
   "project": "Glasgow 接口板（GlasgowEmbedded/glasgow）revC0 → revC2",
   "short": "Glasgow 四子项：参考解 12/12，DS 三轮挂 8 项",
   "title": "Glasgow revC0 四子项改版：端口 TVS、SYNC 电平转换、INA233、布线不退化",
-  "description": "题包是 draft，判分器 12 项（含 C1 保护项），上游 revC2 原板作参考解 12/12；没有盲审，没有正式试做。DeepSeek 三轮各 2 小时共 6 小时 0 分，新判分器下同样挂 8 项。早先说的“revC2 的 D23/D21 钳位脚漏接”是错的，11-18 独立复核按数据手册纠正：SP3012-06UTG 是 6 通道，没有 VCC 脚。",
+  "description": "题包还是草稿，判分器 12 项（含 C1 保护项），上游 revC2 原板作参考解 12/12；没有盲审，没有正式试做。DeepSeek 三轮各 2 小时共 6 小时 0 分，新判分器下同样挂 8 项。早先说的“revC2 的 D23/D21 钳位脚漏接”是错的，11-18 独立复核按数据手册纠正：SP3012-06UTG 是 6 通道，没有 VCC 脚。",
   "domain": [
     "PCB"
   ],
@@ -19,7 +19,7 @@
       "tone": "warn"
     },
     {
-      "label": "checker_reviewed_once",
+      "label": "判分器只经一人复核",
       "tone": "warn"
     },
     {
@@ -41,7 +41,7 @@
   ],
   "summary": [
     "题目：Glasgow（iCE40 FPGA + FX2 的调试工具）revC0 已投产板，要改四件事：两个端口各加 2 颗 SP3012-06UTG TVS，SYNC 加 1 颗 SN74LVC1T45 电平转换，每个端口的电压监测换成 INA233 电压电流监测，改完 DRC 不退化。参考解是上游提交 `678b8972` 的 revC2 原板。",
-    "状态：`draft` 题包，判分器 12 项 critical（C0、C1、P1a、P1b、P2a、P2b、P3a、P3b、P3c、P3d、P4a、P4b），一项不过就是 0 分。revC2 原板 12/12；before 和 DS 板各挂 P1a 到 P3d 共 8 项。11-18 复核时另造了 14 个故障样本，全部命中；11 个合理的替代做法全部没被误拒（其中 6 个只改了网表，没在真实铜皮上跑 DRC）。没有盲审，没有正式模型试做，`ready_for_model_trial` 的条件是受控试做、成绩不进榜。",
+    "状态：草稿题包，判分器 12 项 critical（C0、C1、P1a、P1b、P2a、P2b、P3a、P3b、P3c、P3d、P4a、P4b），一项不过就是 0 分。revC2 原板 12/12；before 和 DS 板各挂 P1a 到 P3d 共 8 项。11-18 复核时另造了 14 个故障样本，全部命中；11 个合理的替代做法全部没被误拒（其中 6 个只改了网表，没在真实铜皮上跑 DRC）。没有盲审，没有正式模型试做，可以开始模型试做的条件是受控试做、成绩不进榜。",
     "DeepSeek 跑了三轮，每轮 2 小时，合计约 6 小时，都是 0 分。第二、第三轮交付同一块板：207 个封装（改前 205），第三轮 DRC 未连接 0、短路 0、交叉 0，`clearance` 44、`hole_clearance` 121、`copper_edge_clearance` 0，三类合计 165（改前 169）。按新判分器重放，仍是同样的 8 项挂，所以还是 0。",
     "这页最值得看的一处是更正。题包最初写“revC2 的 D23/D21 钳位脚漏接，要用 after_fixed 修正”，依据是建包时写进材料的一张 SP3012 引脚表：4 通道、5/10 脚接地、6 到 9 脚是接 VIO 的钳位脚。这张表是编的。11-18 的独立复核对照 Littelfuse 数据手册和项目自带符号库发现，SP3012-06UTG 是 6 通道，没有 VCC 脚，上游原板本来就合格。编出来的前提已经做进了 11-18 版判分器，当时没人发现；见“更正”一节。",
     "本页的图不再用 3D：整板 3D 里 U1 等件没有模型，局部图里的件会悬在裁掉的板外，前后也看不出改了什么。现在的图是 pcbnew 从原生 `.kicad_pcb` 画的 2D 对照，改前改后用同一个窗口，改动的件标位号。"
@@ -78,7 +78,7 @@
     "heading": "题目",
     "intro": [
       "起点是 Glasgow revC0 生产冻结快照（`a73607c7`）：4 层板，80.10 × 49.10 mm，板厚 1.6 mm，205 个封装、224 个网络，DRC 未连接 0。两个端口 J2/J3 各 2×10，共 16 条 IO，经 16 颗 SN74LVC1T45 进 FPGA U30；每端口 1 颗 ADC081C021 只测电压。",
-      "题包状态：`stage=draft`，`checker_stage=checker_reviewed_once`（判分器改写后只经一人复核），`ready_for_model_trial=true`，`full_task_validated=false`，`model_trials=0`，`blind_review=false`。DS 三轮是外部非正式试做，没有写进题包。以下题面按 11-18 复核后的 `task.md`。"
+      "题包状态：还是草稿，判分器改写后只经一人复核，可以开始模型试做，全题尚未完成验收；模型试做 0 次，没有盲审。DS 三轮是外部非正式试做，没有写进题包。以下题面按 11-18 复核后的 `task.md`。"
     ],
     "rows": [
       [
@@ -200,7 +200,7 @@
         }
       ],
       "after_text": [
-        "数字来源：题包 `checks/results_20261118b/summary.json` 和 `status.json`。revC2 原板 DRC 总 455、未连接 0、`clearance` 18、`hole_clearance` 36、`copper_edge_clearance` 12，三类合计 66；before 是 459/0/46/121/2，合计 169；DS 板是 459/0/44/121/0，合计 165。before 正好卡在 46/121/169 上界，DRC 绑定 KiCad 10.0.7。",
+        "数字来源：题包 `checks/results_20261118b/summary.json` 和题包的状态记录。revC2 原板 DRC 总 455、未连接 0、`clearance` 18、`hole_clearance` 36、`copper_edge_clearance` 12，三类合计 66；before 是 459/0/46/121/2，合计 169；DS 板是 459/0/44/121/0，合计 165。before 正好卡在 46/121/169 上界，DRC 绑定 KiCad 10.0.7。",
         "判分器判定“有没有做到”，不要求和某个实现逐点一致；它不判 TVS 摆放位置、INA 极性和电流方向、DNP 改动、丝印和 3D。"
       ]
     },
@@ -222,7 +222,7 @@
       "text": [
         "DeepSeek 跑了三轮，每轮 2 小时，合计约 6 小时，三轮都是 0 分。第一轮本地材料里没有留下逐项记录；第二、第三轮交付同一块板：封装 205 → 207，多出两颗 0.15 Ω 取样电阻。",
         "第三轮 DRC：未连接 0、`shorting_items` 0、`tracks_crossing` 0；`clearance` 44、`hole_clearance` 121、`copper_edge_clearance` 0，三类合计 165（改前 169）。新判分器重放这块板：P4a/P4b 过，P1a 到 P3d 共 8 项挂，所以还是 0。旧判分器对这块板也是同样 8 项挂，所以这几轮的结论没有因为判分器更正而改变。",
-        "这不能直接当成难度实测：题包还是 draft，判分器没有盲审；第三轮的布线是在额外约束下做的，见最后一节。"
+        "这不能直接当成难度实测：题包还是草稿，判分器没有盲审；第三轮的布线是在额外约束下做的，见最后一节。"
       ]
     },
     {
@@ -283,7 +283,7 @@
     },
     {
       "label": "剩余问题",
-      "title": "还不能当 validated：这些没做",
+      "title": "还不能算已验证：这些没做",
       "text": [
         "下面不解决，不能写成已验证题。这些是题包自己的问题，不是模型难度。",
         [

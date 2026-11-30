@@ -68,7 +68,7 @@
     "heading": "题目",
     "intro": [
       "起点是上游提交 `631b3d8` 的原样字节：`3d/` 全部 OpenSCAD、`electronics/sensor_smd/` 的 KiCad 工程、封装库和 LICENSE，共 65 个文件。解题工作区就是这些文件的副本，哈希在 `workspace.json` 里。",
-      "题包状态：`stage=trial_ready`，`ready_for_model_trial=true`。W1–W5 的权重是建题人按先例提的裁量值，人工抽查后冻结；首次探针试做之后再定难度档。"
+      "题包状态：已经进入试做阶段，可以开始模型试做。W1–W5 的权重是建题人按先例提的裁量值，人工抽查后冻结；首次探针试做之后再定难度档。"
     ],
     "rows": [
       [
@@ -133,8 +133,8 @@
       "title": "把 KiCad 全局配置冻进题包，每轮复制到临时目录",
       "text": [
         "`checks/kicad_config/` 是从 `data/answer_mining_20261107/workdir/kicad_config/` 原样拷来的 KiCad 10.0 全局配置，11 个文件，含 `fp-lib-table`、`sym-lib-table`、`kicad_common.json`。原件没改。",
-        "`check.py` 的 `run_drc` 每轮把它复制到临时目录，把副本设为 `kicad-cli` 子进程的 `KICAD_CONFIG_HOME`。不用包内目录本身，因为 kicad-cli 会回写 `kicad_common.json` 的 `working_dir`；用临时副本，包内字节在两遍矩阵跑完后与拷贝时一致（`matrix_compare.json` 的 `kicad_config.files_identical=true`）。",
-        "验证方法是跑两遍全量矩阵：第一遍正常环境，第二遍把外部 `KICAD_CONFIG_HOME` 指向空目录。73 份报告（72 个计分样本加 1 个已知缺口）的判决、挂的必过项、总分和 W3 警告明细逐项相同，两遍 `all_met` 都是 true。"
+        "`check.py` 的 `run_drc` 每轮把它复制到临时目录，把副本设为 `kicad-cli` 子进程的 `KICAD_CONFIG_HOME`。不用包内目录本身，因为 kicad-cli 会回写 `kicad_common.json` 的 `working_dir`；用临时副本，包内字节在两遍矩阵跑完后与拷贝时一致（`matrix_compare.json` 里记录的结论是包内文件逐字节一致）。",
+        "验证方法是跑两遍全量矩阵：第一遍正常环境，第二遍把外部 `KICAD_CONFIG_HOME` 指向空目录。73 份报告（72 个计分样本加 1 个已知缺口）的判决、挂的必过项、总分和 W3 警告明细逐项相同，两遍的所有项都满足。"
       ]
     },
     {
@@ -192,7 +192,7 @@
       "title": "70 个旧样本的判决和挂的必过项与上一轮逐项相同",
       "text": [
         "分数变化只来自 W5 和权重缩放：72 个计分样本里，旧样本的判决、挂的必过项、W1–W4 的 fraction 和 W3 警告明细全部相同，变的只是加权项那一栏。",
-        "泄露隔离、`normalize_grade`、C10 单元自测都通过。判分器 sha256 从 `7d757771…` 变成 `21e97b96…`，`status.json` 已同步。"
+        "泄露隔离、评分归一化、C10 单元自测都通过。判分器 sha256 从 `7d757771…` 变成 `21e97b96…`，状态记录已同步。"
       ]
     },
     {
