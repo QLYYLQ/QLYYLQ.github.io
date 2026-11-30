@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VESC 4.9：STM32 区补线未完成 · VESC 4.9 电机控制器（vedderb/bldc-hardware）</title>
+<meta name="description" content="VESC 4.9 的 STM32F405 区被整块挪到板框外，Opus 把 24 个件摆回板内，交卷仍剩 15 条未连接，判分器必过项挂掉、总分 0。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>vesc49-completion</span></div>
+  <div class="eyebrow">模型真做不到的 · VESC 4.9 电机控制器（vedderb/bldc-hardware）</div>
+  <h1>VESC 4.9 电机控制器：STM32F405 区补全后仍剩 15 条飞线</h1>
+  <div class="chips"><span class="chip bad">档位：hard</span><span class="chip dom">PCB</span><span class="chip">hard</span><span class="chip bad">C3 未连接 15 条</span><span class="chip bad">总分 0</span><span class="chip bad">复判差得远、真失败</span><span class="chip good">其余必过项全过</span></div>
+  <p class="tiernote">档位依据：Opus 补全后剩 15 处未连，DeepSeek 复判差得远且是真失败，定 hard。</p>
+  <div class="text" style="display:grid;gap:10px"><p>结论：定档 hard。开发期试探是单次、Claude Code 子 agent（Opus），Opus 把 24 个件摆回板内，但交卷仍剩 15 条未连接；判分器的必过项 C3 要求 0 条，总分判 0。独立复判给的是差得远、是真失败、有把握。</p>
+<p>题目是 VESC 4.9 主板的 STM32F405 区补全：U1 和周围共 24 个件被挪到板框外，原来连它们的走线和过孔也删了，要按原理图摆回、全部连通，同时不动板上其余部分。</p>
+<p>15 条不是一根收尾线：11 条信号/电源（U3→U1 的 DC_CAL、L3、H2、EN_GATE，TX_SDA 两段，SENS2，HALL3_OUT，USB 两根，VCC 的 U1 电源脚）加 4 条 GND，其中 3 块 GND 孤岛把保留件 C19/C21、R20、C20/C52 切了出去。起点 97 条断点关掉 82 条，剩 15 条占 15.46%；参考解 0 条。</p>
+<p>卡住的地方在芯片周边：复判说 U1 本身放得离原板只差 0.44 mm，难的是阻容怎么摆、给 U3↔U1 和 USB 留通道，再整体布线；Opus 在早期就把布局定死，后面只换布线顺序和过孔，没有回去重摆。</p>
+<p>这是原生补全题里最早定 hard 的三道之一（BMS-5s、pico-link、VESC 4.9），三道都挂在 C3，分别差 1、4、15 条。局限是单次试探，题包当时还是第二轮草案。</p></div>
+</header>
+<div class="figures"><div><span class="v">15</span><span class="k">Opus 交卷未连接</span></div><div><span class="v">15<small>/97</small></span><span class="k">起点断点里仍剩下</span></div><div><span class="v">82<small>/97</small></span><span class="k">已接通</span></div><div><span class="v">103</span><span class="k">Opus 工具调用</span></div><div><span class="v">5657</span><span class="k">Opus 用时（秒）</span></div><div><span class="v">0</span><span class="k">总分</span></div><div><span class="v">91.554825</span><span class="k">Opus 加权品味分</span></div><div><span class="v">91.7442</span><span class="k">参考解加权品味分</span></div><div><span class="v">0.44</span><span class="k">U1 与原板位置差（mm）</span></div></div>
+<section><h2><span class="no">题</span>题目</h2><p>工作区是 VESC 4.9 主板 BLDC_4 的 KiCad 10 工程：四层、两面贴件，板上还有 DRV8302 栅极驱动 U3、TC2117 稳压 U2、六颗功率 MOSFET、CAN 收发器、Mini-USB 座和接插件。题面把 U1 STM32F405 周围的布局清掉了。</p><div class="ticket"><div class="k">起点</div><div>U1 STM32F405（LQFP-64）和周围的阻容、晶振共 24 个件被挪到板框右侧外面，原来连它们的走线和过孔也删了；元件、封装、网络都还在，飞线能看到，板上其余部分正常。</div><div class="k">要做</div><div><ul><li>把这 24 个件摆回板内，按原理图补齐连接；全部连通，没有飞线。</li><li>电路不变：不加件、不删件、不换封装、不改焊盘和值；24 个件以外的元件、已有走线、过孔、铺铜和板框都保持原样（可以在已有走线上接新线）。</li><li>新放的件和铜不能带 DRC 错误；规则和网络类不能改小；courtyard 重叠不能比板上已有先例更深；新件要全部落在板框内。</li></ul></div><div class="k">判法</div><div>只判 board/BLDC_4.kicad_pcb：板子能完整读入，器件/封装/网表与起点一致，连通性没有不允许的未连接，新放件和新铜没有 DRC 错误，保留件和已有铜没被改，courtyard 和板框检查通过。</div><div class="k">环境</div><div>断网；有 KiCad、Freerouting 和原理图 PDF。</div></div></section>
+<section><h2><span class="no">过程</span>一步一步</h2><ol class="steps"><li class="step"><div class="num">01</div><div class="main"><div class="label">起点</div><h3>STM32F405 区被整块挪到板框外</h3><div class="text"><p>VESC 4.9 是 Benjamin Vedder 的开源电调板，BLDC_4 这块是四层、两面贴件。题面把 U1 STM32F405（LQFP-64）和周围 23 个阻容、晶振挪到板框右侧外，连它们的走线和过孔也删了，要按原理图摆回、补线。</p>
+<p>难点不只在布线：24 个件要重新摆位，芯片周围空间很挤，U3（DRV8302）到 U1 的通道、USB 两根线和 GND 铺铜都在这一片。</p></div><figure><div class="frame"><a href="img/vesc49-completion/ref_full.svg" title="打开原图"><img src="img/vesc49-completion/ref_full.svg" alt="**参考解整板**（BLDC_4，顶层）。粉色高亮是 U1（STM32F405）；这是补完后的参考板，不是起点。起点里 U1 和周围共 24 个件在板框右侧外，走线和过孔已删。" loading="lazy"></a></div><figcaption><b>参考解整板</b>（BLDC_4，顶层）。粉色高亮是 U1（STM32F405）；这是补完后的参考板，不是起点。起点里 U1 和周围共 24 个件在板框右侧外，走线和过孔已删。</figcaption></figure></div></li><li class="step"><div class="num">02</div><div class="main"><div class="label">开发期试探</div><h3>Opus 把 15 条飞线留在芯片周围</h3><div class="text"><p>开发期试探是单次、Claude Code 子 agent（Opus），用无提示版题面。Opus 用了 103 次工具调用、5657 s；交卷自报还剩 15 条未连接，和判分器一致。</p>
+<p>它早期就把布局定死，后面主要换布线顺序和过孔：自写的网格布线器反复在 U3→U1 的 H2、L3、EN_GATE 等网上失败；换 Freerouting、换网络顺序和过孔代价后，也只从 16 条降到 15 条。最后 U1 的一个 GND 脚单独成岛，USB 两根线也没连到 X1。</p>
+<p>本页在交付板上重跑 DRC（板子哈希与判分器记录一致），未连接也是 15 条；下图青色线就是这些未连接。</p></div><figure><div class="compare" style="--pos:50%"><img src="img/vesc49-completion/opus_zoom.svg" alt="Opus 交付（15 条未连接）"><div class="after"><img src="img/vesc49-completion/ref_zoom.svg" alt="参考解（全部连通）"></div><div class="bar"></div><span class="tag l">Opus 交付（15 条未连接）</span><span class="tag r">参考解（全部连通）</span><input type="range" min="0" max="100" value="50" aria-label="拖动对比" id="cmp1"></div><figcaption>同一裁切、同一宽度，以 U1 为中心，含 U3 下沿、USB 电阻和右侧 GND 区；粉色高亮 U1（STM32F405）和 U3（DRV8302）。左图是 Opus 交付板，青色是 DRC 未连接线，共 15 条，U3→U1 的信号、USB 两根和 GND 孤岛都落在这一片；右图参考解全部连通。</figcaption></figure></div></li><li class="step"><div class="num">03</div><div class="main"><div class="label">自动检查</div><h3>唯一挂的必过项是连通性，总分 0</h3><div class="text"><p>判分器挂的必过项只有 C3：要求 0 条不被允许的未连接，Opus 交卷 15 条；起点 97 条断点关掉 82 条，剩 15 条占 15.46%，参考解 0 条。</p>
+<p>其余必过项都过：板子能完整读入，器件/封装/网表不变，新放件和新铜没有 DRC 错误，规则没改小，courtyard 和保留件检查也过。非必过的 W5 只记了一处散热焊盘辐条不足，不影响判挂。</p>
+<p>加权品味分 Opus 是 91.554825，参考解 91.7442，只差约 0.19；但 C3 一挂，总分仍是 0。</p></div><div class="tablebox"><table><thead><tr><th>检查</th><th>查什么</th><th>结果</th><th>说明</th></tr></thead><tbody><tr><td class="id">C3</td><td>连通性：不允许有未连接项</td><td class="st"><span class="chip bad">不过</span></td><td>交卷 15 条；要求 0 条；起点 97 条里还剩 15.46%。</td></tr><tr><td class="id">C0、C1、C2、C4–C8</td><td>读板、器件/网表、DRC、规则、courtyard、保留件、板内</td><td class="st"><span class="chip good">通过</span></td><td>全部通过；新放件没有带来 DRC 错误。</td></tr><tr><td class="id">W5</td><td>新铜的 DRC 卫生（非必过）</td><td class="st"><span class="chip bad">不过</span></td><td>一处散热焊盘辐条不足；不影响必过项。</td></tr></tbody></table></div></div></li><li class="step"><div class="num">04</div><div class="main"><div class="label">独立复判</div><h3>复判：差得远、是真失败，卡在摆位没重做</h3><div class="text"><p>独立复判给的是差得远、是真失败、有把握。它逐条查了题面、判分器、判卷环境、工具链和交付链，五类假失败都不成立。</p>
+<p>15 条拆开是 11 条信号/电源加 4 条 GND：U3→U1 的 DC_CAL、L3、H2、EN_GATE，TX_SDA 两段，SENS2，HALL3_OUT，USB 两根，VCC 的 U1 电源脚；GND 里有 U1 一个脚单独成岛，另有 3 块孤岛把保留件 C19/C21、R20、C20/C52 切了出去。</p>
+<p>复判说 U1 本身不是难点，Opus 放的 U1 离原板只差 0.44 mm；难的是阻容怎么摆、给 U3↔U1 和 USB 留通道，再整体布线。轨迹里布局在早期就定死，之后只有换布线顺序和过孔，没有回去重摆；复判的修法是阻容摆法和走线整体重做。</p>
+<p>证据有一处矛盾：定档记录说 Opus 自己讲过要整组挪开重布，但这次交卷说明只写了通道堵住，没有这句，后面也没有重摆调用；复判把这条列为拿不准，判断仍是主因在没真正处理设计坑，另有 15 条执行残留。</p></div></div></li><li class="step"><div class="num">05</div><div class="main"><div class="label">定档</div><h3>定 hard：原生补全题里最早挡住 Opus 的三道之一</h3><div class="text"><p>定档记录里有一条总结：原生板补全的 BMS-5s、pico-link、VESC 4.9 三道，Opus 都挂在 C3，分别差 1、4、15 条。挡住它的是同一种情况：芯片周边挤，摆位和布线要一起规划，局部修补收不了尾。</p>
+<p>VESC 这块是四层、两面贴件，Opus 照样挂；定档记录说四层两面板一样挡得住。难在芯片扇出和阻容摆位互相牵制。</p>
+<p>按公开档位说明，Opus 补全后剩 15 处未连，独立复判差得远且是真失败，定 hard。</p></div></div></li><li class="step"><div class="num">06</div><div class="main"><div class="label">局限</div><h3>单次试探，题包当时还是草案</h3><div class="text"><p>成绩只有一次开发期试探，没有复跑；题包当时是第二轮草案，交付状态里还写着未就绪、权重未冻结，hard 登记要等复审和冻结。</p>
+<p>Opus 看的是当时的题面；现行题面加了本体不能相交、斜线走线的余量和品味提示，没有在新题面上重跑。判分器版本也差一版：成绩用旧版，材料里的判分器已经更新；状态记录说新版下同一块板仍挂 C3。</p>
+<p>复判的参考解 91.7442 和“C3 通过”只写在复判报告里，没有单独的参考解结果文件；材料里也没有对定档记录那句话的原始思考记录，只能按交卷说明和轨迹判断。</p></div></div></li></ol></section>
+<div class="lesson"><div class="eyebrow">看点</div><p>这道题的难点不是把线连上，而是先决定 24 个件怎么摆：芯片周围的空间、U3↔U1 的通道、USB 的出口和 GND 铺铜要一起算。布局定死后再换布线顺序，只能把 16 条降到 15 条。</p>
+<p>判 hard 的依据是复判的差距和真实性，不是单看某个总分：加权品味分和参考解几乎一样，但连通性这条必过项挂了，交付就是不能用。</p></div>
+<section><h3>出处</h3><div class="srcs"><span>C/vesc49_mcu/task_as_given.md</span><span>C/vesc49_mcu/grade.json</span><span>C/vesc49_mcu/hr/verdict.json</span><span>C/vesc49_mcu/hr/REPORT.md</span><span>C/vesc49_mcu/trial_runs.jsonl</span><span>C/vesc49_mcu/PROBE_LOG.md</span><span>C/vesc49_mcu/boards/reference/BLDC_4.kicad_pcb（参考板，本页渲染）</span><span>C/vesc49_mcu/boards/opus/BLDC_4.kicad_pcb（Opus 交付板，本页重跑 DRC）</span><span>上游 vedderb/bldc-hardware 的 BLDC_4 板（HW 4.9）</span></div><p class="muted" style="font-size:.84rem">C/ 指 Omnifex 工程里的 data/answer_mining_20261107/construct/；其余 data/ 路径相对项目根目录，为本地证据索引。原生文件渲染与按证据绘制的示意图在各图注中区分。</p></section>
+<nav class="pager"><a href="ethersweep405-completion.html"><span class="eyebrow">上一个</span><span>Ethersweep 补线剩 22 处飞线</span></a><a href="picolink-completion.html"><span class="eyebrow">下一个</span><span>RP2350B 区补全：两次都差最后几处</span></a></nav>
+<footer class="site"><a href="./">全部案例</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+<script>
+document.querySelectorAll('.compare input[type=range]').forEach(function (r) {
+  var box = r.closest('.compare');
+  function set() { box.style.setProperty('--pos', r.value + '%'); }
+  r.addEventListener('input', set); set();
+});
+document.querySelectorAll('model-viewer').forEach(function (mv) {
+  mv.addEventListener('load', function () { mv.classList.add('is-loaded'); });
+  mv.addEventListener('error', function () { mv.classList.remove('is-loaded'); });
+});
+document.querySelectorAll('.mvtabs').forEach(function (tabs) {
+  var mv = document.getElementById(tabs.dataset.for);
+  tabs.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      tabs.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      mv.classList.remove('is-loaded');
+      mv.setAttribute('src', b.dataset.src);
+      mv.setAttribute('alt', b.textContent + ' · 3D 模型');
+      var fallback = mv.parentElement.querySelector('.model-fallback');
+      if (b.dataset.poster) {
+        mv.setAttribute('poster', b.dataset.poster);
+        fallback.src = b.dataset.poster;
+        fallback.alt = b.textContent + ' · 静态预览';
+      }
+      var cap = document.getElementById(tabs.dataset.for + '-cap');
+      if (cap) cap.innerHTML = b.dataset.cap + '（可拖动旋转、滚轮缩放）';
+    });
+  });
+});
+</script>
+</body>
+</html>

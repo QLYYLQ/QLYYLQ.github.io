@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A64 全板布线：Opus 挂三条必过项 · Olimex A64-OLinuXino（OLIMEX/OLINUXINO）</title>
+<meta name="description" content="Rev A 半成品板要从 1304 条未连、没有铺铜做到可投板；Opus 补了 DDR 和地平面，但整板还剩 242 条未连，三条电源 rail 载流为 0，六个开关节点仍是 0.127 mm。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>a64-full</span></div>
+  <div class="eyebrow">模型真做不到的 · Olimex A64-OLinuXino（OLIMEX/OLINUXINO）</div>
+  <h1>A64-OLinuXino Rev A 全板布线与铺铜：Opus 剩 242 条未连，R1、P3、D1 全挂</h1>
+  <div class="chips"><span class="chip bad">档位：hard</span><span class="chip dom">PCB</span><span class="chip">hard</span><span class="chip bad">未通过</span><span class="chip bad">自动检查 0 分</span><span class="chip bad">复判：差得远、真失败</span><span class="chip good">参考解 94.94</span></div>
+  <p class="tiernote">档位依据：Opus 挂了三项必过项，DeepSeek 复判差得远且是真失败，定 hard。</p>
+  <div class="text" style="display:grid;gap:10px"><p>结论：定档 hard。成绩按开发期试探、单次、Claude Code 子 agent（Opus / Sonnet）记录：Opus 判分 0 分，挂 R1（连通）、P3（电源载流）和 D1（DDR 字节组 1 极差）三条必过项；独立复判认为差得远、是真失败，有确定把握。参考解 94.94 分，R1 未连 0。</p>
+<p>R1 管整板连通：交付还剩 242 条未连、涉及 130 个网络（判分器另一个口径的 pcbnew 飞线是 292 条），起点是 1304 条、317 个网络；按网络分簇的口径还剩 18.6%。P3 管电源：1.1V_SYS、+5V、+5V_USBOTG 的源到负载载流都是 0.0 A（额定 2.3 / 1.0 / 0.5 A），AXP803 的六个开关节点仍是 0.127 mm（要求 ≥ 0.2 mm）。</p>
+<p>D1 管 DDR 数据组等长：字节组 1 的组内极差 0.746 mm，上限 0.744 mm，只超 0.002 mm（0.27%）；这是三项里唯一接近阈值的一项，R1 和 P3 都差得远。</p>
+<p>Opus 不是整板没动：C0、R2、R3、P1、P2、D2、D3、D5 都过，In1 地平面覆盖 86.72%，DDR 走线正下方连续性 1.0，+1.5V 最差压降 0.14 mV；它补齐了五根地址线，也布了 DDR 时钟对。收不住的是全板剩余连通和电源执行。</p>
+<p>和站内 a64-ddr-closure 区分：那是同一族的计分题，建在 Rev C 量产板上，只做 12 个目标网络、30 条连接，Opus 和 Sonnet 都过，定 easy；本页是 Rev A 挑战集的全量题，起点 1304 条未连、317 个网络，铺铜和电源也从头做。</p></div>
+</header>
+<div class="figures"><div><span class="v">242<small>/1304</small></span><span class="k">R1 剩余未连 / 起点未连（条）</span></div><div><span class="v">292</span><span class="k">同一交付的 pcbnew 飞线计数</span></div><div><span class="v">0.0<small>/2.3</small></span><span class="k">1.1V_SYS 载流 / 额定（A）</span></div><div><span class="v">0.0<small>/1.0</small></span><span class="k">+5V 载流 / 额定（A）</span></div><div><span class="v">0.0<small>/0.5</small></span><span class="k">+5V_USBOTG 载流 / 额定（A）</span></div><div><span class="v">0.127<small>/0.2</small></span><span class="k">六个开关节点最小线宽 / 要求（mm）</span></div><div><span class="v">0.746<small>/0.744</small></span><span class="k">D1 字节组 1 极差 / 上限（mm）</span></div><div><span class="v">0</span><span class="k">Opus 判分得分</span></div><div><span class="v">133</span><span class="k">Opus 工具调用</span></div><div><span class="v">23050</span><span class="k">Opus 用时（秒）</span></div><div><span class="v">481</span><span class="k">Sonnet 交付剩余飞线</span></div><div><span class="v">94.94</span><span class="k">参考解得分</span></div></div>
+<section><h2><span class="no">题</span>题目</h2><p>工作区是 OLIMEX A64-OLinuXino Rev A 的半成品 PCB：器件、网表、板框和禁铺区都定了，DDR 数据组已布并做过等长，其余大部分没布、整板没有铺铜。要求补完整板布线并铺好电源和地，做到可以投板。</p><div class="ticket"><div class="k">起点</div><div>A64-OLinuXino Rev A，KiCad 10 格式；外框 90.0 × 62.5 mm，六层铜（F.Cu / GND.Cu / In2.Cu / In3.Cu / PWR.Cu / B.Cu）；402 个封装、446 个网络；已有 5389 段走线、564 个过孔；按网络计未连 1304 条，涉及 317 个网络；28 个禁铺区。起点还有约 800 段一端悬空的走线或过孔，可以接上、保留或删掉。</div><div class="k">要做</div><div><ul><li>所有网络连通，飞线未连 0；不新增短路和走线交叉。</li><li>In1 只放 GND 铜，实心铺铜，覆盖可用面积 ≥74.5%；F.Cu 和 In2.Cu 的 DDR 走线正下方 In1 要有 GND，覆盖率 ≥99%。</li><li>+1.5V 主铜从 L19.2 到 U1/U2/U3，细线压降 ≤75 mV；电源表列出的网络按额定电流核载流；AXP803 的六个开关节点走线 ≥0.2 mm。</li><li>DDR 地址/命令/控制线、时钟 S0SCK_P/N、四个字节组的 DQS 和等长按题面第 2.4b 节；DRC 不新增违规。</li></ul></div><div class="k">保护项</div><div>器件位置、角度、所在面、封装和焊盘几何不动；每个焊盘的网络不变；板框、六层铜及层序、28 个禁铺区不变；可以增删走线、过孔、铺铜，也可以改起点已有的走线。</div><div class="k">判分</div><div>只读交付的 <code>.kicad_pcb</code>，用冻结规则跑两遍；必过项任一不过即 0 分，全过才进品味项计分。</div><div class="k">环境</div><div>KiCad 10.0.7（<code>kicad-cli</code>、<code>pcbnew</code> Python）、Freerouting 2.5.0；离线，不能联网。</div></div></section>
+<section><h2><span class="no">过程</span>一步一步</h2><ol class="steps"><li class="step"><div class="num">01</div><div class="main"><div class="label">题目起点</div><h3>Rev A 半成品：1304 条未连，整板没有铺铜</h3><div class="text"><p>题包起点不是上游改前的原板，而是“改后的摆放和网表 + 改前已有、改后仍保留的铜”：器件、板框、禁铺区按改后状态冻结，5389 段走线和 564 个过孔是起点里保留下来的铜。</p>
+<p>按网络计，起点有 1304 条未连，涉及 317 个网络；28 个禁铺区覆盖天线和网口等区域。地平面和电源平面都还没铺。</p></div><figure><div class="frame"><a href="img/a64-full/ref_full.svg" title="打开原图"><img src="img/a64-full/ref_full.svg" alt="**参考解整板（正面）**，板框 90.0 × 62.5 mm、六层。粉色高亮是题目主要涉及的器件：A64 U1、DDR3 U2/U3、AXP803 U14 和六颗开关电感 L14/L15/L17/L18/L19/L20，其余压暗。DDR 时钟的串阻 R3/R4 和端接 R2 在背面，这张正面图没有标。" loading="lazy"></a></div><figcaption><b>参考解整板（正面）</b>，板框 90.0 × 62.5 mm、六层。粉色高亮是题目主要涉及的器件：A64 U1、DDR3 U2/U3、AXP803 U14 和六颗开关电感 L14/L15/L17/L18/L19/L20，其余压暗。DDR 时钟的串阻 R3/R4 和端接 R2 在背面，这张正面图没有标。</figcaption></figure></div></li><li class="step"><div class="num">02</div><div class="main"><div class="label">开发期试探</div><h3>Opus 把 DDR 和地平面做对了，全板还剩 242 条</h3><div class="text"><p>成绩按开发期试探、单次、Claude Code 子 agent（Opus / Sonnet）记录，不是正式排行。Opus 这次 133 次工具调用、23050 s（约 6.4 小时），在预算没用完时主动交卷。</p>
+<p>做对的部分：C0、R2、R3、P1、P2、D2、D3、D5 都过；In1 地平面覆盖 86.72%，F.Cu/In2.Cu 的 DDR 走线正下方 In1 连续性 1.0；+1.5V 最差细线压降 0.14 mV。它补了 S0SA9、S0SA10、S0SCS1、S0SODT1、S0SRAS 五根地址线，也把 S0SCK_P/N 时钟对布了。</p>
+<p>没做完的部分：交付仍是 242 条 / 130 个网络未连（pcbnew 飞线 292），主要落在 GNDA（22 条）、+5V（12 条）、GND（9 条）上；它自报 U1 外圈和 BGA 逃逸被前期自动布线的绕线和电源扇出过孔占满，拆线重布仍剩 379–568 条。</p>
+<p>电源上它知道线宽规则：在导出里给六个开关节点设了 300 µm，但只作用在自动布线的新线上，板上原有的 0.127 mm 线没有加宽；P3 的三个 rail 在判分器里量到 0.0 A，与 R1 未连有重叠。</p></div></div></li><li class="step"><div class="num">03</div><div class="main"><div class="label">自动检查（判分器）</div><h3>判分 0 分：R1、P3、D1 三条必过项</h3><div class="text"><p>判分器读交付板，跑两遍，未连接数两次都是 292，新增违规集合一致；结果是未通过、0 分，挂 R1/P3/D1。C0 计数 402 个封装、10612 段走线、1067 个过孔、6 层铜，证明读的是改后板。</p>
+<p>R1（连通）：242 条 / 130 个网络；按网络分簇的口径是起点 1304 条 / 317 个网络的 18.6%。判分器同时给出 pcbnew 飞线 292，两个口径都不是 0。</p>
+<p>P3（电源载流）：1.1V_SYS 额定 2.3 A、+5V 1.0 A、+5V_USBOTG 0.5 A，实测都是 0.0 A；AXP803 的六个开关节点最小线宽 0.127 mm，要求 ≥0.2 mm，差 0.073 mm（低 36.5%）。</p>
+<p>D1（DDR 等长）：字节组 1 极差 0.746 mm，上限 0.744 mm（起点 0.743 mm），超 0.002 mm（0.27%）。</p>
+<p>对照参考解：94.94 分，R1 飞线 0、D1 组 1 为 0.743、P3 的 1.1V_SYS 2.654 A、六个开关节点最小 0.2032 mm。</p></div><figure><div class="compare" style="--pos:50%"><img src="img/a64-full/opus_zoom.svg" alt="Opus 交付（AXP803 电源区）"><div class="after"><img src="img/a64-full/ref_zoom.svg" alt="参考解（同一区域）"></div><div class="bar"></div><span class="tag l">Opus 交付（AXP803 电源区）</span><span class="tag r">参考解（同一区域）</span><input type="range" min="0" max="100" value="50" aria-label="拖动对比" id="cmp1"></div><figcaption>AXP803 U14 和六颗开关电感附近的同一块裁剪，两张同一裁剪、同一宽度。亮黄是六个开关节点网络，青色是 DRC 未连接线（全板 292 条，本裁剪内能看到其中一段）；参考解侧未连接 0，没有青线。Opus 侧主干几乎都是 0.127 mm 细线，参考解把主干加宽到 0.254 mm 以上（最宽 1.524 mm，焊盘出线仍有 0.203 mm）。载流 0 A 还叠加了 R1 的未连，不只由线宽造成。</figcaption></figure><div class="tablebox"><table><thead><tr><th>检查</th><th>查什么</th><th>结果</th><th>说明</th></tr></thead><tbody><tr><td class="id">C0</td><td>器件、焊盘网络与几何、板框、层、禁铺区与起点一致</td><td class="st"><span class="chip good">通过</span></td><td>402 个封装、10612 段走线、1067 个过孔、6 层铜。</td></tr><tr><td class="id">R1</td><td>飞线未连 0</td><td class="st"><span class="chip bad">不过</span></td><td>242 条 / 130 个网络；pcbnew 飞线 292。</td></tr><tr><td class="id">P3</td><td>电源载流与开关节点线宽</td><td class="st"><span class="chip bad">不过</span></td><td>1.1V_SYS/+5V/+5V_USBOTG 都是 0.0 A；六个开关节点 0.127 mm。</td></tr><tr><td class="id">D1</td><td>DDR 字节组等长</td><td class="st"><span class="chip bad">不过</span></td><td>字节组 1 极差 0.746 mm，上限 0.744 mm。</td></tr><tr><td class="id">P1</td><td>In1 地平面与 DDR 正下方连续性</td><td class="st"><span class="chip good">通过</span></td><td>In1 覆盖 86.72%，DDR 正下方连续性 1.0。</td></tr><tr><td class="id">P2</td><td>+1.5V 细线压降与浮空铺铜</td><td class="st"><span class="chip good">通过</span></td><td>+1.5V 最差压降 0.14 mV，未新增浮空铺铜。</td></tr><tr><td class="id">D2/D3/D5</td><td>DDR 地址线、时钟对、DQS 差分</td><td class="st"><span class="chip good">通过</span></td><td>三组都过；补的五根地址线过孔数和多余铜都合规。</td></tr></tbody></table></div><div class="text"><p>看电源区：Opus 交付的六个开关节点网络虽然已经连到电感，但线宽仍是 0.127 mm，达不到题面按 AXP803 引脚焊盘宽定的 0.2 mm；参考解把同一组主干加宽，最宽一段到 1.524 mm。</p></div></div></li><li class="step"><div class="num">04</div><div class="main"><div class="label">独立复判</div><h3>差得远、是真失败；D1 是唯一未决点</h3><div class="text"><p>复判只用判分输出：R1 的 242/1304=18.6% 不是收尾差一条；P3 的三个 rail 是 0 A，六条开关节点 0.127 mm 独立于 R1；D1 只差 0.002 mm，是三项里唯一的“接近”，但 R1/P3 已足够把整体定为差得远。结论是差得远、是真失败、有确定把握，建议维持 hard。</p>
+<p>五类假失败逐条查过：题面没有误导（Opus 自报也承认 R1/P3 不过）；R1/P3 不是判分器误拒；判分没有用交付改过的规则（只改了一块 <code>.kicad_pcb</code>）；容器里的 KiCad、pcbnew、Freerouting 都在；交付板读到了，路径和超时都没问题。</p>
+<p>唯一疑点是 D1：官方量到 0.746，Opus 用自写脚本量到 0.722，参考解 0.743；交付板不在复判材料里，无法确认是数据组被重存改动还是两套量法差异，只能记为未决。即使 D1 是假失败，R1/P3 仍成立。</p>
+<p>自报和判分只对上大半：R1/P3 对上了，D1 没报；所以不能把这次算成自报准确。</p></div></div></li><li class="step"><div class="num">05</div><div class="main"><div class="label">定档依据</div><h3>hard；和 a64-ddr-closure 不是一回事</h3><div class="text"><p>定档记录写：Opus 挂了三项必过项，复判差得远且是真失败，定 hard。这是开发期单次试探，不是正式排行；Opus 在 133 次调用时主动交卷，材料里没有总时长上限的记录，若要当稳定难度证据，还应给足预算再跑一次。</p>
+<p>Sonnet 也试过一次：86 次调用、11792 s，0 分，挂 R1/R3/P2/P3/D1/D2/D3 七项，交付剩约 481 条飞线；Opus 把缺口从 481 压到 242，但两个模型都没过。</p>
+<p>站内 a64-ddr-closure 是同一族的计分题：建在 Rev C 量产板上，只做 DDR3 收尾，12 个目标网络、30 条连接；Opus 和 Sonnet 都过，定 easy。本页是 Rev A 的挑战集全量题，起点 1304 条未连、317 个网络，铺铜、电源、BGA 逃逸和 DDR 时钟都要做，不是把 30 条连接收尾。</p></div></div></li><li class="step"><div class="num">06</div><div class="main"><div class="label">局限</div><h3>单次、D1 未定、R1 两个口径</h3><div class="text"><p>这是一次开发期试探，不是重复实验；模型在 133 次调用时主动交卷，不能排除给足预算后还能再收掉一部分。</p>
+<p>R1 两个口径：判分器一处记 242 条（按网络分簇），另一处和两次重跑记 pcbnew 飞线 292；本页正文按分簇口径写，292 写在括号里；两者都远大于 0，不影响失败。</p>
+<p>D1 的 0.746 与 Opus 自测 0.722 冲突仍未定；需要拿最终交付板用官方量法重算组 1。P3 的三个 rail 0 A 与 R1 未连重叠，但六条开关节点 0.127 mm 是独立失败。</p>
+<p>本页没有重跑判分器；在副本上用 kicad-cli 跑过 DRC，未连接项 292、参考解 0，和判分输出一致。其余判分数字读自随附判分输出，板图用 pcbnew 读板渲染。材料里没有设计难点说明文档，复判只能从题面和判分输出推。</p></div></div></li></ol></section>
+<div class="lesson"><div class="eyebrow">看点</div><p>全板收尾和单点隐藏规则不同：Opus 把 DDR 等长、地平面、+1.5V 压降这些子问题做对了，但 BGA 逃逸、电源扇出和全板剩余连通要一起规划；局部修补收不了 242 条。</p>
+<p>P3 的线宽失败是“知道规则但没执行”：导出里设了 300 µm，却没改板上已有的 0.127 mm 线。参考解 94.94 证明题可做，差的是全局规划和一个一个网络收尾。</p>
+<p>这页是挑战集全量题；a64-ddr-closure 的 12 网 30 连接是另一个量级，不能把两题的难度混在一起。</p></div>
+<section><h3>出处</h3><div class="srcs"><span>C/f85aa8d6/task.md</span><span>C/f85aa8d6/README.md（挑战集状态、r3d 节）</span><span>C/a64_full/grade_20261128T084020/grade.json</span><span>C/hr_a64full/verdict.json</span><span>C/hr_a64full/REPORT.md</span><span>C/claude_trials/trial_runs.jsonl（a64_full 各行）</span><span>上游 OLIMEX/OLINUXINO 的提交 f85aa8d6（A64-OLinuXino routing completed）</span><span><a href="https://www.olimex.com">https://www.olimex.com</a></span></div><p class="muted" style="font-size:.84rem">C/ 指 Omnifex 工程里的 data/answer_mining_20261107/construct/；其余 data/ 路径相对项目根目录，为本地证据索引。原生文件渲染与按证据绘制的示意图在各图注中区分。</p></section>
+<nav class="pager"><a href="picolink-completion.html"><span class="eyebrow">上一个</span><span>RP2350B 区补全：两次都差最后几处</span></a><a href="oddball-dual-sensor.html"><span class="eyebrow">下一个</span><span>oddball 双传感器拇指模块</span></a></nav>
+<footer class="site"><a href="./">全部案例</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+<script>
+document.querySelectorAll('.compare input[type=range]').forEach(function (r) {
+  var box = r.closest('.compare');
+  function set() { box.style.setProperty('--pos', r.value + '%'); }
+  r.addEventListener('input', set); set();
+});
+document.querySelectorAll('model-viewer').forEach(function (mv) {
+  mv.addEventListener('load', function () { mv.classList.add('is-loaded'); });
+  mv.addEventListener('error', function () { mv.classList.remove('is-loaded'); });
+});
+document.querySelectorAll('.mvtabs').forEach(function (tabs) {
+  var mv = document.getElementById(tabs.dataset.for);
+  tabs.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      tabs.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      mv.classList.remove('is-loaded');
+      mv.setAttribute('src', b.dataset.src);
+      mv.setAttribute('alt', b.textContent + ' · 3D 模型');
+      var fallback = mv.parentElement.querySelector('.model-fallback');
+      if (b.dataset.poster) {
+        mv.setAttribute('poster', b.dataset.poster);
+        fallback.src = b.dataset.poster;
+        fallback.alt = b.textContent + ' · 静态预览';
+      }
+      var cap = document.getElementById(tabs.dataset.for + '-cap');
+      if (cap) cap.innerHTML = b.dataset.cap + '（可拖动旋转、滚轮缩放）';
+    });
+  });
+});
+</script>
+</body>
+</html>

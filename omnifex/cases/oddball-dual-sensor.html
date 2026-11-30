@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>oddball 双传感器拇指模块 · oddball 分体键盘右手拇指模块（atulloh/oddball）</title>
+<meta name="description" content="OpenSCAD 题：把 oddball 右手拇指轨迹球模块从只支持 ADNS-9800 改成 ADNS/PMW3360 双传感器；Opus 单次试探 0 分，PMW 紧固并孔是真失败，ADNS 那项是判分器误拒。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>oddball-dual-sensor</span></div>
+  <div class="eyebrow">模型真做不到的 · oddball 分体键盘右手拇指模块（atulloh/oddball）</div>
+  <h1>oddball 右手拇指轨迹球模块：同时支持 ADNS-9800 和 PMW3360</h1>
+  <div class="chips"><span class="chip bad">档位：hard</span><span class="chip dom">CAD</span><span class="chip dom">3D 打印</span><span class="chip">hard</span><span class="chip bad">Opus 0 分</span><span class="chip warn">ADNS 误拒已修</span><span class="chip bad">PMW 并孔真失败</span><span class="chip good">r3 参考解 94.379</span></div>
+  <p class="tiernote">档位依据：去掉一项已确认的误拒后，PMW 螺栓孔仍是真失败，DeepSeek 复判差得远，定 hard。</p>
+  <div class="text" style="display:grid;gap:10px"><p>结论：定档 hard。开发期单次、Claude Code 子 agent（Opus）的试做在 r2b 判分器下是 0 分，唯一判挂的必过项是 C6 紧固（C9 因为 C6 连锁没有运行）。C6 列了两类问题：ADNS 的 0.000 mm 一项后来确认是判分器误拒，实际底板 0.850 mm，r3 已修；PMW 的「没有两个独立螺栓孔」是真失败，2 个孔一个都没有（0/2），两个螺栓孔都并进了球孔。</p>
+<p>PMW 这一项不是差最后一条线：就算把并孔放宽，C9 也会挂——复判的扳手探针撞球 1.316 mm，Opus 自己的竖直扳手检查也量到 11.3106 mm³ 重叠。参考解用另一套紧固方案通过了全部 9 个必过项：PMW 板孔仍在 r12，定位板/轴承座的螺栓圈放到 r14，直杆外倾 9.824°，头轴落在 r14.30，底板 1.0 mm；r3 参考解 94.379 分。</p>
+<p>ADNS 的 0.000 mm 不能算 Opus 的错：r2b 从定位板上表面往上扫，沉到板下的凸台一律报 0.000；r3 改成量螺栓头座正下方的轴承座材料，实测 0.850 mm，头到球 0.8201 mm。定 hard 靠的是 PMW 那一项，不是这条误拒。</p>
+<p>局限：单次试探，判分器之后升过版本；试做用的是 r2b 和旧题面，r3 才把「两个传感器孔各自独立」和「直柄沿螺栓轴线」写明。r3 重判的原始报告不在手头材料里，只有摘要。</p></div>
+</header>
+<div class="figures"><div><span class="v">0<small>/2</small></span><span class="k">PMW 定位板上的独立传感器螺栓孔</span></div><div><span class="v">0.000</span><span class="k">r2b 判分器测得的 ADNS 螺栓头座高（后确认误拒，mm）</span></div><div><span class="v">0.850</span><span class="k">ADNS 螺栓头座下底板实际厚度（r3 改判，mm）</span></div><div><span class="v">9.824</span><span class="k">参考解 PMW 直杆螺栓外倾角（度）</span></div><div><span class="v">94.379</span><span class="k">r3 参考解得分</span></div><div><span class="v">48</span><span class="k">Opus 单次试探的工具调用次数</span></div></div>
+<section><h2><span class="no">题</span>题目</h2><p>工作区是 oddball 分体键盘的 OpenSCAD 源文件。右手拇指区有一颗直径 24.9 mm 的轨迹球，球坐在轴承座的三颗直径 3.175 mm 支撑球上，轴承座压在拇指定位板上，板下面是传感器盖和小板，整组装在右壳的拇指区里。起点只支持 JACK Enterprises 的 ADNS-9800 圆形小板。</p>
+<p>题目要求加一颗 PMW3360 小板，用 <code>config.scad</code> 里的一行 <code>THUMB_SENSOR</code> 切换；两种传感器下五个打印件都要能渲染成闭合实体，装配互不干涉，固定方式不变，球露出高度和拇指区位置不变，镜头到球的距离按手册，球装着时还要能用六角扳手拧到两颗螺栓。</p><div class="ticket"><div class="k">起点</div><div><code>src/OpenSCAD/</code> 的五个入口文件：<code>components/rightThumbPlate.scad</code>、<code>components/rightCase.scad</code>、<code>modules/bearingMount.scad</code>、<code>modules/adnsCover.scad</code>、<code>modules/pmwCover.scad</code>。起点只做 ADNS。</div><div class="k">要做</div><div><ul><li>两种选择下五个打印件都能直接渲染成单一闭合实体；PMW 的盖子放在 <code>modules/pmwCover.scad</code>，ADNS 继续用 <code>modules/adnsCover.scad</code>。</li><li>传感器板、镜头、盖子、定位板、轴承座、外壳、轨迹球之间在名义几何下互不干涉；球露出一致。</li><li>固定方式不变：每侧一根 M2 内六角螺栓，穿过轴承座、定位板、盖子和传感器板，螺母在板下锁紧；盖子托住板子，板下留得下螺母。</li><li>螺栓头下的轴承座底板至少 0.8 mm；球装着时从上面能用六角扳手拧到两颗螺栓；球只能靠三颗支撑球托着。</li><li>镜头到球的距离按 ADNS-9800 和 PMW3360 手册；拇指区在外壳里的位置和角度不变，定位板仍落在原来的台阶上。</li><li>不加嵌件、铜柱或别的零件。</li></ul></div><div class="k">判分</div><div>按名义几何判：两种传感器各出一套件，每个入口文件单独渲染；检查闭合实体、干涉、球座、镜头距离、紧固和扳手可达。螺栓头按直径 3.8 mm、高 2.0 mm 的圆柱算，螺母按对边 4.0 mm、高 1.6 mm 的圆柱算。</div><div class="k">环境</div><div>OpenSCAD 2026.10.11 快照版，Manifold 后端；手册在 <code>materials/datasheets/</code>；断网。</div><div class="k">图</div><div><code>components/rightThumbPlate.scad</code> 在 <code>THUMB_SENSOR="pmw"</code> 下的渲染，参考解和 Opus 交付各一张，同一视角、同一尺寸。</div></div></section>
+<section><h2><span class="no">过程</span>一步一步</h2><ol class="steps"><li class="step"><div class="num">01</div><div class="main"><div class="label">起点</div><h3>只支持 ADNS-9800 的右手拇指模块</h3><div class="text"><p>起点是 oddball 的 OpenSCAD 源文件，右手拇指区只装 ADNS-9800：圆形小板直径 31.5 mm，两个安装孔中心距 27 mm；PMW3360 小板是 28 mm × 21 mm 的矩形，安装孔中心距 24 mm。镜头的长边 21.15 mm 沿两个安装孔的连线，板厚 1.6 mm。</p>
+<p>每侧一根 M2 内六角螺栓，从轴承座上方穿过轴承座、定位板、盖子和传感器板，螺栓头压在轴承座上，螺母在板下锁紧；螺栓头下的轴承座底板至少 0.8 mm，球装着时还要能从上面用六角扳手拧到。定位板上离球心 18 mm 以内的小孔会被当作传感器螺栓孔。</p>
+<p>题包记录里列了几个隐藏条件：镜头法兰高出板面的高度要从手册装配图算，PMW 板角会顶到外壳拇指腔，24 mm 的板孔圈落在球的投影以内，球的高度由三颗支撑球决定而不是由柱子决定，起点的螺栓圈上螺栓头会碰球。上游答案切点本身也挂六条必过项。</p></div></div></li><li class="step"><div class="num">02</div><div class="main"><div class="label">开发期试探</div><h3>Opus 单次交卷：找到坑，但把 PMW 螺栓孔并进了球孔</h3><div class="text"><p>开发期试探是单次、Claude Code 子 agent（Opus），48 次工具调用；判分只跑了 42.7 s，没有超时或运行器问题。</p>
+<p>Opus 算出了几个隐性条件：镜头法兰高出板面 3.40 mm，球心高度 6.7539 mm，球露出 19.2039 mm；它发现外壳拇指腔半径 15.69 mm 小于 PMW 板角 17.5 mm，做了让位；也知道 PMW 螺栓圈在球半径 12.45 mm 以内，设了 20° 的球头扳手通道。</p>
+<p>它的做法是把 PMW 螺栓圈压到板孔 r12，沉头到板下，让凸台孔并进球孔；它自己写了两个孔「run into the ball hole」「no separate small holes」，并注明这违反约定 3，仍按这个方案交卷。它没有找到参考解那条路：定位板/轴承座螺栓圈放在 r14，直杆外倾 9.824°，头部落在球的投影之外。</p></div></div></li><li class="step"><div class="num">03</div><div class="main"><div class="label">自动检查</div><h3>r2b：C6 挂三项，ADNS 两项是误拒，PMW 一项是真的</h3><div class="text"><p>r2b 判分器给 0 分：C6 是必过项，挂了三项。ADNS +1 和 −1 两侧都写「螺栓头座高出定位板上表面 0.000 mm，低于 0.8 mm 下限」；PMW 写「球心 18 mm 以内没有两个独立的传感器螺栓孔」。</p>
+<p>ADNS 那两条后来确认是测量方法错了：判分器从定位板上表面往上扫，凸台沉到板下就一律报 0.000，没有量到头座下面的轴承座材料。r3 改判后底板是 0.850 mm，头到球 0.8201 mm。</p>
+<p>PMW 那条是几何事实：两个凸台孔半径 3.05 mm、内缘 8.95 mm，球孔半径 10.61 mm，孔都并进了球孔，独立孔是 0/2。C9 因为 C6 找不到 PMW 螺栓线而没有运行；ADNS 侧的 0.0863 mm 也是同一个头座误算的连带结果。</p>
+<p>其余必过项 C1–C5、C7、C8 都过。加权项 W1、W2、W4 挂：定位板对称差 35.5183 mm³、轴承座 208.025998 mm³；改 PMW 孔距参数后定位板重建报「找不到传感器螺栓孔」；PMW 盖子的螺栓孔壁最小 0.5581 mm。W5 的镜头到球距离 2.3997 mm（典型 2.4 mm）和 W6 的镜头槽间隙 0 都过。</p></div><figure><div class="compare" style="--pos:50%"><img src="img/oddball-dual-sensor/opus_plate_pmw.png" alt="Opus 交的定位板（PMW）"><div class="after"><img src="img/oddball-dual-sensor/ref_plate_pmw.png" alt="参考解定位板（PMW）"></div><div class="bar"></div><span class="tag l">Opus 交的定位板（PMW）</span><span class="tag r">参考解定位板（PMW）</span><input type="range" min="0" max="100" value="50" aria-label="拖动对比" id="cmp1"></div><figcaption>两张都是 <code>components/rightThumbPlate.scad</code> 在 <code>THUMB_SENSOR="pmw"</code> 下的渲染，同一视角、同一尺寸（主会话在主机上用 OpenSCAD 出图，DeepSeek 的沙箱里跑不了 OpenSCAD）。参考解的两个 PMW 螺栓孔在球孔外，各自独立；Opus 交的定位板上，这两个孔并进了中间的球孔，就是球孔两侧那两个缺口，所以板上没有两个独立的螺栓孔。</figcaption></figure><div class="tablebox"><table><thead><tr><th>检查</th><th>查什么</th><th>结果</th><th>说明</th></tr></thead><tbody><tr><td class="id">C1</td><td>两种传感器下所有打印件都是单一闭合实体</td><td class="st"><span class="chip good">通过</span></td><td>两种传感器各四个件都渲染成一个实体。</td></tr><tr><td class="id">C2</td><td>拇指定位板在外壳起点位置落座</td><td class="st"><span class="chip good">通过</span></td><td>重叠 0，台阶支撑完整。</td></tr><tr><td class="id">C3</td><td>球靠三颗支撑球托着，高度不变，不碰其他件</td><td class="st"><span class="chip good">通过</span></td><td>球心高度 8.2536 mm，露出 19.2036 mm；与定位板、轴承座、盖子、外壳重叠都是 0。</td></tr><tr><td class="id">C4</td><td>镜头法兰外形放进盖子镜头槽</td><td class="st"><span class="chip good">通过</span></td><td>两种传感器重叠 0，镜头长边沿螺栓孔连线。</td></tr><tr><td class="id">C5</td><td>镜头到球的距离在手册范围内</td><td class="st"><span class="chip good">通过</span></td><td>Z=2.3997 mm，落在两种传感器手册区间内。</td></tr><tr><td class="id">C6</td><td>每侧一根 M2 直杆穿过轴承座、定位板、盖子和传感器板；螺栓头下有 0.8 mm 底板；盖子和轴承座压在定位板上</td><td class="st"><span class="chip bad">不过</span></td><td>r2b 挂三项：ADNS 两侧 0.000 mm（后确认误拒，实际 0.850 mm）；PMW 没有两个独立螺栓孔（0/2）。</td></tr><tr><td class="id">C7</td><td>盖子在每个孔周围托住板子（螺母占位）</td><td class="st"><span class="chip good">通过</span></td><td>PMW 背衬比例 0.7316，ADNS 是 1.0。</td></tr><tr><td class="id">C8</td><td>起点位置不干涉：板、盖子、轴承座、螺母对壳体和定位板</td><td class="st"><span class="chip good">通过</span></td><td>所有测量的重叠都是 0。</td></tr><tr><td class="id">C9</td><td>螺栓头不碰球，球装着时六角扳手能拧到每个头</td><td class="st"><span class="chip warn">未运行</span></td><td>r2b 因 C6 没有 PMW 螺栓线而没有运行；ADNS 侧 0.0863 mm 是头座误算。放宽并孔后复判探针撞球 1.316 mm。</td></tr><tr><td class="id">W1</td><td>定位板、轴承座、外壳两种传感器通用</td><td class="st"><span class="chip bad">不过</span></td><td>定位板对称差 35.5183 mm³，轴承座 208.025998 mm³。</td></tr><tr><td class="id">W2</td><td>PMW 板孔位置写成具名参数，改参数能重建三件</td><td class="st"><span class="chip bad">不过</span></td><td>改 PMW 孔距后定位板重建报「找不到传感器螺栓孔」。</td></tr><tr><td class="id">W4</td><td>盖子螺栓孔周围的壁厚</td><td class="st"><span class="chip bad">不过</span></td><td>ADNS 1.0078 mm，PMW 0.5581 mm；零点 0.8，优选 1.5。</td></tr><tr><td class="id">W5</td><td>镜头到球距离取手册典型值</td><td class="st"><span class="chip good">通过</span></td><td>Z=2.3997 mm，典型 2.4 mm。</td></tr><tr><td class="id">W6</td><td>盖子把镜头压住</td><td class="st"><span class="chip good">通过</span></td><td>两种传感器镜头槽间隙 0。</td></tr></tbody></table></div></div></li><li class="step"><div class="num">04</div><div class="main"><div class="label">独立复判</div><h3>r3 重判：去掉 ADNS 误拒，PMW 仍挂；并孔放宽也过不了 C9</h3><div class="text"><p>独立复判对照题包和上游答案，结论是差得远、是真失败、有把握。r3 重判后 ADNS 的两条消失，只剩 PMW「没有两个独立螺栓孔」一条必过项；这不是一条可以收尾的线。</p>
+<p>复判把并孔放宽再试 C9：扳手撞球 1.316 mm；Opus 自己的竖直扳手检查也量到 11.3106 mm³ 重叠。C9 在 r2b 里没有运行，但它不是通过，放宽后也过不了。</p>
+<p>参考解给出另一条路：PMW 板孔仍在 r12，定位板/轴承座的螺栓圈放在 r14，螺栓是直杆、外倾 9.824°，头轴落在 r14.30，已经在球的投影之外；螺栓头下底板 1.0 mm，头到球 0.509 mm（另一处摘要写 0.5086 mm），扳手到球 0.987/1.759 mm。参考解通过全部 9 个必过项，r3 得 94.379 分。</p>
+<p>复判也记了 Opus 找到的坑：镜头法兰 3.40 mm、球心高度 6.7539 mm、外壳拇指腔 15.69 mm 对 PMW 板角 17.5 mm、螺栓圈在球投影内。它缺的是合规的紧固设计，不是不知道这些条件。</p></div></div></li><li class="step"><div class="num">05</div><div class="main"><div class="label">定档</div><h3>hard 的依据是 PMW 并孔，不是那条误拒</h3><div class="text"><p>定档 hard 用的是 PMW 那一项：定位板上 0/2 个独立螺栓孔，且把并孔放宽后 C9 还会因为扳手碰球而挂；这是一处真正的紧固方案失败，不是收尾。</p>
+<p>ADNS 的 0.000 mm 是判分器误拒，实际 0.850 mm，r3 已修，不能算 Opus 的错。去掉这一项后，PMW 仍然独立成立，所以档位不降。</p>
+<p>题包记录里写的是「去掉一项已确认的误拒后，PMW 螺栓孔仍是真失败，复判差得远，定 hard」。</p></div></div></li><li class="step"><div class="num">06</div><div class="main"><div class="label">局限</div><h3>单次试探，判分器和题面都升过版本</h3><div class="text"><p>这是单次试探，不是多次平均；判分器之后从 r2b 升到 r3，试做时用的题面也没有 r3 补的两句（两个传感器孔各自独立、直柄六角扳手沿螺栓轴线）。</p>
+<p>r3 重判的原始报告不在手头材料里，只有摘要：ADNS 两条消失、只剩 PMW 一条；交付文件的最终版本和判分器读到的版本一致，这一点有体积核对。</p>
+<p>本页两张图由主会话在主机上用 OpenSCAD 渲染（DeepSeek 的沙箱里 OpenSCAD 运行被拒）。图只用来看孔的形状；螺栓孔间距、底板厚度这些数字以判分结果和复判报告为准。</p></div></div></li></ol></section>
+<div class="lesson"><div class="eyebrow">看点</div><p>这道题的难点不在 OpenSCAD 语法，而在紧固方案：PMW 板孔圈在球半径以内，螺栓头会碰球；要同时满足「定位板上两个独立孔」「螺栓头不碰球」「球装着还能拧」三件事，必须把定位板/轴承座的螺栓圈移到球投影外，或者让螺栓倾斜，不能把孔并进球孔。</p>
+<p>判分器误拒和真失败要分开：ADNS 的 0.000 mm 是量法错了，修了就好；PMW 的 0/2 是几何事实，放宽并孔还会在 C9 挂。定档只看后者。</p>
+<p>本页图没有渲染，是这次交付的缺口；案例文字和数字可以核对，几何图需要在能跑 OpenSCAD 的环境里重出。</p></div>
+<section><h3>出处</h3><div class="srcs"><span>C/hp_oddball_dual_sensor/task_as_given.md</span><span>C/hp_oddball_dual_sensor/grade.json</span><span>C/hp_oddball_dual_sensor/REPORT.md</span><span>C/hp_oddball_dual_sensor/verdict.json</span><span>C/hp_oddball_dual_sensor/package_status.json</span><span><a href="https://github.com/atulloh/oddball">https://github.com/atulloh/oddball</a></span></div><p class="muted" style="font-size:.84rem">C/ 指 Omnifex 工程里的 data/answer_mining_20261107/construct/；其余 data/ 路径相对项目根目录，为本地证据索引。原生文件渲染与按证据绘制的示意图在各图注中区分。</p></section>
+<nav class="pager"><a href="a64-full.html"><span class="eyebrow">上一个</span><span>A64 全板布线：Opus 挂三条必过项</span></a><a href="peak-4.html"><span class="eyebrow">下一个</span><span>Peak 充电电路的电源路径</span></a></nav>
+<footer class="site"><a href="./">全部案例</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+<script>
+document.querySelectorAll('.compare input[type=range]').forEach(function (r) {
+  var box = r.closest('.compare');
+  function set() { box.style.setProperty('--pos', r.value + '%'); }
+  r.addEventListener('input', set); set();
+});
+document.querySelectorAll('model-viewer').forEach(function (mv) {
+  mv.addEventListener('load', function () { mv.classList.add('is-loaded'); });
+  mv.addEventListener('error', function () { mv.classList.remove('is-loaded'); });
+});
+document.querySelectorAll('.mvtabs').forEach(function (tabs) {
+  var mv = document.getElementById(tabs.dataset.for);
+  tabs.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      tabs.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      mv.classList.remove('is-loaded');
+      mv.setAttribute('src', b.dataset.src);
+      mv.setAttribute('alt', b.textContent + ' · 3D 模型');
+      var fallback = mv.parentElement.querySelector('.model-fallback');
+      if (b.dataset.poster) {
+        mv.setAttribute('poster', b.dataset.poster);
+        fallback.src = b.dataset.poster;
+        fallback.alt = b.textContent + ' · 静态预览';
+      }
+      var cap = document.getElementById(tabs.dataset.for + '-cap');
+      if (cap) cap.innerHTML = b.dataset.cap + '（可拖动旋转、滚轮缩放）';
+    });
+  });
+});
+</script>
+</body>
+</html>
