@@ -17,7 +17,8 @@
   <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>kicad-headless</span></div>
   <div class="eyebrow">题源、加工与核验 · KiCad 10.0.7 无界面能力核实（工具链调研）</div>
   <h1>KiCad 10 不开图形界面能做什么：五样辅助工具里两样做不了</h1>
-  <div class="chips"><span class="chip dom">PCB</span><span class="chip dom">工具链</span><span class="chip">工具核实</span><span class="chip good">本机实测 + 出处</span><span class="chip good">1 样可行</span><span class="chip warn">2 样部分可行</span><span class="chip bad">2 样做不了</span></div>
+  <div class="chips"><span class="chip">档位：非题目</span><span class="chip dom">PCB</span><span class="chip dom">工具链</span><span class="chip">工具核实</span><span class="chip good">本机实测 + 出处</span><span class="chip good">1 样可行</span><span class="chip warn">2 样部分可行</span><span class="chip bad">2 样做不了</span></div>
+  <p class="tiernote">档位依据：工具能力核实，不是一道题。</p>
   <div class="text" style="display:grid;gap:10px"><p>背景：不用 CUA 的试做环境只给模型 kicad-cli、KiCad 自带 Python（pcbnew）和 Freerouting。两道难题的探针显示，模型在 pcbnew 的接口细节、看不见板子、没有“从原理图更新 PCB”上各花了几十步，所以计划做五个辅助工具补能力。做之前要先确认这些能力在无界面路径里到底存不存在。</p>
 <p>结论一句话：KiCad 10 的“设计修改”类操作在无界面路径里基本不存在。能自动化的是检查、导出、文件级改写和批量布线往返：DRC/ERC、Gerber/钻孔/STEP/PDF/SVG/3D PNG、网表/BOM、铺铜重填、用 pcbnew 直接读写板子，以及 DSN→Freerouting→SES 的整板布线。不能自动化的是设计推进：从原理图更新 PCB（F8）、交互式推挤/差分对/等长调谐、原理图编辑。</p>
 <p>落到五个辅助工具：<code>drc_diff</code> 可行；<code>board_view</code> 部分可行——3D PNG 能直接出，2D 版图位图没有子命令，只能先出 SVG/PDF 再栅格化；pcbnew 安全封装部分可行——只能包文件级编辑，DRC 必须转 kicad-cli；<code>sync_from_schematic</code> 和交互式布线两样不可行，只能自己写或留给 CUA 榜。</p>
@@ -40,7 +41,7 @@
 <p>判分器和辅助工具都要避开 pcbnew 跑 DRC：10.0 standalone 的 WriteDRCReport 会段错误，统一走 kicad-cli。</p>
 <p>工具能力要写进题面和榜单：给了 Freerouting 就要说明它不能按单网布、不能保留未锁定走线；给了 sync 工具就要说明它不等价于 F8。</p></div>
 <section><h3>出处</h3><div class="srcs"><span>data/continuation_20261120/ds_jobs_20261123/kicad_capability/run2/output/out/REPORT.md</span><span>data/continuation_20261120/ds_jobs_20261123/kicad_capability/run2/output/out/facts.json</span><span>data/continuation_20261120/PAUSED.md（第 6、7 行）</span><span><a href="https://docs.kicad.org/">https://docs.kicad.org/</a></span></div><p class="muted" style="font-size:.84rem">C/ 指 Omnifex 工程里的 data/answer_mining_20261107/construct/；其余 data/ 路径相对项目根目录，为本地证据索引。原生文件渲染与按证据绘制的示意图在各图注中区分。</p></section>
-<nav class="pager"><a href="d0342ffd.html"><span class="eyebrow">上一个</span><span>HACKberry：空布尔结果被反证</span></a><a href="glasgow-revc3-case.html"><span class="eyebrow">下一个</span><span>Glasgow revC3 外壳：干涉 0，一处正文数字对不上</span></a></nav>
+<nav class="pager"><a href="d0342ffd.html"><span class="eyebrow">上一个</span><span>HACKberry：空布尔结果被反证</span></a><a href="process-params.html"><span class="eyebrow">下一个</span><span>工艺参数 113 条：同一参数各家差 10 倍</span></a></nav>
 <footer class="site"><a href="./">全部案例</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
 <script>
 document.querySelectorAll('.compare input[type=range]').forEach(function (r) {

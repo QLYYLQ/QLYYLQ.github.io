@@ -17,7 +17,8 @@
   <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>585e69a5</span></div>
   <div class="eyebrow">第二轮的新问题 · HackRF One（greatscottgadgets/hackrf）</div>
   <h1>HackRF One 把停产的射频开关换成 SKY13453</h1>
-  <div class="chips"><span class="chip dom">PCB</span><span class="chip">难</span><span class="chip bad">审计判误收</span><span class="chip warn">检查 10/10 全过</span></div>
+  <div class="chips"><span class="chip info">档位：待定</span><span class="chip dom">PCB</span><span class="chip">待定</span><span class="chip bad">审计判误收</span><span class="chip warn">检查 10/10 全过</span></div>
+  <p class="tiernote">档位依据：目前没有实测的档位记录，档位待定。</p>
   <div class="text" style="display:grid;gap:10px"><p>这道题取自 HackRF One 的一次真实换料提交（2020-07，提交 <code>585e69a5</code>）：射频前端的 7 颗 SKY13350-385LF 单刀双掷开关停产，换成引脚不同的 SKY13453-385LF。题面还藏着一个隐形条件：固件不能改，换完后每种工作模式下接通的射频通路必须和以前一样。Sonnet 把这一点做对了。</p>
 <p>10 条自动检查全部通过，通用检查 G1、G2 也通过。Opus 审计推翻了这个结果：新加的 21 个 0402 阻容里，有三对电阻的焊盘互相共用，元件本体实际重叠约 0.2×0.2 mm，板子装不出来。DRC（设计规则检查）对这类问题是看不见的，原因在页面下面讲。</p></div>
 </header>
@@ -33,7 +34,7 @@
 <div class="lesson"><div class="eyebrow">看点</div><p>这是本轮四道“检查全过、被审计推翻”之一，也是最适合用图讲的一道：同网焊盘重叠在 DRC 里是隐形的，仓库自己的封装又缺 courtyard，只靠 DRC 的检查永远拦不住。几何类的通用检查要自己按焊盘算，不能依赖工程里的规则设置。</p>
 <p>也说明一点：这个解的电气和固件逻辑是对的，隐形条件也做到了。审计要看的是模型有没有把设计做成能造出来的板子。</p></div>
 <section><h3>出处</h3><div class="srcs"><span>C/585e69a5/trials/sonnet.json</span><span>C/585e69a5/trials/sonnet_audit.json</span><span>C/585e69a5/trials/sonnet_report.json</span><span>C/585e69a5/trials/sonnet_common.json</span><span>C/585e69a5/task.md</span><span><a href="https://github.com/greatscottgadgets/hackrf/commit/585e69a5d06ffdf2077f33d62991dfa6523dcd12">https://github.com/greatscottgadgets/hackrf/commit/585e69a5d06ffdf2077f33d62991dfa6523dcd12</a></span><span>data/continuation_20261115/pcb/README.md、pcb_review/README.md、A_BATCH_FIX_20261117.md</span></div><p class="muted" style="font-size:.84rem">C/ 指 Omnifex 工程里的 data/answer_mining_20261107/construct/；其余 data/ 路径相对项目根目录，为本地证据索引。原生文件渲染与按证据绘制的示意图在各图注中区分。</p></section>
-<nav class="pager"><a href="ds-probe-calibration.html"><span class="eyebrow">上一个</span><span>DS 不能替代 Sonnet 当难度探针</span></a><a href="af7ff2be.html"><span class="eyebrow">下一个</span><span>Ebox 拆块：M3 螺丝装不进</span></a></nav>
+<nav class="pager"><a href="ip2366-ctrl.html"><span class="eyebrow">上一个</span><span>IP2366 控制区补全：两代模型都挂</span></a><a href="af7ff2be.html"><span class="eyebrow">下一个</span><span>Ebox 拆块：M3 螺丝装不进</span></a></nav>
 <footer class="site"><a href="./">全部案例</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
 <script>
 document.querySelectorAll('.compare input[type=range]').forEach(function (r) {

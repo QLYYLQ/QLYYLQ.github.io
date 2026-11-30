@@ -1,6 +1,8 @@
 {
   "id": "moteus-c1",
   "group": "grader",
+  "tier": "mid",
+  "tier_note": "按 11-27 的实测定 mid。",
   "order": 8,
   "project": "moteus-c1（mjbots/moteus）r1.0 → r1.1",
   "short": "moteus c1：参考解 90.51，复核者的对抗样本找出 5 处误判",
@@ -9,7 +11,7 @@
   "domain": [
     "PCB"
   ],
-  "level": "难",
+  "level": "mid",
   "verdict": [
     {
       "label": "可试做（自测）",
@@ -110,6 +112,24 @@
   },
   "steps": [
     {
+      "label": "板子",
+      "title": "被评分的板子长这样",
+      "text": [
+        "材料里的 moteus c1 板，正面丝印写着 r1.0；四层铜、板框 38 mm × 38 mm、板厚 1.6 mm。这个案例讲的是判分器怎么给这类板子打分，板子本身没有改动，这里只交代材料里的这块板长什么样。"
+      ],
+      "figures": [
+        {
+          "src": "img/moteus-c1/board_front.svg",
+          "caption": "整板正面。功率级沿板上缘排成一条：Q1–Q6 六颗 MOSFET 都在这一带；电源座 J1（XT30）在板子下缘，AUX1、AUX2H1 两个排针在右缘。"
+        },
+        {
+          "src": "img/moteus-c1/board_back.svg",
+          "caption": "同一块板的背面。3.3 V 稳压器 U2、主控 U3（STM32G474）都在这一面；C7 在右缘 AUX 排针下方，R16 在 XT30 上方，后文说的几处位置就落在这里。"
+        }
+      ],
+      "figrow": true
+    },
+    {
       "label": "改前",
       "title": "r1.0 的五个问题：LDO 起不来、板版本不确定、两颗件挤、高边回路没成对",
       "text": [
@@ -204,7 +224,7 @@
         [
           "复核者对 F1–F5 这几处修改没做增量确认；本轮的改由建题 agent 自测，36 个样本逐项一致。",
           "P1–P6 的权重是建题人按先例提的裁量值，要人工抽查后冻结；冻结前分数只能内部看。",
-          "模型试做 0 次，难度是建题时标的 hard，还没有实测。",
+          "模型试做 0 次，建题时标的 hard；后按 11-27 的开发期试探实测改为 mid。",
           "登记表待重建：本题要补 line=hard、domain=pcb；运行器未登记 alias（建议 `moteus_c1_r11`）。解题环境需要 Freerouting，但这题的高边成对走线自动布线做不出来。"
         ]
       ]
@@ -224,5 +244,6 @@
     "data/continuation_20261120/review_hp_moteus_c1_r11/CONFIRM.md",
     "https://github.com/mjbots/moteus"
   ],
-  "thumb": "img/moteus-c1/weighted.svg"
+  "thumb": "img/moteus-c1/board_front.svg",
+  "thumb_kind": "render"
 }

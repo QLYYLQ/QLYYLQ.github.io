@@ -17,7 +17,8 @@
   <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>3e9a8a34</span></div>
   <div class="eyebrow">第二轮的新问题 · Flipper One 机械（flipperdevices/flipperone-mechanics）</div>
   <h1>Flipper One 天线：检查放行后的功能复核与范围更正</h1>
-  <div class="chips"><span class="chip dom">CAD</span><span class="chip">难</span><span class="chip bad">旧v2自动放行后被推翻</span><span class="chip warn">检查先误判</span><span class="chip good">v3.1.1开发试做100</span></div>
+  <div class="chips"><span class="chip info">档位：待定</span><span class="chip dom">CAD</span><span class="chip">待定</span><span class="chip bad">旧v2自动放行后被推翻</span><span class="chip warn">检查先误判</span><span class="chip good">v3.1.1开发试做100</span></div>
+  <p class="tiernote">档位依据：目前没有实测的档位记录，档位待定。</p>
   <div class="text" style="display:grid;gap:10px"><p>这道题取自 Flipper One 机械仓库的 PR #30（<code>Fixed antenna antenna rail + wiring</code>）。贡献者重做了天线导轨，同时给 M.2 模块加了射频座和天线线。题面要求交三个 STEP：修订后的导轨、带 4 个射频座的 M.2 模块、4 根线。Sonnet 交的三个文件先被一条检查误判：线径估算把端面算进了面积，0.8 × 6 mm 的线估出 0.750，正好卡在下限。检查修好后，23 条必需项全部通过。</p>
 <p>旧审计推翻自动通过，指出射频座朝向与插装空间、盲孔式线槽以及窄碎面等问题。11-13 复核同时更正了审计范围：旧题并没有要求线必须连到某个 SMA 孔，“走不到 SMA”不能直接作为旧题的必需失败项。旧成绩保留，后续新规格与新检查单独记录。</p>
 <p>2026-11-16新增v3.1.1受控开发试做：按固定PCB/标准件的CAD契约提交build.py与placement.json，独立审计支持自动100。新任务没有把SMA远端线束要求倒灌回旧v2；原Sonnet历史成绩不变。</p></div>

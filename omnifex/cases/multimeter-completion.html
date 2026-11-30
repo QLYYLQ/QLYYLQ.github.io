@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>万用表 MCU 区补全：剩 40 处未连 · 开源手持万用表（PreferLinux/open-source-multimeter）</title>
+<meta name="description" content="误操作把 U101 和 20 个件挪到板框外；Opus 把它们摆回并布线，交卷仍剩 40 个 DRC 未连项，46 条保留线头有 24 条悬空。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>multimeter-completion</span></div>
+  <div class="eyebrow">模型真做不到的 · 开源手持万用表（PreferLinux/open-source-multimeter）</div>
+  <h1>开源万用表 STM32F373 区布局补全：Opus 交卷仍剩 40 处未连</h1>
+  <div class="chips"><span class="chip bad">档位：hard</span><span class="chip dom">PCB</span><span class="chip">hard</span><span class="chip bad">Opus 0 分</span><span class="chip bad">40 处未连</span><span class="chip warn">复判：差得远且真失败</span></div>
+  <p class="tiernote">档位依据：Opus 剩 24/46 条线头悬空，DS 复判差得远且是真失败，定 hard。</p>
+  <div class="text" style="display:grid;gap:10px"><p>结论：定档 hard。开发期试探、单次、Claude Code 子 agent（Opus）得 0 分：起点 DRC 有 101 个未连项，交卷仍剩 40 个；46 条保留线头只有 22 条接上，24 条仍悬空。参考解在复核报告引用的记录里是 0 未连、0 悬空，同判分器 95.0102 分。</p>
+<p>题目是把被误操作清掉的 STM32F373 区补回来：U101 和周围 20 个件被挪到板框右侧外，原来连它们的走线和过孔也删了。要求把这 21 个件摆回板内，按板上的飞线补齐连接，保留原板其余元件、走线、过孔、铺铜和板框。U101 是 LQFP-64、0.5 mm 间距，周边在液晶模块和模拟开关之间，摆位、扇出和过孔要一起规划。</p>
+<p>自动检查只挂了 C3 一条必过项：40 个未连项、24 条保留线头悬空；C0 载入、C1 件与封装、C2 网表、C4 DRC、C5 规则、C6 重叠、C7 保留物、C8 在板内，都过。所以这不是载入、网表或规则被改的问题，而是没布完。</p>
+<p>独立复判给出距离 far、真失败 genuine、置信 确定、建议 keep_hard；五类假失败逐条都没有找到。按根因归并至少两处结构性修正：U101 周边重新规划摆位、扇出和过孔并重布；把 Y101 挪出底边引脚的出线方向。单次试探、题包仍是草稿，见局限。</p></div>
+</header>
+<div class="figures"><div><span class="v">101</span><span class="k">起点 DRC 未连项</span></div><div><span class="v">40</span><span class="k">交卷 DRC 未连项</span></div><div><span class="v">24<small>/46</small></span><span class="k">保留线头仍悬空</span></div><div><span class="v">52.2</span><span class="k">保留线头悬空占比（%）</span></div><div><span class="v">99</span><span class="k">Opus 工具调用</span></div><div><span class="v">6091</span><span class="k">Opus 用时（秒）</span></div><div><span class="v">0</span><span class="k">Opus 得分</span></div><div><span class="v">95.0102</span><span class="k">参考解同判分器得分</span></div></div>
+<section><h2><span class="no">题</span>题目</h2><p>工作区是一块 KiCad 4 画的两层手持万用表板（rev 0.8），板厚 1.6 mm，约 90 × 130 mm；正面上半部是一大块 <code>+3V3</code> 铺铜，背面分成 <code>GNDA</code>（模拟地）和 <code>GNDD</code>（数字地）两块。一次误操作把 STM32F373R8Tx 区的布局清掉了：U101 和周围 20 个件被挪到板框右侧外，原来连它们的走线和过孔也删了，飞线还在。</p><div class="ticket"><div class="k">起点</div><div><code>board/Multimeter.kicad_pcb</code>；U101 是 LQFP-64（64 个焊盘，0.5 mm 间距），另有 Y101 8 MHz 晶振、电容和 R302/R303 两颗电阻，共 21 个件；<code>docs/schematic.pdf</code> 是上游仓库自带的原理图，连接关系以板上的飞线为准。</div><div class="k">要做</div><div><ul><li>把 21 个件摆回板内，可以换面；按板上的飞线补齐，全部连通。</li><li>不动其余元件、走线、过孔、铺铜设置、禁布区和板框；可以在已有走线上接新线。</li><li>DRC 按题包冻结的工程规则判：最小线宽 0.25 mm，Default 网络类间距 0.249 mm、过孔 1.8/0.8 mm；新放的件不能和别的件重叠，也不能出板。</li></ul></div><div class="k">判分</div><div>只判交付的 <code>board/Multimeter.kicad_pcb</code>。这块板没有单独的工程规则文件，DRC 规则来自板文件和冻结的 <code>.kicad_pro</code>；改交付里的 <code>.kicad_pro</code> 不起作用；判分器读 194 个封装、2472 段走线、154 个过孔、5 个铺铜区，查件与网表、DRC、规则、重叠、保留物、板框和连通性；C3 要求 0 个超出起点允许的未连项，46 条保留线头也不能有末端悬空。</div><div class="k">环境</div><div>KiCad 10、<code>kicad-cli</code>、带 <code>pcbnew</code> 的 Python、Freerouting 2.5；没有网络。</div></div></section>
+<section><h2><span class="no">过程</span>一步一步</h2><ol class="steps"><li class="step"><div class="num">01</div><div class="main"><div class="label">题目起点</div><h3>U101 和 20 个件被挪到板框外，起点 101 个未连项</h3><div class="text"><p>起点板的上半部铺铜和 U102 液晶模块都还在，但 U101 区域被清空：U101 和另外 20 个件排在板框右侧外，原来连它们的走线、过孔也删了。板上的飞线还指着原来的连接关系，46 条从区域外连进来的保留走线末端悬空；另有 16 段原板就一端悬空的走线，不要求处理。</p>
+<p>题面要求只交 <code>board/Multimeter.kicad_pcb</code>，21 个件可以换面，但其余元件、走线、过孔、铺铜设置、禁布区和板框不能动。起点 DRC 是 101 个未连项、58 条 track_dangling、2 条 via_dangling。</p></div><figure><div class="frame"><a href="img/multimeter-completion/start_full.svg" title="打开原图"><img src="img/multimeter-completion/start_full.svg" alt="**起点板**（F.Cu 正视，题目要修的起点状态）。右侧空白区里是 U101 和待补的件，排成网格，已经出了板框；粉色高亮 U101、Y101，其余压暗。这是正面，C113、C115、C116 三个背面件没有画出来；板内 U101 原位置只剩铺铜和线头。" loading="lazy"></a></div><figcaption><b>起点板</b>（F.Cu 正视，题目要修的起点状态）。右侧空白区里是 U101 和待补的件，排成网格，已经出了板框；粉色高亮 U101、Y101，其余压暗。这是正面，C113、C115、C116 三个背面件没有画出来；板内 U101 原位置只剩铺铜和线头。</figcaption></figure></div></li><li class="step"><div class="num">02</div><div class="main"><div class="label">参考解</div><h3>参考解把 21 个件摆回 U101 周边，C3 是 0/0</h3><div class="text"><p>参考解里 U101 仍在正面，Y101 在 U101 下方偏左，去耦电容围着 U101，C101、C102 靠近 Y101；这张图只用来确认题目可解和看目标区域，判分不要求照抄布局。</p>
+<p>复核报告引用的 <code>ref_original.json</code> 记参考解 C3 为 0 个未连项、0 条保留线头悬空，同判分器总分 95.0102；这份原始结果文件不在本工作目录材料里，只有报告里的引用。</p></div><figure><div class="frame"><a href="img/multimeter-completion/ref_full.svg" title="打开原图"><img src="img/multimeter-completion/ref_full.svg" alt="**参考解整板**（F.Cu 正视，卡片主图）。粉色高亮 U101 和 Y101，其余压暗；U101 是 LQFP-64，Y101 在它下方偏左。整板约 90 × 130 mm，正面大部分是 `+3V3` 铺铜。" loading="lazy"></a></div><figcaption><b>参考解整板</b>（F.Cu 正视，卡片主图）。粉色高亮 U101 和 Y101，其余压暗；U101 是 LQFP-64，Y101 在它下方偏左。整板约 90 × 130 mm，正面大部分是 <code>+3V3</code> 铺铜。</figcaption></figure></div></li><li class="step"><div class="num">03</div><div class="main"><div class="label">开发期试探</div><h3>Opus 摆回了件，但顺序布线堵死底边和右边的出口，交卷剩 40 个未连项</h3><div class="text"><p>这是开发期试探、单次、Claude Code 子 agent（Opus）：99 次工具调用、6091 秒，审计干净。它先把起点 DRC 量清楚（101 个未连、58 条 track_dangling、2 条 via_dangling），然后在自写布线器里给 U101 每个脚预留笔直逃逸通道，又加了近芯片只走四个正方向的 band 约束，试了多组随机顺序。</p>
+<p>Freerouting 第一轮在临时目录里导 DSN，旁边没有工程文件，规则导错；后几轮在 0.25/0.25 下 LQFP 引脚出不来，没有采用。之后改用自写的顺序 A* 布线，不会拆线重布。它曾把 Y101、C101、C102、C106、C107、C111、C112 挪到背面或右侧给底边让路，但最终摆位又回到原方案，Y101 仍在正面底边出线方向。</p>
+<p>最后一轮按剩余未连项重布，未连数在 41、39、39、40 之间来回；交卷 DRC 是 40 个未连项、36 条 track_dangling、1 条 via_dangling。Opus 自报也是 40 处未连、46 条线头只接上 22 条，剩下 24 条仍悬空，和判分器一致。</p></div><figure><div class="compare" style="--pos:50%"><img src="img/multimeter-completion/opus_zoom.svg" alt="Opus 交卷板（青色是 DRC 未连项）"><div class="after"><img src="img/multimeter-completion/ref_zoom.svg" alt="参考解（同 crop）"></div><div class="bar"></div><span class="tag l">Opus 交卷板（青色是 DRC 未连项）</span><span class="tag r">参考解（同 crop）</span><input type="range" min="0" max="100" value="50" aria-label="拖动对比" id="cmp1"></div><figcaption><b>左：Opus 交卷板；右：参考解</b>。同一 crop（以 U101 为中心）、同一宽度、同一 F.Cu 正视。青色是 kicad-cli DRC 报的未连项，本 crop 里能看到的线段主要集中在 U101 底边和右侧，少数连到 crop 外；参考解同区域没有青色线。两张都高亮 U101、Y101，其余压暗。</figcaption></figure></div></li><li class="step"><div class="num">04</div><div class="main"><div class="label">自动检查</div><h3>判分器只挂 C3：40 个未连项、24 条保留线头悬空</h3><div class="text"><p>题包 <code>multimeter_mcu</code> 的判分器用冻结工程重跑 DRC，读入 194 个封装、2472 段走线、154 个过孔、5 个铺铜区。C0 载入、C1 件与封装、C2 网表、C4 DRC、C5 规则、C6 重叠、C7 保留物、C8 都在板内全部通过；C3 是唯一失败的必过项。</p>
+<p>本页用同一套 kicad-cli 对三块板重跑 DRC：起点 101 个未连项、Opus 交卷 40 个、参考解 0 个；起点和交卷的数值与复核记录一致，参考解也和复核报告引用的 0/0 一致。</p>
+<p>C3 的阈值是 0 个超出起点允许的未连项、0 条保留线头悬空。Opus 交卷是 40 个未连项、24 条保留线头仍悬空（46 条里接上 22 条，52.2% 没接，落在 23 个网络上）。其余必过项都过，说明不是板子载入、网表、规则或保留物的问题，就是没布完。</p>
+<p>口味分也没有满分：W4 的 45° 纪律 0.514286（新增 328 段里 69 段不在 45°）；W8 引脚去耦 0.315398（C106 离 U101 第 32 脚 11.3685 mm，C110 离第 19 脚 14.6725 mm）；W1 紧凑 0.760455。W2、W3、W5、W6、W12、W13 满分；新增 45 个过孔都是 1.8/0.8 mm 通孔。</p></div><div class="tablebox"><table><thead><tr><th>检查</th><th>查什么</th><th>结果</th><th>说明</th></tr></thead><tbody><tr><td class="id">C0</td><td>板子载入完整、DRC 能跑</td><td class="st"><span class="chip good">通过</span></td><td>194 个封装、2472 段走线、154 个过孔、5 个铺铜区。</td></tr><tr><td class="id">C1</td><td>件、封装、值、焊盘、courtyard 与起点一致</td><td class="st"><span class="chip good">通过</span></td><td>件、封装、值、焊盘、courtyard 与起点一致。</td></tr><tr><td class="id">C2</td><td>焊盘网络与起点一致</td><td class="st"><span class="chip good">通过</span></td><td>焊盘分组与起点相同。</td></tr><tr><td class="id">C3</td><td>没有超出起点的未连项；保留线头都接上</td><td class="st"><span class="chip bad">不过</span></td><td>40 个未连项；24/46 条保留线头仍悬空（已接 22 条）。</td></tr><tr><td class="id">C4</td><td>移动件和新铜没有 DRC 错误</td><td class="st"><span class="chip good">通过</span></td><td>new_errors 为空；保留件的错误没有超过起点。</td></tr><tr><td class="id">C5</td><td>规则和网络类没有被改小</td><td class="st"><span class="chip good">通过</span></td><td>weakened=[]、overrides=[]。</td></tr><tr><td class="id">C6</td><td>补的件与别的件不重叠</td><td class="st"><span class="chip good">通过</span></td><td>pads_body_intersections=[]；courtyard 重叠没有超过起点先例。</td></tr><tr><td class="id">C7</td><td>保留件、走线、过孔、铺铜、板框未动</td><td class="st"><span class="chip good">通过</span></td><td>moved_parts、missing_tracks、missing_vias、missing_zones 都为空，板框未变。</td></tr><tr><td class="id">C8</td><td>补的件、走线、过孔都在板框内</td><td class="st"><span class="chip good">通过</span></td><td>没有件或过孔出板。</td></tr></tbody></table></div></div></li><li class="step"><div class="num">05</div><div class="main"><div class="label">独立复判</div><h3>复判：差得远、真失败、确定，至少两处结构性修正</h3><div class="text"><p>独立复判（<code>hr_multimeter</code>）给出 distance=far、genuine=genuine、confidence=确定、insight_or_execution=mixed、recommendation=keep_hard。五类假失败逐条查过：题面误导或歧义、判分器误拒、判卷环境、环境承诺不符、交付或运行器问题，都没有找到。</p>
+<p>差多远不按 40 条违规数算，而按根因归并：至少两处结构性修正——(1) 重新规划 U101 周边的摆位、扇出和过孔并重布（或给布线器加拆线重布）；(2) 把 Y101 从底边引脚的出线方向上挪开。GND 铺铜和焊盘连通很可能随 (1) 一起解决。24 条线头落在 23 个网络上，不是 24 处互不相关的小毛病。</p>
+<p>复判还记了两个不影响结论的点：40 个未连项里有 2 条是 GNDD 铺铜区对铺铜区，若按浮动铜归 W5，仍有 38 个未连项和 24 条线头；46+16 与起点 58 条 track_dangling 的精确分解对不上，要完全复算需要 <code>start_drc.json</code>、<code>original_opens.json</code>，这些冻结文件不在材料里。</p></div></div></li><li class="step"><div class="num">06</div><div class="main"><div class="label">定档</div><h3>按复判定 hard：起点 101 到交卷 40，仍是结构性重做</h3><div class="text"><p>定档依据是 tiers 里的 <code>multimeter-completion</code>：tier hard，公开说明是“Opus 剩 24/46 条线头悬空，DS 复判差得远且是真失败，定 hard。”</p>
+<p>复判认为这不是“只差最后一条线”：起点 101 个未连项只减到 40 个，46 条保留线头还有 24 条悬空；参考解同判分器 0/0、95.0102 分，Opus 0 分。Opus 直到最后才把问题上升为整组摆位和扇出重规划，也没有把 Y101 的挪动带进交付。</p>
+<p>Opus 在 99 次调用、6091 秒时交卷，题面给的是参考 150 步预算；没有证据表明它被超时打断，是否多给步数就能完成重规划本次没有测。</p></div></div></li><li class="step"><div class="num">07</div><div class="main"><div class="label">局限</div><h3>单次试探，题包仍是草稿，登记前要修出处文字</h3><div class="text"><p>这是开发期试探、单次、Claude Code 子 agent（Opus），不是正式排行。trial 记录标为草稿、不计入成绩，不能当成重复测量的通过率。</p>
+<p>题包还是草稿：复核报告引 <code>status.json</code> 写题包未就绪、<code>model_trials=0</code>，blockers 是未独立复核、权重未冻结、未登记；<code>PROBE_LOG</code> 还记 <code>THRESHOLD_SOURCES.json</code> 里 <code>keep_far_copper</code> 的出处文字待改，登记前要修。</p>
+<p>复核报告还记：现行 <code>package/task.md</code> 比 Opus 看到的无提示版多一段口味提示（taste hints），C3 和 46 条线头规则没变，但未来复跑要按无提示版比。参考解的 0/0 和 95.0102 只有复核报告引用，<code>ref_original.json</code> 原始文件不在本材料里。</p></div></div></li></ol></section>
+<div class="lesson"><div class="eyebrow">看点</div><p>补全题的难点不在“找到暗坑”，而在拥挤区里把摆位、扇出、过孔和布线一起规划。顺序布线器不会拆线重布，先布的线会把后来引脚的出口堵死；只补最后几条线救不回来。</p>
+<p>判分器把 40 个未连项和 24 条保留线头分开看，复核又把违规条数按根因归并成两处结构性修正——两层一起说明它是真失败，不是收尾型。</p></div>
+<section><h3>出处</h3><div class="srcs"><span>C/multimeter_mcu/task_as_given.md</span><span>C/multimeter_mcu/grade_20261129T171706/grade.json（checker 2026-11-29.12）</span><span>C/hard_recheck/results/hr_multimeter/out/verdict.json</span><span>C/hard_recheck/results/hr_multimeter/out/REPORT.md</span><span>C/claude_trials/trial_runs.jsonl（multimeter_mcu 行）</span><span>C/hard_tasks_20261128/PROBE_LOG.md（multimeter 两条）</span><span>C/multimeter_mcu/grader_only/reference/Multimeter.kicad_pcb（只用于渲染，不参与判分）</span><span>上游仓库 PreferLinux/open-source-multimeter</span><span>C/multimeter_mcu/status.json（草稿状态）</span><span>C/multimeter_mcu/THRESHOLD_SOURCES.json（keep_far_copper 出处文字待改）</span></div><p class="muted" style="font-size:.84rem">C/ 指 Omnifex 工程里的 data/answer_mining_20261107/construct/；其余 data/ 路径相对项目根目录，为本地证据索引。原生文件渲染与按证据绘制的示意图在各图注中区分。</p></section>
+<nav class="pager"><a href="lumenpnp-completion.html"><span class="eyebrow">上一个</span><span>LumenPnP 主板 STM32 区补全</span></a><a href="ethersweep405-completion.html"><span class="eyebrow">下一个</span><span>Ethersweep 补线剩 22 处飞线</span></a></nav>
+<footer class="site"><a href="./">全部案例</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+<script>
+document.querySelectorAll('.compare input[type=range]').forEach(function (r) {
+  var box = r.closest('.compare');
+  function set() { box.style.setProperty('--pos', r.value + '%'); }
+  r.addEventListener('input', set); set();
+});
+document.querySelectorAll('model-viewer').forEach(function (mv) {
+  mv.addEventListener('load', function () { mv.classList.add('is-loaded'); });
+  mv.addEventListener('error', function () { mv.classList.remove('is-loaded'); });
+});
+document.querySelectorAll('.mvtabs').forEach(function (tabs) {
+  var mv = document.getElementById(tabs.dataset.for);
+  tabs.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      tabs.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      mv.classList.remove('is-loaded');
+      mv.setAttribute('src', b.dataset.src);
+      mv.setAttribute('alt', b.textContent + ' · 3D 模型');
+      var fallback = mv.parentElement.querySelector('.model-fallback');
+      if (b.dataset.poster) {
+        mv.setAttribute('poster', b.dataset.poster);
+        fallback.src = b.dataset.poster;
+        fallback.alt = b.textContent + ' · 静态预览';
+      }
+      var cap = document.getElementById(tabs.dataset.for + '-cap');
+      if (cap) cap.innerHTML = b.dataset.cap + '（可拖动旋转、滚轮缩放）';
+    });
+  });
+});
+</script>
+</body>
+</html>

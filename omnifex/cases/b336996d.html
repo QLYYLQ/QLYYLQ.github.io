@@ -17,7 +17,8 @@
   <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>b336996d</span></div>
   <div class="eyebrow">判分本身会出错 · PocketPD 口袋电源（CentyLab/PocketPD_HW）</div>
   <h1>PocketPD 主板装进现有外壳：10 条失败来自一个关键字撞名，真错靠人工复核发现</h1>
-  <div class="chips"><span class="chip dom">PCB</span><span class="chip dom">外壳</span><span class="chip dom">固件</span><span class="chip">难</span><span class="chip warn">检查有 bug</span><span class="chip warn">初判 44/56</span><span class="chip bad">有真错</span></div>
+  <div class="chips"><span class="chip info">档位：待定</span><span class="chip dom">PCB</span><span class="chip dom">外壳</span><span class="chip dom">固件</span><span class="chip">待定</span><span class="chip warn">检查有 bug</span><span class="chip warn">初判 44/56</span><span class="chip bad">有真错</span></div>
+  <p class="tiernote">档位依据：目前没有实测的档位记录，档位待定。</p>
   <div class="text" style="display:grid;gap:10px"><p>这道题取自 PocketPD 的开源硬件仓库：一个口袋大小的可编程台式电源，用支持 PPS 的 USB-C PD 充电器供电，通过 PD 协商输出 3.3 到 21 V、最大 5 A。仓库里有两套 3D 打印外壳、装配 BOM 和照片，原生 PCB 文件在题包里被删掉，Sonnet 要从零做出 KiCad 原理图和双层 PCB，板子必须装进现有外壳，并且不改一行固件就能跑配套固件。</p>
 <p>初判 56 条必需检查过了 44 条。12 条失败里有 10 条是同一个检查 bug：工程库叫 PocketPD，库名里的 “tPD” 撞上了 ESD 器件的关键字 “TPD”，PD 控制器 AP33772 被当成 ESD 器件排除掉了。修好以后只剩一处，而且是真错：背靠背 P 沟道 MOSFET 的栅极分压电阻 R6 和 R7 接反，5 V 输入时开关几乎打不开。这一条是人工复核时算出来的，检查只能把它转给人工。</p></div>
 </header>

@@ -17,7 +17,8 @@
   <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>probe-stall</span></div>
   <div class="eyebrow">模型真做不到的 · Glasgow / cynthion 难度探针（GlasgowEmbedded、greatscottgadgets）</div>
   <h1>Glasgow 和 cynthion 各 150 步：不是被工具卡死，是交付太晚</h1>
-  <div class="chips"><span class="chip dom">PCB</span><span class="chip">难</span><span class="chip warn">探针 = 下界</span><span class="chip bad">Glasgow 0 交付</span><span class="chip bad">cynthion 0 分</span><span class="chip info">Voron 39 步满分</span></div>
+  <div class="chips"><span class="chip">档位：非题目</span><span class="chip dom">PCB</span><span class="chip">难</span><span class="chip warn">探针 = 下界</span><span class="chip bad">Glasgow 0 交付</span><span class="chip bad">cynthion 0 分</span><span class="chip info">Voron 39 步满分</span></div>
+  <p class="tiernote">档位依据：方法（探针卡步数），不是一道题。</p>
   <div class="text" style="display:grid;gap:10px"><p>这是两道难题的步数探针，不是正式试做：opencode + DeepSeek m17，各 150 步预算，两题都跑到 step_budget_exhausted 被控制器收掉，不是超时，模型错误事件 0。</p>
 <p>Glasgow 的结果最刺眼：150 步里交付文件改动 0（<code>delivery_changed: false</code>），判分读到的还是原板，所以 P1a/P1b/P2a/P2b/P3a–P3d 全挂、P4a/P4b 反而因为“原板没动”而通过，最终 0 分。它在 <code>_scratch/</code> 里其实已经把 4 颗 TVS、1 颗 1T45、2 颗 INA233 加进去了，但一次都没写回 <code>glasgow.kicad_pcb</code>。</p>
 <p>cynthion 交了 17 个交付文件，但第 73 步才第一次成功改交付原理图，第 138 步才第一次对改后原生板跑 DRC；到第 150 步，原生板还有重填后 40 个未连接、47 个短路。C1 叠层、C6 封装库 ID、C8 少 4 颗串联电阻这些小项也没做完。</p>
@@ -41,7 +42,7 @@
 <p>对照要选对：Voron 39 步满分说明工具链能用，但那题题面直白；不能用它反推 PCB 难题的难度。</p>
 <p>探针成绩不能进榜：这是 opencode + DeepSeek 的探索性运行，判分器没有盲审，题包也不是 validated。</p></div>
 <section><h3>出处</h3><div class="srcs"><span>data/continuation_20261120/ds_jobs_20261123/probe_stall/run1/output/out/REPORT.md</span><span>data/continuation_20261120/ds_jobs_20261123/probe_stall/run1/output/out/stats.json</span><span>data/continuation_20261120/PAUSED.md（5b 一行）</span><span><a href="https://github.com/GlasgowEmbedded/glasgow">https://github.com/GlasgowEmbedded/glasgow</a></span><span><a href="https://github.com/greatscottgadgets/cynthion">https://github.com/greatscottgadgets/cynthion</a></span></div><p class="muted" style="font-size:.84rem">C/ 指 Omnifex 工程里的 data/answer_mining_20261107/construct/；其余 data/ 路径相对项目根目录，为本地证据索引。原生文件渲染与按证据绘制的示意图在各图注中区分。</p></section>
-<nav class="pager"><a href="motor42.html"><span class="eyebrow">上一个</span><span>Motor-42 加双编码器：675 步没改一个硬件文件</span></a><a href="pwrman-bus-sag.html"><span class="eyebrow">下一个</span><span>母线跌落限流：两个暗坑叠在一起</span></a></nav>
+<nav class="pager"><a href="glasgow-revc3-case.html"><span class="eyebrow">上一个</span><span>Glasgow revC3 外壳：干涉 0，一处正文数字对不上</span></a><a href="ds-probe-calibration.html"><span class="eyebrow">下一个</span><span>DS 不能替代 Sonnet 当难度探针</span></a></nav>
 <footer class="site"><a href="./">全部案例</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
 <script>
 document.querySelectorAll('.compare input[type=range]').forEach(function (r) {

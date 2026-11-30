@@ -22,6 +22,14 @@ GROUPS = [
     ("round2", "第二轮的新问题", "11-12 第二轮试做里最能说明问题的几道：检查全过但审计推翻、检查误判却另有真错、复核员判错、工作区泄题。"),
     ("source", "题源、加工与核验", "来自稚晖君仓库和专有格式重筛，逐例区分材料核实、题包加工、开发试做和构题撤回。"),
 ]
+TIERS = [
+    ("hard", "hard：强模型（Opus）也做不下来", "Opus 开发期试探没过，并经复判确认是真失败，不是判分器或题面的问题。定档规矩见案例里的出处。"),
+    ("mid", "mid：Opus 能做，Sonnet 做不了", "Opus 过、Sonnet 挂（按 11-29 的规矩：差得远且挂得真就直接定，差一点再跑一次）。"),
+    ("easy", "easy：Sonnet 也能做", "Sonnet 开发期试探一次通过，或复测后翻成通过。"),
+    ("待定", "档位待定", "还在试做，或只有估计、没有实测的档位记录。拿不准的一律放这里，不猜。"),
+    ("非题目", "方法、校准和工具（不是题目）", "案例讲的是方法、工具核实或材料调研，没有档位。"),
+]
+TIER_TONE = {"hard": "bad", "mid": "warn", "easy": "good", "待定": "info", "非题目": None}
 TONES = {"good", "bad", "warn", "info"}
 
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
@@ -217,7 +225,11 @@ def load():
         c.setdefault("order", 999)
         cases.append(c)
     gi = {g[0]: i for i, g in enumerate(GROUPS)}
-    cases.sort(key=lambda c: (gi.get(c["group"], 99), c["order"], c["id"]))
+    ti = {t[0]: i for i, t in enumerate(TIERS)}
+    for c in cases:
+        if c.get("tier") not in ti:
+            raise ValueError("%s 缺少合法的 tier 字段（hard/mid/easy/待定/非题目）" % c["id"])
+    cases.sort(key=lambda c: (ti[c["tier"]], gi.get(c["group"], 99), c["order"], c["id"]))
     return cases
 
 
@@ -241,7 +253,8 @@ def thumb(c):
 
 def build_case(c, prev, nxt):
     uid = 0
-    tags = [chip(d, cls="dom") for d in c.get("domain", [])]
+    tags = [chip("档位：" + c["tier"], TIER_TONE.get(c["tier"]))]
+    tags += [chip(d, cls="dom") for d in c.get("domain", [])]
     if c.get("level"):
         tags.append(chip(c["level"]))
     for v in c.get("verdict", []):
@@ -252,9 +265,12 @@ def build_case(c, prev, nxt):
   <div class="eyebrow">%s · %s</div>
   <h1>%s</h1>
   <div class="chips">%s</div>
+  %s
   <div class="text" style="display:grid;gap:10px">%s</div>
 </header>""" % (html.escape(c["id"]), html.escape(gname), html.escape(c["project"]), inline(c["title"]),
-                "".join(tags), paras(c.get("summary", [])))
+                "".join(tags),
+                ('<p class="tiernote">档位依据：%s</p>' % inline(c["tier_note"])) if c.get("tier_note") else "",
+                paras(c.get("summary", [])))
 
     parts = [head]
     if c.get("numbers"):
@@ -331,15 +347,16 @@ def build_index(cases):
 </header>"""]
     by = {}
     for c in cases:
-        by.setdefault(c["group"], []).append(c)
-    for gid, gname, gdesc in GROUPS:
+        by.setdefault(c["tier"], []).append(c)
+    for gid, gname, gdesc in TIERS:
         cs = by.get(gid, [])
         if not cs:
             continue
         cards = []
         for c in cs:
             t = thumb(c)
-            pic = ('<div class="pic"><img src="%s" alt="" loading="lazy"></div>' % html.escape(t)) if t else \
+            tag = '<span class="pic-tag">示意图</span>' if c.get("thumb_kind") == "chart" else ""
+            pic = ('<div class="pic"><img src="%s" alt="" loading="lazy">%s</div>' % (html.escape(t), tag)) if t else \
                 '<div class="pic none">文字案例</div>'
             vs = "".join(chip(v["label"], v.get("tone")) for v in c.get("verdict", [])[:2])
             doms = "".join(chip(d, cls="dom") for d in c.get("domain", []))

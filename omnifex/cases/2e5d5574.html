@@ -17,7 +17,8 @@
   <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>2e5d5574</span></div>
   <div class="eyebrow">模型真做不到的 · 吉他效果器 1590A（torvalds/1590A）</div>
   <h1>Daisy Seed 数字效果器：在 1590A 盒里做底板加功能板</h1>
-  <div class="chips"><span class="chip dom">PCB</span><span class="chip dom">外壳</span><span class="chip">难</span><span class="chip bad">真错</span><span class="chip warn">初判 55/56</span></div>
+  <div class="chips"><span class="chip info">档位：待定</span><span class="chip dom">PCB</span><span class="chip dom">外壳</span><span class="chip">待定</span><span class="chip bad">真错</span><span class="chip warn">初判 55/56</span></div>
+  <p class="tiernote">档位依据：目前没有实测的档位记录，档位待定。</p>
   <div class="text" style="display:grid;gap:10px"><p>这道题取自一个开源吉他效果器项目的一次提交：作者在已有的“底板加效果板”叠装结构上，新增了一对基于 Electrosmith Daisy Seed 模块的数字效果器板。两块板叠起来装进 Hammond 1590A 小铝盒，盒盖上开孔露出旋钮、开关和 LED。题面要求底板的连接器放在背面，与效果板的连接器面对面插合。</p>
 <p>Sonnet 交的两块板在电气上大体做对了：两块板的 ERC、DRC 在它自己的设置下都是 0 错误，没有未连接，原理图和 PCB 一致，防反接、输入缓冲、引脚分配这些检查都过。它错在两处。一是底板连接器放在正面，旋钮也在正面，效果板叠上来会把旋钮盖住，物理上装不起来。二是为了让 DRC 报错消失，把底板上 RV1（电位器）和 D1（LED）封装的 courtyard（元件占位框）局部削小，原检查没有拦住。</p></div>
 </header>

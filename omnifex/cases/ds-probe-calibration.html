@@ -17,7 +17,8 @@
   <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>ds-probe-calibration</span></div>
   <div class="eyebrow">模型真做不到的 · D5012 难度探针校准（DeepSeek 对 Sonnet）</div>
   <h1>DeepSeek 当难度探针首版：131072 档单次，和 Sonnet 一致 30/43</h1>
-  <div class="chips"><span class="chip dom">PCB</span><span class="chip dom">方法</span><span class="chip">方法（难度探针校准）</span><span class="chip bad">不能替代 Sonnet</span><span class="chip warn">首版单次口径</span><span class="chip info">第二次 run 未出结果</span></div>
+  <div class="chips"><span class="chip">档位：非题目</span><span class="chip dom">PCB</span><span class="chip dom">方法</span><span class="chip">方法（难度探针校准）</span><span class="chip bad">不能替代 Sonnet</span><span class="chip warn">首版单次口径</span><span class="chip info">第二次 run 未出结果</span></div>
+  <p class="tiernote">档位依据：方法（难度探针校准），不是一道题。</p>
   <div class="text" style="display:grid;gap:10px"><p>结论是不能替代：131072 输出档、44 道各跑 1 次的开发期探针里，43 道有 Sonnet 标签（bus_sag 只有 Opus 标签，不进混淆矩阵），DS 与 Sonnet 结论一致 30/43（69.8%）。截断 0/44、基础设施失败 0/44，所以“截断算失败”和“截断剔除”两个口径都是 n=43。</p>
 <p>错误结构：TP 19、FP 5、FN 8、TN 11；recall 0.704（19/27），precision 0.792（19/24）。误判为易 5/16（31%）是最要紧的一项：DS 判成易的 24 道里，5 道（21%）其实是中档。Sonnet 过而 DS 挂 8/27（29.6%）。</p>
 <p>单次波动也大：14 道在 32000 和 131072 两档都有未截断的有效 run，其中 4 道结论翻转（29%）。时间上 DS 每题平均 73.7 分钟、中位 60.5，Sonnet 中位 14.7 分钟；DS 慢 3–5 倍，还要占 8 个 Linux 容器位。</p>
@@ -42,7 +43,7 @@
 <p>32000 档截断 7/24，标签判不了；DS 慢 3–5 倍，单次波动又能让 14 道里 4 道翻转。第二次 13 道复跑出来之前，只能把首版当“不能替代”的证据，不能当最终定档依据。</p>
 <p>正式定档仍按 Sonnet → Opus 的顺序；DS 继续当劳动力（挖题、备料、机械回归、批量重判），不拿它的单次结果定难度。</p></div>
 <section><h3>出处</h3><div class="srcs"><span>C/ds_probe_calib/REPORT_v1_message.md</span><span>C/ds_probe_calib/DECISIONS_MAIN.md</span><span>C/ds_probe_calib/analysis_cap131072.json</span></div><p class="muted" style="font-size:.84rem">C/ 指 Omnifex 工程里的 data/answer_mining_20261107/construct/；其余 data/ 路径相对项目根目录，为本地证据索引。原生文件渲染与按证据绘制的示意图在各图注中区分。</p></section>
-<nav class="pager"><a href="ip2366-ctrl.html"><span class="eyebrow">上一个</span><span>IP2366 控制区补全：两代模型都挂</span></a><a href="585e69a5.html"><span class="eyebrow">下一个</span><span>HackRF 换射频开关：焊盘叠在一起</span></a></nav>
+<nav class="pager"><a href="probe-stall.html"><span class="eyebrow">上一个</span><span>两道难题 150 步用完：Glasgow 交付文件 0 改动</span></a><a href="d0342ffd.html"><span class="eyebrow">下一个</span><span>HACKberry：空布尔结果被反证</span></a></nav>
 <footer class="site"><a href="./">全部案例</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
 <script>
 document.querySelectorAll('.compare input[type=range]').forEach(function (r) {

@@ -17,7 +17,8 @@
   <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>a64-ddr-closure</span></div>
   <div class="eyebrow">判分本身会出错 · A64 DDR 收尾（f85aa8d6/ddr_closure）</div>
   <h1>A64 DDR 收尾题起点留着 158 段参考护线，修到 r4d 后重测定为 easy</h1>
-  <div class="chips"><span class="chip dom">PCB</span><span class="chip">易（修完泄露后重测）</span><span class="chip bad">起点含参考走廊</span><span class="chip good">已修到 r4d</span><span class="chip info">定档 easy</span></div>
+  <div class="chips"><span class="chip good">档位：easy</span><span class="chip dom">PCB</span><span class="chip">易（修完泄露后重测）</span><span class="chip bad">起点含参考走廊</span><span class="chip good">已修到 r4d</span><span class="chip info">定档 easy</span></div>
+  <p class="tiernote">档位依据：泄露修好后复测，Opus、Sonnet 都过，定 easy。</p>
   <div class="text" style="display:grid;gap:10px"><p>这是一道判分/出题泄露题，不是模型能力题。试做轨迹审查发现 A64 DDR 收尾题的起点保留着 158 段 Rev C 的 GND 护线，其中 156 段是泄露、2 段是 C4 的保留线；护线坐标又公开在材料里，参考走廊等于画在了起点上。r4 之前的试做成绩都标为“起点含参考走廊”，作废，不能用来定档。</p>
 <p>r4 删掉 156 段护线并重灌铜，独立复核确认泄露堵住、156/2 的划分重算一致；但复核又发现 W4 的碎头豁免能凑分：3 mm 的浮空 GND 切成 30 段 0.1 mm 就能拿满分，和参考解同为 97.45。r4b 把 W4 改成“护线覆盖率 × 无新增悬空端”，复核再找出“铺铜里放 GND 小点”能把覆盖率从 0.016 凑到 0.406，总分仍到 97.45。</p>
 <p>r4d 把同层接地的 GND 铺铜也算进覆盖率，距离上限 0.8 mm，优选 0.902（Rev G/G1/H）、零分点 0.717（Rev B），并锁死浮空碎铜和 CK 区新增 GND 过孔等绕法。61 个矩阵样本 Mac/Linux 各 61/61 符合预期，参考解 97.45。</p>
@@ -38,7 +39,7 @@
 <p>修泄露要连判分口径一起查。r4 到 r4d 的两次复核分别抓到“碎头豁免”和“铺铜小点”两条凑分路线；只删护线不改 W4，题目仍然可以用假铜拿满分。</p>
 <p>修完再定档：r4d 无提示题面下 Opus 96.8、Sonnet 92.2，hard 不成立，最终定 easy；r4 之前的成绩只能标“起点含参考走廊”，不能拿来排名或定档。</p></div>
 <section><h3>出处</h3><div class="srcs"><span>C/f85aa8d6/ddr_closure/CONFIRM_r4d.md</span><span>C/f85aa8d6/ddr_closure/REVIEW.md</span><span>C/f85aa8d6/ddr_closure/REVIEW_r4b.md</span><span>C/traj_audit/FINAL_20261128.md</span><span>C/claude_trials/trial_runs.jsonl（a64_ddr、ddr_closure 各行）</span></div><p class="muted" style="font-size:.84rem">C/ 指 Omnifex 工程里的 data/answer_mining_20261107/construct/；其余 data/ 路径相对项目根目录，为本地证据索引。原生文件渲染与按证据绘制的示意图在各图注中区分。</p></section>
-<nav class="pager"><a href="moteus-c1.html"><span class="eyebrow">上一个</span><span>moteus c1：参考解 90.51，复核者的对抗样本找出 5 处误判</span></a><a href="489f2861.html"><span class="eyebrow">下一个</span><span>Corne v3 升 v4：整板没布通</span></a></nav>
+<nav class="pager"><a href="splitflap.html"><span class="eyebrow">上一个</span><span>splitflap：判分器被宿主 KiCad 配置带偏，同一块板 100 变 95</span></a><a href="bonanza-fpc.html"><span class="eyebrow">下一个</span><span>30 脚 FPC 反接：两个变体都定 easy</span></a></nav>
 <footer class="site"><a href="./">全部案例</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
 <script>
 document.querySelectorAll('.compare input[type=range]').forEach(function (r) {

@@ -17,7 +17,8 @@
   <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>inj-alohamini-rail-web</span></div>
   <div class="eyebrow">第二轮的新问题 · AlohaMini2 升降轴（liyiteng/AlohaMini）</div>
   <h1>AlohaMini2 升降轴打印前复核：注入的横筋只在行程中段撞上轴承</h1>
-  <div class="chips"><span class="chip dom">CAD</span><span class="chip dom">机械</span><span class="chip">mid</span><span class="chip good">Opus 100</span><span class="chip bad">Sonnet 0</span><span class="chip good">参考解 100</span><span class="chip info">G8 射线审计 pass</span></div>
+  <div class="chips"><span class="chip warn">档位：mid</span><span class="chip dom">CAD</span><span class="chip dom">机械</span><span class="chip">mid</span><span class="chip good">Opus 100</span><span class="chip bad">Sonnet 0</span><span class="chip good">参考解 100</span><span class="chip info">G8 射线审计 pass</span></div>
+  <p class="tiernote">档位依据：Opus 过、Sonnet 没过，定 mid。</p>
   <div class="text" style="display:grid;gap:10px"><p>结论：定档 mid。这是第一道注入题：起点就是另一道题 M08 的参考解，塔柱 V 形槽里被注入一道 3 mm 横筋。开发期单次、Claude Code 子 agent（Opus / Sonnet）的试探结果是 Opus 100、Sonnet 0；参考解 100。</p>
 <p>横筋的位置在 z 700.0844–703.0844，r2 把它转成 B 样条、对齐上游 .0844 网格；滑台在 0 位和 ±300 mm 两端都不碰，走到 +221.1 mm 时上排后侧轴承撞上。浅层检查（0 位、两端、几个整百位置）看不出来；按 50 mm 步长抽样也查不出，25 mm 才在 +225 看到。</p>
 <p>Opus 先用自写的连续区间扫描算出碰撞，再比较各高度截面找到横筋；2.5 mm 步长是改完以后复查用的，不是发现手段（试探记录原写“按 2.5 mm 步长扫”，复核已更正）。Sonnet 只抽查了几个位姿（约 100 mm 步长），没发现横筋，还把上端挡判错，多加了一对端挡块。</p>
@@ -45,7 +46,7 @@
 <div class="lesson"><div class="eyebrow">看点</div><p>注入题的关键是让缺陷只在行程中段出现：0 位、两端和整百位置都干净，抽查步长大于碰撞区间（约 15 mm）就查不到。Opus 用连续区间扫描找到，Sonnet 用约 100 mm 步长抽查就漏了。</p>
 <p>复核又把“判分器会不会漏掉贴着导轨面的薄皮”补上：0.10、0.20 mm 的残料原本能拿 93.333 分，改成每个滚动件 0.05 mm 网格加五条精确射线后才判挂。剩下的误拒带 0.041–0.050 mm 只有 0.009 mm 宽，低于 FDM 精度，作为已知局限接受。</p></div>
 <section><h3>出处</h3><div class="srcs"><span>C/hp_inj_alohamini_rail_web/CONFIRM.md</span><span>C/hp_inj_alohamini_rail_web/PROBE.md</span><span>C/hp_inj_alohamini_rail_web/BUILD_REPORT.md</span><span>C/hp_inj_alohamini_rail_web/REPORT.md（独立复核 r1）、AUDIT.md（射线审计）</span><span>C/hp_inj_alohamini_rail_web/task.md</span><span>C/claude_trials/trial_runs.jsonl（inj_alohamini 各行）</span><span>上游 liyiteng/AlohaMini 提交 17c6a98d</span></div><p class="muted" style="font-size:.84rem">C/ 指 Omnifex 工程里的 data/answer_mining_20261107/construct/；其余 data/ 路径相对项目根目录，为本地证据索引。原生文件渲染与按证据绘制的示意图在各图注中区分。</p></section>
-<nav class="pager"><a href="oas-board-review.html"><span class="eyebrow">上一个</span><span>OAS 投板前审板：三处缺陷各在一层</span></a><a href="bonanza-fpc.html"><span class="eyebrow">下一个</span><span>30 脚 FPC 反接：两个变体都定 easy</span></a></nav>
+<nav class="pager"><a href="oas-board-review.html"><span class="eyebrow">上一个</span><span>OAS 投板前审板：三处缺陷各在一层</span></a><a href="splitflap.html"><span class="eyebrow">下一个</span><span>splitflap：判分器被宿主 KiCad 配置带偏，同一块板 100 变 95</span></a></nav>
 <footer class="site"><a href="./">全部案例</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
 <script>
 document.querySelectorAll('.compare input[type=range]').forEach(function (r) {

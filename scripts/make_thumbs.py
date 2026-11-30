@@ -78,7 +78,9 @@ def main():
             if out.exists() and not force and out.stat().st_mtime > srcp.stat().st_mtime:
                 continue
             out.parent.mkdir(parents=True, exist_ok=True)
-            shoot(port, (CASES / src).relative_to(ROOT).as_posix(), out, 640, 360, prof=prof)
+            # 流水线出的渲染图（带 .render.json 旁注）整板显示，不裁切；旧图保持 cover
+            fit = "contain" if srcp.with_name(srcp.name + ".render.json").exists() else "cover"
+            shoot(port, (CASES / src).relative_to(ROOT).as_posix(), out, 640, 360, fit=fit, prof=prof)
         if not args:
             for name, (src, w, h) in FEATURES.items():
                 srcp = CASES / src

@@ -10,7 +10,9 @@
     "PCB",
     "CAD"
   ],
-  "level": "难",
+  "level": "easy",
+  "tier": "easy",
+  "tier_note": "Sonnet 一次通过，定 easy。",
   "verdict": [
     {
       "label": "可试做",
@@ -93,6 +95,25 @@
     ]
   },
   "steps": [
+    {
+      "label": "板子",
+      "title": "传感器小板：40 × 20 mm，两层，板厚 0.8 mm",
+      "text": [
+        "这是题里的传感器小板 `sensor_smd.kicad_pcb`。板框 40 × 20 mm，四角圆角，两层铜，文件里板厚 0.8 mm。",
+        "正面左侧是 9.4 mm 通孔 H2，右半是 U1（HX6286，SOT-23W）、R1（1k）、D1（LED RED），下方是 4.3 mm 的 M4 安装孔 H1；背面是 3 针排针 J1（1=/SIGNAL、2=VDD、3=GND）和焊接跳线 JP1（LED enable）。"
+      ],
+      "figrow": true,
+      "figures": [
+        {
+          "src": "img/splitflap/sensor_front.svg",
+          "caption": "**正面（F.Cu / F.SilkS）**。铜色是顶层走线和焊盘，浅色细线是丝印，白色文字是位号；左侧大孔是 H2，右半从中间到板边是 U1、R1、D1，下方是 H1。"
+        },
+        {
+          "src": "img/splitflap/sensor_back.svg",
+          "caption": "**背面（B.Cu）**。蓝色是底层走线和焊盘，白色文字是位号；背面只装 J1（3 针排针）和 JP1（LED enable 焊接跳线）两颗件。"
+        }
+      ]
+    },
     {
       "label": "改前",
       "title": "同一块参考解，换一个 KICAD_CONFIG_HOME 就从 100 掉到 95",
@@ -180,7 +201,7 @@
       "text": [
         [
           "W1–W5 权重是裁量值，要人工抽查后冻结。",
-          "难度暂记 hard，等首次探针试做再定。",
+          "建题时暂记 hard，后来 Sonnet 开发期试探一次通过，定 easy。",
           "只有磁铁孔、没有磁铁孔的激光版转鼓仍被放过（`rv_fa_layout_without_magnet`），下一轮再收。",
           "C5 依赖模块名，改名的合法做法会被误拒。",
           "运行器还没登记 alias；这一轮由 DeepSeek 改、建题侧自测，原复核者没有对 W5 做增量确认。"
@@ -201,5 +222,6 @@
     "data/continuation_20261120/ds_jobs_20261123/splitflap_r2/run1/output/out/matrix_compare.json",
     "https://github.com/scottbez1/splitflap"
   ],
-  "thumb": "img/splitflap/w3_env.svg"
+  "thumb": "img/splitflap/sensor_front.svg",
+  "thumb_kind": "render"
 }

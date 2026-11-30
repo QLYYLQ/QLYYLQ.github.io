@@ -17,7 +17,8 @@
   <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>af817cc6</span></div>
   <div class="eyebrow">第二轮的新问题 · Corne 分体键盘（foostan/crkbd）</div>
   <h1>Corne Cherry v4.1.0：TRRS 换 TRS 插座，模型把插座缺口填平了</h1>
-  <div class="chips"><span class="chip dom">PCB</span><span class="chip dom">外壳</span><span class="chip">难</span><span class="chip bad">插座装不上</span><span class="chip warn">复核被推翻</span></div>
+  <div class="chips"><span class="chip info">档位：待定</span><span class="chip dom">PCB</span><span class="chip dom">外壳</span><span class="chip">待定</span><span class="chip bad">插座装不上</span><span class="chip warn">复核被推翻</span></div>
+  <p class="tiernote">档位依据：目前没有实测的档位记录，档位待定。</p>
   <div class="text" style="display:grid;gap:10px"><p>题目取自 Corne 维护者的 v4.1.0 改版（PR #237）：停产的 4 极 TRRS 插座换成 3 极 TRS 插座 PJ-399B-6A，两半之间改成单线串口，用 GP13 读本侧 USB 有没有接主机来定主从，再修好沿长槽掰成 mini 版后板子失效的问题。Sonnet 的网表、DRC、主从检测和 mini 切割都做对了，15 条必需检查过了 14 条，唯一不过的 C04 要求插座本体落在板外，也就是保留插座下方的板边缺口。它把缺口整个填平了。</p>
 <p>Sonnet 复核员认为题面只说缺口“可以按新器件的需要修改”，手册也没画开槽，判 C04 太严。Opus 审计按手册侧视图核了尺寸：插座本体有 1.95 mm 在贴装面另一侧，比 1.6 mm 的板还厚，必须沉进缺口；填平后插座放不平、焊不上。复核结论被推翻，C04 保持 critical。审计另外查出一个检查没拦住的 major：主从检测的分压电阻太大，从机侧读低没有保证。</p></div>
 </header>

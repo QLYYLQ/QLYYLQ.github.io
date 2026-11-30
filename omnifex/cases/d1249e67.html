@@ -17,7 +17,8 @@
   <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>d1249e67</span></div>
   <div class="eyebrow">判分本身会出错 · LumenPnP 贴片机（opulo-inc/lumenpnp）</div>
   <h1>LumenPnP 主板 Rev03 升 Rev04：24 条检查全过，审计仍判误放行</h1>
-  <div class="chips"><span class="chip dom">PCB</span><span class="chip">难</span><span class="chip bad">检查放行了错误解</span><span class="chip warn">初判 24/24，补检查后 22/24</span></div>
+  <div class="chips"><span class="chip info">档位：待定</span><span class="chip dom">PCB</span><span class="chip">待定</span><span class="chip bad">检查放行了错误解</span><span class="chip warn">初判 24/24，补检查后 22/24</span></div>
+  <p class="tiernote">档位依据：目前没有实测的档位记录，档位待定。</p>
   <div class="text" style="display:grid;gap:10px"><p>这道题取自 LumenPnP 主板的一次真实改版（PR #607，Rev03 到 Rev04）：去掉 USB 集线器，只接 USB 也能让 3.3 V 逻辑上电，24 V 入口加保险丝，真空传感器换成 I2C 数字件，并让各轴的电机驱动 DIAG 信号可以接到限位输入。Sonnet 在 Rev03 工程上改，原理图层面做得相当完整，初判 24 条必需检查全部通过。</p>
 <p>Opus 审计逐条对着需求看，发现两处检查没有看到的问题：六路 DIAG 网在板上只接到一排远离驱动模块的单针排座，还是要手工飞线；XGZP6857D 压力传感器的手册是直插件，Sonnet 却画成了贴片焊盘。审计的结论是“误放行”。按审计的建议给 C10 和 C7 补了 PCB 几何要求后，这份解不再通过。解题者自己的交付说明里其实已经写了这两处不确定，只是检查没有去查。</p></div>
 </header>
@@ -31,7 +32,7 @@
 <div class="lesson"><div class="eyebrow">看点</div><p>初判全过的解并不都是对的。这里两处缺陷都是“电气上连通、物理上不成立”：网络名对了，但焊盘在 50 mm 之外，或者焊盘类型和手册相反。只看网表的检查拦不住，必须有人按需求原文和手册审一遍，再把发现的缺口补成检查。</p>
 <p>另一点是模型自己写的“不确定项”可以当审计的线索。Sonnet 在交付说明里承认过这两处，但检查链路没有读它。</p></div>
 <section><h3>出处</h3><div class="srcs"><span>C/d1249e67/trials/sonnet.json</span><span>C/d1249e67/trials/sonnet_v2.json</span><span>C/d1249e67/trials/sonnet_audit.json</span><span>C/d1249e67/trials/sonnet_report.json</span><span>C/d1249e67/checks/README.md</span><span>C/d1249e67/task.md</span><span>C/trials_wsA1_20261111.md</span><span><a href="https://github.com/opulo-inc/lumenpnp/pull/607">https://github.com/opulo-inc/lumenpnp/pull/607</a></span><span><a href="https://github.com/opulo-inc/lumenpnp/commit/d1249e678312f82c4dc14c7e33ab47b26d25fde9">https://github.com/opulo-inc/lumenpnp/commit/d1249e678312f82c4dc14c7e33ab47b26d25fde9</a></span></div><p class="muted" style="font-size:.84rem">C/ 指 Omnifex 工程里的 data/answer_mining_20261107/construct/；其余 data/ 路径相对项目根目录，为本地证据索引。原生文件渲染与按证据绘制的示意图在各图注中区分。</p></section>
-<nav class="pager"><span></span><a href="84e9e621.html"><span class="eyebrow">下一个</span><span>OnStep 控制板：先误拒，又改封装</span></a></nav>
+<nav class="pager"><a href="bonanza-fpc.html"><span class="eyebrow">上一个</span><span>30 脚 FPC 反接：两个变体都定 easy</span></a><a href="84e9e621.html"><span class="eyebrow">下一个</span><span>OnStep 控制板：先误拒，又改封装</span></a></nav>
 <footer class="site"><a href="./">全部案例</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
 <script>
 document.querySelectorAll('.compare input[type=range]').forEach(function (r) {

@@ -17,7 +17,8 @@
   <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>bonanza-fpc</span></div>
   <div class="eyebrow">第二轮的新问题 · bonanzaDisplay v2（Bitaxe 显示配件板）</div>
   <h1>30 脚 FPC 反接：Opus 从 3D 折弯推出 k→31−k，两个变体都定 easy</h1>
-  <div class="chips"><span class="chip dom">PCB</span><span class="chip">易</span><span class="chip info">两个变体 easy</span><span class="chip warn">Sonnet 首轮 24 飞线</span><span class="chip good">必须布完后 Sonnet 也过</span></div>
+  <div class="chips"><span class="chip good">档位：easy</span><span class="chip dom">PCB</span><span class="chip">易</span><span class="chip info">两个变体 easy</span><span class="chip warn">Sonnet 首轮 24 飞线</span><span class="chip good">必须布完后 Sonnet 也过</span></div>
+  <p class="tiernote">档位依据：Sonnet 也过了，两个变体都定 easy。</p>
   <div class="text" style="display:grid;gap:10px"><p>两个变体最终都定 easy：Sonnet 在允许留飞线时留了 24 条，改成必须布完后 75 步也布完了。bonanzaDisplay v2 是 Bitaxe 的 OLED 显示配件板，J1 是 30 脚 0.5 mm ZIF（JUSHUO AFC07-S30ECA-00），模块的 FPC 从正面穿过开槽插到背面。起点把 J1 焊盘 n 当成模块 pin n，实际模块 pin k 应落在焊盘 31−k 上，起点 30 个触点里 22 个不对（模块 VSS 上拿到 12 V，VCC 上拿到地）。</p>
 <p>两个变体同一份起点、材料和真值：hp_bonanza_fpc_flip 允许 J1 这一路留飞线，hp_bonanza_fpc_route 要求 unconnected 为 0，并允许挪两脚 R/C/L/D 无源件。判卷工具 judge.py 按物理触点逐个对真值，C1 管触点映射，C2 管 J1 和板框不动，C3 管一致性/DRC/ERC，C4 管其余连接和摆放。</p>
 <p>开发期试探、单次、Claude Code 子 agent（Opus）在 flip 题面下 102 次工具调用、2628 秒，从手册第 4 页和 3D 模型的折弯推出 k→31−k；Freerouting 一根 J1 信号都没布通，它自己写脚本把 13 根全部布完，unconnected 0，判卷通过；W1（pin-1 丝印点）挂。</p>
@@ -37,7 +38,7 @@
 <p>30 脚 FPC 加 13 路信号的扇出规模不够大，挡不住 Sonnet。布线题要成 mid 或 hard，得像 ip2366_ctrl 那样，芯片周边器件很密，摆放和布线要一起规划。</p>
 <p>判卷按物理触点判、把 C1 和 C3/W3 分开记，是这次能看清“映射对不对”和“布没布完”两件事的关键；如果只看 DRC，起点不改也能过 C3。</p></div>
 <section><h3>出处</h3><div class="srcs"><span>C/hp_bonanza_fpc_flip/PROBE.md</span><span>C/hp_bonanza_fpc_route/PROBE.md</span><span>C/hard_tasks_20261128/PROBE_LOG.md（末尾）</span><span>C/claude_trials/trial_runs.jsonl（bonanza 各行）</span></div><p class="muted" style="font-size:.84rem">C/ 指 Omnifex 工程里的 data/answer_mining_20261107/construct/；其余 data/ 路径相对项目根目录，为本地证据索引。原生文件渲染与按证据绘制的示意图在各图注中区分。</p></section>
-<nav class="pager"><a href="inj-alohamini-rail-web.html"><span class="eyebrow">上一个</span><span>注入题：一道横筋只在行程中段相撞</span></a><a href="peak-4.html"><span class="eyebrow">下一个</span><span>Peak 充电电路的电源路径</span></a></nav>
+<nav class="pager"><a href="a64-ddr-closure.html"><span class="eyebrow">上一个</span><span>A64 DDR：起点护线泄露修到 r4d</span></a><a href="d1249e67.html"><span class="eyebrow">下一个</span><span>LumenPnP Rev04：检查放行了错解</span></a></nav>
 <footer class="site"><a href="./">全部案例</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
 <script>
 document.querySelectorAll('.compare input[type=range]').forEach(function (r) {

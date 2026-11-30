@@ -17,7 +17,8 @@
   <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>glasgow</span></div>
   <div class="eyebrow">判分本身会出错 · Glasgow 接口板（GlasgowEmbedded/glasgow）revC0 → revC2</div>
   <h1>Glasgow revC0 四子项改版：端口 TVS、SYNC 电平转换、INA233、布线不退化</h1>
-  <div class="chips"><span class="chip dom">PCB</span><span class="chip">难</span><span class="chip warn">任务草案</span><span class="chip warn">checker_reviewed_once</span><span class="chip good">参考解 12/12</span><span class="chip warn">未正式试做</span><span class="chip bad">DS 6h 未过</span><span class="chip info">11-18 复核更正</span></div>
+  <div class="chips"><span class="chip warn">档位：mid</span><span class="chip dom">PCB</span><span class="chip">mid</span><span class="chip warn">任务草案</span><span class="chip warn">checker_reviewed_once</span><span class="chip good">参考解 12/12</span><span class="chip warn">未正式试做</span><span class="chip bad">DS 6h 未过</span><span class="chip info">11-18 复核更正</span></div>
+  <p class="tiernote">档位依据：按 11-27 的实测从 hard 改为 mid。</p>
   <div class="text" style="display:grid;gap:10px"><p>题目：Glasgow（iCE40 FPGA + FX2 的调试工具）revC0 已投产板，要改四件事：两个端口各加 2 颗 SP3012-06UTG TVS，SYNC 加 1 颗 SN74LVC1T45 电平转换，每个端口的电压监测换成 INA233 电压电流监测，改完 DRC 不退化。参考解是上游提交 <code>678b8972</code> 的 revC2 原板。</p>
 <p>状态：<code>draft</code> 题包，判分器 12 项 critical（C0、C1、P1a、P1b、P2a、P2b、P3a、P3b、P3c、P3d、P4a、P4b），一项不过就是 0 分。revC2 原板 12/12；before 和 DS 板各挂 P1a 到 P3d 共 8 项。11-18 复核时另造了 14 个故障样本，全部命中；11 个合理的替代做法全部没被误拒（其中 6 个只改了网表，没在真实铜皮上跑 DRC）。没有盲审，没有正式模型试做，<code>ready_for_model_trial</code> 的条件是受控试做、成绩不进榜。</p>
 <p>DeepSeek 跑了三轮，每轮 2 小时，合计约 6 小时，都是 0 分。第二、第三轮交付同一块板：207 个封装（改前 205），第三轮 DRC 未连接 0、短路 0、交叉 0，<code>clearance</code> 44、<code>hole_clearance</code> 121、<code>copper_edge_clearance</code> 0，三类合计 165（改前 169）。按新判分器重放，仍是同样的 8 项挂，所以还是 0。</p>
@@ -62,7 +63,7 @@
 <p>器件在位不等于拓扑对、连通对：TVS 看 I/O 脚覆盖，1T45 按功能，INA 看元件级检测链。</p>
 <p>图要能看出改了什么：同一窗口、高亮改动的件、标位号、有比例尺；3D 缺模型的件会让对照图误导，换成 2D。</p></div>
 <section><h3>出处</h3><div class="srcs"><span>C/678b8972/task.md</span><span>C/678b8972/status.json</span><span>C/678b8972/PACKAGE_REPORT_20261118b.md</span><span>C/678b8972/checks/README.md</span><span>C/678b8972/checks/results_20261118b/summary.json</span><span>data/continuation_20261118/glasgow_review/REPORT.md</span><span><a href="https://github.com/GlasgowEmbedded/glasgow">https://github.com/GlasgowEmbedded/glasgow</a></span></div><p class="muted" style="font-size:.84rem">C/ 指 Omnifex 工程里的 data/answer_mining_20261107/construct/；其余 data/ 路径相对项目根目录，为本地证据索引。原生文件渲染与按证据绘制的示意图在各图注中区分。</p></section>
-<nav class="pager"><a href="4916b729.html"><span class="eyebrow">上一个</span><span>X 轴改双电机：基线认错带轮</span></a><a href="ca263473.html"><span class="eyebrow">下一个</span><span>补全 19 英寸机架机箱：切片切在孔轴上</span></a></nav>
+<nav class="pager"><a href="peak-4.html"><span class="eyebrow">上一个</span><span>Peak 充电电路的电源路径</span></a><a href="moteus-c1.html"><span class="eyebrow">下一个</span><span>moteus c1：参考解 90.51，复核者的对抗样本找出 5 处误判</span></a></nav>
 <footer class="site"><a href="./">全部案例</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
 <script>
 document.querySelectorAll('.compare input[type=range]').forEach(function (r) {

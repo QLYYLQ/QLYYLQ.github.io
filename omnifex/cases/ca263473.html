@@ -17,7 +17,8 @@
   <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>ca263473</span></div>
   <div class="eyebrow">判分本身会出错 · SBC Case Builder（hominoids/SBC_Case_Builder）</div>
   <h1>SBC Case Builder：补全 19 英寸机架机箱（OpenSCAD）</h1>
-  <div class="chips"><span class="chip dom">CAD</span><span class="chip">难</span><span class="chip warn">初判 19/23</span><span class="chip good">修检查后通过</span></div>
+  <div class="chips"><span class="chip info">档位：待定</span><span class="chip dom">CAD</span><span class="chip">待定</span><span class="chip warn">初判 19/23</span><span class="chip good">修检查后通过</span></div>
+  <p class="tiernote">档位依据：目前没有实测的档位记录，档位待定。</p>
   <div class="text" style="display:grid;gap:10px"><p>这道题取自单板机外壳生成器 SBC Case Builder 的一次真实提交：主文件已经把 <code>rack</code>（19 英寸机架机箱）接进来了，但 <code>mod/case_rack.scad</code> 和 <code>lib/panel_clamp.scad</code> 两个文件还不存在，渲染出来是空的。要补的是机箱本体、分段紧固结构和一个小夹具零件。项目用 OpenSCAD 写，是代码 CAD。</p>
 <p>Sonnet 交的解可以渲染，1U 到 4U 都能出三件互不相连的壳体。初判 23 条必需检查过了 19 条。Sonnet 复核逐条看了 4 条失败，结论是全部出在检查上，用 Sonnet 的文件在修正后的条件下复算都通过。这道题的看点是几何检查对建模方式很敏感，切片要避开孔轴这类特殊位置。</p></div>
 </header>
@@ -34,7 +35,7 @@
 <div class="lesson"><div class="eyebrow">看点</div><p>这一例里模型没有错，错的是检查。三个问题都有共同点：判分用的是一个具体的测量动作，而题面只规定了结果。切片位置、用哪一件的壳高、六角槽要不要封闭，这些都是测量方式的选择，题面没有规定，合理的建模方式会因此被误拒。</p>
 <p>对几何类检查，较稳的做法是切面避开题面写明的特殊位置（孔轴、对称面、边线），在两侧各切一次；随参数变化的量要用各自配置自己的值，不要复用别的配置的；形状上的“封闭”“相切”要允许微小容差。这一道也说明复核这一步有用：4 条失败如果不复核，就会被记成模型做不到。</p></div>
 <section><h3>出处</h3><div class="srcs"><span>C/ca263473/trials/sonnet_review.json</span><span>C/ca263473/trials/sonnet.json</span><span>C/ca263473/trials/sonnet_v2.json</span><span>C/ca263473/trials/sonnet_report.json</span><span>C/ca263473/task.md</span><span>C/ca263473/checks/README.md</span><span>C/trials_wsA1_20261111.md</span><span><a href="https://github.com/hominoids/SBC_Case_Builder/commit/ca26347358e319c3a3fa052c0f685ecd69f8fab4">https://github.com/hominoids/SBC_Case_Builder/commit/ca26347358e319c3a3fa052c0f685ecd69f8fab4</a></span></div><p class="muted" style="font-size:.84rem">C/ 指 Omnifex 工程里的 data/answer_mining_20261107/construct/；其余 data/ 路径相对项目根目录，为本地证据索引。原生文件渲染与按证据绘制的示意图在各图注中区分。</p></section>
-<nav class="pager"><a href="glasgow.html"><span class="eyebrow">上一个</span><span>Glasgow 四子项：参考解 12/12，DS 三轮挂 8 项</span></a><a href="splitflap.html"><span class="eyebrow">下一个</span><span>splitflap：判分器被宿主 KiCad 配置带偏，同一块板 100 变 95</span></a></nav>
+<nav class="pager"><a href="4916b729.html"><span class="eyebrow">上一个</span><span>X 轴改双电机：基线认错带轮</span></a><a href="489f2861.html"><span class="eyebrow">下一个</span><span>Corne v3 升 v4：整板没布通</span></a></nav>
 <footer class="site"><a href="./">全部案例</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
 <script>
 document.querySelectorAll('.compare input[type=range]').forEach(function (r) {

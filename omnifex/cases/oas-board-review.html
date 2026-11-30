@@ -17,7 +17,8 @@
   <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>oas-board-review</span></div>
   <div class="eyebrow">第二轮的新问题 · OAS 空气质量与存在传感器（hubertciebiada/open-ambient-sensor）</div>
   <h1>OAS v0.51 投板前审板：Q1、雷达串口和 SEN66 线束各有一处缺陷</h1>
-  <div class="chips"><span class="chip dom">PCB</span><span class="chip dom">固件</span><span class="chip">mid</span><span class="chip good">Opus 100</span><span class="chip bad">Sonnet 0</span><span class="chip good">参考解 100</span><span class="chip warn">两处误收已修</span></div>
+  <div class="chips"><span class="chip warn">档位：mid</span><span class="chip dom">PCB</span><span class="chip dom">固件</span><span class="chip">mid</span><span class="chip good">Opus 100</span><span class="chip bad">Sonnet 0</span><span class="chip good">参考解 100</span><span class="chip warn">两处误收已修</span></div>
+  <p class="tiernote">档位依据：Opus 过、Sonnet 没过，定 mid。</p>
   <div class="text" style="display:grid;gap:10px"><p>结论：定档 mid。开发期单次、Claude Code 子 agent（Opus / Sonnet）的试探是 100 和 0：Opus 把三处都修了，Sonnet 只挂 C2——雷达仍在 GPIO16/17，GPIO17 被开发板上的 CP2102N 推挽 TXD 驱动。参考解 100。</p>
 <p>三处缺陷在不同层：Q1 源漏接反，J1 反接时体二极管绕过关断的沟道，+24V 轨到 −23.39 V；雷达串口占 GPIO16/17，DevKitM-1 板载 CP2102N 经 0 Ω 电阻接着这两个脚，桥由 3V3 供电；SEN66 的 JST GH 线两端壳体压在线排同一面，插合后模块 k 脚对板子 7−k 脚，电源脚对称，只有 SDA、SCL 互换。</p>
 <p>独立复核发现两处误收：反接时直接跨在电源上、前面没有保险丝的 TVS 撬棒被放过；DNP 件照样算进电路。另有一处判法没写进题面：反接按什么条件判、−0.3 V 从哪来只在判分器里。三处都改了：C1 增加“对地钳位件的电流要经过保险丝”，DNP 按没装判，判法约定补上反接条件和 r2b 的过流保护件口径。</p>

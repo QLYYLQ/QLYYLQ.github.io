@@ -19,7 +19,9 @@ spec.json:
     {"a": {"name_re": "Screw"}, "b": {"name_re": "Plate"}, "color": "#ff3d6e"}
   ],
   "list_parts": true,                          # 打印零件表（序号、名字、体积、包围盒），方便写选择器
-  "deflection": 0.05
+  "deflection": 0.05,
+  "keep_step_colors": false,                   # true：输入没写 color 的零件沿用 STEP 自带颜色
+  "merge_faces": false                         # true：GLB 里按零件合并面（元件多的板，压体积用）
 }
 """
 import json
@@ -89,7 +91,7 @@ def main():
             if spec.get("keep_bbox") and not bbox_hit(s, spec["keep_bbox"]):
                 continue
             parts.append([len(parts), (inp.get("label", "") + ":" if inp.get("label") else "") + name, s,
-                          volume(s), inp.get("color", "#b9c1c6")])
+                          volume(s), inp.get("color") or (None if spec.get("keep_step_colors") else "#b9c1c6")])
     for rule in spec.get("colors", []):
         for p in parts:
             if match(rule, p[0], p[1], p[3]):
@@ -101,7 +103,11 @@ def main():
                   % (i, name[-60:], v, b.min.X, b.min.Y, b.min.Z, b.max.X, b.max.Y, b.max.Z, c))
     out_shapes = []
     for i, name, s, v, c in parts:
-        s.color = Color(c)
+        if c is None:  # keep_step_colors：沿用 STEP 自带颜色，没有就用默认灰
+            if s.color is None:
+                s.color = Color("#b9c1c6")
+        else:
+            s.color = Color(c)
         s.label = name
         out_shapes.append(s)
     report = []
@@ -132,6 +138,14 @@ def main():
     comp = Compound(children=out_shapes)
     out = rp(spec["out"])
     os.makedirs(os.path.dirname(out), exist_ok=True)
+    if spec.get("merge_faces"):  # 带上百个元件的板：按零件合并面，GLB 能小很多
+        from OCP.RWGltf import RWGltf_CafWriter
+        _orig = RWGltf_CafWriter.SetForcedUVExport
+
+        def _forced_uv(self, value):
+            _orig(self, value)
+            self.SetMergeFaces(True)
+        RWGltf_CafWriter.SetForcedUVExport = _forced_uv
     d = spec.get("deflection", 0.05)
     export_gltf(comp, out, binary=True, linear_deflection=d, angular_deflection=0.3)
     print("wrote %s  %.0f KB  parts=%d" % (out, os.path.getsize(out) / 1024, len(parts)))

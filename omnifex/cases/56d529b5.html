@@ -17,7 +17,8 @@
   <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">案例</a><span>/</span><span>56d529b5</span></div>
   <div class="eyebrow">判分本身会出错 · NASA JPL Open Source Rover（nasa-jpl/open-source-rover）</div>
   <h1>NASA JPL 漫游车 Brain Board：题面把二极管方向写反了，解题者另有两处真错</h1>
-  <div class="chips"><span class="chip dom">PCB</span><span class="chip">难</span><span class="chip warn">题面有错</span><span class="chip warn">初判 16/18</span><span class="chip bad">有真错</span></div>
+  <div class="chips"><span class="chip info">档位：待定</span><span class="chip dom">PCB</span><span class="chip">待定</span><span class="chip warn">题面有错</span><span class="chip warn">初判 16/18</span><span class="chip bad">有真错</span></div>
+  <p class="tiernote">档位依据：目前没有实测的档位记录，档位待定。</p>
   <div class="text" style="display:grid;gap:10px"><p>这道题取自 NASA JPL 开源漫游车的一次真实提交（PR #396）：把原来单体的控制板拆成电机板和脑板（Brain Board），脑板承载树莓派 3B 的信号分线、三路急停（E-stop）汇总与指示、串口活动指示、LED 条和扩展口。改前快照只有旧版单体板（KiCad 5 格式），Sonnet 要新建脑板的 KiCad 原理图和双层 PCB，100 × 100 mm，位号、接口和网络关系在题面里逐条规定。</p>
 <p>初判 18 条必需检查过了 16 条，失败的是 C02（四个 M3 安装孔不构成矩形）和 C11（串口活动指示的二极管）。复核发现 C02 是解题者的真错，C11 则两头都有问题：题面把 1N4148 写成“阳极接串口线”，这种接法在物理上做不出脉冲展宽，检查和参考原理图也按这句话编，解题者照题面做反了；同时解题者确实少了一个基极电阻。题面已经改过，这道题要按新题面重跑，本页只记录第一次试做。</p></div>
 </header>

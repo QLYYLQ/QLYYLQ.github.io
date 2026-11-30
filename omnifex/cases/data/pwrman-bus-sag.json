@@ -11,6 +11,8 @@
     "电源"
   ],
   "level": "hard",
+  "tier": "hard",
+  "tier_note": "第二次 Opus 试探 0 分，Sonnet 也没过，定 hard。",
   "verdict": [
     {
       "label": "Opus 两次没过",
@@ -99,6 +101,24 @@
     ]
   },
   "steps": [
+    {
+      "label": "板子",
+      "title": "控制卡正面：4 层板，VIN 从 J1 进来",
+      "text": [
+        "Power Manifold 控制卡（`controller.kicad_pcb`，v0.4.1，2026-09-06）是本题量产构建用的板子：4 层，板框约 101.3 × 28.05 mm，主控是 RP2350A（U1）。",
+        "母线 VIN 接在左端的 J1；VIN 经 R13（120K）、R14（10K）分压，并由 C18（100nF）下拉后接 U1 的 42 脚（GPIO28/ADC2）。第二张图把这条路径上的元件和网络高亮出来。"
+      ],
+      "figures": [
+        {
+          "src": "img/pwrman-bus-sag/controller_front.svg",
+          "caption": "Power Manifold 控制卡正面整板渲染（`controller.kicad_pcb` v0.4.1，4 层，板框约 101.3 × 28.05 mm）。看左端 J1 的母线输入、中间的 RP2350（U1）和右端的 RJ45（J6）；铜色是顶层。"
+        },
+        {
+          "src": "img/pwrman-bus-sag/controller_vin.svg",
+          "caption": "同一块板的 VIN 分压与 C18 局部渲染：粉色高亮 R13（120K）、R14（10K）、C18（100nF），黄色是 /VIN 和 /GPIO28_ADC2 网络。看 J1 的 A2–A7 经 R13 到 U1 的 42 脚，R14 和 C18 并在 U1 左侧到地。"
+        }
+      ]
+    },
     {
       "label": "题面",
       "title": "控制卡加限流，要求写在固件里",
@@ -206,5 +226,7 @@
     "C/hp_pwrman_bus_sag/REPORT_r3.md",
     "C/hp_pwrman_bus_sag/task.md",
     "C/claude_trials/trial_runs.jsonl（bus_sag 各行）"
-  ]
+  ],
+  "thumb": "img/pwrman-bus-sag/controller_front.svg",
+  "thumb_kind": "render"
 }
