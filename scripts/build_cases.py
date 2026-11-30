@@ -305,8 +305,11 @@ def score_run(r, open_=True):
     if ts:
         lose = [i for i in ts["items"] if i["credit"] < 1 or i["status"] == "not_run"]
         full = [i for i in ts["items"] if i not in lose]
+        def got(i):  # 11-30 主会话：系数 < 1 但两位小数会显示成满分（如 0.9994 → "1/1"）时多给一位
+            p, m = fnum(i["points"], 2), fnum(i["points_max"], 2)
+            return ("%.3f" % i["points"]) if (i["credit"] < 1 and p == m) else p
         tl = "".join('<li><div class="it"><span class="cd">%s</span><b>%s</b><span class="chip %s">拿 %s/%s 分</span></div><p>%s</p></li>'
-                     % (html.escape(i["code"]), html.escape(i["name"]), "warn" if i["credit"] > 0 else "bad", fnum(i["points"], 2), fnum(i["points_max"], 2), inline(i.get("why", "")))
+                     % (html.escape(i["code"]), html.escape(i["name"]), "warn" if i["credit"] > 0 else "bad", got(i), fnum(i["points_max"], 2), inline(i.get("why", "")))
                      for i in lose)
         tpane = ('<div class="pane"><h4>品味 <span>%s/20</span></h4>%s%s%s</div>'
                  % (fnum(ts["points"]), meter(ts["score"], "taste"),
