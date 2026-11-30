@@ -29,6 +29,7 @@ TIERS = [
     ("待定", "档位待定", "还在试做，或只有估计、没有实测的档位记录。拿不准的一律放这里，不猜。"),
     ("非题目", "方法、校准和工具（不是题目）", "案例讲的是方法、工具核实或材料调研，没有档位。"),
 ]
+FOLDED_TIERS = {"待定"}
 TIER_TONE = {"hard": "bad", "mid": "warn", "easy": "good", "待定": "info", "非题目": None}
 TONES = {"good", "bad", "warn", "info"}
 
@@ -364,8 +365,12 @@ def build_index(cases):
                          '<span class="ttl">%s</span><span class="proj">%s</span><div class="chips">%s%s</div></div></a>'
                          % (c["id"], pic, html.escape(c["id"]), html.escape(c["short"]), html.escape(c["project"]),
                             doms, vs))
-        parts.append('<section class="cgroup"><h2>%s<span class="no">%d 例</span></h2><p>%s</p><div class="cards">%s</div></section>'
-                     % (html.escape(gname), len(cs), html.escape(gdesc), "".join(cards)))
+        grid = '<div class="cards">%s</div>' % "".join(cards)
+        if gid in FOLDED_TIERS:
+            # qly 11-29：待定案例默认折叠，首页先看 hard、mid、easy
+            grid = '<details class="fold"><summary>展开 %d 个待定案例</summary>%s</details>' % (len(cs), grid)
+        parts.append('<section class="cgroup"><h2>%s<span class="no">%d 例</span></h2><p>%s</p>%s</section>'
+                     % (html.escape(gname), len(cs), html.escape(gdesc), grid))
     parts.append('<footer class="site"><a href="../">Omnifex</a><a href="../progress.html">进展页</a><a href="../../">QLYYLQ</a></footer>')
     body = '<div class="wrap">%s</div>' % "\n".join(parts)
     return page("Omnifex 案例", body, "Omnifex 基准试做和题源案例，带原生文件渲染图。", 2)
