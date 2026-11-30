@@ -211,5 +211,189 @@
     "C/21dd5861/trials/sonnet_common.json",
     "C/21dd5861/task.md",
     "https://github.com/tzarc/keyboards/commit/21dd586153f70b0247c3c38f8a8070891e49041d"
-  ]
+  ],
+  "scoring": {
+    "runs": [
+      {
+        "key": "sonnet",
+        "label": "Sonnet 初判（检查修订前）",
+        "model": "Sonnet",
+        "harness": "Claude Code 子 agent（11-10 抽样试做，单次）",
+        "date": "2026-11-10",
+        "grader": "A 批旧判分器",
+        "source": "C/21dd5861/trials/sonnet.json",
+        "task": null,
+        "headline": true,
+        "critical": {
+          "passed": 22,
+          "total": 25,
+          "all_passed": false,
+          "score": 88.0,
+          "items": [
+            {
+              "id": "C01",
+              "code": "C01",
+              "name": "交付文件齐全可加载",
+              "status": "pass"
+            },
+            {
+              "id": "C02",
+              "code": "C02",
+              "name": "原理图电气规则无错",
+              "status": "pass"
+            },
+            {
+              "id": "C03",
+              "code": "C03",
+              "name": "布线规则与一致性无错",
+              "status": "pass"
+            },
+            {
+              "id": "C04",
+              "code": "C04",
+              "name": "板框外形与凸台尺寸",
+              "status": "pass"
+            },
+            {
+              "id": "C05",
+              "code": "C05",
+              "name": "四个安装孔位置",
+              "status": "pass"
+            },
+            {
+              "id": "C06",
+              "code": "C06",
+              "name": "轴体阵列位置与朝向",
+              "status": "pass"
+            },
+            {
+              "id": "C07",
+              "code": "C07",
+              "name": "每键都有贴片插座焊盘",
+              "status": "pass"
+            },
+            {
+              "id": "C08",
+              "code": "C08",
+              "name": "插座面与器件分布",
+              "status": "pass"
+            },
+            {
+              "id": "C09",
+              "code": "C09",
+              "name": "每键灯位与开孔",
+              "status": "pass"
+            },
+            {
+              "id": "C10",
+              "code": "C10",
+              "name": "灯链拓扑与首灯驱动",
+              "status": "pass"
+            },
+            {
+              "id": "C11",
+              "code": "C11",
+              "name": "灯电源限流开关",
+              "status": "pass"
+            },
+            {
+              "id": "C12",
+              "code": "C12",
+              "name": "USB数据线接主控",
+              "status": "pass"
+            },
+            {
+              "id": "C13",
+              "code": "C13",
+              "name": "USB接口静电保护",
+              "status": "pass"
+            },
+            {
+              "id": "C14",
+              "code": "C14",
+              "name": "USB-C两路下拉电阻",
+              "status": "pass"
+            },
+            {
+              "id": "C15",
+              "code": "C15",
+              "name": "稳压与去耦电容数量",
+              "status": "pass"
+            },
+            {
+              "id": "C16",
+              "code": "C16",
+              "name": "电压采样分压电路",
+              "status": "pass"
+            },
+            {
+              "id": "C17",
+              "code": "C17",
+              "name": "输入电流采样通路",
+              "status": "pass"
+            },
+            {
+              "id": "C18",
+              "code": "C18",
+              "name": "外部闪存接线与容量",
+              "status": "pass"
+            },
+            {
+              "id": "C19",
+              "code": "C19",
+              "name": "调试接口全部引出",
+              "status": "pass"
+            },
+            {
+              "id": "C20",
+              "code": "C20",
+              "name": "键网只接允许器件",
+              "status": "fail",
+              "why": "SW3 到 SW6 的信号网上还接了晶体管 Q1 到 Q4，检查因此判为不合格。案例正文里认定这是检查本身的问题。"
+            },
+            {
+              "id": "C21",
+              "code": "C21",
+              "name": "复位与启动按键电路",
+              "status": "pass"
+            },
+            {
+              "id": "C22",
+              "code": "C22",
+              "name": "组合键全按才触发",
+              "status": "fail",
+              "why": "组合键电路里有 Q1 到 Q5 这些仿真器不支持的有源器件，判分器无法自动验证，要求人工复核。案例正文里认定这是检查本身的问题。"
+            },
+            {
+              "id": "C23",
+              "code": "C23",
+              "name": "复位与启动时序",
+              "status": "fail",
+              "why": "同样因为组合键电路含 Q1 到 Q5 这些仿真器不支持的有源器件，判分器判不了，要求人工复核。案例正文里认定这是检查本身的问题。"
+            },
+            {
+              "id": "C24",
+              "code": "C24",
+              "name": "主控型号与引脚编号",
+              "status": "pass"
+            },
+            {
+              "id": "C25",
+              "code": "C25",
+              "name": "USB座位置与朝向",
+              "status": "pass"
+            }
+          ]
+        },
+        "taste": null,
+        "taste_note": "旧判分器只判通过与否，没有品味分",
+        "total": null,
+        "original": {
+          "score": null,
+          "rule": null,
+          "passed": false
+        }
+      }
+    ]
+  }
 }

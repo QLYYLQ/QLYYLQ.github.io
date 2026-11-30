@@ -205,5 +205,748 @@
     "C/b336996d/checks/README.md",
     "C/trials_wsA1_20261111.md",
     "https://github.com/CentyLab/PocketPD_HW"
-  ]
+  ],
+  "scoring": {
+    "runs": [
+      {
+        "key": "sonnet",
+        "label": "Sonnet 初判（检查修订前）",
+        "model": "Sonnet",
+        "harness": "Claude Code 子 agent（11-10 抽样试做，单次）",
+        "date": "2026-11-10",
+        "grader": "A 批旧判分器",
+        "source": "C/b336996d/trials/sonnet.json",
+        "task": null,
+        "headline": true,
+        "critical": {
+          "passed": 44,
+          "total": 56,
+          "all_passed": false,
+          "score": 78.57,
+          "items": [
+            {
+              "id": "G1",
+              "code": "G1",
+              "name": "工程文件与网表可读",
+              "status": "pass"
+            },
+            {
+              "id": "E1",
+              "code": "E1",
+              "name": "ERC 错误与规则设置",
+              "status": "pass"
+            },
+            {
+              "id": "E2",
+              "code": "E2",
+              "name": "未布通与短路检查",
+              "status": "pass"
+            },
+            {
+              "id": "E3",
+              "code": "E3",
+              "name": "DRC 下限复查",
+              "status": "pass"
+            },
+            {
+              "id": "E4",
+              "code": "E4",
+              "name": "铜层数与板厚",
+              "status": "pass"
+            },
+            {
+              "id": "F1.1",
+              "code": "F1.1",
+              "name": "SDA 总线连接",
+              "status": "fail",
+              "why": "判分器在 GPIO4 的 SDA 网络上没有找到 PD 控制器，只认到 INA226 和 OLED 排针。案例正文里认定这是检查本身的问题。"
+            },
+            {
+              "id": "F1.2",
+              "code": "F1.2",
+              "name": "SCL 总线连接",
+              "status": "fail",
+              "why": "判分器在 GPIO5 的 SCL 网络上没有找到 PD 控制器，只认到 INA226 和 OLED 排针。案例正文里认定这是检查本身的问题。"
+            },
+            {
+              "id": "F1.3",
+              "code": "F1.3",
+              "name": "编码器A相接GPIO19",
+              "status": "pass"
+            },
+            {
+              "id": "F1.4",
+              "code": "F1.4",
+              "name": "编码器B相接GPIO20",
+              "status": "pass"
+            },
+            {
+              "id": "F1.5",
+              "code": "F1.5",
+              "name": "编码器按压开关接线",
+              "status": "pass"
+            },
+            {
+              "id": "F1.6",
+              "code": "F1.6",
+              "name": "右键接 GPIO10",
+              "status": "pass"
+            },
+            {
+              "id": "F1.7",
+              "code": "F1.7",
+              "name": "左键接 GPIO11",
+              "status": "pass"
+            },
+            {
+              "id": "F7",
+              "code": "F7",
+              "name": "I2C 上拉电阻",
+              "status": "pass"
+            },
+            {
+              "id": "F2",
+              "code": "F2",
+              "name": "PD 控制器型号与地址",
+              "status": "fail",
+              "why": "判分器认不出 PD 控制器，报它“不是 AP33772”。案例正文里认定这是检查本身的问题。"
+            },
+            {
+              "id": "F3",
+              "code": "F3",
+              "name": "采样电阻接法",
+              "status": "pass"
+            },
+            {
+              "id": "F4",
+              "code": "F4",
+              "name": "INA226 电压检测接法",
+              "status": "pass"
+            },
+            {
+              "id": "F5",
+              "code": "F5",
+              "name": "VBUS 采样分压",
+              "status": "pass"
+            },
+            {
+              "id": "F8",
+              "code": "F8",
+              "name": "晶振与负载电容",
+              "status": "pass"
+            },
+            {
+              "id": "F9",
+              "code": "F9",
+              "name": "QSPI 闪存接线",
+              "status": "pass"
+            },
+            {
+              "id": "F10",
+              "code": "F10",
+              "name": "BOOT 按键拉低",
+              "status": "pass"
+            },
+            {
+              "id": "F11",
+              "code": "F11",
+              "name": "SWD 测试点覆盖",
+              "status": "pass"
+            },
+            {
+              "id": "F12",
+              "code": "F12",
+              "name": "USB 数据线串阻",
+              "status": "pass"
+            },
+            {
+              "id": "F13",
+              "code": "F13",
+              "name": "RUN 引脚上拉",
+              "status": "pass"
+            },
+            {
+              "id": "P1",
+              "code": "P1",
+              "name": "电源轨命名正确",
+              "status": "pass"
+            },
+            {
+              "id": "P2",
+              "code": "P2",
+              "name": "3V3 与 1V1 去耦",
+              "status": "pass"
+            },
+            {
+              "id": "P3",
+              "code": "P3",
+              "name": "稳压器输入接法",
+              "status": "pass"
+            },
+            {
+              "id": "P4.1",
+              "code": "P4.1",
+              "name": "PD 控制器供电脚",
+              "status": "fail",
+              "why": "判分器没找到 AP33772（型号里应含 AP33772），供电脚这一项无法量。案例正文里认定这是检查本身的问题。"
+            },
+            {
+              "id": "P4.2",
+              "code": "P4.2",
+              "name": "PD 控制器 CC 脚",
+              "status": "fail",
+              "why": "判分器没找到 AP33772（型号里应含 AP33772），CC 脚这一项无法量。案例正文里认定这是检查本身的问题。"
+            },
+            {
+              "id": "P4.3",
+              "code": "P4.3",
+              "name": "CC 下拉电阻",
+              "status": "fail",
+              "why": "判分器没找到 AP33772（型号里应含 AP33772），CC 下拉这一项无法量。案例正文里认定这是检查本身的问题。"
+            },
+            {
+              "id": "P4.4",
+              "code": "P4.4",
+              "name": "V5V 去耦电容",
+              "status": "fail",
+              "why": "判分器没找到 AP33772（型号里应含 AP33772），这一路去耦无法量。案例正文里认定这是检查本身的问题。"
+            },
+            {
+              "id": "P4.5",
+              "code": "P4.5",
+              "name": "V3VD 去耦电容",
+              "status": "fail",
+              "why": "判分器没找到 AP33772（型号里应含 AP33772），V3VD 去耦这一项无法量。案例正文里认定这是检查本身的问题。"
+            },
+            {
+              "id": "P4.6",
+              "code": "P4.6",
+              "name": "IFB 去耦电容",
+              "status": "fail",
+              "why": "判分器没找到 AP33772（型号里应含 AP33772），IFB 去耦这一项无法量。案例正文里认定这是检查本身的问题。"
+            },
+            {
+              "id": "P4.7",
+              "code": "P4.7",
+              "name": "OTP 温度检测",
+              "status": "fail",
+              "why": "判分器没找到 AP33772（型号里应含 AP33772），OTP 温度检测这一项无法量。案例正文里认定这是检查本身的问题。"
+            },
+            {
+              "id": "P5",
+              "code": "P5",
+              "name": "VBUS 引脚连接",
+              "status": "pass"
+            },
+            {
+              "id": "P6",
+              "code": "P6",
+              "name": "背靠背开关管",
+              "status": "pass"
+            },
+            {
+              "id": "P7",
+              "code": "P7",
+              "name": "使能控制路径",
+              "status": "pass"
+            },
+            {
+              "id": "P8",
+              "code": "P8",
+              "name": "控制路径下拉",
+              "status": "pass"
+            },
+            {
+              "id": "P9",
+              "code": "P9",
+              "name": "输出开关背靠背",
+              "status": "pass"
+            },
+            {
+              "id": "P10.1",
+              "code": "P10.1",
+              "name": "输出续流二极管",
+              "status": "pass"
+            },
+            {
+              "id": "P10.2",
+              "code": "P10.2",
+              "name": "输出端 TVS 保护",
+              "status": "pass"
+            },
+            {
+              "id": "P10.3",
+              "code": "P10.3",
+              "name": "USB 接口 ESD",
+              "status": "pass"
+            },
+            {
+              "id": "P11",
+              "code": "P11",
+              "name": "开关额定电流与驱动",
+              "status": "fail",
+              "why": "判分器把这一项转人工：Q1、Q2 的额定电流查不到，开关额定合计 0.0 A。"
+            },
+            {
+              "id": "M0",
+              "code": "M0",
+              "name": "安装孔与螺柱配准",
+              "status": "pass"
+            },
+            {
+              "id": "M1",
+              "code": "M1",
+              "name": "板边与内腔间隙",
+              "status": "pass"
+            },
+            {
+              "id": "M2",
+              "code": "M2",
+              "name": "底面不放元件",
+              "status": "pass"
+            },
+            {
+              "id": "M4",
+              "code": "M4",
+              "name": "USB-C 座对位",
+              "status": "pass"
+            },
+            {
+              "id": "M5",
+              "code": "M5",
+              "name": "编码器轴心对位",
+              "status": "pass"
+            },
+            {
+              "id": "M6",
+              "code": "M6",
+              "name": "香蕉座位置对位",
+              "status": "pass"
+            },
+            {
+              "id": "M7",
+              "code": "M7",
+              "name": "端子位置与极性",
+              "status": "pass"
+            },
+            {
+              "id": "M8",
+              "code": "M8",
+              "name": "XT60 端子对位",
+              "status": "pass"
+            },
+            {
+              "id": "M8p",
+              "code": "M8p",
+              "name": "XT60 极性方向",
+              "status": "pass"
+            },
+            {
+              "id": "M9",
+              "code": "M9",
+              "name": "簧片开关左右对位",
+              "status": "pass"
+            },
+            {
+              "id": "F6",
+              "code": "F6",
+              "name": "OLED 排针顺序",
+              "status": "pass"
+            },
+            {
+              "id": "M10",
+              "code": "M10",
+              "name": "OLED 排针位置",
+              "status": "fail",
+              "why": "排针行的 Y 与窗口相差 11.83 mm，落在判分要求的 8.0 到 11.5 mm 之外。"
+            },
+            {
+              "id": "M11",
+              "code": "M11",
+              "name": "BOOT 开关对位",
+              "status": "pass"
+            },
+            {
+              "id": "M12",
+              "code": "M12",
+              "name": "磁铁区无插件焊盘",
+              "status": "pass"
+            }
+          ]
+        },
+        "taste": null,
+        "taste_note": "旧判分器只判通过与否，没有品味分",
+        "total": null,
+        "original": {
+          "score": null,
+          "rule": null,
+          "passed": false
+        }
+      },
+      {
+        "key": "sonnet_v2",
+        "label": "Sonnet 同一份交付，修检查后重判",
+        "model": "Sonnet",
+        "harness": "Claude Code 子 agent（11-10 抽样试做，单次）",
+        "date": "2026-11-10",
+        "grader": "A 批旧判分器",
+        "source": "C/b336996d/trials/sonnet_v2.json",
+        "task": null,
+        "headline": false,
+        "critical": {
+          "passed": 55,
+          "total": 56,
+          "all_passed": false,
+          "score": 98.21,
+          "items": [
+            {
+              "id": "G1",
+              "code": "G1",
+              "name": "工程文件与网表可读",
+              "status": "pass"
+            },
+            {
+              "id": "E1",
+              "code": "E1",
+              "name": "ERC 错误与规则设置",
+              "status": "pass"
+            },
+            {
+              "id": "E2",
+              "code": "E2",
+              "name": "未布通与短路检查",
+              "status": "pass"
+            },
+            {
+              "id": "E3",
+              "code": "E3",
+              "name": "DRC 下限复查",
+              "status": "pass"
+            },
+            {
+              "id": "E4",
+              "code": "E4",
+              "name": "铜层数与板厚",
+              "status": "pass"
+            },
+            {
+              "id": "F1.1",
+              "code": "F1.1",
+              "name": "SDA 总线连接",
+              "status": "pass"
+            },
+            {
+              "id": "F1.2",
+              "code": "F1.2",
+              "name": "SCL 总线连接",
+              "status": "pass"
+            },
+            {
+              "id": "F1.3",
+              "code": "F1.3",
+              "name": "编码器A相接GPIO19",
+              "status": "pass"
+            },
+            {
+              "id": "F1.4",
+              "code": "F1.4",
+              "name": "编码器B相接GPIO20",
+              "status": "pass"
+            },
+            {
+              "id": "F1.5",
+              "code": "F1.5",
+              "name": "编码器按压开关接线",
+              "status": "pass"
+            },
+            {
+              "id": "F1.6",
+              "code": "F1.6",
+              "name": "右键接 GPIO10",
+              "status": "pass"
+            },
+            {
+              "id": "F1.7",
+              "code": "F1.7",
+              "name": "左键接 GPIO11",
+              "status": "pass"
+            },
+            {
+              "id": "F7",
+              "code": "F7",
+              "name": "I2C 上拉电阻",
+              "status": "pass"
+            },
+            {
+              "id": "F2",
+              "code": "F2",
+              "name": "PD 控制器型号与地址",
+              "status": "pass"
+            },
+            {
+              "id": "F3",
+              "code": "F3",
+              "name": "采样电阻接法",
+              "status": "pass"
+            },
+            {
+              "id": "F4",
+              "code": "F4",
+              "name": "INA226 电压检测接法",
+              "status": "pass"
+            },
+            {
+              "id": "F5",
+              "code": "F5",
+              "name": "VBUS 采样分压",
+              "status": "pass"
+            },
+            {
+              "id": "F8",
+              "code": "F8",
+              "name": "晶振与负载电容",
+              "status": "pass"
+            },
+            {
+              "id": "F9",
+              "code": "F9",
+              "name": "QSPI 闪存接线",
+              "status": "pass"
+            },
+            {
+              "id": "F10",
+              "code": "F10",
+              "name": "BOOT 按键拉低",
+              "status": "pass"
+            },
+            {
+              "id": "F11",
+              "code": "F11",
+              "name": "SWD 测试点覆盖",
+              "status": "pass"
+            },
+            {
+              "id": "F12",
+              "code": "F12",
+              "name": "USB 数据线串阻",
+              "status": "pass"
+            },
+            {
+              "id": "F13",
+              "code": "F13",
+              "name": "RUN 引脚上拉",
+              "status": "pass"
+            },
+            {
+              "id": "P1",
+              "code": "P1",
+              "name": "电源轨命名正确",
+              "status": "pass"
+            },
+            {
+              "id": "P2",
+              "code": "P2",
+              "name": "3V3 与 1V1 去耦",
+              "status": "pass"
+            },
+            {
+              "id": "P3",
+              "code": "P3",
+              "name": "稳压器输入接法",
+              "status": "pass"
+            },
+            {
+              "id": "P4.1",
+              "code": "P4.1",
+              "name": "PD 控制器供电脚",
+              "status": "pass"
+            },
+            {
+              "id": "P4.2",
+              "code": "P4.2",
+              "name": "PD 控制器 CC 脚",
+              "status": "pass"
+            },
+            {
+              "id": "P4.3",
+              "code": "P4.3",
+              "name": "CC 下拉电阻",
+              "status": "pass"
+            },
+            {
+              "id": "P4.4",
+              "code": "P4.4",
+              "name": "V5V 去耦电容",
+              "status": "pass"
+            },
+            {
+              "id": "P4.5",
+              "code": "P4.5",
+              "name": "V3VD 去耦电容",
+              "status": "pass"
+            },
+            {
+              "id": "P4.6",
+              "code": "P4.6",
+              "name": "IFB 去耦电容",
+              "status": "pass"
+            },
+            {
+              "id": "P4.7",
+              "code": "P4.7",
+              "name": "OTP 温度检测",
+              "status": "pass"
+            },
+            {
+              "id": "P5",
+              "code": "P5",
+              "name": "VBUS 引脚连接",
+              "status": "pass"
+            },
+            {
+              "id": "P6",
+              "code": "P6",
+              "name": "背靠背开关管",
+              "status": "pass"
+            },
+            {
+              "id": "P7",
+              "code": "P7",
+              "name": "使能控制路径",
+              "status": "pass"
+            },
+            {
+              "id": "P8",
+              "code": "P8",
+              "name": "控制路径下拉",
+              "status": "pass"
+            },
+            {
+              "id": "P9",
+              "code": "P9",
+              "name": "输出开关背靠背",
+              "status": "pass"
+            },
+            {
+              "id": "P10.1",
+              "code": "P10.1",
+              "name": "输出续流二极管",
+              "status": "pass"
+            },
+            {
+              "id": "P10.2",
+              "code": "P10.2",
+              "name": "输出端 TVS 保护",
+              "status": "pass"
+            },
+            {
+              "id": "P10.3",
+              "code": "P10.3",
+              "name": "USB 接口 ESD",
+              "status": "pass"
+            },
+            {
+              "id": "P11",
+              "code": "P11",
+              "name": "开关额定电流与驱动",
+              "status": "fail",
+              "why": "判分器把这一项转人工：Q1、Q2 的额定电流查不到，开关额定合计 0.0 A。"
+            },
+            {
+              "id": "M0",
+              "code": "M0",
+              "name": "安装孔与螺柱配准",
+              "status": "pass"
+            },
+            {
+              "id": "M1",
+              "code": "M1",
+              "name": "板边与内腔间隙",
+              "status": "pass"
+            },
+            {
+              "id": "M2",
+              "code": "M2",
+              "name": "底面不放元件",
+              "status": "pass"
+            },
+            {
+              "id": "M4",
+              "code": "M4",
+              "name": "USB-C 座对位",
+              "status": "pass"
+            },
+            {
+              "id": "M5",
+              "code": "M5",
+              "name": "编码器轴心对位",
+              "status": "pass"
+            },
+            {
+              "id": "M6",
+              "code": "M6",
+              "name": "香蕉座位置对位",
+              "status": "pass"
+            },
+            {
+              "id": "M7",
+              "code": "M7",
+              "name": "端子位置与极性",
+              "status": "pass"
+            },
+            {
+              "id": "M8",
+              "code": "M8",
+              "name": "XT60 端子对位",
+              "status": "pass"
+            },
+            {
+              "id": "M8p",
+              "code": "M8p",
+              "name": "XT60 极性方向",
+              "status": "pass"
+            },
+            {
+              "id": "M9",
+              "code": "M9",
+              "name": "簧片开关左右对位",
+              "status": "pass"
+            },
+            {
+              "id": "F6",
+              "code": "F6",
+              "name": "OLED 排针顺序",
+              "status": "pass"
+            },
+            {
+              "id": "M10",
+              "code": "M10",
+              "name": "OLED 排针位置",
+              "status": "pass"
+            },
+            {
+              "id": "M11",
+              "code": "M11",
+              "name": "BOOT 开关对位",
+              "status": "pass"
+            },
+            {
+              "id": "M12",
+              "code": "M12",
+              "name": "磁铁区无插件焊盘",
+              "status": "pass"
+            }
+          ]
+        },
+        "taste": null,
+        "taste_note": "旧判分器只判通过与否，没有品味分",
+        "total": null,
+        "original": {
+          "score": null,
+          "rule": null,
+          "passed": false
+        }
+      }
+    ]
+  }
 }

@@ -236,5 +236,373 @@
     "C/2e5d5574/task.md",
     "C/trials_wsA1_20261111.md",
     "https://github.com/torvalds/1590A/commit/2e5d557485637438dab0454d1d9a78cedf380de4"
-  ]
+  ],
+  "scoring": {
+    "runs": [
+      {
+        "key": "sonnet",
+        "label": "Sonnet 初判（检查修订前）",
+        "model": "Sonnet",
+        "harness": "Claude Code 子 agent（11-10 抽样试做，单次）",
+        "date": "2026-11-10",
+        "grader": "A 批旧判分器",
+        "source": "C/2e5d5574/trials/sonnet.json",
+        "task": null,
+        "headline": true,
+        "critical": {
+          "passed": 55,
+          "total": 56,
+          "all_passed": false,
+          "score": 98.21,
+          "items": [
+            {
+              "id": "C1.files",
+              "code": "C1.files",
+              "name": "交付文件与库齐全",
+              "status": "pass"
+            },
+            {
+              "id": "C1.load",
+              "code": "C1.load",
+              "name": "两块板都能载入",
+              "status": "pass"
+            },
+            {
+              "id": "C1.drc_B",
+              "code": "C1.drc_B",
+              "name": "底板设计规则无错",
+              "status": "pass"
+            },
+            {
+              "id": "C1.unconn_B",
+              "code": "C1.unconn_B",
+              "name": "底板没有未连接",
+              "status": "pass"
+            },
+            {
+              "id": "C2.parity_B",
+              "code": "C2.parity_B",
+              "name": "底板网表一致性",
+              "status": "pass"
+            },
+            {
+              "id": "C1.erc_B",
+              "code": "C1.erc_B",
+              "name": "底板电气规则无错",
+              "status": "pass"
+            },
+            {
+              "id": "C1.drc_E",
+              "code": "C1.drc_E",
+              "name": "效果板设计规则无错",
+              "status": "pass"
+            },
+            {
+              "id": "C1.unconn_E",
+              "code": "C1.unconn_E",
+              "name": "效果板没有未连接",
+              "status": "pass"
+            },
+            {
+              "id": "C2.parity_E",
+              "code": "C2.parity_E",
+              "name": "效果板网表一致性",
+              "status": "pass"
+            },
+            {
+              "id": "C1.erc_E",
+              "code": "C1.erc_E",
+              "name": "效果板电气规则无错",
+              "status": "pass"
+            },
+            {
+              "id": "C3.outline_B",
+              "code": "C3.outline_B",
+              "name": "底板板框闭合且在内",
+              "status": "pass"
+            },
+            {
+              "id": "C3.pads_inside_B",
+              "code": "C3.pads_inside_B",
+              "name": "底板焊盘都在板框内",
+              "status": "pass"
+            },
+            {
+              "id": "C3.outline_E",
+              "code": "C3.outline_E",
+              "name": "效果板板框闭合在内",
+              "status": "pass"
+            },
+            {
+              "id": "C3.pads_inside_E",
+              "code": "C3.pads_inside_E",
+              "name": "效果板焊盘都在框内",
+              "status": "pass"
+            },
+            {
+              "id": "C4.mate_pos",
+              "code": "C4.mate_pos",
+              "name": "板间连接器焊盘重合",
+              "status": "pass"
+            },
+            {
+              "id": "C4.mate_net",
+              "code": "C4.mate_net",
+              "name": "重合焊盘网络一致",
+              "status": "pass"
+            },
+            {
+              "id": "C4.sides",
+              "code": "C4.sides",
+              "name": "连接器所在面正确",
+              "status": "fail",
+              "why": "底板连接器判在正面、效果板连接器判在背面，检查因此判为不合格。"
+            },
+            {
+              "id": "C4.cross_count",
+              "code": "C4.cross_count",
+              "name": "跨板网络数量",
+              "status": "pass"
+            },
+            {
+              "id": "C5.box",
+              "code": "C5.box",
+              "name": "外壳参考封装放置",
+              "status": "pass"
+            },
+            {
+              "id": "C5.jack_in",
+              "code": "C5.jack_in",
+              "name": "输入插孔位置与朝向",
+              "status": "pass"
+            },
+            {
+              "id": "C5.jack_out",
+              "code": "C5.jack_out",
+              "name": "输出插孔位置与朝向",
+              "status": "pass"
+            },
+            {
+              "id": "C5.dc",
+              "code": "C5.dc",
+              "name": "电源座位置与朝向",
+              "status": "pass"
+            },
+            {
+              "id": "C5.pots",
+              "code": "C5.pots",
+              "name": "三个电位器位置",
+              "status": "pass"
+            },
+            {
+              "id": "C5.pot_value",
+              "code": "C5.pot_value",
+              "name": "电位器标称阻值",
+              "status": "pass"
+            },
+            {
+              "id": "C5.toggle",
+              "code": "C5.toggle",
+              "name": "拨动开关位置",
+              "status": "pass"
+            },
+            {
+              "id": "C5.led",
+              "code": "C5.led",
+              "name": "指示灯位置正确",
+              "status": "pass"
+            },
+            {
+              "id": "C5.stomp",
+              "code": "C5.stomp",
+              "name": "脚踏开关位置",
+              "status": "pass"
+            },
+            {
+              "id": "C6.u1",
+              "code": "C6.u1",
+              "name": "核心模块封装几何",
+              "status": "pass"
+            },
+            {
+              "id": "C6.lib_fp",
+              "code": "C6.lib_fp",
+              "name": "库封装焊盘与行距",
+              "status": "pass"
+            },
+            {
+              "id": "C6.agnd",
+              "code": "C6.agnd",
+              "name": "模拟地与数字地同网",
+              "status": "pass"
+            },
+            {
+              "id": "C6.pot_23",
+              "code": "C6.pot_23",
+              "name": "滑动端到焊盘23",
+              "status": "pass"
+            },
+            {
+              "id": "C6.pot_24",
+              "code": "C6.pot_24",
+              "name": "滑动端到焊盘24",
+              "status": "pass"
+            },
+            {
+              "id": "C6.pot_25",
+              "code": "C6.pot_25",
+              "name": "滑动端到焊盘25",
+              "status": "pass"
+            },
+            {
+              "id": "C6.pot_distinct",
+              "code": "C6.pot_distinct",
+              "name": "三个电位器各占一脚",
+              "status": "pass"
+            },
+            {
+              "id": "C6.sw",
+              "code": "C6.sw",
+              "name": "拨动开关接线正确",
+              "status": "pass"
+            },
+            {
+              "id": "C6.foot",
+              "code": "C6.foot",
+              "name": "脚踏开关接线正确",
+              "status": "pass"
+            },
+            {
+              "id": "C6.led",
+              "code": "C6.led",
+              "name": "指示灯驱动方式",
+              "status": "pass"
+            },
+            {
+              "id": "C7.pot_rail",
+              "code": "C7.pot_rail",
+              "name": "电位器两端接电源地",
+              "status": "pass"
+            },
+            {
+              "id": "C7.vin_reach",
+              "code": "C7.vin_reach",
+              "name": "电源不直通信号脚",
+              "status": "pass"
+            },
+            {
+              "id": "C7.3v3_isolated",
+              "code": "C7.3v3_isolated",
+              "name": "模拟电源与主电源隔离",
+              "status": "pass"
+            },
+            {
+              "id": "C8.buffer",
+              "code": "C8.buffer",
+              "name": "输入缓冲级存在",
+              "status": "pass"
+            },
+            {
+              "id": "C8.pass_R",
+              "code": "C8.pass_R",
+              "name": "输入无源通路隔离",
+              "status": "pass"
+            },
+            {
+              "id": "C8.tip_Z",
+              "code": "C8.tip_Z",
+              "name": "输入对地阻抗足够",
+              "status": "pass"
+            },
+            {
+              "id": "C9.out_path",
+              "code": "C9.out_path",
+              "name": "输出串联电阻通路",
+              "status": "pass"
+            },
+            {
+              "id": "C9.out_noshort",
+              "code": "C9.out_noshort",
+              "name": "输出端不短接电源地",
+              "status": "pass"
+            },
+            {
+              "id": "C9.sleeves_gnd",
+              "code": "C9.sleeves_gnd",
+              "name": "插孔套筒接地",
+              "status": "pass"
+            },
+            {
+              "id": "C10.dc_polarity",
+              "code": "C10.dc_polarity",
+              "name": "电源座极性与网络",
+              "status": "pass"
+            },
+            {
+              "id": "C10.protect",
+              "code": "C10.protect",
+              "name": "输入防反接保护",
+              "status": "pass"
+            },
+            {
+              "id": "C10.vin_caps",
+              "code": "C10.vin_caps",
+              "name": "电源输入电容总量",
+              "status": "pass"
+            },
+            {
+              "id": "C11.led_direct",
+              "code": "C11.led_direct",
+              "name": "指示灯不直连电源",
+              "status": "pass"
+            },
+            {
+              "id": "C11.led_R",
+              "code": "C11.led_R",
+              "name": "指示灯限流电阻",
+              "status": "pass"
+            },
+            {
+              "id": "C12.fpid",
+              "code": "C12.fpid",
+              "name": "封装名都不为空",
+              "status": "pass"
+            },
+            {
+              "id": "C12.refs_unique",
+              "code": "C12.refs_unique",
+              "name": "位号没有重复",
+              "status": "pass"
+            },
+            {
+              "id": "C12.lib",
+              "code": "C12.lib",
+              "name": "封装都能在库中找到",
+              "status": "pass"
+            },
+            {
+              "id": "C13.unchanged",
+              "code": "C13.unchanged",
+              "name": "原有文件未被改动",
+              "status": "pass"
+            },
+            {
+              "id": "C13.symbols",
+              "code": "C13.symbols",
+              "name": "库符号没有丢失",
+              "status": "pass"
+            }
+          ]
+        },
+        "taste": null,
+        "taste_note": "旧判分器只判通过与否，没有品味分",
+        "total": null,
+        "original": {
+          "score": null,
+          "rule": null,
+          "passed": false
+        }
+      }
+    ]
+  }
 }

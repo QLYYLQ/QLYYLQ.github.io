@@ -38,3 +38,18 @@
 叙述区分自动检查、复核、审计和本页重跑的结果。数字注明来源；证据矛盾要写明，不把“没跑”写成“通过”。新题源尚未试做时，直接说明材料和可出的题，不补造模型结果。
 
 图从原生文件生成，caption 先说明是什么，再指出看哪里。图片放 `img/<id>/`；尽量将单张 SVG 控制在 2.5 MB、单个 GLB 控制在 6 MB。案例卡片使用 `make_thumbs.py` 生成的 `thumb.jpg`，详情页保留原图。生成缩略图或 HTML 后，运行静态检查并用浏览器确认交互。
+
+## 评分字段 `scoring`（11-30）
+
+有开发期试做的案例带 `scoring.runs[]`，每次试做一条。**整个字段由脚本合成，人和模型都不手写数字**：数字来自 `site.py scores` 从判分输出里取出的 facts，文字（检查项短名、没过或没拿满的原因）来自评分作业。页面把必过和品味并排显示，同一个 0 到 100 的尺度。
+
+| 字段 | 内容 |
+| --- | --- |
+| `key`、`label`、`model`、`harness`、`date`、`grader`、`source`、`task` | 试做的标识、模型、外壳、日期、判分器版本、判分文件的公开写法；`task` 只在案例里混了对照题时写。 |
+| `headline` | 首页卡片标记取这一次。 |
+| `critical` | `passed`、`total`、`score`（通过数 ÷ 总数 × 100）、`all_passed`、`items[]`（`id`、`code`、`name` 中文短名、`status` 为 pass/fail/not_run、没过或没跑时有 `why`）。 |
+| `taste` | `score`（Σ权重×系数 ÷ Σ权重 × 100）、`points`（折成 20 分制的 a）、`points_max`（20）、`sum_weight`、`sum_weight_credit`、`items[]`（`weight`、`credit` 得分系数、`points`、`points_max`、系数小于 1 的项有 `why`）。旧判分器的试做是 `null`，并有 `taste_note`。 |
+| `total` | 合计（参考）：必过分和品味分的平均；缺一项时为 `null`。算法在 `scores_lib.combine_total`。 |
+| `original` | 判分器原来报的分（必过全过 80 底加品味 20 分，没全过 0），只放详情。 |
+
+`why` 写白话：说清这一项为什么没过、差多少，只用判分原文里已有的数，不算新数。通过只认必过全过；必过没过的交付，品味项照样计算、照样列出。

@@ -252,6 +252,122 @@ def thumb(c):
     return t
 
 
+# ---- 评分（11-30）：必过和品味两部分并排，同一个 0 到 100 的尺度。数字全部来自脚本取的 scoring 字段
+def fnum(x, nd=1):
+    if x is None:
+        return "—"
+    t = ("%." + str(nd) + "f") % x
+    return t.rstrip("0").rstrip(".") if "." in t else t
+
+
+def headline_run(c):
+    runs = (c.get("scoring") or {}).get("runs") or []
+    for r in runs:
+        if r.get("headline"):
+            return r
+    return runs[0] if runs else None
+
+
+def score_badge(r):
+    if not r:
+        return ""
+    ok = r["critical"]["all_passed"]
+    crit = "必过 %s %d/%d" % ("✓" if ok else "✗", r["critical"]["passed"], r["critical"]["total"])
+    tst = ("品味 %s/20" % fnum(r["taste"]["points"])) if r.get("taste") else "品味 —"
+    return '<span class="sbadge %s" title="开发期试探，单次；必过没全过时品味照常计算">%s · %s</span>' % ("ok" if ok else "no", crit, tst)
+
+
+def meter(pct, kind):
+    return '<div class="meter %s" role="img" aria-label="%s 分（满分 100）"><i style="width:%s%%"></i></div>' % (kind, fnum(pct), fnum(max(0, min(100, pct or 0)), 1))
+
+
+def stat(k, v, sub=""):
+    return '<div class="st"><span class="k">%s</span><span class="v">%s</span>%s</div>' % (k, v, ('<span class="sub">%s</span>' % sub) if sub else "")
+
+
+def score_run(r, open_=True):
+    cr, ts = r["critical"], r.get("taste")
+    ok = cr["all_passed"]
+    marker = '<span class="allpass %s">%s</span>' % ("ok" if ok else "no", "必过全过" if ok else "必过没全过")
+    stats = [stat("必过分", fnum(cr["score"]), "%d/%d 项通过" % (cr["passed"], cr["total"])),
+             stat("品味分", fnum(ts["score"]) if ts else "—", ("%s/20" % fnum(ts["points"])) if ts else "旧判分器没有"),
+             stat("合计（参考）", fnum(r.get("total")), "两者平均，只作参考" if r.get("total") is not None else "缺一项，不算"),
+             '<div class="st mark">%s</div>' % marker]
+    fails = [i for i in cr["items"] if i["status"] != "pass"]
+    okn = [i for i in cr["items"] if i["status"] == "pass"]
+    cl = "".join('<li><div class="it"><span class="cd">%s</span><b>%s</b><span class="chip %s">%s</span></div><p>%s</p></li>'
+                 % (html.escape(i["code"]), html.escape(i["name"]), "bad" if i["status"] == "fail" else "warn",
+                    "没过" if i["status"] == "fail" else "没有运行", inline(i.get("why", ""))) for i in fails)
+    cpane = ('<div class="pane"><h4>必过 <span>%d/%d</span></h4>%s%s%s</div>'
+             % (cr["passed"], cr["total"], meter(cr["score"], "crit"),
+                ('<ul class="why">%s</ul>' % cl) if fails else '<p class="muted">每一项都通过了。</p>',
+                ('<details class="okl"><summary>通过的 %d 项</summary><p>%s</p></details>' % (len(okn), "、".join(html.escape(i["name"]) for i in okn))) if okn else ""))
+    if ts:
+        lose = [i for i in ts["items"] if i["credit"] < 1 or i["status"] == "not_run"]
+        full = [i for i in ts["items"] if i not in lose]
+        tl = "".join('<li><div class="it"><span class="cd">%s</span><b>%s</b><span class="chip %s">拿 %s/%s 分</span></div><p>%s</p></li>'
+                     % (html.escape(i["code"]), html.escape(i["name"]), "warn" if i["credit"] > 0 else "bad", fnum(i["points"], 2), fnum(i["points_max"], 2), inline(i.get("why", "")))
+                     for i in lose)
+        tpane = ('<div class="pane"><h4>品味 <span>%s/20</span></h4>%s%s%s</div>'
+                 % (fnum(ts["points"]), meter(ts["score"], "taste"),
+                    ('<ul class="why">%s</ul>' % tl) if lose else '<p class="muted">每一项都拿满。</p>',
+                    ('<details class="okl"><summary>拿满的 %d 项</summary><p>%s</p></details>' % (len(full), "、".join(html.escape(i["name"]) for i in full))) if full else ""))
+    else:
+        tpane = '<div class="pane"><h4>品味 <span>—</span></h4><p class="muted">%s。</p></div>' % html.escape(r.get("taste_note") or "没有品味分")
+    og = r.get("original") or {}
+    det = ["判分器版本：%s" % html.escape(str(r.get("grader") or "未记录"))]
+    if og.get("score") is not None:
+        det.append("原计分（必过全过得 80 底，另加品味 20 分；有一项必过没过记 0）：%s" % fnum(og["score"], 2))
+    elif og.get("rule") is None:
+        det.append("原计分：旧判分器只给通过/不通过，没有分数")
+    det.append("出处：%s" % html.escape(r["source"]))
+    meta = " · ".join(x for x in [r["model"], r["harness"], r["date"], r.get("task")] if x)
+    return ('<div class="srun"><div class="srun-h"><b>%s</b><span class="muted">%s</span></div><div class="sstats">%s</div>'
+            '<div class="spanes">%s%s</div><details class="sdet"><summary>详情：原计分和出处</summary><p>%s</p></details></div>'
+            % (html.escape(r["label"]), html.escape(meta), "".join(stats), cpane, tpane, "<br>".join(det)))
+
+
+def scoring_section(c):
+    runs = (c.get("scoring") or {}).get("runs") or []
+    if not runs:
+        return ""
+    body = "".join(score_run(r) for r in runs)
+    return ('<section class="scoring"><h2><span class="no">评分</span>必过和品味分开看</h2>'
+            '<p class="muted">两部分用同一个 0 到 100 的尺度。必过分 = 必过项通过数 ÷ 总数；品味分 = 各品味项（权重 × 得分系数）之和 ÷ 权重之和，括号里是原来 20 分制的写法；'
+            '合计（参考）是两者的平均，只作参考，必过没全过时不清零。通过只认必过全过。必过没过的交付，品味照常计算、照常列出。数字都由脚本从判分输出里取出。开发期试探，单次，不是排行。</p>%s</section>' % body)
+
+
+def index_summary(cases):
+    rows, agg = [], []
+    for c in cases:
+        for r in (c.get("scoring") or {}).get("runs") or []:
+            ok = r["critical"]["all_passed"]
+            ts = r.get("taste")
+            rows.append('<tr><td><a href="%s.html">%s</a></td><td>%s</td><td>%s</td><td>%d/%d</td><td>%s</td><td>%s</td><td>%s</td></tr>'
+                        % (c["id"], html.escape(c["short"]), html.escape(r["label"]), chip("全过" if ok else "没全过", "good" if ok else "bad"),
+                           r["critical"]["passed"], r["critical"]["total"], fnum(r["critical"]["score"]),
+                           ("%s（%s/20）" % (fnum(ts["score"]), fnum(ts["points"]))) if ts else "—", fnum(r.get("total"))))
+            if ts:
+                agg.append((ok, ts["score"], ts["points"]))
+    if not rows:
+        return ""
+    n = len(agg)
+    k = sum(1 for a in agg if a[0])
+    mean = lambda xs: (sum(xs) / len(xs)) if xs else None
+    allt = [a[1] for a in agg]
+    pt = [a[1] for a in agg if a[0]]
+    ap = [a[2] for a in agg]
+    pp = [a[2] for a in agg if a[0]]
+    stats = "".join([stat("通过率（必过全过）", "%d/%d" % (k, n), fnum(100.0 * k / n) + "%" if n else ""),
+                     stat("所有交付的平均品味", fnum(mean(allt)), "%s/20" % fnum(mean(ap))),
+                     stat("通过交付的平均品味", fnum(mean(pt)), ("%s/20" % fnum(mean(pp))) if pp else "没有通过的交付")])
+    return ('<section class="cgroup"><h2>评分汇总<span class="no">%d 次试做</span></h2>'
+            '<p>下面三个口径只统计有品味分的新判分器试做（%d 次，含同一题的不同模型、不同轮次，判分器版本不完全相同）；A 批旧判分器的试做没有品味分，只列在表里。开发期试探、单次，不是排行。</p>'
+            '<div class="sstats">%s</div>'
+            '<div class="tablebox"><table class="stbl"><thead><tr><th>案例</th><th>试做</th><th>必过全过</th><th>必过</th><th>必过分</th><th>品味分</th><th>合计（参考）</th></tr></thead><tbody>%s</tbody></table></div></section>'
+            % (len(rows), n, stats, "".join(rows)))
+
+
 def build_case(c, prev, nxt):
     uid = 0
     tags = [chip("档位：" + c["tier"], TIER_TONE.get(c["tier"]))]
@@ -279,6 +395,7 @@ def build_case(c, prev, nxt):
             '<div><span class="v">%s%s</span><span class="k">%s</span></div>' % (
             inline(n["v"]), ("<small>/%s</small>" % inline(n["of"])) if n.get("of") else "", inline(n["k"]))
             for n in c["numbers"]))
+    parts.append(scoring_section(c)) if c.get("scoring") else None
     t = c.get("task")
     if t:
         rows = []
@@ -362,15 +479,16 @@ def build_index(cases):
             vs = "".join(chip(v["label"], v.get("tone")) for v in c.get("verdict", [])[:2])
             doms = "".join(chip(d, cls="dom") for d in c.get("domain", []))
             cards.append('<a class="card" href="%s.html">%s<div class="body"><span class="id">%s</span>'
-                         '<span class="ttl">%s</span><span class="proj">%s</span><div class="chips">%s%s</div></div></a>'
+                         '<span class="ttl">%s</span><span class="proj">%s</span><div class="chips">%s%s</div>%s</div></a>'
                          % (c["id"], pic, html.escape(c["id"]), html.escape(c["short"]), html.escape(c["project"]),
-                            doms, vs))
+                            doms, vs, score_badge(headline_run(c))))
         grid = '<div class="cards">%s</div>' % "".join(cards)
         if gid in FOLDED_TIERS:
             # qly 11-29：待定案例默认折叠，首页先看 hard、mid、easy
             grid = '<details class="fold"><summary>展开 %d 个待定案例</summary>%s</details>' % (len(cs), grid)
         parts.append('<section class="cgroup"><h2>%s<span class="no">%d 例</span></h2><p>%s</p>%s</section>'
                      % (html.escape(gname), len(cs), html.escape(gdesc), grid))
+    parts.append(index_summary(cases))
     parts.append('<footer class="site"><a href="../">Omnifex</a><a href="../progress.html">进展页</a><a href="../../">QLYYLQ</a></footer>')
     body = '<div class="wrap">%s</div>' % "\n".join(parts)
     return page("Omnifex 案例", body, "Omnifex 基准试做和题源案例，带原生文件渲染图。", 2)

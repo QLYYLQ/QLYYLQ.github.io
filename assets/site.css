@@ -189,3 +189,40 @@ footer.site a { color: var(--muted); }
   .pager a:last-child { text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+
+/* 评分：必过和品味并排，同一个 0 到 100 的尺度 */
+.sbadge { font-family: var(--font-data); font-size: 0.72rem; line-height: 1.3; padding: 4px 7px; margin-top: 2px; align-self: flex-start; }
+.sbadge.ok { background: var(--good-bg); color: var(--good); }
+.sbadge.no { background: var(--bad-bg); color: var(--bad); }
+.scoring { gap: 18px; }
+.srun { border: 1px solid var(--rule); background: var(--panel); padding: 18px; display: grid; gap: 16px; }
+.srun-h { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
+.srun-h .muted { font-size: 0.82rem; }
+.sstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.sstats .st { border: 1px solid var(--rule); padding: 8px 12px; display: grid; gap: 0; align-content: start; background: var(--paper); }
+.sstats .k { font-family: var(--font-data); font-size: 0.72rem; color: var(--muted); }
+.sstats .v { font-family: var(--font-display); font-size: 1.7rem; line-height: 1.2; }
+.sstats .sub { font-size: 0.78rem; color: var(--muted); }
+.sstats .mark { align-content: center; justify-items: start; }
+.allpass { font-family: var(--font-data); font-weight: 500; font-size: 0.9rem; padding: 6px 10px; }
+.allpass.ok { background: var(--good-bg); color: var(--good); }
+.allpass.no { background: var(--bad-bg); color: var(--bad); }
+.spanes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.pane { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.pane h4 { margin: 0; font-family: var(--font-display); font-size: 1.05rem; display: flex; gap: 10px; align-items: baseline; }
+.pane h4 span { font-family: var(--font-data); font-size: 0.86rem; color: var(--muted); font-weight: 500; }
+.meter { height: 10px; background: var(--rule); position: relative; }
+.meter i { display: block; height: 100%; }
+.meter.crit i { background: var(--mask); }
+.meter.taste i { background: var(--copper); }
+.why { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.why li { border-left: 3px solid var(--rule); padding-left: 10px; display: grid; gap: 3px; }
+.why .it { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.why .cd { font-family: var(--font-data); font-size: 0.74rem; color: var(--muted); }
+.why p { font-size: 0.88rem; max-width: none; color: var(--ink); }
+.okl summary, .sdet summary { cursor: pointer; font-size: 0.86rem; color: var(--muted); }
+.okl p, .sdet p { font-size: 0.84rem; color: var(--muted); max-width: none; margin-top: 6px; }
+.stbl { font-size: 0.84rem; }
+.stbl td:nth-child(n+3), .stbl th:nth-child(n+3) { white-space: nowrap; }
+.stbl td, .stbl th { padding-inline: 8px; }
+@media (max-width: 720px) { .spanes { grid-template-columns: 1fr; } .sstats .v { font-size: 1.4rem; } }

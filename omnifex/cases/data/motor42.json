@@ -238,5 +238,204 @@
     "https://github.com/peng-zhihui/Dummy-Robot"
   ],
   "thumb": "img/motor42/board_front.svg",
-  "thumb_kind": "render"
+  "thumb_kind": "render",
+  "scoring": {
+    "runs": [
+      {
+        "key": "ds",
+        "label": "DeepSeek",
+        "model": "DeepSeek",
+        "harness": "DeepSeek 参考外壳（开发期试探，单次）",
+        "date": "2026-11-16",
+        "grader": "pilot-20261116-v3-quality",
+        "source": "C/motor42/grade.json",
+        "task": null,
+        "headline": true,
+        "critical": {
+          "passed": 14,
+          "total": 26,
+          "all_passed": false,
+          "score": 53.85,
+          "items": [
+            {
+              "id": "P21_native_project_rules",
+              "code": "P21",
+              "name": "不改动设计规则强度",
+              "status": "pass"
+            },
+            {
+              "id": "P01_protected_components",
+              "code": "P01",
+              "name": "保留原有器件",
+              "status": "pass"
+            },
+            {
+              "id": "P02_protected_connections",
+              "code": "P02",
+              "name": "保留原有连接",
+              "status": "pass"
+            },
+            {
+              "id": "P03_outline_layers",
+              "code": "P03",
+              "name": "板框与层序不变",
+              "status": "pass"
+            },
+            {
+              "id": "P04_aux_spi_pinout",
+              "code": "P04",
+              "name": "新增 SPI 接口针序",
+              "status": "fail",
+              "why": "新增 SPI 接口的 1、2、3、4、5、6 脚和 SH1、SH2 屏蔽脚全部没有通过针序检查。"
+            },
+            {
+              "id": "P14_connector_geometry",
+              "code": "P14",
+              "name": "连接器焊盘几何",
+              "status": "fail",
+              "why": "连接器几何检查里 1、2、3、4、5、6 脚和 SH1、SH2 都是缺失，没有找到对应的连接器几何。"
+            },
+            {
+              "id": "P05_independent_chip_selects",
+              "code": "P05",
+              "name": "片选与总线信号独立",
+              "status": "fail",
+              "why": "板载编码器保留了，但片选和总线信号没有做到各自独立。"
+            },
+            {
+              "id": "P06_uart_analog_pinout",
+              "code": "P06",
+              "name": "串口模拟口针序",
+              "status": "fail",
+              "why": "改成串口加模拟编码器后，1、2、3、5 脚的针序检查没有通过。"
+            },
+            {
+              "id": "P07_reference_source",
+              "code": "P07",
+              "name": "参考电压源拓扑",
+              "status": "fail",
+              "why": "TL431 的 DBZ 拓扑没有通过，判分器列出的供电支路为空，没有找到可用的参考源接法。"
+            },
+            {
+              "id": "P20_feeder_power_budget",
+              "code": "P20",
+              "name": "限流电阻功率预算",
+              "status": "fail",
+              "why": "最不利供电功耗是空值，没有算出结果；声明的限流电阻额定功率是 0.063 W。"
+            },
+            {
+              "id": "P18_declared_installation_geometry",
+              "code": "P18",
+              "name": "安装几何与新增件",
+              "status": "fail",
+              "why": "安装几何检查发现多出 R11、R12、R13 三个不受支持的元件，模板比对本身没有不一致。"
+            },
+            {
+              "id": "P17_reference_dynamic_fixture",
+              "code": "P17",
+              "name": "参考源动态仿真",
+              "status": "fail",
+              "why": "参考源的动态夹具没有运行，因为声明的参考拓扑和直流前提没有满足。"
+            },
+            {
+              "id": "P08_retired_usb_stub",
+              "code": "P08",
+              "name": "退役 USB 网络无残留",
+              "status": "fail",
+              "why": "退役的 USB 网络上还挂着 R13.1 和 R12.1 两个焊盘，没有清理干净。"
+            },
+            {
+              "id": "P09_preserved_pad_geometry",
+              "code": "P09",
+              "name": "原有焊盘几何不变",
+              "status": "pass"
+            },
+            {
+              "id": "P12_new_pad_collision",
+              "code": "P12",
+              "name": "新增焊盘不碰撞",
+              "status": "pass"
+            },
+            {
+              "id": "P19_new_pads_inside_board",
+              "code": "P19",
+              "name": "新增焊盘在板内",
+              "status": "pass"
+            },
+            {
+              "id": "P13_decorative_copper_preserved",
+              "code": "P13",
+              "name": "保留装饰铜字",
+              "status": "pass"
+            },
+            {
+              "id": "P10_routed_connections",
+              "code": "P10",
+              "name": "连接实际布通",
+              "status": "pass"
+            },
+            {
+              "id": "P11_electrical_drc_4mil",
+              "code": "P11",
+              "name": "电气间距规则",
+              "status": "pass"
+            },
+            {
+              "id": "P22_copper_inside_physical_board",
+              "code": "P22",
+              "name": "铜皮不出板框",
+              "status": "pass"
+            },
+            {
+              "id": "P15_source_manufacturing",
+              "code": "P15",
+              "name": "可制造性规则",
+              "status": "pass"
+            },
+            {
+              "id": "S01_native_schematic_parity",
+              "code": "S01",
+              "name": "原理图与 PCB 一致",
+              "status": "pass"
+            },
+            {
+              "id": "S02_native_erc",
+              "code": "S02",
+              "name": "原理图电气规则",
+              "status": "fail",
+              "why": "原生 ERC 没有通过；判分范围是新增或无法归属的错误，摘录里只列出被接受的原有电源网络错误，没有给出具体的新增项。"
+            },
+            {
+              "id": "M01_component_bodies",
+              "code": "M01",
+              "name": "新增件实体模型",
+              "status": "not_run",
+              "why": "没有运行，因为声明的元件和安装前提没有满足，属于依赖失败。"
+            },
+            {
+              "id": "M02_external_insertion_path",
+              "code": "M02",
+              "name": "外部插接通道",
+              "status": "not_run",
+              "why": "没有运行，因为声明的元件和安装前提没有满足，属于依赖失败。"
+            },
+            {
+              "id": "Z01_full_task_calibration",
+              "code": "Z01",
+              "name": "整题验收校准",
+              "status": "pass"
+            }
+          ]
+        },
+        "taste": null,
+        "taste_note": "判分器在必过项没过时没有计算品味项",
+        "total": null,
+        "original": {
+          "score": 0,
+          "rule": "必过全过得 80 底，另加品味 20 分；有一项必过没过记 0",
+          "passed": false
+        }
+      }
+    ]
+  }
 }

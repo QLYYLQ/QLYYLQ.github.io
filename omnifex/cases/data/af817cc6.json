@@ -227,5 +227,127 @@
     "C/af817cc6/grader_notes.json",
     "https://github.com/foostan/crkbd/pull/237",
     "https://github.com/foostan/crkbd/commit/af817cc610bf369fbeaaeac256309425c60d6f2b"
-  ]
+  ],
+  "scoring": {
+    "runs": [
+      {
+        "key": "sonnet",
+        "label": "Sonnet 初判（检查修订前）",
+        "model": "Sonnet",
+        "harness": "Claude Code 子 agent（11-10 抽样试做，单次）",
+        "date": "2026-11-10",
+        "grader": "A 批旧判分器",
+        "source": "C/af817cc6/trials/sonnet.json",
+        "task": null,
+        "headline": true,
+        "critical": {
+          "passed": 14,
+          "total": 15,
+          "all_passed": false,
+          "score": 93.33,
+          "items": [
+            {
+              "id": "C01_trs_three_conductor",
+              "code": "C01",
+              "name": "两半 TRS 三触点网络",
+              "status": "pass"
+            },
+            {
+              "id": "C02_footprint_fits_pj399b",
+              "code": "C02",
+              "name": "封装与手册焊盘拟合",
+              "status": "pass"
+            },
+            {
+              "id": "C03_jack_position_kept",
+              "code": "C03",
+              "name": "插座位置和轴线不变",
+              "status": "pass"
+            },
+            {
+              "id": "C04_notch_fits_body",
+              "code": "C04",
+              "name": "插座本体落在板外",
+              "status": "fail",
+              "why": "J2 和 rJ2 的本体矩形都与板子交叠 73.800 mm²，没有通过“插座本体落在板外”的要求。"
+            },
+            {
+              "id": "C05_outline_slots_holes_unchanged",
+              "code": "C05",
+              "name": "板框缺口孔位不变",
+              "status": "pass"
+            },
+            {
+              "id": "C06_split_data_gp12",
+              "code": "C06",
+              "name": "两半数据线接 GP12",
+              "status": "pass"
+            },
+            {
+              "id": "C07_vbus_sense_dc",
+              "code": "C07",
+              "name": "GP13 主从检测电平",
+              "status": "pass"
+            },
+            {
+              "id": "C08_power_path",
+              "code": "C08",
+              "name": "供电通路电压正常",
+              "status": "pass"
+            },
+            {
+              "id": "C10_mini_cut_connectivity",
+              "code": "C10",
+              "name": "掰断后地仍连通",
+              "status": "pass"
+            },
+            {
+              "id": "C11_drc_parity",
+              "code": "C11",
+              "name": "DRC 与改前一致",
+              "status": "pass"
+            },
+            {
+              "id": "C12_erc",
+              "code": "C12",
+              "name": "ERC 不比改前多",
+              "status": "pass"
+            },
+            {
+              "id": "C13_regression_netlist",
+              "code": "C13",
+              "name": "原有网表未改变",
+              "status": "pass"
+            },
+            {
+              "id": "C14_fixed_parts_positions",
+              "code": "C14",
+              "name": "固定器件位置不变",
+              "status": "pass"
+            },
+            {
+              "id": "C15_library_footprint",
+              "code": "C15",
+              "name": "库封装与手册一致",
+              "status": "pass"
+            },
+            {
+              "id": "C16_version_marking",
+              "code": "C16",
+              "name": "丝印版本号一致",
+              "status": "pass"
+            }
+          ]
+        },
+        "taste": null,
+        "taste_note": "旧判分器只判通过与否，没有品味分",
+        "total": null,
+        "original": {
+          "score": null,
+          "rule": null,
+          "passed": false
+        }
+      }
+    ]
+  }
 }

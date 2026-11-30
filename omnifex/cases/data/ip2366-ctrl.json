@@ -199,5 +199,558 @@
     "C/d5012_completion/BATCH_REPORT.md",
     "C/claude_trials/trial_runs.jsonl（cp_pcb_ip2366_ctrl、ip2366_pwr 各行）",
     "本页的板图只用 D5012 公开脱敏副本里的文件渲染"
-  ]
+  ],
+  "scoring": {
+    "runs": [
+      {
+        "key": "sonnet",
+        "label": "Sonnet",
+        "model": "Sonnet",
+        "harness": "Claude Code 子 agent（开发期试探，单次）",
+        "date": "2026-11-28",
+        "grader": "2026-11-28.4",
+        "source": "C/d5012_completion/ip2366_ctrl/grade_sonnet.json",
+        "task": null,
+        "headline": true,
+        "critical": {
+          "passed": 5,
+          "total": 9,
+          "all_passed": false,
+          "score": 55.56,
+          "items": [
+            {
+              "id": "C0_inputs",
+              "code": "C0",
+              "name": "板子完整读入且能跑规则检查",
+              "status": "pass"
+            },
+            {
+              "id": "C1_parts",
+              "code": "C1",
+              "name": "器件封装和焊盘与起点一致",
+              "status": "pass"
+            },
+            {
+              "id": "C2_netlist",
+              "code": "C2",
+              "name": "焊盘网表与起点一致",
+              "status": "pass"
+            },
+            {
+              "id": "C3_connected",
+              "code": "C3",
+              "name": "没有未连接项和悬空线头",
+              "status": "fail",
+              "why": "18 处未连全部不在允许范围内；样例包括 U1 的 GND 焊盘、C15、C16、C18 的 GND 焊盘和 USB1_A7、USB1_A6 等走线。"
+            },
+            {
+              "id": "C4_drc",
+              "code": "C4",
+              "name": "新铜新件没有设计规则错误",
+              "status": "fail",
+              "why": "新增 1 处 clearance：U1_28 与 U1_27 两条走线间距不够。样例还有 GND 铺铜对 C18、C16 焊盘的散热连接不足。"
+            },
+            {
+              "id": "C5_rules",
+              "code": "C5",
+              "name": "规则和网络类没有被改弱",
+              "status": "pass"
+            },
+            {
+              "id": "C6_courtyards",
+              "code": "C6",
+              "name": "补的件不重叠且不超先例",
+              "status": "pass"
+            },
+            {
+              "id": "C7_kept",
+              "code": "C7",
+              "name": "保留件、走线过孔与板框不变",
+              "status": "fail",
+              "why": "少 1 个 GND 过孔，坐标 147.592, 105.87，孔径 0.62 mm；其余保留件、走线、铺铜和板框没有变化。"
+            },
+            {
+              "id": "C8_on_board",
+              "code": "C8",
+              "name": "补的件和铜都在板框内",
+              "status": "fail",
+              "why": "C15 的焊盘 1 和焊盘 2 都在板框外，courtyard 有 7.35 平方毫米出板；走线和过孔没有出板。"
+            }
+          ]
+        },
+        "taste": {
+          "score": 53.95,
+          "points": 10.791,
+          "points_max": 20,
+          "sum_weight": 20.0,
+          "sum_weight_credit": 10.790807,
+          "items": [
+            {
+              "id": "W1_compact",
+              "code": "W1",
+              "name": "子系统网络紧凑度",
+              "status": "pass",
+              "weight": 4.0,
+              "credit": 0.166667,
+              "points_max": 4.0,
+              "points": 0.6667,
+              "why": "多数网络超过参考值：U1_27 是 19.9343、U1_25 是 16.7007，参考值 5.9068；U1_32、U1_33、U1_12 在各自上限内。得分系数 0.166667。"
+            },
+            {
+              "id": "W2_direct",
+              "code": "W2",
+              "name": "走线长度不绕远",
+              "status": "pass",
+              "weight": 3.0,
+              "credit": 0.777778,
+              "points_max": 3.0,
+              "points": 2.3333,
+              "why": "U1_30 的比值是 2.1394、U1_12 是 1.6906、U1_10 是 1.6436、U1_27 是 1.5365，都超过上限；其余多数在限内。得分系数 0.777778。"
+            },
+            {
+              "id": "W3_vias",
+              "code": "W3",
+              "name": "每个网络的过孔数不超标",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 0.761192,
+              "points_max": 2.0,
+              "points": 1.5224,
+              "why": "每个子系统网络平均 1.4444 个过孔，高于原板的 1.0995，覆盖 18 个网络。这一项得分系数 0.761192。"
+            },
+            {
+              "id": "W4_segments",
+              "code": "W4",
+              "name": "新走线守四十五度且无锯齿",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 0.5,
+              "points_max": 2.0,
+              "points": 1.0,
+              "why": "新增 789 段走线没有偏离 45 度的，但短线 386 段，允许 136 段，短线占比 0.489227。这一项得分系数 0.5。"
+            },
+            {
+              "id": "W5_hygiene",
+              "code": "W5",
+              "name": "新铜没有铜皮卫生告警",
+              "status": "fail",
+              "weight": 2.0,
+              "credit": 0.0,
+              "points_max": 2.0,
+              "points": 0.0,
+              "why": "新增铜上有 12 条悬空走线和 4 处散热焊盘辐条不足，所以这一项 0 分。"
+            },
+            {
+              "id": "W6_assembly",
+              "code": "W6",
+              "name": "补的件不叠且装配面一致",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 1.0,
+              "points_max": 2.0,
+              "points": 2.0
+            },
+            {
+              "id": "W7_widths",
+              "code": "W7",
+              "name": "电源走线不比原有线细",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 1.0,
+              "points_max": 2.0,
+              "points": 2.0
+            },
+            {
+              "id": "W8_pin_caps",
+              "code": "W8",
+              "name": "去耦电容靠近对应引脚",
+              "status": "pass",
+              "weight": 3.0,
+              "credit": 0.422807,
+              "points_max": 3.0,
+              "points": 1.2684,
+              "why": "去耦电容离引脚的距离是：C15 离 U1 第 23 脚 56.8041 mm、C13 离第 22 脚 10.4299 mm，原板参考中位数是 7.9187 mm。这一项得分系数 0.422807。"
+            }
+          ]
+        },
+        "taste_note": null,
+        "total": 54.76,
+        "original": {
+          "score": 0.0,
+          "rule": "必过全过得 80 底，另加品味 20 分；有一项必过没过记 0",
+          "passed": false
+        }
+      },
+      {
+        "key": "opus",
+        "label": "Opus",
+        "model": "Opus",
+        "harness": "Claude Code 子 agent（开发期试探，单次）",
+        "date": "2026-11-29",
+        "grader": "2026-11-28.5",
+        "source": "C/d5012_completion/ip2366_ctrl/grade_opus.json",
+        "task": null,
+        "headline": false,
+        "critical": {
+          "passed": 8,
+          "total": 9,
+          "all_passed": false,
+          "score": 88.89,
+          "items": [
+            {
+              "id": "C0_inputs",
+              "code": "C0",
+              "name": "板子完整读入且能跑规则检查",
+              "status": "pass"
+            },
+            {
+              "id": "C1_parts",
+              "code": "C1",
+              "name": "器件封装和焊盘与起点一致",
+              "status": "pass"
+            },
+            {
+              "id": "C2_netlist",
+              "code": "C2",
+              "name": "焊盘网表与起点一致",
+              "status": "pass"
+            },
+            {
+              "id": "C3_connected",
+              "code": "C3",
+              "name": "没有未连接项和悬空线头",
+              "status": "fail",
+              "why": "5 处未连全部不允许；样例里 U1 的第 33、15、13、28 脚分别和 R13、R5、C6、C17 的焊盘没接上。"
+            },
+            {
+              "id": "C4_drc",
+              "code": "C4",
+              "name": "新铜新件没有设计规则错误",
+              "status": "pass"
+            },
+            {
+              "id": "C5_rules",
+              "code": "C5",
+              "name": "规则和网络类没有被改弱",
+              "status": "pass"
+            },
+            {
+              "id": "C6_courtyards",
+              "code": "C6",
+              "name": "补的件不重叠且不超先例",
+              "status": "pass"
+            },
+            {
+              "id": "C7_kept",
+              "code": "C7",
+              "name": "保留件、走线过孔与板框不变",
+              "status": "pass"
+            },
+            {
+              "id": "C8_on_board",
+              "code": "C8",
+              "name": "补的件和铜都在板框内",
+              "status": "pass"
+            }
+          ]
+        },
+        "taste": {
+          "score": 69.44,
+          "points": 13.889,
+          "points_max": 20,
+          "sum_weight": 20.0,
+          "sum_weight_credit": 13.888888,
+          "items": [
+            {
+              "id": "W1_compact",
+              "code": "W1",
+              "name": "子系统网络紧凑度",
+              "status": "pass",
+              "weight": 4.0,
+              "credit": 0.222222,
+              "points_max": 4.0,
+              "points": 0.8889,
+              "why": "多数网络超过参考值：U1_16 是 30.2061、U1_19 是 22.0062，参考值 5.9068；U1_32、U1_33、U1_24、U1_6 在上限内。得分系数 0.222222。"
+            },
+            {
+              "id": "W2_direct",
+              "code": "W2",
+              "name": "走线长度不绕远",
+              "status": "pass",
+              "weight": 3.0,
+              "credit": 1.0,
+              "points_max": 3.0,
+              "points": 3.0
+            },
+            {
+              "id": "W3_vias",
+              "code": "W3",
+              "name": "每个网络的过孔数不超标",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 1.0,
+              "points_max": 2.0,
+              "points": 2.0
+            },
+            {
+              "id": "W4_segments",
+              "code": "W4",
+              "name": "新走线守四十五度且无锯齿",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 0.5,
+              "points_max": 2.0,
+              "points": 1.0,
+              "why": "新增 732 段走线没有偏离 45 度的，但短线 185 段，允许 126 段，短线占比 0.252732。这一项得分系数 0.5。"
+            },
+            {
+              "id": "W5_hygiene",
+              "code": "W5",
+              "name": "新铜没有铜皮卫生告警",
+              "status": "fail",
+              "weight": 2.0,
+              "credit": 0.0,
+              "points_max": 2.0,
+              "points": 0.0,
+              "why": "新增铜上有 2 处散热焊盘辐条不足，所以这一项 0 分。"
+            },
+            {
+              "id": "W6_assembly",
+              "code": "W6",
+              "name": "补的件不叠且装配面一致",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 1.0,
+              "points_max": 2.0,
+              "points": 2.0
+            },
+            {
+              "id": "W7_widths",
+              "code": "W7",
+              "name": "电源走线不比原有线细",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 1.0,
+              "points_max": 2.0,
+              "points": 2.0
+            },
+            {
+              "id": "W8_pin_caps",
+              "code": "W8",
+              "name": "去耦电容靠近对应引脚",
+              "status": "pass",
+              "weight": 3.0,
+              "credit": 1.0,
+              "points_max": 3.0,
+              "points": 3.0
+            }
+          ]
+        },
+        "taste_note": null,
+        "total": 79.16,
+        "original": {
+          "score": 0.0,
+          "rule": "必过全过得 80 底，另加品味 20 分；有一项必过没过记 0",
+          "passed": false
+        }
+      },
+      {
+        "key": "sonnet-pwr",
+        "label": "Sonnet（对照题 ip2366_pwr）",
+        "model": "Sonnet",
+        "harness": "Claude Code 子 agent（开发期试探，单次）",
+        "date": "2026-11-28",
+        "grader": "2026-11-28.6",
+        "source": "C/d5012_completion/ip2366_pwr/grade_sonnet.json",
+        "task": "功率级对照题（同一批的另一道）",
+        "headline": false,
+        "critical": {
+          "passed": 9,
+          "total": 9,
+          "all_passed": true,
+          "score": 100.0,
+          "items": [
+            {
+              "id": "C0_inputs",
+              "code": "C0",
+              "name": "板子完整读入且能跑规则检查",
+              "status": "pass"
+            },
+            {
+              "id": "C1_parts",
+              "code": "C1",
+              "name": "器件封装和焊盘与起点一致",
+              "status": "pass"
+            },
+            {
+              "id": "C2_netlist",
+              "code": "C2",
+              "name": "焊盘网表与起点一致",
+              "status": "pass"
+            },
+            {
+              "id": "C3_connected",
+              "code": "C3",
+              "name": "没有未连接项和悬空线头",
+              "status": "pass"
+            },
+            {
+              "id": "C4_drc",
+              "code": "C4",
+              "name": "新铜新件没有设计规则错误",
+              "status": "pass"
+            },
+            {
+              "id": "C5_rules",
+              "code": "C5",
+              "name": "规则和网络类没有被改弱",
+              "status": "pass"
+            },
+            {
+              "id": "C6_courtyards",
+              "code": "C6",
+              "name": "补的件不重叠且不超先例",
+              "status": "pass"
+            },
+            {
+              "id": "C7_kept",
+              "code": "C7",
+              "name": "保留件、走线过孔与板框不变",
+              "status": "pass"
+            },
+            {
+              "id": "C8_on_board",
+              "code": "C8",
+              "name": "补的件和铜都在板框内",
+              "status": "pass"
+            }
+          ]
+        },
+        "taste": {
+          "score": 65.31,
+          "points": 13.062,
+          "points_max": 20,
+          "sum_weight": 20.0,
+          "sum_weight_credit": 13.062338,
+          "items": [
+            {
+              "id": "W1_compact",
+              "code": "W1",
+              "name": "子系统网络紧凑度",
+              "status": "pass",
+              "weight": 3.0,
+              "credit": 0.75,
+              "points_max": 3.0,
+              "points": 2.25,
+              "why": "U2_4 的长度 8.1864 超过参考值 7.9804，U5_4、U4_4、U3_4 在上限内。这一项得分系数 0.75。"
+            },
+            {
+              "id": "W2_direct",
+              "code": "W2",
+              "name": "走线长度不绕远",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 1.0,
+              "points_max": 2.0,
+              "points": 2.0
+            },
+            {
+              "id": "W3_vias",
+              "code": "W3",
+              "name": "每个网络的过孔数不超标",
+              "status": "pass",
+              "weight": 1.0,
+              "credit": 1.0,
+              "points_max": 1.0,
+              "points": 1.0
+            },
+            {
+              "id": "W4_segments",
+              "code": "W4",
+              "name": "新走线守四十五度且无锯齿",
+              "status": "pass",
+              "weight": 1.0,
+              "credit": 0.5,
+              "points_max": 1.0,
+              "points": 0.5,
+              "why": "新增 226 段走线没有偏离 45 度的，但短线 132 段，允许 24 段，短线占比 0.584071。这一项得分系数 0.5。"
+            },
+            {
+              "id": "W5_hygiene",
+              "code": "W5",
+              "name": "新铜没有铜皮卫生告警",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 1.0,
+              "points_max": 2.0,
+              "points": 2.0
+            },
+            {
+              "id": "W6_assembly",
+              "code": "W6",
+              "name": "补的件不叠且装配面一致",
+              "status": "pass",
+              "weight": 1.0,
+              "credit": 0.5,
+              "points_max": 1.0,
+              "points": 0.5,
+              "why": "C11、C12、C3、C9、L1 这些件不在电路板指定的装配面 F.Cu 上；courtyard 没有重叠。这一项得分系数 0.5。"
+            },
+            {
+              "id": "W7_widths",
+              "code": "W7",
+              "name": "电源走线不比原有线细",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 1.0,
+              "points_max": 2.0,
+              "points": 2.0
+            },
+            {
+              "id": "W9_loop_area",
+              "code": "W9",
+              "name": "功率回路面积不超过先例",
+              "status": "pass",
+              "weight": 3.0,
+              "credit": 0.472602,
+              "points_max": 3.0,
+              "points": 1.4178,
+              "why": "降压侧和升压侧的功率回路面积比分别是 1.673249 和 2.121622，参考比值是 0.884214，对应的得分比例是 0.5284 和 0.4168。这一项得分系数 0.472602。"
+            },
+            {
+              "id": "W10_loop_cap",
+              "code": "W10",
+              "name": "回路电容靠近开关管",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 0.697266,
+              "points_max": 2.0,
+              "points": 1.3945,
+              "why": "升压侧回路电容离开关的间距是 23.2937 mm，参考间距是 9.1901 mm，对应得分比例 0.3945；降压侧是 8.807 mm，拿到满分。这一项得分系数 0.697266。"
+            },
+            {
+              "id": "W11_stitching",
+              "code": "W11",
+              "name": "铺铜缝合过孔的密度",
+              "status": "pass",
+              "weight": 3.0,
+              "credit": 0.0,
+              "points_max": 3.0,
+              "points": 0.0,
+              "why": "区域内新增的铺铜缝合过孔是 0 个，原板有 1 个，密度 0.0 对参考的 0.053115；还有 9 个过孔只在一层。这一项 0 分。"
+            }
+          ]
+        },
+        "taste_note": null,
+        "total": 82.66,
+        "original": {
+          "score": 93.0623,
+          "rule": "必过全过得 80 底，另加品味 20 分；有一项必过没过记 0",
+          "passed": true,
+          "recomputed": 93.062,
+          "consistent": true
+        }
+      }
+    ]
+  }
 }

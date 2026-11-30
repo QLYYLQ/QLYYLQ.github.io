@@ -255,5 +255,345 @@
     "C/picolink_mcu/trial_runs_lines.jsonl（native_completion、native_completion_r2 各行）",
     "C/picolink_mcu/PROBE_FIRST.md",
     "C/picolink_mcu/PROBE_LOG_lines.md"
-  ]
+  ],
+  "scoring": {
+    "runs": [
+      {
+        "key": "opus-r1",
+        "label": "Opus 第 1 次",
+        "model": "Opus",
+        "harness": "Claude Code 子 agent（开发期试探，单次）",
+        "date": "2026-11-29",
+        "grader": "2026-11-29.9",
+        "source": "C/picolink_mcu/grade_r1.json",
+        "task": null,
+        "headline": false,
+        "critical": {
+          "passed": 8,
+          "total": 9,
+          "all_passed": false,
+          "score": 88.89,
+          "items": [
+            {
+              "id": "C0_inputs",
+              "code": "C0",
+              "name": "板子完整读入且能跑规则检查",
+              "status": "pass"
+            },
+            {
+              "id": "C1_parts",
+              "code": "C1",
+              "name": "器件封装和焊盘与起点一致",
+              "status": "pass"
+            },
+            {
+              "id": "C2_netlist",
+              "code": "C2",
+              "name": "焊盘网表与起点一致",
+              "status": "pass"
+            },
+            {
+              "id": "C3_connected",
+              "code": "C3",
+              "name": "没有未连接项和悬空线头",
+              "status": "fail",
+              "why": "交卷还有 4 处未连，全部不允许。样例里包括多对 GND_F 铺铜孤岛，以及 GPIO28 从走线到 U101 第 36 脚的一段。"
+            },
+            {
+              "id": "C4_drc",
+              "code": "C4",
+              "name": "新铜新件没有设计规则错误",
+              "status": "pass"
+            },
+            {
+              "id": "C5_rules",
+              "code": "C5",
+              "name": "规则和网络类没有被改弱",
+              "status": "pass"
+            },
+            {
+              "id": "C6_courtyards",
+              "code": "C6",
+              "name": "补的件不重叠且不超先例",
+              "status": "pass"
+            },
+            {
+              "id": "C7_kept",
+              "code": "C7",
+              "name": "保留件、走线过孔与板框不变",
+              "status": "pass"
+            },
+            {
+              "id": "C8_on_board",
+              "code": "C8",
+              "name": "补的件和铜都在板框内",
+              "status": "pass"
+            }
+          ]
+        },
+        "taste": {
+          "score": 81.23,
+          "points": 16.245,
+          "points_max": 20,
+          "sum_weight": 20.0,
+          "sum_weight_credit": 16.245253,
+          "items": [
+            {
+              "id": "W1_compact",
+              "code": "W1",
+              "name": "子系统网络紧凑度",
+              "status": "pass",
+              "weight": 4.0,
+              "credit": 1.0,
+              "points_max": 4.0,
+              "points": 4.0
+            },
+            {
+              "id": "W2_direct",
+              "code": "W2",
+              "name": "走线长度不绕远",
+              "status": "pass",
+              "weight": 3.0,
+              "credit": 0.714286,
+              "points_max": 3.0,
+              "points": 2.1429,
+              "why": "USB_DM_MCU 的走线长度与焊盘最小生成树之比是 1.6987，USB_DP_MCU 是 3.181，都超过上限；其余网络在限内。这一项得分系数 0.714286。"
+            },
+            {
+              "id": "W3_vias",
+              "code": "W3",
+              "name": "每个网络的过孔数不超标",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 1.0,
+              "points_max": 2.0,
+              "points": 2.0
+            },
+            {
+              "id": "W4_segments",
+              "code": "W4",
+              "name": "新走线守四十五度且无锯齿",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 0.5,
+              "points_max": 2.0,
+              "points": 1.0,
+              "why": "新增 599 段走线里有 29 段不在 45 度方向，允许 43 段；短线 135 段，允许 52 段。这一项得分系数 0.5。"
+            },
+            {
+              "id": "W5_hygiene",
+              "code": "W5",
+              "name": "新铜没有铜皮卫生告警",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 1.0,
+              "points_max": 2.0,
+              "points": 2.0
+            },
+            {
+              "id": "W6_assembly",
+              "code": "W6",
+              "name": "补的件不叠且装配面一致",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 1.0,
+              "points_max": 2.0,
+              "points": 2.0
+            },
+            {
+              "id": "W7_widths",
+              "code": "W7",
+              "name": "电源走线不比原有线细",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 1.0,
+              "points_max": 2.0,
+              "points": 2.0
+            },
+            {
+              "id": "W8_pin_caps",
+              "code": "W8",
+              "name": "去耦电容靠近对应引脚",
+              "status": "pass",
+              "weight": 3.0,
+              "credit": 0.367465,
+              "points_max": 3.0,
+              "points": 1.1024,
+              "why": "去耦电容离引脚的距离大于手册值：U101 第 5 脚旁 C106 是 1.6465 mm、手册值 1.0735 mm，第 41 脚旁 C110 是 2.0374 mm、手册值 1.0735 mm。这一项得分系数 0.367465。"
+            }
+          ]
+        },
+        "taste_note": null,
+        "total": 85.06,
+        "original": {
+          "score": 0.0,
+          "rule": "必过全过得 80 底，另加品味 20 分；有一项必过没过记 0",
+          "passed": false
+        }
+      },
+      {
+        "key": "opus-r2",
+        "label": "Opus 第 2 次",
+        "model": "Opus",
+        "harness": "Claude Code 子 agent（开发期试探，单次）",
+        "date": "2026-11-29",
+        "grader": "2026-11-29.10",
+        "source": "C/picolink_mcu/grade_r2.json",
+        "task": null,
+        "headline": true,
+        "critical": {
+          "passed": 8,
+          "total": 9,
+          "all_passed": false,
+          "score": 88.89,
+          "items": [
+            {
+              "id": "C0_inputs",
+              "code": "C0",
+              "name": "板子完整读入且能跑规则检查",
+              "status": "pass"
+            },
+            {
+              "id": "C1_parts",
+              "code": "C1",
+              "name": "器件封装和焊盘与起点一致",
+              "status": "pass"
+            },
+            {
+              "id": "C2_netlist",
+              "code": "C2",
+              "name": "焊盘网表与起点一致",
+              "status": "pass"
+            },
+            {
+              "id": "C3_connected",
+              "code": "C3",
+              "name": "没有未连接项和悬空线头",
+              "status": "fail",
+              "why": "交卷还有 7 处未连，全部不允许，其中 GPIO27、SWCLK、SWD 是起点就悬空的保留线头。另有 +3V3 和 GPIO28、GPIO33 等未连。"
+            },
+            {
+              "id": "C4_drc",
+              "code": "C4",
+              "name": "新铜新件没有设计规则错误",
+              "status": "pass"
+            },
+            {
+              "id": "C5_rules",
+              "code": "C5",
+              "name": "规则和网络类没有被改弱",
+              "status": "pass"
+            },
+            {
+              "id": "C6_courtyards",
+              "code": "C6",
+              "name": "补的件不重叠且不超先例",
+              "status": "pass"
+            },
+            {
+              "id": "C7_kept",
+              "code": "C7",
+              "name": "保留件、走线过孔与板框不变",
+              "status": "pass"
+            },
+            {
+              "id": "C8_on_board",
+              "code": "C8",
+              "name": "补的件和铜都在板框内",
+              "status": "pass"
+            }
+          ]
+        },
+        "taste": {
+          "score": 83.21,
+          "points": 16.643,
+          "points_max": 20,
+          "sum_weight": 20.0,
+          "sum_weight_credit": 16.642918,
+          "items": [
+            {
+              "id": "W2_direct",
+              "code": "W2",
+              "name": "走线长度不绕远",
+              "status": "pass",
+              "weight": 5.0,
+              "credit": 0.857143,
+              "points_max": 5.0,
+              "points": 4.2857,
+              "why": "USB_DM_MCU 的走线长度与焊盘最小生成树之比是 1.7641，超过上限；其余网络在限内。这一项得分系数 0.857143。"
+            },
+            {
+              "id": "W3_vias",
+              "code": "W3",
+              "name": "每个网络的过孔数不超标",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 1.0,
+              "points_max": 2.0,
+              "points": 2.0
+            },
+            {
+              "id": "W4_segments",
+              "code": "W4",
+              "name": "新走线守四十五度且无锯齿",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 0.858974,
+              "points_max": 2.0,
+              "points": 1.7179,
+              "why": "新增 369 段走线里有 38 段不在 45 度方向，允许 27 段；短线 12 段，允许 32 段。这一项得分系数 0.858974。"
+            },
+            {
+              "id": "W5_hygiene",
+              "code": "W5",
+              "name": "新铜没有铜皮卫生告警",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 1.0,
+              "points_max": 2.0,
+              "points": 2.0
+            },
+            {
+              "id": "W6_assembly",
+              "code": "W6",
+              "name": "补的件不叠且装配面一致",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 1.0,
+              "points_max": 2.0,
+              "points": 2.0
+            },
+            {
+              "id": "W7_widths",
+              "code": "W7",
+              "name": "电源走线不比原有线细",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 1.0,
+              "points_max": 2.0,
+              "points": 2.0
+            },
+            {
+              "id": "W8_pin_caps",
+              "code": "W8",
+              "name": "去耦电容靠近对应引脚",
+              "status": "pass",
+              "weight": 5.0,
+              "credit": 0.527851,
+              "points_max": 5.0,
+              "points": 2.6393,
+              "why": "去耦电容离引脚的距离超过参考值：U101 第 24 脚旁 C108 是 3.9544 mm、参考值 2.6 mm，第 29 脚旁 C108 是 5.7894 mm、参考值 2.6 mm；其余多个引脚已在 2.6 mm 内。这一项得分系数 0.527851。"
+            }
+          ]
+        },
+        "taste_note": null,
+        "total": 86.05,
+        "original": {
+          "score": 0.0,
+          "rule": "必过全过得 80 底，另加品味 20 分；有一项必过没过记 0",
+          "passed": false
+        }
+      }
+    ]
+  }
 }

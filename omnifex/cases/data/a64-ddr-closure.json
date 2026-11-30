@@ -190,5 +190,387 @@
     "C/f85aa8d6/ddr_closure/REVIEW_r4b.md",
     "C/traj_audit/FINAL_20261128.md",
     "C/claude_trials/trial_runs.jsonl（a64_ddr、ddr_closure 各行）"
-  ]
+  ],
+  "scoring": {
+    "runs": [
+      {
+        "key": "opus",
+        "label": "Opus（r4d 判分器重测）",
+        "model": "Opus",
+        "harness": "Claude Code 子 agent（开发期试探，单次）",
+        "date": "2026-11-29",
+        "grader": null,
+        "source": "C/f85aa8d6/ddr_closure/grade_opus_r4d.json",
+        "task": null,
+        "headline": true,
+        "critical": {
+          "passed": 8,
+          "total": 8,
+          "all_passed": true,
+          "score": 100.0,
+          "items": [
+            {
+              "id": "C0",
+              "code": "C0",
+              "name": "器件焊盘板框不变",
+              "status": "pass"
+            },
+            {
+              "id": "R1",
+              "code": "R1",
+              "name": "飞线未连为零",
+              "status": "pass"
+            },
+            {
+              "id": "R2",
+              "code": "R2",
+              "name": "没有短路和走线交叉",
+              "status": "pass"
+            },
+            {
+              "id": "R3",
+              "code": "R3",
+              "name": "不新增设计规则违规",
+              "status": "pass"
+            },
+            {
+              "id": "D1",
+              "code": "D1",
+              "name": "字节组内走线等长",
+              "status": "pass"
+            },
+            {
+              "id": "D2",
+              "code": "D2",
+              "name": "地址线分支与过孔",
+              "status": "pass"
+            },
+            {
+              "id": "D3",
+              "code": "D3",
+              "name": "时钟差分对等长与并行",
+              "status": "pass"
+            },
+            {
+              "id": "D4",
+              "code": "D4",
+              "name": "平面层不新增走线",
+              "status": "pass"
+            }
+          ]
+        },
+        "taste": {
+          "score": 84.02,
+          "points": 16.805,
+          "points_max": 20,
+          "sum_weight": 94.0,
+          "sum_weight_credit": 78.9824,
+          "items": [
+            {
+              "id": "W1",
+              "code": "W1",
+              "name": "不新增悬空线段过孔",
+              "status": "pass",
+              "weight": 12.0,
+              "credit": 1.0,
+              "points_max": 2.5532,
+              "points": 2.5532
+            },
+            {
+              "id": "W4",
+              "code": "W4",
+              "name": "时钟护线覆盖率",
+              "status": "fail",
+              "weight": 8.0,
+              "credit": 0.0,
+              "points_max": 1.7021,
+              "points": 0.0,
+              "why": "CK P/N 护线覆盖率 0.714，低于零分点 0.717（优选 0.902），得分系数 0.0。"
+            },
+            {
+              "id": "W5",
+              "code": "W5",
+              "name": "蛇形回绕线间距",
+              "status": "pass",
+              "weight": 8.0,
+              "credit": 1.0,
+              "points_max": 1.7021,
+              "points": 1.7021
+            },
+            {
+              "id": "W3",
+              "code": "W3",
+              "name": "不新增孤立铜",
+              "status": "pass",
+              "weight": 8.0,
+              "credit": 1.0,
+              "points_max": 1.7021,
+              "points": 1.7021
+            },
+            {
+              "id": "T1",
+              "code": "T1",
+              "name": "时钟对并行比例",
+              "status": "pass",
+              "weight": 18.0,
+              "credit": 0.8604,
+              "points_max": 3.8298,
+              "points": 3.2951,
+              "why": "CK 差分对并行比例较低的一根是 0.919，优选值 0.987，零分点 0.5，得分系数 0.8604。"
+            },
+            {
+              "id": "T2",
+              "code": "T2",
+              "name": "时钟对长度偏差",
+              "status": "pass",
+              "weight": 10.0,
+              "credit": 1.0,
+              "points_max": 2.1277,
+              "points": 2.1277
+            },
+            {
+              "id": "T4",
+              "code": "T4",
+              "name": "支线残段长度",
+              "status": "pass",
+              "weight": 8.0,
+              "credit": 1.0,
+              "points_max": 1.7021,
+              "points": 1.7021
+            },
+            {
+              "id": "T9",
+              "code": "T9",
+              "name": "地址线支线偏差",
+              "status": "pass",
+              "weight": 6.0,
+              "credit": 1.0,
+              "points_max": 1.2766,
+              "points": 1.2766
+            },
+            {
+              "id": "T8",
+              "code": "T8",
+              "name": "时钟支线长度",
+              "status": "pass",
+              "weight": 12.0,
+              "credit": 0.6246,
+              "points_max": 2.5532,
+              "points": 1.5947,
+              "why": "CK 在 U2/U3 的支线取较大值 2.421 mm，超过优选 2.052 mm，零分点 3.035 mm，得分系数 0.6246。"
+            },
+            {
+              "id": "T11",
+              "code": "T11",
+              "name": "多余铜长度为零",
+              "status": "pass",
+              "weight": 4.0,
+              "credit": 1.0,
+              "points_max": 0.8511,
+              "points": 0.8511
+            }
+          ]
+        },
+        "taste_note": null,
+        "total": 92.01,
+        "original": {
+          "score": 96.8,
+          "rule": "必过全过得 80 底，另加品味 20 分；有一项必过没过记 0",
+          "passed": true,
+          "recomputed": 96.805,
+          "consistent": true
+        }
+      },
+      {
+        "key": "sonnet",
+        "label": "Sonnet（r4d 判分器重测）",
+        "model": "Sonnet",
+        "harness": "Claude Code 子 agent（开发期试探，单次）",
+        "date": "2026-11-29",
+        "grader": null,
+        "source": "C/f85aa8d6/ddr_closure/grade_sonnet_r4d.json",
+        "task": null,
+        "headline": false,
+        "critical": {
+          "passed": 8,
+          "total": 8,
+          "all_passed": true,
+          "score": 100.0,
+          "items": [
+            {
+              "id": "C0",
+              "code": "C0",
+              "name": "器件焊盘板框不变",
+              "status": "pass"
+            },
+            {
+              "id": "R1",
+              "code": "R1",
+              "name": "飞线未连为零",
+              "status": "pass"
+            },
+            {
+              "id": "R2",
+              "code": "R2",
+              "name": "没有短路和走线交叉",
+              "status": "pass"
+            },
+            {
+              "id": "R3",
+              "code": "R3",
+              "name": "不新增设计规则违规",
+              "status": "pass"
+            },
+            {
+              "id": "D1",
+              "code": "D1",
+              "name": "字节组内走线等长",
+              "status": "pass"
+            },
+            {
+              "id": "D2",
+              "code": "D2",
+              "name": "地址线分支与过孔",
+              "status": "pass"
+            },
+            {
+              "id": "D3",
+              "code": "D3",
+              "name": "时钟差分对等长与并行",
+              "status": "pass"
+            },
+            {
+              "id": "D4",
+              "code": "D4",
+              "name": "平面层不新增走线",
+              "status": "pass"
+            }
+          ]
+        },
+        "taste": {
+          "score": 60.98,
+          "points": 12.196,
+          "points_max": 20,
+          "sum_weight": 94.0,
+          "sum_weight_credit": 57.3226,
+          "items": [
+            {
+              "id": "W1",
+              "code": "W1",
+              "name": "不新增悬空线段过孔",
+              "status": "pass",
+              "weight": 12.0,
+              "credit": 1.0,
+              "points_max": 2.5532,
+              "points": 2.5532
+            },
+            {
+              "id": "W4",
+              "code": "W4",
+              "name": "时钟护线覆盖率",
+              "status": "fail",
+              "weight": 8.0,
+              "credit": 0.0,
+              "points_max": 1.7021,
+              "points": 0.0,
+              "why": "CK P/N 护线覆盖率 0.712，低于零分点 0.717（优选 0.902），得分系数 0.0。"
+            },
+            {
+              "id": "W5",
+              "code": "W5",
+              "name": "蛇形回绕线间距",
+              "status": "fail",
+              "weight": 8.0,
+              "credit": 0.0,
+              "points_max": 1.7021,
+              "points": 0.0,
+              "why": "目标网新增 3 处蛇形或回绕间距小于要求：/S0SRST 是 0.0707 mm，小于 0.381 mm；/VREF0_DDR3 两处是 0.45 mm 小于 1.524 mm、0.15 mm 小于 0.381 mm，得分系数 0.0。"
+            },
+            {
+              "id": "W3",
+              "code": "W3",
+              "name": "不新增孤立铜",
+              "status": "pass",
+              "weight": 8.0,
+              "credit": 1.0,
+              "points_max": 1.7021,
+              "points": 1.7021
+            },
+            {
+              "id": "T1",
+              "code": "T1",
+              "name": "时钟对并行比例",
+              "status": "pass",
+              "weight": 18.0,
+              "credit": 0.8172,
+              "points_max": 3.8298,
+              "points": 3.1297,
+              "why": "CK 差分对并行比例较低的一根是 0.898，优选值 0.987，零分点 0.5，得分系数 0.8172。"
+            },
+            {
+              "id": "T2",
+              "code": "T2",
+              "name": "时钟对长度偏差",
+              "status": "pass",
+              "weight": 10.0,
+              "credit": 0.4613,
+              "points_max": 2.1277,
+              "points": 0.9815,
+              "why": "CK 的 P/N 长度差取两颗 DRAM 中较大值 0.559，优选 0.0254，零分点 1.016，得分系数 0.4613。"
+            },
+            {
+              "id": "T4",
+              "code": "T4",
+              "name": "支线残段长度",
+              "status": "pass",
+              "weight": 8.0,
+              "credit": 1.0,
+              "points_max": 1.7021,
+              "points": 1.7021
+            },
+            {
+              "id": "T9",
+              "code": "T9",
+              "name": "地址线支线偏差",
+              "status": "pass",
+              "weight": 6.0,
+              "credit": 1.0,
+              "points_max": 1.2766,
+              "points": 1.2766
+            },
+            {
+              "id": "T8",
+              "code": "T8",
+              "name": "时钟支线长度",
+              "status": "fail",
+              "weight": 12.0,
+              "credit": 0.0,
+              "points_max": 2.5532,
+              "points": 0.0,
+              "why": "CK 在 U2/U3 的支线取较大值 3.277 mm，超过零分点 3.035 mm（优选 2.052），得分系数 0.0。"
+            },
+            {
+              "id": "T11",
+              "code": "T11",
+              "name": "多余铜长度为零",
+              "status": "pass",
+              "weight": 4.0,
+              "credit": 1.0,
+              "points_max": 0.8511,
+              "points": 0.8511
+            }
+          ]
+        },
+        "taste_note": null,
+        "total": 80.49,
+        "original": {
+          "score": 92.2,
+          "rule": "必过全过得 80 底，另加品味 20 分；有一项必过没过记 0",
+          "passed": true,
+          "recomputed": 92.196,
+          "consistent": true
+        }
+      }
+    ]
+  }
 }

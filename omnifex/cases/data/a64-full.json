@@ -264,5 +264,259 @@
     "上游 OLIMEX/OLINUXINO 的提交 f85aa8d6（A64-OLinuXino routing completed）",
     "https://www.olimex.com"
   ],
-  "thumb": "img/a64-full/ref_full.svg"
+  "thumb": "img/a64-full/ref_full.svg",
+  "scoring": {
+    "runs": [
+      {
+        "key": "opus",
+        "label": "Opus",
+        "model": "Opus",
+        "harness": "Claude Code 子 agent（开发期试探，单次）",
+        "date": "2026-11-28",
+        "grader": null,
+        "source": "C/a64_full/grade_20261128T084020/grade.json",
+        "task": null,
+        "headline": true,
+        "critical": {
+          "passed": 8,
+          "total": 11,
+          "all_passed": false,
+          "score": 72.73,
+          "items": [
+            {
+              "id": "C0",
+              "code": "C0",
+              "name": "器件焊盘板框不变",
+              "status": "pass"
+            },
+            {
+              "id": "R1",
+              "code": "R1",
+              "name": "飞线未连为零",
+              "status": "fail",
+              "why": "交付板还剩 242 条未连、涉及 130 个网络，其中 GNDA 22 条、+5V 12 条、GND 9 条；另一种飞线计数是 292 条。"
+            },
+            {
+              "id": "R2",
+              "code": "R2",
+              "name": "没有短路和走线交叉",
+              "status": "pass"
+            },
+            {
+              "id": "R3",
+              "code": "R3",
+              "name": "不新增设计规则违规",
+              "status": "pass"
+            },
+            {
+              "id": "P1",
+              "code": "P1",
+              "name": "地平面覆盖率与连续性",
+              "status": "pass"
+            },
+            {
+              "id": "P2",
+              "code": "P2",
+              "name": "电源细线压降与浮空铜",
+              "status": "pass"
+            },
+            {
+              "id": "P3",
+              "code": "P3",
+              "name": "电源载流与开关线宽",
+              "status": "fail",
+              "why": "1.1V_SYS、+5V、+5V_USBOTG 三条电源的载流都是 0.0 A，低于额定的 2.3 A、1.0 A、0.5 A；六个开关节点最细 0.127 mm，要求至少 0.2 mm。"
+            },
+            {
+              "id": "D1",
+              "code": "D1",
+              "name": "字节组内走线等长",
+              "status": "fail",
+              "why": "字节组 1 的组内极差 0.746 mm，超过上限 0.744 mm。"
+            },
+            {
+              "id": "D2",
+              "code": "D2",
+              "name": "地址线分支与过孔",
+              "status": "pass"
+            },
+            {
+              "id": "D3",
+              "code": "D3",
+              "name": "时钟差分对等长与并行",
+              "status": "pass"
+            },
+            {
+              "id": "D5",
+              "code": "D5",
+              "name": "DQS 差分对并行与等长",
+              "status": "pass"
+            }
+          ]
+        },
+        "taste": {
+          "score": 74.63,
+          "points": 14.927,
+          "points_max": 20,
+          "sum_weight": 104.0,
+          "sum_weight_credit": 77.619,
+          "items": [
+            {
+              "id": "W1",
+              "code": "W1",
+              "name": "不新增悬空线段过孔",
+              "status": "fail",
+              "weight": 12.0,
+              "credit": 0.0,
+              "points_max": 2.3077,
+              "points": 0.0,
+              "why": "新增悬空线段或过孔 13 个，全板共 211 个悬空，得分系数 0.0。"
+            },
+            {
+              "id": "W6",
+              "code": "W6",
+              "name": "其他新增问题为零",
+              "status": "pass",
+              "weight": 4.0,
+              "credit": 1.0,
+              "points_max": 0.7692,
+              "points": 0.7692
+            },
+            {
+              "id": "W7",
+              "code": "W7",
+              "name": "字节组过孔与层一致",
+              "status": "pass",
+              "weight": 5.0,
+              "credit": 0.75,
+              "points_max": 0.9615,
+              "points": 0.7212,
+              "why": "字节组 2 的两条走线过孔数分别是 0 和 2，走线层分别是 F.Cu 和 F.Cu+In2.Cu，与其他组不一致，得分系数 0.75。"
+            },
+            {
+              "id": "T1",
+              "code": "T1",
+              "name": "时钟对并行比例",
+              "status": "pass",
+              "weight": 12.0,
+              "credit": 0.846,
+              "points_max": 2.3077,
+              "points": 1.9523,
+              "why": "CK 差分对并行比例较低的一根是 0.912，优选值 0.987，零分点 0.5，得分系数 0.846。"
+            },
+            {
+              "id": "T2",
+              "code": "T2",
+              "name": "时钟对长度偏差",
+              "status": "pass",
+              "weight": 8.0,
+              "credit": 1.0,
+              "points_max": 1.5385,
+              "points": 1.5385
+            },
+            {
+              "id": "T3",
+              "code": "T3",
+              "name": "DQS 组内长度偏差",
+              "status": "pass",
+              "weight": 8.0,
+              "credit": 1.0,
+              "points_max": 1.5385,
+              "points": 1.5385
+            },
+            {
+              "id": "T4",
+              "code": "T4",
+              "name": "字节组极差评分",
+              "status": "fail",
+              "weight": 8.0,
+              "credit": 0.0,
+              "points_max": 1.5385,
+              "points": 0.0,
+              "why": "四个字节组的极差是 1.003、0.746、1.483、1.05，只有组 2 拿满，整体按最差组计，得分系数 0.0。"
+            },
+            {
+              "id": "T5",
+              "code": "T5",
+              "name": "地平面覆盖率评分",
+              "status": "pass",
+              "weight": 6.0,
+              "credit": 1.0,
+              "points_max": 1.1538,
+              "points": 1.1538
+            },
+            {
+              "id": "T6",
+              "code": "T6",
+              "name": "电源压降评分",
+              "status": "pass",
+              "weight": 3.0,
+              "credit": 1.0,
+              "points_max": 0.5769,
+              "points": 0.5769
+            },
+            {
+              "id": "T7",
+              "code": "T7",
+              "name": "支线残段长度",
+              "status": "pass",
+              "weight": 8.0,
+              "credit": 1.0,
+              "points_max": 1.5385,
+              "points": 1.5385
+            },
+            {
+              "id": "T8",
+              "code": "T8",
+              "name": "时钟支线长度",
+              "status": "pass",
+              "weight": 10.0,
+              "credit": 0.9318,
+              "points_max": 1.9231,
+              "points": 1.7919,
+              "why": "CK 在 U2/U3 的支线取较大值 2.119 mm，超过优选 2.052 mm，零分点 3.035 mm，得分系数 0.9318。"
+            },
+            {
+              "id": "T9",
+              "code": "T9",
+              "name": "地址线支线偏差",
+              "status": "pass",
+              "weight": 6.0,
+              "credit": 1.0,
+              "points_max": 1.1538,
+              "points": 1.1538
+            },
+            {
+              "id": "T10",
+              "code": "T10",
+              "name": "DQS 差分对并行比例",
+              "status": "pass",
+              "weight": 10.0,
+              "credit": 0.7399,
+              "points_max": 1.9231,
+              "points": 1.4229,
+              "why": "各字节组 DQS P/N 并行比例较低的一根分别是 0.923、0.969、0.966、0.847，优选 0.969，零分点 0.5，整体按最差组计，得分系数 0.7399。"
+            },
+            {
+              "id": "T11",
+              "code": "T11",
+              "name": "多余铜长度为零",
+              "status": "pass",
+              "weight": 4.0,
+              "credit": 1.0,
+              "points_max": 0.7692,
+              "points": 0.7692
+            }
+          ]
+        },
+        "taste_note": null,
+        "total": 73.68,
+        "original": {
+          "score": 0,
+          "rule": "必过全过得 80 底，另加品味 20 分；有一项必过没过记 0",
+          "passed": false
+        }
+      }
+    ]
+  }
 }

@@ -268,5 +268,165 @@
     "C/hp_oddball_dual_sensor/verdict.json",
     "C/hp_oddball_dual_sensor/package_status.json",
     "https://github.com/atulloh/oddball"
-  ]
+  ],
+  "scoring": {
+    "runs": [
+      {
+        "key": "opus",
+        "label": "Opus",
+        "model": "Opus",
+        "harness": "Claude Code 子 agent（开发期试探，单次）",
+        "date": "2026-11-27",
+        "grader": null,
+        "source": "C/hp_oddball_dual_sensor/grade.json",
+        "task": null,
+        "headline": true,
+        "critical": {
+          "passed": 7,
+          "total": 9,
+          "all_passed": false,
+          "score": 77.78,
+          "items": [
+            {
+              "id": "C1_render",
+              "code": "C1",
+              "name": "打印件都是闭合实体",
+              "status": "pass"
+            },
+            {
+              "id": "C2_thumb_pose",
+              "code": "C2",
+              "name": "定位板落座位置",
+              "status": "pass"
+            },
+            {
+              "id": "C3_ball_seat",
+              "code": "C3",
+              "name": "球座高度与三球支撑",
+              "status": "pass"
+            },
+            {
+              "id": "C4_lens_fit",
+              "code": "C4",
+              "name": "镜头法兰放进槽",
+              "status": "pass"
+            },
+            {
+              "id": "C5_lens_distance",
+              "code": "C5",
+              "name": "镜头到球距离",
+              "status": "pass"
+            },
+            {
+              "id": "C6_fastening",
+              "code": "C6",
+              "name": "直杆螺栓穿过四件",
+              "status": "fail",
+              "why": "判分原文只重复了检查要求，没有给出失败结果。案例正文说明这一项里 ADNS 一侧后来被认定是检查本身的问题（误拒），PMW 一侧的螺栓孔问题仍是真失败。"
+            },
+            {
+              "id": "C7_board_clamp",
+              "code": "C7",
+              "name": "盖子托住板子孔周",
+              "status": "pass"
+            },
+            {
+              "id": "C8_case_fit",
+              "code": "C8",
+              "name": "起步位置互不干涉",
+              "status": "pass"
+            },
+            {
+              "id": "C9_bolt_heads",
+              "code": "C9",
+              "name": "扳手能拧到螺栓头",
+              "status": "not_run",
+              "why": "没有运行，因为紧固项里 PMW 的螺栓孔不成立，判分器找不到 PMW 的螺栓线；判分原文没有给出更多原因。案例正文还记录，即使放宽并孔，复判的扳手探针也会撞球。"
+            }
+          ]
+        },
+        "taste": {
+          "score": 34.99,
+          "points": 6.997,
+          "points_max": 20,
+          "sum_weight": 20.0,
+          "sum_weight_credit": 6.997304,
+          "items": [
+            {
+              "id": "W1_shared_parts",
+              "code": "W1",
+              "name": "定位板等三件共用",
+              "status": "fail",
+              "weight": 3.0,
+              "credit": 0.0,
+              "points_max": 3.0,
+              "points": 0.0,
+              "why": "判分原文没有给出原因；案例正文记录定位板和轴承座在两种传感器下的实体不一致，得分系数 0.0。"
+            },
+            {
+              "id": "W2_parametric_holes",
+              "code": "W2",
+              "name": "板孔位置参数化",
+              "status": "fail",
+              "weight": 2.0,
+              "credit": 0.0,
+              "points_max": 2.0,
+              "points": 0.0,
+              "why": "判分原文没有给出原因；案例正文记录改 PMW 孔距参数后，定位板重建时报找不到传感器螺栓孔，得分系数 0.0。"
+            },
+            {
+              "id": "W3_head_margin",
+              "code": "W3",
+              "name": "螺栓头到球余量",
+              "status": "not_run",
+              "weight": 4.0,
+              "credit": 0.0,
+              "points_max": 4.0,
+              "points": 0.0,
+              "why": "没有运行；判分原文没有给出原因。"
+            },
+            {
+              "id": "W4_fastener_walls",
+              "code": "W4",
+              "name": "螺栓孔周围壁厚",
+              "status": "fail",
+              "weight": 4.0,
+              "credit": 0.0,
+              "points_max": 4.0,
+              "points": 0.0,
+              "why": "判分原文没有给出具体数值；案例正文记录 PMW 盖子的螺栓孔壁厚没有达到要求，得分系数 0.0。"
+            },
+            {
+              "id": "W5_z_nominal",
+              "code": "W5",
+              "name": "镜头到球典型值",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 0.998652,
+              "points_max": 2.0,
+              "points": 1.9973,
+              "why": "镜头到球距离与手册典型值有偏差，判分器给出的得分系数是 0.998652。"
+            },
+            {
+              "id": "W6_lens_snug",
+              "code": "W6",
+              "name": "盖子压住镜头法兰",
+              "status": "pass",
+              "weight": 5.0,
+              "credit": 1.0,
+              "points_max": 5.0,
+              "points": 5.0
+            }
+          ]
+        },
+        "taste_note": null,
+        "total": 56.39,
+        "original": {
+          "score": 0,
+          "rule": "必过全过得 80 底，另加品味 20 分；有一项必过没过记 0",
+          "passed": false
+        }
+      }
+    ]
+  }
 }

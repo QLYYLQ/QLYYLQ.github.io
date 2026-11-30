@@ -253,5 +253,192 @@
     "上游仓库 PreferLinux/open-source-multimeter",
     "C/multimeter_mcu/status.json（草稿状态）",
     "C/multimeter_mcu/THRESHOLD_SOURCES.json（keep_far_copper 出处文字待改）"
-  ]
+  ],
+  "scoring": {
+    "runs": [
+      {
+        "key": "opus",
+        "label": "Opus",
+        "model": "Opus",
+        "harness": "Claude Code 子 agent（开发期试探，单次）",
+        "date": "2026-11-29",
+        "grader": "2026-11-29.12",
+        "source": "C/multimeter_mcu/grade.json",
+        "task": null,
+        "headline": true,
+        "critical": {
+          "passed": 8,
+          "total": 9,
+          "all_passed": false,
+          "score": 88.89,
+          "items": [
+            {
+              "id": "C0_inputs",
+              "code": "C0",
+              "name": "板子完整读入且能跑规则检查",
+              "status": "pass"
+            },
+            {
+              "id": "C1_parts",
+              "code": "C1",
+              "name": "器件封装和焊盘与起点一致",
+              "status": "pass"
+            },
+            {
+              "id": "C2_netlist",
+              "code": "C2",
+              "name": "焊盘网表与起点一致",
+              "status": "pass"
+            },
+            {
+              "id": "C3_connected",
+              "code": "C3",
+              "name": "没有未连接项和悬空线头",
+              "status": "fail",
+              "why": "判分列出多条保留线头仍然悬空，例如 /Iout、/LVin、/Controls/MenuU 和 /LV_EN，都是保留下来但末端仍悬空的走线。判分原文没有给出总数。"
+            },
+            {
+              "id": "C4_drc",
+              "code": "C4",
+              "name": "新铜新件没有设计规则错误",
+              "status": "pass"
+            },
+            {
+              "id": "C5_rules",
+              "code": "C5",
+              "name": "规则和网络类没有被改弱",
+              "status": "pass"
+            },
+            {
+              "id": "C6_courtyards",
+              "code": "C6",
+              "name": "补的件不重叠且不超先例",
+              "status": "pass"
+            },
+            {
+              "id": "C7_kept",
+              "code": "C7",
+              "name": "保留件、走线过孔与板框不变",
+              "status": "pass"
+            },
+            {
+              "id": "C8_on_board",
+              "code": "C8",
+              "name": "补的件和铜都在板框内",
+              "status": "pass"
+            }
+          ]
+        },
+        "taste": {
+          "score": 77.86,
+          "points": 15.572,
+          "points_max": 20,
+          "sum_weight": 20.0,
+          "sum_weight_credit": 15.571529,
+          "items": [
+            {
+              "id": "W1_compact",
+              "code": "W1",
+              "name": "子系统网络紧凑度",
+              "status": "pass",
+              "weight": 3.0,
+              "credit": 0.760455,
+              "points_max": 3.0,
+              "points": 2.2814,
+              "why": "晶振网络 /OSC_IN 和 /OSC_OUT 都超过了长度上限：/OSC_IN 是 10.4086，上限 9.6514；/OSC_OUT 是 16.2575，上限 9.6514。对应的得分比例是 0.9273 和 0.5937。"
+            },
+            {
+              "id": "W2_direct",
+              "code": "W2",
+              "name": "走线长度不绕远",
+              "status": "pass",
+              "weight": 3.0,
+              "credit": 1.0,
+              "points_max": 3.0,
+              "points": 3.0
+            },
+            {
+              "id": "W3_vias",
+              "code": "W3",
+              "name": "每个网络的过孔数不超标",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 1.0,
+              "points_max": 2.0,
+              "points": 2.0
+            },
+            {
+              "id": "W4_segments",
+              "code": "W4",
+              "name": "新走线守四十五度且无锯齿",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 0.514286,
+              "points_max": 2.0,
+              "points": 1.0286,
+              "why": "新增 328 段走线里有 69 段不在 45 度方向，允许 1 段；短线 3 段，允许 34 段。这一项得分系数 0.514286。"
+            },
+            {
+              "id": "W5_hygiene",
+              "code": "W5",
+              "name": "新铜没有铜皮卫生告警",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 1.0,
+              "points_max": 2.0,
+              "points": 2.0
+            },
+            {
+              "id": "W6_assembly",
+              "code": "W6",
+              "name": "补的件不叠且装配面一致",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 1.0,
+              "points_max": 2.0,
+              "points": 2.0
+            },
+            {
+              "id": "W8_pin_caps",
+              "code": "W8",
+              "name": "去耦电容靠近对应引脚",
+              "status": "pass",
+              "weight": 4.0,
+              "credit": 0.315398,
+              "points_max": 4.0,
+              "points": 1.2616,
+              "why": "去耦电容离引脚的距离超过手册值：U101 第 32 脚旁的 C106 距离 11.3685 mm，手册值 1.6046 mm；第 19 脚旁的 C110 是 14.6725 mm，手册值 1.6046 mm。这一项得分系数 0.315398。"
+            },
+            {
+              "id": "W12_via_types",
+              "code": "W12",
+              "name": "新过孔只用板上已有类型",
+              "status": "pass",
+              "weight": 1.0,
+              "credit": 1.0,
+              "points_max": 1.0,
+              "points": 1.0
+            },
+            {
+              "id": "W13_consistency",
+              "code": "W13",
+              "name": "新走线和过孔沿用原尺寸",
+              "status": "pass",
+              "weight": 1.0,
+              "credit": 1.0,
+              "points_max": 1.0,
+              "points": 1.0
+            }
+          ]
+        },
+        "taste_note": null,
+        "total": 83.38,
+        "original": {
+          "score": 0.0,
+          "rule": "必过全过得 80 底，另加品味 20 分；有一项必过没过记 0",
+          "passed": false
+        }
+      }
+    ]
+  }
 }

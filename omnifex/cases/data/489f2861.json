@@ -188,5 +188,370 @@
     "C/489f2861/task.md",
     "https://github.com/foostan/crkbd/pull/208",
     "https://github.com/foostan/crkbd/commit/489f286144e55f12d6f3127d63504f258010604e"
-  ]
+  ],
+  "scoring": {
+    "runs": [
+      {
+        "key": "sonnet",
+        "label": "Sonnet 初判（检查修订前）",
+        "model": "Sonnet",
+        "harness": "Claude Code 子 agent（11-10 抽样试做，单次）",
+        "date": "2026-11-10",
+        "grader": "A 批旧判分器",
+        "source": "C/489f2861/trials/sonnet.json",
+        "task": null,
+        "headline": true,
+        "critical": {
+          "passed": 19,
+          "total": 25,
+          "all_passed": false,
+          "score": 76.0,
+          "items": [
+            {
+              "id": "C01",
+              "code": "C01",
+              "name": "报告可用与网表一致",
+              "status": "fail",
+              "why": "位号没有重复，但原理图一致性新增了 38 条网络冲突。案例正文里认定这是检查本身的问题。"
+            },
+            {
+              "id": "C02",
+              "code": "C02",
+              "name": "已去掉旧主控模块",
+              "status": "pass"
+            },
+            {
+              "id": "C03",
+              "code": "C03",
+              "name": "逐键灯数量正确",
+              "status": "pass"
+            },
+            {
+              "id": "C04",
+              "code": "C04",
+              "name": "每半一颗主控",
+              "status": "pass"
+            },
+            {
+              "id": "C05",
+              "code": "C05",
+              "name": "主控电源去耦足够",
+              "status": "pass"
+            },
+            {
+              "id": "C06",
+              "code": "C06",
+              "name": "晶振负载电容",
+              "status": "pass"
+            },
+            {
+              "id": "C07",
+              "code": "C07",
+              "name": "外部闪存容量",
+              "status": "pass"
+            },
+            {
+              "id": "C08",
+              "code": "C08",
+              "name": "复位按键接地开关",
+              "status": "pass"
+            },
+            {
+              "id": "C08b",
+              "code": "C08b",
+              "name": "启动脚上拉与按键",
+              "status": "fail",
+              "why": "两半的 QSPI_SS 都缺少 1k 到 100k 的上拉到 3.3V。案例正文里认定这是检查本身的问题。"
+            },
+            {
+              "id": "C09",
+              "code": "C09",
+              "name": "调试接口引出",
+              "status": "pass"
+            },
+            {
+              "id": "C10",
+              "code": "C10",
+              "name": "USB数据线防反插",
+              "status": "pass"
+            },
+            {
+              "id": "C11",
+              "code": "C11",
+              "name": "USB-C两路下拉电阻",
+              "status": "pass"
+            },
+            {
+              "id": "C12",
+              "code": "C12",
+              "name": "USB供电与外壳接地",
+              "status": "pass"
+            },
+            {
+              "id": "C13",
+              "code": "C13",
+              "name": "5V转3.3V电源稳压器",
+              "status": "fail",
+              "why": "两半都找不到输入接 USB 5V、输出接 3.3V 的稳压器。案例正文里认定这是检查本身的问题。"
+            },
+            {
+              "id": "C14",
+              "code": "C14",
+              "name": "两半TRRS电源与信号",
+              "status": "fail",
+              "why": "TRRS 的 R2 焊盘两半都没有网络，TRRS 上也没有 5V 脚或 GND 脚。案例正文里认定这是检查本身的问题。"
+            },
+            {
+              "id": "C15",
+              "code": "C15",
+              "name": "TRRS串口收发接线",
+              "status": "fail",
+              "why": "两半的 TRRS 都不是 2 根信号线：R1 接 RX、T 接 TX、S 接 GND，R2 为空。案例正文里认定这是检查本身的问题。"
+            },
+            {
+              "id": "C16",
+              "code": "C16",
+              "name": "按键矩阵与1.5u键位",
+              "status": "pass"
+            },
+            {
+              "id": "C17",
+              "code": "C17",
+              "name": "按键间距19.05毫米",
+              "status": "pass"
+            },
+            {
+              "id": "C17b",
+              "code": "C17b",
+              "name": "按键都用热插拔座",
+              "status": "pass"
+            },
+            {
+              "id": "C18",
+              "code": "C18",
+              "name": "每半灯链完整",
+              "status": "pass"
+            },
+            {
+              "id": "C19",
+              "code": "C19",
+              "name": "灯链首级有缓冲",
+              "status": "pass"
+            },
+            {
+              "id": "C20",
+              "code": "C20",
+              "name": "I2C扩展接口引脚",
+              "status": "pass"
+            },
+            {
+              "id": "C21",
+              "code": "C21",
+              "name": "拼板包络与工艺",
+              "status": "pass"
+            },
+            {
+              "id": "C22",
+              "code": "C22",
+              "name": "未连接与间距违规",
+              "status": "fail",
+              "why": "相对改前新增 30 处未连接、9 处间距违规、77 处无效板框；铜到板边新增 0，没有超过 10 的上限。"
+            },
+            {
+              "id": "C23",
+              "code": "C23",
+              "name": "没有新增ERC错误",
+              "status": "pass"
+            }
+          ]
+        },
+        "taste": null,
+        "taste_note": "旧判分器只判通过与否，没有品味分",
+        "total": null,
+        "original": {
+          "score": null,
+          "rule": null,
+          "passed": false
+        }
+      },
+      {
+        "key": "sonnet_v2",
+        "label": "Sonnet 同一份交付，修检查后重判",
+        "model": "Sonnet",
+        "harness": "Claude Code 子 agent（11-10 抽样试做，单次）",
+        "date": "2026-11-10",
+        "grader": "A 批旧判分器",
+        "source": "C/489f2861/trials/sonnet_v2.json",
+        "task": null,
+        "headline": false,
+        "critical": {
+          "passed": 24,
+          "total": 25,
+          "all_passed": false,
+          "score": 96.0,
+          "items": [
+            {
+              "id": "C01",
+              "code": "C01",
+              "name": "报告可用与网表一致",
+              "status": "pass"
+            },
+            {
+              "id": "C02",
+              "code": "C02",
+              "name": "已去掉旧主控模块",
+              "status": "pass"
+            },
+            {
+              "id": "C03",
+              "code": "C03",
+              "name": "逐键灯数量正确",
+              "status": "pass"
+            },
+            {
+              "id": "C04",
+              "code": "C04",
+              "name": "每半一颗主控",
+              "status": "pass"
+            },
+            {
+              "id": "C05",
+              "code": "C05",
+              "name": "主控电源去耦足够",
+              "status": "pass"
+            },
+            {
+              "id": "C06",
+              "code": "C06",
+              "name": "晶振负载电容",
+              "status": "pass"
+            },
+            {
+              "id": "C07",
+              "code": "C07",
+              "name": "外部闪存容量",
+              "status": "pass"
+            },
+            {
+              "id": "C08",
+              "code": "C08",
+              "name": "复位按键接地开关",
+              "status": "pass"
+            },
+            {
+              "id": "C08b",
+              "code": "C08b",
+              "name": "启动脚上拉与按键",
+              "status": "pass"
+            },
+            {
+              "id": "C09",
+              "code": "C09",
+              "name": "调试接口引出",
+              "status": "pass"
+            },
+            {
+              "id": "C10",
+              "code": "C10",
+              "name": "USB数据线防反插",
+              "status": "pass"
+            },
+            {
+              "id": "C11",
+              "code": "C11",
+              "name": "USB-C两路下拉电阻",
+              "status": "pass"
+            },
+            {
+              "id": "C12",
+              "code": "C12",
+              "name": "USB供电与外壳接地",
+              "status": "pass"
+            },
+            {
+              "id": "C13",
+              "code": "C13",
+              "name": "5V转3.3V电源稳压器",
+              "status": "pass"
+            },
+            {
+              "id": "C14",
+              "code": "C14",
+              "name": "两半TRRS电源与信号",
+              "status": "pass"
+            },
+            {
+              "id": "C15",
+              "code": "C15",
+              "name": "TRRS串口收发接线",
+              "status": "pass"
+            },
+            {
+              "id": "C16",
+              "code": "C16",
+              "name": "按键矩阵与1.5u键位",
+              "status": "pass"
+            },
+            {
+              "id": "C17",
+              "code": "C17",
+              "name": "按键间距19.05毫米",
+              "status": "pass"
+            },
+            {
+              "id": "C17b",
+              "code": "C17b",
+              "name": "按键都用热插拔座",
+              "status": "pass"
+            },
+            {
+              "id": "C18",
+              "code": "C18",
+              "name": "每半灯链完整",
+              "status": "pass"
+            },
+            {
+              "id": "C19",
+              "code": "C19",
+              "name": "灯链首级有缓冲",
+              "status": "pass"
+            },
+            {
+              "id": "C20",
+              "code": "C20",
+              "name": "I2C扩展接口引脚",
+              "status": "pass"
+            },
+            {
+              "id": "C21",
+              "code": "C21",
+              "name": "拼板包络与工艺",
+              "status": "pass"
+            },
+            {
+              "id": "C22",
+              "code": "C22",
+              "name": "未连接与间距违规",
+              "status": "fail",
+              "why": "相对改前新增 30 处未连接、9 处间距违规、77 处无效板框；铜到板边新增 0。"
+            },
+            {
+              "id": "C23",
+              "code": "C23",
+              "name": "没有新增ERC错误",
+              "status": "pass"
+            }
+          ]
+        },
+        "taste": null,
+        "taste_note": "旧判分器只判通过与否，没有品味分",
+        "total": null,
+        "original": {
+          "score": null,
+          "rule": null,
+          "passed": false
+        }
+      }
+    ]
+  }
 }

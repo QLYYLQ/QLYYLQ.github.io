@@ -236,5 +236,343 @@
     "C/ca263473/checks/README.md",
     "C/trials_wsA1_20261111.md",
     "https://github.com/hominoids/SBC_Case_Builder/commit/ca26347358e319c3a3fa052c0f685ecd69f8fab4"
-  ]
+  ],
+  "scoring": {
+    "runs": [
+      {
+        "key": "sonnet",
+        "label": "Sonnet 初判（检查修订前）",
+        "model": "Sonnet",
+        "harness": "Claude Code 子 agent（11-10 抽样试做，单次）",
+        "date": "2026-11-10",
+        "grader": "A 批旧判分器",
+        "source": "C/ca263473/trials/sonnet.json",
+        "task": null,
+        "headline": true,
+        "critical": {
+          "passed": 19,
+          "total": 23,
+          "all_passed": false,
+          "score": 82.61,
+          "items": [
+            {
+              "id": "C13",
+              "code": "C13",
+              "name": "主文件与库未改动",
+              "status": "pass"
+            },
+            {
+              "id": "C_inc",
+              "code": "C_inc",
+              "name": "库已接入两个新模块",
+              "status": "pass"
+            },
+            {
+              "id": "C_files",
+              "code": "C_files",
+              "name": "新增文件存在",
+              "status": "pass"
+            },
+            {
+              "id": "C1",
+              "code": "C1",
+              "name": "各 U 高度渲染成功",
+              "status": "pass"
+            },
+            {
+              "id": "C2",
+              "code": "C2",
+              "name": "U 高度按 44.45 递增",
+              "status": "pass"
+            },
+            {
+              "id": "C3",
+              "code": "C3",
+              "name": "分件数与打印尺寸",
+              "status": "pass"
+            },
+            {
+              "id": "C3c",
+              "code": "C3c",
+              "name": "分件覆盖前后壁",
+              "status": "pass"
+            },
+            {
+              "id": "C5",
+              "code": "C5",
+              "name": "壳体尺寸与壁厚",
+              "status": "pass"
+            },
+            {
+              "id": "C5h",
+              "code": "C5h",
+              "name": "壳壁顶高度正确",
+              "status": "pass"
+            },
+            {
+              "id": "C4",
+              "code": "C4",
+              "name": "左右机架耳形状",
+              "status": "pass"
+            },
+            {
+              "id": "C6a",
+              "code": "C6a",
+              "name": "接缝贯穿孔与同轴",
+              "status": "pass"
+            },
+            {
+              "id": "C6b",
+              "code": "C6b",
+              "name": "接缝六角螺母槽",
+              "status": "fail",
+              "why": "判分器在 1U 的 0 号和 1 号缝、前后壁上都没有找到六角槽。案例正文里认定这是检查本身的问题。"
+            },
+            {
+              "id": "C7",
+              "code": "C7",
+              "name": "接缝内侧夹具凸台",
+              "status": "fail",
+              "why": "判分器在 4U 的 0 号和 1 号缝、前后壁上量到的夹具体积都是 0，凸出也是 0.0。案例正文里认定这是检查本身的问题。"
+            },
+            {
+              "id": "C14",
+              "code": "C14",
+              "name": "两件孔轴线对齐",
+              "status": "pass"
+            },
+            {
+              "id": "C8a",
+              "code": "C8a",
+              "name": "夹具外形与朝向",
+              "status": "pass"
+            },
+            {
+              "id": "C8b",
+              "code": "C8b",
+              "name": "夹具孔径与沉口",
+              "status": "fail",
+              "why": "M2、M3 的另一端都没有沉口，M4 的螺母槽宽 4.50 mm，应在 6.95 到 8.89 mm 之间，另一端也没有沉口。案例正文里认定这是检查本身的问题。"
+            },
+            {
+              "id": "C8c",
+              "code": "C8c",
+              "name": "夹具左右面通孔",
+              "status": "fail",
+              "why": "左右两面都没有量到合格的通孔。案例正文里认定这是检查本身的问题。"
+            },
+            {
+              "id": "C8d",
+              "code": "C8d",
+              "name": "夹具掩码参数可用",
+              "status": "pass"
+            },
+            {
+              "id": "C9",
+              "code": "C9",
+              "name": "SBC 开孔跟随位置",
+              "status": "pass"
+            },
+            {
+              "id": "C10",
+              "code": "C10",
+              "name": "板体与机箱不穿插",
+              "status": "pass"
+            },
+            {
+              "id": "C11",
+              "code": "C11",
+              "name": "每个安装孔有支柱",
+              "status": "pass"
+            },
+            {
+              "id": "C11n",
+              "code": "C11n",
+              "name": "关闭支柱后没有支柱",
+              "status": "pass"
+            },
+            {
+              "id": "C12",
+              "code": "C12",
+              "name": "多机位与空机位渲染",
+              "status": "pass"
+            }
+          ]
+        },
+        "taste": null,
+        "taste_note": "旧判分器只判通过与否，没有品味分",
+        "total": null,
+        "original": {
+          "score": null,
+          "rule": null,
+          "passed": false
+        }
+      },
+      {
+        "key": "sonnet_v2",
+        "label": "Sonnet 同一份交付，修检查后重判",
+        "model": "Sonnet",
+        "harness": "Claude Code 子 agent（11-10 抽样试做，单次）",
+        "date": "2026-11-10",
+        "grader": "A 批旧判分器",
+        "source": "C/ca263473/trials/sonnet_v2.json",
+        "task": null,
+        "headline": false,
+        "critical": {
+          "passed": 23,
+          "total": 23,
+          "all_passed": true,
+          "score": 100.0,
+          "items": [
+            {
+              "id": "C13",
+              "code": "C13",
+              "name": "主文件与库未改动",
+              "status": "pass"
+            },
+            {
+              "id": "C_inc",
+              "code": "C_inc",
+              "name": "库已接入两个新模块",
+              "status": "pass"
+            },
+            {
+              "id": "C_files",
+              "code": "C_files",
+              "name": "新增文件存在",
+              "status": "pass"
+            },
+            {
+              "id": "C1",
+              "code": "C1",
+              "name": "各 U 高度渲染成功",
+              "status": "pass"
+            },
+            {
+              "id": "C2",
+              "code": "C2",
+              "name": "U 高度按 44.45 递增",
+              "status": "pass"
+            },
+            {
+              "id": "C3",
+              "code": "C3",
+              "name": "分件数与打印尺寸",
+              "status": "pass"
+            },
+            {
+              "id": "C3c",
+              "code": "C3c",
+              "name": "分件覆盖前后壁",
+              "status": "pass"
+            },
+            {
+              "id": "C5",
+              "code": "C5",
+              "name": "壳体尺寸与壁厚",
+              "status": "pass"
+            },
+            {
+              "id": "C5h",
+              "code": "C5h",
+              "name": "壳壁顶高度正确",
+              "status": "pass"
+            },
+            {
+              "id": "C4",
+              "code": "C4",
+              "name": "左右机架耳形状",
+              "status": "pass"
+            },
+            {
+              "id": "C6a",
+              "code": "C6a",
+              "name": "接缝贯穿孔与同轴",
+              "status": "pass"
+            },
+            {
+              "id": "C6b",
+              "code": "C6b",
+              "name": "接缝六角螺母槽",
+              "status": "pass"
+            },
+            {
+              "id": "C7",
+              "code": "C7",
+              "name": "接缝内侧夹具凸台",
+              "status": "pass"
+            },
+            {
+              "id": "C14",
+              "code": "C14",
+              "name": "两件孔轴线对齐",
+              "status": "pass"
+            },
+            {
+              "id": "C8a",
+              "code": "C8a",
+              "name": "夹具外形与朝向",
+              "status": "pass"
+            },
+            {
+              "id": "C8b",
+              "code": "C8b",
+              "name": "夹具孔径与沉口",
+              "status": "pass"
+            },
+            {
+              "id": "C8c",
+              "code": "C8c",
+              "name": "夹具左右面通孔",
+              "status": "pass"
+            },
+            {
+              "id": "C8d",
+              "code": "C8d",
+              "name": "夹具掩码参数可用",
+              "status": "pass"
+            },
+            {
+              "id": "C9",
+              "code": "C9",
+              "name": "SBC 开孔跟随位置",
+              "status": "pass"
+            },
+            {
+              "id": "C10",
+              "code": "C10",
+              "name": "板体与机箱不穿插",
+              "status": "pass"
+            },
+            {
+              "id": "C11",
+              "code": "C11",
+              "name": "每个安装孔有支柱",
+              "status": "pass"
+            },
+            {
+              "id": "C11n",
+              "code": "C11n",
+              "name": "关闭支柱后没有支柱",
+              "status": "pass"
+            },
+            {
+              "id": "C12",
+              "code": "C12",
+              "name": "多机位与空机位渲染",
+              "status": "pass"
+            }
+          ]
+        },
+        "taste": null,
+        "taste_note": "旧判分器只判通过与否，没有品味分",
+        "total": null,
+        "original": {
+          "score": null,
+          "rule": null,
+          "passed": true
+        }
+      }
+    ]
+  }
 }

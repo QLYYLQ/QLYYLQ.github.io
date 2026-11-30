@@ -212,5 +212,194 @@
     "C/vesc49_mcu/boards/reference/BLDC_4.kicad_pcb（参考板，本页渲染）",
     "C/vesc49_mcu/boards/opus/BLDC_4.kicad_pcb（Opus 交付板，本页重跑 DRC）",
     "上游 vedderb/bldc-hardware 的 BLDC_4 板（HW 4.9）"
-  ]
+  ],
+  "scoring": {
+    "runs": [
+      {
+        "key": "opus",
+        "label": "Opus",
+        "model": "Opus",
+        "harness": "Claude Code 子 agent（开发期试探，单次）",
+        "date": "2026-11-29",
+        "grader": "2026-11-29.9",
+        "source": "C/vesc49_mcu/grade.json",
+        "task": null,
+        "headline": true,
+        "critical": {
+          "passed": 8,
+          "total": 9,
+          "all_passed": false,
+          "score": 88.89,
+          "items": [
+            {
+              "id": "C0_inputs",
+              "code": "C0",
+              "name": "板子完整读入且能跑规则检查",
+              "status": "pass"
+            },
+            {
+              "id": "C1_parts",
+              "code": "C1",
+              "name": "器件封装和焊盘与起点一致",
+              "status": "pass"
+            },
+            {
+              "id": "C2_netlist",
+              "code": "C2",
+              "name": "焊盘网表与起点一致",
+              "status": "pass"
+            },
+            {
+              "id": "C3_connected",
+              "code": "C3",
+              "name": "没有未连接项和悬空线头",
+              "status": "fail",
+              "why": "交卷还有 15 处未连，全部不在允许范围内。样例包括 U1 的 GND、VCC 焊盘，以及 SENS2、TX_SDA、DC_CAL、L3 等网络。"
+            },
+            {
+              "id": "C4_drc",
+              "code": "C4",
+              "name": "新铜新件没有设计规则错误",
+              "status": "pass"
+            },
+            {
+              "id": "C5_rules",
+              "code": "C5",
+              "name": "规则和网络类没有被改弱",
+              "status": "pass"
+            },
+            {
+              "id": "C6_courtyards",
+              "code": "C6",
+              "name": "补的件不重叠且不超先例",
+              "status": "pass"
+            },
+            {
+              "id": "C7_kept",
+              "code": "C7",
+              "name": "保留件、走线过孔与板框不变",
+              "status": "pass"
+            },
+            {
+              "id": "C8_on_board",
+              "code": "C8",
+              "name": "补的件和铜都在板框内",
+              "status": "pass"
+            }
+          ]
+        },
+        "taste": {
+          "score": 57.77,
+          "points": 11.555,
+          "points_max": 20,
+          "sum_weight": 20.0,
+          "sum_weight_credit": 11.554825,
+          "items": [
+            {
+              "id": "W1_compact",
+              "code": "W1",
+              "name": "子系统网络紧凑度",
+              "status": "pass",
+              "weight": 4.0,
+              "credit": 0.375,
+              "points_max": 4.0,
+              "points": 1.5,
+              "why": "多条网络超过参考值：/MCU/USB_DM 是 9.3385、/MCU/USB_DP 是 7.537、LED_GREEN 是 9.7864、LED_RED 是 7.8385，参考值约 4.5263；C15 是 5.2002，也略高于 5.1702。"
+            },
+            {
+              "id": "W2_direct",
+              "code": "W2",
+              "name": "走线长度不绕远",
+              "status": "pass",
+              "weight": 3.0,
+              "credit": 0.375,
+              "points_max": 3.0,
+              "points": 1.125,
+              "why": "多条网络的走线长度超过上限：Net-(C16-Pad1) 是 7.3403、Net-(C38-Pad1) 是 3.4844、USB_DP 是 1.8888、USB_DM 是 1.4823；C17、LED_GREEN、LED_RED 在限内。得分系数 0.375。"
+            },
+            {
+              "id": "W3_vias",
+              "code": "W3",
+              "name": "每个网络的过孔数不超标",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 1.0,
+              "points_max": 2.0,
+              "points": 2.0
+            },
+            {
+              "id": "W4_segments",
+              "code": "W4",
+              "name": "新走线守四十五度且无锯齿",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 1.0,
+              "points_max": 2.0,
+              "points": 2.0
+            },
+            {
+              "id": "W5_hygiene",
+              "code": "W5",
+              "name": "新铜没有铜皮卫生告警",
+              "status": "fail",
+              "weight": 2.0,
+              "credit": 0.0,
+              "points_max": 2.0,
+              "points": 0.0,
+              "why": "新增铜上有 1 处散热焊盘辐条不足的错误，所以这一项 0 分。"
+            },
+            {
+              "id": "W6_assembly",
+              "code": "W6",
+              "name": "补的件不叠且装配面一致",
+              "status": "pass",
+              "weight": 2.0,
+              "credit": 0.5,
+              "points_max": 2.0,
+              "points": 1.0,
+              "why": "有多组 courtyard 重叠，例如 K1 与 U1 深 0.535、P2 与 C41 深 0.75021、U1 与 C17 深 1.45937；装配面没有不一致的件。这一项得分系数 0.5。"
+            },
+            {
+              "id": "W7_widths",
+              "code": "W7",
+              "name": "电源走线不比原有线细",
+              "status": "pass",
+              "weight": 1.0,
+              "credit": 1.0,
+              "points_max": 1.0,
+              "points": 1.0
+            },
+            {
+              "id": "W8_pin_caps",
+              "code": "W8",
+              "name": "去耦电容靠近对应引脚",
+              "status": "pass",
+              "weight": 3.0,
+              "credit": 0.643275,
+              "points_max": 3.0,
+              "points": 1.9298,
+              "why": "去耦电容离引脚的距离是：U1 第 31 脚旁 C16 是 0.6632 mm，手册值 1.6468 mm；第 47 脚旁 C17 是 2.7243 mm，第 19 脚旁 C13 是 3.2184 mm，手册值都是 1.6468 mm。这一项得分系数 0.643275。"
+            },
+            {
+              "id": "W12_via_types",
+              "code": "W12",
+              "name": "新过孔只用板上已有类型",
+              "status": "pass",
+              "weight": 1.0,
+              "credit": 1.0,
+              "points_max": 1.0,
+              "points": 1.0
+            }
+          ]
+        },
+        "taste_note": null,
+        "total": 73.33,
+        "original": {
+          "score": 0.0,
+          "rule": "必过全过得 80 底，另加品味 20 分；有一项必过没过记 0",
+          "passed": false
+        }
+      }
+    ]
+  }
 }
