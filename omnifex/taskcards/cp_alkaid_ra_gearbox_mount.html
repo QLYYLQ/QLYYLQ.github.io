@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AlkaidMount RA 箱：重做谐波减速器固定板 · AlkaidMount 赤道仪（alanzjl/AlkaidMount）</title>
+<meta name="description" content="AlkaidMount RA 箱：重做谐波减速器固定板">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>cp_alkaid_ra_gearbox_mount</span></div>
+  <div class="eyebrow">题卡 · cp_alkaid_ra_gearbox_mount</div>
+  <h1>AlkaidMount 赤道仪：RA 轴箱里承托谐波减速器的那块铝板要重做</h1>
+  <p class="lead">AlkaidMount 赤道仪（alanzjl/AlkaidMount）</p>
+  <div class="chips"><span class="chip warn">档位：mid</span><span class="chip">CAD 专项（补全算子）</span><span class="chip">域：CAD</span><span class="chip">耦合：1_static_assembly</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是自制的谐波赤道仪 AlkaidMount 的 RA 轴整箱装配。把谐波减速器 CSF-17-2UH 固定在箱体上的那块铝板加工报废，装配里已经拿掉，要求按现有顶板、底板、隔板、打印外壳和减速器重新设计这块板：水刀切等厚 2D 外形，钻孔攻丝，按装配坐标放回。</p><p>难点是从相邻件推尺寸：法兰有螺纹孔和光孔两组，任选一组 6 个；顶板和底板各有空着的 M5×12 孔，板两端要贴住并在对应位置攻丝；板还要同时避开外壳、减速器根部 R0.4 圆角和端面孔前方空间。加工方式限制成等厚轮廓加直孔，不能铣槽、倒角或斜面。</p><p>判分 8 项 critical（C0–C7）：构建单一实体、与起始装配无干涉、减速器由一整组法兰孔紧固、顶板和底板各 5 颗 M5×12 拧进板里、等厚 2D 轮廓可水刀加工、最薄处不小于 0.5 mm、端面孔前方保持可达。品味按 11-30 计划：基础 7 项加专项 2 项（对称、重量）。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/completion_pilot_20261128/cad/cp_alkaid_ra_gearbox_mount/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>AlkaidMount 赤道仪：RA 轴箱里承托谐波减速器的那块铝板要重做</h3>
+<h4>背景</h4>
+<p>AlkaidMount 是一台自制的谐波赤道仪（开源硬件，GPL-3.0）。每个轴是一个铝板拼成的箱体：顶板、底板、中间隔板、左右两片打印外壳，里面装一台 NEMA17 步进电机加 27:1 行星减速器，再接一台 100:1 的谐波减速器（Harmonic Drive CSF-17-2UH）。</p>
+<p><code>input/ra_box.step</code> 是 RA 轴的整箱装配（作者 SolidWorks 装配体导出，单位 mm）。其中把谐波减速器固定在箱体上的那块铝板加工报废了，装配里已经把它和固定它的螺钉都拿掉了。请按现有零件重新设计这块板。</p>
+<h4>要求</h4>
+<ol>
+<li>这块板把谐波减速器固定在箱体上：减速器机壳的安装法兰贴在板上，用一整组法兰螺钉孔把它紧固住。法兰上有两组孔，用哪一组你定：
+<ul>
+<li>用法兰上的螺纹孔：螺钉从板这一侧穿过板，拧进法兰；
+</li>
+<li>用法兰上的光孔：螺钉从法兰那一侧穿过来，拧进板上的螺纹孔。拧进板上螺纹孔的，螺纹啮合长度不少于一个 M4 螺母厚（3.2 mm）。
+</li>
+</ul>
+</li>
+</ol>
+<p>螺钉一律是 ISO 4762 M4 内六角螺钉，长度你自己选。螺钉头要有地方放，不能顶到别的零件。</p>
+<ol>
+<li>顶板和底板上，原来固定这块板的螺钉孔现在空着。板的两端要分别贴住顶板和底板，在这些孔的位置开螺纹孔，用原来的 ISO 4762 M5×12 螺钉从顶板、底板外侧拧进来固定（螺钉不换）。
+</li>
+<li>和其余零件都不干涉。
+</li>
+<li>顶板、底板端面上原有的螺钉孔是给箱体外面的零件用的，板不能挡住它们。
+</li>
+<li>加工方式和这台赤道仪的其他铝板一样：从一整块铝板上水刀切出外形，孔可以钻、可以攻丝。也就是说，零件是一个等厚的二维轮廓，加上垂直于板面或从板的侧面钻进去的圆孔（含螺纹底孔、沉孔）；不铣槽、不铣台阶、不做倒角和斜面，不钻斜孔。板厚你自己定。
+</li>
+<li>最薄的地方不小于 0.5 mm。
+</li>
+</ol>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>做得更好的地方（不影响合格，影响加分）</h4>
+<ul>
+<li>关键尺寸写成 <code>build.py</code> 开头的具名参数（大写名字、直接写数值，例如 <code>CORNER_R = 1.0</code>）；判分时会逐个改一点再重建，看零件跟着变。
+</li>
+<li>壁厚最好不小于 0.8 mm。
+</li>
+<li>螺钉孔离板的切割外轮廓留足边距（镗孔和板面不算），孔中心到外轮廓至少 1.2 倍孔径更好。
+</li>
+<li>镗孔兼作减速器的止口：单边间隙刚好让开机身根部的圆角最好；再紧会压上圆角，再松就起不到定位作用。
+</li>
+<li>板最好左右对称（以减速器轴线所在、垂直于 x 的平面为对称面）。
+</li>
+<li>不要比箱体里其他几块中间隔板重太多（重量只在这里比较）。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>交付</h4>
+<p>只改 <code>build.py</code>（可以另加自己的 .py 文件；<code>cadio.py</code> 是读写 STEP 的小工具，可以用）。判分时在沙箱里运行</p>
+<pre class="md-code"><code>python build.py --outdir OUT</code></pre>
+<p>（只能读工作区，不能联网，300 秒内跑完；判分用 <code>python -I</code>，自己的模块要像现在的 <code>build.py</code> 那样把本目录加进 <code>sys.path</code>），它要写出 <code>OUT/part.step</code>：只含这一块板，一个封闭实体，坐标就是 <code>input/ra_box.step</code> 的装配坐标（单位 mm），放在装配里的位置上。</p>
+<h4>判法约定</h4>
+<ul>
+<li>判的是名义几何：零间隙不干涉算合格，不加加工公差。
+</li>
+<li>螺纹不建模：螺纹孔按攻丝底孔画（ISO 2306），光孔按 ISO 273 选。
+</li>
+<li>谐波减速器的输出端在它自己的机壳里转，不需要考虑运动。
+</li>
+<li>强度、重量不判。
+</li>
+</ul>
+<h4>材料</h4>
+<ul>
+<li><code>input/ra_box.step</code>：RA 轴整箱装配，缺这块板和固定它的螺钉。
+</li>
+<li><code>docs/SOURCE_AND_LICENSE.md</code>：来源和许可。
+</li>
+</ul></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">mid</span><span class="sub">主会话 11-28：草稿模式 sandbox，无提示版。Sonnet 挂 C2/C6，Opus 98.4（trial_runs.jsonl draft_tier1）；11-29 复查：Sonnet 第二次又挂（C1 干涉、C2 孔组），0/2，维持 mid；DS 3/3 过</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">8 项 / 7+2 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只补这一块板：从一块等厚铝板水刀切 2D 外形，钻 M4/M5 光孔或攻丝底孔，放在 RA 轴箱装配坐标里；顶板、底板、外壳和减速器不动。</p><h3>必过项（critical）</h3><p class="muted">8 项 C0–C7 全部 critical。判分在沙箱里运行 build.py 300 秒，读 OUT/part.step，对判分器自带的 start.step 和从相邻件推出的 derived_holes.json 判；只量几何，不读文字，不调 LLM。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0</td><td>build.py 产出单一有效封闭实体</td></tr><tr><td class="id">C1</td><td>与起始装配任何零件都不干涉</td></tr><tr><td class="id">C2</td><td>减速器由一整组法兰孔紧固</td></tr><tr><td class="id">C3</td><td>顶板 5 颗 M5×12 拧进板里</td></tr><tr><td class="id">C4</td><td>底板 5 颗 M5×12 拧进板里</td></tr><tr><td class="id">C5</td><td>等厚 2D 轮廓加水刀可钻孔</td></tr><tr><td class="id">C6</td><td>最薄处不小于 0.5 mm</td></tr><tr><td class="id">C7</td><td>顶/底板端面孔前方保持可达</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项来自 11-30 逐题计划，本题适用 7 项：CB01 内角半径、CB02 壁厚余量、CB04 标准料厚、CB05 螺钉孔、CB06 几何卫生、CB07 参数化、CB09 配合间隙。专项 2 项：S1 关于箱体中间平面的镜像对称（0 mm³ 满分）、S2 体积不超过最重的兄弟横板（≤30463.554 mm³）。旧 W1–W6 权重只作历史。S2 与题面强度、重量不判冲突，facts 标 fix-text，等题面改成必过不判强度重量。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">CB01</td><td>内角半径</td><td>题面声明从整块铝板水刀切出外形。</td></tr><tr><td class="id">CB02</td><td>壁厚余量</td><td>声明了水刀/金属板工艺，题面给最薄 0.5 mm，witness 项按金属推荐壁厚 0.8 mm。</td></tr><tr><td class="id">CB04</td><td>标准料厚</td><td>铝板件，题面明确说板厚由做题人自己定。</td></tr><tr><td class="id">CB05</td><td>螺钉孔和螺纹孔</td><td>板上要开 M4/M5 螺纹孔（或攻丝底孔），题面要求螺纹啮合长度。</td></tr><tr><td class="id">CB06</td><td>几何卫生</td><td>交付一个封闭实体 STEP。</td></tr><tr><td class="id">CB07</td><td>关键尺寸参数化</td><td>交付 build.py（build123d/OCP），taste-hints 要求关键尺寸写成具名参数并扰动重建。</td></tr><tr><td class="id">CB09</td><td>配合与运动间隙</td><td>水刀/机加工艺，板与减速器法兰、顶板、底板有配合关系。</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W4→S1</td><td>零件关于减速器轴线所在箱体中间平面（法向 x）的镜像对称性</td><td>0 mm³ 镜像差</td><td>THRESHOLD_SOURCES.json: constants mirror_plane_x, MIRROR_FUZZY, MIRROR_AGREE</td></tr><tr><td class="id">W5→S2</td><td>零件体积是否不超过同一箱体最重的兄弟横板（RA_planetary_mount / RA_middle_support）</td><td>≤ 30463.554 mm³（起点最重兄弟板 RA_middle_support 体积）</td><td>THRESHOLD_SOURCES.json: constants SIBLINGS, MASS_ZERO_FACTOR, W_WEIGHTS</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>记录里有六次：Sonnet 两次都挂（draft_tier1 挂 C2/C6，0 分；sonnet_label_recheck 记录里失败列 C1–C6，复核说明是 C1 干涉、C2 孔组，0 分），Opus 一次过（draft_tier1_opus，44 次调用、约 22 分钟，98.397），DeepSeek 三次都过（95.822、98.685、94.405）。Sonnet 两次 0/2、DS 3/3 过，11-29 定 mid。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Sonnet</b><br><span class="muted">draft_tier1</span></td><td>2026-11-28</td><td><span class="chip bad">未过</span></td><td>6/8</td><td>—</td><td>C2, C6</td></tr><tr><td><b>Opus</b><br><span class="muted">draft_tier1_opus</span></td><td>2026-11-28</td><td><span class="chip good">通过</span></td><td>8/8</td><td>18.40/20</td><td>—</td></tr><tr><td><b>Sonnet</b><br><span class="muted">sonnet_label_recheck</span></td><td></td><td><span class="chip bad">未过</span></td><td>2/8</td><td>—</td><td>C1, C2, C3, C4, C5, C6</td></tr><tr><td><b>DeepSeek</b><br><span class="muted">dsc_cp_alkaid_ra_gearbox_mount_r1</span></td><td>2026-11-29</td><td><span class="chip good">通过</span></td><td>8/8</td><td>—</td><td>—</td></tr><tr><td><b>DeepSeek</b><br><span class="muted">dsc_cp_alkaid_ra_gearbox_mount_r2</span></td><td>2026-11-29</td><td><span class="chip good">通过</span></td><td>8/8</td><td>—</td><td>—</td></tr><tr><td><b>DeepSeek</b><br><span class="muted">dsc_cp_alkaid_ra_gearbox_mount_r3</span></td><td>2026-11-29</td><td><span class="chip good">通过</span></td><td>8/8</td><td>—</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Sonnet · draft_tier1</b>：Sonnet，21 次工具调用、约 476 秒，挂 C2、C6，0 分。法兰根部有 R0.4 圆角，Sonnet 把镗孔半径取到 33.5，6 个光孔切进内孔边，最薄 0.071 mm；它看见孔不完整却没改。</li><li><b>Opus · draft_tier1_opus</b>：Opus，44 次工具调用、约 1325 秒，必过 8/8，品味 18.397/20，总分 98.397；r4 重判 98.59。</li><li><b>Sonnet · sonnet_label_recheck</b>：Sonnet 第二次正式交付，20 次调用、481 秒，0 分；记录里失败列 C1–C6，复核说明 C1 和机壳干涉 5.80 mm³、与顶板 1.22 mm³，C2 法兰孔组没对上，20 步就收工。</li><li><b>DeepSeek · dsc_cp_alkaid_ra_gearbox_mount_r1</b>：DeepSeek，61 次调用、约 2663 秒，必过 8/8，总分 95.822，审计 clean。</li><li><b>DeepSeek · dsc_cp_alkaid_ra_gearbox_mount_r2</b>：DeepSeek，83 次调用、约 3693 秒，必过 8/8，总分 98.685，审计 clean。</li><li><b>DeepSeek · dsc_cp_alkaid_ra_gearbox_mount_r3</b>：DeepSeek，82 次调用、约 2474 秒，必过 8/8，总分 94.405，审计 clean。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>W3 只看用了哪组法兰孔，分不出设计好坏；题面 1.2 倍孔径提示没有设计做得到</b><span class="chip">题面歧义（与判分器不一致，部分已改）</span></div><p>第一轮复核 A1/A2：用法兰螺纹孔那组一律 0.606，用光孔那组一律 0.815，和设计好坏无关；M5 侧孔到外轮廓最多 1.068 倍孔径，1.2 倍提示没有设计能满足。r2 把 W3 改成只量切割外轮廓，但题面提示仍写 1.2 倍。</p><p class="src">证据：data/continuation_20261127/review_completion_cad/REPORT.md 的 A1、A2</p></li><li><div class="eh"><b>光孔方案要求螺纹啮合 3.2 mm，题面原来没写</b><span class="chip">题面歧义（已修）</span></div><p>第一轮复核 A3：hole_specs 里 M4 螺纹深度取 nut_m=3.2 mm，题面只写长度自己选。r2 已在光孔方案后补上螺纹啮合不少于一个 M4 螺母厚 3.2 mm。</p><p class="src">证据：data/continuation_20261127/review_completion_cad/REPORT.md 的 A3</p></li><li><div class="eh"><b>W4 镜像布尔失败时记 0，对称设计被记成两倍体积</b><span class="chip">判分器误判（已修）</span></div><p>第一轮复核 A5：rv_cbore、rv_floor055 本身对称，mismatch 却等于体积的 2.0 倍，说明两次布尔差都原样返回了整个实体。r2 加了布尔失败保护，r4 保留。</p><p class="src">证据：data/continuation_20261127/review_completion_cad/REPORT.md 的 A5；checks/check.py 文件头的 r4 说明</p></li><li><div class="eh"><b>C6 只从三角形重心打射线，两平面夹出的渐薄壁采不到</b><span class="chip">判分器误判（已修）</span></div><p>第二轮射线审计构造 aud_taper_005_15、005_20、005_20_div8：0.05→2.0 的渐薄壁必过全过，把面切细就挂。r4 在法兰面上方 1 mm 截面栅格化，用直径 0.5 mm 的圆盘做开运算补上；三个样本现在都挂 C6。</p><p class="src">证据：data/continuation_20261127/review_completion_cad/round2/REPORT.md 第 8 节；round2/AUDIT_cpcore.md；CONFIRM_cp_alkaid_ra_gearbox_mount.md</p></li><li><div class="eh"><b>W6 止口满分点 0.20 卡在 C1 边界，0.40 记 0</b><span class="chip">判分器误判（已修）</span></div><p>第二轮：减速器机壳根部有 R0.4 圆角，单边 0.20 时板压上圆角 0.047 mm，是最不稳的点；第一个名义上不碰圆角的孔单边 0.40 却记 0。r4 改方案 A：0.40 满分、0.20 和 0.80 记 0，权重 4。</p><p class="src">证据：data/continuation_20261127/review_completion_cad/round2/REPORT.md 第 8 节；CONFIRM_cp_alkaid_ra_gearbox_mount.md</p></li><li><div class="eh"><b>参考解 91.627，没有满分</b><span class="chip">参考解/品味（不是模型错误）</span></div><p>必过 8/8 全过；品味丢在 W1 0（没有具名参数）、W5 0.814（比最重兄弟板重）、W6 0.25（止口取 0.5，离 0.40 有距离）。按 11-30 规则参考解不拿满分可以接受。</p><p class="src">证据：data/completion_pilot_20261128/cad/cp_alkaid_ra_gearbox_mount/checks/results_release_20261128/reference.json；status.json</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>镗孔兼作减速器的止口：单边间隙刚好让开机身根部的圆角最好；再紧会压上圆角，再松就起不到定位作用。</blockquote><p>把 W6 的答案和取舍都写出来：止口要刚好让开 R0.4 根部圆角。模型不需要发现圆角，也不需要判断紧和松的两头，照这句话做就能拿满分。</p></li><li><blockquote>螺钉孔离板的切割外轮廓留足边距（镗孔和板面不算），孔中心到外轮廓至少 1.2 倍孔径更好。</blockquote><p>把 W3 的优选值 1.2 倍孔径写出；复核还指出没有任何设计能做到 1.2（M5 侧孔最多 1.068）。这句话既泄漏答案，又给了一个达不到的目标。</p></li><li><blockquote>板最好左右对称（以减速器轴线所在、垂直于 x 的平面为对称面）。</blockquote><p>把 S1 的对称面和方向直接给出。对称本来要让模型从箱体和减速器位置推，这句话把它变成照平面做镜像。</p></li><li><blockquote>不要比箱体里其他几块中间隔板重太多（重量只在这里比较）。</blockquote><p>把 S2 的比较对象（其他中间隔板）和方向写出。模型不需要判断哪块是兄弟板、重量和承载的关系，照着减重即可。</p></li><li><blockquote>关键尺寸写成 <code>build.py</code> 开头的具名参数（大写名字、直接写数值，例如 <code>CORNER_R = 1.0</code>）；判分时会逐个改一点再重建，看零件跟着变。</blockquote><p>把 W1 的判分实现写出：改参、重建、看零件跟不跟着变。模型不需要理解参数化对设计的意义，只要把参数放在开头并保证改参会改变几何。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>板厚你自己定。</blockquote><p>法兰面和顶板、底板端面之间的空间已经把板厚定死在约 9.525 mm；选薄了 M5×12 的旋合和法兰贴合不够，选厚了装不进箱体。题面说由做题人定，和相邻件决定厚度矛盾。</p></li><li><blockquote>强度、重量不判。</blockquote><p>与 11-30 计划的 S2（体积不超过最重兄弟板）直接冲突：题面说重量不判，判分器却按体积给品味分。facts 已把 S2 标 fix-text；读者读到不判会直接忽略重量。</p></li><li><blockquote>用法兰上的螺纹孔：螺钉从板这一侧穿过板，拧进法兰；</blockquote><p>两种孔组的要求不对称：光孔方案写了板上螺纹啮合不少于 3.2 mm，螺纹孔方案只写螺钉穿板拧进法兰，没有说法兰里的啮合长度怎么判。读者选第一种时不知道要满足什么。</p></li><li><blockquote>3. 和其余零件都不干涉。</blockquote><p>判法约定又说零间隙不干涉算合格，而判分器允许公共体积 ≤1 mm³、顶点深入 ≤0.05 mm；法兰根部 R0.4 圆角正好落在这个容差里。字面上的不干涉和判分器的数值容差不是同一个边界。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把两组法兰孔、M5×12 螺钉、3.2 mm 啮合、水刀工艺、0.5 mm 最薄、1.2 倍边距、止口让圆角、对称面和重量比较都写出来了。对可复现判分是好事，对能力区分偏弱：这道题本来要从相邻件推孔位、板厚和止口，现在主要剩照提示建一块板。建议把 1.2 倍、R0.4 止口做法和重量比较移到 materials。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，6 条覆盖 CB07、CB02、W3、W6、S1、S2；strip 后能得到无提示版。有提示版把止口做法、1.2 倍边距（达不到）、对称面和重量比较都写成方向，专项和部分基础项没有留给模型自己判断。</p><p><b>建议保留</b></p><ul><li>水刀工艺和等厚 2D 轮廓、不铣槽/台阶/倒角/斜面的限制：这是本题的核心工艺约束，必须写。</li><li>判的是名义几何：零间隙不干涉算合格，不加加工公差：判分口径，保留能避免模型按加工公差放大间隙。</li><li>螺纹不建模、螺纹孔按攻丝底孔画、光孔按 ISO 273 选：判分读法，属于契约。</li><li>减速器输出端在机壳里转、不需要考虑运动：范围声明，避免模型做无用的扫掠。</li></ul><p><b>建议删改</b></p><ul><li>板厚你自己定 → 改成板厚由法兰面和顶/底板端面之间的空间决定，给出可用范围，别让读者以为可以随便选。</li><li>强度、重量不判 → 改成必过不判强度和重量，把重量品味项写进 taste-hints 或 materials，避免和 S2 冲突。</li><li>孔中心到外轮廓至少 1.2 倍孔径更好 → 删掉 1.2 这个达不到的数，只留留足边距。</li><li>镗孔兼作减速器的止口：单边间隙刚好让开机身根部的圆角最好 → 只留镗孔兼作止口，R0.4 和单边 0.40 移进 materials。</li><li>关键尺寸写成 build.py 开头的具名参数；判分时会逐个改一点再重建 → 保留写成具名参数，删掉判分器改参重建的实现说明。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/completion_pilot_20261128/cad/cp_alkaid_ra_gearbox_mount/task.md</span><span>data/completion_pilot_20261128/cad/cp_alkaid_ra_gearbox_mount/status.json</span><span>data/completion_pilot_20261128/cad/cp_alkaid_ra_gearbox_mount/checks/check.py</span><span>data/completion_pilot_20261128/cad/cp_alkaid_ra_gearbox_mount/checks/results_release_20261128/reference.json</span><span>data/continuation_20261127/review_completion_cad/REPORT.md</span><span>data/continuation_20261127/review_completion_cad/round2/REPORT.md</span><span>data/continuation_20261127/review_completion_cad/round2/AUDIT_cpcore.md</span><span>data/continuation_20261127/review_completion_cad/CONFIRM_cp_alkaid_ra_gearbox_mount.md</span><span><a href="https://github.com/alanzjl/AlkaidMount">https://github.com/alanzjl/AlkaidMount</a></span></div></section>
+<nav class="pager"><a href="nat_picolink_mcu.html"><span class="eyebrow">上一个</span><span>pico-link 的 RP2350B 区补全（25 件）</span></a><a href="hp_inj_alohamini_rail_web.html"><span class="eyebrow">下一个</span><span>AlohaMini2 升降轴：打印前复核横筋</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

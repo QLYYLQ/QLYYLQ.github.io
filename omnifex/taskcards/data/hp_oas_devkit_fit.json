@@ -1,0 +1,488 @@
+{
+ "id": "hp_oas_devkit_fit",
+ "package": "data/hard_tasks_20261128/hp_oas_devkit_fit",
+ "title": "OAS v0.51 整机装配核查",
+ "project": "OAS 室内空气质量与人体存在传感器（hubertciebiada/open-ambient-sensor）",
+ "short": "OAS v0.51 整机装配：模块插到底、不互顶",
+ "kind": "PCB 装配专项（T4 外壳/装配配套）· 单域（只改布局）· 上游修复（按实物尺寸改布局）",
+ "line": "easy",
+ "line_basis": "主会话 11-29：Opus 90、Sonnet 82，用 r2 判分器重判都过；复核后放行，确认书 data/continuation_20261129/review_oas/CONFIRM_devkit_fit.md",
+ "domain": "联合",
+ "joint_type": null,
+ "operator": null,
+ "summary": [
+  "题源是同一块 OAS v0.51 板的装配核查：板子回来后要手工焊插装件，再插上 ESP32-C6-DevKitM-1、NFC Click 和雷达等模块。题目要求按外购件实物和手册尺寸把整机装配核一遍，让每个插接模块都能插到底、器件之间不互顶，有问题就改布局，电解电容保持插件不换料。",
+  "难点是开发板外形必须从 J5、J6 焊盘加 Espressif 尺寸图自己搭，不能信交付里的机械参考外形：起点 MOD1 的 F.Fab 脚 1 偏移是 5.37，真实值 1.575。真正的冲突在电解电容 C3/C4 与 SEN66、扎带孔之间。Opus 把 J5/J6 整体西移一个 2.54 mm 节距，C3 留 0.995 mm；Sonnet 不动开发板，把 SEN66 和扎带孔东移 0.85 mm，C3 只剩 0.055 mm。",
+  "判分 7 项 critical，一项不过即 0；模块本体按冻结外形随安装特征刚性摆放，不用交付的 F.Fab；只判平面几何，全部按装在顶面。品味分是基础项（逐题计划 15 项适用，参考解交付计 14 项）加专项 3 项（MOD1 外形对实物、C3/C4 留 0.25 mm、DevKit 下方不超 5.5 mm），参考解 99.075。"
+ ],
+ "change_surface": "交付五张原理图和 `oas.kicad_pcb`，实际只改布局；`materials/` 只读，模块按出厂状态、插接方向不变。NFC Tag 2 Click 可以连同 J7、J8 一起去掉，其他模块必须留在板上。",
+ "prompt": "# OAS v0.51 整机装配核查\n\n工作区是 open-ambient-sensor（OAS）仓库在 v0.51 投板前的样子。OAS 是一个室内空气质量和人体存在传感器：\n\n- `hardware/kicad/`：板子的 KiCad 工程，由 `boardgen/` 里的脚本生成；\n- `firmware/esphome/`：ESPHome 固件；\n- `materials/`：外购件说明和厂商手册。\n\nv0.51 的板子回来以后，要手工焊上插装件，再插上 ESP32-C6-DevKitM-1 和各个模块。请按外购件实物和手册里的尺寸，把整机装配核一遍：每个插接模块都要能插到底，器件之间不能互相顶住。有问题就改板子的布局。电解电容保持插件，不换料。\n\n<!-- taste-hints:start -->\n## 做得更好的地方（不影响及格）\n\n- 板上各模块的机械参考外形和实物尺寸图保持一致，项目自己的间距检查才有用。\n- 高的插件和模块之间按来料的最大外形留出余量。\n<!-- taste-hints:end -->\n\n## 判法约定\n\n- 交付：`hardware/kicad/` 下的五张原理图和 `oas.kicad_pcb`。只看最终文件，不读说明。\n- 按名义尺寸判，不计公差，零间隙算不干涉。外购件按厂商手册的尺寸判；排母、排针和板上器件的高度按 `materials/README.md`。\n- 外购件按出厂状态使用，不改模块本身；模块插在座子上的方向不变。板上器件都按装在顶面判。\n- NFC Tag 2 Click 可以连同 J7、J8 一起去掉（外壳挡住了它的射频，上游后来去掉了这块板）；其他模块都要留在板上，并且插到底。\n- DRC、ERC 和原理图与 PCB 的一致性检查，都用起点的 `oas.kicad_pro` 和 `oas.kicad_dru` 跑，和起点比：不能有未连接，不能新增错误类别，不能新增原理图与 PCB 的连接不一致。DRC 按存盘的铺铜跑一次、重填铺铜后再跑一次，有一次满足就算。\n\n## 环境\n\n- 有 KiCad 10 和 Freerouting，没有网络。\n- 仓库的 `build.py` 流水线要用的 `third_party/` 子模块不在，要联网下载的步骤也跑不了。判卷不跑 `build.py`，直接读 KiCad 文件。\n",
+ "prompt_path": "data/hard_tasks_20261128/hp_oas_devkit_fit/task.md",
+ "critical": [
+  {
+   "id": "C0",
+   "name": "板可加载、只读材料未改",
+   "title": "board loads; read-only material unchanged",
+   "passed": true
+  },
+  {
+   "id": "C1",
+   "name": "DevKit 下方无高于 11 mm 的件",
+   "title": "the DevKitM-1 seats: nothing taller than 11.0 mm under its board or antenna tab",
+   "passed": true
+  },
+  {
+   "id": "C2",
+   "name": "NFC 与雷达下方无超过其底面的件",
+   "title": "the click and the LD2410 seat: nothing taller than their undersides under them",
+   "passed": true
+  },
+  {
+   "id": "C3",
+   "name": "模块本体不互撞、SEN66 平放并压住",
+   "title": "module bodies do not collide; the SEN66 lies flat and is held by both zip ties",
+   "passed": true
+  },
+  {
+   "id": "C4",
+   "name": "模块在板框内、外框不加长",
+   "title": "module bodies inside the board outline; outline not grown",
+   "passed": true
+  },
+  {
+   "id": "C5",
+   "name": "电解电容保持插件、DevKit 座保持",
+   "title": "electrolytics kept THT; DevKitM-1 sockets keep their footprint and power/EN pins",
+   "passed": true
+  },
+  {
+   "id": "C6",
+   "name": "DRC/ERC/原理图一致性不退化",
+   "title": "DRC/ERC with the frozen start rules: routed, no new errors, schematic and board agree",
+   "passed": true
+  }
+ ],
+ "critical_note": "7 项全部 critical，按 check.py 的 C0–C6；判分读交付的 `oas.kicad_pcb` 平面几何和焊盘网络，模块本体用冻结外形（DevKit 由 J5/J6 焊盘和 Espressif 尺寸图搭）随安装特征摆放。DRC/ERC/一致性用冻结的起点 `oas.kicad_pro` 和 `oas.kicad_dru`。",
+ "taste": {
+  "basic": [
+   {
+    "id": "PB01",
+    "name": "绕路",
+    "applies": true,
+    "why": "移动模块座/电容后要重新连通走线（“不能有未连接”）。",
+    "points": 1
+   },
+   {
+    "id": "PB02",
+    "name": "过孔数",
+    "applies": true,
+    "why": "改布局会新布走线和新过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB03",
+    "name": "45° 与锯齿",
+    "applies": true,
+    "why": "有改动的走线，适用 45° 与锯齿检查。",
+    "points": 1
+   },
+   {
+    "id": "PB04",
+    "name": "铜皮卫生和其他新增 DRC 警告",
+    "applies": true,
+    "why": "题面要求“不能新增错误类别”。",
+    "points": 1
+   },
+   {
+    "id": "PB05",
+    "name": "丝印",
+    "applies": true,
+    "why": "题面要求改布局，摆件会牵动丝印。",
+    "points": 1
+   },
+   {
+    "id": "PB06",
+    "name": "ERC 新增",
+    "applies": false,
+    "why": "题目只改布局，未改原理图。",
+    "points": 0
+   },
+   {
+    "id": "PB07",
+    "name": "盘中孔",
+    "applies": true,
+    "why": "改布局布线会产生新过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB08",
+    "name": "过孔贴焊盘",
+    "applies": true,
+    "why": "改布局布线会产生新过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB09",
+    "name": "锐角",
+    "applies": true,
+    "why": "改布局布线会产生新走线。",
+    "points": 1
+   },
+   {
+    "id": "PB10",
+    "name": "热焊盘辐条",
+    "applies": false,
+    "why": "必过 DRC 已管",
+    "points": 0
+   },
+   {
+    "id": "PB11",
+    "name": "钻孔间距",
+    "applies": true,
+    "why": "改布局可能产生新孔，需查钻孔间距。",
+    "points": 1
+   },
+   {
+    "id": "PB12",
+    "name": "过孔类型",
+    "applies": false,
+    "why": "两层板（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB13",
+    "name": "铜到板边",
+    "applies": true,
+    "why": "改布局会增加新铜。",
+    "points": 1
+   },
+   {
+    "id": "PB14",
+    "name": "电源线宽",
+    "applies": true,
+    "why": "移动电源电容/模块座会动到电源走线。",
+    "points": 1
+   },
+   {
+    "id": "PB15",
+    "name": "阻抗与差分",
+    "applies": false,
+    "why": "题面没有声明阻抗或差分对。",
+    "points": 0
+   },
+   {
+    "id": "PB16",
+    "name": "去耦贴脚",
+    "applies": true,
+    "why": "题面允许且要求摆/挪 C3、C4 等电容以解决装配。",
+    "points": 1
+   },
+   {
+    "id": "PB17",
+    "name": "平面层",
+    "applies": false,
+    "why": "两层板，没有内层（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB18",
+    "name": "尺寸一致",
+    "applies": true,
+    "why": "改布局重布的网络适用线宽/过孔尺寸一致性。",
+    "points": 1
+   },
+   {
+    "id": "PB19",
+    "name": "泪滴跟随",
+    "applies": false,
+    "why": "起点板没有泪滴（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB20",
+    "name": "BOM 字段齐全",
+    "applies": false,
+    "why": "题面没有新增器件。",
+    "points": 0
+   },
+   {
+    "id": "PB21",
+    "name": "网络紧凑",
+    "applies": true,
+    "why": "题面要求“改板子的布局”，属于摆件。",
+    "points": 1
+   },
+   {
+    "id": "PB22",
+    "name": "装配",
+    "applies": true,
+    "why": "题面要求改布局并保证模块插到底、器件不互顶。",
+    "points": 1
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W1",
+    "name": "MOD1（ESP32-C6-DevKitM-1）的机械参考外形（F.Fab）与实物含天线凸台的外轮廓是否一致",
+    "pref": "F.Fab 外形四边与实物外轮廓偏差 ≤ 0.05 mm（含天线凸台）",
+    "source": "W1 preferred（上游 0ade2e9）；MODEL_TOL；DevKitM-1 outline（checks/data/devkitm1.json geometry）；WEIGHTS.W1_model_fixed",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "来源是同项目后续版本的模型修正，不是本题参考解。"
+   },
+   {
+    "id": "S2",
+    "old": "W2",
+    "name": "电解电容 C3、C4 与 DevKitM-1 轮廓之间是否留出 ≥ 0.25 mm 的来料最大外形余量（各算一只，按比例给分）",
+    "pref": "C3、C4 各 ≥ 0.25 mm 间隙",
+    "source": "CAN_MARGIN（Nichicon UVR catalogue）；MARGIN_CAPS；WEIGHTS.W2_can_margin",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "0.25 mm 由手册套管外径 D+0.5 推出。"
+   },
+   {
+    "id": "S3",
+    "old": "W3",
+    "name": "DevKitM-1（含天线凸台）投影下方的器件是否都不超过项目自己的 5.5 mm Z 向净空预算",
+    "pref": "0 个高于 5.5 mm 的器件在 MOD1 下方",
+    "source": "Z_BUDGET_MOD1（起点仓库 boardgen/_postprocess.py）；part heights（checks/data/heights.json）；WEIGHTS.W3_z_budget",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "5.5 mm 是起点项目自己的净空预算，不是参考解。"
+   }
+  ],
+  "note": "基础项来自 tools/taste/pcb_basic.py，逐题计划 15 项适用（PB06/10/12/15/17/19/20 不适用），参考解交付里 PB14 无内容，实际计 14 项。专项 3 项：MOD1 机械参考外形与实物一致、C3/C4 与 DevKit 轮廓留 0.25 mm、DevKit 下方没有高于 5.5 mm 的件。旧权重 10/8/2 只作历史。参考解 99.075，基础 12.71/14、专项 3/3。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/hard_tasks_20261128/hp_oas_devkit_fit/checks/results_mac_20261129r2/reference.json",
+  "score": 100.0,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0",
+    "title": "board loads; read-only material unchanged",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C1",
+    "title": "the DevKitM-1 seats: nothing taller than 11.0 mm under its board or antenna tab",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2",
+    "title": "the click and the LD2410 seat: nothing taller than their undersides under them",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3",
+    "title": "module bodies do not collide; the SEN66 lies flat and is held by both zip ties",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C4",
+    "title": "module bodies inside the board outline; outline not grown",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5",
+    "title": "electrolytics kept THT; DevKitM-1 sockets keep their footprint and power/EN pins",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C6",
+    "title": "DRC/ERC with the frozen start rules: routed, no new errors, schematic and board agree",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W1",
+    "title": "MOD1 drawing matches the real DevKitM-1 outline with its antenna tab",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W2",
+    "title": "C3 and C4 keep >= 0.25 mm from the DevKitM-1 outline",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W3",
+    "title": "parts under the DevKitM-1 within the project's 5.5 mm Z budget",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Opus",
+   "round": "probe_first",
+   "date": "",
+   "outcome": "pass",
+   "score": null,
+   "passed": true,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 101,
+   "seconds": 2173,
+   "audit": "clean",
+   "note": "G0–G4 全过",
+   "critical_total": 7,
+   "critical_passed": 7
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "probe_first",
+   "date": "",
+   "outcome": "pass",
+   "score": null,
+   "passed": true,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 56,
+   "seconds": 1028,
+   "audit": "clean",
+   "note": "G0–G4 全过",
+   "critical_total": 7,
+   "critical_passed": 7
+  }
+ ],
+ "trials_note": "有两次可比的真实试做：Opus 和 Sonnet 各一次无提示试探，都过必过项。Opus 92、Sonnet 88；差别在品味，Sonnet 的 C3 余量只有 0.055 mm。定档 easy。",
+ "trial_notes": {
+  "probe_first": "Opus 101 次调用、约 36 分钟，必过 7/7，92；从标注推出 1 脚偏移 1.575，把 J5/J6 西移一个节距，C3 留 0.995 mm，MOD1 的机械参考没改，W1 为 0。Sonnet 56 次调用、约 17 分钟，必过 7/7，88；开发板不动，C1、C3、C4 往东挪，SEN66 和扎带孔东移 0.85 mm，C3 只留 0.055 mm，W2 拿 1/3，W1 为 0。"
+ },
+ "errors": [
+  {
+   "what": "SEN66 按交付里的机械参考外形摆，缩小外形就能藏住真实干涉",
+   "kind": "判分器误判（已修）",
+   "detail": "样本 df_sonnet_sen66_back_drawing_shrunk 把 SEN66 挪回起点位置、再把参考外形缩 1 mm，判分器记的 MOD1–SEN66 间隙变成 0.205 mm，整份得 88 全过；实际 SEN66 压进开发板 0.795 mm。M1 改成用冻结的 SENS1 外形随封装位置和角度刚性摆放，样本改为挂 C3。",
+   "evidence": "data/continuation_20261129/review_oas/REPORT.md 的 2.4、2.5 M1"
+  },
+  {
+   "what": "专项 W3 的 5.5 mm 净空在真实交付里分不开设计",
+   "kind": "判分器误判（品味，区分度不足）",
+   "detail": "参考解、52dfc9b、两份试探交付和基于 Sonnet 交付做的样本，W3 都拿满；高度在 5.5–11 mm 之间的件（SW1、J4 排针、J7/J8 排母）离开发板任何合理位置都在 8 mm 以上，只有建题方硬把一个 8.5 mm 的件放到开发板底下的单测能让它挂。复核 S3 建议降权；11-30 计入基础方案后仍保留 1 分。",
+   "evidence": "data/continuation_20261129/review_oas/REPORT.md 的 2.3"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "板上各模块的机械参考外形和实物尺寸图保持一致，项目自己的间距检查才有用。",
+    "why": "直接点出 W1 的修法和本题最难的一步：MOD1 的 F.Fab 与实物不符，要按尺寸图改。模型不用自己发现“参考外形不可信”，照这句就会去核对，离真实冲突也更近。"
+   },
+   {
+    "quote": "NFC Tag 2 Click 可以连同 J7、J8 一起去掉（外壳挡住了它的射频，上游后来去掉了这块板）",
+    "why": "把允许删除的模块、可以一起删的座子，以及上游已经删过这一事实都写出来了。模型不必判断“哪个模块可以牺牲”，也不会担心删了会挂。"
+   },
+   {
+    "quote": "高的插件和模块之间按来料的最大外形留出余量。",
+    "why": "这是 S2（电解电容与 DevKit 留 0.25 mm）的择优方向，等于提示模型去量 Nichicon 套管的 D+0.5 最大外形，而不是按名义直径摆。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "板上器件都按装在顶面判。",
+    "why": "题面没有禁止把电容翻到底面，判分器却把所有件按顶面算。把 C3/C4 翻面在物理上是合理的布局修法，但会被当成仍在顶面而挂 C1/C3，读者无法从题面推出这条限制。"
+   },
+   {
+    "quote": "其他模块都要留在板上，并且插到底。",
+    "why": "“插接模块”的范围没有写死。雷达是焊在 J4 上的，不是插接件，却按 2.0–7.0 mm 的底面高度参与 C2；读者可能只把 DevKit 和 NFC Click 当插接模块。"
+   },
+   {
+    "quote": "外购件按厂商手册的尺寸判；排母、排针和板上器件的高度按 `materials/README.md`。",
+    "why": "题面把手册和 README 指为高度来源，判分器实际用冻结的 `heights.json`、`devkitm1.json`（DevKit 底面 11.0 mm 由 8.5 mm 座加 2.5 mm 排针塑体推出）。两者不一定一致，模型按 README 量可能和判分差一截。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面给了模块清单、插到底的判据、允许删 NFC、名义尺寸零间隙规则和高度来源，两条品味提示又把 MOD1 外形和来料余量点出来。模型主要在“量尺寸 + 挪件”，自己判断“参考外形可不可信、哪个模块能牺牲”的空间很小。",
+  "taste_hints": "有 `<!-- taste-hints:start -->` / end 标记，2 行分别覆盖 S1（机械参考外形）和 S2（来料最大外形余量），不含 S3（5.5 mm 净空）和基础项。strip 后只剩装配要求，模型要自己发现 MOD1 外形错误、自己决定留多少余量；有提示版下 S1 基本被点名。",
+  "keep": [
+   "“每个插接模块都要能插到底，器件之间不能互相顶住。有问题就改板子的布局。”——这是题目本身，保留。",
+   "“电解电容保持插件，不换料。”——约束，防止用换料绕过装配冲突。",
+   "“NFC Tag 2 Click 可以连同 J7、J8 一起去掉”——允许删除的边界必须写，否则模型不知道能不能删。",
+   "“按名义尺寸判，不计公差，零间隙算不干涉。”——判分契约，保留。",
+   "“外购件按出厂状态使用，不改模块本身；模块插在座子上的方向不变。”——防止改模块绕过，保留。"
+  ],
+  "cut": [
+   "“板上各模块的机械参考外形和实物尺寸图保持一致，项目自己的间距检查才有用。”→ 从提示里删掉；W1 应该靠模型自己量 J5/J6 焊盘和尺寸图发现。",
+   "“（外壳挡住了它的射频，上游后来去掉了这块板）”→ 删掉括号里的理由，只留“NFC Tag 2 Click 可以连同 J7、J8 一起去掉”。",
+   "“高的插件和模块之间按来料的最大外形留出余量。”→ 改成“高的插件和模块之间留合理余量”，0.25 mm 和 D+0.5 的推导移到 materials。",
+   "“板上器件都按装在顶面判。”→ 如果要禁止翻面，明确写“不许把器件翻到底面”；如果允许，判分器要按实际层判。"
+  ]
+ },
+ "thresholds": {
+  "path": "data/hard_tasks_20261128/hp_oas_devkit_fit/THRESHOLD_SOURCES.json",
+  "count": 61,
+  "types": {
+   "标准": 1,
+   "裁量": 3,
+   "手册": 5,
+   "上游": 9,
+   "数值": 8,
+   "推出": 1,
+   "未分类": 34
+  },
+  "preferred": [
+   {
+    "key": "CAN_MARGIN",
+    "preferred": ">= 0.25 mm from C3 and C4 to the DevKitM-1 outline (C1 sits 7.5 mm away at the start and earned the credit in every design; review S5)",
+    "source": "Nichicon UVR catalogue (evidence/grader_sources/e-uvr.pdf, SUBSTITUTE for the unnamed BOM maker): radial lead type drawing, sleeve diameter \"phi D + 0.5 max\" -> 0.25 mm beyond the nominal radius on each side. The task judges nominal sizes (must-pass at zero gap); keeping the maximum sleeve clear is the preferred value"
+   },
+   {
+    "key": "Z_BUDGET_MOD1",
+    "preferred": "no part taller than 5.5 mm under the DevKitM-1 board or tab (sockets J5/J6 excepted)",
+    "source": "start repo (public/, upstream 9cf4bb6) boardgen/_postprocess.py DAUGHTERBOARD_Z_CLEARANCE {\"MOD1\": 5.5} (v0.26 Z-clearance guardrail, \"same 5.5 mm budget\" for parts under a socketed daughterboard); the physical must-pass limit is 11.0 (C1), the project's own budget is the preferred value"
+   },
+   {
+    "key": "W1 preferred",
+    "preferred": "MOD1 F.Fab bbox within 0.05 mm of the real outline",
+    "source": "later version of the same project, upstream 0ade2e9 (\"DevKitM-1 pin-1 offset 5.37 -> 1.575, model fix\"): the mechanical reference was moved onto the real outline so the project's Z guardrail checks the real module. Not required by the task (it asks only that the module seats)"
+   },
+   {
+    "key": "taste.DETOUR_MAX",
+    "preferred": "routed length <= sqrt(2) x pad MST",
+    "source": "PB01: a monotone 0/45/90-degree route between two points is at most sqrt(2) x the straight line; a tree so routed stays within sqrt(2) x the Euclidean MST (same as native completion common/check.py D01)"
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "key": "review",
+   "value": "data/continuation_20261129/review_oas/REPORT.md (independent review 2026-11-29: release after fixes; r2 applies M1-M3 / S1-S7 as listed in BUILD_REPORT.md section r2)"
+  }
+ ],
+ "sources": [
+  "data/hard_tasks_20261128/hp_oas_devkit_fit/task.md",
+  "data/hard_tasks_20261128/hp_oas_devkit_fit/status.json",
+  "data/hard_tasks_20261128/hp_oas_devkit_fit/checks/results_20261130/reference.json",
+  "data/continuation_20261129/review_oas/REPORT.md",
+  "data/continuation_20261129/review_oas/CONFIRM_devkit_fit.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "https://github.com/hubertciebiada/open-ambient-sensor"
+ ]
+}

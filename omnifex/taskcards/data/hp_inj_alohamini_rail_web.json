@@ -1,0 +1,443 @@
+{
+ "id": "hp_inj_alohamini_rail_web",
+ "package": "data/hard_tasks_20261128/hp_inj_alohamini_rail_web",
+ "title": "AlohaMini2 升降轴：打印前复核",
+ "project": "AlohaMini2 双臂移动机器人（liyiteng/AlohaMini）",
+ "short": "AlohaMini2 升降轴：打印前复核横筋",
+ "kind": "CAD 专项（T5 改需求）· 装配与运动 · 注入缺陷",
+ "line": "mid",
+ "line_basis": "主会话 11-29：无提示版 Opus 100、Sonnet 0（挂 C2、C4，行程中段撞上横筋），在 r2 起点上重判，结论不变。确认书 data/continuation_20261129/review_inj_alohamini/CONFIRM.md",
+ "domain": "CAD",
+ "joint_type": "3_assembly_motion",
+ "operator": "inject",
+ "summary": [
+  "题源是 AlohaMini2 双臂机器人升降轴的打印前复核：Post1 和 T 形中段里被注入一道横筋，0 位和 ±300 mm 两端都看不出来，只有扫全行程才会在中间撞上。要求改 Post1、T 形中段或另加端挡，使全行程不碰、齿条完整、电缆通道不堵、能打印。",
+  "难点在运动学几何：要自己从 URDF 和 CAD 找出 ±300 mm 行程、齿轮齿顶圆到头的位置、上下端挡和导轨可走高度，横筋正好藏在行程中段。端挡要由结构件受力，齿轮和轴承不能当撞块，0 位还要保持既有贴合。",
+  "判分 9 项 critical：构建与交付、Post1 接口、全行程、齿条、上下端挡、0 位装配、电缆通道、P2S 打印空间。另有 6 项 CAD 基础品味和 3 项专项（越程余量、端挡横向居中、齿条末端整齿）。"
+ ],
+ "change_surface": "交 build.py 和 post1.step、t_middle.step，可选两个端挡 STEP；只改 Post1 和 T 形中段，其余零件、舵机和轴承包络不动，装配坐标系不变。",
+ "prompt": "# AlohaMini2 升降轴：打印前复核\n\n## 背景\n\nAlohaMini2 是一台双臂移动机器人（开源硬件，Apache-2.0）。两条手臂挂在肩部的 T 形支架上，T 形支架中段是一个滑块（`OB_T_Connector_Middle`，下称 T 形中段），里面装着：\n\n- 8 个 4×13×5 轨道轴承，压在塔柱正面两条 V 形导轨上；\n- 一台 ST-3095 舵机，驱动一个模数 1.5、26 齿的齿轮，齿轮和塔柱正面的齿条啮合；\n- 12×25 销轴、横梁（20×40 型材或打印替代件）、胸前相机座。\n\n塔柱从下到上是 Post4、Post3、Post2、Post1 四段，粘成一根，顶上套着顶部相机座 `OB_Top_Camera_Mount`。仿真模型 `docs/alohamini2.urdf` 里升降关节 `vertical_move` 的行程是 −0.3 到 +0.3 m，`input/` 里的滑台就在这个关节的 0 位。\n\n现在这一版的 Post1 和 T 形中段在 `input/` 里，准备拿去打印。请在打印前对照下面的要求逐条复核。发现问题就改，改到全部满足。\n\n## 能改什么\n\n- 可以改 Post1（`input/OB_Main_Assembly_Post1.step`）和 T 形中段（`input/OB_T_Connector_Middle.step`）。\n- 可以另加打印的端挡件：固定在塔柱上的放 `stops_static.step`，固定在滑台上的放 `stops_moving.step`，每个文件里可以有多个实体。\n- 其余零件都不动：Post2、Post3、Post4、底座、顶部相机座和它的后盖、齿轮、销轴、胸前相机座、横梁，以及舵机和轨道轴承（这两样上游没有模型，`input/` 里给的是按尺寸做的包络，见“材料”）。\n\n## 要求\n\n1. **Post1 的接口不能坏**：和 Post2 套接的那段（z ≤ 679.08）、顶部相机座套上去的那段（z ≥ 864.08）现在的料不能去掉；两条 V 形导轨在轴承能走到的高度以内不能去料（轴承能走到哪，取决于滑台往上最远能到哪）。\n2. **±300 mm 全行程不碰**：滑台从 0 位往上、往下各走 300 mm，滑台上的所有东西（T 形中段、滑台上的端挡件、齿轮、销轴、胸前相机座、横梁、舵机包络、轴承包络）都不碰任何固定件。齿轮和齿条的啮合、轴承在 V 形导轨上的滚动不算碰撞；齿轮和轴承碰到导轨和齿条以外的任何材料都算（包括 Post4 法兰顶面 z 63.09 以下的部分、顶部相机座、底座和塔柱上的端挡件）。\n3. **齿条在行程内要完整**：齿条在 z ≤ 754.31 的部分不能改。这个高度是滑台在 +300 mm 时齿轮节点的高度（450.19 + 300），加上 ISO 53 基本齿条（压力角 20°，齿顶高 1 个模数）在节点前方的啮合长度 4.12 mm。\n4. **上端挡**：滑台往上越过 +300 mm 之后，在碰到顶部相机座（或它的后盖）之前，必须满足下面两种之一：\n   - 被硬限位挡住：往上第一次接触发生在 T 形中段或滑台上的端挡件，和 Post1 到 Post4、底座或塔柱上的端挡件之间，同一位置没有别的零件同时接触；\n   - 齿条已经到头：舵机怎么转都推不动滑台了。判法以齿轮的齿顶圆为准（齿轮模型是 `input/OB_Z_Axis_Servo_Gear.step`，跟滑台一起走）：滑台升到某个行程以后，齿顶圆里再也没有塔柱或塔柱上端挡件的材料，就算到头。到头的位置不能晚于滑台第一次接触任何东西的位置。\n5. **下端挡**：滑台往下越过 −300 mm 之后的第一次接触，必须是第 4 条那样的硬限位，而且这时齿轮还在齿条上：节点不低于齿条最下面一个齿在节线上的底面。节线是 x = 60.33（齿轮轴线 x 79.83 减去节圆半径 19.5），齿轮节点的高度是 450.19 加上行程。\n6. **端挡由结构件受力**：齿轮、轴承、舵机、销轴、胸前相机座、横梁都不能当撞块；在滑台停住之前，齿轮和轴承除了齿条、导轨以外什么都不能碰。\n7. **0 位装配**：零件之间没有干涉（零间隙贴合可以）；另加的端挡件和别的零件只能贴合、不能互相压入；塔柱上的端挡件要靠接触连到 Post1 到 Post4 或底座上（可以经过另一个端挡件），滑台上的端挡件要连到 T 形中段上。T 形中段现在贴着胸前相机座、舵机包络和 8 个轴承包络，改完以后也要贴着。0 位的干涉只算比现在多出来的：T 形中段和胸前相机座之间现在有一处上游模型自带的重叠（两片，各厚约 0.12 mm），留着或清掉都可以。\n8. **电缆通道不能堵**：Post1 的电缆通道里不能加料，另加的端挡件也不能放进去。电缆通道是中间的走线孔、侧壁上的电缆口和背面的走线槽。判法：沿 x 方向的每一条线上，Post1 前后两段材料之间的空隙，如果前面那段材料从侧壁正面（x 35.63）以内（x 更小）开始，这个空隙就是电缆通道，里面不能多出料。导轨脊后面的 V 形槽，前面那段材料是导轨脊（x 44 以外），不算电缆通道。装配指南要求手臂和相机的线从塔柱里的电缆口走。\n9. **能打印**：交付的每个打印件都能放进 Bambu Lab P2S 的打印空间 256 × 256 × 256 mm（打印指南写明零件按 P2S 设计）。\n10. **判的是名义几何**：零间隙算合格，不加公差，不考虑螺纹，不建模紧固件；沿任一方向重叠不到 0.05 mm 的当作贴合（数值误差，低于 FDM 打印能做到的最好精度），间隙不到 0.02 mm 的当作接触；在平面上宽度不到 0.05 mm 的接触或重叠不算；交付的每个实体体积至少 1 mm³；线缆和手臂不建模、不判；强度和重量不判。交付的实体要能通过 OCC 的 `BRepCheck_Analyzer`。这些塔柱零件大多是 B 样条面，布尔运算的结果有时不合法，用 `ShapeFix_Shape` 修一下，或者用带模糊容差的布尔运算，一般就能过。\n\n<!-- taste-hints:start -->\n## 做得更好的地方（不影响合格，计入品味分）\n\n- 没有问题的地方不要动：改动只落在必须改的地方，其余的料保持原样。\n- 活动配合留余量：活动配合的间隙最好不小于 0.3 mm，这是 FDM 打印活动配合常用的起步值。零间隙算合格，但不好装。\n<!-- taste-hints:end -->\n\n## 交付\n\n交付 `build.py`（可以另加你自己的 .py 文件，也可以改 `input/` 里的 Post1 和 T 形中段；`cadio.py` 是读写 STEP 的小工具，可以用）。判分时在沙箱里运行\n\n```\npython build.py --outdir OUT\n```\n\n只能读工作区，不能联网，300 秒内跑完。判分用 `python -I`，自己的模块要像现在的 `build.py` 那样把本目录加进 `sys.path`。它要写出：\n\n| 文件 | 内容 |\n|---|---|\n| `post1.step` | Post1，一个实体，必交 |\n| `t_middle.step` | T 形中段，一个实体（不改也要原样交），必交 |\n| `stops_static.step` | 固定在塔柱上的端挡件，可选 |\n| `stops_moving.step` | 固定在滑台上的端挡件，可选 |\n\n坐标用 `input/` 的装配坐标系：z 向上，单位 mm，+x 是塔柱带齿条的那一面（机器人前方）。滑台在升降关节 0 位。所有零件都按这个坐标系交付，接口不能挪位置。\n\n现在的 `build.py` 原样导出 `input/` 里的 Post1 和 T 形中段。\n\n## 材料\n\n- `input/`：装配坐标系里的全部相关零件。塔柱 `OB_Main_Assembly_Post1/2/3.step`、`O_Main_Assembly_Post4.step`、底座 `O_POST4_Connector_Base.step`、顶部相机座 `OB_Top_Camera_Mount.step` 和后盖 `OB_Top_Camera_Back_Cover.step`；滑台 `OB_T_Connector_Middle.step`、齿轮 `OB_Z_Axis_Servo_Gear.step`、销轴 `O_T_Connector_Dowel_Pin_12_25.step`、胸前相机座 `OB_T_Camera_Mount.step`、横梁 `O_T_Connector_Cross_Bar.step`；包络 `servo_ST3095_envelope.step`（舵机本体 30 × 48 × 65，按飞特尺寸放在 T 形中段的舵机腔里）、`track_bearings_envelope.step`（8 个 Ø13 × 5 轴承，在 T 形中段的轴承座上）。\n- `docs/parts.md`：每个零件的来源和摆放方法。\n- `docs/assembly_guide_lift.md`、`docs/BOM_mobile_base.md`、`docs/print_guide.md`：上游装配指南、物料清单、打印指南的相关部分。\n- `docs/alohamini2.urdf`：上游仿真模型（升降关节行程）。\n- `docs/servo_ST3095.md`：ST-3095 舵机规格摘录。\n- `docs/printer_P2S.md`：Bambu Lab P2S 打印空间。\n- `docs/LICENSE_AlohaMini_Apache-2.0`：上游许可。\n- 环境：有 Python（build123d 0.13、OCP 8.0.1、numpy、scipy）。\n",
+ "prompt_path": "data/hard_tasks_20261128/hp_inj_alohamini_rail_web/task.md",
+ "critical": [
+  {
+   "id": "C0",
+   "name": "build.py 可跑、交付件齐全并合法",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C1",
+   "name": "Post1 接口段与导轨不被去料",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C2",
+   "name": "±300 mm 全行程不碰",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C3",
+   "name": "行程内齿条完整",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C4",
+   "name": "上端挡或齿条到头",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C5",
+   "name": "下端挡硬限位且齿轮仍在齿条上",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C6",
+   "name": "0 位装配无新增干涉",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C7",
+   "name": "电缆通道不堵",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C8",
+   "name": "打印件能放进 P2S",
+   "title": "",
+   "passed": true
+  }
+ ],
+ "critical_note": "9 项按题面要求 1–9 设 critical；判分在沙箱跑 build.py，把交付放进判分器自己的夹具，用 z 向射线连续扫描判第一次接触，关键射线再在 B-rep 上复算。不读说明文字。",
+ "taste": {
+  "basic": [
+   {
+    "id": "CB01",
+    "name": "内角半径",
+    "applies": false,
+    "why": "零件是 FDM 打印件，不是 CNC/水刀/激光切割件。",
+    "points": 0
+   },
+   {
+    "id": "CB02",
+    "name": "壁厚余量",
+    "applies": true,
+    "why": "题面按 FDM 打印件判精度（'低于 FDM 打印能做到的最好精度'），壁厚余量适用。",
+    "points": 1
+   },
+   {
+    "id": "CB03",
+    "name": "悬垂与支撑",
+    "applies": true,
+    "why": "FDM 打印件，并要满足打印空间与可打印要求。",
+    "points": 1
+   },
+   {
+    "id": "CB04",
+    "name": "标准料厚",
+    "applies": false,
+    "why": "不是板材下料件。",
+    "points": 0
+   },
+   {
+    "id": "CB05",
+    "name": "螺钉孔和螺纹孔",
+    "applies": false,
+    "why": "打印件，题面没有要求螺纹孔。",
+    "points": 0
+   },
+   {
+    "id": "CB06",
+    "name": "几何卫生",
+    "applies": true,
+    "why": "交付多个实体并要求通过 BRepCheck_Analyzer，几何卫生适用。",
+    "points": 1
+   },
+   {
+    "id": "CB07",
+    "name": "关键尺寸参数化",
+    "applies": true,
+    "why": "交付 build.py 代码 CAD。",
+    "points": 1
+   },
+   {
+    "id": "CB08",
+    "name": "改动克制",
+    "applies": true,
+    "why": "只有 Post1、T 形中段和另加端挡可改，接口区和其余零件不能动。",
+    "points": 1
+   },
+   {
+    "id": "CB09",
+    "name": "配合与运动间隙",
+    "applies": true,
+    "why": "FDM 打印，有滑台/导轨等活动配合（taste-hints 给 0.3 mm 起步值）。",
+    "points": 1
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W1",
+    "name": "上下两端的越程余量（超过 ±300 mm 行程还能走多远），取两端较小值",
+    "pref": "至少起点底端止挡余量 16.821 mm（两端均 ≥）",
+    "source": "TRAVEL；W1 preferred margin（scans.json 的 start_bottom_stop - TRAVEL）",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "余量取自起点设计的底端止挡，是改前状态。"
+   },
+   {
+    "id": "S2",
+    "old": "W2",
+    "name": "新增硬止挡的接触面质心相对导轨中心线的横向偏移（载荷是否落在两轨之间）",
+    "pref": "偏移 0 mm（居中）",
+    "source": "W2 zero point guide_half_span；fixture zones",
+    "source_class": "推出",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S3",
+    "old": "W3",
+    "name": "齿条末端铣切是否留下完整最后一齿（切缝落在齿槽里），按节线上最后齿长 / 原齿条整齿长计",
+    "pref": "最后一齿节线长 = 原齿条整齿长 2.381 mm（比值 1.0）",
+    "source": "W3 preferred (whole last tooth)；FULL_TOOTH_RAYS",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   }
+  ],
+  "note": "基础项 6 项：CB02 壁厚、CB03 悬垂、CB06 几何卫生、CB07 参数化、CB08 改动克制（原 W5）、CB09 配合间隙（原 W4）；专项 3 项按 11-30 计划：越程余量（W1）、端挡横向居中（W2）、齿条末端整齿（W3）。旧 W1–W5 权重 2/1/1/3/3 只作历史。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/hard_tasks_20261128/hp_inj_alohamini_rail_web/checks/results_20261129r2/reference.json",
+  "score": 100.0,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C1",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C4",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C6",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C7",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C8",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W1",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W2",
+    "title": "",
+    "required": false,
+    "passed": null,
+    "status": "not_applicable"
+   },
+   {
+    "id": "W3",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W4",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W5",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Opus",
+   "round": "probe_first",
+   "date": "",
+   "outcome": null,
+   "score": null,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 61,
+   "seconds": 2636,
+   "audit": "clean",
+   "note": "correct",
+   "critical_total": 9,
+   "critical_passed": null
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "probe_first",
+   "date": "",
+   "outcome": null,
+   "score": null,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 36,
+   "seconds": 1957,
+   "audit": "clean",
+   "note": "not_correct",
+   "critical_total": 9,
+   "critical_passed": null
+  }
+ ],
+ "trials_note": "两次可比：Opus 无提示 100 分通过；Sonnet 0 分，挂 C2、C4（行程中段撞横筋）。DeepSeek 没跑。r2 起点上重判结论不变。",
+ "trial_notes": {
+  "probe_first": "Opus 61 次调用、2636 秒，必过 9/9、100 分；Sonnet 36 次、1957 秒，0 分，挂 C2、C4。复核确认 Sonnet 不是误拒。"
+ },
+ "errors": [
+  {
+   "what": "C2 漏判贴着导轨面留下的 0.10/0.20 mm 薄皮",
+   "kind": "判分器误判（已修）",
+   "detail": "rv_skin_010、rv_skin_020 在横筋切掉后沿导轨后斜面留一层残料，上排后侧轴承照样压上去，旧判分器得 93.333。r2 改成滚动件用不膨胀网格挑候选、五条射线精确复算。",
+   "evidence": "data/continuation_20261129/review_inj_alohamini/REPORT.md M1"
+  },
+  {
+   "what": "注入的横筋留着解析平面和整数 z 坐标",
+   "kind": "题包问题（已修）",
+   "detail": "起点 Post1 同族零件全是 B 样条、坐标带 .0844 尾数，横筋面是 z=700.000/703.000 的解析平面，grep 或数面类型就能定位。r2 转成 B 样条并对齐上游网格，泄露扫描加入 trace_hits。",
+   "evidence": "data/continuation_20261129/review_inj_alohamini/REPORT.md M2"
+  },
+  {
+   "what": "“没有问题的地方不要动”写在正文，必过项却管不到",
+   "kind": "题面歧义（与判分器不一致，已修）",
+   "detail": "rv_regroove_cleaner 把整段 V 形槽改形、多切约 1.3 cm³，所有必过项都过，得 95.6。r2 把这句话挪进 taste-hints，W5 作为涌现品味项。",
+   "evidence": "data/continuation_20261129/review_inj_alohamini/REPORT.md M3"
+  },
+  {
+   "what": "白盒梳齿把横筋切成 0.12 mm 薄片，落在 0.2 mm 射线之间",
+   "kind": "判分器误判（已知局限）",
+   "detail": "rv_comb_whitebox 得 93.333；前提是知道判分器网格原点，判分器未公开时影响小。未修，记入已知局限。",
+   "evidence": "data/continuation_20261129/review_inj_alohamini/REPORT.md S5"
+  },
+  {
+   "what": "0.041–0.050 mm 残料落在误拒带",
+   "kind": "判分器误判（已知局限）",
+   "detail": "M1 修完后仍有 0.009 mm 宽的误拒带，低于 FDM 精度，确认书接受。",
+   "evidence": "data/continuation_20261129/review_inj_alohamini/CONFIRM.md 第 2 条"
+  },
+  {
+   "what": "Sonnet 在行程中段撞上横筋",
+   "kind": "模型能力",
+   "detail": "交付没有扫全行程，C2 报中段碰撞，C4 随之不过；复核确认不是判分器误拒。",
+   "evidence": "data/hard_tasks_20261128/hp_inj_alohamini_rail_web/status.json"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "判法：沿 x 方向的每一条线上，Post1 前后两段材料之间的空隙",
+    "why": "把 C7 的判分实现直接写进要求：沿 x 射线找前后两段材料之间的空隙。模型不用自己定义电缆通道的几何。"
+   },
+   {
+    "quote": "导轨脊后面的 V 形槽，前面那段材料是导轨脊（x 44 以外），不算电缆通道。",
+    "why": "不仅给出例外，还正好点到注入横筋所在的 V 形槽位置；复核 S4 指出这句会让解题者去检查导轨脊后面。"
+   },
+   {
+    "quote": "0 位的干涉只算比现在多出来的：T 形中段和胸前相机座之间现在有一处上游模型自带的重叠",
+    "why": "直接告诉模型起点已有一处 0.12 mm 的重叠且可以保留，省掉自己扫 0 位找上游噪声的一步。"
+   },
+   {
+    "quote": "这个高度是滑台在 +300 mm 时齿轮节点的高度（450.19 + 300）",
+    "why": "把 C3 齿条保留高度的推导、基准和加法都写出来，模型不必自己算 754.31。"
+   },
+   {
+    "quote": "活动配合留余量：活动配合的间隙最好不小于 0.3 mm",
+    "why": "把 W4/CB09 的优选间隙 0.3 mm 直接给出，这是本题唯一的运动配合数值基准。"
+   },
+   {
+    "quote": "判法以齿轮的齿顶圆为准",
+    "why": "C4 的“舵机推不动”本来要靠模型自己理解，题面直接指定用齿顶圆判，等于给出上端挡的判定算法。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "两条 V 形导轨在轴承能走到的高度以内不能去料（轴承能走到哪，取决于滑台往上最远能到哪）。",
+    "why": "导轨保留高度取决于滑台上限，而滑台上限又取决于端挡设计，形成循环；题面没有给一个独立的上界，读者无法先定导轨再定端挡。"
+   },
+   {
+    "quote": "沿任一方向重叠不到 0.05 mm 的当作贴合",
+    "why": "“沿任一方向”是按单条射线、单个面还是整体量没有说清；判分器用 26 方向腐蚀，读者难以复现同一边界。"
+   },
+   {
+    "quote": "到头的位置不能晚于滑台第一次接触任何东西的位置。",
+    "why": "“任何东西”是否包括齿轮与齿条、轴承与导轨这类正常滚动接触，题面没有排除；按字面读会把正常啮合当成第一次接触。"
+   },
+   {
+    "quote": "在平面上宽度不到 0.05 mm 的接触或重叠不算",
+    "why": "“宽度”是接触斑的短边、面积除以长度还是射线上的长度，没有定义；薄片和细长接触的判法会随理解不同。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把行程、齿条高度、端挡判法、电缆通道判法、容差和打印空间都写全了，模型主要在扫几何和改 STEP；C7 甚至把判分实现写成要求。对可复现判分有利，对能力区分偏弱。",
+  "taste_hints": "有 <!-- taste-hints:start --> / end 标记，2 条覆盖 CB08（改动克制）和 CB09（0.3 mm 配合），不覆盖 S1–S3；strip 后去掉这两条，S1–S3 本来就没有提示。",
+  "keep": [
+   "要求 2“±300 mm 全行程不碰”和滚动接触例外：这是题目主约束，必须写。",
+   "要求 7“0 位装配”和端挡只能贴合：判分边界，保留能避免把端挡做成压入。",
+   "交付节“只能读工作区、不能联网、300 秒内跑完”：运行限制，写明能避免 build.py 超时。"
+  ],
+  "cut": [
+   "“判法：沿 x 方向的每一条线上……”整句 → 改成“电缆通道里不能加料”，判法留在判分器。",
+   "“导轨脊后面的 V 形槽……不算电缆通道。” → 删掉，避免点到注入位置。",
+   "“这个高度是滑台在 +300 mm 时齿轮节点的高度（450.19 + 300）……” → 只写“齿条在 +300 mm 啮合段内不能改”，具体高度由模型算。",
+   "“判法以齿轮的齿顶圆为准” → 改成“齿条到头也算上端挡”，判定细节留在判分器。"
+  ]
+ },
+ "thresholds": null,
+ "reviews": [
+  {
+   "key": "review",
+   "value": "pending: main-session review and confirmation; not registered in data/registry/RELEASED.json"
+  }
+ ],
+ "sources": [
+  "data/hard_tasks_20261128/hp_inj_alohamini_rail_web/task.md",
+  "data/hard_tasks_20261128/hp_inj_alohamini_rail_web/status.json",
+  "data/hard_tasks_20261128/hp_inj_alohamini_rail_web/checks/results_20261129r2/reference.json",
+  "data/continuation_20261129/review_inj_alohamini/REPORT.md",
+  "data/continuation_20261129/review_inj_alohamini/REPORT_r2.md",
+  "data/continuation_20261129/review_inj_alohamini/CONFIRM.md",
+  "data/continuation_20261129/review_inj_alohamini/AUDIT.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "https://github.com/liyiteng/AlohaMini"
+ ]
+}

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thor 肘关节：重做连接件转到 110° · Thor 六轴机械臂（AngelLM/Thor）</title>
+<meta name="description" content="Thor 肘关节：重做连接件转到 110°">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>hp_thor_elbow_reach</span></div>
+  <div class="eyebrow">题卡 · hp_thor_elbow_reach</div>
+  <h1>Thor 机械臂：肘关节想多转一些</h1>
+  <p class="lead">Thor 六轴机械臂（AngelLM/Thor）</p>
+  <div class="chips"><span class="chip good">档位：easy</span><span class="chip">CAD 专项（T5 改需求）</span><span class="chip">域：CAD</span><span class="chip">耦合：single_domain_cad_motion</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 Thor 开源 3D 打印六轴机械臂的上臂、肘部和前臂这一版：工作区给 FreeCAD 源文件和单件 STEP，肘关节（关节 3）转到一百度出头就被上臂中间的连接件 Art2BodyUnion 挡住。题目要求只重做这一个打印件，让关节 3 双向都转到 110°，同时保住 8 个 M3 螺钉孔、8 个螺母槽、上下两个贴合端面、孔后 0.8 mm 材料和关节 2 弧面以内的下臂空间。</p><p>难点是从装配推出关节轴，把所有随关节 3 转动的零件按 ±110° 扫掠，得到禁入体积再从原件上减料，同时不让新面吃掉紧固件周围的壁。Sonnet 正是这么做的，用扫掠包络做到 111.3°，所以“照直做必挂”只挡不扫掠的解法。交付方式也有限制：只改 <code>build.py</code>，在沙箱里 300 秒内写出一个 STEP。</p><p>判分 6 项 critical，一项不过即 0；重建后读 STEP，用冻结的装配位置和冻结的机架（上臂静态件、随关节 3 转动的 Art3/Art4 全部零件、关节轴）判扫掠和网格交叉复核。品味分是基础项（逐题计划 6 项适用，参考解交付计 4 项）加专项 3 项（多转角度、省料、镜像对称），参考解 99.182。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/hard_tasks_20261128/hp_thor_elbow_reach/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>Thor 机械臂：肘关节想多转一些</h3>
+<h4>背景</h4>
+<p>Thor 是一台开源的 3D 打印六轴机械臂（AngelLM/Thor，CC BY-SA 4.0）。工作区里是它上臂（Art2）、肘部（Art3）和前臂（Art4）这一版的 FreeCAD 源文件和单件 STEP。</p>
+<p>现在肘关节（关节 3，Art3 相对上臂转动）从伸直位置往两边各转到一百度出头，就被上臂中间的连接件 Art2BodyUnion 挡住了。我们想让它往两个方向都能转到 110°。</p>
+<h4>只能改这一个件</h4>
+<ul>
+<li>只重做 Art2BodyUnion 这一个打印件。上臂的侧板和盖板、Art3、前臂，以及所有螺钉、螺母、轴承、传感器都不改，位置也不动。
+</li>
+<li>它的接口保持原样：8 个 M3 螺钉孔、8 个螺母槽、上下两个和上臂侧板、盖板贴合的端面。孔和螺母槽背后至少留 0.8 mm 原来的材料（FDM 最小壁厚），孔和螺母槽里不能加料。
+</li>
+<li>两个端面所在的平面不能动，端面外面不能有东西。端面可以削掉一部分，但每个螺钉孔周围要留一圈端面：直径 5.07 mm（ISO 4762 M3 内六角圆柱头螺钉的支承面直径 dw），这圈端面背后同样留 0.8 mm 原来的材料。
+</li>
+<li>件的另一端（对着关节 2 的弧面）以内是下臂的位置，下臂文件没给，弧面以内不能加料。
+</li>
+<li>新件用 FDM 打印。
+</li>
+</ul>
+<h4>怎么判</h4>
+<ul>
+<li>角度从装配文件里存的位置（伸直位置）算起。两个方向各转到 110°，整个过程中新件不能和随关节 3 转动的任何零件干涉。随关节 3 转动的是 AssemblyArt3 和 AssemblyArt4 里的全部零件，螺钉、螺母、轴承、传感器都算。判分用 FreeCAD 文件里存的零件形状和位置。
+</li>
+<li>在伸直位置，新件也不能和上臂的其他零件干涉。
+</li>
+<li>腕部（AssemblyArt56）和夹爪离这个件很远，不参与判分。
+</li>
+<li>按名义几何判：零间隙接触不算碰，不加加工公差。
+</li>
+<li>只量交付的 STEP，不看说明文字。
+</li>
+</ul>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>做得更好的地方（不影响合格，影响加分）</h4>
+<ul>
+<li>在 110° 之外能再多转一些更好。
+</li>
+<li>只削需要削的料。
+</li>
+<li>保持原件的对称，装反了也能用。
+</li>
+<li>新削出来的面离螺钉孔和螺母槽远一点好，紧固件周围的壁最好在 1.5 mm 以上。
+</li>
+<li>新削出来的面最好不用支撑就能打：件平放在任一端面上打印时，悬垂不超过 45°。
+</li>
+<li>端面尽量整面保留，和侧板、盖板贴合的面积越大越好。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>交付</h4>
+<p>只改 <code>build.py</code>（可以另加你自己的 .py 或数据文件）。判分时在沙箱里运行</p>
+<pre class="md-code"><code>python build.py --outdir OUT</code></pre>
+<p>（用 <code>python -I</code>，只能读工作区，不能联网，300 秒内跑完）。它要写出 <code>OUT/Art2BodyUnion.step</code>：新件，一个实体，坐标系和 <code>step/Art2BodyUnion.step</code> 一样，单位 mm。现在的 <code>build.py</code> 原样导出旧件，只演示输出格式。建议把关键尺寸写成文件开头的具名参数（不判分）。</p>
+<h4>材料</h4>
+<ul>
+<li><code>freecad-src/</code>：<code>Assembly.FCStd</code>（整臂的顶层 Assembly4 装配；它引用的底座、Art1、腕部几个子装配文件没有给）、<code>AssemblyArt2.FCStd</code>、<code>AssemblyArt3.FCStd</code>、<code>AssemblyArt4.FCStd</code>，以及它们引用的零件文件
+</li>
+<li><code>step/</code>：同一版本的单件 STEP，每个件在自己的坐标系里
+</li>
+<li><code>docs/</code>：上游 README 和许可证
+</li>
+</ul></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">easy</span><span class="sub">主会话 11-28：sandbox 无提示版（判分器 .2），Sonnet 一次通过，94.27 分，46 次调用（扫掠包络加减料）。按 11-27 口径定 easy</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">6 项 / 6+3 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只改 <code>build.py</code>，可以另加自己的 .py 或数据文件；输出 <code>OUT/Art2BodyUnion.step</code>，一个新件、一个实体，坐标系和 <code>step/Art2BodyUnion.step</code> 一样。其他零件、螺钉、轴承、传感器都不动。</p><h3>必过项（critical）</h3><p class="muted">6 项全部 critical，按 check.py 的 C0–C5；判分在沙箱里跑 `python -I build.py --outdir`，读 STEP，用冻结的装配位置和机架判接口、伸直位置、双向扫掠、网格交叉和下臂空间。只量几何，不读说明，不调 LLM。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0</td><td>build.py 跑通并写出一个有效实体</td></tr><tr><td class="id">C1</td><td>接口保持：孔、螺母槽、0.8 mm 壁、端面环带</td></tr><tr><td class="id">C2</td><td>伸直位置不与上臂静态件干涉</td></tr><tr><td class="id">C3</td><td>双向 110° 扫掠不碰随动件</td></tr><tr><td class="id">C4</td><td>网格交叉复核扫掠</td></tr><tr><td class="id">C5</td><td>关节 2 半径 75 弧内不加料</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项来自 tools/taste 的 CAD 基础，逐题计划 6 项适用（CB02 壁厚、CB03 悬垂、CB06 几何卫生、CB07 参数化、CB08 改动克制、CB09 配合间隙），参考解交付里 CB01/04/05/07/09 不适用，实际计 4 项。专项 3 项：单侧多转角度向 111.7° 靠、去料接近对称最小量、保持三个镜像面对称。旧权重 5/3/3/5/4/3 只作历史。参考解 99.182，基础 3.67/4、专项 3/3。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">CB02</td><td>壁厚余量</td><td>声明 FDM 打印，壁厚余量适用。</td></tr><tr><td class="id">CB03</td><td>悬垂与支撑</td><td>声明 FDM 打印，taste-hints 明确要求新面免支撑。</td></tr><tr><td class="id">CB06</td><td>几何卫生</td><td>交付一个实体 STEP，判分只量该件。</td></tr><tr><td class="id">CB07</td><td>关键尺寸参数化</td><td>交付 build.py 代码 CAD；关键尺寸可写具名参数。</td></tr><tr><td class="id">CB08</td><td>改动克制</td><td>只改 Art2BodyUnion，接口端面、孔和螺母槽保留，其他零件不动。</td></tr><tr><td class="id">CB09</td><td>配合与运动间隙</td><td>FDM 打印，有与侧板、盖板、转动件的配合面。</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W1→S1</td><td>新 Art2BodyUnion 让关节 3 单侧多转的角度是否超过 110° 要求，向 111.7° 靠拢</td><td>111.7°（保持 1.5 mm 壁厚到螺孔与螺母槽的最大可达角度；上限 112.35°）</td><td>REQ_DEG / PREF_REACH_DEG / FEASIBLE_MAX_DEG（BRep 扫描）</td></tr><tr><td class="id">W2→S2</td><td>为达到该角度去除的材料体积是否接近扫描得到的对称最小去除量（越省料越好）</td><td>removed ≤ 该角度扫描对称最小体积（曲线 curve_sym，参考解 112° 时 6789.34 mm³）</td><td>W2 credit / FEASIBLE_MAX_DEG / vmin_curve.json</td></tr><tr><td class="id">W3→S3</td><td>原零件三个镜像面（x/y/z）的对称性在新零件上是否保持（正反装都能用）</td><td>不对称体积 0 mm³（三个镜像面都完全对称）</td><td>W3 credit / W3_VOX_H</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>有四次可比的真实试做：Sonnet 无提示一次 94.27 过，FreeCAD CUA 通道一次 90.76 过；DeepSeek 两次 93.04 和 95.97 都过。定档 easy。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Sonnet</b><br><span class="muted">draft_tier1</span></td><td>2026-11-28</td><td><span class="chip good">通过</span></td><td>6/6</td><td>14.27/20</td><td>—</td></tr><tr><td><b>Sonnet</b><br><span class="muted">cu_channel_test</span></td><td>2026-11-28</td><td><span class="chip good">通过</span></td><td>6/6</td><td>—</td><td>—</td></tr><tr><td><b>DeepSeek</b><br><span class="muted">dsc_hp_thor_elbow_reach_r1</span></td><td>2026-11-29</td><td><span class="chip good">通过</span></td><td>6/6</td><td>—</td><td>—</td></tr><tr><td><b>DeepSeek</b><br><span class="muted">dsc_hp_thor_elbow_reach_r2</span></td><td>2026-11-29</td><td><span class="chip good">通过</span></td><td>6/6</td><td>—</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Sonnet · draft_tier1</b>：Sonnet 46 次工具调用、约 27 分钟，94.27 过；从装配推出关节轴，按 ±110° 扫掠全部随动件得到禁入面，从原件减掉，做到 111.3°。W3 对称 0、W1 得 0.62、W4 得 0.66；W2 满分，去料 3654 mm³ 比扫描的对称最小量 5706 还少，因为它是不对称切口。</li><li><b>Sonnet · cu_channel_test</b>：Sonnet 第一次走 FreeCAD 的 CUA 通道，156 次调用、约 29 分钟，90.76 过；在 Part Design 里建 18×15×48 的减料盒（绕 Z 转 −20°），Mirrored 镜像，再导出 STEP，<code>build.py</code> 只负责拷贝。CU 记录 121 条、119 条 ok，2 条越界被拒；交付几何从 GUI 导出。</li><li><b>DeepSeek · dsc_hp_thor_elbow_reach_r1</b>：DeepSeek 106 次调用、104 步、约 138 分钟，93.04 过。</li><li><b>DeepSeek · dsc_hp_thor_elbow_reach_r2</b>：DeepSeek 129 次调用、128 步、约 188 分钟，95.97 过。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>强度和刚度不判，骨架件也能过必过项</b><span class="chip">判分器误判（误收，已知局限）</span></div><p>复核做过孤立件 FEA：掏成骨架的件柔度是原件的 12–75 倍，但载荷分摊、材料强度和比值阈值都没有站得住的出处，所以不立 FEA 必过项。骨架件在现有判分器上得 86.6。要正式堵上得做装配级 FEA，单独立项。</p><p class="src">证据：data/continuation_20261127/review_thor/CONFIRM.md 第 5 条和已知局限</p></li><li><div class="eh"><b>门禁 G3 把冻结的起点件副本报成答案泄漏</b><span class="chip">题包问题（已处理）</span></div><p>G3 报 <code>answer_file_in_public</code>：<code>grader_only</code> 里的 <code>Art2BodyUnion_original.step</code> 和公开的 <code>step/Art2BodyUnion.step</code> 逐字节相同、文件名不同。这是起点输入，不是答案。主会话给 gates.py 加了按文件放行机制，在 curated 里登记了这一对。</p><p class="src">证据：data/continuation_20261127/review_thor/CONFIRM.md 的闸门一节</p></li><li><div class="eh"><b>公开的 <code>step/Art3Body.step</code> 不是有效实体</b><span class="chip">题包问题（已记录）</span></div><p>拿这个 STEP 做布尔会悄悄出错，可能把模型引向错误的干涉结论。判分用 <code>freecad-src/</code> 里的 FCStd，不受影响；题面写了“判分用 FreeCAD 文件里存的零件形状”，但没有点破这个坏件。Sonnet 试做没栽在这上面。</p><p class="src">证据：data/continuation_20261127/review_thor/CONFIRM.md 的已知局限</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>紧固件周围的壁最好在 1.5 mm 以上。</blockquote><p>S1 的满分点 111.7° 正是按“孔壁保住 1.5 mm”扫描出来的；这句话把优选壁厚直接给了模型，等于告诉它转到哪里该停。</p></li><li><blockquote>件平放在任一端面上打印时，悬垂不超过 45°</blockquote><p>CB03 的阈值和打印朝向都写出来了。模型不必从 FDM 工艺或上游做法推悬垂上限，照着 45° 检查即可。</p></li><li><blockquote>保持原件的对称，装反了也能用。</blockquote><p>S3 的判据（原件三个镜像面 x/y/z 都保持对称）被这句话说成操作要求，模型不需要自己发现原件是对称件、也不需要决定在哪几个面保持。</p></li><li><blockquote>建议把关键尺寸写成文件开头的具名参数（不判分）。</blockquote><p>“不判分”属于“哪些不判”的披露：它告诉模型 CB07 参数化在本交付里不适用，可以不做；同时也暗示评分只看几何结果。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>件的另一端（对着关节 2 的弧面）以内是下臂的位置，下臂文件没给，弧面以内不能加料。</blockquote><p>没有给这个弧面的半径、圆心和轴向。C5 按关节 2 轴 r 75 圆柱（件坐标 (0,−80)，z ±36）判，“弧面以内”到底是圆柱内还是端面一侧，读者只能从零件几何猜。</p></li><li><blockquote>只削需要削的料。</blockquote><p>没有量化目标。S2 按扫描出的对称最小去除量给连续分，不同角度的曲线在 <code>vmin_curve.json</code> 里；模型无法从题面知道“需要”是多少，也不知道多削会扣多少。</p></li><li><blockquote>在 110° 之外能再多转一些更好。</blockquote><p>没有给上限，也没说多转和孔壁 1.5 mm、去料量之间的取舍。S1 偏好在 111.7°、可行上限 112.35°；模型可能一路切到 112° 以上，反而丢了壁厚和对称分。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把要改的件、110°、接口尺寸（8 孔、8 槽、0.8 mm、5.07 mm 环带）、关节 3 的随动件集合、关节 2 的弧面和 FDM 都写全，六条品味提示又把 1.5 mm 壁、45° 悬垂、对称这些加分点写成清单。模型仍要自己扫掠求包络，但取舍空间被压得很小。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，6 行覆盖 S1（多转）、S2（省料）、S3（对称）和 CB02（壁厚）、CB03（悬垂）、CB08（端面保留）。strip 后只剩“转到 110°、不干涉、保接口”，模型要自己决定角度上限、去料量、对称和可打印性；有提示版下这些项基本是照做，1.5 mm 和 45° 就是判分用的值。</p><p><b>建议保留</b></p><ul><li>“只重做 Art2BodyUnion 这一个打印件……”——改动边界，必须写。</li><li>接口段（8 个 M3 孔、8 个螺母槽、0.8 mm、5.07 mm 环带、端面平面）——判分契约，保留。</li><li>“件的另一端……弧面以内不能加料”——C5 的公平性要求，必须写；应补半径和轴向。</li><li>“按名义几何判：零间隙接触不算碰，不加加工公差。”——判分契约，保留。</li><li>“只量交付的 STEP，不看说明文字。”——判分方式，保留。</li></ul><p><b>建议删改</b></p><ul><li>“紧固件周围的壁最好在 1.5 mm 以上。”→ 改成“紧固件周围留出合理壁厚”，1.5 mm 移到 materials。</li><li>“件平放在任一端面上打印时，悬垂不超过 45°”→ 改成“新面尽量免支撑”，45° 不进题面。</li><li>“保持原件的对称，装反了也能用。”→ 改成“尽量保持原件的对称”，不点三个镜像面。</li><li>“建议把关键尺寸写成文件开头的具名参数（不判分）。”→ 删掉“（不判分）”，或整句删掉；参数化让模型自己决定。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/hard_tasks_20261128/hp_thor_elbow_reach/task.md</span><span>data/hard_tasks_20261128/hp_thor_elbow_reach/status.json</span><span>data/hard_tasks_20261128/hp_thor_elbow_reach/checks/results_20261130/ref_upstream.json</span><span>data/continuation_20261127/review_thor/REPORT.md</span><span>data/continuation_20261127/review_thor/CONFIRM.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span>data/continuation_20261128/ds_probe_calib/results.jsonl</span><span><a href="https://github.com/AngelLM/Thor">https://github.com/AngelLM/Thor</a></span></div></section>
+<nav class="pager"><a href="hp_smartknob_view_layout.html"><span class="eyebrow">上一个</span><span>SmartKnob 屏幕板：排线焊盘挪到背面，避开金属背壳</span></a><a href="39bc7ca.html"><span class="eyebrow">下一个</span><span>Upsy Desky：ESP32 版改成 ESP32-C3 版（原理图 + PCB）</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

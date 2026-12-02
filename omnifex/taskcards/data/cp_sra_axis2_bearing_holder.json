@@ -1,0 +1,534 @@
+{
+ "id": "cp_sra_axis2_bearing_holder",
+ "package": "data/completion_pilot_20261128/cad/cp_sra_axis2_bearing_holder",
+ "title": "SmallRobotArm 第 2 轴：两只轴承座要重新打印",
+ "project": "SmallRobotArm 六轴机械臂（SkyentificGit/SmallRobotArm）",
+ "short": "SmallRobotArm 第 2 轴：重做两只轴承座",
+ "kind": "CAD 专项（补全算子）· 单域 · 从上游装配删两件后重建（第 2 轴上/下轴承座）",
+ "line": "easy",
+ "line_basis": "主会话 11-28：r3（两件都补，加走线 C7）sandbox 无提示版 Sonnet 97.09，一次过。按 11-27 口径定 easy",
+ "domain": "CAD",
+ "joint_type": "3_assembly_motion",
+ "operator": [
+  "split"
+ ],
+ "summary": [
+  "题源是 SmallRobotArm 第 1–3 轴装配：第 2 轴轴管两端各有一颗 26×10×8 轴承，原来各由一只 FDM 打印轴承座托住，两只都坏了、装配里已经拿掉。要求按相邻件重新设计上、下两只座子，两只都要交，按装配坐标交 upper.step 和 lower.step，可选 print.json 声明打印方向。",
+  "难点是从相邻件推尺寸并同时满足运动和工艺：轴承孔单边 0–0.2 mm、孔壁外一圈 0.45 mm 料；碳板 4 颗 M4×12、盖板 1 颗 2×6 销加 M3×12；第 2 轴在整个自由行程内不能碰到座子和紧固件；电机线要从 Axis2MotorOp 的槽经盖板下穿出；支撑面积占比不超过 11.8%。",
+  "判分 13 项 critical：上、下两件的构建和干涉各两项，轴承径向落座各两项，碳板 4 颗 M4×12 锁紧各两项，加上盖板销孔与 M3 紧固、第 2 轴自由行程扫掠、两只座子的支撑面积占比和电机线通道。品味按 11-30 计划：基础 6 项加专项 1 项（轴承外圈全宽支承）。"
+ ],
+ "change_surface": "补两只 FDM 座子：上座子带盖板销孔、M3 螺母槽和走线通道，下座子带轴承座和 4 颗 M4 紧固；两只都按装配坐标放回，碳板、盖板、轴承和转动件不动。",
+ "prompt": "# SmallRobotArm 第 2 轴：两只轴承座要重新打印\n\n## 背景\n\nSmallRobotArm 是一台步进电机驱动的六轴桌面机械臂（开源硬件，GPL-3.0）。`input/axis2_joint.step` 是它第 1 到第 3 轴的装配（作者 Fusion 360 模型导出，单位 mm）。第 2 轴（肩部）的轴管两端各有一只 26×10×8 轴承（Q6000ZZ），每只轴承原来都由一只打印的轴承座托着，固定在一块碳纤维侧板 `Axis2part1` 上。两只座子都坏了，装配里已经拿掉。请重新设计这两只座子，用 FDM 3D 打印。上面那只叫上座子，下面那只叫下座子。\n\n## 要求\n\n1. 每只座子托住一只 26×10×8 轴承的外圈，和轴承同轴。轴承孔单边间隙在 0 到 0.2 mm 之间都算托住；孔壁外面至少要有一圈 0.45 mm 线宽的料。\n2. 上面那块 `Axis2part1` 用原来的 4 颗 ISO 4762 M4×12 螺钉加 ISO 7089 垫圈固定到上座子上；下面那块 `Axis2part1` 也一样，用 4 颗 M4×12 加垫圈固定到下座子上。螺钉不换。螺钉末端可以拧进座子里装好的 ISO 4032 M4 螺母，也可以直接拧进座子上的孔（塑料攻丝）。\n3. 小盖板 `Axis2bearingHC` 用原来的 1 颗 2×6 定位销，和 1 颗 M3×12 螺钉加垫圈、M3 螺母固定在上座子上，零件不换。销孔单边间隙在 0 到 0.2 mm 之间都可以。M3 螺母同样可以换成直接拧进座子。\n4. 电机线从 `Axis2MotorOp` 顶面那条槽里过来，要从小盖板下面穿过去，从小盖板上的那个孔出去。槽里能放下多粗的线，这条路上也要能过多粗的线。\n5. 第 2 轴转动时不能碰到两只座子，也不能碰到固定座子的螺钉和螺母。随第 2 轴转的零件是：`Axis3part1`（两件）、`Axis3part2`、`Axis3part3`、`Axis3cover1`、`Axis3cover2`、`Axis3bearingHolder`（两件）、`Bearing16_8_5`（两件）、`Nema17`、`Axis2Pulley`、`Axis2tube`。转轴就是第 2 轴两只轴承的轴线。转动范围：从装配文件里的位置出发，两个方向各转到这些零件碰上别的零件为止（不算你的座子）；整个范围内都不能碰到座子。\n6. 和其余不动的零件都不干涉。\n7. FDM 打印，0.4 mm 喷嘴。每只座子的打印方向自己选，可以用 `print.json` 声明。允许加支撑，但需要支撑的面积占比不能超过这台机械臂上原有打印件的做法：按悬垂超过 45° 统计（贴打印床的那一面不算），每只座子需要支撑的面积不超过它总表面积的 11.8%。\n\n<!-- taste-hints:start -->\n## 做得更好的地方（不影响合格，影响加分）\n\n- 关键尺寸写成 `build.py` 开头的具名参数（大写名字、直接写数值，例如 `CORNER_R = 1.0`）；判分时会逐个改一点再重建，看零件跟着变。\n- 壁厚尽量不小于两圈线宽（0.9 mm）。螺母槽和轴承孔之间那段壁，螺钉孔位定了以后做不到这么厚：螺母槽单边留的间隙不超过 0.2 mm、按这个孔位能做到的最厚，就算满分。\n- 每只座子都选一个基本不用支撑的打印方向。\n- 和转动的零件之间留出至少 0.3 mm 的间隙。\n- 轴承外圈整个宽度都被托住。\n- 轴承孔的配合照这台机械臂上其他打印件的做法。\n<!-- taste-hints:end -->\n\n## 交付\n\n只改 `build.py`（可以另加自己的 .py 文件；`cadio.py` 是读写 STEP 的小工具，可以用）。判分时在沙箱里运行\n\n```\npython build.py --outdir OUT\n```\n\n（只能读工作区，不能联网，300 秒内跑完；判分用 `python -I`，自己的模块要像现在的 `build.py` 那样把本目录加进 `sys.path`），它要写出：\n\n| 文件 | 内容 |\n|---|---|\n| `OUT/upper.step` | 只含上座子，一个封闭实体，坐标就是 `input/axis2_joint.step` 的装配坐标（单位 mm），放在装配里的位置上。必交 |\n| `OUT/lower.step` | 只含下座子，要求同上。必交 |\n| `OUT/print.json` | `{\"upper\": {\"up\": [x, y, z]}, \"lower\": {\"up\": [x, y, z]}}`：每只座子打印时朝上的方向（装配坐标）。可选，也可以只写一只；没写或者声明的方向更差时，按 6 个坐标轴方向里最好的那个算 |\n\n## 判法约定\n\n- 判的是名义几何：零间隙不干涉算合格，不加打印公差。\n- 螺纹不建模：螺纹孔按攻丝底孔画（ISO 2306），光孔按 ISO 273 选；螺母按 ISO 4032 的对边、对角和厚度，垫圈按 ISO 7089。\n- 螺钉要穿过整个螺母；直接拧进座子的，螺纹啮合长度不少于一个螺母厚。\n- 定位销按名义直径 2 mm 判。\n- 电机线按一根能顺着槽走的圆截面线判，不判弯曲半径。\n- 强度、重量不判。\n\n## 材料\n\n- `input/axis2_joint.step`：第 1 到第 3 轴装配，缺两只轴承座。\n- `docs/BOM_excerpt.md`：上游零件表和第 2 轴装配说明的文字摘录。\n- `docs/SOURCE_AND_LICENSE.md`：来源和许可。\n",
+ "prompt_path": "data/completion_pilot_20261128/cad/cp_sra_axis2_bearing_holder/task.md",
+ "critical": [
+  {
+   "id": "C0_upper",
+   "name": "上座子构建为单一有效封闭实体",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C0_lower",
+   "name": "下座子构建为单一有效封闭实体",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C1_upper",
+   "name": "上座子不与静态件干涉",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C1_lower",
+   "name": "下座子不与静态件干涉",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C2_upper",
+   "name": "上座子轴承径向落座、壁厚一圈",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C2_lower",
+   "name": "下座子轴承径向落座、壁厚一圈",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C3_upper",
+   "name": "上碳板 4 颗 M4×12 锁紧",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C3_lower",
+   "name": "下碳板 4 颗 M4×12 锁紧",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C4",
+   "name": "盖板销孔与 M3×12 紧固",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C5",
+   "name": "第 2 轴自由行程不碰座子和紧固件",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C6_upper",
+   "name": "上座子支撑面积占比不超 11.8%",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C6_lower",
+   "name": "下座子支撑面积占比不超 11.8%",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C7",
+   "name": "电机线从槽经盖板下穿出",
+   "title": "",
+   "passed": true
+  }
+ ],
+ "critical_note": "13 项全部 critical（C0–C3、C6 各按上/下两件，C4/C5/C7 各一次）。判分在沙箱里运行 build.py 300 秒，读 upper.step、lower.step 和可选 print.json，对 start.step、derived_features.json、cable.json 判；关节扫掠和线缆体素连通都算几何，不读文字。",
+ "taste": {
+  "basic": [
+   {
+    "id": "CB01",
+    "name": "内角半径",
+    "applies": false,
+    "why": "FDM 打印件，不是 CNC/水刀/激光。",
+    "points": 0
+   },
+   {
+    "id": "CB02",
+    "name": "壁厚余量",
+    "applies": true,
+    "why": "FDM 0.4 mm 喷嘴，壁厚/线宽有声明工艺可依。",
+    "points": 1
+   },
+   {
+    "id": "CB03",
+    "name": "悬垂与支撑",
+    "applies": true,
+    "why": "FDM 打印，题面还要求支撑面积占比 ≤11.8%。",
+    "points": 1
+   },
+   {
+    "id": "CB04",
+    "name": "标准料厚",
+    "applies": false,
+    "why": "不是板材件。",
+    "points": 0
+   },
+   {
+    "id": "CB05",
+    "name": "螺钉孔和螺纹孔",
+    "applies": true,
+    "why": "座子要有 M3/M4 螺纹孔或螺母槽，题面要求螺纹/攻丝底孔。",
+    "points": 1
+   },
+   {
+    "id": "CB06",
+    "name": "几何卫生",
+    "applies": true,
+    "why": "交付上/下座子各一个封闭实体 STEP。",
+    "points": 1
+   },
+   {
+    "id": "CB07",
+    "name": "关键尺寸参数化",
+    "applies": true,
+    "why": "交付 build.py（build123d/OCP），taste-hints 要求关键尺寸具名参数。",
+    "points": 1
+   },
+   {
+    "id": "CB08",
+    "name": "改动克制",
+    "applies": false,
+    "why": "重新设计缺失的两只座子，不是改已有零件的局部区域。",
+    "points": 0
+   },
+   {
+    "id": "CB09",
+    "name": "配合与运动间隙",
+    "applies": true,
+    "why": "FDM 工艺，轴承孔、销孔、螺母槽、螺钉都有配合关系。",
+    "points": 1
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W5",
+    "name": "轴承外圈沿宽度方向被径向托住的比例（两只座子平均）",
+    "pref": "1.0（整个 8 mm 宽度都托住）",
+    "source": "THRESHOLD_SOURCES.json: constants BEARING_SUPPORT_MIN (必过 0.5, preferred 1.0)",
+    "source_class": "裁量",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "\"轴承沿全宽托住\"出处待补（轴承厂全宽支承的说法，11-28 网页没抓到），列进 SOURCES_TODO；必过下限 0.5 在判分器里"
+   }
+  ],
+  "note": "基础项来自 11-30 逐题计划，本题适用 6 项：CB02 壁厚余量、CB03 悬垂与支撑、CB05 螺钉孔、CB06 几何卫生、CB07 参数化、CB09 配合间隙。专项 1 项：S1 轴承外圈沿宽度方向被径向托住的比例（两只平均，1.0 满分；出处待补，facts 标 fix-source）。旧 W1–W6 权重只作历史。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/completion_pilot_20261128/cad/cp_sra_axis2_bearing_holder/checks/results_release_20261128/reference.json",
+  "score": 95.424,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0_upper",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C0_lower",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C1_upper",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C1_lower",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2_upper",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2_lower",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3_upper",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3_lower",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C4",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C6_upper",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C6_lower",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C7",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W1",
+    "title": "",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "W2",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W3",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W4",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W5",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W6",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "draft_tier1",
+   "date": "2026-11-28",
+   "outcome": "pass",
+   "score": 96.583,
+   "passed": null,
+   "taste_points": 16.583,
+   "failed_critical": [],
+   "tool_calls": 16,
+   "seconds": 389,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 13,
+   "critical_passed": 13
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "draft_tier1",
+   "date": "2026-11-28",
+   "outcome": "pass",
+   "score": 97.085,
+   "passed": null,
+   "taste_points": 17.085,
+   "failed_critical": [],
+   "tool_calls": 32,
+   "seconds": 458,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 13,
+   "critical_passed": 13
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_cp_sra_axis2_bearing_holder_r1",
+   "date": "2026-11-29",
+   "outcome": "fail",
+   "score": 0,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [
+    "C4"
+   ],
+   "tool_calls": 106,
+   "steps": 102,
+   "seconds": 5534.2,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 13,
+   "critical_passed": 12
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_cp_sra_axis2_bearing_holder_r2",
+   "date": "2026-11-29",
+   "outcome": "pass",
+   "score": 93.239,
+   "passed": true,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 119,
+   "steps": 115,
+   "seconds": 3664.9,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 13,
+   "critical_passed": 13
+  }
+ ],
+ "trials_note": "记录里有五次：Sonnet 两次（draft_tier1，16 次调用 96.583、32 次调用 97.085，都过）、DeepSeek 两次（r1 106 次调用、约 92 分钟，挂 C4，0 分；r2 119 次调用、约 61 分钟，93.239 过）。r4 重判 Sonnet 97.055 仍过，定 easy。",
+ "trial_notes": {
+  "draft_tier1": "Sonnet 两次：16 次调用、389 秒，96.583；32 次调用、458 秒，97.085。两次都过，审计 clean；r4 重判 97.055。",
+  "dsc_cp_sra_axis2_bearing_holder_r1": "DeepSeek，106 次调用、102 步、约 5534 秒，挂 C4，0 分，审计 clean。",
+  "dsc_cp_sra_axis2_bearing_holder_r2": "DeepSeek，119 次调用、115 步、约 3665 秒，必过 13/13，总分 93.239，审计 clean。"
+ },
+ "errors": [
+  {
+   "what": "起点里留着下座子，镜像加补丁就 94.4 分",
+   "kind": "题包问题（已修）",
+   "detail": "第一轮复核 S1：下座子 Axis2bearingHolder (1) 还在起点里，镜像后和参考解重合 73.1%；只镜像挂 C1/C4，补一块垫子、减两个相邻件就过 94.36 分。r2 把两只座子都删掉，改成两件都补。",
+   "evidence": "data/continuation_20261127/review_completion_cad/REPORT.md 的 S1、4.3"
+  },
+  {
+   "what": "C2 只容许轴承孔单边不到 0.05 mm，Ø26.1/Ø26.2 误拒",
+   "kind": "判分器误判（已修）",
+   "detail": "旧采样圈在 r 13.05，Ø26.1 的孔壁正好落在采样半径上，点被判为在面上、不算在体内；FIRST_LEVEL 0.05 实际起了单边最大间隙的作用。r2 放宽到 0–0.2 mm，rv_bore1305、rv_bore1310 翻成过。",
+   "evidence": "data/continuation_20261127/review_completion_cad/REPORT.md 的 S2、2.2"
+  },
+  {
+   "what": "C4 要求销孔不比盖板 Ø2.1 松，Ø2.2 误拒且题面没写",
+   "kind": "判分器误判/题面（已修）",
+   "detail": "第一轮 S3：rv_pin110 销孔 Ø2.2 挂 C4，hold ring 为 0；题面只写销孔单边 0–0.2 mm。r2 把销孔也放宽到 0–0.2 mm。",
+   "evidence": "data/continuation_20261127/review_completion_cad/REPORT.md 的 S3"
+  },
+  {
+   "what": "轴承只靠 0.3 mm 薄管托着也能过 96.3 分",
+   "kind": "判分器误判（已修）",
+   "detail": "第一轮 S4：rv_tube03 在轴承外只留 0.3 mm 管壁（一圈线宽 0.45 mm），过 96.30，和正常设计几乎一样。r2 给 C2 每个托住方向加孔壁外一圈 0.45 mm 料。",
+   "evidence": "data/continuation_20261127/review_completion_cad/REPORT.md 的 S4"
+  },
+  {
+   "what": "壁厚正好 0.45 mm 的 r2_tube045 被误拒",
+   "kind": "判分器误判（已修）",
+   "detail": "第二轮：旧判法从第一个碰到料的采样半径（步长 0.05）往外查 0.45 mm，正好落在面上的点算不在体内，实际要求多了 (0, 0.05]；0.48、0.52 都过。r4 改成先二分出真实孔面，再查孔面外 (1e-4, 0.45−1e-4] 全是料。",
+   "evidence": "data/continuation_20261127/review_completion_cad/round2/REPORT.md 第 2 节"
+  },
+  {
+   "what": "W2 满分点没扣轴承孔实际间隙，合规的松孔记 0",
+   "kind": "判分器误判（已修）",
+   "detail": "第二轮：r2_bore1320 孔单边 0.2、螺母槽单边 0.1 都合规，W2 却记 0（薄面积占比 2.47%，零分点 2.26%）。r4 把满分点改成按实际孔面算（16.97 − (13.0 + 实际孔间隙) − 3.5 − 0.2）。",
+   "evidence": "data/continuation_20261127/review_completion_cad/round2/REPORT.md 第 4 节"
+  },
+  {
+   "what": "参考解 95.424，没有满分",
+   "kind": "参考解/品味（不是模型错误）",
+   "detail": "必过 13/13 全过；品味丢在 W1 0（没有具名参数）、W2 0.897、W3 0.914。按 11-30 规则参考解不拿满分可以接受。",
+   "evidence": "data/completion_pilot_20261128/cad/cp_sra_axis2_bearing_holder/checks/results_release_20261128/reference.json；status.json"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "螺母槽和轴承孔之间那段壁，螺钉孔位定了以后做不到这么厚：螺母槽单边留的间隙不超过 0.2 mm、按这个孔位能做到的最厚，就算满分。",
+    "why": "把 W2 在这道题上的满分条件、0.2 mm 间隙上限和孔位关系都写出来。模型不需要判断螺母槽和轴承孔之间能留多厚，照这句话做就能拿满分。"
+   },
+   {
+    "quote": "每只座子都选一个基本不用支撑的打印方向。",
+    "why": "把 W3 的答案直接写出：选一个基本不用支撑的方向。题面已经给了 11.8% 的必过上限，这句再把品味方向也点明。"
+   },
+   {
+    "quote": "和转动的零件之间留出至少 0.3 mm 的间隙。",
+    "why": "把 W4 的优选值 0.3 mm 写出。运动间隙本来要让模型从扫掠结果自己判断留多少，这句话直接给了数。"
+   },
+   {
+    "quote": "轴承外圈整个宽度都被托住。",
+    "why": "把 S1 的满分状态（整个宽度都托住）写出。题面必过只要求至少一半宽度托住，这句把品味的完成度也告诉模型。"
+   },
+   {
+    "quote": "电机线从 `Axis2MotorOp` 顶面那条槽里过来，要从小盖板下面穿过去，从小盖板上的那个孔出去。",
+    "why": "把 C7 的完整路线写出来。第二轮复核指出，建包报告说这道题的难点是缺的关键领悟、看不出就做实心座子，但题面已经把槽、盖板下和出线孔三处都点明；真正的工作变成在几何里把这条通道做通，而不是发现它。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "槽里能放下多粗的线，这条路上也要能过多粗的线。",
+    "why": "线径没有给出，要求是相对槽说的。判分器实际用槽的内切半径减 VOX×√3 作为探针半径，通道内切约 2.65–2.75 就能过，槽本身是 3.0；比槽窄不到约 0.3 mm 的通道也会过。读者无法从题面推出这个宽容带。"
+   },
+   {
+    "quote": "每只座子需要支撑的面积不超过它总表面积的 11.8%。",
+    "why": "总表面积是否包括内腔、螺母槽和销孔的面没有写；11.8% 取自同装配另一个打印件，采样方式（45° 悬垂、贴床面不算）也只写了一句。读者没法复现同一个分母。"
+   },
+   {
+    "quote": "轴承孔单边间隙在 0 到 0.2 mm 之间都算托住；孔壁外面至少要有一圈 0.45 mm 线宽的料。",
+    "why": "孔放大 0.2 mm 后，0.45 mm 的壁是从实际孔面量还是从名义 Ø26 量，题面没说。第二轮正是在这里出错：孔单边 0.2 的合规设计被按名义孔算壁厚，W2 记 0；r4 改成按实际孔面算。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把轴承间隙、0.45 mm 壁、M4/M3 螺钉、2×6 销、ISO 标准、11.8% 支撑、走线路线、打印方向和 print.json 都写全了，连走线要经过槽、盖板下和出线孔都点明。对可复现判分是好事，对能力区分偏弱：这题本来要从相邻件推轴承座、紧固和走线，现在主要剩把几何建出来。建议把 11.8%、0.45 mm 和走线路线移到 materials。",
+  "taste_hints": "有 `<!-- taste-hints:start -->` / end 标记，6 条覆盖 CB07、CB02、W3、W4、S1、W6；strip 后能得到无提示版。有提示版把 0.9 mm 壁、0.2 mm 螺母槽、0.3 mm 运动间隙和全宽托住都写成方向，品味项基本是照做。",
+  "keep": [
+   "交付表 upper.step、lower.step 和 print.json 的格式：判分读什么、可选文件怎么声明，必须写。",
+   "判的是名义几何：零间隙不干涉算合格，不加打印公差：判分口径，保留能避免模型放大配合。",
+   "螺纹不建模、螺纹孔按攻丝底孔、光孔按 ISO 273、螺母/垫圈按 ISO 4032/7089：判分读法，属于契约。",
+   "材料清单和 BOM 摘录：说明输入，避免模型去别处找零件。"
+  ],
+  "cut": [
+   "螺母槽和轴承孔之间那段壁……按这个孔位能做到的最厚，就算满分 → 只留这段壁尽量做厚，0.2 mm 和满分规则移进 materials。",
+   "每只座子都选一个基本不用支撑的打印方向 → 改成选合适的打印方向减少支撑，不要说基本不用支撑就是答案。",
+   "和转动的零件之间留出至少 0.3 mm 的间隙 → 只留留出运动间隙，0.3 mm 移进 materials。",
+   "轴承外圈整个宽度都被托住 → 只留托住外圈，全宽作为 materials 里的优选值。",
+   "电机线从 Axis2MotorOp 顶面那条槽里过来，要从小盖板下面穿过去，从小盖板上的那个孔出去 → 保留起终点和要从小盖板下穿过，具体经过哪个孔移进 materials，让模型自己从相邻件找路线。"
+  ]
+ },
+ "thresholds": null,
+ "reviews": [
+  {
+   "key": "review.round1",
+   "value": "data/continuation_20261127/review_completion_cad/REPORT.md"
+  },
+  {
+   "key": "review.round2",
+   "value": "data/continuation_20261127/review_completion_cad/round2/REPORT.md"
+  },
+  {
+   "key": "review.ray_audit",
+   "value": "data/continuation_20261127/review_completion_cad/round2/AUDIT_cpcore.md"
+  },
+  {
+   "key": "review.confirm",
+   "value": "data/continuation_20261127/review_completion_cad/CONFIRM_cp_sra_axis2_bearing_holder.md"
+  }
+ ],
+ "sources": [
+  "data/completion_pilot_20261128/cad/cp_sra_axis2_bearing_holder/task.md",
+  "data/completion_pilot_20261128/cad/cp_sra_axis2_bearing_holder/status.json",
+  "data/completion_pilot_20261128/cad/cp_sra_axis2_bearing_holder/checks/check.py",
+  "data/completion_pilot_20261128/cad/cp_sra_axis2_bearing_holder/checks/results_release_20261128/reference.json",
+  "data/continuation_20261127/review_completion_cad/REPORT.md",
+  "data/continuation_20261127/review_completion_cad/round2/REPORT.md",
+  "data/continuation_20261127/review_completion_cad/round2/AUDIT_cpcore.md",
+  "data/continuation_20261127/review_completion_cad/CONFIRM_cp_sra_axis2_bearing_holder.md",
+  "https://github.com/SkyentificGit/SmallRobotArm"
+ ]
+}

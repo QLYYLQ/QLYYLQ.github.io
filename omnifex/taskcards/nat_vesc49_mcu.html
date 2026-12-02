@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VESC 4.9 的 STM32F405 区补全（24 件） · VESC 4.9 主板（vedderb/bldc-hardware）</title>
+<meta name="description" content="VESC 4.9 的 STM32F405 区补全（24 件）">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>nat_vesc49_mcu</span></div>
+  <div class="eyebrow">题卡 · nat_vesc49_mcu</div>
+  <h1>VESC 4.9 主板：STM32F405 区（U1 及 23 个件，4 层板）</h1>
+  <p class="lead">VESC 4.9 主板（vedderb/bldc-hardware）</p>
+  <div class="chips"><span class="chip bad">档位：hard</span><span class="chip">PCB 专项（T5 改需求）</span><span class="chip">域：PCB</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 Benjamin Vedder 的开源电调 VESC 4.9 主板，四层、约 38.5 × 65 mm，板厚 1.6 mm，正反两面都有件，原板是 KiCad 4 画的、已转成 KiCad 10。板上有 STM32F405、DRV8302 栅极驱动、TC2117 稳压、六颗功率 MOSFET 和 CAN 收发器。U1 STM32F405 和周围 23 个件被挪到板框右侧外面，原走线和过孔删除；要求把 24 个件摆回板内、按原理图补齐网络，交付改好的 .kicad_pcb。</p><p>难点是 U3 DRV8302 与 U1 之间那条通道：4 根 U3→U1 信号、TX_SDA 两段、SENS2、HALL3_OUT、USB 两根和 U1.48 的 VCC 都要穿过拥挤区，U1.18 和几颗保留件的 GND 容易被新走线切成孤岛。晶振在背面，电源脚和 VCAP 要就近，四层板两面贴件，换层和扇出的余量更小；24 个补全件里多数是电容和电阻，摆位要把去耦和串阻一起考虑。</p><p>判分 9 项 critical，覆盖加载、器件、网表、连通、DRC、规则、courtyard、保留项和在板内；一项不过即 0。基础品味 16 项、专项 1 项（晶振、VCAP、串阻贴近），按 11-30 每项 1 分。参考解 97.81，必过全过，档位 hard：唯一一次 Opus 试做剩 15 处未连，DS 判 far、genuine、确定。20 分品味池在原板（91.74）和朴素解（91.51）之间只差 0.2 分，复核记录了这一项。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/native_completion_20261129/vesc49_mcu/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>VESC 4.9 主板：STM32F405 区的布局丢了，按原理图补完</h3>
+<h4>1. 背景</h4>
+<p>这是 Benjamin Vedder 的开源电调 VESC 4.9 主板，四层（F.Cu、内层 GND、内层 GND2、B.Cu），约 38.5 × 65 mm，板厚 1.6 mm，正反两面都有件。板上有 STM32F405 单片机 U1、DRV8302 栅极驱动 U3、TC2117 稳压 U2、六颗功率 MOSFET、CAN 收发器 U401、Mini-USB 座 X1 和几个接插件。内层和外层都有 GND 铺铜。</p>
+<p>工作区：</p>
+<ul>
+<li><code>board/BLDC_4.kicad_pcb</code>、<code>board/BLDC_4.kicad_pro</code>：KiCad 10 工程（原板是 KiCad 4 画的，已转成 KiCad 10）。
+</li>
+<li><code>docs/schematic.pdf</code>：原理图（HW 4.9）。
+</li>
+</ul>
+<h4>2. 问题</h4>
+<p>一次误操作把 STM32F405 单片机区的布局清掉了：U1 和它周围的 23 个件被挪到了板框右侧外面，原来连它们的走线和过孔也删了。元件、封装、网络都还在，飞线能看到。板上其余部分都是好的。</p>
+<p>请把这 24 个件摆回板内，按原理图把线补齐，交付改好的 <code>board/BLDC_4.kicad_pcb</code>。</p>
+<p>要补的件（括号里是它们原来所在的面；可以换面）：</p>
+<ul>
+<li>U1 STM32F405（LQFP-64，10 × 10 mm，0.5 mm 脚距；正面）
+</li>
+<li>X2 8 MHz 晶振（5 × 3.2 mm，4 脚；背面）
+</li>
+<li>电容 C10、C11、C12、C13、C35、C401、C41 2.2 µF（正面），C14、C31、C16、C17 2.2 µF（背面），C15、C38 15 pF（背面），C32 100 nF（背面），都是 0603
+</li>
+<li>电阻 R103、R104 22 Ω、R2 10 k（正面），R37、R38 100 Ω、R24、R27、R33 2.2 k（背面），都是 0603
+</li>
+</ul>
+<p>另外，下面这些网络在区域外原本有一段长线，也被整条剪掉了，连到这些保留件的线要重新走：</p>
+<ul>
+<li><code>VCC</code>：C24、C25、P2、P3、R1、R7、R11、R12、R13、R22、U2、U3、U401（区域里原来连这些件的 VCC 走线也删了，现在 VCC 分成几块，要重新连通。区域里还留着一串内层 VCC 线和一个过孔，连着 U3 和 U401，是这两处之间唯一的连接，保留着）
+</li>
+<li><code>/MCU/ADC_TEMP</code>：R1
+</li>
+<li><code>/MCU/MISO_ADC_EXT2</code>、<code>/MCU/RX_SCL_MOSI</code>、<code>/MCU/TX_SDA</code>、<code>/MCU/SCK_ADC_EXT</code>：P3
+</li>
+<li><code>/Filters/TEMP_IN</code>：C4、P1、R7
+</li>
+<li><code>/MCU/AN_IN</code>：C2、R3、R4
+</li>
+<li><code>/MCU/DC_CAL</code>、<code>/MCU/FAULT</code>、<code>/MCU/L1</code>、<code>/MCU/L3</code>：U3
+</li>
+</ul>
+<p>其余连到这些件的网络，只删到最近的保留走线或保留焊盘为止，飞线指向那里。</p>
+<h4>3. 要求</h4>
+<ol>
+<li>电路不变：不加件、不删件、不换封装、不改焊盘、不改值；所有焊盘的连接关系和原理图一致；全部连通，没有飞线。起点板 DRC 报的未连接项（飞线）都要接上，包括两头都是保留件、保留走线或铺铜的那些。
+</li>
+<li>不动板上已有的东西：上面 24 个件以外的元件不挪、不转、不换面；已有的走线、过孔、铺铜（连同它的设置：焊盘连接方式、花焊盘间隙和辐条、孤岛处理、填充方式、间距、最小宽度、优先级）、板框都保持原样（可以在已有走线上接新线）。
+</li>
+<li>DRC 按工程自带的规则判（板子文件和 <code>.kicad_pro</code> 里现在的设置：最小线宽 0.2032 mm，间距 0.1778 mm，过孔 0.8/0.5 mm，最小环宽 0.1 mm，孔到铜 0.25 mm，孔到孔 0.25 mm；铜到板边按 0.26 mm 判，这是板上保留部分里设计者自己用到的最小值，转换后的工程原写 0.5 mm，保留部分有十几处达不到）。你交付板子里的规则和网络类不能改小，也不要给焊盘、封装加局部间距或阻焊覆盖；判分时用的是题包里冻结的这份工程，你改 <code>.kicad_pro</code> 不起作用。检查项的严重程度按 KiCad 10 默认值。除了未连接项，板上已有的 DRC 问题（间距、阻焊桥、丝印等）不算你的，新放的件和新加的铜不能带 DRC 错误。散热焊盘辐条不足（starved thermal）不判为错误（原板自己在内层 GND 上就有一处）。
+</li>
+<li>件不能叠在一起：新放的件的焊盘和本体不能和同一面任何别的件的焊盘或本体相交，同网络的焊盘也不行。这块板的封装没有 Fab 外框，本体按焊盘的外包框算（直插件只算焊盘，芯片按引脚排内侧的方框算）。 Courtyard：这块板的封装库大多没有 courtyard 层。判分时给没有 courtyard 的封装补一个矩形 courtyard：封装的外框（焊盘和丝印图形，不含文字）每边放大 0.25 mm，放在件所在的那一面。按这个算，板上留下的件之间已有重叠，最深 1.11 mm；新放的件和板上大件（5 个焊盘以上）的 courtyard 重叠不能比这更深。U1 的 courtyard 方框包住四排引脚，小件伸进方框的四个角，只要自己的 courtyard 不压到 U1 的焊盘和本体，正着放最深可到 1.55 mm，转 45° 放最深可到 2.98 mm。两个小件（4 个焊盘以内）之间 courtyard 重叠不判错。
+</li>
+<li>新放的件全部在板框内，焊盘和 courtyard 都不出板。
+</li>
+</ol>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>4. 做得好的方向</h4>
+<ul>
+<li>U1 的每个电源脚（13、19、32、48、64 脚接 <code>VCC</code>）旁边都有一颗去耦电容，VCAP_1（31 脚）、VCAP_2（47 脚）的电容贴着脚放，连线短；晶振和它的两颗电容靠近 U1；
+</li>
+<li>线走 45° 和 90°，不走锯齿；
+</li>
+<li>少打过孔；只用通孔，不用盲孔、埋孔；
+</li>
+<li><code>VCC</code> 这样的电源线不比板上已有的同一条线细；
+</li>
+<li>件之间留开，不压 courtyard。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>5. 交付</h4>
+<p>改好的 <code>board/BLDC_4.kicad_pcb</code>，放在原位置。只判这一个文件。</p></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">hard</span><span class="sub">主会话 11-29：原生板补全（4 层两面），Opus r1 差 15 条，DS 复判 far/genuine/确定 → 维持 hard；r1 起点与现行版逐字节相同，r2 不重跑。r2 短复核 continuation_20261129/review_native_r2/</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">9 项 / 16+1 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只判 PCB：24 个补全件的摆位和新增走线、过孔；保留件、既有铜、铺铜设置和板框不动，原理图不交不判。</p><h3>必过项（critical）</h3><p class="muted">9 项全部 critical（C0–C8），对应题面第 3–5 条。判分只读交付的 .kicad_pcb，用冻结的 .kicad_pro 重灌铜后跑 pcbnew 与 kicad-cli DRC；这块板 125/126 个封装没有 courtyard，判分时按焊盘和丝印外框每边加 0.25 mm 补矩形。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0_inputs</td><td>板完整加载、DRC 跑完</td></tr><tr><td class="id">C1_parts</td><td>器件、封装、值、焊盘不变</td></tr><tr><td class="id">C2_netlist</td><td>焊盘网表与起点一致</td></tr><tr><td class="id">C3_connected</td><td>未连接项不超起点、线头接上</td></tr><tr><td class="id">C4_drc</td><td>新件新铜无 DRC 错误</td></tr><tr><td class="id">C5_rules</td><td>规则与网络类不改小</td></tr><tr><td class="id">C6_courtyards</td><td>补全件焊盘本体不相交、courtyard 合规</td></tr><tr><td class="id">C7_kept</td><td>保留件、铜、铺铜设置、板框不变</td></tr><tr><td class="id">C8_on_board</td><td>补全件与铜都在板内</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项来自 tools/taste/pcb_basic.py，本题计划适用 16 项（PB21 并入专项 S1；参考解重跑里 PB12 记不适用，实际计 15 项）。专项 1 项 S1（晶振 X2/C15/C38、VCAP_1/2 贴近），参考解 0.90/1。旧 W1–W8、W12 权重只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">PB01</td><td>PB01</td><td>要补布线</td></tr><tr><td class="id">PB02</td><td>PB02</td><td>要补布线</td></tr><tr><td class="id">PB03</td><td>PB03</td><td>要补布线</td></tr><tr><td class="id">PB04</td><td>PB04</td><td>要补布线</td></tr><tr><td class="id">PB05</td><td>PB05</td><td>摆件会带着丝印走</td></tr><tr><td class="id">PB07</td><td>PB07</td><td>要打过孔</td></tr><tr><td class="id">PB08</td><td>PB08</td><td>要打过孔</td></tr><tr><td class="id">PB09</td><td>PB09</td><td>要补布线</td></tr><tr><td class="id">PB10</td><td>PB10</td><td>本题 c4_soft_types 把 starved thermal 放进品味</td></tr><tr><td class="id">PB11</td><td>PB11</td><td>要打过孔</td></tr><tr><td class="id">PB12</td><td>PB12</td><td>4 层板</td></tr><tr><td class="id">PB13</td><td>PB13</td><td>新铜</td></tr><tr><td class="id">PB14</td><td>PB14</td><td>有电源轨进子系统（task.json power_nets、w7_pref）</td></tr><tr><td class="id">PB16</td><td>PB16</td><td>要摆去耦/定时电容</td></tr><tr><td class="id">PB18</td><td>PB18</td><td>要补布线</td></tr><tr><td class="id">PB22</td><td>PB22</td><td>要摆件</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W1_compact→S1</td><td>晶振、VCAP、串阻贴近</td><td>上限 = 同板保留件同脚数中位</td><td>task.json w1、THRESHOLD_SOURCES W1</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>只有一次可比的真实试做：Opus r1 差 15 处未连，挂 C3；DS 判 far/genuine/确定，维持 hard。r1 起点与现行版逐字节相同，没有重跑 r2。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Opus</b><br><span class="muted">native_completion</span></td><td></td><td><span class="chip bad">未过</span></td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Opus · native_completion</b>：Opus r1，103 次工具调用、5657 秒，自报剩 15 条未连：U3–U1 通道堵死、USB 两根出不来、U1.18 的 GND 成孤岛；判分挂 C3。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>Opus 一次挂 C3，剩 15 处未连</b><span class="chip">模型能力（通道规划与收尾）</span></div><p>U1 位置和原板只差 0.44 mm，但 U3 与 U1 之间的带要重新规划，USB 两根要换路，U1.18、C19/C21、R20、C20/C52 的 GND 被新走线切成孤岛。</p><p class="src">证据：data/continuation_20261127/claude_trials/trial_runs.jsonl；data/continuation_20261129/review_native/REPORT.md（vesc49_mcu）</p></li><li><div class="eh"><b>品味项分不开原板和朴素解</b><span class="chip">判分器误判（11-29 记录）</span></div><p>原板 91.74、10 件各挪 0.5–1 mm 91.69、Opus 91.55、朴素解 91.51，20 分品味池只差 0.2。W1 的 USB/LED 串阻网够不到 4.5 mm 中位，W2 把 C17 经一个过孔的直上直下算成 8.3 倍绕路，W5 原板自己有一处 starved thermal，W6 合成 courtyard 偏大。</p><p class="src">证据：data/continuation_20261129/review_native/REPORT.md（vesc49_mcu M1）</p></li><li><div class="eh"><b>W8 的 U1:1（VBAT）组没有手册出处</b><span class="chip">题包问题（已修）</span></div><p>DS8626 第 77 页电源图没画 VBAT 去耦，LQFP-64 第 1 脚是 VBAT；manual_prefs 现只列 U1:31、47、13、19、32、48、64，原板 C35 离 1 脚 1.01 mm，去掉这组对分数影响小。</p><p class="src">证据：data/continuation_20261129/review_native/REPORT.md（vesc49_mcu M2）；data/native_completion_20261129/vesc49_mcu/checks/data/manual_prefs.json</p></li><li><div class="eh"><b>C6 的先例 1.11 mm 由 U2 的大合成 courtyard 得出</b><span class="chip">题包问题（部分已修）</span></div><p>1.11 mm 来自 R21 和 SOT-223 的 U2，按这个值两颗 0603 的合成 courtyard 中心距可以只剩 0.81 mm、焊盘相叠。.10 起 courtyard 深度上限只用于含 5 焊盘以上大件的配对，小件改用“焊盘+本体外形不许相交”；题面仍写 1.11 mm。</p><p class="src">证据：data/continuation_20261129/review_native/REPORT.md（vesc49_mcu S1）；checks/check.py 2026-11-29.10 条目</p></li><li><div class="eh"><b>W3 的 t_extra_vias 样本不能让它失分</b><span class="chip">判分器误判（记录）</span></div><p>先例是 2.04 个过孔每网，一颗不违反间距的过孔就能放下，题包的额外过孔样本和参考解同分。status.json 已把它记为 recorded miss。</p><p class="src">证据：data/native_completion_20261129/vesc49_mcu/status.json（known_limitations）</p></li><li><div class="eh"><b>参考解 97.81，没有满分</b><span class="chip">参考解/品味（不是模型错误）</span></div><p>基础品味 13.26/15（PB05 0.37、PB13 0.45、PB16 0.62 最低），专项 S1 0.90。原板自己丢 W5；按 11-30 规则可以接受。</p><p class="src">证据：data/native_completion_20261129/vesc49_mcu/checks/results_20261130/ref_original.json</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>区域里还留着一串内层 VCC 线和一个过孔，连着 U3 和 U401，是这两处之间唯一的连接，保留着</blockquote><p>直接告诉模型哪段保留铜不能动、为什么不能动；它还暗示 C12、C401 的原焊盘位置（端点落在那两颗电容上），省掉了看保留铜端点的排查。</p></li><li><blockquote>铜到板边按 0.26 mm 判，这是板上保留部分里设计者自己用到的最小值</blockquote><p>给出判分用的铜到板边阈值和它的来历，模型不必从保留铜里量最小值；作为可追溯阈值可以接受，但这一步判断被抹掉了。</p></li><li><blockquote>散热焊盘辐条不足（starved thermal）不判为错误（原板自己在内层 GND 上就有一处）。</blockquote><p>把判分器对 C4 的豁免和原板的一处缺陷同时说出来，模型不必判断这类违规算不算自己的。</p></li><li><blockquote>U1 的每个电源脚（13、19、32、48、64 脚接 <code>VCC</code>）旁边都有一颗去耦电容</blockquote><p>把 W8/S1 的电源脚和 VCC 对应关系列出来，模型只需照做，不必查手册或从板上归纳。</p></li><li><blockquote>判分时给没有 courtyard 的封装补一个矩形 courtyard</blockquote><p>这是判分器实现口径；写进题面等于告诉模型合成 courtyard 的存在，模型可以据此预判重叠边界。</p></li><li><blockquote>下面这些网络在区域外原本有一段长线，也被整条剪掉了，连到这些保留件的线要重新走：</blockquote><p>把需要跨区重走的网络整表列出，省掉从飞线里找断点的排查。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>区域里还留着一串内层 VCC 线和一个过孔，连着 U3 和 U401，是这两处之间唯一的连接，保留着</blockquote><p>没有说这串 VCC 的端点落在 C12、C401 的原焊盘上，也没有说挪这两颗电容会挂 C7；读者只能从板上自己发现。</p></li><li><blockquote>散热焊盘辐条不足（starved thermal）不判为错误（原板自己在内层 GND 上就有一处）。</blockquote><p>题面只说 C4 不判错；现行 W5 仍把补全件焊盘上的 starved thermal 计入品味扣分，读者会以为完全不管。</p></li><li><blockquote>铜到板边按 0.26 mm 判</blockquote><p>没有写清 0.26 mm 只管新加的铜还是全板；保留部分本来有十几处达不到 0.5 mm，读者会问这些算不算 DRC 错误。</p></li><li><blockquote>两个小件（4 个焊盘以内）之间 courtyard 重叠不判错。</blockquote><p>同一段又要求新放件的焊盘和本体不能和同面任何件相交；courtyard 重叠、本体相交和合成 courtyard 三者对 0603 的边界没有写死。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把 24 个件、十几条网络、DRC 全部数值、0.26 mm 的来历、courtyard 合成规则和品味方向都写全了，模型主要在“摆位 + 通道规划 + 补线”，而不是“查手册 + 做取舍”。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，第 4 节 5 条覆盖 PB16（电源脚/VCAP 去耦）、PB03（45°/90°）、PB02/PB12（少过孔、只用通孔）、PB14（VCC 线宽）、PB22（courtyard）；strip 后能得到无提示版。</p><p><b>建议保留</b></p><ul><li>第 1 节的四层结构和件清单、第 2 节的跨区网络清单：重建所需的最小信息，保留。</li><li>第 3 条 DRC 数值、0.26 mm 的出处和 starved thermal 例外：判分边界，必须写。</li><li>第 4 条合成 courtyard 的构造：这块板的封装大多没有 courtyard，不写模型无法判断重叠，保留。</li></ul><p><b>建议删改</b></p><ul><li>“区域里还留着一串内层 VCC 线和一个过孔，连着 U3 和 U401，是这两处之间唯一的连接，保留着” → 只写“区域里保留了一串 VCC 铜，不能删”，不点内层、过孔和两端器件。</li><li>“U1 的每个电源脚（13、19、32、48、64 脚接 <code>VCC</code>）旁边都有一颗去耦电容，VCAP_1（31 脚）、VCAP_2（47 脚）的电容贴着脚放” → 改成“电源脚和 VCAP 的去耦电容贴近放置”，脚位移进 materials。</li><li>“判分时给没有 courtyard 的封装补一个矩形 courtyard：封装的外框（焊盘和丝印图形，不含文字）每边放大 0.25 mm” → 只写“没有 courtyard 的封装按外框补矩形”，构造移进判分器说明。</li><li>“散热焊盘辐条不足（starved thermal）不判为错误（原板自己在内层 GND 上就有一处）。” → 改成“原板已有的 starved thermal 不算你的”，不解释判分口径。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/native_completion_20261129/vesc49_mcu/task.md</span><span>data/native_completion_20261129/vesc49_mcu/status.json</span><span>data/native_completion_20261129/vesc49_mcu/checks/results_20261130/ref_original.json</span><span>data/continuation_20261129/review_native/REPORT.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span>data/native_completion_20261129/specs/task_nohint_vesc49_mcu_r2.md</span><span><a href="https://github.com/vedderb/bldc-hardware">https://github.com/vedderb/bldc-hardware</a></span></div></section>
+<nav class="pager"><a href="hp_pwrman_bus_sag.html"><span class="eyebrow">上一个</span><span>Power Manifold 控制卡：母线跌落限流 3 A</span></a><a href="hp_oddball_dual_sensor.html"><span class="eyebrow">下一个</span><span>oddball 拇指轨迹球：ADNS 与 PMW3360</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

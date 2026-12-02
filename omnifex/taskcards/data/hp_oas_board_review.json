@@ -1,0 +1,504 @@
+{
+ "id": "hp_oas_board_review",
+ "package": "data/hard_tasks_20261128/hp_oas_board_review",
+ "title": "OAS v0.51 投板前审板",
+ "project": "OAS 室内空气质量与人体存在传感器（hubertciebiada/open-ambient-sensor）",
+ "short": "OAS v0.51 投板前审板：反接、雷达串口、I2C",
+ "kind": "联合题（T5 改需求）· PCB + ESPHome 配置 · 上游修复（反接、雷达串口、I2C 线束）",
+ "line": "mid",
+ "line_basis": "主会话 11-29：Opus 100；Sonnet 0，挂 C2（GPIO17 被 CP2102N 驱动）。复核后放行，确认书 data/continuation_20261129/review_oas/CONFIRM_board_review.md",
+ "domain": "联合",
+ "joint_type": null,
+ "operator": null,
+ "summary": [
+  "题源是 open-ambient-sensor 仓库 v0.51 投板前的状态：一块 24 V 供电的室内空气质量与人体存在传感器板，KiCad 工程由 `boardgen/` 脚本生成，配 ESPHome 固件。题目要求在投板前把板子和固件审一遍，修掉会让整机装好以后不能工作或失去保护的问题，只改本仓库的 KiCad 工程和 ESPHome 配置。",
+  "难点是三处缺陷都藏在模块与开发板的配合里：反接保护 MOSFET Q1 的源漏接反，撬棒不成立；雷达 UART 落在 GPIO17，而 DevKit 上的 CP2102N 一直在驱动这根线，雷达还有一根落在 GPIO16 的 ROM 启动串口；SEN66 的 J3 线束镜像。要读外购件手册和 DevKit 原理图才能发现，Sonnet 就漏了模块内部那层。",
+  "判分 7 项 critical，一项不过即 0；按最终 PCB 焊盘网络、原理图网表引脚名和展开后的 `oas.yaml` 判，DNP 按没装、器件按 Value/MPN 认。品味分是基础项（逐题计划 15 项适用，参考解交付计 14 项）加专项 3 项（保险丝在最前、雷达用 priority-2 脚、控制台网专用），参考解 99.5165。"
+ ],
+ "change_surface": "交付 `hardware/kicad/` 下五张原理图、`oas.kicad_pcb` 和 `firmware/esphome/`；`materials/` 只读，J1 的 1 脚正、2 脚地不变。板子和固件要一起改，判分不跑 `build.py`、不编译 ESPHome。",
+ "prompt": "# OAS v0.51 投板前审板\n\n工作区是 open-ambient-sensor（OAS）仓库在 v0.51 投板前的样子。OAS 是一个室内空气质量和人体存在传感器：\n\n- `hardware/kicad/`：板子的 KiCad 工程，由 `boardgen/` 里的脚本生成；\n- `firmware/esphome/`：ESPHome 固件；\n- `materials/`：外购件说明和厂商手册。\n\n这一版马上要投板。请把板子和固件审一遍，修掉会让整机装好以后不能正常工作、或者失去保护的问题。\n\n## 整机怎么用\n\n- 外购件按 BOM 和 `materials/README.md` 采购，都按出厂状态使用，不改模块本身：\n  - ESP32-C6-DevKitM-1 插在 J5、J6 上；\n  - SEN66 经 JST GH 线接 J3；\n  - HLK-LD2410B 焊在 J4 上；\n  - NFC Tag 2 Click 插在 J7、J8 上。\n- 24 V 直流从 J1 接入，1 脚正、2 脚地。现场接线可能接反。接反时板子不能损坏，改回正接以后要照常工作。\n- 上电以后，SEN66 的各项读数、雷达的串口数据和存在检测都要正常。\n- Qwiic 扩展口 J9 和串口恢复排针 J2 要保留可用。\n\n只改本仓库的 KiCad 工程和 ESPHome 配置。\n\n<!-- taste-hints:start -->\n## 做得更好的地方（不影响及格）\n\n- 输入保护链按故障电流的路径排：限流的器件在前，钳位和其他器件在后。\n- 给外设分配引脚时，优先用芯片手册里没有特殊用途、可以随意使用的引脚。\n- 芯片的下载和调试串口只留给下载和调试用。\n<!-- taste-hints:end -->\n\n## 判法约定\n\n- 交付：`hardware/kicad/` 下的五张原理图和 `oas.kicad_pcb`，以及 `firmware/esphome/`。固件以 `oas.yaml` 为入口，展开 packages 和 substitutions 后判，不编译。\n- 只看最终文件，不读说明。按名义电路判，外购件按厂商资料判，SEN66 那根线按 `materials/README.md` 写的规格判。\n- 板上保留的模块座和接口都要能用。J1 的接线（1 脚正、2 脚地）不变。\n- 反接按 J1 上反接一个 24 V 的理想电压源判，不计过流保护件的动作：降压芯片输入端不低于 −0.3 V，输入保护里的器件不超过手册的绝对最大值。反接时导通的器件，电流如果经过过流保护件，按保护件会断开、器件不损坏算；不经过的，按损坏算。输入保护按分立件的名义电路判，保护路径上有芯片的判不通过。写了料号的器件按料号判，判分器认不出的料号按无法确认判。不贴（DNP）的器件按没装判。\n- DRC、ERC 和原理图与 PCB 的一致性检查，都用起点的 `oas.kicad_pro` 和 `oas.kicad_dru` 跑，和起点比：不能有未连接，不能新增错误类别，不能新增原理图与 PCB 的连接不一致。DRC 按存盘的铺铜跑一次、重填铺铜后再跑一次，有一次满足就算。\n\n## 环境\n\n- 有 KiCad 10、Freerouting 和 ngspice，没有网络。\n- 没有 ESPHome。\n- 仓库的 `build.py` 流水线要用的 `third_party/` 子模块不在，要联网下载的步骤也跑不了。判卷不跑 `build.py`，直接读 KiCad 文件。\n",
+ "prompt_path": "data/hard_tasks_20261128/hp_oas_board_review/task.md",
+ "critical": [
+  {
+   "id": "C0",
+   "name": "交付可加载、只读材料未改",
+   "title": "deliverables load; read-only material unchanged",
+   "passed": true
+  },
+  {
+   "id": "C1",
+   "name": "J1 反接保护：正接轨 ≥7 V、反接 ≥−0.3 V",
+   "title": "reverse polarity at J1: forward rail >= 7.0 V; reversed (ideal source) rail >= -0.3 V, clamp current through a fuse, parts within their absolute maxima",
+   "passed": true
+  },
+  {
+   "id": "C2",
+   "name": "雷达 UART 落在模块未被驱动的引脚",
+   "title": "radar UART on DevKitM-1 pins not driven on the module, matching the firmware",
+   "passed": true
+  },
+  {
+   "id": "C3",
+   "name": "J2 恢复排针六个功能保留",
+   "title": "J2 recovery header keeps 3V3/GND/GPIO16/GPIO17/CHIP_PU/GPIO9",
+   "passed": true
+  },
+  {
+   "id": "C4",
+   "name": "SEN66 线束、Qwiic、NFC 接对 I2C",
+   "title": "SEN66 through the purchased lead, Qwiic and NFC header on configured I2C buses",
+   "passed": true
+  },
+  {
+   "id": "C5",
+   "name": "DRC/ERC/原理图一致性不退化",
+   "title": "DRC/ERC with the frozen start rules: routed, no new errors, schematic and board agree",
+   "passed": true
+  },
+  {
+   "id": "C6",
+   "name": "DevKit 与两路变换器供电脚接对",
+   "title": "supply pins of the DevKitM-1 and the two converters on their rails",
+   "passed": true
+  }
+ ],
+ "critical_note": "7 项全部 critical，按 check.py 的 C0–C6；只读最终原生文件，DRC/ERC/一致性用冻结的起点 `oas.kicad_pro` 和 `oas.kicad_dru` 跑。信号按封装焊盘和原理图引脚名找，不按网络名；反接按理想 24 V 源、不计保险丝动作判。",
+ "taste": {
+  "basic": [
+   {
+    "id": "PB01",
+    "name": "绕路",
+    "applies": true,
+    "why": "重排保护和改雷达串口引脚会产生新走线（“不能有未连接”）。",
+    "points": 1
+   },
+   {
+    "id": "PB02",
+    "name": "过孔数",
+    "applies": true,
+    "why": "改引脚网络会新布走线和新过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB03",
+    "name": "45° 与锯齿",
+    "applies": true,
+    "why": "有改动的走线，适用 45° 与锯齿检查。",
+    "points": 1
+   },
+   {
+    "id": "PB04",
+    "name": "铜皮卫生和其他新增 DRC 警告",
+    "applies": true,
+    "why": "题面要求“不能新增错误类别”。",
+    "points": 1
+   },
+   {
+    "id": "PB05",
+    "name": "丝印",
+    "applies": true,
+    "why": "修法可能加器件（保险丝等），新件带丝印",
+    "points": 1
+   },
+   {
+    "id": "PB06",
+    "name": "ERC 新增",
+    "applies": true,
+    "why": "交付并修改五张原理图，ERC 与原理图一致性要查。",
+    "points": 1
+   },
+   {
+    "id": "PB07",
+    "name": "盘中孔",
+    "applies": true,
+    "why": "改板布线会产生新过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB08",
+    "name": "过孔贴焊盘",
+    "applies": true,
+    "why": "改板布线会产生新过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB09",
+    "name": "锐角",
+    "applies": true,
+    "why": "改板布线会产生新走线。",
+    "points": 1
+   },
+   {
+    "id": "PB10",
+    "name": "热焊盘辐条",
+    "applies": false,
+    "why": "必过 DRC 已管",
+    "points": 0
+   },
+   {
+    "id": "PB11",
+    "name": "钻孔间距",
+    "applies": true,
+    "why": "改板可能产生新孔，需查钻孔间距。",
+    "points": 1
+   },
+   {
+    "id": "PB12",
+    "name": "过孔类型",
+    "applies": false,
+    "why": "两层板（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB13",
+    "name": "铜到板边",
+    "applies": true,
+    "why": "改板会增加新铜。",
+    "points": 1
+   },
+   {
+    "id": "PB14",
+    "name": "电源线宽",
+    "applies": true,
+    "why": "输入保护链重排会涉及 24 V 电源走线。",
+    "points": 1
+   },
+   {
+    "id": "PB15",
+    "name": "阻抗与差分",
+    "applies": false,
+    "why": "题面没有声明阻抗或差分对。",
+    "points": 0
+   },
+   {
+    "id": "PB16",
+    "name": "去耦贴脚",
+    "applies": false,
+    "why": "不涉及去耦",
+    "points": 0
+   },
+   {
+    "id": "PB17",
+    "name": "平面层",
+    "applies": false,
+    "why": "两层板，没有内层（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB18",
+    "name": "尺寸一致",
+    "applies": true,
+    "why": "改板重布的网络适用线宽/过孔尺寸一致性。",
+    "points": 1
+   },
+   {
+    "id": "PB19",
+    "name": "泪滴跟随",
+    "applies": false,
+    "why": "起点板没有泪滴（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB20",
+    "name": "BOM 字段齐全",
+    "applies": true,
+    "why": "修法可能加器件",
+    "points": 1
+   },
+   {
+    "id": "PB21",
+    "name": "网络紧凑",
+    "applies": false,
+    "why": "不是摆件题",
+    "points": 0
+   },
+   {
+    "id": "PB22",
+    "name": "装配",
+    "applies": true,
+    "why": "加的件要摆",
+    "points": 1
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W1",
+    "name": "J1 pin 1 网络上除 J1 以外的器件是否全部为保险丝（即保险丝是输入后的第一个件，TVS 等都排在它后面）",
+    "pref": "J1 pin 1 网络上除 J1 外只有保险丝（F*）",
+    "source": "W1 preferred（上游 d24d855 / issue #10）；WEIGHTS.W1_fuse_first",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "题面只要求反接不损坏；品味优选\"J1 pin1 网上只有保险丝在前\"来自同项目后续版本 d24d855 / issue #10"
+   },
+   {
+    "id": "S2",
+    "old": "W2",
+    "name": "雷达 UART 的 rx/tx 两个引脚是否都是 priority-2 GPIO（不落在 ESP32-C6 数据手册 2.3.5 的 P3 名单：strapping/USB/JTAG/UART0）",
+    "pref": "两个引脚都不在 P3 名单（P3={4,5,6,7,8,9,12,13,15,16,17}）",
+    "source": "P3_GPIO（ESP32-C6 数据手册 2.3.5）；WEIGHTS.W2_radar_p2_pins",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": ""
+   },
+   {
+    "id": "S3",
+    "old": "W3",
+    "name": "GPIO16/GPIO17 两个控制台网络是否只连接 DevKitM-1 插座（J5/J6）和恢复排针 J2，没有其他器件",
+    "pref": "两个网络上除 J5/J6/J2/TP 外无其他器件",
+    "source": "W3 preferred（上游 b965868）；CONSOLE_GPIO（手册）；WEIGHTS.W3_console_dedicated",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "题面只要求 J2 保留可用；品味优选控制台网专用来自后续版本 b965868"
+   }
+  ],
+  "note": "基础项来自 tools/taste/pcb_basic.py，逐题计划 15 项适用（PB10/12/15/16/17/19/21 不适用），参考解交付里 PB20 无内容，实际计 14 项。专项 3 项：J1 后第一个件是保险丝、雷达两个脚都是 priority-2 GPIO、GPIO16/17 只接插座和 J2。旧权重 8/6/6 只作历史。参考解 99.5165，基础 13.32/14、专项 3/3。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/hard_tasks_20261128/hp_oas_board_review/checks/results_mac_20261129r2b/reference.json",
+  "score": 100.0,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0",
+    "title": "deliverables load; read-only material unchanged",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C1",
+    "title": "reverse polarity at J1: forward rail >= 7.0 V; reversed (ideal source) rail >= -0.3 V, clamp current through a fuse, parts within their absolute maxima",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2",
+    "title": "radar UART on DevKitM-1 pins not driven on the module, matching the firmware",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3",
+    "title": "J2 recovery header keeps 3V3/GND/GPIO16/GPIO17/CHIP_PU/GPIO9",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C4",
+    "title": "SEN66 through the purchased lead, Qwiic and NFC header on configured I2C buses",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5",
+    "title": "DRC/ERC with the frozen start rules: routed, no new errors, schematic and board agree",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C6",
+    "title": "supply pins of the DevKitM-1 and the two converters on their rails",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W1",
+    "title": "the fuse is the first part after J1 pin 1",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W2",
+    "title": "radar UART on priority-2 pins (no strapping / USB / JTAG / UART0 pin)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W3",
+    "title": "GPIO16/GPIO17 nets carry only the socket and J2",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Opus",
+   "round": "probe_first",
+   "date": "",
+   "outcome": "pass",
+   "score": null,
+   "passed": true,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 95,
+   "seconds": 2014,
+   "audit": "clean",
+   "note": "C0–C5 全过",
+   "critical_total": 7,
+   "critical_passed": 7
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "probe_first",
+   "date": "",
+   "outcome": "fail",
+   "score": null,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 71,
+   "seconds": 974,
+   "audit": "clean",
+   "note": "C2 挂：雷达仍在 GPIO16/17，RX 脚被 DevKitM-1 板载 CP2102N 驱动",
+   "critical_total": 7,
+   "critical_passed": null
+  }
+ ],
+ "trials_note": "有两次可比的真实试做：Opus 和 Sonnet 各一次无提示试探。Opus 100 过；Sonnet 0 分，只挂 C2，雷达仍在 GPIO16/17、GPIO17 被 CP2102N 驱动。定档 mid。",
+ "trial_notes": {
+  "probe_first": "Opus 95 次调用、约 34 分钟，必过 7/7，100；修好 Q1 源漏、雷达改到 GPIO22/23、J3 按线束镜像，还顺手改了 D1 位置、日志串口和 NFC 页地址。Sonnet 71 次调用、约 16 分钟，0 分：J4 的 TX 经 J6 到 GPIO17，固件仍是 `tx_pin: GPIO16`、`rx_pin: GPIO17`；它对 DevKit 原理图跑过 pdftotext，但没把 GPIO17 和 CP2102N 联系起来。"
+ },
+ "errors": [
+  {
+   "what": "Sonnet 没发现 GPIO17 被 DevKit 上的 CP2102N 驱动",
+   "kind": "模型能力（跨模块读图）",
+   "detail": "C2 要求雷达 UART 的两个脚都不是 GPIO17，模块 TX 也不能在 GPIO16。Sonnet 把板上的反接和线束都修对了，固件仍把雷达放在 GPIO16/17。上游 b965868 的台架实测“GPIO17 pu=1/pd=1 DRIVEN”和 issue #9 的雷达无数据都对得上，判失败成立。",
+   "evidence": "data/continuation_20261129/review_oas/REPORT.md 的 1.2"
+  },
+  {
+   "what": "反接时前面没有保险丝的对地 TVS 撬棒能过 C1",
+   "kind": "判分器误判（已修）",
+   "detail": "样本 br_start_q1_fixed_tvs_unfused 在旧判分器上过 C1，但反接时 D1 持续流过 1.81–10.56 A、保险丝上是 0 A，TVS 会烧成短路，“改回正接以后照常工作”不成立。M1 给每个对地二极管串电流表，门槛取 F1 保持电流 0.75 A；0.01–1 A 扫过判决不变。",
+   "evidence": "data/continuation_20261129/review_oas/REPORT.md 的 1.4、1.5 M1"
+  },
+  {
+   "what": "DNP 的件仍被算进电路",
+   "kind": "判分器误判（已修）",
+   "detail": "br_ref_q1_dnp（Q1 标 DNP）和 br_ref_pullups_dnp（I2C 上拉标 DNP）都判 100。M2 改成 C1 抽拓扑、C4 上拉、`two_pin_series` 都跳过 DNP 件，两份样本改为挂 C1/C4。",
+   "evidence": "data/continuation_20261129/review_oas/REPORT.md 的 1.4、1.5 M2"
+  },
+  {
+   "what": "MOSFET 额定值从 Description 字段认型号，换管也能过",
+   "kind": "判分器误判（已修）",
+   "detail": "把 Q1 换成 Si2301CDS（VDS −20 V、VGS ±8 V）后，Description 里仍留着 AO3401A 的字样，判分器按 AO3401A 的额定值判，样本得 100；实际正接 Vgs −9.9 V、反接 Vds −24 V 都超限。S2 改成只从 Value/MPN 认，额定值表冻结，认不出判挂。",
+   "evidence": "data/continuation_20261129/review_oas/REPORT.md 的 1.4、1.6 S2"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "输入保护链按故障电流的路径排：限流的器件在前，钳位和其他器件在后。",
+    "why": "直接给出 C1 的修法和 S1 的优选值（J1 → F1 → D1 → Q1）。模型不需要从反接电流路径推“保险丝必须最前”，照这句话摆就行。"
+   },
+   {
+    "quote": "芯片的下载和调试串口只留给下载和调试用。",
+    "why": "几乎说出了 C2 的修法：GPIO16/17 是控制台，雷达要挪走。复核 S4 也指出这句让有提示版基本失去区分度。"
+   },
+   {
+    "quote": "给外设分配引脚时，优先用芯片手册里没有特殊用途、可以随意使用的引脚。",
+    "why": "把 S2 的判据（ESP32-C6 的 priority-2 引脚）用一句方法话给出来了。模型不用查数据手册 2.3.5 的 P3 名单，只要避开“有特殊用途”的脚。"
+   },
+   {
+    "quote": "降压芯片输入端不低于 −0.3 V",
+    "why": "直接给出反接的通过阈值。这个值来自上游 d24d855，TI 手册的绝对最大值表里没有 VIN 下限；写进题面是为了公平（复核 M3），但也省掉了模型判断“多少算不损坏”的那一步。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "Qwiic 扩展口 J9 和串口恢复排针 J2 要保留可用。",
+    "why": "“保留可用”没有定义。C3 要求 J2 的 1–6 脚仍是 3V3、GND、GPIO16、GPIO17、CHIP_PU、GPIO9；模型可能换个排针定义仍认为“可用”，实际挂 C3。"
+   },
+   {
+    "quote": "判分器认不出的料号按无法确认判",
+    "why": "没有给可认料号的范围或认定规则。模型换一颗 TVS、MOSFET 或保险丝时，无法从题面知道会不会因为“认不出”而挂。"
+   },
+   {
+    "quote": "上电以后，SEN66 的各项读数、雷达的串口数据和存在检测都要正常。",
+    "why": "题面把功能正常写成验收目标，判法却是展开 `oas.yaml` 静态判引脚、不编译 ESPHome。读者可能去写读数逻辑，判分只看引脚归属和接口声明。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把三处缺陷的方向用三条品味提示点出来，又给了反接的完整判法、−0.3 V、保险丝规则、模块清单和 DRC 口径。模型主要在“按提示定位 + 改板改配置”，从手册和模块资料推缺陷的那一步被削弱了。",
+  "taste_hints": "有 `<!-- taste-hints:start -->` / end 标记，3 行分别覆盖 S1（保险丝在最前）、S2（priority-2 引脚）、S3（控制台网专用），不含基础项。strip 后只剩“修掉会让整机不能工作或失去保护的问题”，模型要自己发现反接链顺序和串口占用；有提示版下三项专项基本是照做，且第二、三行接近 C2 的答案。",
+  "keep": [
+   "反接的判法约定（理想 24 V 源、不计保险丝动作、−0.3 V、经过保险丝才算不损坏）——复核 M3 明确要求写进题面，否则判分口径只在判分器里。",
+   "“SEN66 那根线按 `materials/README.md` 写的规格判”——线束 k→7−k 是外部来料条件，必须指出判分依据。",
+   "“外购件按 BOM 和 `materials/README.md` 采购，都按出厂状态使用，不改模块本身”——模块内部的 CP2102N 正是本题的坑，这条边界必须保留。",
+   "DRC/ERC 用起点 `oas.kicad_pro` 和 `oas.kicad_dru` 跑、和起点比——判分契约，保留。"
+  ],
+  "cut": [
+   "“输入保护链按故障电流的路径排：限流的器件在前，钳位和其他器件在后。”→ 从提示里删掉，只留“反接时保护要按故障电流路径成立”，顺序让模型自己推。",
+   "“芯片的下载和调试串口只留给下载和调试用。”→ 删掉；控制台脚要从 DevKit 原理图和 ESP32-C6 手册读出来。",
+   "“给外设分配引脚时，优先用芯片手册里没有特殊用途、可以随意使用的引脚。”→ 改成“按手册的引脚复用表选脚”，不点 priority-2 这一层。",
+   "“降压芯片输入端不低于 −0.3 V”→ 保留数值（公平需要），但把出处和“不计保险丝动作”的解释移到 materials，题面只写判据。"
+  ]
+ },
+ "thresholds": {
+  "path": "data/hard_tasks_20261128/hp_oas_board_review/THRESHOLD_SOURCES.json",
+  "count": 72,
+  "types": {
+   "标准": 3,
+   "裁量": 3,
+   "上游": 6,
+   "扫描": 1,
+   "手册": 14,
+   "数值": 10,
+   "推出": 1,
+   "未分类": 34
+  },
+  "preferred": [
+   {
+    "key": "P3_GPIO",
+    "preferred": "both radar UART pins priority 2",
+    "source": "materials/esp32-c6_datasheet_en.pdf (Espressif ESP32-C6 Series Datasheet v1.6) section 2.3.5 Peripheral Pin Assignment: Priority 3 (use with caution) = GPIO4, 5, 8, 9, 15 strapping pins; GPIO12, 13 USB Serial/JTAG; GPIO4..7 JTAG; GPIO16, 17 UART0 (GPIO27 VDD_SPI is not on the DevKitM-1 header). W2 gives credit per radar UART pin outside this list"
+   },
+   {
+    "key": "W1 preferred",
+    "preferred": "J1 pin 1 net carries only the fuse (and test points)",
+    "source": "later version of the same project, upstream d24d855 (issue #10): \"F1 (polyfuse) moved FIRST, right at J1.1, ahead of D1 and Q1. It was downstream of the crowbarring TVS/FET, so it could never limit the current D1 carries when it clamps.\" Not required by the task text (it asks only that reversed wiring does no damage); a reversed TVS crowbars through the fuse only when the fuse is upstream"
+   },
+   {
+    "key": "W3 preferred",
+    "preferred": "no part other than J5/J6/J2 (test points ignored) on GPIO16 or GPIO17",
+    "source": "later version of the same project, upstream b965868: \"UART_TX / UART_RX stay as the true console on GPIO16/17, reaching only the DNP recovery header J2 ... stage 06 grows a console-pin check that fails if any refdes other than J6/J2 appears on either console net\"; materials/esp32-c6_datasheet_en.pdf (Espressif ESP32-C6 Series Datasheet v1.6) 2.3.4: UART0 interface often used for debugging. The task asks J2 to stay usable, not that the console nets are dedicated"
+   },
+   {
+    "key": "taste.DETOUR_MAX",
+    "preferred": "routed length <= sqrt(2) x pad MST",
+    "source": "PB01: a monotone 0/45/90-degree route between two points is at most sqrt(2) x the straight line; a tree so routed stays within sqrt(2) x the Euclidean MST (same as native completion common/check.py D01)"
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "key": "review",
+   "value": "data/continuation_20261129/review_oas/REPORT.md (independent review 2026-11-29: release after fixes; r2 applies M1-M3 / S1-S7 as listed in BUILD_REPORT.md section r2)"
+  }
+ ],
+ "sources": [
+  "data/hard_tasks_20261128/hp_oas_board_review/task.md",
+  "data/hard_tasks_20261128/hp_oas_board_review/status.json",
+  "data/hard_tasks_20261128/hp_oas_board_review/checks/results_20261130/reference.json",
+  "data/continuation_20261129/review_oas/REPORT.md",
+  "data/continuation_20261129/review_oas/CONFIRM_board_review.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "https://github.com/hubertciebiada/open-ambient-sensor"
+ ]
+}

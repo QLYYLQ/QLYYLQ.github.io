@@ -1,0 +1,651 @@
+{
+ "id": "hp_buspirate_vout_protect",
+ "package": "data/hard_tasks_20261120/hp_buspirate_vout_protect",
+ "title": "让 Bus Pirate 7 REV2 测试版的 VOUT 保护真正起作用",
+ "project": "Bus Pirate 7 REV2 VOUT 保护（DangerousPrototypes/BusPirate5-hardware）",
+ "short": "Bus Pirate 7 VOUT 保护整合：只改原理图",
+ "kind": "PCB 专项（T5 改需求）· 单域 · 上游未完成工作（原理图，只判连接）",
+ "line": "mid",
+ "line_basis": "qly 11-27：\"这一批确实不能当难题了，大家都能通过算什么难题\"。按 11-27 实测改档（difficulty_postmortem/per_task.json，Opus 9/10、Sonnet 中档 6/6、难题 5/8）。改前：（无覆盖，自动推断）",
+ "domain": "PCB",
+ "joint_type": "none",
+ "operator": [
+  "upstream_fix",
+  "merge"
+ ],
+ "summary": [
+  "题源是 Bus Pirate 7 REV2 的一块工作副本。作者把 REV1 投产时删掉的 VOUT 过压/负压保护页重新放回原理图，但没整合完：按现在的图出板，保护不起作用，稳压器还会在外部供电时吸电流。要求只改原理图，让背靠背 PMXB56EN 真正隔离、故障时保持断开，辅助电源和 RP2350 控制都工作。",
+  "难点在查根因。论坛 104 帖和八份手册里要找出检测点在内侧、AP2127 关断时 60 Ω 放电管、电荷泵来源这几处缺陷，再按题面给的直流模型把比较器阈值、栅极串联电阻和默认上拉算对。判分不认网络名，VOUT 和 VREF_VOUT 从连接关系认，按元件级拓扑判。",
+  "判分 16 项 critical：可导出、隔离、FET 开关、钳位、辅助电源、稳压器与反灌、GPIO 控制、六种直流工况、无关连接、ERC。品味分从 11-30 起拆成基础 1 项（PB06）和专项 2 项（稳压器到 VREF_VOUT 的受控单向开关、PMXB56EN 焊盘按手册引脚表）；参考解在 11-28 和 11-30 两次重跑都是 100 分。本题定档 mid。"
+ ],
+ "change_surface": "只改 `bus_pirate_pcb/development/7-REV2-vout-protection/` 下的 KiCad 原理图、工程和封装库；`.kicad_pcb` 不判、可以不动。改动面是 VOUT 保护页和稳压器页的连接。",
+ "prompt": "# 让 Bus Pirate 7 REV2 测试版的 VOUT 保护真正起作用\n\n## 起点\n\n- 仓库：DangerousPrototypes/BusPirate5-hardware 的一个历史快照（没有 git 历史，断网）。只导出了和本题有关的目录：`bus_pirate_pcb/development/7-REV2-vout-protection/`（另有仓库根目录的 `readme.md`、`LICENSE.TXT`）。3D 模型、gerber 输出和一个不可再分发的库目录没有导出，不影响原理图工作。\n- 工程：`7-REV2-vout-protection.kicad_pro`，KiCad 9 格式的层次原理图，顶层是 `7-REV2-vout-protection.kicad_sch`。\n- 背景：这是 Bus Pirate 7 REV2 的工作副本。论坛帖 “Port protection for Rev7”（`materials/forum_port_protection_rev7.txt`，下面用 #编号 指帖子）里，electronic_eel 设计并在测试板上实测了一套 VOUT 过压/负压保护：一对背靠背 N 沟道 MOSFET、一只双比较器、+9V/−5V 辅助电源、TVS。REV1 投产时为了省板面把这套保护拿掉了。现在作者把 VOUT 保护页（`vout_protection.kicad_sch`，页名 “VOUT protection”）重新放回这个副本，打算做一版测试板，原来那套防反灌电路已经从稳压器页删掉，作者认为新保护能代替它（#33）。\n- 作者还没把它整合完。按现在的原理图出板，VOUT 保护不会起作用，和它相关的几处也不能正常工作。下面“需求”列的是这块板必须做到的事，当前原理图有若干条不满足。原因要你自己查清楚，并改好。\n\n## 交付\n\n- 改好的 `bus_pirate_pcb/development/7-REV2-vout-protection/` 下的 KiCad 原生文件：各 `.kicad_sch`，需要时还有 `.kicad_pro`、`fp-lib-table` 和 `library/` 下的封装文件。用 KiCad 9 或 10 保存都可以。\n- 原理图要能被 `kicad-cli sch export netlist` 正常导出网表。\n- 本次不做 PCB：`.kicad_pcb` 里保护部分的器件还摆在板框外，布局之后另做，不判分，可以不动。\n- 已有元件的位号尽量保持不变，新增元件用新位号。\n\n## 名词\n\n- **VOUT**：主 10 针排针 J301 的 1 脚所在网络，对外的电源引脚。用户会把它接到被测板，也可能接到外部电源。\n- **VREF_VOUT**：板内电源轨，74LVC1T45、74LVC8T245、TCA6416 等缓冲器的 B 侧都由它供电。\n- **`~{Activate_VOUT}`**：VOUT 保护页上强制关断管 Q6 的控制信号，低电平时允许 VOUT 导通。\n\n## 需求\n\n1. **隔离**。VOUT 和 VREF_VOUT 之间只能经过 VOUT 保护页那对背靠背（共源极）的 PMXB56EN 相连（#33、#42、#55）。开关断开时两侧真正隔离：VOUT 上 ±30 V 的故障电压（#49、#63、#64）不能经任何旁路到达 VREF_VOUT，也不能经低阻通路到达板上任何 IC 的引脚或 +3V3、+VUSB、+9V 等正电源轨，测量通路也算在内（阈值见判定口径）。\n2. **故障持续时保持断开**。`~{Activate_VOUT}` 为低、VREF_VOUT 由稳压器维持在 3.3 V 时，VOUT 上持续加着 +12、+30、−5、−12 V，开关要一直断开：两只 PMXB56EN 的 VGS 都不超过 1.0 V（#62–#64）。\n3. **钳位器件的位置**。SMF24CA（双向）接在 VOUT 一侧（#66），SMF5.0A（单向）接在 VREF_VOUT 一侧（#21、#56，页上注释）。比较器负电源到 VOUT 的二极管让 VOUT 比 −5 V 更负时能把负电源一起拉下去（#54，页上注释）。\n4. **辅助电源**。栅极上拉用的 +9V 和比较器负电源 −5V 要由板上的电荷泵产生（#33、#37）。\n5. **稳压器**。VREF_VOUT 由 AP2127 可调稳压器供电。稳压器的输出电压设定（ADJ 反馈分压、DAC 调压的接法）保持原样。本板稳压器关断、由被测板经 VOUT 给 VREF_VOUT 供电时（Bus Pirate 常见用法），不能经 AP2127 吸收电流。\n6. **固件控制**。VOUT 开关由 RP2350 的一个专用 GPIO 控制：固件把 `~{Activate_VOUT}` 拉低才导通；上电期间和 bootloader 里靠上拉默认断开（#33、#39）。用一个在起点里空着的 GPIO，不要占用已经有用途的引脚。固件会按你选的引脚改。\n7. **与本任务无关的连接不要动**。RP2350、各缓冲器、TCA6416、CD4067、运放、比较器等 IC 的引脚连接保持原样，为满足上面几条必须改的除外。\n8. **ERC**。不新增 ERC error。判分按起点 `.kicad_pro` 里的 ERC 设置跑，你在工程里改 ERC 规则或加排除项不起作用。\n\n<!-- taste-hints:start -->\n## 做得更好的地方（加分，不是必须）\n\n- 稳压器输出和 VREF_VOUT 之间如果串了元件，最好不让 VREF_VOUT 比稳压器的设定值低一个二极管压降。\n- 封装文件的每个铜焊盘都要按数据手册的引脚表对应到网络。\n- 改完不要留下只连着一个引脚的网络标签。\n<!-- taste-hints:end -->\n\n## 判定口径\n\n判分只看最终文件：在临时副本上用 `kicad-cli` 导出网表、跑 ERC，按连接关系、元件值和封装文件判。VOUT、VREF_VOUT 按上面“名词”里的定义从连接关系认，不看网络名。同一需求的不同合理实现都接受。数值类需求按下面的直流模型和工况，用标称阻值计算，不考虑公差：\n\n- 电源：+3V3 = 3.30 V，+VUSB = 5.0 V。+9V 一般取 9.0 V，查导通时取 8.7 V（#60 实测），查默认断开时取 9.5 V（#37 空载实测）。−5V 等效为 −4.6 V 源串 270 Ω（#37 带载实测）。\n- 器件模型：比较器输入不取电流，开集电极输出，拉低时接到它的负电源脚。肖特基正向压降 0.3 V，硅二极管、MOSFET 体二极管和晶体管的 PN 结 0.7 V，TVS 和 ESD 管按不导通处理。小信号 MOSFET 按开关处理，|VGS| ≥ 1.5 V 导通；双极型晶体管也按开关处理，|VBE| 达到 0.69 V 导通。不装（DNP）的元件按不存在处理。\n- `~{Activate_VOUT}` 为低：RP2350 的那个引脚输出 0 V（引脚和控制端之间可以串电阻）。\n- 默认断开：`~{Activate_VOUT}` 只靠上拉，VOUT/VREF_VOUT 分别取 0/0、3.3/0、5/3.3 V。两只 PMXB56EN 的 VGS 都不超过 1.0 V（手册 VGS(th) 最小值）。\n- 导通：`~{Activate_VOUT}` 为低，VOUT = VREF_VOUT，分别取 1.2、3.3、5.0 V。驱动栅极的比较器都不动作，两只 MOSFET 的 VGS 都不低于 2.4 V（#60 设计者接受的最差值）。\n- 保持断开：`~{Activate_VOUT}` 为低，VREF_VOUT = 3.3 V，VOUT 分别取 +12、+30、−5、−12 V，+9V 取 9.0 V。从该方向对应的比较器已经动作（栅极已被拉低）的状态开始求解，求得的稳态里两只 MOSFET 的 VGS 都不超过 1.0 V。\n- 稳压器关断：AP2127 的 SHUTDOWN 脚为 0 V，关断态按 `materials/diodes_ap2127.pdf` 的典型值处理，AP2127 输入取 +VUSB；被测板供电，VOUT = VREF_VOUT，分别取 1.2、3.3、5.0 V。流进 AP2127 输出脚的电流不超过 2 mA（Bus Pirate 前端缓冲器正常耗电约 2–3 mA，取下限）。\n- 过压关断点（VOUT 与 VREF_VOUT 同电位时）在 5.5 V 到 6.4 V 之间（不含端点）：外接 5.5 V 是正常用法（#60），关断点又要低于 SMF5.0A 的最小击穿电压 6.40 V。\n- 负压关断点在 −0.6 V 到 0 V 之间（不含端点）。\n- 过压通道比较器输出到栅极的串联电阻不小于 1 kΩ（#54）。\n- 隔离：VOUT 网络经电阻到任何 IC 引脚的串联电阻不小于 1475 Ω；到正电源轨的通路（二极管按 0 Ω 计，TVS 不算）也不小于 1475 Ω。即 −30 V 故障时进引脚的电流不超过 20 mA（CD4067B 手册 5.1 节：引脚电压不低于 VSS − 0.5 V，连续电流 20 mA；+30 V 一侧算出 1225 Ω，取较严的一侧）。\n\n## 材料（`materials/`）\n\n| 文件 | 内容 |\n| --- | --- |\n| `forum_port_protection_rev7.txt` | 论坛帖 “Port protection for Rev7” 全文（#1–#104），需求的来源 |\n| `nexperia_pmxb56en.pdf` | PMXB56EN 数据手册（引脚表、SOT1215 封装） |\n| `nexperia_pesd12vv1bl.pdf` | 栅极 ESD 管 |\n| `littelfuse_smf_2017.pdf`、`littelfuse_smf_2020.pdf` | SMF 系列 TVS（击穿电压表） |\n| `ti_lm393b.pdf` | LM393B 比较器 |\n| `diodes_ap2127.pdf` | AP2127 稳压器 |\n| `ti_sn74lvc2g14.pdf` | 74LVC2G14（电荷泵振荡器） |\n| `ti_cd4067b.pdf` | CD4067B 模拟多路器 |\n\n来源、下载时间、哈希和许可见 `materials/SOURCES.json`。\n",
+ "prompt_path": "data/hard_tasks_20261120/hp_buspirate_vout_protect/task.md",
+ "critical": [
+  {
+   "id": "C0_inputs",
+   "name": "工程能打开、网表与起点基线可读",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C1_isolation",
+   "name": "VOUT 与板内轨只经背靠背 FET",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C2_fet_switch",
+   "name": "两只 PMXB56EN 共源背靠背作开关",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C3_clamps",
+   "name": "TVS 与负电源跟随二极管的位置",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C4_aux_rails",
+   "name": "+9V/−5V 由板上电荷泵产生",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C5_regulator",
+   "name": "AP2127 输出设定保持不变",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C5b_reg_backflow",
+   "name": "稳压器关断时不吸收电流",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C6_enable_gpio",
+   "name": "占用空置的 RP2350 GPIO 控制",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C7a_default_off",
+   "name": "上电默认断开（VGS≤1.0 V）",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C7b_enable_on",
+   "name": "拉低后导通（VGS≥2.4 V）",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C7c_ov_trip",
+   "name": "过压关断点 5.5–6.4 V",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C7d_neg_trip",
+   "name": "负压关断点 −0.6–0 V",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C7e_ov_gate_r",
+   "name": "过压通道栅极串联电阻 ≥1 kΩ",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C7f_latch_hold",
+   "name": "故障持续时保持断开",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C8_regression",
+   "name": "无关 IC 的引脚连接不变",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C9_erc",
+   "name": "不新增 ERC error",
+   "title": "",
+   "passed": true
+  }
+ ],
+ "critical_note": "16 项全部 critical，按题面第 1–8 条和判定口径设。判分在临时副本上用 kicad-cli 导出网表、跑 ERC（ERC 设置按起点冻结），按连接拓扑和给出的直流模型判，不读位号、不看网络名。参考解在 11-28 与 11-30 两次重判都是 100 分。",
+ "taste": {
+  "basic": [
+   {
+    "id": "PB01",
+    "name": "绕路",
+    "applies": false,
+    "why": "本次不做 PCB，不改走线。",
+    "points": 0
+   },
+   {
+    "id": "PB02",
+    "name": "过孔数",
+    "applies": false,
+    "why": "本次不做 PCB，不打过孔。",
+    "points": 0
+   },
+   {
+    "id": "PB03",
+    "name": "45° 与锯齿",
+    "applies": false,
+    "why": "本次不做 PCB，不改走线。",
+    "points": 0
+   },
+   {
+    "id": "PB04",
+    "name": "铜皮卫生和其他新增 DRC 警告",
+    "applies": false,
+    "why": "本次不做 PCB，不改铜皮。",
+    "points": 0
+   },
+   {
+    "id": "PB05",
+    "name": "丝印",
+    "applies": false,
+    "why": "本次不做 PCB，不摆件、不改丝印。",
+    "points": 0
+   },
+   {
+    "id": "PB06",
+    "name": "ERC 新增",
+    "applies": true,
+    "why": "要改原理图，题面第 8 条要求不新增 ERC error。",
+    "points": 1
+   },
+   {
+    "id": "PB07",
+    "name": "盘中孔",
+    "applies": false,
+    "why": "本次不做 PCB。",
+    "points": 0
+   },
+   {
+    "id": "PB08",
+    "name": "过孔贴焊盘",
+    "applies": false,
+    "why": "本次不做 PCB。",
+    "points": 0
+   },
+   {
+    "id": "PB09",
+    "name": "锐角",
+    "applies": false,
+    "why": "本次不做 PCB。",
+    "points": 0
+   },
+   {
+    "id": "PB10",
+    "name": "热焊盘辐条",
+    "applies": false,
+    "why": "本次不做 PCB。",
+    "points": 0
+   },
+   {
+    "id": "PB11",
+    "name": "钻孔间距",
+    "applies": false,
+    "why": "本次不做 PCB。",
+    "points": 0
+   },
+   {
+    "id": "PB12",
+    "name": "过孔类型",
+    "applies": false,
+    "why": "本次不做 PCB。",
+    "points": 0
+   },
+   {
+    "id": "PB13",
+    "name": "铜到板边",
+    "applies": false,
+    "why": "本次不做 PCB。",
+    "points": 0
+   },
+   {
+    "id": "PB14",
+    "name": "电源线宽",
+    "applies": false,
+    "why": "本次不做 PCB。",
+    "points": 0
+   },
+   {
+    "id": "PB15",
+    "name": "阻抗与差分",
+    "applies": false,
+    "why": "本次不做 PCB。",
+    "points": 0
+   },
+   {
+    "id": "PB16",
+    "name": "去耦贴脚",
+    "applies": false,
+    "why": "本次不做 PCB，不摆去耦电容。",
+    "points": 0
+   },
+   {
+    "id": "PB17",
+    "name": "平面层",
+    "applies": false,
+    "why": "本次不做 PCB。",
+    "points": 0
+   },
+   {
+    "id": "PB18",
+    "name": "尺寸一致",
+    "applies": false,
+    "why": "本次不做 PCB。",
+    "points": 0
+   },
+   {
+    "id": "PB19",
+    "name": "泪滴跟随",
+    "applies": false,
+    "why": "本次不做 PCB。",
+    "points": 0
+   },
+   {
+    "id": "PB20",
+    "name": "BOM 字段齐全",
+    "applies": true,
+    "why": "题面允许新增元件（'新增元件用新位号'）。",
+    "points": 1
+   },
+   {
+    "id": "PB21",
+    "name": "网络紧凑",
+    "applies": false,
+    "why": "本次不做 PCB，不摆件。",
+    "points": 0
+   },
+   {
+    "id": "PB22",
+    "name": "装配",
+    "applies": false,
+    "why": "本次不做 PCB，不摆件。",
+    "points": 0
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "T1_valve_switch",
+    "name": "AP2127 稳压器输出到 VREF_VOUT 之间是否为受控单向开关（避免二极管压降），且开关控制端确实受控",
+    "pref": "受控 P 沟道/PNP 开关串在 VREG_OUT 与 VREF_VOUT 之间，或稳压器反馈取自 VREF_VOUT",
+    "source": "T21_r_jumper_max,T28_c5_n_switch_enable,T16_vgs_on_min,T99_pref_dc_ref,T81_taste_weights",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "二极管压降只在提示里；必过需求 5 是\"稳压器关断时不吸电流\""
+   },
+   {
+    "id": "S2",
+    "old": "T2_fet_drain_pad",
+    "name": "PMXB56EN 封装铜焊盘编号是否符合手册引脚表（1=G、2=S、3/4=D，裸露漏极焊盘接漏极）",
+    "pref": "1、2 号各一块焊盘；3（及可选 4）号为漏极，裸露焊盘接漏极",
+    "source": "T99_pref_dc_ref,T81_taste_weights",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "裸露焊盘按手册接漏极（PMXB56EN 手册引脚表）"
+   }
+  ],
+  "note": "11-30 计划给基础项标 PB06、PB20 两项，但参考解实测 PB20 不适用（起点 BOM 没有共同填写字段），实际按 1.0/1 计；专项 2 项：S1 稳压器输出经受控单向开关到 VREF_VOUT，S2 PMXB56EN 焊盘按手册 1=G、2=S、3/4=D、裸焊盘接漏极。旧 T1/T2/T3 权重 8/8/4 只作历史，T3 已并入基础 PB06。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/hard_tasks_20261120/hp_buspirate_vout_protect/checks/results_20261128_rm/reference.json",
+  "score": 100.0,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0_inputs",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C1_isolation",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2_fet_switch",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3_clamps",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C4_aux_rails",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5_regulator",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5b_reg_backflow",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C6_enable_gpio",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C7a_default_off",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C7b_enable_on",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C7c_ov_trip",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C7d_neg_trip",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C7e_ov_gate_r",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C7f_latch_hold",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C8_regression",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C9_erc",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "T1_valve_switch",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "T2_fet_drain_pad",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "T3_no_dangling_label",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Opus",
+   "round": "opus1",
+   "date": "2026-11-27",
+   "outcome": "fail",
+   "score": 0.0,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [
+    "C2_fet_switch",
+    "C4_aux_rails",
+    "C5_regulator",
+    "C6_enable_gpio",
+    "C7a_default_off",
+    "C7b_enable_on",
+    "C7c_ov_trip",
+    "C7d_neg_trip",
+    "C7e_ov_gate_r",
+    "C7f_latch_hold",
+    "C8_regression"
+   ],
+   "tool_calls": 76,
+   "seconds": 1481,
+   "audit": null,
+   "note": null,
+   "critical_total": 16,
+   "critical_passed": 5
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Opus",
+   "round": "opus1",
+   "date": "",
+   "outcome": "pass",
+   "score": 100.0,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 76,
+   "seconds": 1481,
+   "audit": null,
+   "note": null,
+   "critical_total": 16,
+   "critical_passed": 16
+  }
+ ],
+ "trials_note": "只有一次真实试做，Opus，opus1，76 次调用、1481 秒。第一次判 0 分是判分器误拒（它加的串联开关被 C2 数成第三颗 PMXB56EN），复核后改了判分器重判 100 分，同一 run 不是两次试做。没有 Sonnet 或 DeepSeek 的同题记录。",
+ "trial_notes": {
+  "opus1": "Opus，76 次调用、1481 秒。交付在 VREG_OUT 和 VREF_VOUT 之间加了一颗串联开关 Q603，正是复核建议的方向；旧判分器把它算成第三颗 PMXB56EN，C2 挂后 C4–C8 连锁，判 0。改成按功能判的 C5b 后重判 100 分，必过 16/16、品味满分。"
+ },
+ "errors": [
+  {
+   "what": "参考解在实物上保护不起作用，却能以 88 分通过全部必过项",
+   "kind": "判分器误判（已修）",
+   "detail": "复核用补全元件的 ngspice 模型复现了 bring-up 现象：检测点在内侧时，比较器、栅极 RC 和 FET 组成线性稳压环，内部轨稳在 5.59 V（+3V3 取 3.20 V 时 5.42 V），两只 FET 半开、持续发热。建议把“故障持续时保持关断”升为必过，并把参考解改成排针侧检测。现 C7f 已是必过项，参考解换版后 100 分。",
+   "evidence": "data/continuation_20261120/review_hp_buspirate_vout_protect/REPORT.md 第 1.2–1.4 节；同目录 CONFIRM.md；checks/results_20261128_rm/reference.json"
+  },
+  {
+   "what": "VOUT 与 +3V3 之间加一颗二极管仍能 88 分通过",
+   "kind": "判分器误判（已修）",
+   "detail": "C1 原来只查 VREF_VOUT，不查正电源轨。复核造的对抗样本 rv_adv_diode_3v3_to_vout 全过。改后 C1 补查 VOUT 经非 TVS 二极管或低阻通路到 +3V3、+VUSB、+9V 等正轨。",
+   "evidence": "review REPORT.md 必改表 M3"
+  },
+  {
+   "what": "GPIO 经 1 kΩ 串阻接控制端被 C6 误拒",
+   "kind": "判分器误判（已修）",
+   "detail": "C6 原来要求控制端直接连 MCU 引脚。改成沿电阻通路从控制端找 RP2350 引脚，导通工况改为把 MCU 引脚拉到 0 V，对抗样本 rv_alt_gpio_series_r 现在判过。",
+   "evidence": "review REPORT.md 必改表 M4"
+  },
+  {
+   "what": "元件重新编号被 C8/C9 误拒",
+   "kind": "判分器误判（已修）",
+   "detail": "C8/C9 原来按位号比对。改成按型号加连接关系求 IC 对应（ic_map），重新编号不影响判决；rv_alt_renumber_protection 与 rv_alt_renumber_u4 现在判过。",
+   "evidence": "review REPORT.md 必改表 M6"
+  },
+  {
+   "what": "隔离阈值取 1225 Ω、过压栅极电阻下限记成上游值",
+   "kind": "题包问题（阈值出处，已修）",
+   "detail": "T20 按 ±30 V 故障取较严一侧，1225 改为 1475 Ω（CD4067B 20 mA 限值）；T17 的 1 kΩ 复核指出论坛 #54 只给定性理由，改记裁量值。THRESHOLD_SOURCES 现在是 1475 与裁量。",
+   "evidence": "review REPORT.md 必改表 M7；checks/THRESHOLD_SOURCES.json 的 T20、T17"
+  },
+  {
+   "what": "Opus 交付的串联开关被判成第三颗 PMXB56EN，整份 0 分",
+   "kind": "判分器误判（已修）",
+   "detail": "运行记录写明：solver 在 VREG_OUT→VREF_VOUT 加 Q603 阻断 83 mA 放电，C2 数出 3 颗 PMXB56EN 后 C4–C8 连锁；C5 又说 VREG_OUT 没接 VREF_VOUT，而这是加开关的设计意图。复核判为 over-strict，加 C5b 后重判 100 分。",
+   "evidence": "data/continuation_20261127/claude_trials/trial_runs.jsonl（opus1 的 note）；facts trials 里同名两行"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "稳压器输出和 VREF_VOUT 之间如果串了元件，最好不让 VREF_VOUT 比稳压器的设定值低一个二极管压降。",
+    "why": "这是 S1 的优选做法：用受控单向开关而不是二极管。题面把“串什么、为什么”直接点出来，模型不必从上游 REV1 板或稳压器关断特性推出这一步。"
+   },
+   {
+    "quote": "比较器负电源到 VOUT 的二极管让 VOUT 比 −5 V 更负时能把负电源一起拉下去",
+    "why": "需求 3 把负压钳位二极管的接法和作用写成答案，模型只需照图连，不用从 #54 的现象（−5V 轨被拉到 −4 V）反推。"
+   },
+   {
+    "quote": "封装文件的每个铜焊盘都要按数据手册的引脚表对应到网络。",
+    "why": "这是专项 S2 的判据原文。S2 想考“会不会对照手册查封装焊盘”，题面等于先说了会被查。"
+   },
+   {
+    "quote": "改完不要留下只连着一个引脚的网络标签。",
+    "why": "基础 PB06 的判据被写成提示，模型不用自己想“孤立标签”这类收尾卫生。"
+   },
+   {
+    "quote": "判分按起点 `.kicad_pro` 里的 ERC 设置跑",
+    "why": "把判分器的实现口径（冻结 ERC 设置、忽略提交里改的规则）写进题面，属于判分策略披露；作为需求只需写“不新增 ERC error”。"
+   },
+   {
+    "quote": "外接 5.5 V 是正常用法（#60），关断点又要低于 SMF5.0A 的最小击穿电压 6.40 V",
+    "why": "过压关断区间的两个端点连同理由都给了，模型不用翻 SMF 手册查 6.40 V，也不用判断 5.5 V 为何是正常用法。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "已有元件的位号尽量保持不变，新增元件用新位号。",
+    "why": "“尽量”不是可判定的边界；判分器实际按 ic_map 容忍重新编号，读者会以为必须保持原编号，两边的宽严不一致。"
+   },
+   {
+    "quote": "不能经任何旁路到达 VREF_VOUT",
+    "why": "需求 1 写“任何旁路”，需求 3 又允许 SMF5.0A 接在 VREF_VOUT 一侧；“TVS 和 ESD 管按不导通处理”只在判定口径里出现，只看需求的读者会以为 TVS 也算旁路。"
+   },
+   {
+    "quote": "上电期间和 bootloader 里靠上拉默认断开（#33、#39）",
+    "why": "没说上拉接到哪条轨、阻值多少；判定口径给了三组 VOUT/VREF_VOUT 初值，但初值不覆盖上拉源，读者要自己猜默认断开靠什么成立。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把直流模型、器件压降、六种工况的数值、全部阈值和料号范围都写全了，模型主要在查根因和执行，不在推导。对可复现判分是好事，对能力区分偏弱；建议把工况表和器件模型移进 materials，题面只留需求与可行区间。",
+  "taste_hints": "有 `<!-- taste-hints:start -->` / end 标记，三条分别对应专项 S1、S2 和基础 PB06；strip 后三条全去掉，模型不知道会被量这三项，有提示版则几乎照做。",
+  "keep": [
+   "第 1 节“原因要你自己查清楚，并改好”：题目的核心是查根因，不能删。",
+   "第 7 节无关连接不动和第 8 节 ERC：判分边界，必须写。",
+   "判定口径的工况与初值表：数值可复现判分靠它，保留；但可移进 materials 减小泄漏。"
+  ],
+  "cut": [
+   "需求 3 的钳位器件位置（SMF24CA/SMF5.0A/负电源二极管）→ 改成“钳位和负电源跟随按论坛 #54、#66、#21 的注释处理”，把具体接法移进 materials。",
+   "“判分按起点 `.kicad_pro` 里的 ERC 设置跑……”→ 只写“不新增 ERC error”，冻结设置属于判分实现。",
+   "taste-hints 三条 → 保留标记，但改成“稳压器到 VREF_VOUT 的路径不要平白丢压降”“封装焊盘要和器件引脚表对得上”“收尾不要留孤立标签”，不写二极管压降这类具体判据。"
+  ]
+ },
+ "thresholds": {
+  "path": "data/hard_tasks_20261120/hp_buspirate_vout_protect/checks/THRESHOLD_SOURCES.json",
+  "count": 74,
+  "types": {
+   "upstream": 16,
+   "derived": 6,
+   "datasheet": 4,
+   "discretionary": 3,
+   "sweep": 2,
+   "sanity": 9,
+   "未分类": 34
+  },
+  "preferred": [
+   {
+    "key": "T17_ov_gate_r_min",
+    "preferred": 5100.0,
+    "source": "裁量值（复核 M7：原记“上游”不实）。论坛 #54 只说保留 5.1k 是为了 VOUT > 20 V 时少难为栅极 ESD 管，没有给下限；PESD12VV1BL 手册只有脉冲额定值，推不出直流下限；直流模型不含 ESD 管电流，扫描也给不出区间。取 1 kΩ 作宽松下限，只拦明显去掉限流的做法（如 100R），上游 5.1k 远在其上"
+   },
+   {
+    "key": "T81_taste_weights",
+    "preferred": "不适用（计分权重，不是物理量）",
+    "source": "裁量值；T1/T2/T3 = 8/8/4，11-25 由主会话经 qly 授权冻结，类别裁量。T1 受控单向开关 8：上游 REV1 投产版 0d4c0c1 和 prototype-3 都这么做，只有看懂稳压器反馈和压降的人会选；T2 PMXB56EN 漏极焊盘 8：要对照手册引脚表和封装文件才发现，上游 aa6f949 改了；T3 无孤立标签 4：有些做法会自动拿到，分量轻。复核建议的“关断点靠近上游设计值”没收：不改分压的人都自动拿满，分不开凑巧和有意（BUILD_REPORT 第 11 节）。依据 DECISIONS.md “BusPirate 第二版（11-25 主会话）”一行，该行不在工作目录，按主会话原话引。"
+   },
+   {
+    "key": "taste.DETOUR_MAX",
+    "preferred": "routed length <= sqrt(2) x pad MST",
+    "source": "PB01: a monotone 0/45/90-degree route between two points is at most sqrt(2) x the straight line; a tree so routed stays within sqrt(2) x the Euclidean MST (same as native completion common/check.py D01)"
+   },
+   {
+    "key": "taste.VIA_PAD_PREF_MM",
+    "preferred": ">= 0.25 mm",
+    "source": "PB08: 0.25 mm from Eurocircuits assembly guidelines (pad edge to hole edge at least 0.25 mm; solder mask dam, solder wicking). The principle is IPC-7351B 3.4.6.2 (\"via lands must be located away from the component lands to prevent solder migration\"), which gives no number. JLC 0.2 mm pad-to-pad for tented-off vias is a different quantity. (The earlier citation \"IPC-7351B 3A.6.2\" does not exist and is removed.)"
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "key": "review.report",
+   "value": "data/continuation_20261120/review_hp_buspirate_vout_protect/REPORT.md"
+  },
+  {
+   "key": "review.decisions",
+   "value": "data/continuation_20261120/DECISIONS.md “BusPirate 复核后的取舍”（11-25 主会话，按复核首选方案）；权重冻结依据同文件 “BusPirate 第二版（11-25 主会话）” 一行（该行不在工作目录，按主会话原话引）"
+  },
+  {
+   "key": "review.round3_install.confirm",
+   "value": "data/continuation_20261120/review_hp_buspirate_vout_protect/CONFIRM.md"
+  }
+ ],
+ "sources": [
+  "data/hard_tasks_20261120/hp_buspirate_vout_protect/task.md",
+  "data/hard_tasks_20261120/hp_buspirate_vout_protect/status.json",
+  "data/hard_tasks_20261120/hp_buspirate_vout_protect/checks/check.py",
+  "data/hard_tasks_20261120/hp_buspirate_vout_protect/checks/results_20261128_rm/reference.json",
+  "data/continuation_20261120/review_hp_buspirate_vout_protect/REPORT.md",
+  "data/continuation_20261120/review_hp_buspirate_vout_protect/CONFIRM.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "https://github.com/DangerousPrototypes/BusPirate5-hardware"
+ ]
+}

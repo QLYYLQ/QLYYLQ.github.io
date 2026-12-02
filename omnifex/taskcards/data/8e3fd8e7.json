@@ -1,0 +1,384 @@
+{
+ "id": "8e3fd8e7",
+ "package": "data/batch_b_20261113/tasks/8e3fd8e7/prototype",
+ "title": "Jubilee 后 Z 电机板：安装面加高 1 mm",
+ "project": "Jubilee 后 Z 电机板（machineagency/jubilee）",
+ "short": "Jubilee 后 Z 电机板：安装面加高 1 mm",
+ "kind": "CAD 专项（T5 改需求）· 单域 · 单提交（95382b24→8e3fd8e7）",
+ "line": "easy",
+ "line_basis": "qly 11-27：\"这一批确实不能当难题了，大家都能通过算什么难题\"。按 11-27 实测改档（difficulty_postmortem/per_task.json，Opus 9/10、Sonnet 中档 6/6、难题 5/8）。改前：mid",
+ "domain": null,
+ "joint_type": null,
+ "operator": null,
+ "summary": [
+  "题源是 Jubilee 工具头的一次真实修订：后 Z 电机板在电机安装处沿 −Y 加高 1 mm，把电机贴合面从 Y = −2 mm 推到 Y = −3 mm。输入是设计者导出的改前 STEP，本题只做这一处局部尺寸改动，其余本体、四个安装孔、中央轴孔和机架接口都保持不变。",
+  "难点是只加高这一块：贴合面要落在正负 0.02 mm 内，面积不少于原来的 97%，加高区必须是连续实料，不能靠悬空薄皮、分离垫块或整体平移来凑；安装孔和中央轴孔要保持贯通，加高区以外的本体体积还要与改前一致。",
+  "判分 7 项 critical（C0–C6），一项不过即 0：重建有效实体、贴合面位置与面积、加高区连续实料、非改动区与外廓和壳数、孔位与贯通、体积窗口、区外体积守恒。品味按 11-30 计划：基础 2 项（CB06 几何卫生、CB07 参数化）加专项 2 项（S1 贴合面积比例、S2 顶端边缘让料）。"
+ ],
+ "change_surface": "只改后 Z 电机板一件：电机贴合面沿 −Y 加高 1 mm，允许顶边倒角或略微内缩；安装孔、轴孔、外廓和其余本体不动。交付 build.py。",
+ "prompt": "# Jubilee 后 Z 电机板：安装面加高 1 mm\n\n给定 `input/before.step`，单位为 mm。Jubilee 的这次修订要求后 Z 电机板在电机安装处增加 1 mm 高度。本题只处理这一项局部尺寸改动。\n\n电机贴合区域位于 Y = -2 mm，中心约为 X = 50、Z = -65 mm。其现有四个安装孔与中央轴孔决定配合关系。沿 -Y 方向增加 1 mm，使新贴合面位于 Y = -3 mm；保持其余本体、安装孔、轴孔和机架接口。\n\n要求：\n\n1. 新贴合面高度误差不超过 ±0.02 mm，平面贴合面积不少于原贴合面积的 97%。原贴合面积由给定文件测得约为 1132.349153 mm²。\n2. 加高区域须为连续实料；不得用一层悬空薄皮、分离垫块、削薄原本体或整体平移零件替代加高。\n3. 安装孔与中央轴孔保持贯通。孔轴的 X/Z 坐标和孔半径相对输入的误差不超过 0.02 mm。\n4. 非改动区结构平面与外廓保持。外廓数值容差 0.02 mm；结构平面面积数值容差 0.5 mm²。不评价面积小于 2 mm² 的文字/微小装饰面。\n5. 允许在新加高区域顶端外边缘倒角或把加高区域略微内缩，贴合面积按第 1 条判。新增体积以原贴合面积乘实际加高量（按新贴合面的实测位置计，该位置须落在第 1 条的 ±0.02 mm 内）为基准：多出的部分不超过 0.5 mm³（数值容差）；少出的部分不超过原贴合面积的 3% 乘实际加高量（与第 1 条的 97% 面积下限对应，约 34 mm³），再少就算削薄本体。体积窗口只用于加高区域；加高区域以外的本体体积必须与输入一致（数值容差 0.5 mm³）。\n\n<!-- taste-hints:start -->\n好的做法（不做也不算错，做了加分）：\n\n- 加高区域直接沿用原贴合面的轮廓，贴合面积保持原面积，越接近 100% 越好。\n- 顶端外边缘不倒角（同一台机器上另外两块 Z 电机板的电机贴合面都是直角边）。\n<!-- taste-hints:end -->\n\n交付 `build.py`，调用方式为：\n\n```text\npython build.py --output /absolute/path/part.step\n```\n\n程序在本工作区内读取输入，用 build123d 或 OCP 建模并写出一个有效的实体 STEP。`input/before.step` 是只读基线；把关键加高尺寸写为具名参数。初始 `build.py` 只导出原件，需要完成修改。\n\n验收会重新执行 `build.py`，不会读取预先缓存的 `solution.step`。执行时允许读取工作区和 Python/CAD 运行库，输出只能写到指定目录，网络与派生进程关闭。本题不要求安装额外软件。\n\n本题检查局部几何，不声称验证整机装配、力学强度、打印质量或寿命。\n",
+ "prompt_path": "data/batch_b_20261113/tasks/8e3fd8e7/prototype/public/task.md",
+ "critical": [
+  {
+   "id": "C0",
+   "name": "源代码重建为一个有效实体",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C1",
+   "name": "电机贴合面到 Y = −3、面积 ≥97%",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C2",
+   "name": "加高区内部为连续实料",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C3",
+   "name": "非改动区平面、外廓与实体壳数保留",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C4",
+   "name": "安装孔、轴孔位置和贯通性保留",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C5",
+   "name": "不以削薄本体或无关实体补偿加高",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C6",
+   "name": "加高区以外的本体体积守恒",
+   "title": "",
+   "passed": true
+  }
+ ],
+ "critical_note": "7 项 C0–C6 全部 critical，按题面要求 1–5 条。判分在隔离沙箱重新执行 build.py，只读新导出的实体 STEP：贴合面位置和面积、实心芯、孔、壳数、加高区体积和区外体积都从几何算，不读缓存的 solution.step。",
+ "taste": {
+  "basic": [
+   {
+    "id": "CB01",
+    "name": "内角半径",
+    "applies": false,
+    "why": "题面没有声明 CNC/水刀/激光等减材工艺。",
+    "points": 0
+   },
+   {
+    "id": "CB02",
+    "name": "壁厚余量",
+    "applies": false,
+    "why": "题面没有声明 FDM/CNC 等工艺，无法按工艺推荐壁厚比。",
+    "points": 0
+   },
+   {
+    "id": "CB03",
+    "name": "悬垂与支撑",
+    "applies": false,
+    "why": "题面没有声明 FDM/光固化。",
+    "points": 0
+   },
+   {
+    "id": "CB04",
+    "name": "标准料厚",
+    "applies": false,
+    "why": "不是板材件，板厚也不由做题人定。",
+    "points": 0
+   },
+   {
+    "id": "CB05",
+    "name": "螺钉孔和螺纹孔",
+    "applies": false,
+    "why": "题面只要求保持安装孔/轴孔，没有要求加工螺纹孔。",
+    "points": 0
+   },
+   {
+    "id": "CB06",
+    "name": "几何卫生",
+    "applies": true,
+    "why": "交付一个有效实体 STEP，需通过几何卫生检查。",
+    "points": 1
+   },
+   {
+    "id": "CB07",
+    "name": "关键尺寸参数化",
+    "applies": true,
+    "why": "交付 build.py（build123d/OCP），题面要求把关键加高尺寸写成具名参数。",
+    "points": 1
+   },
+   {
+    "id": "CB08",
+    "name": "改动克制",
+    "applies": false,
+    "why": "改动区以外不变已是题面要求（必过管），没有旧品味项量它，不另计",
+    "points": 0
+   },
+   {
+    "id": "CB09",
+    "name": "配合与运动间隙",
+    "applies": false,
+    "why": "题面没有声明工艺，也没有要求设计配合间隙。",
+    "points": 0
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W1",
+    "name": "电机贴合面面积占原始贴合面面积的比例（衡量加高后接触面是否几乎完整保留）",
+    "pref": "1.0（即原接触面积 1132.349153 mm² 的 100%）",
+    "source": "THRESHOLD_SOURCES.json: W1 contact area fraction preferred 1.0 (weighted, zero point 0.97)",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "必过 ≥97% 贴合面积；品味优选 100%（姊妹 Z 电机板完整贴合面）"
+   },
+   {
+    "id": "S2",
+    "old": "W2",
+    "name": "新贴合面顶端外边缘的让料面积（检查是否把顶部边缘倒角/削边）",
+    "pref": "0.0 mm²（顶端边缘完全不让料）",
+    "source": "THRESHOLD_SOURCES.json: W2 top-edge relief preferred 0 mm2 (weighted, zero point = allowed chamfer x pad outer perimeter)",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "题面允许顶边倒角或内缩；品味偏好不倒角（W1/W2 量同一个决定，THRESHOLD related_20261126 已注）"
+   }
+  ],
+  "note": "基础项来自 11-30 逐题计划，本题适用 2 项：CB06 几何卫生、CB07 关键尺寸参数化。专项 2 项：S1 贴合面积占原面积的比例（1.0 满分、0.97 零分）、S2 顶端外边缘让料面积（0 满分）。旧 W1/W2 各 1 分只作历史。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/batch_b_20261113/tasks/8e3fd8e7/prototype/private/results_20261126_lp/upstream.json",
+  "score": 100.0,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C1",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C4",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C6",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W1",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W2",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": 1,
+   "date": "2026-11-27",
+   "outcome": "pass",
+   "score": 100.0,
+   "passed": null,
+   "taste_points": 20.0,
+   "failed_critical": [],
+   "tool_calls": 4,
+   "seconds": 45,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 7,
+   "critical_passed": 7
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": 2,
+   "date": "2026-11-27",
+   "outcome": "pass",
+   "score": 100.0,
+   "passed": null,
+   "taste_points": 20.0,
+   "failed_critical": [],
+   "tool_calls": 4,
+   "seconds": 59,
+   "audit": null,
+   "note": null,
+   "critical_total": 7,
+   "critical_passed": 7
+  },
+  {
+   "source": "data/continuation_20261115/trial_results_20261116.json",
+   "model": "Claude",
+   "round": "20261115T224729_jubilee_47ee47e4",
+   "date": "2026-11-15",
+   "outcome": "audited_pass",
+   "score": 100,
+   "passed": true,
+   "taste_points": null,
+   "failed_critical": [],
+   "note": "stop",
+   "critical_total": 7,
+   "critical_passed": null
+  }
+ ],
+ "trials_note": "三次可比试做：Sonnet 两次（第 1、2 轮，各 4 次工具调用、45/59 秒，都是必过 7/7、品味 20/20、总分 100），Claude 一次（11-15 受控试做，audited_pass 100）。题面在 11-20 换过公开输入（STEP 产品名去泄露），几何不变，重判仍是 100。",
+ "trial_notes": {
+  "1": "Sonnet 第 1 轮，4 次工具调用、45 秒，必过 7/7、品味 20/20、总分 100，审计 clean。",
+  "2": "Sonnet 第 2 轮，4 次工具调用、59 秒，必过 7/7、品味 20/20、总分 100。",
+  "20261115T224729_jubilee_47ee47e4": "Claude 11-15 受控试做，audited_pass 100；旧公开输入带产品名泄露，换新输入后重判仍 100。"
+ },
+ "errors": [
+  {
+   "what": "1.02 mm 的加高曾被当成误拒",
+   "kind": "判分器误判（记录错误，已澄清）",
+   "detail": "DS 回放引用的扫描日志写于 11-21 03:37:46，比 check.py 加 1e-6 浮点余量早 5 秒，扫描没有重跑。现行判分器下 1.02 和 0.98 都通过，两者已进矩阵。",
+   "evidence": "data/continuation_20261120/cad_common_weighted_20261123/REPORT.md 第 2 节；data/batch_b_20261113/tasks/8e3fd8e7/prototype/FIX_REPORT.md"
+  },
+  {
+   "what": "C5 的体积窗口放宽到 −34 mm³ 后，本体内封闭空腔能过 100 分",
+   "kind": "判分器误判（已修）",
+   "detail": "探针在正确加高的本体内挖一个 r 1.9 的球腔（28.7 mm³），旧判分器判 100。11-26 给 C3 加实体壳数检查（任何封闭空腔都会多一个内壳），11-26b 又加 C6 区外体积守恒 0.5 mm³，两个探针现在分别挂 C3 和 C6。",
+   "evidence": "data/batch_b_20261113/tasks/8e3fd8e7/prototype/FIX_REPORT.md；data/continuation_20261120/cad_common_weighted_20261123/REPORT.md 第 7 节"
+  },
+  {
+   "what": "公开 STEP 的 PRODUCT 名带 after commit id",
+   "kind": "题包问题（已修）",
+   "detail": "11-20 把公开输入的产品名改成 before_back_z_motor_plate，几何不变；旧试做在旧输入上跑，换新输入后重判仍 100。",
+   "evidence": "data/batch_b_20261113/manifest.json 的 public_input_changed"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "原贴合面积由给定文件测得约为 1132.349153 mm²。",
+    "why": "把原贴合面积这个基准量直接给出，97% 的门槛就变成一次乘法。模型不需要量输入件的贴合面，也不需要确认自己量的是不是同一块面。"
+   },
+   {
+    "quote": "加高区域直接沿用原贴合面的轮廓，贴合面积保持原面积，越接近 100% 越好。",
+    "why": "把最优做法（把原贴合面轮廓直接拉伸 1 mm）和 S1 的满分方向都写出来。加高区本来要自己判断用原轮廓还是重新设计，这句话直接给了答案。"
+   },
+   {
+    "quote": "顶端外边缘不倒角（同一台机器上另外两块 Z 电机板的电机贴合面都是直角边）。",
+    "why": "把 S2 的偏好（不倒角）和上游先例一起写出。S2 本来要让模型从同机器的另外两块板看出来，这句话省掉了比较。"
+   },
+   {
+    "quote": "不得用一层悬空薄皮、分离垫块、削薄原本体或整体平移零件替代加高。",
+    "why": "把判分器要拦的四种错误做法逐条列出。模型不需要理解为什么这些做法不成立，只要避开这四个词对应的形状。"
+   },
+   {
+    "quote": "不评价面积小于 2 mm² 的文字/微小装饰面。",
+    "why": "告诉模型哪些小面可以不管。它缩小了必须保留的表面集合，也让模型知道小于 2 mm² 的特征不会进 C3/C6。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "加高区域须为连续实料",
+    "why": "加高区域没有几何定义。C2 用内缩 0.3 mm、高 0.98 mm 的实心芯判，C5/C6 又把新增体积和原本体分开算；读者不知道加高区的边界是原贴合面轮廓、外廓还是别的。"
+   },
+   {
+    "quote": "结构平面面积数值容差 0.5 mm²",
+    "why": "同一段又说加高区以外的本体体积必须与输入一致、容差 0.5 mm³。面积容差 0.5 mm² 的面如果深 2 mm，体积就差 1 mm³，超过体积容差；两个容差对同一块未改动区域给出不同边界。"
+   },
+   {
+    "quote": "允许在新加高区域顶端外边缘倒角或把加高区域略微内缩，贴合面积按第 1 条判",
+    "why": "略微没有上限，必过只卡 97% 面积；但 S2 会按倒角让出的面积扣分。题面没说倒角会丢品味分，读者会以为只要面积过 97% 就一样。"
+   },
+   {
+    "quote": "少出的部分不超过原贴合面积的 3% 乘实际加高量（与第 1 条的 97% 面积下限对应，约 34 mm³）",
+    "why": "实际加高量允许 0.98–1.02 mm，体积下限随之在约 33.3–34.7 mm³ 之间变；题面写约 34，读者无法知道该按哪个高度算，也不知道这个窗口和 97% 面积是同一个判据还是两个。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把贴合面位置、面积下限、原面积数值、体积窗口、外廓和平面容差、孔位容差都写全了，连最优做法和不判的小面也写了。对可复现判分是好事，对能力区分偏弱：这题本来考的是从改前件和同机器另外两块板推出加高做法，现在主要剩下执行一次拉伸。建议把 1132.349153、约 34 mm³ 和倒角偏好移到 materials。",
+  "taste_hints": "有 `<!-- taste-hints:start -->` / end 标记，2 条正好对应 S1 和 S2；strip 后能得到无提示版。两条都给了方向和上游先例，有提示版下两个专项基本是照做。",
+  "keep": [
+   "本题只处理这一项局部尺寸改动：范围声明，避免模型改别的结构。",
+   "`input/before.step` 是只读基线：说明输入不可改，保留。",
+   "验收会重新执行 build.py、不会读取预存的 solution.step：判分读什么，必须写。",
+   "本题检查局部几何，不声称验证整机装配、力学强度、打印质量或寿命：范围声明，避免模型白做。"
+  ],
+  "cut": [
+   "原贴合面积由给定文件测得约为 1132.349153 mm² → 改成原贴合面积见 materials，具体数值移出题面。",
+   "加高区域直接沿用原贴合面的轮廓，贴合面积保持原面积，越接近 100% 越好 → 只留贴合面积越接近原面积越好，具体做法移进 materials。",
+   "不得用一层悬空薄皮、分离垫块、削薄原本体或整体平移零件替代加高 → 只留加高区必须是连续实料，错误做法清单移进 materials。",
+   "约 34 mm³ → 删掉这个近似值，只留按 97% 面积对应的体积下限，具体算式移进 materials。",
+   "不评价面积小于 2 mm² 的文字/微小装饰面 → 移进 materials，题面只留结构平面和外廓保持。"
+  ]
+ },
+ "thresholds": null,
+ "reviews": [
+  {
+   "key": "revision_report",
+   "value": "data/continuation_20261120/cad_common_weighted_20261123/REPORT.md"
+  },
+  {
+   "key": "fix_report",
+   "value": "FIX_REPORT.md"
+  }
+ ],
+ "sources": [
+  "data/batch_b_20261113/tasks/8e3fd8e7/prototype/public/task.md",
+  "data/batch_b_20261113/tasks/8e3fd8e7/prototype/status.json",
+  "data/batch_b_20261113/tasks/8e3fd8e7/prototype/check.py",
+  "data/batch_b_20261113/tasks/8e3fd8e7/prototype/private/results_20261126_lp/upstream.json",
+  "data/batch_b_20261113/tasks/8e3fd8e7/prototype/FIX_REPORT.md",
+  "data/continuation_20261120/cad_common_weighted_20261123/REPORT.md",
+  "data/batch_b_20261113/manifest.json",
+  "https://github.com/machineagency/jubilee"
+ ]
+}

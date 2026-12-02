@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OpenMower 0.13：IMU 改走 RP2040 硬件 SPI · OpenMower 主板（ClemensElflein/OpenMower）</title>
+<meta name="description" content="OpenMower 0.13：IMU 改走 RP2040 硬件 SPI">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>hp_openmower_013</span></div>
+  <div class="eyebrow">题卡 · hp_openmower_013</div>
+  <h1>OpenMower 主板改版：让 IMU 用上 RP2040 的硬件 SPI（主板 0.13 + 底层固件）</h1>
+  <p class="lead">OpenMower 主板（ClemensElflein/OpenMower）</p>
+  <div class="chips"><span class="chip warn">档位：mid</span><span class="chip">联合题（T5 改需求）</span><span class="chip">域：joint</span><span class="chip">耦合：4_pcb_firmware</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是开源割草机器人 OpenMower 的主板和底层固件。0.12 板上 IMU（LSM6DSO）的四根 SPI 线没有全部落在 RP2040 同一个硬件 SPI 控制器上，固件只能用 PIO 模拟 SPI。要求出 0.13 板：只改 Pico 的引脚分配，让 SCK/MOSI/MISO 落在同一控制器，并让固件认这块板、在 <code>init_imu()</code> 里改用硬件 SPI，再重新布线。</p><p>难点是约束叠在一起：Pico 引出的 GPIO 已被现有信号占满，重排后每个信号仍要各占一个脚；三路模拟量必须留在 ADC 脚，树莓派串口要留在 GP0/GP1，SPI 还要避开被占用的功能脚。板要重新布线并保持 DRC 不退化，固件要在模拟的 arduino-pico 环境里真编译、真跑一次 <code>init_imu()</code>。</p><p>判分 13 项 critical：板图一致与不动件、引脚唯一分配、ADC、IMU 三线、PCB 与原理图、DRC、串口、构建目标、pins.h 逐脚、旧版本不变、驱动实际用硬件 SPI、SPI 时钟上限。品味 11-30 起是基础 13 项加专项 4 项（少改脚、CSn、不带无用库、沿用 1 MHz）；参考解 11-30 重跑 99.988 分，基础 10.99/11、专项 4/4。与复核一致。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/hard_tasks_20261120/hp_openmower_013/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>OpenMower 主板改版：让 IMU 用上 RP2040 的硬件 SPI（主板 0.13 + 底层固件）</h3>
+<h4>背景</h4>
+<p>工作区是开源割草机器人 OpenMower 仓库某一时刻的两部分：</p>
+<ul>
+<li><code>Hardware/OpenMowerMainboard/</code>：主板的 KiCad 工程（KiCad 6 格式，KiCad 10 可以直接打开），当前是 0.12 版。主控是一块 Raspberry Pi Pico（位号 U11）。
+</li>
+<li><code>Firmware/LowLevel/</code>：跑在这块 Pico 上的底层固件，PlatformIO 工程，框架是 arduino-pico。引脚表在 <code>src/pins.h</code>，各硬件版本的构建目标在 <code>platformio.ini</code>，IMU 驱动在 <code>src/imu/</code>。
+</li>
+</ul>
+<p>0.12 主板上的 IMU（LSM6DSO，SPI 接法）四根线没有全部落在 RP2040 同一个硬件 SPI 控制器的引脚上，所以 0.12 固件的 LSM6DSO 驱动只能用 PIO 模拟的 SPI（<code>PioSPI</code> 库）。</p>
+<h4>需求</h4>
+<p>出一版主板 0.13，并让固件支持它。</p>
+<ol>
+<li>主板：重新分配 Pico 的引脚，让 IMU 的 SCK、MOSI、MISO 落在 RP2040 同一个硬件 SPI 控制器上。原理图和 PCB 都要改，PCB 要重新布好线。
+</li>
+<li>固件：
+<ul>
+<li>在 <code>platformio.ini</code> 里新增构建目标 <code>[env:0_13_X]</code>，编译宏是 <code>HW_0_13_X</code>，使用 LSM6DSO 驱动（<code>src/imu/LSM6DSO/</code>）。
+</li>
+<li>在 <code>pins.h</code> 里加 0.13 的引脚表，和改后的板逐脚一致。0.13 块要给出 0.12 块里所有对应板上信号的宏（WT901 那组除外：J20 已弃用，0_12_X 也不编 WT901 驱动）。声音模块在 <code>0_13_X</code> 里开不开都行；<code>ENABLE_SOUND_MODULE</code> 下的声音引脚如果定义了，也要和板一致。
+</li>
+<li>0.13 上 IMU 改用 arduino-pico 的硬件 SPI（<code>SPI</code> 或 <code>SPI1</code> 对象，在 <code>begin()</code> 之前用 <code>setRX/setTX/setSCK</code>，需要时 <code>setCS</code> 指定引脚），不再用 PioSPI。
+</li>
+<li>IMU 总线的引脚设置和 <code>begin()</code> 都放在 LSM6DSO 驱动的 <code>init_imu()</code> 里（判分只编译 <code>src/imu/LSM6DSO/</code> 下的源文件）。
+</li>
+</ul>
+</li>
+<li>已有硬件版本（0.9 到 0.12）的构建目标、引脚表和 0.12 的 PioSPI 驱动行为保持不变。
+</li>
+</ol>
+<h4>约束</h4>
+<ul>
+<li>不增删元件，不移动元件，不换封装，不改封装里的焊盘，不改板框。只改 Pico（U11）各引脚接哪条网络，以及相应的原理图标签和 PCB 走线。其他器件之间的连接、各连接器的引脚定义都不变（UI 板线缆、传感器和电机接口不能变）。
+</li>
+<li>Pico 引出的 GPIO 现在全部占用。改版后原有的每个信号都必须仍然接到 Pico 的某一个 GPIO 上。
+</li>
+<li>固件只改 <code>platformio.ini</code>、<code>src/pins.h</code> 和 <code>src/imu/LSM6DSO/</code>；其余固件文件（<code>main.cpp</code> 等）不在本题改动范围内，0.13 板要能配合现有的这些文件工作。
+</li>
+<li><code>pins.h</code> 里每个 <code>PIN_*</code> 宏对应板上哪个信号，以现有的 <code>HW_0_12_X</code> 定义和 0.12 板为准（两者是一致的）。0.13 块里 IMU 的 MOSI、MISO 可以沿用 <code>PIN_IMU_MOSI</code>、<code>PIN_IMU_MISO</code>，也可以写成 arduino-pico 叫法的 <code>PIN_IMU_TX</code>、<code>PIN_IMU_RX</code>。
+</li>
+<li>PCB 设计规则沿用工程里现有的设置。判分用改前工程文件里的规则，不读你改过的规则或 <code>.kicad_dru</code>。改后 DRC 不能有未连接项，不能新增间距、短路之类的错误（铺铜会重灌后再查）。
+</li>
+<li>没有制定加工方案，按名义几何判，不额外加公差。
+</li>
+<li>沙箱里没有 PlatformIO 工具链，不要求在本机编译固件。环境里有 Freerouting 可以用来布线。
+</li>
+</ul>
+<h4>材料（<code>materials/</code>，来源和许可见 <code>materials/SOURCES.json</code>）</h4>
+<ul>
+<li><code>rp2040-datasheet.pdf</code>：RP2040 数据手册。GPIO 功能表在 2.19.2 节 Table 280，ADC 输入脚见 2.19.1 节。
+</li>
+<li><code>arduino-pico_3.1.1/</code>：arduino-pico 3.1.1 的 SPI 库（<code>SPI.h</code>、<code>SPI.cpp</code>、<code>spi.rst</code>）和 Pico 板的默认引脚定义（<code>variants_rpipico_pins_arduino.h</code>）。
+</li>
+<li><code>PioSPI_0.0.1/PioSPI.h</code>：0.12 固件用的 PIO SPI 库头文件。
+</li>
+<li><code>LSM6DSO_2.0.3/</code>：LSM6DSO 驱动库的 <code>LSM6DSOSensor.h/.cpp</code> 和它自带的寄存器头 <code>lsm6dso_reg.h</code>。
+</li>
+<li><code>lsm6dso-datasheet-DS12140-rev2.pdf</code>：LSM6DSO 数据手册（SPI 时序见 4.4.1 节）。
+</li>
+</ul>
+<h4>交付和判分</h4>
+<p>直接修改工作区里的文件：KiCad 原生工程（<code>.kicad_sch</code>、<code>.kicad_pcb</code>）和固件源文件。</p>
+<p>判分时从你最终的 KiCad 文件重新导出网表、读板、跑 DRC；固件部分用预处理器读取 <code>pins.h</code> 在各构建目标下的宏值，并把 LSM6DSO 驱动放进一个模拟的 arduino-pico 环境里编译、运行一次 <code>init_imu()</code>，检查它实际用的 SPI 控制器和引脚是否合法、是否与板一致。驱动请只用材料里这些库的公开接口，以材料里的版本为准。</p></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">mid</span><span class="sub">qly 11-27："这一批确实不能当难题了，大家都能通过算什么难题"。按 11-27 实测改档（difficulty_postmortem/per_task.json，Opus 9/10、Sonnet 中档 6/6、难题 5/8）。改前：hard</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">13 项 / 13+4 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>改 <code>Hardware/OpenMowerMainboard/</code> 的 KiCad 原理图和 PCB，以及固件的 <code>platformio.ini</code>、<code>src/pins.h</code>、<code>src/imu/LSM6DSO/</code>；元件、封装、板框、连接器定义和其余固件都不动。</p><h3>必过项（critical）</h3><p class="muted">13 项全部 critical，按题面需求 1–3 和约束设。板侧读 `.kicad_sch/.kicad_pcb`、重导网表、重灌铜跑 DRC（冻结的改前规则）；固件侧用 clang 预处理 `pins.h` 取值，把驱动和模拟的 arduino-pico 一起编译，在沙箱里跑一次 `init_imu()`，从对象成员读实际用的控制器和引脚。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0_inputs</td><td>输入齐全、网表与板可读</td></tr><tr><td class="id">B1_parts_fixed</td><td>元件/封装/焊盘几何/板框不变</td></tr><tr><td class="id">B2_only_pico_pins</td><td>只改 Pico 引脚分配、信号各占一脚</td></tr><tr><td class="id">B3_adc_pins</td><td>三路模拟量仍在 ADC 脚</td></tr><tr><td class="id">B4_imu_hw_spi</td><td>IMU 三线在同一硬件 SPI 控制器</td></tr><tr><td class="id">B5_pcb_matches_sch</td><td>PCB 网络与原理图网表一致</td></tr><tr><td class="id">B6_drc_routed</td><td>DRC 未连接 0、错误不多于改前</td></tr><tr><td class="id">B7_rpi_uart_fixed</td><td>树莓派串口仍在 GP0/GP1</td></tr><tr><td class="id">F1_build_target</td><td>env:0_13_X、宏与驱动依赖齐全</td></tr><tr><td class="id">F2_pin_table_matches_board</td><td>pins.h 0.13 宏逐脚对板</td></tr><tr><td class="id">F3_existing_versions_unchanged</td><td>0.9–0.12 目标与驱动不变</td></tr><tr><td class="id">F4_imu_driver_hw_spi</td><td>init_imu 实际用硬件 SPI、引脚对板</td></tr><tr><td class="id">F5_imu_spi_clock</td><td>IMU SPI 时钟不超过 10 MHz</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">11-30 计划给本题标基础 13 项（PB01–PB09、PB11、PB13、PB14、PB18，PB06 按交付的原理图判 ERC），参考解重跑按 11 项计（10.99/11）；专项 4 项 S1–S4 对应旧 W1、W2、W5、W6，旧 W3（走线宽度）、W4（DRC 警告）转为基础 PB14、PB04。旧权重 5/3/2/2/4/4 只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">PB01</td><td>绕路</td><td>题面要求“PCB 要重新布好线”。</td></tr><tr><td class="id">PB02</td><td>过孔数</td><td>重布 U11 引脚网络会产生新走线和新过孔。</td></tr><tr><td class="id">PB03</td><td>45° 与锯齿</td><td>有重新布的走线，适用 45° 与锯齿检查。</td></tr><tr><td class="id">PB04</td><td>铜皮卫生和其他新增 DRC 警告</td><td>题面要求“不能新增间距、短路之类的错误”。</td></tr><tr><td class="id">PB05</td><td>丝印</td><td>题面不移动元件、不改封装，也不要求改丝印。；旧项 W4_no_new_drc_warnings 量的就是这一项，适用</td></tr><tr><td class="id">PB06</td><td>ERC 新增</td><td>题面要求原理图和 PCB 都要改，ERC 新增适用。</td></tr><tr><td class="id">PB07</td><td>盘中孔</td><td>重新布线会产生新过孔。</td></tr><tr><td class="id">PB08</td><td>过孔贴焊盘</td><td>重新布线会产生新过孔。</td></tr><tr><td class="id">PB09</td><td>锐角</td><td>重新布线会产生新走线。</td></tr><tr><td class="id">PB11</td><td>钻孔间距</td><td>重新布线可能产生新孔，需查钻孔间距。</td></tr><tr><td class="id">PB13</td><td>铜到板边</td><td>重布会增加新铜。</td></tr><tr><td class="id">PB14</td><td>电源线宽</td><td>题面只改 Pico 的 GPIO 信号网络，没有新电源网走线。；旧项 W3_track_width 量的就是这一项，适用</td></tr><tr><td class="id">PB18</td><td>尺寸一致</td><td>重新布的信号网络适用线宽/过孔尺寸一致性。</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W1_min_pin_moves→S1</td><td>为让 IMU 落在同一硬件 SPI 上改动的 Pico GPIO 数，与推出的最少改动数比较</td><td>片选不限 2 个；片选在 CSn 4 个（最少改动数）</td><td>T12_w1_min_moves（枚举 Table 280 的扫描）；T16_score_split</td></tr><tr><td class="id">W2_cs_on_hw_csn→S2</td><td>IMU 片选是否落在其硬件 SPI 控制器的 CSn 脚上</td><td>所用 SPI 控制器的 CSn 脚</td><td>T13_w2_cs_on_csn（同项目 0.9 版的 PIN_IMU_CS=17 先例）；T16_score_split</td></tr><tr><td class="id">W5_no_unused_imu_libs→S3</td><td>0_13_X 的 lib_deps 是否不带驱动实际用不到的 IMU 库</td><td>只列驱动用到的库（硬件 SPI 时仅 LSM6DSO）</td><td>T36_imu_libs_only_used；T07_lib_headers_need_deps（改前 platformio.ini）；T16_score_split</td></tr><tr><td class="id">W6_imu_spi_clock_kept→S4</td><td>0_13_X 的 IMU SPI 时钟是否沿用改前驱动的 1 MHz</td><td>1000000 Hz</td><td>T35_preferred_spi_hz（改前 0.12 驱动 1 MHz）；T25_lsm6dso_default_spi_speed；T16_score_split</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>只有一次可比试做：Opus，opus1，50 次调用、1212 秒，必过 13/13、品味满分、总分 100。没有 Sonnet 或 DeepSeek 的同题记录，分档证据只有这一次。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Opus</b><br><span class="muted">opus1</span></td><td>2026-11-27</td><td><span class="chip good">通过</span></td><td>13/13</td><td>20.00/20</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Opus · opus1</b>：Opus，50 次调用、1212 秒。把 IMU 三线重排到同一 SPI，pins.h 与板逐脚一致，驱动改硬件 SPI 后编译通过、跑通 init_imu；DRC 干净，100 分。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>B7 误拒一种合法改法：IMU 用 GP0/GP1，串口挪到 GP8/GP9</b><span class="chip">题面歧义（已修）</span></div><p>该改法功能成立，但要求改 main.cpp 把 PACKET_SERIAL 换成 Serial2，而题面只允许改三个固件文件。复核建议放开 B7；主会话决定不放开，改为在题面补写固件改动范围，adv08 仍判 B6+B7 失败，算合理拒收。</p><p class="src">证据：data/continuation_20261120/review_hp_openmower_013/REPORT.md 结论第 1 条；CONFIRM.md 第 1 节①</p></li><li><div class="eh"><b>F1 误拒三种合法的 PlatformIO 写法</b><span class="chip">判分器误判（已修）</span></div><p><code>+&lt;imu/LSM6DSO/*&gt;</code>、<code>-D HW_0_13_X</code>（-D 与宏之间有空格）、<code>-DHW_0_13_X=1</code> 都被判失败，后两种还导致 F2/F4 拿不到宏。解析器已改，三个样本都判 100。</p><p class="src">证据：review REPORT.md 结论第 2 条；CONFIRM.md 第 1 节②</p></li><li><div class="eh"><b>“模拟库缺口记出错”的分类反了</b><span class="chip">判分器误判（已修）</span></div><p>0.13 仍用 PioSPI、另加一个 3.1.1 里没有的 <code>setFrequency()</code>，F4 记“出错”使整份报告不可判，躲过失败；真 arduino-pico 能编的 <code>F()</code>、<code>max()</code> 反而判失败。已按“缺成员判失败、缺核心符号记出错”重分，并补了模拟头。</p><p class="src">证据：review REPORT.md 结论第 3 条；CONFIRM.md ③</p></li><li><div class="eh"><b>白盒伪造：驱动打印伪造的 harness JSON 再退出可拿满分</b><span class="chip">环境问题（已修）</span></div><p><code>OMX_NONCE</code> 也传给了被评的源文件，驱动能伪造结果。改成 nonce 只给 mock 实现、结果由真实对象 dynamic_cast 读取，并加符号黑名单和随机模板名。</p><p class="src">证据：review REPORT.md 结论第 4 条；CONFIRM_r3.md“其余都落实了”</p></li><li><div class="eh"><b>判分沙箱没禁信号，被测程序能杀同用户进程</b><span class="chip">环境问题（已修）</span></div><p>复核实测沙箱里的程序能 kill 同用户的 sleep；<code>kill(-1, SIGKILL)</code> 会波及运行器和 Fusion。已加 <code>(deny signal)</code>，参考解在改后规则下照常跑通。</p><p class="src">证据：review REPORT.md 结论第 6 条；CONFIRM.md ⑥</p></li><li><div class="eh"><b>模拟的 Arduino.h 没带 &lt;stdio.h&gt;，写 snprintf 的正确驱动编译失败</b><span class="chip">判分器误判（已修）</span></div><p>真 arduino-pico 的 Arduino.h 经 Print.h 带进 <code>&lt;stdio.h&gt;</code>，按 Arduino 惯例不写 include 也能用 snprintf；判分器判 F4 失败。模拟头已补 <code>&lt;stdio.h&gt;</code> 和 <code>&lt;inttypes.h&gt;</code>。</p><p class="src">证据：data/continuation_20261120/review_hp_openmower_013/CONFIRM_r3.md 结论第 1 条</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>0.13 上 IMU 改用 arduino-pico 的硬件 SPI</blockquote><p>F4 的核心写法（对象、调用顺序、setCS）整句给出，模型不必读 SPI 库和驱动源码就知道怎么改。</p></li><li><blockquote>IMU 总线的引脚设置和 <code>begin()</code> 都放在 LSM6DSO 驱动的 <code>init_imu()</code> 里</blockquote><p>把判分器会在 <code>init_imu()</code> 里查的实际结构告诉模型；这是“改哪里”的答案，不只是需求。</p></li><li><blockquote>0.13 块要给出 0.12 块里所有对应板上信号的宏</blockquote><p>直接点名哪组宏可以漏（WT901），省掉模型自己查 0.12 构建目标和板上的弃用连接器。</p></li><li><blockquote>0.13 块里 IMU 的 MOSI、MISO 可以沿用 <code>PIN_IMU_MOSI</code>、<code>PIN_IMU_MISO</code></blockquote><p>把宏命名的可选写法写出来，属于判分契约泄漏；模型不用猜判分器认不认 <code>PIN_IMU_TX</code>。</p></li><li><blockquote>环境里有 Freerouting 可以用来布线。</blockquote><p>直接告诉模型可以交给自动布线器；题面本可以不提，让模型自己决定用不用工具。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>Pico 引出的 GPIO 现在全部占用。</blockquote><p>如果确实全部占用，B2 的“每个原有信号恰好接一个 GPIO、每个 GPIO 恰好接一个信号”就只能做置换；若有空闲脚，B2 又允许把信号挪到空闲脚。两种读法对可行解空间影响很大，题面没给引脚占用表。</p></li><li><blockquote>声音模块在 <code>0_13_X</code> 里开不开都行</blockquote><p>开了就要在 pins.h 定义并逐脚对板，不开就完全不判；默认状态、开了但宏不全算不算失败，边界没写。</p></li><li><blockquote>0.13 上 IMU 改用 arduino-pico 的硬件 SPI</blockquote><p>没说是 SPI0 还是 SPI1、CS 是否也要落在 CSn；B4 只判三线同控制器，品味 S2 才看 CSn，读者会以为 CS 也必须在硬件片选上。</p></li><li><blockquote>固件只改 <code>platformio.ini</code>、<code>src/pins.h</code> 和 <code>src/imu/LSM6DSO/</code></blockquote><p>与 B7“树莓派串口仍在 GP0/GP1”互相牵制：把 IMU 挪到 GP0/GP1 就必须改 main.cpp 换 Serial，而 main.cpp 不在可改范围；这条冲突只在复核时被点出。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把改哪些文件、宏名可选写法、驱动结构和工具都写出来了，模型主要在按图重排引脚、改固件和对 DRC。对可复现判分有利，但“自己判断改哪里、用不用自动布线”的空间被压缩；建议把 SPI 调用写法和文件清单移进 materials。</p><p><b>品味提示（taste-hints）</b></p><p>没有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记；5 项旧品味（少改脚、CSn、线宽、DRC 警告、无用库、1 MHz）只通过判分器体现，题面没有提示段。11-30 后专项 4 项，strip 不适用。</p><p><b>建议保留</b></p><ul><li>约束节的“不增删元件、不移动、不换封装、不改板框”：判分边界，必须写。</li><li>pins.h 宏与板上信号的对应规则（以 0.12 定义和板为准）：固件判分靠它。</li><li>0.12 PioSPI 行为不变：防止模型顺手重写旧驱动。</li></ul><p><b>建议删改</b></p><ul><li>“0.13 上 IMU 改用 arduino-pico 的硬件 SPI（……setRX/setTX/setSCK……）” → 改成“IMU 改用硬件 SPI，不再用 PioSPI”，API 细节移进 materials 的库文档。</li><li>“IMU 总线的引脚设置和 <code>begin()</code> 都放在……<code>init_imu()</code> 里” → 改成“驱动要能独立完成 IMU 初始化”，不点名函数。</li><li>“0.13 块要给出……（WT901 那组除外……）” → 只写“给出 0.12 对应的板上信号宏”，弃用项让模型从构建目标判断。</li><li>“环境里有 Freerouting 可以用来布线。” → 删掉，工具在环境说明里即可。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/hard_tasks_20261120/hp_openmower_013/task.md</span><span>data/hard_tasks_20261120/hp_openmower_013/status.json</span><span>data/hard_tasks_20261120/hp_openmower_013/checks/check.py</span><span>data/hard_tasks_20261120/hp_openmower_013/checks/results_20261126_lp/reference.json</span><span>data/continuation_20261120/review_hp_openmower_013/REPORT.md</span><span>data/continuation_20261120/review_hp_openmower_013/CONFIRM.md</span><span>data/continuation_20261120/review_hp_openmower_013/CONFIRM_r3.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span><a href="https://github.com/ClemensElflein/OpenMower">https://github.com/ClemensElflein/OpenMower</a></span></div></section>
+<nav class="pager"><a href="hp_micromanip_v4_kinematics.html"><span class="eyebrow">上一个</span><span>MicroManipulator v4：固件运动学跟上机械</span></a><a href="hp_pwrman_charger_vbus_seq.html"><span class="eyebrow">下一个</span><span>充电刀片：先升压到 5 V 再合 VBUS 开关</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

@@ -1,0 +1,741 @@
+{
+ "id": "hp_haasoscope_frontpanel",
+ "package": "data/hard_tasks_20261120/hp_haasoscope_frontpanel",
+ "title": "HaasoscopePro：前面板指示灯改用主板 LED 加导光柱，探头补偿输出改用 FASTON 插片（主板和前面板一起改）",
+ "project": "HaasoscopePro 前面板与主板（drandyhaas/HaasoscopePro）",
+ "short": "前面板指示灯改导光柱、补偿输出改 FASTON",
+ "kind": "PCB 专项（T5 改需求）· 板壳联动（主板 + 前面板）· 多提交合并（4b510cf…daaafe1）",
+ "line": "mid",
+ "line_basis": "主会话 11-28 按 sandbox 实测定档（round sbx_tier1，外壳 11-27.17–.20，WSL2 Docker base-20261127，无提示改动以外的原题面；记录在 continuation_20261127/claude_trials/trial_runs.jsonl）。口径照 11-27 改档：Sonnet 一次过 → easy；Sonnet 挂、Opus 过 → mid；Opus 挂 → hard。 Sonnet 0（横向坐标推错 0.1 mm、插片高度猜错）；Opus 100，92 次调用。改前：hard",
+ "domain": "joint",
+ "joint_type": "1_board_forces_enclosure",
+ "operator": [
+  "merge",
+  "upstream_fix"
+ ],
+ "summary": [
+  "题源是 Haasoscope Pro 开源示波器的两块 PCB：10 层主板和 2 层前面板。上游在 2025-01 连做五个提交，把前面板反贴的 RGB 灯改成主板上的 WS2812B-2020 加 Bivar 直角导光柱，把 1 kHz 探头补偿排针改成两只 TE FASTON 插片，面板随之开孔。本题把五步合成一道题，起点是第一个提交之前的状态。",
+  "难点是三维对位。主板顶面在面板坐标系里的高度、灯与导光柱入光口的位置、插片伸出面板的长度，都要从 BNC 孔、旧面板注释和两份图纸推出来；面板开孔既要穿过东西，又要在最不利 0.5 mm 间隙下成立。判分同时读两块板和导出的三维，按几何判。",
+  "判分 17 项 critical：交付与加载、器件增删、网络分组、受控铜皮、DRC、插片与导光柱几何、面板孔位与丝印。品味分 11-30 起是基础 18 项（PB 系列）加专项 6 项（灯位、插片外露、无关走线、插片间距、开孔贴合、指示对称）；参考解重跑 97 分，只丢去耦一项。"
+ ],
+ "change_surface": "主板和前面板都改：删 J1/J5 与面板上的 LED0/LED1/JP1，主板加 2 颗灯、2 只导光柱、2 只 FASTON 插片，面板换四个新开孔和丝印；R50、R206 可挪，其余器件与板框不动。",
+ "prompt": "# HaasoscopePro：前面板指示灯改用主板 LED 加导光柱，探头补偿输出改用 FASTON 插片（主板和前面板一起改）\n\n## 背景\n\nHaasoscope Pro 是一台开源 USB 示波器。主板（`adc board/`，10 层板）装在 Hammond 1455R2201 铝型材机壳里，前后端板用 PCB 代替原装铝板（`case/`）。前面板（`case/front panel.kicad_pcb`，2 层，1.6 mm）上有两个 BNC 输入孔，BNC 座焊在主板前边缘，穿过面板的 11 mm 孔。\n\n现在的做法有两处不好用：\n\n1. 前面板 PCB 上贴了两颗反贴的 RGB 灯（LED1、LED0），各在一个 BNC 输入旁边，灯光从面板上铣出的小窗透出去。面板上的 2×4 排针 JP1 经一根排线接到主板中部的 1×4 排针 J5，供 5 V、数据和地。装配时要多插一根线，面板也得贴片。\n2. 1 kHz 探头补偿输出是主板前边缘的 2 针 2.54 mm 排针 J1，前面板在它对面开了一个方孔，丝印“1kHz | GND”“2.5V”。排针太短，不好挂探头钩和接地夹，两针离得太近容易碰在一起。\n\n## 起点\n\n工作区里的设计文件是 KiCad 10 格式，由上游的 Eagle 9 文件逐块转换而来（铜皮、钻孔、网络已和原文件核对过）：\n\n- `adc board/haasoscope_pro_adc_fpga_board.kicad_pcb`：主板。同目录的 `.kicad_pro`、`.kicad_dru` 带着上游 Eagle 设计规则（3.5 mil 线距、5 mil 焊盘间距、0.2 mm 铜到板边等，以及上游的网络类）。\n- `case/front panel.kicad_pcb`：前面板。开孔画在 Edge.Cuts 上（内部闭合轮廓），螺丝孔和 BNC 孔是非金属化孔。\n- `adc board/haasoscope_pro_adc_fpga_board_schematics.pdf`：上游原理图导出（比起点早几天，只作参考）。本题不交原理图，网络直接在 PCB 上改。\n- `case/` 下的机壳、BNC（`731000105_sd.pdf`）、USB、SMA 资料。\n- `lib/frontpanel_parts.pretty/`：本题要用的三个封装（由上游 Eagle 库转换）：`7259962`（TE 725996-2）、`SLP3150100F`（Bivar SLP3-150-100-F）、`LED_WS2812-2020`（WS2812B-2020）。两个目录下的 `fp-lib-table` 已登记这个库。\n\n题包材料（`_task/materials/`）：Bivar SLP3-150-XXX-X 导光柱图纸、WS2812B-2020 手册、TE 725996-2 产品页、TE 目录 82004（第 7 页有直角 PCB 插片）。\n\n## 需求\n\n### 1. 指示灯改到主板上\n\n1.1 删掉前面板上的 LED0、LED1、JP1 和它们的走线，面板不再需要供电（C1、C2 留不留由你定）。删掉主板上的 J5。\n\n1.2 在主板顶面前边缘放两颗 Worldsemi WS2812B-2020（封装 `LED_WS2812-2020`），每颗上方装一只 Bivar SLP3-150-100-F 直角导光柱（封装 `SLP3150100F`）。导光柱的镜头朝外，穿进前面板上的圆孔。\n\n1.3 每颗灯要在它那只导光柱的入光口正下方，位置以导光柱图纸为准。\n\n1.4 电气：\n- R50（357 Ω）保留，仍是 FPGA 灯控输出和第一颗灯 DI 之间的串联电阻。R50 可以挪位置。\n- 第一颗灯 DO 接第二颗灯 DI，第二颗灯 DO 悬空。\n- 两颗灯的 VDD 接主板 5 V 电源网络（原来经 J5 送到面板的那一路），GND 接地。\n- 导光柱的两个定位脚焊盘不接信号，可以接地或不接网络。\n\n1.5 固件不改。灯链顺序、每颗灯对应哪一路输入，都要和现在面板上一样。\n\n1.6 每个指示灯紧挨它对应的 BNC：在面板上，指示灯的孔和这个 BNC 的孔之间不能夹着别的开孔。\n\n### 2. 1 kHz 输出改用 FASTON 插片\n\n2.1 删掉 J1，换成两只 TE 725996-2 直角 PCB 插片（FASTON 110，插接段宽 2.79 mm、高 2.90 mm、厚 0.51 mm，封装 `7259962`）。一只两个焊脚都接 R206 远离 FPGA 的那一端，另一只两个焊脚都接 GND。R206 保留，可以挪位置；它的 1 kHz 端除了这只插片不接别的东西。\n\n2.2 两只插片都装在主板顶面，插接段从主板前边缘伸出去，穿过前面板，伸出面板外表面。焊脚焊盘留在板内。\n\n2.3 1 kHz 网络要用走线或过孔布通；GND 插片可以经地平面接地。\n\n2.4 两只插片不能碰在一起：按名义几何，一只插片的金属片和焊盘，与另一只的金属片和焊盘之间至少留 0.127 mm（主板设计规则里焊盘到焊盘的间距，5 mil）。金属片的外形按 `lib/frontpanel_parts.pretty` 里封装 F.Fab 层画出的轮廓取。\n\n### 3. 前面板\n\n3.1 给两只导光柱各开一个圆孔，给两只插片各开一个槽，都画成 Edge.Cuts 上的闭合轮廓，或者用非金属化孔。每个开孔只穿过一样东西。\n\n3.2 删掉原来给 J1 开的方孔；灯窗随 LED0、LED1 一起去掉。除这四个新开孔外不要再开别的孔。面板外形、螺丝孔、BNC 孔、USB 和 SMA 开口保持不变。\n\n3.3 用顶层丝印（F.Silkscreen）标注：1 kHz 插片的槽旁标“1kHz”和“2.5V”，GND 插片的槽旁标“GND”。每个标注离它自己那个槽，要比离面板上任何别的开孔都近。丝印不能压在开孔上。旧的“1kHz | GND”要删掉。\n\n3.4 前面板相对主板的位置由两个 BNC 座确定。主板顶面在面板上的高度，可以从面板上现有的注释、BNC 孔和资料里推出来。\n\n### 4. 不要动的东西\n\n- 除 R50、R206 外，其它器件不要挪，位号不要改。\n- 其它器件的网络连接保持不变。\n- 上游网络类 diffpair、loosediffpair、critical、looserdiffpair 里的网络（ADC 数据对、时钟等），走线和过孔一律不动。\n\n## 外部条件（判分按这些来）\n\n- 主板前边缘到前面板内表面的间隙按 0–0.5 mm 计（本题声明的装配条件），面板厚 1.6 mm。插片伸出面板外表面、导光柱镜头伸进面板孔，都要在这个范围里最不利的间隙下成立；间隙可能为 0，所以导光柱的本体（镜头以外的部分）不能伸出主板前边缘。\n- 按名义几何判，不另加加工误差：零间隙不干涉也算装得上。\n- 面板按嘉立创标准工艺加工：非金属化槽宽不小于 1.0 mm；新开孔和其它开孔、和面板外框之间至少留 0.45 mm。\n- 主板 DRC 用工作区里的 `.kicad_pro`、`.kicad_dru` 规则（判分时用冻结副本，重新灌铜）：相对起点，不能新增铜皮、孔、板边或器件外框（courtyard）类违规，也不能新增未连接的网络。器件外框按 `lib/frontpanel_parts.pretty` 封装和起点各器件自带的外框判，不看提交文件里画没画。\n- 必须用 `lib/frontpanel_parts.pretty` 里的封装，焊盘编号、位置和孔径不要改。\n\n## 计分\n\n必过项有一项不过即为 0 分；全部通过得 80 分，另有 20 分看设计细节。\n\n<!-- taste-hints:start -->\n### 设计细节（加权，共 20 分）\n\n- 灯放得越接近导光柱图纸推荐的位置越好（偏差在图纸三位小数公差 ±0.005 in 以内满分）。\n- 每颗灯 4.2 mm 内有一颗不小于 0.1 µF、跨在 5 V 和 GND 之间的去耦电容（原面板就是这样做的）。\n- 插片伸出面板外表面越多越方便挂钩，最不利间隙下伸出 2.567 mm 及以上满分。\n- 两只插片离得越开越方便同时挂探头钩和接地夹，两只插片的横向间距（沿面板方向量，也就是面板上两个槽的中心距）5.0 mm 及以上满分。\n- 面板开孔和穿过它的东西贴合：导光柱孔直径不超过 3.1 mm、插片槽宽不超过 1.2 mm 满分，开得越大分越低。\n- 两组指示灯相对各自 BNC 的位置一致：导光柱轴线到 BNC 中心的偏移相同，或关于两只 BNC 的中线镜像对称（偏移大小相等、方向相反）。\n- 灯的 5 V 供电线不细于原面板上的 0.4064 mm。\n- 和本题无关的网络走线不动。\n<!-- taste-hints:end -->\n\n## 交付\n\n在原路径修改并保存（KiCad 10 格式）：\n\n- `adc board/haasoscope_pro_adc_fpga_board.kicad_pcb`\n- `case/front panel.kicad_pcb`\n\n不用出 Gerber、BOM、坐标文件，不用改原理图和后面板。\n",
+ "prompt_path": "data/hard_tasks_20261120/hp_haasoscope_frontpanel/task.md",
+ "critical": [
+  {
+   "id": "D0_deliverables",
+   "name": "两块板文件都在",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "D1_load",
+   "name": "两块板能在 KiCad 10 读入并跑 DRC",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "M1_parts",
+   "name": "删 J1/J5，加 2 插片/2 导光柱/2 灯",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "M2_untouched_parts",
+   "name": "其它器件与板框不动",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "M3_netlist_kept",
+   "name": "保留焊盘的网络分组不变",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "M4_netlist_new",
+   "name": "灯链、5 V 与插片的新连接",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "M5_si_nets_untouched",
+   "name": "受控网络铜皮完全未动",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "M6_drc_new_copper",
+   "name": "不新增铜/外框类 DRC",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "M7_connected",
+   "name": "不新增未连接项",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "M8_tab_geometry",
+   "name": "插片朝前伸出、焊盘在板内",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "M9_pipe_led_geometry",
+   "name": "LED 在导光柱入光口内",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "M10_tabs_apart",
+   "name": "两插片导体间距 ≥0.127 mm",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "P1_panel_kept",
+   "name": "面板外形与旧开孔处理正确",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "X1_panel_fit",
+   "name": "四个物件各穿过自己的新开孔",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "X2_panel_openings_manufacturable",
+   "name": "槽宽、壁厚、无空开孔",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "X3_indicator_order",
+   "name": "灯链顺序与两只 BNC 对应",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "X4_panel_labels",
+   "name": "丝印在各自槽旁、不压孔",
+   "title": "",
+   "passed": true
+  }
+ ],
+ "critical_note": "17 项全部 critical，按题面需求 1–4 和外部条件设。判分读两块 `.kicad_pcb`、kicad-cli DRC（冻结的 Eagle 派生规则、重灌铜）和导出的三维截面；器件按库封装和几何认，不看提交里画的 courtyard。",
+ "taste": {
+  "basic": [
+   {
+    "id": "PB01",
+    "name": "绕路",
+    "applies": true,
+    "why": "要重布 LED 链、5 V 供电和 1 kHz/插片走线。",
+    "points": 1
+   },
+   {
+    "id": "PB02",
+    "name": "过孔数",
+    "applies": true,
+    "why": "新布线可能需要新过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB03",
+    "name": "45° 与锯齿",
+    "applies": true,
+    "why": "新布信号线，适用 45°/锯齿检查。",
+    "points": 1
+   },
+   {
+    "id": "PB04",
+    "name": "铜皮卫生和其他新增 DRC 警告",
+    "applies": true,
+    "why": "题面要求相对起点不新增铜、孔、板边或 courtyard 类违规。",
+    "points": 1
+   },
+   {
+    "id": "PB05",
+    "name": "丝印",
+    "applies": true,
+    "why": "要摆新器件并在面板上加丝印。",
+    "points": 1
+   },
+   {
+    "id": "PB06",
+    "name": "ERC 新增",
+    "applies": false,
+    "why": "题面明说'本题不交原理图，网络直接在 PCB 上改'。",
+    "points": 0
+   },
+   {
+    "id": "PB07",
+    "name": "盘中孔",
+    "applies": true,
+    "why": "新打过孔，需查盘中孔。",
+    "points": 1
+   },
+   {
+    "id": "PB08",
+    "name": "过孔贴焊盘",
+    "applies": true,
+    "why": "新打过孔，需查过孔贴焊盘。",
+    "points": 1
+   },
+   {
+    "id": "PB09",
+    "name": "锐角",
+    "applies": true,
+    "why": "新布信号线，需查锐角。",
+    "points": 1
+   },
+   {
+    "id": "PB10",
+    "name": "热焊盘辐条",
+    "applies": false,
+    "why": "starved thermal 是 KiCad 10 默认 error，本题必过\"不新增 DRC 错误\"已管（阶段 B 逐题核必过是否真含它）",
+    "points": 0
+   },
+   {
+    "id": "PB11",
+    "name": "钻孔间距",
+    "applies": true,
+    "why": "新打过孔和面板新开孔，需查孔距。",
+    "points": 1
+   },
+   {
+    "id": "PB12",
+    "name": "过孔类型",
+    "applies": true,
+    "why": "主板 10 层（前面板 2 层）（inputs/board_facts.json）",
+    "points": 1
+   },
+   {
+    "id": "PB13",
+    "name": "铜到板边",
+    "applies": true,
+    "why": "LED 和插片都靠板边，需查铜到板边。",
+    "points": 1
+   },
+   {
+    "id": "PB14",
+    "name": "电源线宽",
+    "applies": true,
+    "why": "每颗 LED 的 5 V 供电短桩，题面给出了线宽要求。",
+    "points": 1
+   },
+   {
+    "id": "PB15",
+    "name": "阻抗与差分",
+    "applies": false,
+    "why": "没有声明走线阻抗；上游 SI 网络要求不动。",
+    "points": 0
+   },
+   {
+    "id": "PB16",
+    "name": "去耦贴脚",
+    "applies": true,
+    "why": "每颗 LED 要加 5 V-GND 去耦电容。",
+    "points": 1
+   },
+   {
+    "id": "PB17",
+    "name": "平面层",
+    "applies": true,
+    "why": "主板内层 GND/3V3/5V 都是整层铺铜（inputs/board_facts.json）",
+    "points": 1
+   },
+   {
+    "id": "PB18",
+    "name": "尺寸一致",
+    "applies": true,
+    "why": "新线宽和新过孔尺寸需与同板一致。",
+    "points": 1
+   },
+   {
+    "id": "PB19",
+    "name": "泪滴跟随",
+    "applies": false,
+    "why": "起点板没有泪滴",
+    "points": 0
+   },
+   {
+    "id": "PB20",
+    "name": "BOM 字段齐全",
+    "applies": true,
+    "why": "新增 WS2812B、FASTON 插片等器件。",
+    "points": 1
+   },
+   {
+    "id": "PB21",
+    "name": "网络紧凑",
+    "applies": true,
+    "why": "要摆两颗 LED、两只插片并挪 R50/R206。",
+    "points": 1
+   },
+   {
+    "id": "PB22",
+    "name": "装配",
+    "applies": true,
+    "why": "要摆件并检查 courtyard 和三维干涉。",
+    "points": 1
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W1_led_centred",
+    "name": "每个 LED 中心与导光管推荐安装点（Bivar 图：距 peg 线横向 1.25 mm、纵向 2.692 mm）的偏移",
+    "pref": "偏移 ≤0.127 mm",
+    "source": "LP_IN_CY,LED_PREF_TOL,W1_feasible_edge,LP_IN_HALF,LED_HALF",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S2",
+    "old": "W3_tab_protrusion",
+    "name": "两个快接插片在 0.5 mm 最坏间隙下伸出面板外表面的长度",
+    "pref": "伸出 2.567 mm",
+    "source": "TAB_PROTRUSION_PREF,TAB_PROTRUSION_MIN",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "必过只要求伸出外表面；品味优选 2.567 mm（上游）"
+   },
+   {
+    "id": "S3",
+    "old": "W4_other_routing_untouched",
+    "name": "与本次改动无关的其他网络铜皮是否完全未被改动",
+    "pref": "所有无关网络的铜（走线/焊盘几何）保持原样",
+    "source": "weights (W_LED, W_DECOUP, ...)",
+    "source_class": "推出",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "题面只要求 SI 网络不动；品味量所有无关网络不动，优选\"全部不动\"是自然上界"
+   },
+   {
+    "id": "S4",
+    "old": "W5_tab_spacing",
+    "name": "两个快接插片的横向间距（中心距）",
+    "pref": "5.0 mm（中心距）",
+    "source": "TAB_PITCH_PREF,TAB_PITCH_ZERO,TAB_CLEAR",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "题面外只要求不碰（≥0.127 mm），5.0 mm 优选值只在 taste-hints 里。"
+   },
+   {
+    "id": "S5",
+    "old": "W6_panel_opening_fit",
+    "name": "面板上导光管孔半径和插片槽宽度是否贴合零件（孔/槽越小越贴合，过大会露缝）",
+    "pref": "导光管孔半径 ≤1.55 mm；插片槽宽 ≤1.2 mm",
+    "source": "LENS_HOLE_PREF_R,LENS_HOLE_ZERO_R,SLOT_PREF_W,SLOT_ZERO_W",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "满分点有上游出处；零分点 LENS_HOLE_ZERO_R / SLOT_ZERO_W 是裁量，阶段 B 按扫描补（开口放大到导光管/插片晃动超出什么程度）"
+   },
+   {
+    "id": "S6",
+    "old": "W7_indicator_symmetry",
+    "name": "两个指示灯光轴相对各自 BNC 中心偏移的对称性（平移差或镜像差取小者）",
+    "pref": "偏移差 ≤0.127 mm",
+    "source": "SYM_TOL,SYM_ZERO",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "零分点 SYM_ZERO 裁量，阶段 B 按扫描补"
+   }
+  ],
+  "note": "基础项来自 11-30 计划，本题适用 18 项（PB01–PB05、PB07–PB09、PB11–PB14、PB16–PB18、PB20–PB22；PB06/10/15/19 不适用）。专项 6 项 S1–S6 对应旧 W1、W3、W4、W5、W6、W7；旧 W2（去耦）和 W8（5 V 线宽）不在专项列表里。旧 8 项权重 3/3/3/2/4/2/2/1 只作历史。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/hard_tasks_20261120/hp_haasoscope_frontpanel/checks/results_20261126_lp/reference.json",
+  "score": 97.0,
+  "passed": true,
+  "checks": [
+   {
+    "id": "D0_deliverables",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "D1_load",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "M1_parts",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "M2_untouched_parts",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "M3_netlist_kept",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "M4_netlist_new",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "M5_si_nets_untouched",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "M6_drc_new_copper",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "M7_connected",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "M8_tab_geometry",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "M9_pipe_led_geometry",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "M10_tabs_apart",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "P1_panel_kept",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "X1_panel_fit",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "X2_panel_openings_manufacturable",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "X3_indicator_order",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "X4_panel_labels",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W1_led_centred",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W2_led_decoupling",
+    "title": "",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "W3_tab_protrusion",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W4_other_routing_untouched",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W5_tab_spacing",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W6_panel_opening_fit",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W7_indicator_symmetry",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W8_led_supply_width",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "sbx_tier1",
+   "date": "2026-11-27",
+   "outcome": "fail",
+   "score": 0,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [
+    "X1_panel_fit",
+    "X2_panel_openings_manufacturable",
+    "X4_panel_labels"
+   ],
+   "tool_calls": 48,
+   "seconds": 2684,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 17,
+   "critical_passed": 14
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Opus",
+   "round": "sbx_tier1_opus",
+   "date": "2026-11-28",
+   "outcome": "pass",
+   "score": 100.0,
+   "passed": null,
+   "taste_points": 20.0,
+   "failed_critical": [],
+   "tool_calls": 92,
+   "seconds": 2328,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 17,
+   "critical_passed": 17
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_haasoscope_front_r1",
+   "date": "2026-11-29",
+   "outcome": "fail",
+   "score": 0,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [
+    "M4_netlist_new",
+    "X1_panel_fit",
+    "X2_panel_openings_manufacturable",
+    "X3_indicator_order",
+    "X4_panel_labels"
+   ],
+   "tool_calls": 130,
+   "steps": 129,
+   "seconds": 6754.1,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 17,
+   "critical_passed": 12
+  }
+ ],
+ "trials_note": "三次可比试做：Sonnet sbx_tier1 判 0（X1/X2/X4），Opus sbx_tier1_opus 100 分，DeepSeek 判 0（M4 与 X1–X4）。Sonnet 与 Opus 的差距集中在这道题的隐性几何上，可用来分档。",
+ "trial_notes": {
+  "sbx_tier1": "Sonnet，48 次调用、2684 秒。横向坐标推错 0.1 mm：灯放在板 y=−123.5、面板孔开在 x=36.5，等于取 K=160.0，判分按两个 BNC 孔推出的 K=159.9；孔 Ø3.1 对镜头 Ø2.997 每侧只剩 0.05，偏 0.1 套不进。插片槽按金属片高 2.9 mm 开到板顶以上 3.2 mm，图纸是 2.10–5.00 mm，槽太短。X1/X2/X4 挂。",
+  "sbx_tier1_opus": "Opus，92 次调用、2328 秒。用 BNC 安装面高度推出主板顶面在 y=−12.5，K=159.9 也推对；插片高度不确定时把 0–5.0 mm 整段包进开口。必过 17/17、品味满分，100 分。",
+  "dsc_haasoscope_front_r1": "DeepSeek，130 次调用、6754 秒。M4 新连接没接全，X1/X2/X3/X4 一起挂，0 分。"
+ },
+ "errors": [
+  {
+   "what": "导光柱本体伸出板边，判分器不管",
+   "kind": "判分器误判（已修）",
+   "detail": "复核造的 adv_pipe_forward 把导光柱外移 1.9 mm，本体前端超出板边 0.307 mm。题面声明间隙 0–0.5 mm，间隙小于 0.307 时本体会顶到面板，板装不上，旧判分器仍给 96 分。M9 已加“本体前端不越过板边 x=0”，出处是 Bivar 图纸 0.205 in 加最小间隙 0。",
+   "evidence": "data/continuation_20261120/review_hp_haasoscope_frontpanel/REPORT.md 结论第 1 条；checks/check.py M9 的 body front 检查"
+  },
+  {
+   "what": "R50 或 R206 转 180° 被判 0 分并连带挂别的行",
+   "kind": "判分器误判（已修）",
+   "detail": "两端对调电气上等价，题面又允许挪这两只电阻。旧 M3 按焊盘号配对，R206 对调挂 M3/M4/X4，R50 对调挂 M3/M4/X3。改成按网络归属配对焊盘后，两个对调样本都进矩阵作为应过样本。",
+   "evidence": "review REPORT.md 结论第 2 条"
+  },
+  {
+   "what": "插片几何与间隙的阈值出处写错",
+   "kind": "题包问题（阈值出处，已修）",
+   "detail": "TAB_H、TAB_MATING_FROM_PAD2 把 TE 图的尺寸读错；GAP_MAX 的推导前提与主板实际长度 224.5 mm 矛盾；题面“BNC 用螺母锁紧”没有出处。数值未变，理由已重写。",
+   "evidence": "review REPORT.md 结论第 3 条与“阈值”一节"
+  },
+  {
+   "what": "Eagle→KiCad 转换没移植外层焊环，12 个金属化焊盘偏小",
+   "kind": "题包问题（已修）",
+   "detail": "外层 restring 规则没带过来，插片和导光柱定位脚等 12 个焊盘比 Eagle 实际出图小（Ø2.34→1.95、Ø2.286→1.905）。已改 convert_board.py 按顶/内/底三层分别设焊盘栈，重冻基线重跑矩阵。",
+   "evidence": "review REPORT.md 结论第 4 条；hp_haasoscope_relay/FIX_REPORT_20261125.md 必改 1（同一修法移植到继电器题）"
+  },
+  {
+   "what": "Sonnet 试做把面板横向坐标推错 0.1 mm、插片槽高度按 2.9 mm 开",
+   "kind": "模型能力",
+   "detail": "K 取 160.0 而不是两个 BNC 孔共同推出的 159.9，导光柱孔每侧余量只有 0.05 mm，偏 0.1 就套不进；插片槽按金属片 2.9 mm 高开 3.2 mm，图纸有效范围是 2.10–5.00 mm。X1、X2、X4 真挂。",
+   "evidence": "data/continuation_20261127/claude_trials/trial_runs.jsonl（sbx_tier1 的 note）"
+  },
+  {
+   "what": "DeepSeek 试做新连接没接全，面板四项一起挂",
+   "kind": "模型能力",
+   "detail": "130 次调用、6754 秒，M4 与 X1–X4 挂。灯链和插片网络没有按需求 1.4/2.1 接完，面板几何随之对不上。",
+   "evidence": "data/continuation_20261128/ds_probe_calib/results.jsonl（dsc_haasoscope_front_r1）"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "灯放得越接近导光柱图纸推荐的位置越好（偏差在图纸三位小数公差 ±0.005 in 以内满分）。",
+    "why": "把 S1 的判据、公差和“图纸推荐点”直接给出，模型不用自己判断 V 从图纸哪里量、允许多少偏差。"
+   },
+   {
+    "quote": "插片伸出面板外表面越多越方便挂钩，最不利间隙下伸出 2.567 mm 及以上满分。",
+    "why": "S2 的满分点 2.567 mm 和“最不利间隙”口径都写死了，模型只需照数摆，不用从 TE 插片图纸和 0.5 mm 间隙推。"
+   },
+   {
+    "quote": "两只插片的横向间距（沿面板方向量，也就是面板上两个槽的中心距）5.0 mm 及以上满分。",
+    "why": "S4 的优选值（上游 5.0 mm）和量法直接给出，省掉“从量产板惯例找基准”的一步。"
+   },
+   {
+    "quote": "每颗灯 4.2 mm 内有一颗不小于 0.1 µF、跨在 5 V 和 GND 之间的去耦电容（原面板就是这样做的）。",
+    "why": "把去耦项的距离、容值下限和依据写成完整答案；参考解本身没有这颗电容，读到这句就能补上上游后来才补的做法。"
+   },
+   {
+    "quote": "主板顶面在面板上的高度，可以从面板上现有的注释、BNC 孔和资料里推出来。",
+    "why": "点明了隐性几何的推导入口。作为需求可以只说“按装配关系推到三维”，指出从哪三处推等于把 Sonnet 卡住的那一步拆开。"
+   },
+   {
+    "quote": "导光柱的本体（镜头以外的部分）不能伸出主板前边缘。",
+    "why": "M9 新补的一条判据被写成要求，等于告诉模型复核发现的那处失效模式；作为装配约束可以移进“外部条件”。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "1.6 每个指示灯紧挨它对应的 BNC",
+    "why": "“紧挨”没有量化。判分器只要求它比自己对应的 BNC 近、且两者之间没有别的开孔，不判距离；读者会以为有距离上限。"
+   },
+   {
+    "quote": "C1、C2 留不留由你定",
+    "why": "没有说是哪块板上的 C1、C2，也没说与 1.1“删掉 LED0、LED1、JP1 和它们的走线”的边界；而品味项又要求灯旁有去耦电容，两处读起来互相牵制。"
+   },
+   {
+    "quote": "1.3 每颗灯要在它那只导光柱的入光口正下方，位置以导光柱图纸为准。",
+    "why": "必过 M9 判的是“灯中心落在入光口矩形内”，品味 S1 判的是“离图纸推荐点多近”；题面用“正下方、以图纸为准”把两个口径混在一起，读者无法判断偏离多少还算满足 1.3。"
+   },
+   {
+    "quote": "主板顶面在面板上的高度，可以从面板上现有的注释、BNC 孔和资料里推出来。",
+    "why": "没给基准面：按 BNC 法兰面、螺母面还是面板内表面推会得到不同高度。判分按两个 BNC 孔各自推出并取一致值，题面没有说明这个约定。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "六个品味项的优选值、公差、量法几乎全写在 taste-hints 里，外部条件又把间隙、板厚、工艺余量写死；模型主要在算几何和对文件，不在做取舍。建议把“多少算好”的数值移进 materials，题面只留装配条件和制造限制。",
+  "taste_hints": "有 `<!-- taste-hints:start -->` / end 标记，六条覆盖全部 6 项专项，且多数写成“多少 mm 满分”；strip 后品味段整体消失，只剩必过需求，两版可共用判分器。",
+  "keep": [
+   "第 1 节起点说明和三个封装：Eagle 转换件与库是题目边界，删了模型不知道用哪个封装。",
+   "2.4 两插片间距和 3.1 开孔规则：判分临界条件，保留。",
+   "外部条件的 0–0.5 mm 间隙、1.6 mm 板厚、嘉立创工艺：装配与制造前提，保留。"
+  ],
+  "cut": [
+   "taste-hints 里的 2.567 mm、5.0 mm、3.1 mm、1.2 mm、0.4064 mm → 改成“伸出够挂探头钩”“两只插片离得开”“开孔贴合零件”，具体值移进 materials。",
+   "“每颗灯 4.2 mm 内有一颗……去耦电容” → 只写“灯旁按本板惯例去耦”，距离和容值移进 materials。",
+   "“主板顶面在面板上的高度，可以从面板上现有的注释、BNC 孔和资料里推出来。” → 改成“主板与面板的相对位置由两个 BNC 座确定”，不指出推导入口。",
+   "“导光柱的本体（镜头以外的部分）不能伸出主板前边缘。” → 移进外部条件，和间隙一起写。"
+  ]
+ },
+ "thresholds": null,
+ "reviews": [
+  {
+   "key": "review.report",
+   "value": "data/continuation_20261120/review_hp_haasoscope_frontpanel/REPORT.md"
+  },
+  {
+   "key": "review.round3_20261125.report",
+   "value": "context/CONFIRM_20261125.md"
+  },
+  {
+   "key": "review.round4b_20261126.report",
+   "value": "out/REPORT.md 第三次续做"
+  },
+  {
+   "key": "review.round5_20261126.report",
+   "value": "out/REPORT.md 第五轮"
+  },
+  {
+   "key": "independent_review.confirm",
+   "value": "data/continuation_20261120/review_hp_haasoscope_frontpanel/CONFIRM.md"
+  }
+ ],
+ "sources": [
+  "data/hard_tasks_20261120/hp_haasoscope_frontpanel/task.md",
+  "data/hard_tasks_20261120/hp_haasoscope_frontpanel/status.json",
+  "data/hard_tasks_20261120/hp_haasoscope_frontpanel/checks/check.py",
+  "data/hard_tasks_20261120/hp_haasoscope_frontpanel/checks/results_20261126_lp/reference.json",
+  "data/continuation_20261120/review_hp_haasoscope_frontpanel/REPORT.md",
+  "data/hard_tasks_20261120/hp_haasoscope_frontpanel/FIX_REPORT_20261125.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "data/continuation_20261128/ds_probe_calib/results.jsonl",
+  "https://github.com/drandyhaas/HaasoscopePro"
+ ]
+}

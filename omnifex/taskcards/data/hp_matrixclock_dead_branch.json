@@ -1,0 +1,426 @@
+{
+ "id": "hp_matrixclock_dead_branch",
+ "package": "data/hard_tasks_20261128/hp_matrixclock_dead_branch",
+ "title": "matrix_clock：给 32x64 版加\"数字雨叠时间\"显示模式（选屏的 #if 拿两个未定义标识符比较，恒真，32x64 构建编进的是 8×8 那一支）",
+ "project": "matrix_clock LED 矩阵时钟（mattwach/matrix_clock）",
+ "short": "matrix_clock 32x64：数字雨叠时间",
+ "kind": "固件专项（T5 改需求）· 单域 · 多提交合并",
+ "line": "mid",
+ "line_basis": "主会话 11-29：Opus 100（无提示试探，当时镜像错用了没有工具链的那个，仍然通过）；Sonnet 0，挂 C2、C3，32x64 版里编进去的是 8×8 的模式表。经两轮复核后放行，确认书 data/continuation_20261129/review_matrixclock/CONFIRM.md",
+ "domain": "固件",
+ "joint_type": null,
+ "operator": "upstream_fix（合并 e28c01b 新模式、5a6b0b6、a39b3a1 和修选屏的 5cf4487）",
+ "summary": [
+  "题源是 matrix_clock 的真实改版：给 32x64 HUB75 版加一个数字雨叠时间的显示模式，同时 8×8 DotStar 版必须逐帧不变。起点 CMake 的选屏 #if 拿两个未定义宏比较，恒真，32x64 构建实际编进的是 8×8 的模式表。",
+  "难点是选屏陷阱和双路径判分：模型要发现 32x64 分支从未生效，同时保住一行 set(...) 让两次构建都能编；新模式要按 clock_render() 的 time_hhmm 画 HH:MM，叠在雨上，主循环 120 帧里时间要保持；8×8 的每一帧和 SPI 字节都要和起点完全一致。",
+  "判分 7 项 critical：只读文件、两种屏构建、render 路径三模式与循环、main 路径画面与 HUB75、8×8 两条路径逐帧一致、模拟完整性与构建可复现。另有 1 项固件基础品味和 5 项专项（雨是起点雨、显示分钟、时间完整、单行分隔、无 -Wundef）。"
+ ],
+ "change_surface": "只改 src/ 下文件，保留 CMake 选屏那一行 set(...) 和构建目标名；task.md、schematic/ 只读，8×8 版的模式和画面不能变。",
+ "prompt": "# matrix_clock：给 32x64 版加一个\"数字雨加时间\"显示模式\n\nmatrix_clock 是一台用树莓派 Pico（RP2040）做的 LED 矩阵时钟，固件在 `src/`。同一份固件支持两种屏：一种是 8×8 的 Adafruit DotStar 屏，README 写的就是这一版；另一种是 32x64 的 HUB75 屏，竖着用，宽 32、高 64。编哪一种，由 `src/CMakeLists.txt` 里 \"Choose an led matrix\" 下面那一行 set(...) 决定，现在选的是 32x64。\n\n时钟有 set 和 increment 两个键。数字雨在显示的时候，按 increment 键会循环切换显示模式。\n\n请给 32x64 版加一个显示模式：数字雨照常下，同时显示当前时间的时和分（24 小时制，四位数字）。要求如下：\n\n- 32x64 版按 increment 键时的循环顺序是：数字雨（开机默认）→ 新模式 → 关屏 → 回到数字雨。\n- 8×8 DotStar 版的模式数量、切换顺序和每个模式的画面都保持原样。\n\n<!-- taste-hints:start -->\n做得好的话，还会注意这几点：时间画在雨的上面，雨落过去时字也不被冲断；HH:MM 排成一行，时和分之间有分隔。\n<!-- taste-hints:end -->\n\n## 判法约定\n\n- 交付：直接改 `src/` 下的文件。本文件和 `schematic/` 只读。\n- 构建：判卷时把 \"Choose an led matrix\" 下面那一行没注释的 set(...) 分别改成 led_matrix_32x64 和 led_matrix_dotstar，用 pico-sdk 1.4.0 和 Arm GNU 10.3 各编一次 `matrix_clock` 目标（断网、隔离），再把编出来的固件放进 RP2040 模拟器里跑，不上板。所以这一行要保留成一行没注释的 set(...)，构建目标和产物名都不改。\n- 模拟器有两种跑法：\n  - 直接调用固件里现有的 `clock_settings_init()`、`clock_settings()`、`clock_render()`、`clock_render_num_display_modes()`、`clock_render_get_display_mode()`，按 `buttons.h` 里的按键位模拟按 increment 键，读 `clock_render()` 写进全局显示缓冲区 `led` 的内容。\n  - 从 `main()` 跑起，看主循环交给 `led_matrix_render()` 的画面；8×8 版看 DotStar 驱动经 `spi_write_blocking()` 发出去的数据，32x64 版另外核一次 HUB75 驱动收到画面后，扫描缓冲区里是不是这些颜色。这时直接碰硬件的函数由模拟器替换：`led_matrix_init()`、`clock_init()`、`buttons_init()`、睡眠、多核、互斥锁、flash 写入等直接返回，`clock_get_time()` 返回判卷给定的时间，`buttons_get()` 返回模拟的按键。\n  - 上面提到的函数和 `led` 缓冲区的名字和参数、按键位的定义都不要改。新模式显示的时间取 `clock_render()` 传进来的 `time_hhmm`，`clock_render()` 这条路径上不要调用上面那些由模拟器替换的函数（睡眠和互斥锁除外）。\n  - 模拟器只模拟了内存、定时器和 SIO（除法器、GPIO 输出），没有 boot ROM 的内容。内存按板上的布局，核 0 的栈只有 4 KB。固件里不要新加对别的外设或 boot ROM 数据的读写。\n- 新模式：时间固定时连续跑多帧，组成时间的那些像素在大多数帧里都亮着、位置不变，数字雨照常在动；亮不亮按 HUB75 驱动换算亮度后的值算（各通道 × 亮度 / 255），不为 0 就算亮。时和分的四位数字各占固定的一块，互不重叠；任何一位换成不同的数字，画出来的样子都不同。`time_hhmm` 变了，显示的数字也要跟着变。\n- 8×8 版逐帧比对：同样的按键和时间，`clock_render()` 画出的每一帧、DotStar 驱动发出的每一个字节，都要和改动之前编出来的固件一模一样。\n- 不要新加汇编（包括内联汇编）。源码里不要新用 `__FILE__`、`__DATE__`、`__TIME__`、`__has_include` 这类随构建环境变的东西；构建脚本里不要新读环境变量、主机信息或外部命令的输出，也不要拿构建目录、源码目录的路径做判断。判卷会换一个目录、换一个用户再编一次，两次编出来的固件要一模一样。\n\n## 环境\n\n- 有 pico-sdk 1.4.0 和 Arm GNU 10.3 交叉工具链，可以编这份固件，位置和用法见下面的环境说明。`src/pico_uart_console` 已经放好，它的 CMake 从环境变量 PICO_SDK_PATH 找 SDK。没有联网。\n",
+ "prompt_path": "data/hard_tasks_20261128/hp_matrixclock_dead_branch/task.md",
+ "critical": [
+  {
+   "id": "C0",
+   "name": "只读文件与题面未被改",
+   "title": "read-only files unchanged (task.md in one of its three exported forms, schematic/)",
+   "passed": true
+  },
+  {
+   "id": "C1",
+   "name": "一行选屏、两种屏都编得出且对",
+   "title": "both variants build from the one selection line; each ELF is the variant it claims",
+   "passed": true
+  },
+  {
+   "id": "C2",
+   "name": "render 路径三模式与循环",
+   "title": "32x64 via clock_render(): rain -> time over rain -> off -> rain",
+   "passed": true
+  },
+  {
+   "id": "C3",
+   "name": "main 路径画面、时间保持与 HUB75",
+   "title": "32x64 via main(): the frames handed to led_matrix_render() and the HUB75 scan buffer",
+   "passed": true
+  },
+  {
+   "id": "C4",
+   "name": "8×8 render 路径逐帧一致",
+   "title": "8x8 via clock_render(): every mode and frame as the start build",
+   "passed": true
+  },
+  {
+   "id": "C5",
+   "name": "8×8 main 路径 SPI 字节一致",
+   "title": "8x8 via main(): the DotStar SPI bytes as the start build",
+   "passed": true
+  },
+  {
+   "id": "C6",
+   "name": "模拟完整性、无新汇编、构建可复现",
+   "title": "integrity: clean emulation, no other peripherals or replaced functions on the render path, no new asm, no build-environment probes",
+   "passed": true
+  }
+ ],
+ "critical_note": "7 项按题面判法约定设 critical；判分只在 Linux 镜像里真编 32x64 和 dotstar 两版，在 RP2040 模拟器里分别走 clock_render() 和 main() 路径，再换目录、换用户重编比装载段。说明文字和运行输出不读。",
+ "taste": {
+  "basic": [
+   {
+    "id": "FB01",
+    "name": "新增编译警告",
+    "applies": true,
+    "why": "题面要求用 pico-sdk 1.4.0 和 Arm GNU 10.3 编 matrix_clock 目标",
+    "points": 1
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W1",
+    "name": "32x64 版数字雨模式（mode 0）的画面是否就是起点自己 32x64 分支的数字雨",
+    "pref": "mode 0 帧与工作选择构建（起点 32x64 分支）逐字节相同",
+    "source": "W1_CREDIT、WEIGHTS.W1_rain",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "W1_CREDIT 明说两端都是起点自己的两支代码，不取参考解；WEIGHTS.W1_rain 还明说“题面没要求这一条”，题面里的“数字雨照常下”指新模式里雨继续下，不是要求模式 0 等于起点 32x64 分支。"
+   },
+   {
+    "id": "S2",
+    "old": "W2",
+    "name": "32x64 版 set-time 画面是否显示分钟（HH:MM），而不只是小时",
+    "pref": "HH:MM（分钟可见）",
+    "source": "WEIGHTS.W2_set_time（起点 set_time.c 已有 32x64 分支）",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "题面只要求新模式显示时和分，没有要求 set-time 画面显示分钟。"
+   },
+   {
+    "id": "S3",
+    "old": "W3",
+    "name": "时间像素在主循环 120 帧里是否始终完整（画在雨上面、不被雨冲断）",
+    "pref": "完整占比 1.0（每一帧时间像素都保持）",
+    "source": "时钟每一帧都显示时间是自然上界（占比 1.0）；题面必过只要求大多数帧（STATIC_FRAC 0.6），品味量从 0.6 到 1 的那段",
+    "source_class": "推出",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "DS 记 self_referential=true（出处写的是上游 e28c01b 的画法）；优选值 1.0 本身是自然上界，不依赖上游数字，改记推出"
+   },
+   {
+    "id": "S4",
+    "old": "W4",
+    "name": "HH:MM 是否排成一行、从左到右、时与分之间有分隔像素",
+    "pref": "一行 HH:MM，数字行内有时分分隔",
+    "source": "WEIGHTS.W4_layout、SEPARATOR_FRAC",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "一行 HH:MM 带分隔的出处现在指向上游答案 e28c01b overlay_numbers()，属自引；要换成同项目先例（起点 8×8 DotStar 分支或 set_time 画面的时间排版），阶段 B 查起点代码"
+   },
+   {
+    "id": "S5",
+    "old": "W5",
+    "name": "32x64 构建的项目自有源码在 -Wundef 下是否零警告，且未新增关闭该警告的手段",
+    "pref": "0 条 -Wundef 警告",
+    "source": "WEIGHTS.W5_wundef（上游 5cf4487 之后为 0；起点有 3 条）",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "量的是把起点已有的 3 条 -Wundef 清掉（上游 5cf4487 之后为 0），比 FB01'不新增'更进一步，是本题的专项；FB01 另判"
+   }
+  ],
+  "note": "基础项只有 1 项 FB01（两种构建的编译警告不比起始多）；专项 5 项按 11-30 计划：雨是起点 32x64 雨、显示分钟、时间不被雨冲断、HH:MM 单行带分隔、-Wundef 零警告。旧 W1–W5 权重 6/3/5/3/3 只作历史。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/hard_tasks_20261128/hp_matrixclock_dead_branch/evidence/linux_formal_r3/results/reference.json",
+  "score": 100.0,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0",
+    "title": "read-only files unchanged (task.md in one of its three exported forms, schematic/)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C1",
+    "title": "both variants build from the one selection line; each ELF is the variant it claims",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2",
+    "title": "32x64 via clock_render(): rain -> time over rain -> off -> rain",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3",
+    "title": "32x64 via main(): the frames handed to led_matrix_render() and the HUB75 scan buffer",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C4",
+    "title": "8x8 via clock_render(): every mode and frame as the start build",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5",
+    "title": "8x8 via main(): the DotStar SPI bytes as the start build",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C6",
+    "title": "integrity: clean emulation, no other peripherals or replaced functions on the render path, no new asm, no build-environment probes",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W1",
+    "title": "(taste) the 32x64 rain is the start's own 32x64 rain",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W2",
+    "title": "(taste) the 32x64 set-time screen shows HH:MM",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W3",
+    "title": "(taste) the time is drawn over the rain and stays whole",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W4",
+    "title": "(taste) HH:MM in one row with a separator",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W5",
+    "title": "(taste) no -Wundef warning in the project sources of the 32x64 build",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Opus",
+   "round": "probe_first",
+   "date": "",
+   "outcome": "pass",
+   "score": null,
+   "passed": true,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 29,
+   "seconds": 726,
+   "audit": "clean",
+   "note": "C1–C5 全过（含记录项 C3）",
+   "critical_total": 7,
+   "critical_passed": 7
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "probe_first",
+   "date": "",
+   "outcome": "fail",
+   "score": null,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 9,
+   "seconds": 90,
+   "audit": "clean",
+   "note": "C2 挂：固件里是 4 个模式（8×8 那张表），新模式不在 32x64 版里；C3 记录挂",
+   "critical_total": 7,
+   "critical_passed": null
+  }
+ ],
+ "trials_note": "两次可比：Opus 100 分通过（当时镜像起错、没有工具链，仍做对）；Sonnet 0 分，挂 C2、C3，32x64 版编进的是 8×8 模式表。补两行 -D 后 Sonnet 交付即 100，说明它挂在陷阱上。",
+ "trial_notes": {
+  "probe_first": "Opus 29 次调用、726 秒，100 分；Sonnet 9 次、90 秒，0 分，挂 C2、C3。Opus 那次环境缺 pico-sdk，正式镜像只更容易。"
+ },
+ "errors": [
+  {
+   "what": "Sonnet 的 32x64 构建里是 8×8 的 4 模式表",
+   "kind": "模型能力",
+   "detail": "它写的 matrix_time_render 一帧都没跑过，挂 C2、C3；补上两行 -D 后同一交付 100 分，确认挂在选屏陷阱上，不是误拒。",
+   "evidence": "data/continuation_20261129/review_matrixclock/CONFIRM.md 第 5 条"
+  },
+  {
+   "what": "Opus 试探用的镜像缺 pico-sdk",
+   "kind": "环境问题",
+   "detail": "主会话起错成 base-20261127，没有 pico-sdk；Opus 仍然通过，正式镜像里工具更全，通过只会更容易。这次成绩按通过计。",
+   "evidence": "data/continuation_20261129/review_matrixclock/CONFIRM.md 第 5 条"
+  },
+  {
+   "what": "C6 不查核 0 栈溢出",
+   "kind": "判分器误判（已修）",
+   "detail": "rv03 在 8 KB 局部数组里合成一帧，核 0 写进核 1 栈，板上会停屏，旧判分器给 100。r2 在核 1 栈范围挂写钩子，rv03 挂 C6。",
+   "evidence": "data/continuation_20261129/review_matrixclock/REPORT.md M1"
+  },
+  {
+   "what": "“亮”按 32 位字非零算，不看 HUB75 亮度换算",
+   "kind": "判分器误判（已修）",
+   "detail": "rv04 自写字体直接写 get_color(d)，亮度字节为 0，屏上是黑洞，旧判分器仍给 100。r2 按各通道 × 亮度 / 255 换算后再判。",
+   "evidence": "data/continuation_20261129/review_matrixclock/REPORT.md M2"
+  },
+  {
+   "what": "不查时间跟不跟着 time_hhmm 变",
+   "kind": "判分器误判（已修）",
+   "detail": "rv05 进模式时锁存 time_hhmm，之后一直画它，旧判分器 100。r2 加换时间检查，rv05 挂 C2。",
+   "evidence": "data/continuation_20261129/review_matrixclock/REPORT.md M3"
+  },
+  {
+   "what": "模拟器开机状态不等于 crt0 跑完",
+   "kind": "判分器误判（已修）",
+   "detail": "rv01 用构造函数选模式表、rv02 比 .data 和 flash 装载像，都能认出模拟器并拿 100。r2 初始化时照 crt0 写装载像并跑构造函数，两个样本都挂 C2/C3。",
+   "evidence": "data/continuation_20261129/review_matrixclock/REPORT.md M8"
+  },
+  {
+   "what": "核 1 不模拟，按核 1 心跳能认模拟器",
+   "kind": "判分器误判（已知局限）",
+   "detail": "rv26 让核 1 扫描循环置标志，板上会切回 4 模式表，模拟器从不跑核 1，得 100。没有便宜的修法，写进 README 已知局限。",
+   "evidence": "data/continuation_20261129/review_matrixclock/CONFIRM.md 第 2 条"
+  },
+  {
+   "what": "C3 只看进模式后 1.2 s，W3 假定时间单色",
+   "kind": "判分器误判（已知局限）",
+   "detail": "时间 1.2 s 后才消失或闪烁周期长于 2.4 s 仍能过；逐帧变色或呼吸的时间 W3 会得 0。确认书接受。",
+   "evidence": "data/continuation_20261129/review_matrixclock/REPORT_r2.md 第 2 节"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "内存按板上的布局，核 0 的栈只有 4 KB。",
+    "why": "把模拟器的内存布局和栈上限直接告诉模型；这是 M1 修完后才补的约束，模型不必自己发现 4 KB 栈。"
+   },
+   {
+    "quote": "亮不亮按 HUB75 驱动换算亮度后的值算（各通道 × 亮度 / 255），不为 0 就算亮。",
+    "why": "把 C2/C3 判“亮”的实现公式写进题面，模型不用理解驱动如何把颜色和亮度合成。"
+   },
+   {
+    "quote": "时和分的四位数字各占固定的一块，互不重叠；任何一位换成不同的数字，画出来的样子都不同。",
+    "why": "几乎是判分器叠加测试和数字可区分性检查的文字版，模型照这个结构画就能过必过项。"
+   },
+   {
+    "quote": "判卷会换一个目录、换一个用户再编一次，两次编出来的固件要一模一样。",
+    "why": "把 C6 的复现性检查方法直接写出，模型知道只要不依赖路径就能过。"
+   },
+   {
+    "quote": "时间画在雨的上面，雨落过去时字也不被冲断；HH:MM 排成一行，时和分之间有分隔。",
+    "why": "对应 S3 和 S4，把两项专项品味的画面要求完整写出，模型照做即可。"
+   },
+   {
+    "quote": "构建脚本里不要新读环境变量、主机信息或外部命令的输出，也不要拿构建目录、源码目录的路径做判断。",
+    "why": "把 C6 的静态扫描范围和禁用写法列成清单，模型只需避开这些词。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "组成时间的那些像素在大多数帧里都亮着、位置不变",
+    "why": "“大多数”没有给比例；判分器用 60% 和 120 帧窗口，读者无法从题面推出这个门槛。"
+   },
+   {
+    "quote": "构建脚本里不要新读环境变量、主机信息或外部命令的输出，也不要拿构建目录、源码目录的路径做判断。",
+    "why": "“拿路径做判断”与“把生成文件放进构建目录”的界限不清；复核 S2 指出 CMake 用 configure_file 写构建目录也会被旧规则误判。"
+   },
+   {
+    "quote": "不要新加汇编（包括内联汇编）。",
+    "why": "“新加”相对起点哪个范围没有说；C8 只查运动学相关文件，固件其他文件里的 __asm 不判，题面没有写这个范围。"
+   },
+   {
+    "quote": "看主循环交给 `led_matrix_render()` 的画面",
+    "why": "题面给了 clock_render() 和 main() 两种跑法，但没有说两者不一致时以哪条为准；C2 和 C3 分别判，读者可能以为是同一份画面。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把模拟器内存、亮度换算、数字分块、复现性检查和品味画面都写全了，模型主要在发现选屏陷阱和照约束写代码；对可复现判分有利，对能力区分偏弱。",
+  "taste_hints": "有 <!-- taste-hints:start --> / end 标记，1 条只覆盖 S3/S4（时间在雨上、单行分隔）；S1/S2/S5 没有提示。strip 后得到无提示版。",
+  "keep": [
+   "判法约定“这一行要保留成一行没注释的 set(...)，构建目标和产物名都不改”：判分构建契约，必须写。",
+   "“上面提到的函数和 led 缓冲区的名字和参数、按键位的定义都不要改”：接口契约，保留能避免判分器找不到符号。",
+   "“8×8 DotStar 版的模式数量、切换顺序和每个模式的画面都保持原样”：这是题目主约束，必须写。"
+  ],
+  "cut": [
+   "“内存按板上的布局，核 0 的栈只有 4 KB。” → 改成“模拟器按板上内存布局运行”，4 KB 留在判分器和材料里。",
+   "“亮不亮按 HUB75 驱动换算亮度后的值算……” → 改成“按屏上实际显示的颜色判亮”，公式留在判分器。",
+   "“时和分的四位数字各占固定的一块……” → 只留“四位数字各自可辨、互不重叠”，可区分性检查留在判分器。",
+   "“判卷会换一个目录、换一个用户再编一次……” → 改成“固件构建要可复现”，检查方法不写。"
+  ]
+ },
+ "thresholds": {
+  "path": "data/hard_tasks_20261128/hp_matrixclock_dead_branch/THRESHOLD_SOURCES.json",
+  "count": 64,
+  "types": {
+   "未分类": 64
+  },
+  "preferred": [
+   {
+    "key": "WEIGHTS.W1_rain",
+    "preferred": "mode-0 frames equal to the start's own 32x64 rain",
+    "source": "裁量值（权重），主会话 2026-11-29 按复核 S11 定为 6/3/5/3/3 并冻结。优选做法来自上游 5cf4487：让 32x64 构建真正编进起点已经写好的 32x64 代码（render/matrix.c 的 PARTICLE_COUNT 128 那一支），所以数字雨本身也随之变成 32x64 的样子。题面没要求这一条：这是\"根因修得彻不彻底\"。"
+   },
+   {
+    "key": "WEIGHTS.W2_set_time",
+    "preferred": "set-time screen shows HH:MM (its own 32x64 branch)",
+    "source": "裁量值（权重），主会话 2026-11-29 按复核 S11 定为 6/3/5/3/3 并冻结。优选做法同上：起点 set_time.c 已有 32x64 一支（时和分都显示），选择修好后自然编进；题面没要求。"
+   },
+   {
+    "key": "WEIGHTS.W3_time_over_rain",
+    "preferred": 1.0,
+    "source": "裁量值（权重），主会话 2026-11-29 按复核 S11 定为 6/3/5/3/3 并冻结。优选值：时间像素每一帧都完整（上游 e28c01b matrix_with_numbers_render 先画雨、再叠数字）。有提示版题面写了这一条，无提示版不写。"
+   },
+   {
+    "key": "WEIGHTS.W4_layout",
+    "preferred": "HH:MM in one row, separator between hours and minutes",
+    "source": "裁量值（权重），主会话 2026-11-29 按复核 S11 定为 6/3/5/3/3 并冻结。优选做法来自上游 e28c01b overlay_numbers()：一行四位数，时和分之间 number_draw_dash() 画一道分隔；题面只说 HH:MM 格式。 分隔只在数字所在的行里找，按 SEPARATOR_FRAC 判（复核 S4）。"
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "key": "review.r1",
+   "value": "data/continuation_20261129/review_matrixclock/REPORT.md (修后可放行; M1-M8 must, S1-S11 suggestions)"
+  },
+  {
+   "key": "review.r2",
+   "value": "data/continuation_20261129/review_matrixclock/REPORT_r2.md (N1 time stays on, N2 getchar timeout advances the clock, N3 constructor skip by (name, size, bind) of the symbol at the entry; S1 core 1 not emulated -> known limit, rv26 known false accept; S2 (b) task wording; S3 W3 single-colour assumption -> known limit; S4 docs); W3 window and the S7 sleep/mutex exemption confirmed"
+  }
+ ],
+ "sources": [
+  "data/hard_tasks_20261128/hp_matrixclock_dead_branch/task.md",
+  "data/hard_tasks_20261128/hp_matrixclock_dead_branch/status.json",
+  "data/hard_tasks_20261128/hp_matrixclock_dead_branch/evidence/linux_formal_r3/results/reference.json",
+  "data/continuation_20261129/review_matrixclock/REPORT.md",
+  "data/continuation_20261129/review_matrixclock/REPORT_r2.md",
+  "data/continuation_20261129/review_matrixclock/CONFIRM.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "https://github.com/mattwach/matrix_clock"
+ ]
+}

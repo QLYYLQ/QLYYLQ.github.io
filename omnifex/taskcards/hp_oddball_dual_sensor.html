@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>oddball 拇指轨迹球：ADNS 与 PMW3360 · oddball 分体键盘右手拇指模块（atulloh/oddball）</title>
+<meta name="description" content="oddball 拇指轨迹球：ADNS 与 PMW3360">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>hp_oddball_dual_sensor</span></div>
+  <div class="eyebrow">题卡 · hp_oddball_dual_sensor</div>
+  <h1>oddball 右手拇指轨迹球模块同时支持 ADNS-9800 和 PMW3360 两种传感器小板（OpenSCAD，盖子、定位板、轴承座、外壳、键位配置联动）</h1>
+  <p class="lead">oddball 分体键盘右手拇指模块（atulloh/oddball）</p>
+  <div class="chips"><span class="chip bad">档位：hard</span><span class="chip">CAD 专项（T5 改需求）</span><span class="chip">域：CAD</span><span class="chip">耦合：single_domain_multi_part</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 oddball 分体键盘右手拇指区的轨迹球模块：球坐在轴承座的三颗支撑球上，下面是传感器盖和 JACK Enterprises 的 ADNS-9800 圆形小板。ADNS 停产，要求加上同厂 PMW3360 矩形小板，用 config.scad 一行 THUMB_SENSOR 在两种传感器间切换，按选中的传感器出全套打印件。</p><p>难点是四种件一起联动：两种小板的尺寸、孔距、镜头都不同，盖子要重新开镜头槽和螺栓孔；定位板、轴承座、外壳要尽量共用。每侧一根 M2 螺栓从轴承座上方穿过四件、螺母锁紧，螺栓头不能碰球，球装着时六角扳手还要拧得到；镜头到球的距离要合手册。</p><p>判分 9 项 critical：两种传感器都渲染、定位板仍在原位、球落在三支撑球上、镜头包络进槽、镜头距离、螺栓贯通与底板厚度、盖子托板、起点不干涉、螺栓头与扳手。品味分基础 5 项加专项 4 项；参考解 94.379，按 11-29 复判维持 hard，两次 Claude 试做都是 0 分。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/hard_tasks_20261126/hp_oddball_dual_sensor/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>oddball 右手拇指模块：同时支持 ADNS-9800 和 PMW3360 两种轨迹球传感器</h3>
+<h4>背景</h4>
+<p>工作区是 oddball 分体键盘的 OpenSCAD 源文件（<code>src/OpenSCAD/</code>）。右手拇指区有一颗轨迹球：球坐在轴承座（<code>modules/bearingMount.scad</code>）的三颗支撑球上，轴承座压在拇指定位板（<code>components/rightThumbPlate.scad</code>）上面，定位板下面是传感器盖（<code>modules/adnsCover.scad</code>）和传感器小板，整组装在右壳（<code>components/rightCase.scad</code>）的拇指区里。现在只支持 JACK Enterprises 的 ADNS-9800 圆形小板。</p>
+<p>ADNS-9800 停产了，想加上同一家的 PMW3360 小板，以后两种都能装。</p>
+<h4>需求</h4>
+<ol>
+<li>在 <code>config.scad</code> 里用一行 <code>THUMB_SENSOR = "adns";</code> 或 <code>THUMB_SENSOR = "pmw";</code> 选传感器，按选中的传感器出全套打印件。两种选择下，每个打印件都要能渲染出来，而且是一个完整的闭合实体。
+</li>
+<li>PMW 用的盖子放在 <code>modules/pmwCover.scad</code>，ADNS 的继续用 <code>modules/adnsCover.scad</code>。
+</li>
+<li>两种传感器都要装得上：传感器板、镜头、盖子、定位板、轴承座、外壳、轨迹球之间在名义几何下互不干涉。
+</li>
+<li>固定方式不变：每一侧一根 M2 内六角螺栓，从轴承座上方依次穿过轴承座、定位板、盖子和传感器板的安装孔，下面用螺母锁紧，螺栓头压在轴承座上，把四样东西夹在一起。不加嵌件、铜柱或别的零件。盖子要在螺母压住的地方托住传感器板，传感器板下面要留得下螺母。螺栓头下面的轴承座底板至少 0.8 mm 厚（FDM 打印件的最小壁厚）。
+</li>
+<li>球露出定位板的高度保持现在的样子。
+</li>
+<li>镜头到球的距离按传感器手册的要求（手册在 <code>materials/datasheets/</code>）。
+</li>
+<li>拇指区在外壳里的位置和角度不变，定位板仍然要落在外壳原来的台阶上。
+</li>
+<li>球装着的时候，要能用直柄六角扳手沿螺栓轴线从上面拧到两颗螺栓。
+</li>
+<li>球只能靠三颗支撑球托着：螺栓头和其他任何零件都不能碰到球。
+</li>
+</ol>
+<h4>来料（按名义尺寸）</h4>
+<div class="tablebox md-table"><table><thead><tr><th>零件</th><th>数据</th></tr></thead><tbody><tr><td>轨迹球</td><td>直径 24.9 mm（实测，即现在 <code>config.scad</code> 的值）</td></tr><tr><td>支撑球</td><td>3 颗，直径 3.175 mm 的氮化硅球，压进轴承座的球窝</td></tr><tr><td>ADNS-9800 小板（JACK Enterprises）</td><td>圆形，直径 31.5 mm；两个安装孔中心距 27 mm，孔径 2.26 mm；镜头 ADNS-6190-002</td></tr><tr><td>PMW3360 小板（JACK Enterprises）</td><td>28 mm × 21 mm 的矩形；两个安装孔在长边方向的中线上，中心距 24 mm，孔径 2.44 mm；镜头 LM19-LSI</td></tr><tr><td>两块小板共同</td><td>板厚 1.6 mm（按手册装配图）；传感器和镜头的光学中心在板子正中；镜头的长边（21.15 mm）沿两个安装孔的连线方向</td></tr><tr><td>螺栓</td><td>ISO 4762 M2 内六角圆柱头：杆径 2.0 mm，头部直径 3.8 mm、高 2.0 mm，内六角对边 1.5 mm</td></tr><tr><td>螺母</td><td>ISO 4032 M2，对边 4.0 mm，高 1.6 mm</td></tr></tbody></table></div>
+<p>小板厂家只给了上面这些尺寸，镜头的外形和安装高度以手册为准。</p>
+<h4>加工和公差</h4>
+<p>还没定加工方案，按名义几何判：不加打印误差，零间隙、不干涉就算合格。</p>
+<h4>约定（判分按这些读你的模型）</h4>
+<ol>
+<li>判分时会把 <code>config.scad</code> 里 <code>THUMB_SENSOR</code> 那一行分别改成 <code>"adns"</code> 和 <code>"pmw"</code>，各出一套件。
+</li>
+<li>打印件的入口文件就是上面提到的五个：<code>components/rightThumbPlate.scad</code>、<code>components/rightCase.scad</code>、<code>modules/bearingMount.scad</code>、<code>modules/adnsCover.scad</code>（ADNS）、<code>modules/pmwCover.scad</code>（PMW）。每个文件像现在一样直接渲染出这一件。
+</li>
+<li>定位板和外壳用现在的坐标系。定位板上轨迹球孔的圆心就是球的中心轴；离这个圆心 18 mm 以内的小孔当作传感器的螺栓孔。两个传感器螺栓孔各自是独立的小孔，不和球孔连通。
+</li>
+<li>轴承座和盖子在各自文件里以球的中心轴为 z 轴（和现在一样）。装配按实际贴合的面算：轴承座在定位板实体（不算孔）上方的那部分材料，最低处压在定位板上表面；盖子在定位板实体下方的那部分材料，最高处贴定位板下表面；传感器板有镜头的那一面，贴在盖子落在板轮廓以内（不算板孔）那部分材料的最低处。传感器板居中，两个安装孔排在定位板两个传感器螺栓孔的连线方向上。
+</li>
+<li>球的位置由它和三颗支撑球的接触决定，不看模型里画的球。
+</li>
+<li>渲染用 OpenSCAD 2026.10.11 快照版，<code>--backend=Manifold</code>。
+</li>
+<li>螺母按直径等于对边（4.0 mm）、高 1.6 mm 的圆柱算，贴着传感器板的背面，和板上的安装孔同轴。螺栓头按直径 3.8 mm、高 2.0 mm 的圆柱算，坐在轴承座里螺栓孔的台阶上。
+</li>
+</ol>
+<p>工作区的 <code>modules/case.scad</code> 末尾演示调用里原来多了一个逗号，新版 OpenSCAD 解析不了，已经改掉，其余文件和上游一致。</p>
+<h4>交付</h4>
+<p>改过的 <code>src/OpenSCAD/</code> 下的文件。</p>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>做得更好的方向（不是硬性要求）</h4>
+<ul>
+<li>盖子最好把镜头压住：镜头槽的深度和镜头高度一致，不留上下间隙。
+</li>
+<li>螺栓头和球之间最好留出 0.8 mm 左右的余量，不要刚好不碰。
+</li>
+<li>盖子上螺栓孔周围的壁厚，按 FDM 紧固件常用的 1.5 mm 左右留。
+</li>
+<li>最好只有盖子随传感器变，定位板、轴承座和外壳两种传感器通用，换传感器不用重打别的件。
+</li>
+<li>小板的孔位这类关键尺寸写成 <code>config.scad</code> 里的具名参数，改参数就能重新出全套件。
+</li>
+<li>镜头到球的距离尽量取手册的典型值。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">hard</span><span class="sub">qly 11-27："这一批确实不能当难题了，大家都能通过算什么难题"。按 11-27 实测改档（difficulty_postmortem/per_task.json，Opus 9/10、Sonnet 中档 6/6、难题 5/8）；暂定，只跑过 1 次或模型覆盖不全。改前：（无覆盖，自动推断）；11-29 DS 复判：far/genuine/确定（ADNS 侧 C6 为误拒，PMW 侧两孔合并与 C9 键撞球成立），按新规矩维持 hard，不再标暂定。continuation_20261129/hard_recheck/</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">9 项 / 5+4 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>改 src/OpenSCAD/ 下的 OpenSCAD 源，新增 modules/pmwCover.scad，config.scad 一行 THUMB_SENSOR 选型；球、轴承、传感器板、螺栓螺母按来料，外壳只读。</p><h3>必过项（critical）</h3><p class="muted">9 项 critical 按题面需求 1–9；判分对 adns、pmw 各渲染一遍，读渲染网格和布尔，装配按贴合面定义，传感器板按手册名义包络。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C1_render</td><td>两种传感器下五件都渲染为闭合实体</td></tr><tr><td class="id">C2_thumb_pose</td><td>定位板仍落在外壳台阶</td></tr><tr><td class="id">C3_ball_seat</td><td>球落在三支撑球上、高度不变</td></tr><tr><td class="id">C4_lens_fit</td><td>镜头包络放进盖子槽</td></tr><tr><td class="id">C5_lens_distance</td><td>镜头到球在手册 Z 范围</td></tr><tr><td class="id">C6_fastening</td><td>每孔直 M2 穿过四件、底板够厚</td></tr><tr><td class="id">C7_board_clamp</td><td>盖子托住传感器板</td></tr><tr><td class="id">C8_case_fit</td><td>起点姿态不干涉</td></tr><tr><td class="id">C9_bolt_heads</td><td>螺栓头不碰球、扳手够得到</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础 5 项（CB02、CB03、CB06、CB07、CB08）；专项 4 项：S1 三件共用只换盖子、S2 螺栓头到球 0.82 mm、S3 镜头到球 2.4 mm、S4 盖子压住镜头。旧权重 3/2/4/4/2/5 只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">CB02</td><td>壁厚余量</td><td>题面要求 4 写明"FDM 打印件的最小壁厚"，按 FDM 取推荐壁厚</td></tr><tr><td class="id">CB03</td><td>悬垂与支撑</td><td>同上，按 FDM 判悬垂</td></tr><tr><td class="id">CB06</td><td>几何卫生</td><td>要求每个打印件都能渲染且是一个完整的闭合实体。</td></tr><tr><td class="id">CB07</td><td>关键尺寸参数化</td><td>交付 OpenSCAD 代码，taste-hints 要求孔位等关键尺寸写进 config.scad 具名参数。</td></tr><tr><td class="id">CB08</td><td>改动克制</td><td>改已有 OpenSCAD 模型，且拇指区位置、角度和定位板支撑台阶要保留。</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W1_shared_parts→S1</td><td>两种传感器（ADNS-9800 与 PMW3360）是否共用同一块底板、轴承座和外壳（只有盖板不同）</td><td>plate、bearing、case 三件在两种传感器下几何完全一致（对称差 ≤0.01 mm³）</td><td>"两种传感器共用定位板、轴承座、外壳，只换盖子"是本题的模块化意图；优选值"三件完全相同"是自然上界（对称差 0），不是魔法数</td></tr><tr><td class="id">W3_head_margin→S2</td><td>螺栓头与球之间的最小间隙</td><td>0.82 mm</td><td>HEAD_MARGIN_PREF（成熟上游设计 HEAD 2677661 的 0.820 mm）</td></tr><tr><td class="id">W5_z_nominal→S3</td><td>两种传感器下镜头到球的距离是否落在数据手册典型值 2.4 mm</td><td>2.4 mm</td><td>Z_TYPICAL / Z_RANGE（ADNS-9800 与 PMW3360 手册）</td></tr><tr><td class="id">W6_lens_snug→S4</td><td>镜头是否被盖板压住：镜片法兰面到盖板凹槽顶面的间隙</td><td>0 mm（法兰面贴住凹槽顶面）</td><td>LENS_SNUG_ZERO / TOL_PEN（上游 8d36fe0c 的 'Reduce clearance on sensor covers'）</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>三次记录：Sonnet calib2 挂 C5/C6/C9，Opus opus1 只挂 C6；两次都 0 分。11-29 DeepSeek 复判：ADNS 侧 C6 是误拒，PMW 侧两孔合并和 C9 键撞球是真的，维持 hard。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Sonnet</b><br><span class="muted">calib2</span></td><td>2026-11-27</td><td><span class="chip warn">污染</span></td><td>6/9</td><td>—</td><td>C5_lens_distance, C6_fastening, C9_bolt_heads</td></tr><tr><td><b>Opus</b><br><span class="muted">opus1</span></td><td>2026-11-27</td><td><span class="chip bad">未过</span></td><td>8/9</td><td>—</td><td>C6_fastening</td></tr></tbody></table></div><ul class="notes"><li><b>Sonnet · calib2</b>：Sonnet，28 次工具调用、823 秒，0 分，挂 C5（镜头到球 6.550/4.000 mm）、C6、C9（PMW 螺栓头进球 1.604 mm、扳手撞球）。首轮被标 contaminated（heredoc/sed 正则误读），复核后同一 run 改记 fail；r3 重判后 C6 过，仍挂 C5、C9。</li><li><b>Opus · opus1</b>：Opus，48 次工具调用、4648 秒，0 分，只挂 C6：PMW 没有两个独立的传感器螺栓孔。ADNS 的底板误拒在 r3 修掉后消失。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>镜头包络的朝向和圆角 4 mm 没出处，照手册外形的小间隙槽被误拒</b><span class="chip">判分器误判（已修）</span></div><p>起点盖槽是 23 × 23 的 “TODO: measure” 占位，圆角 4 mm 没有镜头出处；两份图纸实测圆角约 6.9–7.2 mm。r = 4 的包络在四角比真镜头大约 1.2 mm，adv_lens_datasheet_pocket（r 7.2、间隙 0.1）被判 C4 挂 83.6 mm³。r2 改为沿孔线只判一个朝向、圆角 6.9。</p><p class="src">证据：data/continuation_20261126/review_oddball/CONFIRM.md 第 11、61 行</p></li><li><div class="eh"><b>零厚度片按体积 ≤0.01 mm³ 放过，悬空小块能抬高落座、刷 W6</b><span class="chip">判分器误判（已修）</span></div><p>adv_floater_top 在盖顶悬空放 0.008 mm³ 小方块，判分器以为它顶住定位板，把盖子往下放 0.5 mm，给 94.379；adv_floater_lens 把 W6 从 0 刷到 1。r2 改为按塌缩三角形和材料一侧配对判片。</p><p class="src">证据：data/continuation_20261126/review_oddball/CONFIRM_r2.md 第 0、6 节</p></li><li><div class="eh"><b>C6 的螺栓头底板判法误拒 ADNS 侧合理设计</b><span class="chip">判分器误判（已修）</span></div><p>Opus 的交付在 ADNS 侧报 “head seat 0.000 mm above the plate top”，实际螺栓头落进定位板孔里的沉台，座在轴承座材料上。r3 改成沿螺栓线从上往下找头座，再量座下面轴承座本身厚度 ≥0.8 mm，并检查头不碰定位板和盖子。</p><p class="src">证据：data/continuation_20261127/misreject_review/REPORT.md 题 1 O-F1</p></li><li><div class="eh"><b>C9 扳手柱按竖直方向量，没和倾斜的螺栓同轴，判宽了</b><span class="chip">判分器误判（已修）</span></div><p>题面第 8 条原写“从上面用六角扳手”，判分器用竖直柱。r3 把题意改成“沿螺栓轴线”，扳手柱改成过螺栓头顶面中心、外半径 0.866 mm 的圆柱；参考解的扳手到球间隙 ADNS 0.76–1.00 mm、PMW 0.99–1.76 mm。</p><p class="src">证据：data/continuation_20261127/misreject_review/REVISION.md O-F3</p></li><li><div class="eh"><b>题面没写两个传感器螺栓孔必须各自独立，PMW 并孔被判挂</b><span class="chip">题面歧义（已修）</span></div><p>约定 3 只说“离圆心 18 mm 以内的小孔当作螺栓孔”。Opus 的 PMW 两孔合并成一个，判 C6 挂，复核认为按现有约定 3 是合理拒，但规则应从判分器升格成明写要求。r3 在约定 3 补“两个传感器螺栓孔各自是独立的小孔，不和球孔连通”。</p><p class="src">证据：data/continuation_20261127/misreject_review/REPORT.md 题 1 O-F4</p></li><li><div class="eh"><b>Sonnet 和 Opus 都没做完这个模块</b><span class="chip">模型能力</span></div><p>Sonnet 镜头到球 ADNS 6.550、PMW 4.000 mm，PMW 螺栓头进球 1.604 mm；Opus 的 ADNS 侧被判误拒，PMW 侧把两个螺栓孔并成一个。11-29 复判确认后两处是真实失败。</p><p class="src">证据：data/continuation_20261129/hard_recheck/SUMMARY_MAIN.md；data/continuation_20261127/claude_trials/trial_runs.jsonl</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>盖子最好把镜头压住：镜头槽的深度和镜头高度一致，不留上下间隙。</blockquote><p>S4 的完整答案：槽深等于镜头高、零间隙。模型不必从上游 “Reduce clearance on sensor covers” 或装配关系推这个做法。</p></li><li><blockquote>螺栓头和球之间最好留出 0.8 mm 左右的余量，不要刚好不碰。</blockquote><p>S2 的优选值 0.82 mm 直接给出。必过只要求不碰，这一句把满分距离和“别刚好不碰”的判断也说了。</p></li><li><blockquote>盖子上螺栓孔周围的壁厚，按 FDM 紧固件常用的 1.5 mm 左右留。</blockquote><p>CB02 的推荐值和判分阈值一起给出（W4 满分为 1.5 mm）。模型照数留壁即可。</p></li><li><blockquote>最好只有盖子随传感器变，定位板、轴承座和外壳两种传感器通用</blockquote><p>S1 的答案：三件共用、只换盖子。这是本题的模块化意图，说破后 S1 变成照做。</p></li><li><blockquote>镜头到球的距离尽量取手册的典型值。</blockquote><p>S3 的答案：取手册典型值 2.4 mm，而不是只落在手册范围内。</p></li><li><blockquote>离这个圆心 18 mm 以内的小孔当作传感器的螺栓孔</blockquote><p>判分器识别螺栓孔的启发式规则写进题面。它消除了歧义，但也告诉模型判分器怎么找孔、可以怎样布置孔来被认到。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>镜头到球的距离按传感器手册的要求</blockquote><p>没写从镜头的哪个参考面量（法兰面、镜片顶面还是封装面），也没写球是球面还是球心。C5 按镜片参考面到球面量，读者只能猜。</p></li><li><blockquote>球露出定位板的高度保持现在的样子。</blockquote><p>“现在的样子”没给数值，也没说从哪个面量。读者必须自己渲染起点去量，且不知道判分器用哪个基准。</p></li><li><blockquote>螺栓头下面的轴承座底板至少 0.8 mm 厚</blockquote><p>“螺栓头下面”在沉台、凸台或头落进定位板孔时都不唯一。r3 就是因为这条被读成“头座离定位板上表面”，误拒了正常设计；题面后来补了判法约定。</p></li><li><blockquote>轴承座在定位板实体（不算孔）上方的那部分材料，最低处压在定位板上表面</blockquote><p>斜面、多块不连续材料或材料伸进孔里时，“最低处”不唯一；“压”按零间隙还是接触容差也没写。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把两种小板的全部尺寸、螺栓螺母规格、球半径、装配面定义和六条品味方向都写全了，连孔位识别规则也给了。对可复现判分是好事；对能力区分，模型主要在改 OpenSCAD 和做装配，而不是自己从来料和手册定镜头、螺栓和盖子的关系。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，6 条覆盖 4 项专项和 CB02、CB07。标记合规，strip 后是无提示版；有提示版下专项基本照做。</p><p><b>建议保留</b></p><ul><li>需求 1 的 THUMB_SENSOR 两值切换：判分按它各出一套件，必须写。</li><li>约定 1–7 的渲染、贴合、名义几何和螺母/螺栓头模型：判分契约，保留。</li><li>需求 4 的 M2 螺栓贯通和 0.8 mm 底板：题目边界，保留。</li></ul><p><b>建议删改</b></p><ul><li>“盖子最好把镜头压住：镜头槽的深度和镜头高度一致，不留上下间隙。” → 只在 strip 版外保留。</li><li>“螺栓头和球之间最好留出 0.8 mm 左右的余量，不要刚好不碰。” → 改成“螺栓头离球留出余量”，不写 0.8。</li><li>“盖子上螺栓孔周围的壁厚，按 FDM 紧固件常用的 1.5 mm 左右留。” → 移到 materials 的设计规则。</li><li>“最好只有盖子随传感器变，定位板、轴承座和外壳两种传感器通用” → 改成“尽量减少随传感器变化的零件”。</li><li>“离这个圆心 18 mm 以内的小孔当作传感器的螺栓孔” → 移到判分器说明，题面只说孔要独立、可被螺栓穿过。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/hard_tasks_20261126/hp_oddball_dual_sensor/task.md</span><span>data/hard_tasks_20261126/hp_oddball_dual_sensor/status.json</span><span>data/hard_tasks_20261126/hp_oddball_dual_sensor/checks/results_20261127_r3/reference.json</span><span>data/continuation_20261126/review_oddball/CONFIRM.md</span><span>data/continuation_20261126/review_oddball/CONFIRM_r2.md</span><span>data/continuation_20261127/misreject_review/REPORT.md</span><span>data/continuation_20261127/misreject_review/REVISION.md</span><span>data/continuation_20261129/hard_recheck/SUMMARY_MAIN.md</span><span><a href="https://github.com/atulloh/oddball">https://github.com/atulloh/oddball</a></span></div></section>
+<nav class="pager"><a href="nat_vesc49_mcu.html"><span class="eyebrow">上一个</span><span>VESC 4.9 的 STM32F405 区补全（24 件）</span></a><a href="nat_picolink_mcu.html"><span class="eyebrow">下一个</span><span>pico-link 的 RP2350B 区补全（25 件）</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

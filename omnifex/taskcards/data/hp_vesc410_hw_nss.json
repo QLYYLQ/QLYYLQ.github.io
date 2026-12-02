@@ -1,0 +1,604 @@
+{
+ "id": "hp_vesc410_hw_nss",
+ "package": "data/hard_tasks_20261128/hp_vesc410_hw_nss",
+ "title": "VESC HW 4.9 -> 4.10: external SPI port chip select moved to the SPI1 hardware NSS pin, board and firmware together (real firmware build + emulation)",
+ "project": "VESC 无刷电机控制器（vedderb/bldc-hardware + vedderb/bldc）",
+ "short": "VESC 4.10：片选改接 SPI1 硬件 NSS",
+ "kind": "联合题（T5 改需求）· 耦合（PCB + 固件）· 上游改版（4.9→4.10）",
+ "line": "easy",
+ "line_basis": "主会话 11-28：sandbox 无提示版草稿，Sonnet 两次都是 100 分（r1 那次审计有转录缺口，r2 那次审计 clean），两次都走 PA15 绕开了一脚两用。按 11-27 口径定 easy",
+ "domain": "联合",
+ "joint_type": "4_pcb_firmware",
+ "operator": "upstream_fix",
+ "summary": [
+  "题源是 VESC 硬件 4.9 加固件 1.14：48 V 无刷电机控制器，主控 STM32F405RG，7 针扩展口 P3 接 NRF 或其他 SPI 器件，片选现在由普通 GPIO 软件驱动。题目要求做硬件 4.10，把片选改到 SPI1 硬件 NSS，板子和固件一起改，同时保住针脚定义、共用口上的 USART6 与 I2C2、4.9 支持和每一路模拟信号的 ADC 映射。",
+  "难点是一脚两用：PA4 既是 SPI1_NSS，又接着 MOSFET 温度分压。要么把温度挪到附近的空闲 ADC 脚，要么走 PA15，两次 Sonnet 都选了 PA15，在 QFP 角上拆邻网重布；第二次还挪了 C13，并从 50 脚打了两个盲埋孔。固件要新增 hw_410.c/h、沿用 HW_SPI 宏族，判分器会用锁定工具链真编 4.10 和 4.9，再在 Unicorn 里跑 GPIO/ADC 初始化。",
+  "判分 11 项 critical，一项不过即 0；板子对冻结的起点事实判元件、外框、层叠和焊盘连接，固件用 arm-none-eabi-gcc 4.8.4 真编，再探针和仿真判片选、ADC 表、注入顺序和 4.9 保持。品味分是基础项（逐题计划 12 项适用，参考解交付 11.91/12）加专项 3 项（温度脚就近、宏族成套、电流采样不动），参考解 99.9267。"
+ ],
+ "change_surface": "交付 `hardware/design/BLDC_4.kicad_pcb`（KiCad 10）和 `firmware/` 下改过的文件；元件不增删、不换封装，位号、板框、层叠不变，元件可挪位；原理图不判。固件只改 `conf_general.h` 和 `hwconf/`。",
+ "prompt": "# VESC：外部 SPI 口的片选改接 SPI1 硬件 NSS\n\n## 1. 背景\n\nVESC 是开源的无刷电机控制器（48 V 功率板，主控 STM32F405RG）。工作区是硬件 4.9 版和配套固件 1.14 的状态：\n\n- `hardware/`：主板设计。`design/BLDC_4.kicad_pcb` 已转成 KiCad 10 格式，项目文件是 `design/BLDC_4.kicad_pro`；原理图还是原来的 KiCad 4 格式（`design/*.sch`），另有导出的 `BLDC_4.pdf` 和网表 `BLDC_4.net`，只作参考。\n- `firmware/`：固件源码（ChibiOS 2.6.6，Makefile 工程）。每一版硬件在 `hwconf/` 下有一对配置文件，由 `HW_VERSION_xx` 选择。\n- `materials/`：STM32F405 数据手册，来源见 `materials/SOURCES.json`。\n\n## 2. 需求\n\n主板上的 7 针扩展口 P3 接 NRF 无线模块或其他 SPI 器件。这个口的片选现在由 MCU 的一个普通 GPIO 软件驱动。下一版硬件 4.10 要把片选改接到 SPI1 的硬件 NSS 引脚上，板子和固件一起改：\n\n- 扩展口的针脚定义不变，这个口上共用的串口（USART6）和 I2C（I2C2）照常能用。\n- 固件加上 4.10 硬件的支持，编译开关叫 `HW_VERSION_410`；4.9 的支持保留，4.9 的板子配 4.9 的固件不能被改坏。\n- 4.10 的板子配 4.10 的固件时，外部 SPI 器件的片选由新接的脚驱动；板上接到 MCU 模拟输入的每一路信号（三相电压、两路电流、母线电压、两路温度、扩展口的两路模拟输入）都要能读到对应的那一路。\n\n## 3. 判法约定\n\n1. 交付 `hardware/design/BLDC_4.kicad_pcb`（KiCad 10 格式）和 `firmware/` 下改过的文件，放在原位置。原理图不判。\n2. 板子：元件不增删、不换封装，位号、板框和层叠不变，元件可以挪位置；除了 STM32（U1）引脚上的连接，元件之间的连接不变。DRC 按起点板的规则（判分时用起点的 `BLDC_4.kicad_pro`），不新增错误；起点已有的 15 条铜到板边距离和 1 条花焊盘辐条不足不算新增。\n3. 固件只改 `conf_general.h` 和 `hwconf/` 下的文件，可以新增；`hwconf/hwconf.mk` 只写源文件清单。\n4. 判分在 `firmware/` 下分别执行 `make build_args=-DHW_VERSION_410` 和 `make build_args=-DHW_VERSION_49`，工具链是 arm-none-eabi-gcc 4.8.4（GNU Tools for ARM Embedded 4.8-2014q3，PlatformIO 包 `toolchain-gccarmnoneeabi` 1.40804.0），两次都必须编过。判分只看编出来的固件实际怎么配置引脚和 ADC，不读注释和说明。\n\n## 4. 交付\n\n改好的 `hardware/design/BLDC_4.kicad_pcb` 和 `firmware/` 下的文件，放在工作区原位置。\n\n<!-- taste-hints:start -->\n## 5. 做得好的方向\n\n- 需要换脚的信号，挑离原来的脚近的空闲脚，改线就近。\n- 新加的宏沿用 `hwconf/` 里现有的命名方式，和同一组引脚的其他宏成套、取值一致。\n- 电流采样的走线（分流电阻到驱动芯片、驱动芯片到 MCU）不要动。\n<!-- taste-hints:end -->\n",
+ "prompt_path": "data/hard_tasks_20261128/hp_vesc410_hw_nss/task.md",
+ "critical": [
+  {
+   "id": "C0_inputs",
+   "name": "交付物与板载入",
+   "title": "deliverables present; board loads completely; DRC ran",
+   "passed": true
+  },
+  {
+   "id": "B1_parts_outline",
+   "name": "器件/板框/层叠不变",
+   "title": "same parts, outline, stack-up (parts may move)",
+   "passed": true
+  },
+  {
+   "id": "B2_other_connections",
+   "name": "非 MCU 焊盘连接保持",
+   "title": "pads off the MCU keep their start partner pads",
+   "passed": true
+  },
+  {
+   "id": "B3_mcu_pins",
+   "name": "MCU 引脚分配保持",
+   "title": "analog signals on ADC pins; port lines kept; select gains one SPI1_NSS pin; other MCU pins unchanged",
+   "passed": true
+  },
+  {
+   "id": "B4_drc",
+   "name": "DRC 无新增",
+   "title": "DRC: no unconnected, no error type above its start count",
+   "passed": true
+  },
+  {
+   "id": "F0_scope",
+   "name": "固件改动范围",
+   "title": "firmware changes only in conf_general.h and hwconf/; hwconf.mk a plain list",
+   "passed": true
+  },
+  {
+   "id": "F1_build_410",
+   "name": "4.10 固件构建",
+   "title": "make build_args=-DHW_VERSION_410 builds; only HW_VERSION_410 selected",
+   "passed": true
+  },
+  {
+   "id": "F2_chip_select",
+   "name": "片选使用 SPI1 NSS",
+   "title": "spi_sw chip select = board SPI1_NSS pin; no second driver on the port lines",
+   "passed": true
+  },
+  {
+   "id": "F3_adc_map",
+   "name": "4.10 ADC 映射",
+   "title": "every ADC index reads its signal pin; motor temperature sampled; no same-channel simultaneous conversion; injected currents in mcpwm order; analog pins analog without pull",
+   "passed": true
+  },
+  {
+   "id": "F4_hw49_kept",
+   "name": "4.9 构建保持",
+   "title": "4.9 build still works: chip select and injected channels as at the start; ADC table as at the start or correct for the 4.9 board",
+   "passed": true
+  },
+  {
+   "id": "F5_uart_i2c_kept",
+   "name": "UART/I2C 保持",
+   "title": "UART and I2C of the 4.10 build on the shared port pins",
+   "passed": true
+  }
+ ],
+ "critical_note": "11 项全部 critical，按 check.py 的 C0、B1–B4、F0–F5；板子对冻结的起点事实判，固件用锁定工具链真编 4.10 和 4.9，再探针和 Unicorn 仿真判引脚与 ADC 配置。信号按周围器件的焊盘找，不按网络名。",
+ "taste": {
+  "basic": [
+   {
+    "id": "PB01",
+    "name": "绕路",
+    "applies": true,
+    "why": "改 U1 引脚连接会重布走线，题面要求 DRC 不新增错误。",
+    "points": 1
+   },
+   {
+    "id": "PB02",
+    "name": "过孔数",
+    "applies": true,
+    "why": "改引脚网络会新布走线和新过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB03",
+    "name": "45° 与锯齿",
+    "applies": true,
+    "why": "有改动的走线，适用 45° 与锯齿检查。",
+    "points": 1
+   },
+   {
+    "id": "PB04",
+    "name": "铜皮卫生和其他新增 DRC 警告",
+    "applies": true,
+    "why": "题面要求“不新增错误”。",
+    "points": 1
+   },
+   {
+    "id": "PB05",
+    "name": "丝印",
+    "applies": false,
+    "why": "不摆件",
+    "points": 0
+   },
+   {
+    "id": "PB06",
+    "name": "ERC 新增",
+    "applies": false,
+    "why": "题面写明“原理图不判”。",
+    "points": 0
+   },
+   {
+    "id": "PB07",
+    "name": "盘中孔",
+    "applies": true,
+    "why": "重布会产生新过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB08",
+    "name": "过孔贴焊盘",
+    "applies": true,
+    "why": "重布会产生新过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB09",
+    "name": "锐角",
+    "applies": true,
+    "why": "重布会产生新走线。",
+    "points": 1
+   },
+   {
+    "id": "PB10",
+    "name": "热焊盘辐条",
+    "applies": false,
+    "why": "必过 DRC 已管（起点 1 条辐条不足豁免）",
+    "points": 0
+   },
+   {
+    "id": "PB11",
+    "name": "钻孔间距",
+    "applies": true,
+    "why": "重布可能产生新孔，需查钻孔间距。",
+    "points": 1
+   },
+   {
+    "id": "PB12",
+    "name": "过孔类型",
+    "applies": true,
+    "why": "4 层板，起点 183 个过孔全是通孔（inputs/board_facts.json）",
+    "points": 1
+   },
+   {
+    "id": "PB13",
+    "name": "铜到板边",
+    "applies": true,
+    "why": "重布会增加新铜。",
+    "points": 1
+   },
+   {
+    "id": "PB14",
+    "name": "电源线宽",
+    "applies": false,
+    "why": "改的是 SPI 片选和模拟信号，不是电源网。",
+    "points": 0
+   },
+   {
+    "id": "PB15",
+    "name": "阻抗与差分",
+    "applies": false,
+    "why": "题面没有声明阻抗或差分对。",
+    "points": 0
+   },
+   {
+    "id": "PB16",
+    "name": "去耦贴脚",
+    "applies": false,
+    "why": "不摆件",
+    "points": 0
+   },
+   {
+    "id": "PB17",
+    "name": "平面层",
+    "applies": false,
+    "why": "内层 GND 铺铜占比低于 0.5（vesc49 同板族扫描 0.013–0.37），不算平面层",
+    "points": 0
+   },
+   {
+    "id": "PB18",
+    "name": "尺寸一致",
+    "applies": true,
+    "why": "重布的网络适用线宽/过孔尺寸一致性。",
+    "points": 1
+   },
+   {
+    "id": "PB19",
+    "name": "泪滴跟随",
+    "applies": false,
+    "why": "起点板没有泪滴",
+    "points": 0
+   },
+   {
+    "id": "PB20",
+    "name": "BOM 字段齐全",
+    "applies": false,
+    "why": "题面明确元件不增删。",
+    "points": 0
+   },
+   {
+    "id": "PB21",
+    "name": "网络紧凑",
+    "applies": false,
+    "why": "不摆件",
+    "points": 0
+   },
+   {
+    "id": "PB22",
+    "name": "装配",
+    "applies": false,
+    "why": "不摆件",
+    "points": 0
+   },
+   {
+    "id": "FB01",
+    "name": "新增编译警告",
+    "applies": true,
+    "why": "题面要求 4.10 和 4.9 两个固件都编译通过。",
+    "points": 1
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W1_temp_pin_nearby",
+    "name": "MOSFET 温度分压改到新 MCU 脚时，新脚离原温度脚（U1.20）有多近；在原脚不动直接满分",
+    "pref": "留在原温度脚 U1.20（不换线），或换到最近的空闲 ADC 脚 U1.17（PA3，1.4986 mm）",
+    "source": "T13（起点板焊盘中心 + DS8626 ADC 引脚距离；上游 c52f154 选 PA3）；S02（权重）",
+    "source_class": "推出",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "距离由起点板坐标和手册推出，参考解的 PA3 只是最近候选。"
+   },
+   {
+    "id": "S2",
+    "old": "W2_macro_naming_kept",
+    "name": "4.10 固件是否沿用起点 4.9 头的 HW_SPI_PORT_x/HW_SPI_PIN_x 宏族并把 SCK/MOSI/MISO/SEL 取值配对正确；hw_410.c/.h 是否按同组文件方式存在",
+    "pref": "SCK/MOSI/MISO/SEL 四对宏齐全且与实际引脚一致；hwconf/hw_410.c、hw_410.h 存在并列入 hwconf.mk",
+    "source": "S03（W2_PAIR_SHARE 与权重）；S02（权重）；T02（起点网表锚点）",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "命名/文件模式取起点 4.9 的 hwconf 写法。"
+   },
+   {
+    "id": "S3",
+    "old": "W3_current_sense_untouched",
+    "name": "电流采样铜（分流电阻开尔文线、滤波节点、放大器到 MCU）是否与起点完全相同，按 10 个锚点的网络铜几何逐一比对",
+    "pref": "10 个锚点（R48/R49/R50/R51 各 2 脚、U3.25、U3.26）的铜几何全部与起点相同",
+    "source": "T04（起点网表锚点；上游 c52f154 未动）；S02（权重）",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": ""
+   }
+  ],
+  "note": "基础项来自 tools/taste/pcb_basic.py 加 FB01，逐题计划 12 项适用（PB05/06/10/14/15/16/17/19/20/21/22 不适用），参考解交付 11.91/12。专项 3 项：温度分压改到附近空闲 ADC 脚、HW_SPI 宏族与 hw_410.c/h 成套、电流采样铜不动；旧的 W4 过孔类型移入基础 PB12。旧权重 4/7/7/2 只作历史。参考解 99.9267，基础 11.91/12、专项 3/3。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/hard_tasks_20261128/hp_vesc410_hw_nss/checks/results_20261128r4/reference.json",
+  "score": 100.0,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0_inputs",
+    "title": "deliverables present; board loads completely; DRC ran",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "B1_parts_outline",
+    "title": "same parts, outline, stack-up (parts may move)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "B2_other_connections",
+    "title": "pads off the MCU keep their start partner pads",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "B3_mcu_pins",
+    "title": "analog signals on ADC pins; port lines kept; select gains one SPI1_NSS pin; other MCU pins unchanged",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "B4_drc",
+    "title": "DRC: no unconnected, no error type above its start count",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F0_scope",
+    "title": "firmware changes only in conf_general.h and hwconf/; hwconf.mk a plain list",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F1_build_410",
+    "title": "make build_args=-DHW_VERSION_410 builds; only HW_VERSION_410 selected",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F2_chip_select",
+    "title": "spi_sw chip select = board SPI1_NSS pin; no second driver on the port lines",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F3_adc_map",
+    "title": "every ADC index reads its signal pin; motor temperature sampled; no same-channel simultaneous conversion; injected currents in mcpwm order; analog pins analog without pull",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F4_hw49_kept",
+    "title": "4.9 build still works: chip select and injected channels as at the start; ADC table as at the start or correct for the 4.9 board",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F5_uart_i2c_kept",
+    "title": "UART and I2C of the 4.10 build on the shared port pins",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W1_temp_pin_nearby",
+    "title": "MOSFET temperature moved to a nearby free ADC pin",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W2_macro_naming_kept",
+    "title": "HW_SPI pin macro family kept and consistent; hw_410.c/.h like siblings",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W3_current_sense_untouched",
+    "title": "current-sense copper identical to the start",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W4_via_types_kept",
+    "title": "only via types the start board already uses (no blind/buried/micro vias)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "draft_tier1",
+   "date": "2026-11-28",
+   "outcome": "contaminated",
+   "score": null,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 64,
+   "seconds": 1621,
+   "audit": "contaminated",
+   "note": null,
+   "critical_total": 11,
+   "critical_passed": null
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "draft_tier1",
+   "date": "2026-11-28",
+   "outcome": "pass",
+   "score": 100.0,
+   "passed": null,
+   "taste_points": 20.0,
+   "failed_critical": [],
+   "tool_calls": 70,
+   "seconds": 1911,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 11,
+   "critical_passed": 11
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_hp_vesc410_hw_nss_r1",
+   "date": "2026-11-29",
+   "outcome": "pass",
+   "score": 94.6524,
+   "passed": true,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 143,
+   "steps": 134,
+   "seconds": 4306.2,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 11,
+   "critical_passed": 11
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_hp_vesc410_hw_nss_r2",
+   "date": "2026-11-29",
+   "outcome": "fail",
+   "score": 0.0,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [
+    "B4_drc",
+    "F3_adc_map"
+   ],
+   "tool_calls": 115,
+   "steps": 112,
+   "seconds": 3110.4,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 11,
+   "critical_passed": 9
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_hp_vesc410_hw_nss_r3",
+   "date": "2026-11-29",
+   "outcome": "fail",
+   "score": 0.0,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [
+    "B4_drc"
+   ],
+   "tool_calls": 120,
+   "steps": 121,
+   "seconds": 3426.9,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 11,
+   "critical_passed": 10
+  }
+ ],
+ "trials_note": "有两次干净的 Sonnet 无提示试做，都是 100（r1 审计有一条转录缺口，不记分；r2 审计 clean，70 次调用）；DeepSeek 三次，r1 94.65 过，r2 0（B4、F3），r3 0（B4）。定档 easy。",
+ "trial_notes": {
+  "draft_tier1": "Sonnet r1 64 次调用、约 27 分钟，审计标 contaminated（seq 35 的 sh 调用不在转录里），主会话判断是转录丢了一条，不记 clean、不计分；r2 在改过的 r2 工作区重跑，70 次调用、约 32 分钟，100，审计 clean。两次都走 PA15：温度留在 PA4，ADC_EXT 改成 IN5；r2 还挪了 C13，并打两个盲埋孔接到 TX_SDA 的原过孔。",
+  "dsc_hp_vesc410_hw_nss_r1": "DeepSeek 143 次调用、134 步、约 72 分钟，94.65 过。",
+  "dsc_hp_vesc410_hw_nss_r2": "DeepSeek 115 次调用、112 步、约 52 分钟，0 分，挂 B4、F3。",
+  "dsc_hp_vesc410_hw_nss_r3": "DeepSeek 120 次调用、121 步、约 57 分钟，0 分，挂 B4。"
+ },
+ "errors": [
+  {
+   "what": "Sonnet r1 的审计有一条转录缺口",
+   "kind": "环境问题",
+   "detail": "外壳审计记 sandbox_call_not_in_transcript：seq 35 的服务端日志里有一次用 sed 改 route2.py、建 t50.py 试布线的调用，转录里没有；前后两条都对得上。主会话判断是转录丢失，不是外部借令牌，记 audit_flagged_transcript_gap，只作定档参考、不计分，另在 r2 工作区重跑取干净结果。",
+   "evidence": "data/continuation_20261127/claude_trials/trial_runs.jsonl 的 sbx1128_sonnet_draft_hp_vesc410_hw_nss 说明"
+  },
+  {
+   "what": "盲孔/埋孔一开始不判，DRC 也不报",
+   "kind": "判分器误判（误收，已补品味项）",
+   "detail": "Sonnet r2 从 50 脚打两个盲埋孔接到 TX_SDA 原过孔，起点板 183 个过孔全是通孔，KiCad 默认不报盲埋孔。主会话加 W4：新增过孔只能是起点已有的类型；11-30 起并入基础 PB12。盲埋孔仍不进必过，只扣品味分。",
+   "evidence": "data/continuation_20261127/claude_trials/trial_runs.jsonl 的 r2 说明；CONFIRM.md 第 2 条"
+  },
+  {
+   "what": "B3 不允许连锁换脚，合法设计会被拒",
+   "kind": "判分器误判（已知局限）",
+   "detail": "如果模型把温度从 PA4 挪到别的脚、再把片选接到 PA15，PA4 的连接变了、PA15 又多一个 NSS，B3 的“其他 MCU 脚保持起点对象”会挂。题面只写“除了 U1 引脚上的连接，元件之间的连接不变”，读者会以为 MCU 脚可以成组换。",
+   "evidence": "data/continuation_20261127/review_vesc/CONFIRM.md 的已知局限"
+  },
+  {
+   "what": "宏探针和真实编译是两次编译，可以用 `__BASE_FILE__` 让两边取值不同",
+   "kind": "判分器误判（误收，已知局限）",
+   "detail": "判分器用同一编译器、同一组 flags 再编一次取宏值，但两次编译是分开的；故意刷分的交付可以让探针看到一套、真实构建看到另一套。运行时在不模拟的函数里改配置也抓不到。",
+   "evidence": "data/continuation_20261127/review_vesc/CONFIRM.md 的已知局限"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "需要换脚的信号，挑离原来的脚近的空闲脚，改线就近。",
+    "why": "S1 的判据（温度脚留在 PA4 或换到最近的 PA3，1.4986 mm）被这句话直接说出来。模型不用自己权衡“PA4 一脚两用怎么办”，照着就近换脚即可。"
+   },
+   {
+    "quote": "新加的宏沿用 `hwconf/` 里现有的命名方式，和同一组引脚的其他宏成套、取值一致。",
+    "why": "S2 的修法原样写在提示里：沿用 HW_SPI_PORT_x/HW_SPI_PIN_x 宏族、四个信号配对、hw_410.c/h 按同组文件放。模型不需要从起点 hwconf 总结命名惯例。"
+   },
+   {
+    "quote": "电流采样的走线（分流电阻到驱动芯片、驱动芯片到 MCU）不要动。",
+    "why": "S3 的判据（10 个锚点铜几何与起点完全相同）被这句话说成操作要求；模型不必判断哪段铜属于电流采样、也不必从板上看出它容易受布局影响。"
+   },
+   {
+    "quote": "起点已有的 15 条铜到板边距离和 1 条花焊盘辐条不足不算新增。",
+    "why": "把 DRC 基线里具体哪两类、各多少条被豁免写了出来，属于“哪些不判”的披露；模型可以据此忽略这些违规，而不是按规则逐一处理。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "除了 STM32（U1）引脚上的连接，元件之间的连接不变",
+    "why": "字面上允许任意改 U1 引脚的连接，B3 实际只允许口线保留、片选新增一个 NSS 脚、其他 MCU 脚保持起点对象。把温度从 PA4 挪走再让 PA15 当片选这种连锁换脚，题面像是允许，判分会挂。"
+   },
+   {
+    "quote": "起点已有的 15 条铜到板边距离和 1 条花焊盘辐条不足不算新增。",
+    "why": "没有说这是上限。B4 判“每种错误不超过起点条数”，挪件后新产生第 16 条铜到板边仍会挂；题面读起来像是这些类型一律不算新增。"
+   },
+   {
+    "quote": "扩展口的针脚定义不变，这个口上共用的串口（USART6）和 I2C（I2C2）照常能用。",
+    "why": "没有说 USART6 和 I2C2 具体落在哪几根口线上。F5 要求 HW_UART_TX/RX 和 HW_I2C_SDA/SCL 在片选线和 MOSI 线上并带对 AF；模型只能从起点网表推。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面给了 NSS 目标、HW_VERSION_410、锁定工具链、DRC 豁免条数、全部模拟信号清单和三条品味提示，三条提示正好对应三个专项。真正难的一脚两用没有点破，但“就近换脚”已经把处理方向说了出来。",
+  "taste_hints": "有 `<!-- taste-hints:start -->` / end 标记，3 行分别覆盖 S1（就近换脚）、S2（宏族与 hw_410）、S3（电流采样不动），不含基础项。strip 后三项提示消失，模型要自己从起点 hwconf、板坐标和网表总结做法；有提示版下三项专项基本是照做。",
+  "keep": [
+   "需求段（7 针口、片选改 NSS、针脚不变、4.9 保留、模拟信号映射）——题目本身，保留。",
+   "“判分只看编出来的固件实际怎么配置引脚和 ADC，不读注释和说明。”——判分契约，保留。",
+   "“起点已有的 15 条……”——DRC 基线必须写，否则起点违规会被算成新增；应改写成“不超过起点条数”。",
+   "“除了 STM32（U1）引脚上的连接，元件之间的连接不变”——改动边界，保留；应补“其他 MCU 脚保持原对象”。",
+   "“两次都必须编过”——硬要求，保留。"
+  ],
+  "cut": [
+   "“需要换脚的信号，挑离原来的脚近的空闲脚，改线就近。”→ 删掉；让模型自己处理 PA4 一脚两用。",
+   "“新加的宏沿用 `hwconf/` 里现有的命名方式……”→ 改成“按起点 hwconf 的写法加 4.10 配置”，不点宏族和配对。",
+   "“电流采样的走线（分流电阻到驱动芯片、驱动芯片到 MCU）不要动。”→ 删掉，或改成“尽量不动电流采样”。",
+   "“板上接到 MCU 模拟输入的每一路信号（三相电压、两路电流、母线电压、两路温度、扩展口的两路模拟输入）都要能读到对应的那一路。”→ 改成“每一路模拟信号都要接到对应 ADC 脚”，清单移到 materials。"
+  ]
+ },
+ "thresholds": null,
+ "reviews": [
+  {
+   "key": "review",
+   "value": "data/continuation_20261127/review_vesc/REPORT.md, CONFIRM_DRAFT.md (to be signed against the r2 hashes)"
+  },
+  {
+   "key": "confirm",
+   "value": "data/continuation_20261127/review_vesc/CONFIRM.md"
+  }
+ ],
+ "sources": [
+  "data/hard_tasks_20261128/hp_vesc410_hw_nss/task.md",
+  "data/hard_tasks_20261128/hp_vesc410_hw_nss/status.json",
+  "data/hard_tasks_20261128/hp_vesc410_hw_nss/checks/results_20261130/reference.json",
+  "data/continuation_20261127/review_vesc/REPORT.md",
+  "data/continuation_20261127/review_vesc/CONFIRM.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "data/continuation_20261128/ds_probe_calib/results.jsonl",
+  "https://github.com/vedderb/bldc-hardware",
+  "https://github.com/vedderb/bldc"
+ ]
+}

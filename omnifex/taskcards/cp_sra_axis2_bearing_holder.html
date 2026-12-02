@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SmallRobotArm 第 2 轴：重做两只轴承座 · SmallRobotArm 六轴机械臂（SkyentificGit/SmallRobotArm）</title>
+<meta name="description" content="SmallRobotArm 第 2 轴：重做两只轴承座">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>cp_sra_axis2_bearing_holder</span></div>
+  <div class="eyebrow">题卡 · cp_sra_axis2_bearing_holder</div>
+  <h1>SmallRobotArm 第 2 轴：两只轴承座要重新打印</h1>
+  <p class="lead">SmallRobotArm 六轴机械臂（SkyentificGit/SmallRobotArm）</p>
+  <div class="chips"><span class="chip good">档位：easy</span><span class="chip">CAD 专项（补全算子）</span><span class="chip">域：CAD</span><span class="chip">耦合：3_assembly_motion</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 SmallRobotArm 第 1–3 轴装配：第 2 轴轴管两端各有一颗 26×10×8 轴承，原来各由一只 FDM 打印轴承座托住，两只都坏了、装配里已经拿掉。要求按相邻件重新设计上、下两只座子，两只都要交，按装配坐标交 upper.step 和 lower.step，可选 print.json 声明打印方向。</p><p>难点是从相邻件推尺寸并同时满足运动和工艺：轴承孔单边 0–0.2 mm、孔壁外一圈 0.45 mm 料；碳板 4 颗 M4×12、盖板 1 颗 2×6 销加 M3×12；第 2 轴在整个自由行程内不能碰到座子和紧固件；电机线要从 Axis2MotorOp 的槽经盖板下穿出；支撑面积占比不超过 11.8%。</p><p>判分 13 项 critical：上、下两件的构建和干涉各两项，轴承径向落座各两项，碳板 4 颗 M4×12 锁紧各两项，加上盖板销孔与 M3 紧固、第 2 轴自由行程扫掠、两只座子的支撑面积占比和电机线通道。品味按 11-30 计划：基础 6 项加专项 1 项（轴承外圈全宽支承）。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/completion_pilot_20261128/cad/cp_sra_axis2_bearing_holder/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>SmallRobotArm 第 2 轴：两只轴承座要重新打印</h3>
+<h4>背景</h4>
+<p>SmallRobotArm 是一台步进电机驱动的六轴桌面机械臂（开源硬件，GPL-3.0）。<code>input/axis2_joint.step</code> 是它第 1 到第 3 轴的装配（作者 Fusion 360 模型导出，单位 mm）。第 2 轴（肩部）的轴管两端各有一只 26×10×8 轴承（Q6000ZZ），每只轴承原来都由一只打印的轴承座托着，固定在一块碳纤维侧板 <code>Axis2part1</code> 上。两只座子都坏了，装配里已经拿掉。请重新设计这两只座子，用 FDM 3D 打印。上面那只叫上座子，下面那只叫下座子。</p>
+<h4>要求</h4>
+<ol>
+<li>每只座子托住一只 26×10×8 轴承的外圈，和轴承同轴。轴承孔单边间隙在 0 到 0.2 mm 之间都算托住；孔壁外面至少要有一圈 0.45 mm 线宽的料。
+</li>
+<li>上面那块 <code>Axis2part1</code> 用原来的 4 颗 ISO 4762 M4×12 螺钉加 ISO 7089 垫圈固定到上座子上；下面那块 <code>Axis2part1</code> 也一样，用 4 颗 M4×12 加垫圈固定到下座子上。螺钉不换。螺钉末端可以拧进座子里装好的 ISO 4032 M4 螺母，也可以直接拧进座子上的孔（塑料攻丝）。
+</li>
+<li>小盖板 <code>Axis2bearingHC</code> 用原来的 1 颗 2×6 定位销，和 1 颗 M3×12 螺钉加垫圈、M3 螺母固定在上座子上，零件不换。销孔单边间隙在 0 到 0.2 mm 之间都可以。M3 螺母同样可以换成直接拧进座子。
+</li>
+<li>电机线从 <code>Axis2MotorOp</code> 顶面那条槽里过来，要从小盖板下面穿过去，从小盖板上的那个孔出去。槽里能放下多粗的线，这条路上也要能过多粗的线。
+</li>
+<li>第 2 轴转动时不能碰到两只座子，也不能碰到固定座子的螺钉和螺母。随第 2 轴转的零件是：<code>Axis3part1</code>（两件）、<code>Axis3part2</code>、<code>Axis3part3</code>、<code>Axis3cover1</code>、<code>Axis3cover2</code>、<code>Axis3bearingHolder</code>（两件）、<code>Bearing16_8_5</code>（两件）、<code>Nema17</code>、<code>Axis2Pulley</code>、<code>Axis2tube</code>。转轴就是第 2 轴两只轴承的轴线。转动范围：从装配文件里的位置出发，两个方向各转到这些零件碰上别的零件为止（不算你的座子）；整个范围内都不能碰到座子。
+</li>
+<li>和其余不动的零件都不干涉。
+</li>
+<li>FDM 打印，0.4 mm 喷嘴。每只座子的打印方向自己选，可以用 <code>print.json</code> 声明。允许加支撑，但需要支撑的面积占比不能超过这台机械臂上原有打印件的做法：按悬垂超过 45° 统计（贴打印床的那一面不算），每只座子需要支撑的面积不超过它总表面积的 11.8%。
+</li>
+</ol>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>做得更好的地方（不影响合格，影响加分）</h4>
+<ul>
+<li>关键尺寸写成 <code>build.py</code> 开头的具名参数（大写名字、直接写数值，例如 <code>CORNER_R = 1.0</code>）；判分时会逐个改一点再重建，看零件跟着变。
+</li>
+<li>壁厚尽量不小于两圈线宽（0.9 mm）。螺母槽和轴承孔之间那段壁，螺钉孔位定了以后做不到这么厚：螺母槽单边留的间隙不超过 0.2 mm、按这个孔位能做到的最厚，就算满分。
+</li>
+<li>每只座子都选一个基本不用支撑的打印方向。
+</li>
+<li>和转动的零件之间留出至少 0.3 mm 的间隙。
+</li>
+<li>轴承外圈整个宽度都被托住。
+</li>
+<li>轴承孔的配合照这台机械臂上其他打印件的做法。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>交付</h4>
+<p>只改 <code>build.py</code>（可以另加自己的 .py 文件；<code>cadio.py</code> 是读写 STEP 的小工具，可以用）。判分时在沙箱里运行</p>
+<pre class="md-code"><code>python build.py --outdir OUT</code></pre>
+<p>（只能读工作区，不能联网，300 秒内跑完；判分用 <code>python -I</code>，自己的模块要像现在的 <code>build.py</code> 那样把本目录加进 <code>sys.path</code>），它要写出：</p>
+<div class="tablebox md-table"><table><thead><tr><th>文件</th><th>内容</th></tr></thead><tbody><tr><td><code>OUT/upper.step</code></td><td>只含上座子，一个封闭实体，坐标就是 <code>input/axis2_joint.step</code> 的装配坐标（单位 mm），放在装配里的位置上。必交</td></tr><tr><td><code>OUT/lower.step</code></td><td>只含下座子，要求同上。必交</td></tr><tr><td><code>OUT/print.json</code></td><td><code>{"upper": {"up": [x, y, z]}, "lower": {"up": [x, y, z]}}</code>：每只座子打印时朝上的方向（装配坐标）。可选，也可以只写一只；没写或者声明的方向更差时，按 6 个坐标轴方向里最好的那个算</td></tr></tbody></table></div>
+<h4>判法约定</h4>
+<ul>
+<li>判的是名义几何：零间隙不干涉算合格，不加打印公差。
+</li>
+<li>螺纹不建模：螺纹孔按攻丝底孔画（ISO 2306），光孔按 ISO 273 选；螺母按 ISO 4032 的对边、对角和厚度，垫圈按 ISO 7089。
+</li>
+<li>螺钉要穿过整个螺母；直接拧进座子的，螺纹啮合长度不少于一个螺母厚。
+</li>
+<li>定位销按名义直径 2 mm 判。
+</li>
+<li>电机线按一根能顺着槽走的圆截面线判，不判弯曲半径。
+</li>
+<li>强度、重量不判。
+</li>
+</ul>
+<h4>材料</h4>
+<ul>
+<li><code>input/axis2_joint.step</code>：第 1 到第 3 轴装配，缺两只轴承座。
+</li>
+<li><code>docs/BOM_excerpt.md</code>：上游零件表和第 2 轴装配说明的文字摘录。
+</li>
+<li><code>docs/SOURCE_AND_LICENSE.md</code>：来源和许可。
+</li>
+</ul></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">easy</span><span class="sub">主会话 11-28：r3（两件都补，加走线 C7）sandbox 无提示版 Sonnet 97.09，一次过。按 11-27 口径定 easy</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">13 项 / 6+1 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>补两只 FDM 座子：上座子带盖板销孔、M3 螺母槽和走线通道，下座子带轴承座和 4 颗 M4 紧固；两只都按装配坐标放回，碳板、盖板、轴承和转动件不动。</p><h3>必过项（critical）</h3><p class="muted">13 项全部 critical（C0–C3、C6 各按上/下两件，C4/C5/C7 各一次）。判分在沙箱里运行 build.py 300 秒，读 upper.step、lower.step 和可选 print.json，对 start.step、derived_features.json、cable.json 判；关节扫掠和线缆体素连通都算几何，不读文字。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0_upper</td><td>上座子构建为单一有效封闭实体</td></tr><tr><td class="id">C0_lower</td><td>下座子构建为单一有效封闭实体</td></tr><tr><td class="id">C1_upper</td><td>上座子不与静态件干涉</td></tr><tr><td class="id">C1_lower</td><td>下座子不与静态件干涉</td></tr><tr><td class="id">C2_upper</td><td>上座子轴承径向落座、壁厚一圈</td></tr><tr><td class="id">C2_lower</td><td>下座子轴承径向落座、壁厚一圈</td></tr><tr><td class="id">C3_upper</td><td>上碳板 4 颗 M4×12 锁紧</td></tr><tr><td class="id">C3_lower</td><td>下碳板 4 颗 M4×12 锁紧</td></tr><tr><td class="id">C4</td><td>盖板销孔与 M3×12 紧固</td></tr><tr><td class="id">C5</td><td>第 2 轴自由行程不碰座子和紧固件</td></tr><tr><td class="id">C6_upper</td><td>上座子支撑面积占比不超 11.8%</td></tr><tr><td class="id">C6_lower</td><td>下座子支撑面积占比不超 11.8%</td></tr><tr><td class="id">C7</td><td>电机线从槽经盖板下穿出</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项来自 11-30 逐题计划，本题适用 6 项：CB02 壁厚余量、CB03 悬垂与支撑、CB05 螺钉孔、CB06 几何卫生、CB07 参数化、CB09 配合间隙。专项 1 项：S1 轴承外圈沿宽度方向被径向托住的比例（两只平均，1.0 满分；出处待补，facts 标 fix-source）。旧 W1–W6 权重只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">CB02</td><td>壁厚余量</td><td>FDM 0.4 mm 喷嘴，壁厚/线宽有声明工艺可依。</td></tr><tr><td class="id">CB03</td><td>悬垂与支撑</td><td>FDM 打印，题面还要求支撑面积占比 ≤11.8%。</td></tr><tr><td class="id">CB05</td><td>螺钉孔和螺纹孔</td><td>座子要有 M3/M4 螺纹孔或螺母槽，题面要求螺纹/攻丝底孔。</td></tr><tr><td class="id">CB06</td><td>几何卫生</td><td>交付上/下座子各一个封闭实体 STEP。</td></tr><tr><td class="id">CB07</td><td>关键尺寸参数化</td><td>交付 build.py（build123d/OCP），taste-hints 要求关键尺寸具名参数。</td></tr><tr><td class="id">CB09</td><td>配合与运动间隙</td><td>FDM 工艺，轴承孔、销孔、螺母槽、螺钉都有配合关系。</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W5→S1</td><td>轴承外圈沿宽度方向被径向托住的比例（两只座子平均）</td><td>1.0（整个 8 mm 宽度都托住）</td><td>THRESHOLD_SOURCES.json: constants BEARING_SUPPORT_MIN (必过 0.5, preferred 1.0)</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>记录里有五次：Sonnet 两次（draft_tier1，16 次调用 96.583、32 次调用 97.085，都过）、DeepSeek 两次（r1 106 次调用、约 92 分钟，挂 C4，0 分；r2 119 次调用、约 61 分钟，93.239 过）。r4 重判 Sonnet 97.055 仍过，定 easy。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Sonnet</b><br><span class="muted">draft_tier1</span></td><td>2026-11-28</td><td><span class="chip good">通过</span></td><td>13/13</td><td>16.58/20</td><td>—</td></tr><tr><td><b>Sonnet</b><br><span class="muted">draft_tier1</span></td><td>2026-11-28</td><td><span class="chip good">通过</span></td><td>13/13</td><td>17.09/20</td><td>—</td></tr><tr><td><b>DeepSeek</b><br><span class="muted">dsc_cp_sra_axis2_bearing_holder_r1</span></td><td>2026-11-29</td><td><span class="chip bad">未过</span></td><td>12/13</td><td>—</td><td>C4</td></tr><tr><td><b>DeepSeek</b><br><span class="muted">dsc_cp_sra_axis2_bearing_holder_r2</span></td><td>2026-11-29</td><td><span class="chip good">通过</span></td><td>13/13</td><td>—</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Sonnet · draft_tier1</b>：Sonnet 两次：16 次调用、389 秒，96.583；32 次调用、458 秒，97.085。两次都过，审计 clean；r4 重判 97.055。</li><li><b>Sonnet · draft_tier1</b>：Sonnet 两次：16 次调用、389 秒，96.583；32 次调用、458 秒，97.085。两次都过，审计 clean；r4 重判 97.055。</li><li><b>DeepSeek · dsc_cp_sra_axis2_bearing_holder_r1</b>：DeepSeek，106 次调用、102 步、约 5534 秒，挂 C4，0 分，审计 clean。</li><li><b>DeepSeek · dsc_cp_sra_axis2_bearing_holder_r2</b>：DeepSeek，119 次调用、115 步、约 3665 秒，必过 13/13，总分 93.239，审计 clean。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>起点里留着下座子，镜像加补丁就 94.4 分</b><span class="chip">题包问题（已修）</span></div><p>第一轮复核 S1：下座子 Axis2bearingHolder (1) 还在起点里，镜像后和参考解重合 73.1%；只镜像挂 C1/C4，补一块垫子、减两个相邻件就过 94.36 分。r2 把两只座子都删掉，改成两件都补。</p><p class="src">证据：data/continuation_20261127/review_completion_cad/REPORT.md 的 S1、4.3</p></li><li><div class="eh"><b>C2 只容许轴承孔单边不到 0.05 mm，Ø26.1/Ø26.2 误拒</b><span class="chip">判分器误判（已修）</span></div><p>旧采样圈在 r 13.05，Ø26.1 的孔壁正好落在采样半径上，点被判为在面上、不算在体内；FIRST_LEVEL 0.05 实际起了单边最大间隙的作用。r2 放宽到 0–0.2 mm，rv_bore1305、rv_bore1310 翻成过。</p><p class="src">证据：data/continuation_20261127/review_completion_cad/REPORT.md 的 S2、2.2</p></li><li><div class="eh"><b>C4 要求销孔不比盖板 Ø2.1 松，Ø2.2 误拒且题面没写</b><span class="chip">判分器误判/题面（已修）</span></div><p>第一轮 S3：rv_pin110 销孔 Ø2.2 挂 C4，hold ring 为 0；题面只写销孔单边 0–0.2 mm。r2 把销孔也放宽到 0–0.2 mm。</p><p class="src">证据：data/continuation_20261127/review_completion_cad/REPORT.md 的 S3</p></li><li><div class="eh"><b>轴承只靠 0.3 mm 薄管托着也能过 96.3 分</b><span class="chip">判分器误判（已修）</span></div><p>第一轮 S4：rv_tube03 在轴承外只留 0.3 mm 管壁（一圈线宽 0.45 mm），过 96.30，和正常设计几乎一样。r2 给 C2 每个托住方向加孔壁外一圈 0.45 mm 料。</p><p class="src">证据：data/continuation_20261127/review_completion_cad/REPORT.md 的 S4</p></li><li><div class="eh"><b>壁厚正好 0.45 mm 的 r2_tube045 被误拒</b><span class="chip">判分器误判（已修）</span></div><p>第二轮：旧判法从第一个碰到料的采样半径（步长 0.05）往外查 0.45 mm，正好落在面上的点算不在体内，实际要求多了 (0, 0.05]；0.48、0.52 都过。r4 改成先二分出真实孔面，再查孔面外 (1e-4, 0.45−1e-4] 全是料。</p><p class="src">证据：data/continuation_20261127/review_completion_cad/round2/REPORT.md 第 2 节</p></li><li><div class="eh"><b>W2 满分点没扣轴承孔实际间隙，合规的松孔记 0</b><span class="chip">判分器误判（已修）</span></div><p>第二轮：r2_bore1320 孔单边 0.2、螺母槽单边 0.1 都合规，W2 却记 0（薄面积占比 2.47%，零分点 2.26%）。r4 把满分点改成按实际孔面算（16.97 − (13.0 + 实际孔间隙) − 3.5 − 0.2）。</p><p class="src">证据：data/continuation_20261127/review_completion_cad/round2/REPORT.md 第 4 节</p></li><li><div class="eh"><b>参考解 95.424，没有满分</b><span class="chip">参考解/品味（不是模型错误）</span></div><p>必过 13/13 全过；品味丢在 W1 0（没有具名参数）、W2 0.897、W3 0.914。按 11-30 规则参考解不拿满分可以接受。</p><p class="src">证据：data/completion_pilot_20261128/cad/cp_sra_axis2_bearing_holder/checks/results_release_20261128/reference.json；status.json</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>螺母槽和轴承孔之间那段壁，螺钉孔位定了以后做不到这么厚：螺母槽单边留的间隙不超过 0.2 mm、按这个孔位能做到的最厚，就算满分。</blockquote><p>把 W2 在这道题上的满分条件、0.2 mm 间隙上限和孔位关系都写出来。模型不需要判断螺母槽和轴承孔之间能留多厚，照这句话做就能拿满分。</p></li><li><blockquote>每只座子都选一个基本不用支撑的打印方向。</blockquote><p>把 W3 的答案直接写出：选一个基本不用支撑的方向。题面已经给了 11.8% 的必过上限，这句再把品味方向也点明。</p></li><li><blockquote>和转动的零件之间留出至少 0.3 mm 的间隙。</blockquote><p>把 W4 的优选值 0.3 mm 写出。运动间隙本来要让模型从扫掠结果自己判断留多少，这句话直接给了数。</p></li><li><blockquote>轴承外圈整个宽度都被托住。</blockquote><p>把 S1 的满分状态（整个宽度都托住）写出。题面必过只要求至少一半宽度托住，这句把品味的完成度也告诉模型。</p></li><li><blockquote>电机线从 <code>Axis2MotorOp</code> 顶面那条槽里过来，要从小盖板下面穿过去，从小盖板上的那个孔出去。</blockquote><p>把 C7 的完整路线写出来。第二轮复核指出，建包报告说这道题的难点是缺的关键领悟、看不出就做实心座子，但题面已经把槽、盖板下和出线孔三处都点明；真正的工作变成在几何里把这条通道做通，而不是发现它。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>槽里能放下多粗的线，这条路上也要能过多粗的线。</blockquote><p>线径没有给出，要求是相对槽说的。判分器实际用槽的内切半径减 VOX×√3 作为探针半径，通道内切约 2.65–2.75 就能过，槽本身是 3.0；比槽窄不到约 0.3 mm 的通道也会过。读者无法从题面推出这个宽容带。</p></li><li><blockquote>每只座子需要支撑的面积不超过它总表面积的 11.8%。</blockquote><p>总表面积是否包括内腔、螺母槽和销孔的面没有写；11.8% 取自同装配另一个打印件，采样方式（45° 悬垂、贴床面不算）也只写了一句。读者没法复现同一个分母。</p></li><li><blockquote>轴承孔单边间隙在 0 到 0.2 mm 之间都算托住；孔壁外面至少要有一圈 0.45 mm 线宽的料。</blockquote><p>孔放大 0.2 mm 后，0.45 mm 的壁是从实际孔面量还是从名义 Ø26 量，题面没说。第二轮正是在这里出错：孔单边 0.2 的合规设计被按名义孔算壁厚，W2 记 0；r4 改成按实际孔面算。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把轴承间隙、0.45 mm 壁、M4/M3 螺钉、2×6 销、ISO 标准、11.8% 支撑、走线路线、打印方向和 print.json 都写全了，连走线要经过槽、盖板下和出线孔都点明。对可复现判分是好事，对能力区分偏弱：这题本来要从相邻件推轴承座、紧固和走线，现在主要剩把几何建出来。建议把 11.8%、0.45 mm 和走线路线移到 materials。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，6 条覆盖 CB07、CB02、W3、W4、S1、W6；strip 后能得到无提示版。有提示版把 0.9 mm 壁、0.2 mm 螺母槽、0.3 mm 运动间隙和全宽托住都写成方向，品味项基本是照做。</p><p><b>建议保留</b></p><ul><li>交付表 upper.step、lower.step 和 print.json 的格式：判分读什么、可选文件怎么声明，必须写。</li><li>判的是名义几何：零间隙不干涉算合格，不加打印公差：判分口径，保留能避免模型放大配合。</li><li>螺纹不建模、螺纹孔按攻丝底孔、光孔按 ISO 273、螺母/垫圈按 ISO 4032/7089：判分读法，属于契约。</li><li>材料清单和 BOM 摘录：说明输入，避免模型去别处找零件。</li></ul><p><b>建议删改</b></p><ul><li>螺母槽和轴承孔之间那段壁……按这个孔位能做到的最厚，就算满分 → 只留这段壁尽量做厚，0.2 mm 和满分规则移进 materials。</li><li>每只座子都选一个基本不用支撑的打印方向 → 改成选合适的打印方向减少支撑，不要说基本不用支撑就是答案。</li><li>和转动的零件之间留出至少 0.3 mm 的间隙 → 只留留出运动间隙，0.3 mm 移进 materials。</li><li>轴承外圈整个宽度都被托住 → 只留托住外圈，全宽作为 materials 里的优选值。</li><li>电机线从 Axis2MotorOp 顶面那条槽里过来，要从小盖板下面穿过去，从小盖板上的那个孔出去 → 保留起终点和要从小盖板下穿过，具体经过哪个孔移进 materials，让模型自己从相邻件找路线。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/completion_pilot_20261128/cad/cp_sra_axis2_bearing_holder/task.md</span><span>data/completion_pilot_20261128/cad/cp_sra_axis2_bearing_holder/status.json</span><span>data/completion_pilot_20261128/cad/cp_sra_axis2_bearing_holder/checks/check.py</span><span>data/completion_pilot_20261128/cad/cp_sra_axis2_bearing_holder/checks/results_release_20261128/reference.json</span><span>data/continuation_20261127/review_completion_cad/REPORT.md</span><span>data/continuation_20261127/review_completion_cad/round2/REPORT.md</span><span>data/continuation_20261127/review_completion_cad/round2/AUDIT_cpcore.md</span><span>data/continuation_20261127/review_completion_cad/CONFIRM_cp_sra_axis2_bearing_holder.md</span><span><a href="https://github.com/SkyentificGit/SmallRobotArm">https://github.com/SkyentificGit/SmallRobotArm</a></span></div></section>
+<nav class="pager"><a href="hp_openhand_v3.html"><span class="eyebrow">上一个</span><span>OpenHand v3 定稿后把 CubeMX 工程跟上</span></a><a href="hp_smartknob_view_layout.html"><span class="eyebrow">下一个</span><span>SmartKnob 屏幕板：排线焊盘挪到背面，避开金属背壳</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

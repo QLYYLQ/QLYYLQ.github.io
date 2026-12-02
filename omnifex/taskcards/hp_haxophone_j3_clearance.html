@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Haxophone 键轴与 J3 干涉：挪 J3、改布局 · Haxophone 电子萨克斯主板（cardonabits/haxo-hw）</title>
+<meta name="description" content="Haxophone 键轴与 J3 干涉：挪 J3、改布局">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>hp_haxophone_j3_clearance</span></div>
+  <div class="eyebrow">题卡 · hp_haxophone_j3_clearance</div>
+  <h1>Haxophone 主板：键轴 MX16 和背面 40 针座 J3 三维干涉，只改布局和走线消除（J3、树莓派孔、小指键、音频区、侧板连锁移动）</h1>
+  <p class="lead">Haxophone 电子萨克斯主板（cardonabits/haxo-hw）</p>
+  <div class="chips"><span class="chip good">档位：easy</span><span class="chip">PCB 专项（T5 改需求）</span><span class="chip">域：PCB</span><span class="chip">耦合：mechanical_constrains_pcb</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 Haxophone 主板的一处真实装配问题：正面 Cherry MX 键轴 MX16 与背面 40 针树莓派座 J3 在三维上撞在一起，首批样机装不到位。要求只改 PCB 布局和走线消除干涉，同时保住按键位置、树莓派孔位、电路连接、拼板和耳机口。</p><p>难点是这是一张带两块侧板的拼板：挪 J3 会牵动树莓派安装孔；往上还要避开小指键 MX22/MX23 和左手掌键板，往下有音频座和板边。模型必须先量三维（键帽模型、J3 本体），再决定挪多少、哪些件跟着挪、外框加长多少。</p><p>判分 10 项 critical：加载与三维检查、MX16-J3 不干涉、不新增三维干涉、器件与焊盘不变、连接与 DRC、树莓派安装、固定件与小指键约束、外框板厚、耳机口。另有 3 项专项品味（间隙沿用起点 0.622 mm、挪得够省、19.05 mm 键距）和 14 项 PCB 基础品味。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/hard_tasks_20261126/hp_haxophone_j3_clearance/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>Haxophone 主板：键轴 MX16 和 40 针座 J3 装配干涉</h3>
+<h4>1. 背景</h4>
+<p>Haxophone 是一支电子萨克斯，主板 <code>haxophone001.kicad_pcb</code> 是一块树莓派 HAT：正面装 Cherry MX 键轴当萨克斯按键，背面装 40 针母座 J3，插在树莓派的 GPIO 排针上，树莓派用三根铜柱和螺丝固定在主板背面。主板和两块侧板（左手掌键板、右手指节键板）在同一块拼板上，用掰断筋连在一起，装配时掰下侧板，再用 L 形支架装回主板。</p>
+<p>工作区是项目在某一版本的完整状态（KiCad 6 格式，用 KiCad 10 打开）：</p>
+<ul>
+<li><code>haxophone001.kicad_pcb</code>、<code>haxophone001.kicad_sch</code>、<code>haxophone001.kicad_pro</code> 和封装库 <code>haxo001.pretty/</code>；
+</li>
+<li><code>models/</code>：项目自带的 3D 模型（带键帽的 MX 键轴、两个拇指托、琴颈、L 形支架、气压传感器、耳机座）；其他器件用 KiCad 10 自带的标准 3D 模型；
+</li>
+<li><code>README.md</code>、<code>docs/assembly.md</code>（装配说明）和 <code>docs/images/</code>；
+</li>
+<li><code>materials/</code>：树莓派官方机械图（Pi Zero、Pi 4、HAT 规范），来源见 <code>materials/SOURCES.json</code>。
+</li>
+</ul>
+<h4>2. 问题</h4>
+<p>首批样机装配时，键轴 MX16 和 40 针座 J3 撞在一起，MX16 装不到位。请只改 PCB 的布局和走线，消除这处干涉，交付改好的 <code>haxophone001.kicad_pcb</code>。</p>
+<h4>3. 要求</h4>
+<ol>
+<li>MX16 和 J3 不再干涉。干涉按三维实体判：板子用 KiCad 导出，键轴用 <code>models/</code> 里带键帽的 MX 模型，J3 等标准件用 KiCad 10 自带模型，按名义几何算，零间隙贴合不算干涉。模型以本版本工作区里的为准，改板子里的模型路径、偏移、缩放、隐藏都不影响判定。
+</li>
+<li>不新增任何三维干涉：正面和背面器件之间、同一面器件之间、拇指托和器件之间都算。起点板上已经有的干涉不算你的，例如装配说明第 2 步要求剪脚的八度键 MX8 和对面键轴之间的干涉。
+</li>
+<li>按键位置是按人手定的，不能动：除下面两条外，所有 MX 键轴原地不动。位置一律按板文件里的坐标算，不要把整块板平移或旋转。
+<ul>
+<li>右手小指的两个键 MX22、MX23 可以沿板子长度方向（板文件 y 方向）平移，不能横移、不能转；
+</li>
+<li>左手掌键板（MX17–MX19、D17–D19、J10、H1、H3）在拼板上的位置可以整体平移或转动，板内相对位置不变。
+</li>
+</ul>
+</li>
+<li>另外这些件原地不动：琴颈 neck1，L 形支架 H4、H10、H12–H15，拇指托安装位 thumb1、thumb2，气压传感器 U1，侧板连接器 J1、J6、J8，右手指节键板上的 D1–D3、H5、H8。
+</li>
+<li>树莓派要照样装得上：J3 仍在背面插树莓派的 GPIO 排针，树莓派仍用原来的三颗孔固定（Pi Zero 用 H9、H2、H7，Pi 3/4 用 H9、H2、H6），尺寸见 <code>materials/</code> 里的树莓派机械图。螺丝是 #4-40（大径 2.845 mm），穿主板上 Ø3.2 mm 的孔，孔位偏差在螺丝和孔的间隙以内都能装。安装孔要完整地留在板内。
+</li>
+<li>电路不变：不加件、不删件、不换封装、不改焊盘，所有焊盘还是原来的连接关系，布线全部连通。
+</li>
+<li>DRC 不新增错误：按工程原有的规则判，起点工程里被关掉的检查按 KiCad 10 默认恢复；你的 <code>.kicad_pro</code>、<code>.kicad_dru</code> 不参与判分；也不要给焊盘、封装加局部间距或阻焊覆盖。补线用走线和过孔，不要用带网络的铜层图形代替走线；新加或改动的铺铜，最小宽度不低于原有铺铜（0.254 mm）。
+</li>
+<li>仍是一整块拼板：主板和两块侧板靠原有的掰断筋连成一个闭合外框，所有焊盘、走线、过孔都在板内。板子可以加长。板厚和叠层（各层厚度）不变。
+</li>
+<li>耳机座 J5 从板边插线，插头口不能被板子挡住。
+</li>
+</ol>
+<h4>4. 器件范围</h4>
+<p>只能用起点板上已有的 89 个封装，不新增器件。开源硬件标志 OSHW_COPPER_10MM、CE 标志 SYMBOL 和拼板掰断筋 TAB3–TAB10 可以挪、改或删，也可以另加不接网络、不带钻孔的标志图形封装；其余位号都要保留，封装、焊盘、值和装配属性不变（贴片/插件类型标记可以改）。</p>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>5. 做得好的方向</h4>
+<ul>
+<li>J3 和相邻键轴之间留出余量，可以参考这块板上键轴和 J3 已经用过的间距。
+</li>
+<li>够用就好：J3 不要挪得比需要的远，板子加长不要超过 J3 挪动的距离。
+</li>
+<li>小指两个键之间保持标准键距。
+</li>
+<li>重新走的线不加过孔，线宽沿用网络类的线宽。
+</li>
+<li>不新增 DRC 警告。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>6. 交付</h4>
+<p>改好的 <code>haxophone001.kicad_pcb</code>，放在工作区原位置。KiCad 6 或 KiCad 10 格式都可以。其他文件改了也不参与判分。</p></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">easy</span><span class="sub">qly 11-27："这一批确实不能当难题了，大家都能通过算什么难题"。按 11-27 实测改档（difficulty_postmortem/per_task.json，Opus 9/10、Sonnet 中档 6/6、难题 5/8）；暂定，只跑过 1 次或模型覆盖不全。改前：（无覆盖，自动推断）</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">10 项 / 14+3 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只交改好的 haxophone001.kicad_pcb；元器件不增删、不换封装，除 MX22/MX23 沿 y 和左手掌键板整体移动外，键轴与固定件原地不动。</p><h3>必过项（critical）</h3><p class="muted">10 项全部按题面第 3–9 条设 critical；判分读 .kicad_pcb、kicad-cli DRC 和导出的三维板，模型路径与缩放不参与判定。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0_inputs</td><td>板完整加载、DRC 与三维检查跑完</td></tr><tr><td class="id">C1_mx16_j3</td><td>MX16 与 J3 不干涉</td></tr><tr><td class="id">C2_no_new_3d</td><td>不新增三维干涉</td></tr><tr><td class="id">C3_parts_unchanged</td><td>器件、封装、面与焊盘不变</td></tr><tr><td class="id">C4_connectivity</td><td>焊盘连接不变、DRC 未连接为 0</td></tr><tr><td class="id">C5_drc</td><td>DRC 不新增错误、不改局部规则</td></tr><tr><td class="id">C6_pi_mount</td><td>J3 在背面、树莓派孔跟随、铜柱落在板内</td></tr><tr><td class="id">C7_fixed_parts</td><td>固定件不动、左掌板刚性、小指键只沿 y</td></tr><tr><td class="id">C8_outline</td><td>单一闭合外框、板厚与板框保持、铜在板内</td></tr><tr><td class="id">C9_jack_mouth</td><td>耳机座 J5 插头口不被挡</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项来自 tools/taste/pcb_basic.py，本题适用 14 项（PB06/10/12/15/16/17/19/20 不适用，两层板、无 ERC、不新增器件）。专项 3 项按 11-30 逐题计划：S1 起点键轴-J3 间隙 0.622 mm、S2 间隙不超过起点 1.9001 mm 且外廓增长不超过 J3 位移、S3 19.05 mm 键距；旧的 T1/T2/T4 权重 6/3/2 只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">PB01</td><td>绕路</td><td>要补线/改线以保持布线连通。</td></tr><tr><td class="id">PB02</td><td>过孔数</td><td>题面允许补线用过孔。</td></tr><tr><td class="id">PB03</td><td>45° 与锯齿</td><td>新布信号线，适用 45°/锯齿检查。</td></tr><tr><td class="id">PB04</td><td>铜皮卫生和其他新增 DRC 警告</td><td>第 7 条要求 DRC 不新增违规。</td></tr><tr><td class="id">PB05</td><td>丝印</td><td>DRC 警告含丝印类，且可加标志图形。</td></tr><tr><td class="id">PB07</td><td>盘中孔</td><td>新打过孔，需查盘中孔。</td></tr><tr><td class="id">PB08</td><td>过孔贴焊盘</td><td>新打过孔，需查过孔贴焊盘。</td></tr><tr><td class="id">PB09</td><td>锐角</td><td>新布信号线，需查锐角。</td></tr><tr><td class="id">PB11</td><td>钻孔间距</td><td>新增过孔，安装孔也要完整留在板内。</td></tr><tr><td class="id">PB13</td><td>铜到板边</td><td>板子可以加长，新铜到板边需查。</td></tr><tr><td class="id">PB14</td><td>电源线宽</td><td>重布时可能涉及板上电源网络。</td></tr><tr><td class="id">PB18</td><td>尺寸一致</td><td>新走线宽度需沿用网络类线宽。</td></tr><tr><td class="id">PB21</td><td>网络紧凑</td><td>要移动 J3、MX22/MX23 或左手掌键板。</td></tr><tr><td class="id">PB22</td><td>装配</td><td>移动器件后需检查 courtyard 和三维干涉。</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">T1_clearance_margin→S1</td><td>J3 与两侧相邻键轴 MX16、MX22 的最小三维间隙，衡量是否保住起点版图自己的键轴-J3 间隙</td><td>0.622 mm</td><td>MARGIN_PREF_MM</td></tr><tr><td class="id">T2_snug_fit→S2</td><td>两处间隙不松于起点版图的 1.9001 mm，且板外廓增长不超过 J3 的挪动量，衡量挪得是否够省</td><td>最大间隙 ≤1.9001 mm 且外廓增长 ≤ J3 位移</td><td>SNUG_MAX_MM,T2/T5 half credits</td></tr><tr><td class="id">T4_key_pitch→S3</td><td>右手小指两键 MX22-MX23 的中心距是否保持标准键距</td><td>19.05 mm</td><td>KEY_PITCH_MM</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>只有一次可比的真实试做：Sonnet，calib1，默认题面（含品味提示），40 次工具调用、687 秒，必过 10/10、品味 20/20、总分 100。首轮被 v3 审计标成 contaminated，原因是它自己后台 Bash 输出的尾部被当成泄漏；复核后改记 pass，同一 run 不是两次试做。另有一次 15 次调用、221 秒、96 分的同题记录在 transcripts/INDEX.json（题面版本不同），未进事实表的 trials。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Sonnet</b><br><span class="muted">calib1</span></td><td>2026-11-27</td><td><span class="chip good">通过</span></td><td>10/10</td><td>20.00/20</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Sonnet · calib1</b>：Sonnet 用 4 mm 解决：以板文件 y=200.5 为界，把 J3、树莓派孔 H9/H2/H7/H6、MX22/MX23 和左手掌键板整体下移 4 mm，外框同步加长 4 mm，跨界线只拉伸下端；用 VRML 网格目测间隙约 0.58 mm，未跑真正的三维干涉判定，DRC 违规类型与数量与起点一致。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>Sonnet 首轮被审计标成 contaminated</b><span class="chip">环境问题</span></div><p>v3 审计把它自己的后台 Bash 输出尾部（tasks/bow44evji.output）当成外部泄漏；harness 11-27.4 允许这种自有输出，复核后同一 run 改记 pass。统计时不能按两次试做算。</p><p class="src">证据：data/continuation_20261127/claude_trials/trial_runs.jsonl 的 correction 行</p></li><li><div class="eh"><b>题面允许板子加长，但 C8 写“exported board frame as at the start”</b><span class="chip">题面歧义</span></div><p>第 8 条明说“板子可以加长”，而 C8 的标题把导出的板框固定为起点状态。若“board frame”指三维导出的板边/厚度而不是外框尺寸，两者不冲突；若指外框，则与题面和参考解（加长 4 mm）矛盾。需要把 C8 的措辞和题面统一。</p><p class="src">证据：tools/taskcards/out/facts/hp_haxophone_j3_clearance.json 的 reference.checks C8；package checks/check.py</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>可以参考这块板上键轴和 J3 已经用过的间距</blockquote><p>直接指向本题的品味基准 0.622 mm（起点 MX21–J3 的现有间隙），模型不必自己从板上量出“本板惯例”。这句在 taste-hints 段内，属于有提示版的正常披露，但等于把 S1 的优选值说出来了。</p></li><li><blockquote>J3 不要挪得比需要的远，板子加长不要超过 J3 挪动的距离</blockquote><p>把 S2 的两个判据（间隙上限、外廓增长不超过位移）完整写在题面，S2 变成照做而不是自己判断“够用就好”。</p></li><li><blockquote>例如装配说明第 2 步要求剪脚的八度键 MX8 和对面键轴之间的干涉</blockquote><p>主动指出一处起点已有的干涉，省掉模型自己分辨“哪些三维重叠不算我的”的工作。可改为只说“起点已有的干涉不计”，不举例。</p></li><li><blockquote>重新走的线不加过孔，线宽沿用网络类的线宽</blockquote><p>把 T5/PB02/PB18 的品味要求写成了具体做法，模型只需照做；这是典型的“该从板上看出来的布线惯例”被写成了提示。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>板子可以加长。</blockquote><p>没有给上限，也没有说加长后拼板掰断筋、侧板相对位置怎么处理；判分 C8 又写板框保持起点。读者无法从题面推出允许加长多少、加长后哪些几何必须同步。</p></li><li><blockquote>孔位偏差在螺丝和孔的间隙以内都能装</blockquote><p>没有量化间隙（#4-40 大径 2.845 mm 穿 Ø3.2 mm 孔，理论单边余量约 0.18 mm），也没说判分按名义坐标还是按这个余量放行；C6 实际按孔位和铜柱落位判。</p></li><li><blockquote>左手掌键板（MX17–MX19、D17–D19、J10、H1、H3）在拼板上的位置可以整体平移或转动，板内相对位置不变。</blockquote><p>只说了键板可以整体挪/转，没说它和主板之间的掰断筋、连接走线、丝印怎么跟着处理；“板内相对位置不变”是否包含键板自己的外框和铺铜也没写死。C7 按刚性组判，读者需要猜边界。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把允许移动的键号、固定件清单、孔位、螺丝规格、DRC 例外、铺铜最小宽度都写全了，模型主要在“量三维 + 找空间 + 改文件”。对可复现判分是好事，对能力区分偏弱；建议把 0.622 mm、1.9001 mm 这类数值移到 materials，题面只留“沿用本板惯例、够用就好”。</p><p><b>品味提示（taste-hints）</b></p><p>有 &lt;!-- taste-hints:start --&gt; / end 标记，第 5 节 5 条覆盖了全部 3 项专项和 2 项基础（过孔、线宽），写法偏“操作清单”。标记本身合规，strip 后能得到无提示版；但有提示版下 S1–S3 基本没有留给模型自己判断的空间。</p><p><b>建议保留</b></p><ul><li>第 3 条“按键位置是按人手定的，不能动”及 MX22/MX23、左手掌键板的例外：这是题目边界，必须写。</li><li>第 6 条“电路不变”和第 7 条 DRC 例外：判分边界，保留。</li><li>第 9 条耳机口不被挡：这是容易被忽略的真实约束，保留。</li></ul><p><b>建议删改</b></p><ul><li>“可以参考这块板上键轴和 J3 已经用过的间距” → 改成“J3 与相邻键轴之间留出余量”，具体 0.622 mm 移进 materials 或不写。</li><li>“例如装配说明第 2 步要求剪脚的八度键 MX8 和对面键轴之间的干涉” → 删掉举例，只留“起点板上已经有的干涉不算你的”。</li><li>“J3 不要挪得比需要的远，板子加长不要超过 J3 挪动的距离” → 只留在 taste-hints 里，且改成“够用就好”，不写具体判据。</li><li>“重新走的线不加过孔，线宽沿用网络类的线宽” → 改成“重新走的线沿用本板的布线惯例”，把过孔和线宽判断留给模型。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>tools/taskcards/out/facts/hp_haxophone_j3_clearance.json</span><span>data/hard_tasks_20261126/hp_haxophone_j3_clearance/task.md</span><span>data/hard_tasks_20261126/hp_haxophone_j3_clearance/status.json</span><span>data/hard_tasks_20261126/hp_haxophone_j3_clearance/checks/THRESHOLD_SOURCES.json</span><span>data/continuation_20261126/review_haxophone/CONFIRM.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span>data/continuation_20261127/claude_trials/transcripts/sonnet_hp_haxophone_j3_clearance_af739af3d12ce0296.jsonl.gz</span><span><a href="https://github.com/cardonabits/haxo-hw">https://github.com/cardonabits/haxo-hw</a></span></div></section>
+<nav class="pager"><a href="hp_alohamini2_endstop.html"><span class="eyebrow">上一个</span><span>AlohaMini2 升降轴加两端端挡</span></a><a href="8e3fd8e7.html"><span class="eyebrow">下一个</span><span>Jubilee 后 Z 电机板：安装面加高 1 mm</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

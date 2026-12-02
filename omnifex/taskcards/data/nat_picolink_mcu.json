@@ -1,0 +1,706 @@
+{
+ "id": "nat_picolink_mcu",
+ "package": "data/native_completion_20261129/picolink_mcu",
+ "title": "pico-link 主板：RP2350B 区（U101 及 24 个件）",
+ "project": "pico-link 主板（coroiu/pico-link-hw）",
+ "short": "pico-link 的 RP2350B 区补全（25 件）",
+ "kind": "PCB 专项（T5 改需求）· 单域 · 原生补全（删掉 U101 区布局，按原理图补回）",
+ "line": "hard",
+ "line_basis": "主会话 11-29：原生板补全 r2（判分器 .10，无提示版）。Opus 两次都挂 C3（r1 差 4 处、r2 差 7 处，都是 U101 下排出线顺序收不了尾），DS 复判 r1 near/genuine/收尾型，r2 补跑仍挂 → 按 PROBE_FIRST 11-29 定 hard。r2 短复核 continuation_20261129/review_native_r2/",
+ "domain": "PCB",
+ "joint_type": null,
+ "operator": "split (layout erased, schematic kept)",
+ "summary": [
+  "题源是 pico-link 掌机主板，双层、约 122.5 × 50 mm，板厚 1.6 mm，正反两面都有件，工程自带 5 条自定义 DRC 规则。板上有 RP2350B、QSPI 闪存、PSRAM、ESP32 模块、USB-C 座、显示屏接口和背光升压。U101 RP2350B 和周围 24 个件被挪到板框右侧外面，原走线、过孔和区内禁布区删除；要求把 25 个件摆回板内、按原理图补齐网络，交付改好的 .kicad_pcb。",
+  "难点是 QFN-80、0.4 mm 脚距的扇出和边界线头：区域外保留线头在离空区 3 mm 处截断，每条线头必须接回对应焊盘，末端悬空就算没连通；U101 下排出线顺序、晶振组和 +3V3 主干互相挤，Opus 两次都在收尾时差几处，说明摆位和扇出要一起规划。",
+  "判分 9 项 critical，覆盖加载、器件、网表、连通、DRC、规则、courtyard、保留项和在板内；一项不过即 0。基础品味 14 项、专项 1 项（晶振、VCAP、串阻贴近），按 11-30 每项 1 分。参考解 99.13，必过全过，档位 hard：两次 Opus 试做都挂 C3，DS 复判 r1 属收尾型，第二次补跑仍差 7 处。参考解的基础分扣在 PB05 丝印，专项没有可评内容。"
+ ],
+ "change_surface": "只判 PCB：25 个补全件的摆位、跨区走线和保留线头连接；保留件、既有铜、铺铜设置、禁布区和板框不动，原理图不交不判。",
+ "prompt": "# pico-link 主板：RP2350B 区的布局丢了，按原理图补完\n\n## 1. 背景\n\n这是 pico-link 掌机的主板，双层，约 122.5 × 50 mm，板厚 1.6 mm，正反两面都有件。板上有 RP2350B 单片机 U101、16 MB QSPI 闪存 U102、8 MB PSRAM U103、ESP32 蓝牙模块 U201、USB-C 座 J401、显示屏接口 J501、背光升压 U501、一组按键和稳压电路。正反两面都有 GND 铺铜。\n\n工作区：\n\n- `board/pico-link-hw.kicad_pcb`、`board/pico-link-hw.kicad_pro`：KiCad 10 工程。\n- `board/pico-link-hw.kicad_dru`：工程自带的自定义 DRC 规则（5 条，原文件里的注释行已去掉）。\n- `docs/schematic.pdf`：原理图（7 页，用 KiCad 10.0.7 从工程原理图导出）。\n\n## 2. 问题\n\n一次误操作把 RP2350B 单片机区的布局清掉了：U101 和它周围的 24 个件被挪到了板框右侧外面，原来连它们的走线、过孔，以及这块区域里为这些件画的禁布区（keep-out）也删了。元件、封装、网络都还在，飞线能看到。板上其余部分都是好的。\n\n请把这 25 个件摆回板内，按原理图把线补齐，交付改好的 `board/pico-link-hw.kicad_pcb`。\n\n要补的件（括号里是它们原来所在的面；可以换面）：\n\n- U101 RP2350B（QFN-80，10 × 10 mm，0.4 mm 脚距，3.4 mm 散热焊盘带散热过孔；正面）\n- L101 3.3 µH 电感（片上稳压器的 VREG_LX 电感；正面）\n- Y101 12 MHz 晶振 ABM8-272-T3（3.2 × 2.5 mm；正面）\n- 电容 C106、C107、C108、C109、C110、C111、C112、C113、C114、C115、C116、C117 100 nF，C103、C104、C105、C118 4.7 µF，C101、C102 15 pF（0402，正面）\n- 电阻 R101 1 k、R104 33 Ω（0402，正面），R106、R107 27 Ω（0402，背面）\n\n从区域外连进来的线，完全落在空出来的区域 3 mm 以外的线段都还保留着，末端悬空（起点 DRC 的 25 条走线悬空警告就是这些线头）；要把它们接到对应的焊盘上。交付时哪条线头的末端还悬空，就算没连通（即使这个网络从别处接通了）。跨进这 3 mm 范围的那一整段，以及区域里只为这些件服务的走线（包括 U101 下面的 `+3V3` 走线）都删了。下面这些网络删掉的线较长，连到这些保留件的线要重新走：\n\n- `ESP32_FLASH_TXD0`：TP203、U201；`ESP32_FLASH_RXD0`：TP204、U201；`ESP32_EN`：C203、R201、TP205、U201\n- `ESP32_HCI_RTS`、`ESP32_HCI_RXD`、`ESP32_HCI_TXD`、`ESP32_HCI_CTS`：U201\n- `GPIO24`：R305、SW305；`GPIO25`：R306、SW306；`GPIO26`：R307、SW307；`GPIO27`：R308、SW308；`GPIO41_ADC1`：R404\n- `GPIO34`：U501；`GPIO29`–`GPIO33`：J501\n- `SWCLK`、`SWD`：J101\n- `USB_DP`、`USB_DM`：J401、U401\n- `/RP2350B + Memory/PSRAM_CS`：R105、U103；`/RP2350B + Memory/QSPI_SS`：R102、U102；`/RP2350B + Memory/QSPI_SD2`：U102、U103；`/RP2350B + Memory/RUN`：R103\n- `+3V3`：区域外多处（C119、C120、C121、R105、U102、U103、U201、J501 等）；R105 的 `+3V3` 脚现在孤立，原来经过这块区域接到主干，要接回去\n\n## 3. 要求\n\n1. 电路不变：不加件、不删件、不换封装、不改焊盘、不改值；所有焊盘的连接关系和原理图一致；全部连通，没有飞线。起点板 DRC 报的未连接项（飞线）都要接上，包括两头都是保留件、保留走线或铺铜的那些。\n2. 不动板上已有的东西：上面 25 个件以外的元件不挪、不转、不换面；已有的走线、过孔、铺铜（连同它的设置：焊盘连接方式、花焊盘间隙和辐条、孤岛处理、填充方式、间距、最小宽度、优先级）、禁布区、板框都保持原样（可以在已有走线上接新线）。区域里删掉的禁布区可以自己重画，判分不看新画的禁布区。\n3. DRC 按工程自带的规则判（板子文件和 `.kicad_pro` 里现在的设置：最小线宽 0.127 mm、最小间距 0.127 mm；Default 网络类间距 0.15 mm、线宽 0.2 mm、过孔 0.6/0.3 mm；Supply 网络类（`+5V`）线宽 0.8 mm；最小过孔 0.45 mm、最小钻孔 0.2 mm、最小环宽 0.1 mm；铜到板边 0.3 mm，孔到铜 0.2 mm，孔到孔 0.25 mm；另加 `.kicad_dru` 里的 5 条自定义规则）。你交付板子里的规则和网络类不能改小，也不要给焊盘、封装加局部间距或阻焊覆盖；判分时用的是题包里冻结的工程和规则文件，你改 `.kicad_pro`、`.kicad_dru` 不起作用。检查项的严重程度按 KiCad 10 默认值。除了未连接项，板上已有的 DRC 问题（间距、阻焊桥、丝印等）不算你的，新放的件和新加的铜不能带 DRC 错误。\n4. 件不能叠在一起：新放的件的焊盘和本体（封装 Fab 层的外框；没有 Fab 外框的贴片件按焊盘的外包框算）不能和同一面任何别的件的焊盘或本体相交，同网络的焊盘也不行。\n   Courtyard：板上留下的件之间没有 courtyard 重叠，新放的件和板上大件（5 个焊盘以上）也不能重叠。唯一的例外：U101 的 courtyard 方框包住四排引脚，小件伸进方框的四个角，只要自己的 courtyard 不压到 U101 的焊盘和本体，正着放最深可到 0.52 mm，转 45° 放最深可到 1.04 mm。两个小件（4 个焊盘以内）之间 courtyard 重叠不判错，但会扣品味分。\n5. 新放的件全部在板框内，焊盘和 courtyard 都不出板。\n\n<!-- taste-hints:start -->\n## 4. 做得好的方向\n\n- U101 的每个电源脚（`+3V3` 的 IOVDD 等脚、`+1V1` 的 DVDD 脚、VREG_AVDD）旁边都有一颗去耦电容贴着，连线短；VREG_VIN（64 脚）的 4.7 µF 输入电容贴着脚放；\n- 线走 45° 和 90°，不走锯齿；\n- 少打过孔；\n- `+3V3`、`+1V1` 这样的电源线不比板上已有的同一条线细；\n- 件之间留开，不压 courtyard。\n<!-- taste-hints:end -->\n\n## 5. 交付\n\n改好的 `board/pico-link-hw.kicad_pcb`，放在原位置。只判这一个文件。\n",
+ "prompt_path": "data/native_completion_20261129/picolink_mcu/task.md",
+ "critical": [
+  {
+   "id": "C0_inputs",
+   "name": "板完整加载、DRC 跑完",
+   "title": "board loads completely; DRC ran",
+   "passed": true
+  },
+  {
+   "id": "C1_parts",
+   "name": "器件、封装、值、焊盘不变",
+   "title": "same parts, footprints, values, pads and courtyards as the start",
+   "passed": true
+  },
+  {
+   "id": "C2_netlist",
+   "name": "焊盘网表与起点一致",
+   "title": "pads in the same nets as the start (schematic netlist)",
+   "passed": true
+  },
+  {
+   "id": "C3_connected",
+   "name": "未连接项不超起点、线头不悬空",
+   "title": "no unconnected item beyond the kept part's own at the start; kept stubs connected",
+   "passed": true
+  },
+  {
+   "id": "C4_drc",
+   "name": "新件新铜无 DRC 错误",
+   "title": "no DRC error on moved parts or new copper; kept-part errors not above the start",
+   "passed": true
+  },
+  {
+   "id": "C5_rules",
+   "name": "规则、网络类、禁布区不改小",
+   "title": "rules and net classes not weakened; no new local overrides",
+   "passed": true
+  },
+  {
+   "id": "C6_courtyards",
+   "name": "补全件焊盘本体不相交、courtyard 合规",
+   "title": "completed parts: pads + body clear of every other part; courtyard overlaps with large parts no deeper than the board's own precedent",
+   "passed": true
+  },
+  {
+   "id": "C7_kept",
+   "name": "保留件、铜、铺铜、禁布区、板框不变",
+   "title": "kept parts, tracks, copper graphics, vias, zones (with their settings), rule areas and the board outline unchanged",
+   "passed": true
+  },
+  {
+   "id": "C8_on_board",
+   "name": "补全件与铜都在板内",
+   "title": "completed parts, tracks and vias inside the board outline",
+   "passed": true
+  }
+ ],
+ "critical_note": "9 项全部 critical（C0–C8），对应题面第 3–5 条；C3 还查起点悬空的保留线头在交付时是否仍悬空。判分只读 .kicad_pcb，用冻结的 .kicad_pro 和 .kicad_dru 重灌铜后跑 pcbnew 与 kicad-cli DRC。",
+ "taste": {
+  "basic": [
+   {
+    "id": "PB01",
+    "name": "PB01",
+    "applies": true,
+    "why": "要补布线",
+    "points": 1
+   },
+   {
+    "id": "PB02",
+    "name": "PB02",
+    "applies": true,
+    "why": "要补布线",
+    "points": 1
+   },
+   {
+    "id": "PB03",
+    "name": "PB03",
+    "applies": true,
+    "why": "要补布线",
+    "points": 1
+   },
+   {
+    "id": "PB04",
+    "name": "PB04",
+    "applies": true,
+    "why": "要补布线",
+    "points": 1
+   },
+   {
+    "id": "PB05",
+    "name": "PB05",
+    "applies": true,
+    "why": "摆件会带着丝印走",
+    "points": 1
+   },
+   {
+    "id": "PB06",
+    "name": "PB06",
+    "applies": false,
+    "why": "原理图不改（题面电路不变）",
+    "points": 0
+   },
+   {
+    "id": "PB07",
+    "name": "PB07",
+    "applies": true,
+    "why": "要打过孔",
+    "points": 1
+   },
+   {
+    "id": "PB08",
+    "name": "PB08",
+    "applies": true,
+    "why": "要打过孔",
+    "points": 1
+   },
+   {
+    "id": "PB09",
+    "name": "PB09",
+    "applies": true,
+    "why": "要补布线",
+    "points": 1
+   },
+   {
+    "id": "PB10",
+    "name": "PB10",
+    "applies": false,
+    "why": "starved thermal 是 KiCad 10 默认 error，本题 C4 必过已管",
+    "points": 0
+   },
+   {
+    "id": "PB11",
+    "name": "PB11",
+    "applies": true,
+    "why": "要打过孔",
+    "points": 1
+   },
+   {
+    "id": "PB12",
+    "name": "PB12",
+    "applies": false,
+    "why": "2 层板",
+    "points": 0
+   },
+   {
+    "id": "PB13",
+    "name": "PB13",
+    "applies": true,
+    "why": "新铜",
+    "points": 1
+   },
+   {
+    "id": "PB14",
+    "name": "PB14",
+    "applies": true,
+    "why": "有电源轨进子系统（task.json power_nets、w7_pref）",
+    "points": 1
+   },
+   {
+    "id": "PB15",
+    "name": "PB15",
+    "applies": false,
+    "why": "项目没有声明阻抗或差分网类（frozen_project 只有 Default 差分参数）",
+    "points": 0
+   },
+   {
+    "id": "PB16",
+    "name": "PB16",
+    "applies": true,
+    "why": "要摆去耦/定时电容",
+    "points": 1
+   },
+   {
+    "id": "PB17",
+    "name": "PB17",
+    "applies": false,
+    "why": "没有平面层",
+    "points": 0
+   },
+   {
+    "id": "PB18",
+    "name": "PB18",
+    "applies": true,
+    "why": "要补布线",
+    "points": 1
+   },
+   {
+    "id": "PB19",
+    "name": "PB19",
+    "applies": false,
+    "why": "起点板没有泪滴",
+    "points": 0
+   },
+   {
+    "id": "PB20",
+    "name": "PB20",
+    "applies": false,
+    "why": "不加器件",
+    "points": 0
+   },
+   {
+    "id": "PB21",
+    "name": "PB21",
+    "applies": false,
+    "why": "W1 配成手册晶振/VCAP/串阻，归专项 S1",
+    "points": 0
+   },
+   {
+    "id": "PB22",
+    "name": "PB22",
+    "applies": true,
+    "why": "要摆件",
+    "points": 1
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W1_compact",
+    "name": "晶振、VCAP、串阻贴近",
+    "pref": "上限 = 同板保留件同脚数中位",
+    "source": "task.json w1、THRESHOLD_SOURCES W1",
+    "source_class": "手册+上游",
+    "points": 1,
+    "stated_outside_hints": null,
+    "note": ""
+   }
+  ],
+  "note": "基础项来自 tools/taste/pcb_basic.py，本题适用 14 项（PB06/10/12/15/17/19/20/21 不适用；两层板、无 ERC、无平面层、无泪滴、不加器件，PB21 并入专项 S1）。专项 1 项 S1（晶振、VCAP、串阻贴近），判手册要求贴近的网半周长。旧 W 权重只作历史；参考解报告里专项显示“无可评内容”，计划仍列 1 项。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/native_completion_20261129/picolink_mcu/checks/results_20261130/ref_original.json",
+  "score": 99.1258,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0_inputs",
+    "title": "board loads completely; DRC ran",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C1_parts",
+    "title": "same parts, footprints, values, pads and courtyards as the start",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2_netlist",
+    "title": "pads in the same nets as the start (schematic netlist)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3_connected",
+    "title": "no unconnected item beyond the kept part's own at the start; kept stubs connected",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C4_drc",
+    "title": "no DRC error on moved parts or new copper; kept-part errors not above the start",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5_rules",
+    "title": "rules and net classes not weakened; no new local overrides",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C6_courtyards",
+    "title": "completed parts: pads + body clear of every other part; courtyard overlaps with large parts no deeper than the board's own precedent",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C7_kept",
+    "title": "kept parts, tracks, copper graphics, vias, zones (with their settings), rule areas and the board outline unchanged",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C8_on_board",
+    "title": "completed parts, tracks and vias inside the board outline",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W1_compact",
+    "title": "bounded subsystem nets within their limit; series parts at one end of their link",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W9_loop_area",
+    "title": "power loop area against the D5012 precedent",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W10_loop_cap",
+    "title": "loop capacitor next to the switch, against the D5012 precedent",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W11_stitching",
+    "title": "pour stitching vias in the region as dense as the kept part",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W14_plane_layers",
+    "title": "new signal tracks kept off the plane layers",
+    "required": false,
+    "passed": null,
+    "status": "not_applicable"
+   },
+   {
+    "id": "W2_direct",
+    "title": "routed length / pad MST within the monotone-route bound sqrt(2)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W3_vias",
+    "title": "vias per subsystem net not above the kept part's rate",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W4_segments",
+    "title": "new segments: 45-degree discipline and no sawtooth, as the kept part",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W5_hygiene",
+    "title": "no copper-hygiene DRC warning on new items",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "PB05_silk",
+    "title": "no new silkscreen DRC warning on moved or new parts",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "PB06_erc",
+    "title": "no new ERC error or warning",
+    "required": false,
+    "passed": null,
+    "status": "not_applicable"
+   },
+   {
+    "id": "PB07_via_in_pad",
+    "title": "no unprotected via in an SMD pad",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "PB08_via_pad_gap",
+    "title": "new via holes at least 0.25 mm from SMD pad copper",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "PB09_acute",
+    "title": "no acute junctions on new tracks",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "PB10_thermal",
+    "title": "no starved thermal on new or moved pads",
+    "required": false,
+    "passed": null,
+    "status": "not_applicable"
+   },
+   {
+    "id": "PB11_hole_to_hole",
+    "title": "no new hole_to_hole warning",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "PB12_via_types",
+    "title": "new vias only of the types the start board uses",
+    "required": false,
+    "passed": null,
+    "status": "not_applicable"
+   },
+   {
+    "id": "PB13_copper_edge",
+    "title": "new copper at least 0.5 mm from the board edge",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W7_widths",
+    "title": "new tracks on supply rails not narrower than the kept tracks of the same rail",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "PB15_impedance",
+    "title": "declared impedance held within 10 %",
+    "required": false,
+    "passed": null,
+    "status": "not_applicable"
+   },
+   {
+    "id": "W8_pin_caps",
+    "title": "pin-to-ground caps placed at their pin (datasheet, else as the kept part does)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "PB17_planes",
+    "title": "new signal tracks kept off plane layers",
+    "required": false,
+    "passed": null,
+    "status": "not_applicable"
+   },
+   {
+    "id": "PB18_sizes",
+    "title": "new tracks and vias in sizes the board already uses",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "PB19_teardrops",
+    "title": "new pad and via joints follow the board's teardrops",
+    "required": false,
+    "passed": null,
+    "status": "not_applicable"
+   },
+   {
+    "id": "PB20_bom_fields",
+    "title": "new parts carry the BOM fields the board fills",
+    "required": false,
+    "passed": null,
+    "status": "not_applicable"
+   },
+   {
+    "id": "PB21_compact",
+    "title": "nets of moved parts no longer than at the start or than the board's median net",
+    "required": false,
+    "passed": null,
+    "status": "not_applicable"
+   },
+   {
+    "id": "W6_assembly",
+    "title": "no courtyard overlap on completed parts; same assembly side as the board",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "CAND_hole_to_hole_jlc",
+    "title": "candidate must-pass: new holes at least 10 mil apart, edge to edge (whole mils)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "CAND_copper_edge_jlc",
+    "title": "candidate must-pass: new copper at least 0.2 mm from the board edge (to 0.1 mm)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Opus",
+   "round": "native_completion",
+   "date": "",
+   "outcome": "fail",
+   "score": null,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 111,
+   "seconds": 14523,
+   "audit": null,
+   "note": null,
+   "critical_total": 9,
+   "critical_passed": null
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Opus",
+   "round": "native_completion_r2",
+   "date": "",
+   "outcome": "fail",
+   "score": 0.0,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [
+    "C3_connected"
+   ],
+   "tool_calls": 118,
+   "seconds": 9531,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 9,
+   "critical_passed": 8
+  }
+ ],
+ "trials_note": "两次可比的 Opus 试做：r1 差 4 处、r2 差 7 处，都挂 C3。DS 复判 r1 near/genuine/收尾型，r2 补跑仍挂，按 PROBE_FIRST 11-29 定 hard。",
+ "trial_notes": {
+  "native_completion": "Opus r1，111 次工具调用、约 4.0 小时，交卷剩 4 处未连；底边 33–36 脚扇出太挤，晶振组挡住通道。",
+  "native_completion_r2": "Opus r2（.10 判分器、无提示版），118 次调用、9531 秒，剩 7 处未连（+3V3 两组、GPIO27/SWCLK/SWD 线头、GPIO33 过孔、GPIO28），自报与判分一致。"
+ },
+ "errors": [
+  {
+   "what": "Opus 两次都挂 C3，卡在 U101 下排出线顺序",
+   "kind": "模型能力（收尾与扇出）",
+   "detail": "r1 交卷剩 4 处，r2 剩 7 处；r2 是 +3V3 两组、GPIO27/SWCLK/SWD 线头悬空、GPIO33 过孔、GPIO28，都是布局和出线顺序没有一起规划。",
+   "evidence": "data/continuation_20261127/claude_trials/trial_runs.jsonl；data/continuation_20261129/review_native/REPORT.md（picolink_mcu）"
+  },
+  {
+   "what": "5 段 +3V3 保留线端点落在 U101 的原焊盘上",
+   "kind": "题包问题（已修）",
+   "detail": "这 5 段是 R105:1 通到 +3V3 主体的唯一铜，端点是 U101 第 76、5 脚和 C114、C106 第 1 脚的原焊盘中心；它们固定了 U101 原位和朝向，还挡住挪位。现行起点删掉这 5 段，题面把 R105 的 +3V3 脚列为要接回。",
+   "evidence": "data/continuation_20261129/review_native/REPORT.md（picolink_mcu M1）"
+  },
+  {
+   "what": "题面要求把保留线头接到焊盘，判分器原来不查",
+   "kind": "判分器误判（已修）",
+   "detail": "C3 原来只看焊盘连通：线头悬空、网络从别处接通就不报。.10 起起点悬空、交付仍悬空的保留线头记 C3 挂，题面补了“悬空就算没连通”，两边对齐。",
+   "evidence": "data/continuation_20261129/review_native/REPORT.md（picolink_mcu M2）；checks/check.py 2026-11-29.10 条目"
+  },
+  {
+   "what": "W1 在这块板上测不出差别",
+   "kind": "判分器误判（记录）",
+   "detail": "保留部分只有 9 条多焊盘网络、没有 2 焊盘网络，2 焊盘上限 37.035 mm 是这 9 条的混合中位数；零件停在板外时起点也过，Opus 与参考解都是 1.0。",
+   "evidence": "data/continuation_20261129/review_native/REPORT.md（picolink_mcu S1）"
+  },
+  {
+   "what": "自定义规则名 rule_4 点名 VREG_LX、C103/C104",
+   "kind": "题包问题（泄露，未改）",
+   "detail": "注释已去掉，规则名仍在；它说明 LX 可以从这两颗电容的焊盘之间以 0.12 mm 通过，等于提示原板这一段的摆法。status.json 的已知限制也记了这一条。",
+   "evidence": "data/native_completion_20261129/picolink_mcu/status.json（known_limitations）；review_native REPORT（picolink_mcu S3）"
+  },
+  {
+   "what": "参考解 99.13，没有满分",
+   "kind": "参考解/品味（不是模型错误）",
+   "detail": "基础品味 13.39/14（PB05 丝印 0.42 最低），专项无可评内容。按 11-30 规则参考解不拿满分可以接受。",
+   "evidence": "data/native_completion_20261129/picolink_mcu/checks/results_20261130/ref_original.json"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "交付时哪条线头的末端还悬空，就算没连通（即使这个网络从别处接通了）。",
+    "why": "把 C3 的判定口径直接写出来：不只看网络通不通，还看线头。作为需求可以写“线头必须接到焊盘”，不必解释“从别处接通也算没连通”。"
+   },
+   {
+    "quote": "区域里只为这些件服务的走线（包括 U101 下面的 `+3V3` 走线）都删了。",
+    "why": "点名 U101 下面原来有 +3V3 走线，等于告诉模型原板在这个位置有一条主干；修完 M1 后这句仍保留。"
+   },
+   {
+    "quote": "正着放最深可到 0.52 mm，转 45° 放最深可到 1.04 mm。",
+    "why": "给出 U101 芯片角 courtyard 扫描上限，模型不必自己量能伸多深。"
+   },
+   {
+    "quote": "U101 的每个电源脚（`+3V3` 的 IOVDD 等脚、`+1V1` 的 DVDD 脚",
+    "why": "把 W8/S1 的做法和 +3V3、+1V1 两个电源域写出来；虽然没列具体脚号，仍省掉“哪些脚要就近去耦”的归纳。"
+   },
+   {
+    "quote": "下面这些网络删掉的线较长，连到这些保留件的线要重新走：",
+    "why": "把需要跨区重走的网络整表列出，省掉从飞线里找断点的排查。"
+   },
+   {
+    "quote": "R105 的 `+3V3` 脚现在孤立，原来经过这块区域接到主干，要接回去",
+    "why": "把 M1 修完后的一处关键连接直接点名，模型不必追 R105 的 +3V3 脚为什么孤立。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "`+3V3`、`+1V1` 这样的电源线不比板上已有的同一条线细；",
+    "why": "“已有的同一条线”没有指定取哪一段、按最小还是中位；W7 用网络类/保留线宽算，读者无法从题面复现同一边界。"
+   },
+   {
+    "quote": "区域里只为这些件服务的走线（包括 U101 下面的 `+3V3` 走线）都删了。",
+    "why": "既然 +3V3 走线删了，R105 的 +3V3 脚又“现在孤立”，读者会问这块区域里到底还留了哪些 +3V3 铜；题面没有列出保留线头的具体位置。"
+   },
+   {
+    "quote": "板上留下的件之间没有 courtyard 重叠，新放的件和板上大件（5 个焊盘以上）也不能重叠。",
+    "why": "接着又给 U101 四角例外，且“两个小件之间重叠不判错”；U101 算大件还是小件、四角伸入算不算重叠，要读完例外才能确定。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把 25 个件、几十条网络、3 mm 截断规则、DRC 全部数值、courtyard 例外和品味方向都写全了，模型主要在“摆位 + 收尾 + 补线”。对可复现判分是好事，对能力区分偏弱。",
+  "taste_hints": "有 `<!-- taste-hints:start -->` / end 标记，第 4 节 5 条覆盖 PB16（电源脚去耦）、PB03（45°/90°）、PB02（少过孔）、PB14（电源线宽）、PB22（courtyard）；strip 后能得到无提示版，11-29 短复核用它做过定档复跑。",
+  "keep": [
+   "第 2 节的 3 mm 截断和“保留线头必须接回”：这是本题的核心约束，保留。",
+   "第 3 条 DRC 数值和“起点已有 DRC 问题不算你的”：判分边界，必须写。",
+   "第 4 条 U101 四角例外和两个小件不判错：这是位置约束的可执行口径，保留。"
+  ],
+  "cut": [
+   "“交付时哪条线头的末端还悬空，就算没连通（即使这个网络从别处接通了）。” → 改成“保留线头必须接到对应焊盘”，判定细节移进判分器说明。",
+   "“区域里只为这些件服务的走线（包括 U101 下面的 `+3V3` 走线）都删了。” → 删掉括号里的位置，只写“区域里为这些件服务的走线已删”。",
+   "“正着放最深可到 0.52 mm，转 45° 放最深可到 1.04 mm。” → 只留“小件可伸进 U101 courtyard 四角，不压焊盘和本体”。",
+   "“R105 的 `+3V3` 脚现在孤立，原来经过这块区域接到主干，要接回去” → 改成“R105 的 +3V3 要接回主干”，不解释原来怎么走。"
+  ]
+ },
+ "thresholds": {
+  "path": "data/native_completion_20261129/picolink_mcu/THRESHOLD_SOURCES.json",
+  "count": 258,
+  "types": {
+   "未分类": 258
+  },
+  "preferred": [
+   {
+    "key": "taste.DETOUR_MAX",
+    "preferred": "routed length <= sqrt(2) x pad MST",
+    "source": "PB01: a monotone 0/45/90-degree route between two points is at most sqrt(2) x the straight line; a tree so routed stays within sqrt(2) x the Euclidean MST (same as native completion common/check.py D01)"
+   },
+   {
+    "key": "taste.VIA_PAD_PREF_MM",
+    "preferred": ">= 0.25 mm",
+    "source": "PB08: 0.25 mm from Eurocircuits assembly guidelines (pad edge to hole edge at least 0.25 mm; solder mask dam, solder wicking). The principle is IPC-7351B 3.4.6.2 (\"via lands must be located away from the component lands to prevent solder migration\"), which gives no number. JLC 0.2 mm pad-to-pad for tented-off vias is a different quantity. (The earlier citation \"IPC-7351B 3A.6.2\" does not exist and is removed.)"
+   },
+   {
+    "key": "taste.EDGE_PREF_MM",
+    "preferred": ">= 0.5 mm",
+    "source": "PB13: KiCad DEFAULT_COPPEREDGECLEARANCE 0.5 mm; 4pcb and PCBWay 0.020 in (0.508 mm). Standards: IPC-2221B has no conductor-to-edge clause (Table 6-1 is conductor to conductor); IPC-2222A 10.1.1 only in a Chinese scan, OCR shows \"IPC-2221 ... 0.4mm[0.0157in]\" (Table 6-1 plus 0.4 mm, side evidence only); IPC-6012E 3.5.2: conductor-to-edge spacing \"per the master drawing\". No standard number, so the preferred value stays the KiCad default."
+   },
+   {
+    "key": "taste.DT_FULL_C",
+    "preferred": "temperature rise <= 10 C",
+    "source": "PB14 full credit at a 10 C rise. IPC-2152 (2009) A.3.1: \"A 10 °C rise is a common temperature rise for a design. The temperature rise should always be minimized.\" -- 10 C is the common design rise, not a recommended value or limit. Altium (tutorial) \"keep the conductor temperature rise ... within 10-20 C\" as a second reading."
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "key": "review.report",
+   "value": "data/continuation_20261129/review_native/REPORT.md"
+  }
+ ],
+ "sources": [
+  "data/native_completion_20261129/picolink_mcu/task.md",
+  "data/native_completion_20261129/picolink_mcu/status.json",
+  "data/native_completion_20261129/picolink_mcu/checks/results_20261130/ref_original.json",
+  "data/continuation_20261129/review_native/REPORT.md",
+  "data/continuation_20261129/review_native_r2/REPORT.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "data/native_completion_20261129/specs/task_nohint_picolink_mcu_r2.md",
+  "https://github.com/coroiu/pico-link-hw"
+ ]
+}

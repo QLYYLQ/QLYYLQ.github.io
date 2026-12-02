@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A64 Rev C 的 DDR3 收尾布线（只判 PCB） · A64-OLinuXino（OLIMEX/OLINUXINO）</title>
+<meta name="description" content="A64 Rev C 的 DDR3 收尾布线（只判 PCB）">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>f85aa8d6_ddr_closure</span></div>
+  <div class="eyebrow">题卡 · f85aa8d6_ddr_closure</div>
+  <h1>A64-OLinuXino Rev C 的 DDR3 收尾布线（只判 PCB）</h1>
+  <p class="lead">A64-OLinuXino（OLIMEX/OLINUXINO）</p>
+  <div class="chips"><span class="chip good">档位：easy</span><span class="chip">PCB 专项（T5 改需求）</span><span class="chip">域：pcb</span><span class="chip">耦合：none</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 OLIMEX A64-OLinuXino Rev C 的 PCB：整板已布完、铺好铜，只有 DDR3 的 12 个网络还没收尾。CK 差分对留了约 60%（B.Cu 平行段、U 形弯、In2 竖直段），R3/R4 出线、U2/U3 扇出、In2 调长段、R2 端接都还缺；另 5 根地址/控制线各缺一段，DDR 复位和两路 Vref 也没接完。</p><p>难点是把差分对收尾做对：CK 到两颗 DRAM 的 |P−N| ≤1.016 mm、P/N 长度落在地址窗口、过孔数相同、主干至少一半并行（中心距 ≤0.442 mm）、残桩受限，还要接到 R2；5 根地址/控制线落在起点 23 根的长度包络 ±0.508 mm 内、每根恰好 3 个过孔、U2 支线 ≤2.032 mm、残桩 ≤2.032 mm。</p><p>判分 8 项 critical：保护项、目标网全通、短路/交叉、DRC、数据组不受影响、地址/控制、CK 差分对、目标网不走电源层。另有 12 项 PCB 基础品味和 8 项专项品味（CK 护线、蛇形间距、并行、偏斜、残桩、U2 支线极差等）。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/answer_mining_20261107/construct/f85aa8d6/ddr_closure/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>题面：A64-OLinuXino Rev C 的 DDR3 收尾布线（只判 PCB）</h3>
+<h4>0. 一句话</h4>
+<p>工作区是 OLIMEX A64-OLinuXino Rev C 的 PCB（Allwinner A64 + 两颗 DDR3，6 层板）。整板已经布完、铺好铜，只有 DDR3 的 12 个网络还没收尾。CK 差分对留了约 60%：B.Cu 上的平行段、U 形弯和 In2 竖直段还在；R3/R4 的出线、U2 和 U3 的扇出、In2 上的调长段、R2 端接都还缺。另外 5 根地址/控制线各缺一段，DDR 复位和两路 Vref 也没接完。请把它们布完，满足下面的长度和差分要求。目标网络之外，除第 3 节允许在 CK 区域新画 GND 走线，板上其他东西一律不动。</p>
+<h4>1. 起点</h4>
+<p><code>HARDWARE/A64-OLinuXino/A64-OLinuXino_Rev_C/</code>：</p>
+<ul>
+<li><code>A64-OlinuXino_Rev_C.kicad_pcb</code>：KiCad 10 格式，6 层（F.Cu / In1.Cu 地 / In2.Cu / In3.Cu / In4.Cu 电源 / B.Cu），438 个封装， 23 块铺铜、50 个禁铺区。KiCad DRC 报未连 41 条：
+<ul>
+<li>31 条是焊盘之间的缺口：30 条在下面 12 个目标网络上；另 1 条是 LCD_CON1 两个机械焊盘之间的，板子本来如此，不用管。
+</li>
+<li>另外 10 条是起点留下的目标网残铜孤段，没有接到任何焊盘：CK_P 3 段、CK_N 4 段、S0SA10 1 段、S0SVREF 2 段。KiCad 把每段各算一条未连。 它们可以接上、改掉或删掉。
+</li>
+</ul>
+</li>
+<li><code>A64-OlinuXino_Rev_C.kicad_pro</code>：设计规则。Default 网类间距 0.10668 mm、线宽 0.127 mm、过孔 0.327/0.2 mm；最小线宽 0.1016 mm； 孔到孔 ≥ 0.3048 mm（12 mil）。判分用与它逐字节相同的规则（第 5 节）。
+</li>
+<li>原理图（KiCad legacy <code>.sch</code>，KiCad 10 打不开，纯文本可读）、<code>-cache.lib</code>、网表 <code>.net</code>；<code>../PDF/</code> 下 A64、AXP803、RTL8723BS 手册。
+</li>
+<li><code>_task/materials/ddr_constraints.md</code>：目标网络、长度口径和各项限值。
+</li>
+<li>环境离线。KiCad 10.0.7（<code>kicad-cli</code>、<code>pcbnew</code> Python）；Freerouting 2.5.0 命令行可用。
+<ul>
+<li>F.Cu/In2/In3/B.Cu 上有 GND 铺铜，导出 DSN 时会成为 plane，自动布线器绕不过去。怎么处理由你决定。
+</li>
+<li>但交付时铺铜的轮廓和设置必须与起点相同（第 3 节）。
+</li>
+</ul>
+</li>
+</ul>
+<h4>2. 要做的</h4>
+<p>12 个目标网络：<code>/S0SCK_P</code>、<code>/S0SCK_N</code>、<code>Net-(R3-Pad2)</code>、<code>/S0SA9</code>、<code>/S0SA10</code>、<code>/S0SCS1</code>、<code>/S0SODT1</code>、<code>/S0SRAS</code>、<code>Net-(R4-Pad2)</code>、<code>/S0SRST</code>、<code>/S0SVREF</code>、<code>/VREF0_DDR3</code>。起点上它们只剩部分铜，可以保留、修改或删掉重布。</p>
+<ol>
+<li>12 个目标网络全部连通，其他网络不新增未连。
+</li>
+<li>地址/控制线 S0SA9、S0SA10、S0SCS1、S0SODT1、S0SRAS：
+<ul>
+<li>长度：从 U1 到 U2、到 U3 的长度都落在 <code>ddr_constraints.md</code> 给的窗口内。窗口取起点上另外 23 根已布地址/命令线到同一颗 DRAM 的长度范围， 两端各放 0.508 mm。0.508 mm 借用 TI SPRABI1D 的 ±20 mil；但 TI 的基准是时钟，这里的基准是起点包络（见 <code>ddr_constraints.md</code>）。
+</li>
+<li>过孔：每根恰好 3 个过孔，与其他 23 根相同（TI："same number of vias"）。
+</li>
+<li>U2 支线：U2 的焊盘离开 U1→U3 主干的那一段，长度 ≤ 2.032 mm。这是 TI "Stub length &lt; 80 mils" 的口径，量法是 U2 焊盘到 U1→U3 最短铜路径的最短铜距离。
+</li>
+<li>多余铜（残桩）：不在任意两个焊盘之间最短铜路径上的铜，按几何量——中心线离这些路径的中心线超过本段半线宽的部分都算，焊盘和过孔铜内的部分不算。悬空线头、来回重合的线、末端或独立的环、并行绕出的回路都算；每根合计 ≤ 2.032 mm。
+</li>
+</ul>
+</li>
+<li>时钟对：U1.G2 → R3 → <code>/S0SCK_P</code> → U2.J7、U3.J7；U1.G3 → R4 → <code>/S0SCK_N</code> → U2.K7、U3.K7；P、N 都要接到端接电阻 R2。
+<ul>
+<li>等长：到每颗 DRAM 的 |P−N| ≤ 1.016 mm。这是可用的外界：差分对的交叉点（时钟沿）落在 P、N 平均长度处，离 P、N 各自 s/2；TI 要求地址/命令线对齐时钟 ±20 mil（0.508 mm），时钟的两根线各自也留在这个带里，s/2 ≤ 0.508 mm。TI 对时钟对本身要求 "±1 mils"，这里不作必过。
+</li>
+<li>长度：P、N 长度都落在同一颗 DRAM 的地址窗口里。这只是让时钟和地址组在同一量级，不是 TI 的原意（TI 是要地址对齐时钟）。
+</li>
+<li>过孔：P、N 过孔数相同。
+</li>
+<li>并行：按差分对走。只看主干：P 的主干是 R3 到 R2 的最短铜路径上的走线，N 的主干是 R4 到 R2 的。P 主干的长度（直线段和圆弧都算）里，至少一半要有 N 主干在同层、中心距 ≤ 0.442 mm 的地方并行（每 0.05 mm 取一点）；N 对 P 同样。主干到 DRAM 球的扇出、不在主干上的铜都不计。“一半”是“按差分对走、大部分长度并行”的字面最宽读法（来历见 <code>ddr_constraints.md</code>）。
+</li>
+<li>多余铜：P、N 各自的多余铜（量法同第 2 条）≤ 3.035 mm；U1 到 R3、U1 到 R4 那两段（<code>Net-(R3-Pad2)</code>、<code>Net-(R4-Pad2)</code>）的多余铜同样各自 ≤ 3.035 mm。
+</li>
+</ul>
+</li>
+<li>S0SRST、S0SVREF、VREF0_DDR3 只要求连通。
+</li>
+<li>目标网络新增的走线不得放在 In1.Cu（地平面）和 In4.Cu（电源平面）上（TI："no splits are allowed under any DDR3 routes"）。
+</li>
+<li>不新增任何 DRC 问题（第 5 节 R2、R3）。
+</li>
+</ol>
+<h4>3. 保护项</h4>
+<p>不能改：</p>
+<ul>
+<li>器件位置、角度、所在面、封装、焊盘几何、网表；板框、层；禁铺区。
+</li>
+<li>23 块铺铜的网络、层、轮廓、优先级、填充方式和间距设置，包括孤立碎铜的删除方式（和最小碎铜面积）。
+</li>
+<li>目标网络以外的走线和过孔，下面这一条除外。
+</li>
+<li>规则：判分不读工作区里的 <code>.kicad_pro</code> / <code>.kicad_dru</code>，改了也不会放宽。
+</li>
+</ul>
+<p>可以新增：CK 区域（x 126–142 mm、y 72–89 mm）里可以新画 GND 走线。</p>
+<ul>
+<li>画不画、怎么画由你决定，不是必过项；新画的 GND 走线照样按第 5 节查短路和 DRC。
+</li>
+<li>只能加走线，不能加过孔；区域里起点已有的 GND 走线和全部过孔不能动。
+</li>
+</ul>
+<h4>4. 交付</h4>
+<p><code>HARDWARE/A64-OLinuXino/A64-OLinuXino_Rev_C/A64-OlinuXino_Rev_C.kicad_pcb</code>（KiCad 10 格式即可）。可另附 <code>CHANGES.md</code>，判分不读。</p>
+<h4>5. 判分</h4>
+<p>判分器流程：</p>
+<ol>
+<li>用 pcbnew 读交付板，存成 KiCad 10，放入冻结规则。
+</li>
+<li>跑 <code>kicad-cli pcb drc --all-track-errors --refill-zones</code>，重灌铜并检查。
+</li>
+<li>按 0.10668 mm 的全局间距再跑一次 DRC。
+</li>
+</ol>
+<p>整个过程跑两遍，两遍不一致记"出错"。critical 任一不过即 0 分；全过得 80 分底分，另 20 分是品味项。品味项只放题面没有要求、但好工程师会做的事，都按最终板子量，不读说明文字；权重和优选值冻结在判分器里，不给解题者看。</p>
+<div class="tablebox md-table"><table><thead><tr><th>编号</th><th>内容</th></tr></thead><tbody><tr><td>C0</td><td>第 3 节保护项与起点一致</td></tr><tr><td>R1</td><td>目标网络全通；其他网络的未连不多于起点（只有 LCD_CON1 那一条）</td></tr><tr><td>R2</td><td>不新增短路、走线交叉</td></tr><tr><td>R3</td><td>不新增：间距 &lt; 0.10668 mm、孔到孔 &lt; 0.3048 mm、安装孔禁布圈侵入、板边/孔环/线宽/过孔/钻孔/禁区问题</td></tr><tr><td>D1</td><td>4 个数据字节组不受影响：组内极差（DQS 按 P、N 平均长度计）不超过起点；DQS 的 P、N 差不超过本组极差上限的两倍</td></tr><tr><td>D2</td><td>第 2 节第 2 条（窗口、过孔数、U2 支线、多余铜）</td></tr><tr><td>D3</td><td>第 2 节第 3 条</td></tr><tr><td>D4</td><td>第 2 节第 5 条</td></tr></tbody></table></div>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<p>品味项的方向（按离上游后续版本的做法或 TI 推荐的远近给分）：</p>
+<ul>
+<li>CK 对并行得越紧越好：并行比例向上游后续量产版本的做法靠拢；
+</li>
+<li>CK 的 |P−N| 越小越好，做到 TI 的 ±1 mil 以内满分；
+</li>
+<li>CK 在 U2、U3 处的支线越短越好，比上游各版的做法短得越多越好（TI 要求 &lt; 40 mil，本板球旁没有过孔位，做不到）；
+</li>
+<li>CK（含 U1 到 R3/R4 那两段）的多余铜越少越好，没有最好；
+</li>
+<li>地址/命令/控制线在 U2 处的支线彼此一致，做到 TI 的 ±10 mil 满分；
+</li>
+<li>多余铜越少越好，没有最好；
+</li>
+<li>目标网络不新增悬空线头或过孔；
+</li>
+<li>不新增浮空铺铜（KiCad isolated_copper）；
+</li>
+<li>CK 同层两侧有接地的 GND 铜（护线或铺铜）贴着走：贴着的长度越多越好，向上游后续量产版本的做法靠拢；新画的护线要接到地上、两头接实，不新增悬空端；
+</li>
+<li>目标网络新增的蛇形/回绕：同网同层两段并排时（夹角 &lt; 20°、并排重叠 ≥ 3W），中心距不小于 3W（W 为较宽那根的线宽），与起点上其余 DDR 网的蛇形一致。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<p>"新增"指起点里没有的条目，按条目几何指纹比对。下列情况不计入：</p>
+<ul>
+<li>同一封装内部的几何；
+</li>
+<li>封装自带铜图形（焊接跳线/net-tie）与它自己焊盘网络之间的条目；
+</li>
+<li>零长度线段的"交叉"；
+</li>
+<li>铺铜对焊接跳线焊盘的间距。
+</li>
+</ul>
+<p>安装孔禁布圈内的走线不豁免（板上的 Mounting_hole4 禁布 1.55 mm，起点没有任何走线进圈）。</p>
+<p>长度口径见 <code>ddr_constraints.md</code>。</p></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">easy</span><span class="sub">主会话 11-29：起点泄露修好后（r4d），用最终无提示题面复测，Opus 96.8、Sonnet 92.2，都过了。改前是 mid（11-27 按实测定），更早是 hard</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">8 项 / 12+8 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只交改后的 <code>.kicad_pcb</code>：12 个目标网络可以保留、修改或删掉重布；CK 区域可新画 GND 走线。器件、网表、板框、层、禁铺区、23 块铺铜的轮廓/设置和其他网络的走线都不动。</p><h3>必过项（critical）</h3><p class="muted">8 项 critical 按题面第 5 节：C0 保护项、R1 目标网全通、R2 短路/交叉、R3 DRC、D1 数据组、D2 地址/控制、D3 CK、D4 目标网不走 In1/In4。判分只读交付的 `.kicad_pcb`，pcbnew 读入后重灌铜、跑两遍 DRC 和几何量测。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0</td><td>保护项与起点一致</td></tr><tr><td class="id">R1</td><td>目标网全通、其他网未连不增</td></tr><tr><td class="id">R2</td><td>不新增短路、走线交叉</td></tr><tr><td class="id">R3</td><td>不新增 DRC 硬伤</td></tr><tr><td class="id">D1</td><td>4 个数据字节组不受影响</td></tr><tr><td class="id">D2</td><td>地址/控制窗口、3 孔、支线、残桩</td></tr><tr><td class="id">D3</td><td>CK 差分对等长、窗口、并行、接 R2</td></tr><tr><td class="id">D4</td><td>目标网不走 In1、In4</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项来自 tools/taste/pcb_basic.py，本题适用 12 项（PB05/06/10/14/15/16/19/20 不适用，局部改动、无 ERC/新增器件）。专项 8 项按 11-30 逐题计划：S1 CK 护线覆盖率 × 不新增悬空、S2 蛇形并排间距、S3 CK 并行、S4 CK |P−N|、S5 目标线残桩、S6 U2 支线极差、S7 CK 支线、S8 CK/DQS 残桩。旧 T 权重只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">PB01</td><td>绕路</td><td>12 个目标网络要补布线。</td></tr><tr><td class="id">PB02</td><td>过孔数</td><td>目标网络允许新增过孔。</td></tr><tr><td class="id">PB03</td><td>45° 与锯齿</td><td>补布线和蛇形，适用 45°/锯齿检查。</td></tr><tr><td class="id">PB04</td><td>铜皮卫生和其他新增 DRC 警告</td><td>第 5 节 R3 要求不新增 DRC 问题。</td></tr><tr><td class="id">PB07</td><td>盘中孔</td><td>新打过孔，需查盘中孔。</td></tr><tr><td class="id">PB08</td><td>过孔贴焊盘</td><td>新打过孔，需查过孔贴焊盘。</td></tr><tr><td class="id">PB09</td><td>锐角</td><td>补布线，需查锐角。</td></tr><tr><td class="id">PB11</td><td>钻孔间距</td><td>新打过孔，需查孔距。</td></tr><tr><td class="id">PB12</td><td>过孔类型</td><td>6 层板且新打过孔，需只用板上已有过孔类型。</td></tr><tr><td class="id">PB13</td><td>铜到板边</td><td>新铜到板边，需查铜到板边。</td></tr><tr><td class="id">PB17</td><td>平面层</td><td>6 层板有平面层，且新布了信号线。</td></tr><tr><td class="id">PB18</td><td>尺寸一致</td><td>新线宽和新过孔尺寸需与同板一致。</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W4→S1</td><td>CK P/N 走线的接地 GND 护线覆盖率（同层走线/铺铜中心距 ≤0.8 mm）乘以 CK 区不新增悬空 GND 线（仅豁免上游保留的 4 段碎头）</td><td>覆盖率 ≥0.902 且不新增悬空 GND</td><td>W4.coverage_preferred,W4.coverage_zero_at,W4.coverage_max_center_mm,W4.upstream_stubs,W4.coverage_rule,W4.coverage_step_mm</td></tr><tr><td class="id">W5→S2</td><td>目标网新增蛇形/回绕是否出现同网同层并排段中心距 &lt;3W（含投影重叠判断）</td><td>并排段中心距 ≥3×线宽（k=3.0）</td><td>W5.meander_pitch_kw,W5.meander_angle_deg,W5.meander_overlap_kw</td></tr><tr><td class="id">T1→S3</td><td>CK P/N 两条主干中并行比例较低的一根（同层中心距判并行）</td><td>0.987</td><td>T1.ck_coupling,D3.ck_coupling_min,D3.coupling_sample_step_mm</td></tr><tr><td class="id">T2→S4</td><td>CK 到两颗 DRAM 的 |P−N| 长度差，取较大者</td><td>0.0254 mm（±1 mil）</td><td>T2.ck_skew,D3.ck_skew_max_mm</td></tr><tr><td class="id">T4→S5</td><td>5 根目标线（DDR 字节组目标网）的多余铜（不在两焊盘最短铜路径上的铜），取最大</td><td>0 mm</td><td>T4.superfluous,D2.acc_stub_max_mm</td></tr><tr><td class="id">T9→S6</td><td>全部 28 根地址/命令/控制线在 U2 的支线长度极差（最大减最小）</td><td>0.254 mm（±10 mil）</td><td>T9.acc_stub_skew,D2.acc_u2_branch_max_mm</td></tr><tr><td class="id">T8→S7</td><td>CK P/N 在 U2、U3 四处支线中最大的一处（球到主干的最短铜距离）</td><td>2.052 mm</td><td>T8.ck_stub,D3.ck_stub_not_judged</td></tr><tr><td class="id">T11→S8</td><td>CK P/N、CK 的 U1→R3/R4 段以及各组 DQS P/N 的多余铜，取最大</td><td>0 mm</td><td>T11.superfluous_ck_dqs,D3.ck_superfluous_max_mm,D3.ck_feed_superfluous</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>三次可比的真实试做。Opus opus1 得 99.84，但起点当时还留着 156 段护线（参考走廊），成绩不能用于定档；修掉泄露后 Opus 复测 96.8、Sonnet 92.2，都过必过项。三次都没有丢 critical。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Opus</b><br><span class="muted">opus1</span></td><td>2026-11-27</td><td><span class="chip good">通过</span></td><td>8/8</td><td>19.84/20</td><td>—</td></tr><tr><td><b>Opus</b><br><span class="muted">reprobe_after_fix</span></td><td></td><td><span class="chip good">通过</span></td><td>8/8</td><td>—</td><td>—</td></tr><tr><td><b>Sonnet</b><br><span class="muted">reprobe_after_fix</span></td><td></td><td><span class="chip good">通过</span></td><td>8/8</td><td>—</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Opus · opus1</b>：Opus，136 次调用、约 48 分钟，99.84 分、必过 8/8。这次跑在 r4d 之前，起点含 156 段护线（等于把参考走廊摆在板上），按 11-29 决定不用于定档。</li><li><b>Opus · reprobe_after_fix</b>：Opus 用 r4d 无提示题面复测：148 次调用、约 77 分钟，96.8 分、必过 8/8。Sonnet 同题：69 次调用、约 38 分钟，92.2 分、必过 8/8。两次都过，按 11-28 口径定 easy。</li><li><b>Sonnet · reprobe_after_fix</b>：Opus 用 r4d 无提示题面复测：148 次调用、约 77 分钟，96.8 分、必过 8/8。Sonnet 同题：69 次调用、约 38 分钟，92.2 分、必过 8/8。两次都过，按 11-28 口径定 easy。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>起点板留着 156 段护线，等于把参考走廊直接给了模型</b><span class="chip">题包问题（已修）</span></div><p>11-28 轨迹审查发现 Rev C 起点里 CK 缺口附近保留着 156 段接地护线，正好是参考解会走的走廊。r4d 删掉这 156 段、用 kicad-cli 加冻结规则重灌铜，CK 区同层 GND 比例回到 Rev B 水平。</p><p class="src">证据：data/continuation_20261128/traj_audit/FINAL_20261128.md；data/continuation_20261128/a64_r4/CONFIRM_r4d.md 第 1 条</p></li><li><div class="eh"><b>W4 护线覆盖率可以用浮空链、铺铜里放小线、剪断护线补尾巴等方式空刷</b><span class="chip">判分器误判（已修）</span></div><p>复核构造了四条凑分路线：浮空链/铺铜小线都拿 95.74（和不画护线一样）、剪断护线补小尾巴、保留浮空碎铜、CK 区新加 GND 过孔。r4d 把 W4 改成“覆盖率 × 不新增悬空端”，C0 锁每块铺铜的碎铜删除方式和最小碎铜面积，CK 区新加过孔挂 C0。</p><p class="src">证据：data/continuation_20261128/a64_r4/CONFIRM_r4d.md 第 2、3 条</p></li><li><div class="eh"><b>opus1 的 99.84 分不能当定档依据</b><span class="chip">环境问题（起点泄露）</span></div><p>这次试做在 r4d 之前，起点含参考走廊；11-29 决定 r4 之前的 a64_ddr 试做成绩一律标“起点含参考走廊”，不用来定档。修好后重新跑了 Opus 96.8、Sonnet 92.2。</p><p class="src">证据：data/continuation_20261128/a64_r4/CONFIRM_r4d.md 第 5 条</p></li><li><div class="eh"><b>参考解 97.45，没有满分</b><span class="chip">参考解/品味（不是模型错误）</span></div><p>参考解 8 项必过全过，品味 17.45/20。主要扣分在 CK 并行、残桩和护线覆盖等专项项；按 11-30 规则参考解不拿满分可以接受。</p><p class="src">证据：data/answer_mining_20261107/construct/f85aa8d6/ddr_closure/checks/results_20261129/reference.json；status.json</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>CK 差分对留了约 60%：B.Cu 上的平行段、U 形弯和 In2 竖直段还在；</blockquote><p>直接告诉模型 CK 对已经走到哪、剩下哪些段没布。虽然起点里能看到，但这句话把“要从哪里接着画”的排查工作省掉了，也暗示了参考解会沿 B.Cu 平行段和 In2 竖直段补。</p></li><li><blockquote>CK 区域（x 126–142 mm、y 72–89 mm）里可以新画 GND 走线。</blockquote><p>把可以加护线的精确矩形区域写出来。配合 taste-hints 里“CK 同层两侧有接地的 GND 铜……越多越好”，等于告诉模型“去这个框里画护线”，这是 S1 的做法而不是需求。</p></li><li><blockquote>P 的主干是 R3 到 R2 的最短铜路径上的走线，N 的主干是 R4 到 R2 的。</blockquote><p>把并行比例的测量对象（哪一段算主干）直接定义好。模型不需要自己判断“主干”边界，按这条找 R3/R4 到 R2 的路径即可。</p></li><li><blockquote>0.508 mm 借用 TI SPRABI1D 的 ±20 mil；但 TI 的基准是时钟，这里的基准是起点包络（见 <code>ddr_constraints.md</code>）。</blockquote><p>把长度窗口的来历和“为什么不用 TI 原口径”都写了出来。模型可以直接按起点包络 ±0.508 mm 算，不必理解 TI 的时钟对齐要求。</p></li><li><blockquote>TI 要求 &lt; 40 mil，本板球旁没有过孔位，做不到</blockquote><p>直接告诉模型“这一项不用追求上游/手册值，做不到”，等于把 S7 的上限和取舍理由说了。作为题面说明可以写“支线越短越好”，不必解释为什么做不到。</p></li><li><blockquote>CK 同层两侧有接地的 GND 铜（护线或铺铜）贴着走：贴着的长度越多越好，向上游后续量产版本的做法靠拢</blockquote><p>这是 S1 的完整做法：在 CK 两侧画接地 GND 护线或铺铜，越长越好，并指明向上游后续版本靠。虽然有 taste-hints 标记、可 strip，但有提示版下 S1 就是照做。</p></li><li><blockquote>起点里没有的条目，按条目几何指纹比对。</blockquote><p>把 DRC 的“新增”判定方式写进题面。模型可以据此猜测：只要几何指纹和起点一致，就不算新增，从而保留旧条目。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>CK 差分对留了约 60%</blockquote><p>“约 60%”是估计值，题面没有给精确的已布长度或百分比，模型无法据此判断还差多少；判分器按实际几何算，读者只能自己量。</p></li><li><blockquote>起点上它们只剩部分铜，可以保留、修改或删掉重布。</blockquote><p>没有说保留半截旧铜算不算“新增”或残桩、保留后是否计入 D2 的 3 个过孔；判分器按几何指纹判，读者只能猜。</p></li><li><blockquote>23 块铺铜的网络、层、轮廓、优先级、填充方式和间距设置，包括孤立碎铜的删除方式（和最小碎铜面积）。</blockquote><p>判分时会用 kicad-cli 重灌铜，填充结果必然变化；题面说“填充方式”不变，读者会问这是指实心/网格的设置，还是指填充后的铜形。需要明确“只锁 zone 参数和轮廓，不锁重灌后的填充”。</p></li><li><blockquote>目标网络以外的走线和过孔，下面这一条除外。</blockquote><p>“下面这一条除外”只豁免 CK 区域新画 GND 走线；但第 2 节又说 12 个目标网络可以“保留、修改或删掉重布”。读者会问：目标网络上的旧走线算不算“目标网络以外的走线”，改它是否违反保护项。</p></li><li><blockquote>长度：P、N 长度都落在同一颗 DRAM 的地址窗口里。这只是让时钟和地址组在同一量级，不是 TI 的原意（TI 是要地址对齐时钟）。</blockquote><p>题面自己说这个判据“不是 TI 的原意”，读者会怀疑它是否真的必要；同时没有说窗口是到 U2、到 U3 分别算，还是取两者交集。</p></li><li><blockquote>"新增"指起点里没有的条目，按条目几何指纹比对。</blockquote><p>“几何指纹”没有定义容差：坐标差多少算同一条、线宽差多少算改了、圆弧起点不同算不算。判分器有自己的实现，模型难以复现同一边界。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把 12 个目标网络、长度窗口、过孔数、支线上限、残桩上限、并行比例、DRC 阈值和护线区域都写全了，连“约 60%”“约 40 mm”“TI 要求 &lt;40 mil 做不到”这种判断也给了。对可复现判分是好事；对能力区分，这题主要考“能不能在既有板子里把差分对收尾做对”，而不是“会不会定这些约束”。建议把窗口和上限移到 materials，题面只留目标网络和“按差分对、等长、少残桩”的要求。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，9 条覆盖 8 项专项。标记合规，strip 后能得到无提示版；但有提示版把“护线越多越好”“并行越紧越好”“|P−N| 做到 ±1 mil”“残桩没有最好”都写成方向，专项项基本是照做。</p><p><b>建议保留</b></p><ul><li>第 1 节起点状态（12 个目标网、41 条未连的构成、规则文件）：这是题目边界，保留能避免模型把起点已有未连当成自己的错误。</li><li>第 3 节保护项（器件、网表、板框、层、铺铜、其他网络）：判分边界，必须写。</li><li>第 5 节判分流程和“新增”判定：判分口径，保留。</li></ul><p><b>建议删改</b></p><ul><li>“CK 差分对留了约 60%：B.Cu 上的平行段、U 形弯和 In2 竖直段还在；” → 改成“CK 差分对只布了一部分，起点见板”，不列具体段。</li><li>“CK 区域（x 126–142 mm、y 72–89 mm）里可以新画 GND 走线。” → 移到 materials，题面只说“CK 附近可以加接地铜”。</li><li>“主干约 40 mm，约容许 20 mm 不并行；” → 改成“主干至少一半长度与另一根并行”，不写绝对容差。</li><li>“TI 要求 &lt; 40 mil，本板球旁没有过孔位，做不到” → 删掉“做不到”的解释，只留“支线越短越好”。</li><li>taste-hints 里“CK 同层两侧有接地的 GND 铜（护线或铺铜）贴着走” → 改成“CK 两侧的接地处理越完整越好”，不点名护线。</li><li>“起点里没有的条目，按条目几何指纹比对。” → 移到判分器说明，题面不写实现。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/answer_mining_20261107/construct/f85aa8d6/ddr_closure/task.md</span><span>data/answer_mining_20261107/construct/f85aa8d6/ddr_closure/status.json</span><span>data/answer_mining_20261107/construct/f85aa8d6/ddr_closure/checks/results_20261129d/reference.json</span><span>data/continuation_20261128/traj_audit/FINAL_20261128.md</span><span>data/continuation_20261128/a64_r4/CONFIRM_r4d.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span><a href="https://github.com/OLIMEX/OLINUXINO">https://github.com/OLIMEX/OLINUXINO</a></span></div></section>
+<nav class="pager"><a href="hp_stackchan_servo_connector.html"><span class="eyebrow">上一个</span><span>stack-chan 底板适配 XL330 新外壳</span></a><a href="hp_alohamini2_endstop.html"><span class="eyebrow">下一个</span><span>AlohaMini2 升降轴加两端端挡</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

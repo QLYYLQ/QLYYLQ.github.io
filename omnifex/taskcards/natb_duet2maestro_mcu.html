@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Duet 2 的 ATSAM4S8C 区补全 · Duet 2 Maestro 主板（Duet3D/Duet-2-Hardware）</title>
+<meta name="description" content="Duet 2 的 ATSAM4S8C 区补全">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>natb_duet2maestro_mcu</span></div>
+  <div class="eyebrow">题卡 · natb_duet2maestro_mcu</div>
+  <h1>Duet 2 Maestro 3D 打印机主板：ATSAM4S8C 区（U12 及 24 个件，4 层板，LQFP-100）</h1>
+  <p class="lead">Duet 2 Maestro 主板（Duet3D/Duet-2-Hardware）</p>
+  <div class="chips"><span class="chip info">档位：待定</span><span class="chip">PCB 专项（T5 改需求）</span><span class="chip">域：PCB</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 Duet3D 的开源 3D 打印机主板 Duet 2 Maestro v1.0，四层、约 100 × 123 mm，板厚 1.6002 mm，KiCad 4 老板，内层 In2 是 GND 平面。板上有 ATSAM4S8C、五个 TMC2224 步进驱动、W5500 以太网、Micro SD 卡座、热床和热端 MOSFET 以及 5 V/3.3 V 稳压。U12 ATSAM4S8C（LQFP-100）和周围 24 个件被挪到板框右侧外面，原走线和过孔删除；要求把 25 个件摆回板内、按原理图补齐网络，交付改好的 .kicad_pcb。</p><p>难点是 LQFP-100 的扇出和 54 条保留线头：U12 斜放，五个 TMC2224、W5500、SD 卡座和大量排针的网络都要接回；54 条线头必须接到焊盘，31 段原板悬空线不用管。KiCad 4 封装大多没有 courtyard，判分补 0.25 mm 矩形，板上先例 4.55 mm 很宽，真正卡位置的是焊盘和本体不许相交。</p><p>判分 9 项 critical，覆盖加载、器件、网表、连通、DRC、规则、courtyard、保留项和在板内；一项不过即 0。基础品味 16 项、专项 1 项（晶振 X2、VDDPLL 滤波贴近），按 11-30 每项 1 分。参考解 99.65，必过全过，档位 hard：唯一一次 Opus 试做剩 43 处未连，54 条线头只接上约 23 条。参考解的基础分主要扣在 PB16，专项 S1 满分。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/native_completion_b2_20261129/duet2maestro_mcu/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>Duet 2 Maestro 3D 打印机主板：ATSAM4S8C 区的布局丢了，按原理图补完</h3>
+<h4>1. 背景</h4>
+<p>这是 Duet3D 的开源 3D 打印机主板 Duet 2 Maestro（v1.0）。板上有 ATSAM4S8C 单片机 U12、五个 TMC2224 步进驱动（U1、U4–U7）、W5500 以太网芯片 U10 和 RJ45 座 J38、Micro SD 卡座 J15、热床和热端的 MOSFET、5 V 降压 U3 和 3.3 V 稳压 U2 等；内层 In2.Cu（板上命名 Inner2）是 GND 平面，背面铺了 <code>+3.3V</code> 和 <code>V_IN</code>。4 层（F.Cu、In1.Cu、In2.Cu、B.Cu，板上命名 Front、Inner3、Inner2、Back），约 100 × 123 mm，板厚 1.6002 mm，件都在一面。</p>
+<p>工作区：</p>
+<ul>
+<li><code>board/Duet2Maestro.kicad_pcb</code>、<code>board/Duet2Maestro.kicad_pro</code>：KiCad 工程。
+</li>
+<li><code>docs/schematic.pdf</code>：原理图（仓库里和板子放在一起的 PDF，KiCad 4.0.7 导出，7 页；U12 和它的电源、晶振在第 7 页 Processor）。
+</li>
+</ul>
+<h4>2. 问题</h4>
+<p>一次误操作把 ATSAM4S8C 区的布局清掉了：U12 和它周围的 24 个件被挪到了板框右侧外面，原来连它们的走线和过孔也删了。元件、封装、网络都还在，飞线能看到。板上其余部分都是好的。</p>
+<p>请把这 25 个件摆回板内，按原理图把线补齐，交付改好的 <code>board/Duet2Maestro.kicad_pcb</code>。</p>
+<p>要补的件（都在正面；可以换面）：</p>
+<ul>
+<li>U12 ATSAM4S8C（LQFP-100_14x14mm_Pitch0.5mm，100 个焊盘）
+</li>
+<li>L5 10uH 100Mhz（R_0603）
+</li>
+<li>L6 10uH 100Mhz（R_0603）
+</li>
+<li>X2 CRYSTAL_4PIN（Xtal_5x3.2）
+</li>
+<li>电容 C8、C10、C47 10u 10V（C_0805）；C16、C46、C48、C49、C50、C51、C52、C61、C62、C64、C67、C69、C70 0u1（C_0603）；C44、C45 10p（C_0603）；C66 4u7（C_0805）；C68 2u2（C_0603）
+</li>
+<li>电阻 R13 1R（R_0603）
+</li>
+</ul>
+<p>下面这些网络在区域外原本有一段长线（或整条都在这块区域里），也一起删了，连到这些保留件的线要重新走：</p>
+<ul>
+<li><code>MISO</code>、<code>MOSI</code>、<code>SPCK</code>、<code>WZ_RST</code>：U10
+</li>
+<li><code>ADVREF</code>：J21、R90
+</li>
+<li><code>BEEP</code>：P2、R76
+</li>
+<li><code>DD_N</code>：R3
+</li>
+<li><code>DD_P</code>：R2
+</li>
+<li><code>E0_DIR</code>、<code>E0_STEP</code>：TP4、U1
+</li>
+<li><code>E0_STOP</code>：C43、D9、R59
+</li>
+<li><code>E1_STEP</code>：TP5、U5
+</li>
+<li><code>E1_STOP</code>：C111、D10、R95
+</li>
+<li><code>E2_STEP</code>：J18
+</li>
+<li><code>E3_DIR</code>、<code>E3_EN</code>、<code>E3_STEP</code>：J26
+</li>
+<li><code>ENC_B</code>：P1
+</li>
+<li><code>ENC_SW</code>：P2、P3
+</li>
+<li><code>EXP_0</code>、<code>EXP_1</code>：J21
+</li>
+<li><code>FAN0</code>：R24、R42、TP12
+</li>
+<li><code>FAN1</code>：R43、R75、TP13
+</li>
+<li><code>FAN2</code>：R66、R91、TP14
+</li>
+<li><code>HEATER0</code>：TP6、U11
+</li>
+<li><code>HEATER1</code>：TP7、U11
+</li>
+<li><code>HEATER2</code>：TP8、U11
+</li>
+<li><code>MCCDA</code>：R48
+</li>
+<li><code>MCDA1</code>：R78
+</li>
+<li><code>MCDA2</code>：R22
+</li>
+<li><code>MCDA3</code>：R25
+</li>
+<li><code>MUX_0</code>、<code>MUX_1</code>、<code>MUX_2</code>：U8
+</li>
+<li><code>NPCS0</code>：R99、U10
+</li>
+<li><code>Net-(C18-Pad1)</code>：C18、R11
+</li>
+<li><code>Net-(C80-Pad1)</code>：C80、R16
+</li>
+<li><code>PS_ON</code>：R14、R54
+</li>
+<li><code>SD_CD</code>：R79
+</li>
+<li><code>SPI0_CS0</code>：P1、P3、U13
+</li>
+<li><code>SPI0_CS1</code>、<code>SPI0_CS2</code>：J37
+</li>
+<li><code>SPI0_MOSI</code>：J37、U13、U14
+</li>
+<li><code>TWCK0</code>、<code>TWD0</code>：J21、J37
+</li>
+<li><code>URXD1</code>、<code>UTXD1</code>：J30、P3
+</li>
+<li><code>USB_PWR_MON</code>：C82、R31、R37
+</li>
+<li><code>X_DIR</code>、<code>X_STEP</code>：TP3、U4
+</li>
+<li><code>X_STOP</code>：C40、D9、R56
+</li>
+<li><code>Y_DIR</code>、<code>Y_STEP</code>：TP2、U6
+</li>
+<li><code>Y_STOP</code>：C41、D2、R57
+</li>
+<li><code>Z_DIR</code>：TP1、U7
+</li>
+<li><code>Z_STOP</code>：C42、D2、R58
+</li>
+</ul>
+<p>从区域外连进来、还保留着的线有 54 条末端悬空（起点 DRC 的走线悬空警告就是这些线头），要把它们接到对应的焊盘上；交付时哪条线头的末端还悬空，就算没连通（即使这个网络从别处接通了）。其余连到这些件的网络，只删到最近的保留走线或保留焊盘为止，飞线指向那里。板上有 31 段走线原板就一端悬空，不用管它们。</p>
+<h4>3. 要求</h4>
+<ol>
+<li>电路不变：不加件、不删件、不换封装、不改焊盘、不改值；所有焊盘的连接关系和原理图一致；全部连通，没有飞线。起点板 DRC 报的未连接项（飞线）都要接上，包括两头都是保留件、保留走线或铺铜的那些。
+</li>
+<li>不动板上已有的东西：上面 25 个件以外的元件不挪、不转、不换面；已有的走线、过孔、铺铜（连同它的设置：焊盘连接方式、花焊盘间隙和辐条、孤岛处理、填充方式、间距、最小宽度、优先级）、禁布区、板框都保持原样（可以在已有走线上接新线）。
+</li>
+<li>DRC 按工程自带的规则判（板子文件和 <code>.kicad_pro</code> 里现在的设置：最小线宽 0.2 mm；Default 网络类间距 0.2 mm、线宽 0.25 mm、过孔 0.6/0.4 mm；最小过孔 0.58 mm、最小钻孔 0.25 mm、最小环宽 0.1 mm；铜到板边 0.5 mm，孔到铜 0.25 mm，孔到孔 0.25 mm）。你交付板子里的规则和网络类不能改小，也不要给焊盘、封装加局部间距或阻焊覆盖；判分时用的是题包里冻结的工程，你改 <code>.kicad_pro</code> 不起作用。检查项的严重程度按 KiCad 10 默认值。除了未连接项，板上已有的 DRC 问题（间距、阻焊桥、丝印等）不算你的，新放的件和新加的铜不能带 DRC 错误。
+</li>
+<li>件不能叠在一起：新放的件的焊盘和本体（封装 Fab 层的外框；没有 Fab 外框的贴片件按焊盘的外包框算，芯片按引脚排内侧的方框算，直插件只算焊盘）不能和同一面任何别的件的焊盘或本体相交，同网络的焊盘也不行。 Courtyard：这块板的封装库大多没有 courtyard 层，判分时给没有 courtyard 的封装补一个矩形 courtyard：封装的外框（焊盘和丝印图形，不含文字）每边放大 0.25 mm，放在件所在的那一面。按这个算，板上留下的件之间已有重叠，最深 4.55 mm，新放的件和板上大件（5 个焊盘以上）的 courtyard 重叠不能比这更深。唯一的例外：U12 的 courtyard 方框包住四排引脚，小件伸进方框的四个角，只要自己的 courtyard 不压到 U12 的焊盘和本体，正着放最深可到 1.85 mm，转 45° 放最深可到 3.08 mm。两个小件（4 个焊盘以内）之间 courtyard 重叠不判错，但会扣品味分。正面和背面的件不算重叠。
+</li>
+<li>新放的件全部在板框内，焊盘和 courtyard 都不出板。
+</li>
+</ol>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>4. 做得好的方向</h4>
+<ul>
+<li>U12 的每个电源脚（1、10、11、16、27、36、50、56、69、85、91、98、100 脚）旁边都有一颗去耦电容，连线短；
+</li>
+<li>晶振、电源滤波这类回路短而紧凑（<code>Net-(C44-Pad1)</code>、<code>Net-(C45-Pad1)</code>、<code>Net-(C67-Pad1)</code>、<code>Net-(C66-Pad1)</code>）；
+</li>
+<li>线走得直接，不绕远；
+</li>
+<li>线走 45° 和 90°，不走锯齿；
+</li>
+<li>少打过孔；只用通孔，不用盲孔、埋孔；
+</li>
+<li><code>+3.3V</code> 走线按 0.25 mm 或更宽；
+</li>
+<li><code>/Processor/VDDCORE</code> 走线按 0.25 mm 或更宽；
+</li>
+<li>不留悬空的线头、孤立的铜和多余的过孔；
+</li>
+<li>件之间留开，不压 courtyard（芯片角上按上面允许的深度放不算）；
+</li>
+<li>新加的信号线不走内层的整块铺铜平面（In2.Cu（层名 Inner2）），让平面保持完整；
+</li>
+<li>新线宽、新过孔尺寸沿用板上已有的规格。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>5. 交付</h4>
+<p>改好的 <code>board/Duet2Maestro.kicad_pcb</code>，放在原位置。只判这一个文件。</p></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">待定</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">9 项 / 16+1 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只判 PCB：25 个补全件的摆位、跨区走线和保留线头连接；保留件、既有铜、铺铜设置、禁布区和板框不动，原理图不交不判。</p><h3>必过项（critical）</h3><p class="muted">9 项全部 critical（C0–C8），对应题面第 3–5 条。判分只读交付的 .kicad_pcb，用冻结的规则重灌铜后跑 pcbnew 与 kicad-cli DRC；C3 要求 54 条保留线头接上，原板自己的 31 段悬空线登记在 original_opens.json 放行。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0_inputs</td><td>板完整加载、DRC 跑完</td></tr><tr><td class="id">C1_parts</td><td>器件、封装、值、焊盘不变</td></tr><tr><td class="id">C2_netlist</td><td>焊盘网表与起点一致</td></tr><tr><td class="id">C3_connected</td><td>未连接项不超起点、线头接上</td></tr><tr><td class="id">C4_drc</td><td>新件新铜无 DRC 错误</td></tr><tr><td class="id">C5_rules</td><td>规则与网络类不改小</td></tr><tr><td class="id">C6_courtyards</td><td>补全件焊盘本体不相交、courtyard 合规</td></tr><tr><td class="id">C7_kept</td><td>保留件、铜、铺铜、禁布区、板框不变</td></tr><tr><td class="id">C8_on_board</td><td>补全件与铜都在板内</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项来自 tools/taste/pcb_basic.py，本题计划适用 16 项（PB21 并入专项 S1；参考解重跑里 PB12 记不适用，实际计 15 项）。专项 1 项 S1（晶振 X2、VDDPLL 滤波和阻尼网贴近），参考解 1.0/1。旧 W 权重只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">PB01</td><td>PB01</td><td>要补布线</td></tr><tr><td class="id">PB02</td><td>PB02</td><td>要补布线</td></tr><tr><td class="id">PB03</td><td>PB03</td><td>要补布线</td></tr><tr><td class="id">PB04</td><td>PB04</td><td>要补布线</td></tr><tr><td class="id">PB05</td><td>PB05</td><td>摆件会带着丝印走</td></tr><tr><td class="id">PB07</td><td>PB07</td><td>要打过孔</td></tr><tr><td class="id">PB08</td><td>PB08</td><td>要打过孔</td></tr><tr><td class="id">PB09</td><td>PB09</td><td>要补布线</td></tr><tr><td class="id">PB11</td><td>PB11</td><td>要打过孔</td></tr><tr><td class="id">PB12</td><td>PB12</td><td>4 层板</td></tr><tr><td class="id">PB13</td><td>PB13</td><td>新铜</td></tr><tr><td class="id">PB14</td><td>PB14</td><td>有电源轨进子系统（task.json power_nets、w7_pref）</td></tr><tr><td class="id">PB16</td><td>PB16</td><td>要摆去耦/定时电容</td></tr><tr><td class="id">PB17</td><td>PB17</td><td>平面层 Inner2</td></tr><tr><td class="id">PB18</td><td>PB18</td><td>要补布线</td></tr><tr><td class="id">PB22</td><td>PB22</td><td>要摆件</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W1_compact→S1</td><td>晶振、VCAP、串阻贴近</td><td>上限 = 同板保留件同脚数中位</td><td>task.json w1、THRESHOLD_SOURCES W1</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>一次试做：Opus 11-29 挂 C3（43 处未连，54 条线头只接约 23 条）；DS 判 far/genuine/确定，定 hard。用的是 r1 起点板和 11-29 题面，不计入通过率。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Opus</b><br><span class="muted">sbx1129_opus_natb_duet2maestro_mcu</span></td><td>2026-11-29</td><td><span class="chip bad">未过</span></td><td>6/9</td><td>—</td><td>C3_connected, C4_drc, C7_kept</td></tr></tbody></table></div><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>Opus 一次挂 C3，54 条线头只接约 23 条</b><span class="chip">模型能力（扇出与收尾）</span></div><p>43 处未连、31 条线头仍悬空，涉及 30 个网络；Opus 一直把 U12 放成 90°，没试题面允许的 45°/135°，交卷时 150 步预算还剩约 59 步。</p><p class="src">证据：data/continuation_20261130/batch2_release_review/CONFIRM_duet2maestro_mcu.md（已有试做的判决）</p></li><li><div class="eh"><b>r1 起点缺 6 段线和 2 个过孔</b><span class="chip">题包问题（已修）</span></div><p>r2 起点把 C53:2、C124:2、R82:2、R84:2 的四条连接补回；旧交付按现行起点重判会多挂 C4、C7，这是起点板差异，不是判分器问题。那次试做因此不计入通过率。</p><p class="src">证据：data/native_completion_b2_20261129/duet2maestro_mcu/status.json（stage）；CONFIRM_duet2maestro_mcu.md（重判说明）</p></li><li><div class="eh"><b>起点板把全局阻焊扩展从 0.254 mm 改成 0</b><span class="chip">题包问题（已改源）</span></div><p>不改的话起点 DRC 的 solder_mask_bridge 会撞上 KiCad 单类 199 条上限；交给 agent 的板和冻结工程用同一份设置，题面没提，因为 agent 看到的就是 0。</p><p class="src">证据：data/native_completion_b2_20261129/duet2maestro_mcu/status.json（known_limitations、source）</p></li><li><div class="eh"><b>参考解 99.65，没有满分</b><span class="chip">参考解/品味（不是模型错误）</span></div><p>基础品味 14.48/15（PB16 0.59 最低），专项 S1 1.0。按 11-30 规则可以接受。</p><p class="src">证据：data/native_completion_b2_20261129/duet2maestro_mcu/checks/results_20261130/ref_original.json</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>从区域外连进来、还保留着的线有 54 条末端悬空</blockquote><p>给出保留线头的准确条数，省掉模型自己数；作为交付要求可以写“保留线头都要接上”，不必给数字。</p></li><li><blockquote>板上有 31 段走线原板就一端悬空，不用管它们。</blockquote><p>给出原板悬空线的准确段数并声明放行，模型不必自己量、自己判断是否算缺陷。</p></li><li><blockquote>U12 的每个电源脚</blockquote><p>后面直接列出 13 个电源脚号（1、10、11 一直到 100 脚），把 W8 的脚位表交给模型，不必查 ATSAM4S8C 手册或从原理图归纳。</p></li><li><blockquote><code>+3.3V</code> 走线按 0.25 mm 或更宽；</blockquote><p>把 W7 的优选线宽直接给出，模型只需照做，不必从保留铜里归纳本板惯例。</p></li><li><blockquote>判分时给没有 courtyard 的封装补一个矩形 courtyard</blockquote><p>这是判分器实现口径；写进题面等于告诉模型合成 courtyard 的存在，模型可以据此预判重叠边界。</p></li><li><blockquote>板上留下的件之间已有重叠，最深 4.55 mm</blockquote><p>把 courtyard 先例的准确值写出，模型不必自己量保留件的重叠深度；这个值很宽，等于告诉模型 courtyard 基本不卡。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>L5 10uH 100Mhz（R_0603）</blockquote><p>电感 L5 用的是 R_0603 封装，值字段又写“100Mhz”；读者会分不清这是电感、磁珠还是电阻，也不知道该按哪个封装和值保持。</p></li><li><blockquote>从区域外连进来、还保留着的线有 54 条末端悬空</blockquote><p>后面又说“板上有 31 段走线原板就一端悬空”，两组数字没有说明是否重叠、31 段里有没有包含在这 54 条里；读者无法判断哪些线头必须接。</p></li><li><blockquote>板上有 31 段走线原板就一端悬空，不用管它们。</blockquote><p>与第 3 条“全部连通，没有飞线”字面冲突；虽然这是例外，但读者会问这 31 段在 C3 里怎么放行。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把 25 个件、几十条网络、54/31 条线头、DRC 全部数值、合成 courtyard 构造和品味方向都写全了，模型主要在“摆位 + 扇出 + 补线”。对可复现判分是好事，对能力区分偏弱。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，第 4 节 12 条覆盖 PB16（电源脚去耦）、S1（晶振/VDDPLL 回路）、PB01（走线直接）、PB03（45°/90°）、PB02/PB12（少过孔、只用通孔）、PB14（+3.3V 线宽）、PB04（不悬空/不孤铜）、PB22（courtyard）、PB17（不穿 In2 平面）、PB18（沿用规格）；strip 后得到无提示版，复核逐字节核过。</p><p><b>建议保留</b></p><ul><li>第 1 节的 KiCad 4 结构和层名、第 2 节的跨区网络清单：重建所需的最小信息，保留。</li><li>第 3 条 DRC 数值和“起点已有 DRC 问题不算你的”：判分边界，必须写。</li><li>第 4 条合成 courtyard 的构造：这块板大多数封装没有 courtyard，不写模型无法判断重叠，保留。</li></ul><p><b>建议删改</b></p><ul><li>“从区域外连进来、还保留着的线有 54 条末端悬空” → 改成“保留线头都要接到焊盘”，条数移进 materials。</li><li>“板上有 31 段走线原板就一端悬空，不用管它们。” → 改成“原板已有的悬空线不算你的”，不点段数。</li><li>“U12 的每个电源脚（1、10、11、16、27、36、50、56、69、85、91、98、100 脚）旁边都有一颗去耦电容” → 改成“电源脚旁的去耦电容贴近放置”，脚位表移进 materials。</li><li>“判分时给没有 courtyard 的封装补一个矩形 courtyard：封装的外框（焊盘和丝印图形，不含文字）每边放大 0.25 mm” → 只写“没有 courtyard 的封装按外框补矩形”，构造移进判分器说明。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/native_completion_b2_20261129/duet2maestro_mcu/task.md</span><span>data/native_completion_b2_20261129/duet2maestro_mcu/status.json</span><span>data/native_completion_b2_20261129/duet2maestro_mcu/checks/results_20261130/ref_original.json</span><span>data/continuation_20261130/batch2_release_review/CONFIRM_duet2maestro_mcu.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span>data/native_completion_b2_20261129/specs/task_nohint_duet2maestro_mcu.md</span><span><a href="https://github.com/Duet3D/Duet-2-Hardware">https://github.com/Duet3D/Duet-2-Hardware</a></span></div></section>
+<nav class="pager"><a href="natb_dm50_mcu.html"><span class="eyebrow">上一个</span><span>DM50 的 STM32U595 区补全（17 件）</span></a><a href="natb_ethersweep405_mcu.html"><span class="eyebrow">下一个</span><span>Ethersweep 的 STM32F103 区补全</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

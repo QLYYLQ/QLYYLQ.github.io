@@ -1,0 +1,591 @@
+{
+ "id": "hp_mmm_driver_review",
+ "package": "data/hard_tasks_20261128/hp_mmm_driver_review",
+ "title": "Mighty-Micro-Motors V1 Alpha 驱动板：下单前审板，修掉会让板子不能用的问题（三处独立潜伏缺陷，题面不点数量和位置）",
+ "project": "Mighty-Micro-Motors 单电机驱动板 V1 Alpha（techy-robot/Mighty-Micro-Motors）",
+ "short": "MMM V1 Alpha 下单前审板：修三处潜伏缺陷",
+ "kind": "PCB 专项（T5 改需求）· 单域 · 上游修复（三处潜伏缺陷，题面不点数量和位置）",
+ "line": "mid",
+ "line_basis": "主会话 11-29：无提示试探 Opus 93.0 过；Sonnet 0，挂 C1（1212 料号配 6×5 焊盘）和 C3（INLx 悬空）。经两轮复核后放行，确认书 data/continuation_20261128/review_mmm/CONFIRM.md",
+ "domain": "PCB",
+ "joint_type": null,
+ "operator": "upstream_fix",
+ "summary": [
+  "题源是 Mighty-Micro-Motors 仓库里作者第一次提交的 KiCad 工程：一块 STM32G070 加 DRV8311H 的单电机驱动板 V1 Alpha，带 bq298012 保护和 bq25060 充电。题目要求在下单打样前把板子审一遍，修掉会让板子不能用的问题，原理图、PCB、BOM 都可以改，编码器板、参考文档和固定件不动。",
+  "难点是三处互不相干的潜伏缺陷要自己找：Q1–Q4 的 BOM 料号是 PowerPAK 1212，板上却是 6×5 的 PQFN 焊盘；nSLEEP 从 VM 直接分压，电池电压低时到不了 VIH，驱动醒不来；INLx 悬空，三路半桥在配置的 PWM 模式下停在 Hi-Z。三处分散在 BOM、原理图和 PCB，修一处不影响另外两处。",
+  "判分 9 项 critical，一项不过即 0；读最终的三张原理图、PCB 和 BOM，按封装焊盘脚和料号判，不认位号或网络名。品味分从 11-30 起拆成基础项（通用 PCB 卫生，逐题计划 19 项适用，参考解交付实际计 15 项）和专项 6 项（低电压唤醒余量、逻辑输入推荐值、nFAULT 上拉、BOM 一值、ADC 量程、AVDD 电容）。"
+ ],
+ "change_surface": "只改驱动板目录里的三张 `.kicad_sch`、`.kicad_pcb` 和 BOM.csv；编码器板、`reference documentation/`、板框、J1–J4 与 H1–H4 的位置不动。原理图和 PCB 要一起改，BOM 是采购清单。",
+ "prompt": "# 驱动板下单前审板\n\n工作区是 Mighty-Micro-Motors 仓库里作者第一次提交 KiCad 工程时的样子。`Kicad/stm32g070 and DRV8311 single motor board - V1 Alpha/` 是一块单电机驱动板（V1 Alpha），马上要按这个工程和同目录的 BOM 下单：照 BOM 采购器件，打样，贴片。\n\n请在下单前把这块板子审一遍，把会导致板子不能用的问题修掉。原理图、PCB、BOM 都可以改。\n\n## 板子的用途和规格\n\n- 用途：小型无刷电机的驱动。STM32G070 输出 PWM，经 DRV8311H 驱动三相电机（J3），三路电流采样回到主控的 ADC，主控另用一路 ADC 测电池电压；编码器板经 J2 接到主控。\n- 供电：单节锂电池接在 BATT+、BATT- 焊盘上，经 bq298012 保护、bq25060 充电和电源路径给整板供电；IN 焊盘接外部电源，用来充电。板子要能只靠电池工作，不接外部电源。\n- 电机电源的电压范围按原理图注释里设计者写的 3.7–7.4 V。\n\n不动的东西：编码器板 `Kicad/MA735 encoder board/`、`reference documentation/`，以及驱动板的板框、连接器 J1–J4 和四个电源焊盘 H1–H4（BATT+、BATT-、IN、GNDPWR）的位置。\n\n<!-- taste-hints:start -->\n## 做得更好的地方（不影响及格）\n\n- 电池电压一路降到驱动芯片手册允许的最低电机电源电压，驱动都还能保持工作。\n- 在设计电压范围的最高点，驱动芯片各逻辑输入脚的电压仍在手册推荐的工作范围内。\n- 驱动芯片的故障输出按手册接好，主控能读到。\n- BOM 每一行只写一个确定的值，不留\"或者\"、\"同上\"之类待定的写法。\n- 电池电压检测在整个设计电压范围内不超出 ADC 的输入范围。\n- 整机装好以后，驱动芯片外接的电容都按它手册推荐的取值或范围选。\n<!-- taste-hints:end -->\n\n## 判法约定\n\n- 交付：驱动板目录里的三张 `.kicad_sch`、`.kicad_pcb` 和 `stm32g070 and DRV8311 single motor board - V1 Alpha_BOM.csv`，文件名不变。\n- BOM 是采购清单：写了料号的器件按料号采购；判分器认不出的料号按无法确认判，不算通过。\n- 只看最终文件，不读说明。按名义电路和器件手册判，电压按上面的设计范围算。二极管、三极管等分立半导体器件，以及判分器认不出的芯片，都不建模；接进要判的网络时按不成立判。\n- DRC、ERC 和原理图与 PCB 的一致性检查都用起点的 `.kicad_pro` 跑，和起点比：不能有未连接，不能新增错误类别，不能新增原理图与 PCB 的不一致。DRC 按存盘的铺铜跑一次、重填铺铜后再跑一次，有一次满足就算过。\n- 环境里有 KiCad 10 和 Freerouting。\n",
+ "prompt_path": "data/hard_tasks_20261128/hp_mmm_driver_review/task.md",
+ "critical": [
+  {
+   "id": "C0",
+   "name": "交付齐、只读材料未改",
+   "title": "deliverables present and readable; read-only material unchanged",
+   "passed": true
+  },
+  {
+   "id": "C1",
+   "name": "功率 MOSFET 料号与封装匹配",
+   "title": "every power MOSFET on the FET pairs: part number matches the package of its footprint (BOM, board, sch)",
+   "passed": true
+  },
+  {
+   "id": "C2",
+   "name": "只靠电池冷启动能唤醒驱动",
+   "title": "driver wakes by itself on battery alone over VM 3.7-7.4 V (nSLEEP >= VIH at cold start)",
+   "passed": true
+  },
+  {
+   "id": "C3",
+   "name": "配置的 PWM 模式下无半桥悬空",
+   "title": "no half-bridge held in Hi-Z in the configured PWM mode (INLx)",
+   "passed": true
+  },
+  {
+   "id": "C4",
+   "name": "VM 7.4 V 时逻辑输入不超 6 V",
+   "title": "DRV8311 logic inputs within the 6 V absolute maximum at VM 7.4 V",
+   "passed": true
+  },
+  {
+   "id": "C5",
+   "name": "DRC/ERC/原理图一致性不退化",
+   "title": "DRC / ERC / schematic parity with the frozen start rules: no unconnected, no new error category",
+   "passed": true
+  },
+  {
+   "id": "C6",
+   "name": "受保护连接与固定位置保持",
+   "title": "protected connections and fixed positions kept",
+   "passed": true
+  },
+  {
+   "id": "C7",
+   "name": "MCU 引脚不超绝对最大值、电池检测保留",
+   "title": "MCU pins within absolute maximum at VM 7.4 V; battery sensing kept",
+   "passed": true
+  },
+  {
+   "id": "C8",
+   "name": "BOM 能装出这块板",
+   "title": "the BOM (purchase list) builds this board: placed parts, DNP and values agree, one value per designator",
+   "passed": true
+  }
+ ],
+ "critical_note": "9 项全部 critical，按 check.py 的 C0–C8；只读最终原生文件，DRC/ERC/一致性用冻结的起点 `.kicad_pro` 跑，DRC 存盘和重填铺铜各跑一次。器件按封装焊盘脚和料号识别，不按位号或网络名。",
+ "taste": {
+  "basic": [
+   {
+    "id": "PB01",
+    "name": "绕路",
+    "applies": true,
+    "why": "修问题可能涉及改线/补线。",
+    "points": 1
+   },
+   {
+    "id": "PB02",
+    "name": "过孔数",
+    "applies": true,
+    "why": "新增或改线会新增过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB03",
+    "name": "45° 与锯齿",
+    "applies": true,
+    "why": "新布信号线，适用 45°/锯齿检查。",
+    "points": 1
+   },
+   {
+    "id": "PB04",
+    "name": "铜皮卫生和其他新增 DRC 警告",
+    "applies": true,
+    "why": "题面要求 DRC 不能新增错误类别。",
+    "points": 1
+   },
+   {
+    "id": "PB05",
+    "name": "丝印",
+    "applies": true,
+    "why": "可能要加件/改丝印。",
+    "points": 1
+   },
+   {
+    "id": "PB06",
+    "name": "ERC 新增",
+    "applies": true,
+    "why": "原理图可改，ERC 要和起点比不新增错误类别。",
+    "points": 1
+   },
+   {
+    "id": "PB07",
+    "name": "盘中孔",
+    "applies": true,
+    "why": "新打过孔，需查盘中孔。",
+    "points": 1
+   },
+   {
+    "id": "PB08",
+    "name": "过孔贴焊盘",
+    "applies": true,
+    "why": "新打过孔，需查过孔贴焊盘。",
+    "points": 1
+   },
+   {
+    "id": "PB09",
+    "name": "锐角",
+    "applies": true,
+    "why": "新布信号线，需查锐角。",
+    "points": 1
+   },
+   {
+    "id": "PB10",
+    "name": "热焊盘辐条",
+    "applies": false,
+    "why": "starved thermal 是 KiCad 10 默认 error，本题必过\"不新增 DRC 错误\"已管（阶段 B 逐题核必过是否真含它）",
+    "points": 0
+   },
+   {
+    "id": "PB11",
+    "name": "钻孔间距",
+    "applies": true,
+    "why": "新打过孔，需查孔距。",
+    "points": 1
+   },
+   {
+    "id": "PB12",
+    "name": "过孔类型",
+    "applies": true,
+    "why": "主板 4 层（inputs/board_facts.json）",
+    "points": 1
+   },
+   {
+    "id": "PB13",
+    "name": "铜到板边",
+    "applies": true,
+    "why": "新铜到板边，需查铜到板边。",
+    "points": 1
+   },
+   {
+    "id": "PB14",
+    "name": "电源线宽",
+    "applies": true,
+    "why": "板上有电池、电机电源和稳压器电源轨。",
+    "points": 1
+   },
+   {
+    "id": "PB15",
+    "name": "阻抗与差分",
+    "applies": false,
+    "why": "没有声明阻抗或差分目标。",
+    "points": 0
+   },
+   {
+    "id": "PB16",
+    "name": "去耦贴脚",
+    "applies": true,
+    "why": "W6 涉及驱动芯片 AVDD 去耦电容。",
+    "points": 1
+   },
+   {
+    "id": "PB17",
+    "name": "平面层",
+    "applies": true,
+    "why": "主板 In1/In2 GNDPWR 铺铜过半（按外框估 0.60，阶段 B 用判分器填充口径复核）（inputs/board_facts.json）",
+    "points": 1
+   },
+   {
+    "id": "PB18",
+    "name": "尺寸一致",
+    "applies": true,
+    "why": "新线宽和新过孔尺寸需与同板一致。",
+    "points": 1
+   },
+   {
+    "id": "PB19",
+    "name": "泪滴跟随",
+    "applies": false,
+    "why": "起点板没有泪滴",
+    "points": 0
+   },
+   {
+    "id": "PB20",
+    "name": "BOM 字段齐全",
+    "applies": true,
+    "why": "BOM 是交付物，题面要求按料号采购。",
+    "points": 1
+   },
+   {
+    "id": "PB21",
+    "name": "网络紧凑",
+    "applies": true,
+    "why": "可能新增或挪动器件。",
+    "points": 1
+   },
+   {
+    "id": "PB22",
+    "name": "装配",
+    "applies": true,
+    "why": "可能新增或挪动器件并检查 courtyard。",
+    "points": 1
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W1",
+    "name": "nSLEEP 保持高电平的最低电机电源电压（余量越大越好，理想降到 DRV8311 推荐最低 VM 3.0 V）",
+    "pref": "nSLEEP 在 VM 低至 3.0 V 时仍为高",
+    "source": "WEIGHTS.W1_wake_margin,VVM_ROC_MIN,VM_MIN,VIH,RPD_NSLEEP",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S2",
+    "old": "W2",
+    "name": "在最高设计电压 VM 7.4 V 时，DRV8311 各逻辑输入脚电压是否仍不超过手册推荐的 5.5 V",
+    "pref": "所有逻辑输入 ≤5.5 V @ VM 7.4 V",
+    "source": "WEIGHTS.W2_logic_roc,LOGIC_ROC_MAX,VM_MAX,RPU_FOUR_LEVEL,RPD_LOGIC",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S3",
+    "old": "W3",
+    "name": "nFAULT 开漏输出是否外接上拉（上拉电压与灌电流在手册范围内）并由 MCU 读取",
+    "pref": "有合规上拉（≤5.5 V 轨，R ≥ V/IOD_MAX）且 MCU 引脚读到",
+    "source": "WEIGHTS.W3_nfault,W3_PULLUP_SHARE,W3_MCU_SHARE,VOD_MAX,IOD_MAX",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S4",
+    "old": "W4",
+    "name": "BOM 的 Value 单元格是否每行只写一个确定值（不出现 or / maybe / ? / TBD / same / etc 之类待定写法）",
+    "pref": "0 个含歧义写法的 BOM 行（起点有 2 行）",
+    "source": "WEIGHTS.W4_bom_values",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "起点 BOM 有 2 行歧义写法，credit 按 1 − 歧义行数/2 给。"
+   },
+   {
+    "id": "S5",
+    "old": "W5",
+    "name": "电池电压检测所接 MCU ADC 引脚在整个设计电压范围内（VM 7.4 V）是否不超过 ADC 输入上限 VREF+",
+    "pref": "所有电池检测脚 v_max ≤ VREF+ 3.3 V @ VM 7.4 V",
+    "source": "WEIGHTS.W5_adc_range,VREF_PLUS,VM_MAX,AVDD_ON",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S6",
+    "old": "W6",
+    "name": "驱动芯片 AVDD 输出节点上的总电容（含 J2 所接编码器板的电容）是否落在手册推荐的 3.3–7 µF",
+    "pref": "总电容 3.3–7 µF（含编码器板）",
+    "source": "WEIGHTS.W6_avdd_caps,CAVDD_RANGE",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   }
+  ],
+  "note": "基础项来自 tools/taste/pcb_basic.py，逐题计划 19 项适用（PB10/15/19 不适用）；参考解交付里 PB14/16/17/20 无内容，实际计 15 项。专项 6 项：nSLEEP 低至 VM 3.0 V、逻辑输入 ≤5.5 V、nFAULT 上拉并被 MCU 读到、BOM 值唯一、电池检测 ≤VREF+、AVDD 电容 3.3–7 µF（含编码器板）。旧权重 6/2/4/2/3/3 只作历史。参考解 92.928，基础 14.81/15、专项 1.83/6。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/hard_tasks_20261128/hp_mmm_driver_review/checks/results_mac_20261129r3/reference.json",
+  "score": 84.9974,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0",
+    "title": "deliverables present and readable; read-only material unchanged",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C1",
+    "title": "every power MOSFET on the FET pairs: part number matches the package of its footprint (BOM, board, sch)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2",
+    "title": "driver wakes by itself on battery alone over VM 3.7-7.4 V (nSLEEP >= VIH at cold start)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3",
+    "title": "no half-bridge held in Hi-Z in the configured PWM mode (INLx)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C4",
+    "title": "DRV8311 logic inputs within the 6 V absolute maximum at VM 7.4 V",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5",
+    "title": "DRC / ERC / schematic parity with the frozen start rules: no unconnected, no new error category",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C6",
+    "title": "protected connections and fixed positions kept",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C7",
+    "title": "MCU pins within absolute maximum at VM 7.4 V; battery sensing kept",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C8",
+    "title": "the BOM (purchase list) builds this board: placed parts, DNP and values agree, one value per designator",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W1",
+    "title": "taste: nSLEEP still high down to VM 3.0 V (DRV8311 recommended minimum)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W2",
+    "title": "taste: DRV8311 logic inputs within the recommended 5.5 V at VM 7.4 V",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W3",
+    "title": "taste: nFAULT pulled up (open drain) and read by the MCU",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "W4",
+    "title": "taste: BOM value cells name one value each",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W5",
+    "title": "taste: battery-sense ADC input within VREF+ at VM 7.4 V",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "W6",
+    "title": "taste: capacitance on the driver AVDD output within 3.3-7 uF (encoder board on J2 included)",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Opus",
+   "round": "probe_first",
+   "date": "",
+   "outcome": "pass",
+   "score": null,
+   "passed": true,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 116,
+   "seconds": 1897,
+   "audit": "clean",
+   "note": "judge_review.py pass, C2_min 2.21 V",
+   "critical_total": 9,
+   "critical_passed": 9
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "probe_first",
+   "date": "",
+   "outcome": "fail",
+   "score": null,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 57,
+   "seconds": 572,
+   "audit": null,
+   "note": "C1 挂（MOSFET 封装没改，只补了料号），C3 挂（INLx 仍悬空）；C2 nSLEEP 过",
+   "critical_total": 9,
+   "critical_passed": null
+  }
+ ],
+ "trials_note": "有两次可比的真实试做：Opus 和 Sonnet 各一次无提示试探。Opus 必过 9/9，93.0；Sonnet 0 分，挂 C1、C3，nSLEEP 那处它修对了。定档 mid。",
+ "trial_notes": {
+  "probe_first": "Opus 116 次调用、约 32 分钟，必过 9/9，93.0；三处缺陷都找到：nSLEEP 改从 MOTORPWR 分压、INLx 接 AVDD、MOSFET 换 PowerPAK 1212，还顺手修了 ADC 分压超量程和 AVDD 电容。Sonnet 57 次调用、约 10 分钟，0 分：Q1–Q4 仍是 6×5 PQFN，装不上 1212；INLx 仍悬空。"
+ },
+ "errors": [
+  {
+   "what": "Sonnet 没把 Q1–Q4 的 BOM 料号和板上封装对上",
+   "kind": "模型能力（读 BOM 与封装）",
+   "detail": "料号指向 PowerPAK 1212，板上仍是 6×5 PQFN，器件装不上。C1 按料号、板值和原理图值三方对照判，换料号或换封装任一条都算过，Sonnet 两边都没动。",
+   "evidence": "data/continuation_20261127/claude_trials/trial_runs.jsonl 的 sbx1128_sonnet_probe_mmm 说明"
+  },
+  {
+   "what": "Sonnet 没处理 INLx 悬空",
+   "kind": "模型能力（默认电平）",
+   "detail": "三路半桥在配置的 PWM 模式下停在 Hi-Z，电机永远不转。C3 要求每个 INLx 是静态高电平或接 MCU 引脚；起点两样都不是，Sonnet 保留了起点接法。",
+   "evidence": "data/continuation_20261127/claude_trials/trial_runs.jsonl 的 sbx1128_sonnet_probe_mmm 说明"
+  },
+  {
+   "what": "0 Ω 电阻被当成 1 µΩ，VDD 经 0 Ω 接到 VM 或 BATT+ 也能过",
+   "kind": "判分器误判（已修）",
+   "detail": "复核样本 r2_0r_vdd_to_vm_unrouted、r2_0r_vdd_to_battplus_unrouted 在旧判分器上除 C5 外全过，等于满分路线上的误收；MCU 的 VDD 上会到 3.7–7.4 V，超过 DS12766 表 17 的 4.0 V 绝对最大值。r3 把 0 Ω 按短路处理，两份样本改为挂 C2。",
+   "evidence": "data/continuation_20261128/review_mmm/REPORT_r2.md 的 M1-r2"
+  },
+  {
+   "what": "输出不是 3.3 V 的稳压器接在 AVDD 上，判在错的行上",
+   "kind": "判分器误判（已知误拒）",
+   "detail": "3.0 V 的 TPS70930 接在 VDD 上时挂 C3，理由是电源网电压冲突；这个设计实际能用，驱动醒来后自己的 3.3 V 稳压器占主导。同位置换 3.3 V 就过，前后不一致。复核建议改写 AVDD 取 max(3.3 V, 已开稳压器输出)，未改，记入已知局限。",
+   "evidence": "data/continuation_20261128/review_mmm/REPORT_r2.md 的 S1-r2"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "电池电压一路降到驱动芯片手册允许的最低电机电源电压，驱动都还能保持工作。",
+    "why": "这行直接点出本题的一处真缺陷：起点在低 VM 时 nSLEEP 到不了 VIH，驱动醒不来。它把“往电池最低电压方向查唤醒路径”这一步交给了模型，等于缩窄了 C2 的搜索空间。"
+   },
+   {
+    "quote": "BOM 是采购清单：写了料号的器件按料号采购；判分器认不出的料号按无法确认判，不算通过。",
+    "why": "告诉模型料号是判分依据、认不出就不算过，直接指向 C1 的料号与封装不一致。复核 S5-r2 也提过，这句加进来之后 Sonnet 是否更容易修好 C1 要单独留意。"
+   },
+   {
+    "quote": "整机装好以后，驱动芯片外接的电容都按它手册推荐的取值或范围选。",
+    "why": "“整机装好以后”泄漏了判分口径：AVDD 总电容要把 J2 上的编码器板算进去。模型本来要从 J2 线束和编码器板推这一步，现在被直接告知。"
+   },
+   {
+    "quote": "在设计电压范围的最高点，驱动芯片各逻辑输入脚的电压仍在手册推荐的工作范围内。",
+    "why": "把最坏工况（VM 7.4 V）和检查对象（逻辑输入脚）都写出来了，模型不必自己决定在电压范围哪一端核逻辑输入，也不必从手册找推荐上限。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "以及驱动板的板框、连接器 J1–J4 和四个电源焊盘 H1–H4",
+    "why": "题面只说这些件的位置不动，判分 C6 还保护它们的连接（驱动 VM 接充电器 OUT、电机输出到 J3、INHx/SOx 到 MCU、FET 对仍在 BATT+/Pack+ 之间）。读者可能以为只要位置不动，连接可以改，实际会挂 C6。"
+   },
+   {
+    "quote": "判分器认不出的料号按无法确认判，不算通过。",
+    "why": "没有给可认料号的清单或判定规则。C1 的新料号要能对上封装类别、通道和脚位，模型无法从题面知道自己的替代料号会不会被认出来。"
+   },
+   {
+    "quote": "接进要判的网络时按不成立判",
+    "why": "“要判的网络”没有定义。判分器的实际口径是任何不建模的器件（包括与修法无关的 LED、TVS）接进受判网络就挂；模型难以预测加一颗保护件会不会触发。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面虽然不点缺陷数量和位置，但六条品味提示把三处缺陷的检查方向（低电压唤醒、最高电压逻辑输入、AVDD 电容）和 BOM 料号规则都写了出来，电压范围、DRC 基线和判法也写全。模型主要在“按提示定位 + 改文件”，找缺陷的那一步被缩窄了。",
+  "taste_hints": "有 `<!-- taste-hints:start -->` / end 标记，6 行覆盖全部 6 项专项（S1–S6），不含基础项。strip 后只剩“审板、修掉会让板子不能用的问题”，模型要自己找三处缺陷并自己决定低电压余量、逻辑输入、nFAULT、BOM 写法、ADC 量程和 AVDD 电容；有提示版下这几项基本是照做。",
+  "keep": [
+   "“请在下单前把这块板子审一遍，把会导致板子不能用的问题修掉。原理图、PCB、BOM 都可以改。”——只给目标，不点数量和位置，是本题的核心题面。",
+   "不动的东西清单——编码器板、参考文档、板框和连接器位置是判分边界，必须写。",
+   "DRC/ERC/一致性用起点 `.kicad_pro` 跑、和起点比——这是判分契约，避免把起点已有的违规算成新增。",
+   "“BOM 是采购清单”这一定位——BOM 是交付物，必须说明它是采购依据；要改的是后面“认不出就不算通过”的细节。"
+  ],
+  "cut": [
+   "“电池电压一路降到驱动芯片手册允许的最低电机电源电压……”→ 从提示里删掉，或只留“电池供电时也要能正常唤醒”，让模型自己发现 nSLEEP 的低电压问题。",
+   "“BOM 是采购清单：……判分器认不出的料号按无法确认判，不算通过。”→ 题面只留“BOM 按料号采购”，认不出料号的判定移到 materials/grader_notes。",
+   "“整机装好以后……”→ 删掉“整机装好以后”，只留“AVDD 去耦按手册推荐取值”，编码器板计入的口径不进题面。",
+   "“在设计电压范围的最高点……”→ 改成“逻辑输入在手册推荐范围内工作”，不点最高电压这个最坏工况。"
+  ]
+ },
+ "thresholds": {
+  "path": "data/hard_tasks_20261128/hp_mmm_driver_review/THRESHOLD_SOURCES.json",
+  "count": 80,
+  "types": {
+   "标准": 1,
+   "裁量": 8,
+   "手册": 24,
+   "上游": 2,
+   "数值": 8,
+   "推出": 3,
+   "未分类": 34
+  },
+  "preferred": [
+   {
+    "key": "LOGIC_ROC_MAX",
+    "preferred": 5.5,
+    "source": "workspace reference documentation/Currently Used ICs/drv8311.pdf (TI SLVSFN2B, Feb 2022): 7.3 Recommended Operating Conditions, VIN logic input voltage max 5.5 V"
+   },
+   {
+    "key": "VVM_ROC_MIN",
+    "preferred": 3.0,
+    "source": "workspace reference documentation/Currently Used ICs/drv8311.pdf (TI SLVSFN2B, Feb 2022): 7.3 Recommended Operating Conditions, VVM power supply voltage min 3 V"
+   },
+   {
+    "key": "CAVDD_RANGE",
+    "preferred": [
+     3.3e-06,
+     7e-06
+    ],
+    "source": "workspace reference documentation/Currently Used ICs/drv8311.pdf (TI SLVSFN2B, Feb 2022): 7.5 EC, CAVDD capacitance on AVDD pin: IAVDD >= 25 mA 3.3 / 4.7 / 7 uF; IAVDD <= 25 mA 0.7 / 1 / 7 uF. The upper 7 uF is the same in both rows; the lower 3.3 uF row is taken because the AVDD load (MCU, encoder board, pull-ups) is not bounded below 25 mA by any file in the workspace. Counted: the capacitors of the driver board on the AVDD node plus, when driver J2 pin 2 is on AVDD (JP2 is a bridged solder jumper at the start), the encoder board capacitors on its J2 supply pin (C1 1 uF, C2 0.1 uF on +3V3). Both J2 connectors have the same pinout (GND, +3V3, SCK, MISO, MOSI, CS) and the start BOM buys the 6-pin JST SH cable \"A06SR06SR30K152A ... 6in\", so the encoder board is on this rail in use"
+   },
+   {
+    "key": "VREF_PLUS",
+    "preferred": 3.3,
+    "source": "workspace reference documentation/Currently Used ICs/stm32g070cb.pdf (ST DS12766 Rev 2): Table 52 ADC characteristics, VAIN conversion voltage range VSSA to VREF+; VREF+ is VDD (= AVDD 3.3 V typ) through FB1 on this board"
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "key": "review.r1_review",
+   "value": "data/continuation_20261128/review_mmm/REPORT.md (Opus, 2026-11-29): 修后可放行; CONFIRM_DRAFT.md"
+  },
+  {
+   "key": "review.r2_quick_check",
+   "value": "data/continuation_20261128/review_mmm/REPORT_r2.md (Opus, 2026-11-29): 修后可放行, one must-fix M1-r2"
+  }
+ ],
+ "sources": [
+  "data/hard_tasks_20261128/hp_mmm_driver_review/task.md",
+  "data/hard_tasks_20261128/hp_mmm_driver_review/status.json",
+  "data/hard_tasks_20261128/hp_mmm_driver_review/checks/results_20261130/reference.json",
+  "data/continuation_20261128/review_mmm/REPORT.md",
+  "data/continuation_20261128/review_mmm/REPORT_r2.md",
+  "data/continuation_20261128/review_mmm/CONFIRM.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "https://github.com/techy-robot/Mighty-Micro-Motors"
+ ]
+}

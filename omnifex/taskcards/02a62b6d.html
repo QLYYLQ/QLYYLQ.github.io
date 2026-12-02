@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LH-Stinger X 左驱动：电机轴改双剪支承 · LH-Stinger 左 X 驱动（lhndo/LH-Stinger）</title>
+<meta name="description" content="LH-Stinger X 左驱动：电机轴改双剪支承">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>02a62b6d</span></div>
+  <div class="eyebrow">题卡 · 02a62b6d</div>
+  <h1>3D 打印机 X 左驱动：电机轴改为双剪支承</h1>
+  <p class="lead">LH-Stinger 左 X 驱动（lhndo/LH-Stinger）</p>
+  <div class="chips"><span class="chip warn">档位：mid</span><span class="chip">CAD 专项（T5 改需求）</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 LH-Stinger（Prusa MK2 风格的 FDM 打印机）X 轴左驱动支架的三次上游修订合并：把悬臂装在电机轴上的 2GT 带轮改成双剪支承，在带轮远离电机的一侧加一颗 625 轴承托住轴端，并重做轴承座、插件和螺钉座。只交一个 build.py，生成带 mount、motor、bearing 标签的 STEP 装配。</p><p>难点是三组互相牵制的约束：轴承要落在带轮远端且轴向间隙不小于 0.3 mm；轴承座既要沿 9 个截面托住外圈，又要给轴肩、内圈区、MGN12H 螺钉头沉孔和四个 M3 螺钉头让位；电机只能沿 Y 平移，而支架只许在声明区域去料。可拆插件方案还要同时满足滑配合、外廓和轴向定位。</p><p>判分 13 项 critical（C0–C12），一项不过即 0：代码重建与标签、BRepCheck、给定电机只沿 Y 平移、625 轴承尺寸与同轴、双剪轴向间隙、轴伸入轴承、轴承座与轴肩、可拆插件滑配合、四个 M3 螺钉可装、交付件无干涉、对外接口和沉孔保留、垫片尺寸、几何可判读。品味按 11-30 计划：基础 5 项加专项 7 项。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/batch_b_20261113/tasks/02a62b6d/prototype/public/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>3D 打印机 X 左驱动：电机轴改为双剪支承</h3>
+<h4>半成品</h4>
+<p><code>input/</code> 是一台开源 FDM 3D 打印机 X 轴左侧驱动的现状，取自设计者自己导出的整机 STEP，单位 mm，保留整机坐标（X 左右、Y 前后、Z 竖直）。</p>
+<ul>
+<li><code>mount_before.step</code>：左 X 支架（FDM 打印件，一个实体，标签 <code>mount_before</code>）。它同时夹住 X 龙门 2020 型材左端、装在左 Z 立柱的 MGN12H 滑块上、夹 Z 皮带，并承载 X 电机。
+</li>
+<li><code>motor.step</code>：X 电机 LDO-42STH48-2504AC 的模型（9 个实体，标签 <code>motor</code>）。电机轴平行 Y，轴线在 X = -134.818363、Z = 94.096222；法兰面在 Y = 307.60393，电机本体朝 +Y，轴朝 -Y 伸出。厂家图纸见 <code>docs/LDO-42STH48-2504AC_RevA.pdf</code>：轴长自法兰面 24 ± 0.5 mm，定位凸台 Ø22 × 2.0，4-M3 螺纹深 4.5 MIN，孔距 31。
+</li>
+<li><code>fixed_context.step</code>：不允许改动的周边件，按标签分组：<code>pulley_2gt_20t_5mm</code>（装在电机轴上的 2GT-20T 带轮，决定 X 皮带平面）、<code>x_extrusion_2020</code>、<code>x_belt</code>（两段 X 皮带直线段）、<code>x_rail_mgn12</code>、<code>z_carriage_mgn12h</code>、<code>z_rail_mgn12</code>、<code>z_belt</code>、<code>x_limit_switch</code>，以及把支架固定到型材上的两颗 M5 方形 T 型螺母 <code>x_extrusion_tnut_m5_outer_wall</code>、<code>x_extrusion_tnut_m5_motor_plate</code>。X 型材在左右两个支架的止挡之间可以窜动；本题按文件中的名义位置判断干涉：型材左端面在 X = -126.483，距支架左止挡面（X = -128.483）2.0 mm。
+</li>
+<li><code>hardware_before.step</code>：上游装配里改前的紧固件和垫片摆放，仅供参考，不检查，也不需要交付。其中右上电机螺钉（X −119.318、Z 109.596）是上游 CAD 自带的错误：它的头下面在 Y 301.104，比支架沉孔底（Y 302.074）低 0.97 mm，螺钉悬空，没有贴在座面上。不要拿这个文件里的螺钉位置当座面基准，座面以 <code>mount_before</code> 的实际几何为准。
+</li>
+<li><code>docs/</code>：电机图纸，625 轴承尺寸（<code>SMB_625_bearing.pdf</code>、<code>bearing_625_2Z_listing.txt</code>）。
+</li>
+</ul>
+<p>现在带轮悬臂装在电机轴上，皮带拉力全部由电机自身轴承承受。</p>
+<h4>要做的</h4>
+<p>把电机轴改成双剪支承：在带轮远离电机的一侧加一个 625 深沟球轴承（d 5、D 16、B 5）托住电机轴端，使带轮位于电机轴承和这个轴承之间。带轮位置（皮带平面）、X 龙门、Z 滑块和支架对外接口保持不变。</p>
+<h4>设计要求</h4>
+<p>下列要求就是验收内容。数值容差只用于计算比较，不代表打印公差。下文"旋转间隙"指 0.3 mm：静止件与转动件（带轮、电机轴、轴承内圈、<code>spacer_*</code>）之间至少留这么多。</p>
+<ol>
+<li>标准电机。交付件里的电机必须就是给定模型，只能沿自身轴线（Y）整体平移，不能加长轴、换电机或转动。按图纸，实际轴长可能在 23.5 到 24.5 mm 之间。
+</li>
+<li>带轮不动。带轮在 <code>fixed_context</code> 里，不属于交付件。
+</li>
+<li>轴承。625 轴承外径 16、内孔 5、宽 5，三者误差都不超过 ±0.05；轴线与电机轴线平行，偏差不超过 0.05 mm。
+</li>
+<li>双剪和轴向间隙。轴承位于带轮远离电机的一侧。带轮端面与轴承端面、带轮与电机（定位凸台一侧）之间的轴向间隙都不小于旋转间隙。
+</li>
+<li>轴伸入轴承。按最短轴 23.5 mm 计，轴端伸进轴承内孔不少于 0.9 mm。按最长轴 24.5 mm 计，轴端再往前一个旋转间隙、半径 2.5 mm 加一个旋转间隙的范围内，不能有支承件材料。
+</li>
+<li>轴承座。支承件（<code>mount</code> 或 <code>printed_*</code>）托住轴承外圈：
+<ul>
+<li>沿轴承宽度取 9 个截面（离轴承近端面 (i + 0.5) × 5/9 mm，i = 0…8，即 0.278、0.833、…、4.722 mm），每个截面 36 个方向取样，座孔与外圈的单边径向间隙在 0–0.5 mm 的取样点至少占 88%（大致相当于两端各让出外圈倒角对应的 0.3 mm）；
+</li>
+<li>外圈一侧有轴肩：在离外圈端面 0.3 mm 以内，半径 6.7、7.0、7.6 mm 处至少覆盖 87.5% 的周向位置（625 的外圈挡肩直径 Da max 为 13.6 mm）；
+</li>
+<li>内圈区不接触支承件：轴承宽度两端各外延 0.2 mm，半径 4.15 mm 以内（内圈外径 d1 约 8.4 mm）没有支承材料。
+</li>
+</ul>
+</li>
+<li>垫片。若用 <code>spacer_*</code> 在带轮与轴承之间只顶内圈，它的内孔 5.0 ± 0.05、与电机轴同轴，最大半径不超过 4.15 mm（625 轴肩直径 da max 8.3）。
+</li>
+<li>可拆打印件。如果用单独打印的插件装进支架孔里（标签 <code>printed_*</code>，可以有多个），它和支架孔之间是滑配合：沿插件每 1 mm 取一个截面，凡是插件外表面与支架孔相距不到 0.5 mm 的截面，最紧处单边间隙 0–0.5 mm（允许零间隙，不得重叠），这样的截面至少 5 个，任何地方都不能重叠。插件不能超出原支架的外廓。不用插件、把轴承座做在支架上也可以。外圈的轴向定位必须由支承件本身承担，不能靠 <code>spacer_*</code>。
+</li>
+<li>电机固定。法兰面（42.3 方形，扣除半径 11.6 mm 以内的凸台区）要与支承件有贴合（相距 0.05 mm 以内的面积大于零；螺钉孔周围的贴合也算，例如只在四个螺钉孔周围留支柱压住法兰也可以）。四个 M3 孔中的每一个都要能装一颗标准螺钉：
+<ul>
+<li>从法兰面到螺钉头座面之间，半径 1.5 mm 以内没有支承材料；
+</li>
+<li>座面是螺钉头压住的环带（距孔轴半径 2.2 mm 到 2.65 mm）上的支承面，环带上取 24 条线（半径 2.2、2.45、2.65 mm 三圈，各 8 个方向），至少 75% 的线在座面下 0.3 mm 以内有承压材料（按取样线计，不按面积）；孔口倒角落在环带里不影响座面；
+</li>
+<li>螺钉头下要有承压材料（即上一条的座面判据）；夹紧长度 G（座面到法兰面）不设单独下限，只受下面的标准长度条件约束；
+</li>
+<li>座面以下的头部空间按 ISO 7380-1 圆头（Ø5.7 × 1.65）或 ISO 4762 内六角圆柱头（Ø5.5 × 3.0）之一计，其中没有支承材料，也不与周边件干涉（判据同第 10 条）；
+</li>
+<li>G 要使所选头型的标准长度中至少一种 L 满足 2.4 ≤ L − G ≤ 4.64（下限为 M3 标准螺母高度；图纸螺纹深为 4.5 MIN，上限按上游同型号电机的实际用法取 4.64；比较时只留 0.001 mm 的数值余量）。头部空间和长度按同一头型判。标准长度：
+<ul>
+<li>ISO 7380-1 圆头：5、6、8、10、12、16、20、25、30、35、40；
+</li>
+<li>ISO 4762 内六角圆柱头：5、6、8、10、12、14、16、20、22、25、30、35、40、45。
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>无干涉。交付件之间、交付件与 <code>fixed_context</code>（<code>z_belt</code> 除外，Z 皮带夹齿本来就压进皮带）之间不干涉：逐对沿 X、Y、Z 三向用线投射估算，公共体积不超过 0.5 mm³、穿入深度不超过 0.1 mm。穿入深度的算法：三个方向都投射，在测到重叠的方向里，取"各方向最长重叠段"中最短的那个方向，深度和体积都按这个方向算（薄层被横着穿过时量到的是它的宽度，不算深度）。<code>mount</code> 与周边件之间，给定的 <code>mount_before</code> 在同一位置本来就有的重叠（例如支架贴在型材底面上、最深约 0.07 mm 的接触重叠）在每条投射线上扣除后再算体积，只算新增的部分；深度则按包括原有重叠在内的总深算，只要那一段里有新增重叠就计入。所以原样保留这处接触可以通过，在它上面再加料，总深不能超过 0.1 mm。支承件距带轮的旋转包络（带轮半径 7.5 mm 加一个旋转间隙，长度为带轮全长两端各加一个旋转间隙）以及任何 <code>spacer_*</code> 的旋转包络至少一个旋转间隙；X 皮带通道（两段皮带从电机轴线向 +X，Y 方向在带轮两挡边内侧面 285.6–292.6 之间，Z 方向在皮带上下各放宽一个旋转间隙 0.3 mm；皮带是运动件，和其他运动件用同一个间隙）内不能有支承材料。支承件和这些包络（带轮、垫片、皮带通道）的公共体积不超过 0.05 mm³、穿入深度不超过 0.05 mm，这只是数值余量。
+</li>
+<li>对外接口不变。支架只允许在下列区域去除材料：(a) 电机安装板区 X −161.5…−99.5、Y 301.0…309.0、Z 72.5…120.0；(b) 电机轴线周围半径 12.6 mm、Y 270.5…309.0；(c) 四个电机螺钉孔轴线周围半径 3.6 mm、Y 270.5…309.0；(d) 外侧墙 M5 孔（X −122.4927、Z 106.9986）周围半径 3.2 mm、Y 277.5…279.2 的孔口；(e) 三个小区域：X −115.8…−113.6、Y 270.9…299.9、Z 75.3…77.9，X −108.3…−99.8、Y 298.9…301.9、Z 82.8…91.9，X −157.3…−156.3、Y 311.6…312.3、Z 104.8…119.4。这些区域以外只允许局部修整：每一处去料（按 0.5 mm 网格沿 X、Y、Z 三向投射得到的连通区域）投影面积不超过 15 mm²、体积不超过 2.51 mm³；同一投射方向上区外去料合计不超过 8 mm³；而且不得削到与周边件贴合的面（离周边件 0.15 mm 以内的面，如型材贴合面、被 M5 压在型材上的安装板内侧面、滑块安装面；<code>z_belt</code> 除外）。增加材料不受区域限制，但不能造成干涉或堵孔：通往 2020 型材的两处 M5 孔、MGN12H 滑块的四个 M3 孔必须保持畅通；这四个孔的螺钉头沉孔在 <code>mount</code> 本体里要整段保持畅通（下排 r 2.9、X −150.7…−135.0，上排 r 3.1、X −154.7…−132.0，按比孔半径小 0.1 mm 的通规查；可拆的 <code>printed_*</code> 插件不在此限，上游三个版本的支架本体都把这四段沉孔留空）。支架外廓包围盒不变（±0.05 mm）。
+</li>
+<li>实体有效。所有交付实体通过 OCC 的 BRepCheck；<code>mount</code> 和每个 <code>printed_*</code> 各是一个实体。判分用线投射：一条线擦边、穿过棱边或面交点配不成对时，参与比较的各件一起侧移（不超过 0.05 mm）后重投，侧移后仍不能判的检查记“出错”，不会当作没有材料。经过交付实体的首次投射里，面交点配不成对的比例超过 2% 时视为几何不可判读，按不合格计。
+</li>
+</ol>
+<h4>交付</h4>
+<p>只交付 <code>build.py</code>，调用方式：</p>
+<pre class="md-code"><code class="language-text">python build.py --output /absolute/path/part.step</code></pre>
+<p>它读取本工作区 <code>input/</code>，用 build123d 或 OCP 建模，写出一个 STEP 装配：顶层子件用 build123d 的 <code>label</code> 命名为 <code>mount</code>、<code>motor</code>、<code>bearing</code>，可选 <code>printed_*</code>、<code>spacer_*</code>，不得有其他标签。保持整机坐标。把关键尺寸（电机平移量、轴承位置、座孔和配合尺寸、螺钉座面位置等）写成具名参数。初始 <code>build.py</code> 只导出改前支架和电机，缺少轴承，不满足要求。</p>
+<p>验收会在隔离环境里重新执行 <code>build.py</code>，不读取预先放好的 STEP。执行时只能读本工作区和 Python/CAD 运行库，输出只能写到指定目录，网络和派生进程关闭，限时 90 秒。<code>input/</code> 只读。</p>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>好的做法（不做也不算错，做了加分）</h4>
+<ul>
+<li>螺钉头下的板不要太薄：上游用同型号电机的所有 M3 安装里，螺钉头下最薄的板是 1.358 mm，比它薄就扣分。
+</li>
+<li>法兰除螺钉孔周围以外也大面积贴住支承件（改前支架约 94%）。
+</li>
+<li>轴承座的单边径向间隙在 0.1 mm 左右（上游 Y 驱动的轴承座 0.096），太紧太松都扣分。
+</li>
+<li>可拆插件的滑配合间隙在 0.1 mm 左右（上游后续版本 0.0998），太紧太松都扣分。
+</li>
+<li>螺钉头座面整圈贴实（环带 r 2.2–2.65），接触面积越接近整圈越好。
+</li>
+<li>轴肩全周覆盖。
+</li>
+<li>带轮与轴承、带轮与电机凸台之间的轴向间隙比旋转间隙 0.3 mm 留得大一些更好。
+</li>
+<li>如果用垫片，外径做到 7 mm（上游一直用 7 × 5 × 0.5 的垫片）。
+</li>
+<li>座孔沿轴承全宽托住外圈（9 个截面都托住，越接近全宽越好）。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<p>本题检查名义几何和装配关系，不评价强度和刚度；也不评价打印收缩、压入力、皮带张力下的变形、插件的轴向和防转固定和装配顺序。</p></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">mid</span><span class="sub">qly 11-27："这一批确实不能当难题了，大家都能通过算什么难题"。按 11-27 实测改档（difficulty_postmortem/per_task.json，Opus 9/10、Sonnet 中档 6/6、难题 5/8）。改前：hard</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">13 项 / 5+7 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只改 X 左驱动支架这一件：电机沿 Y 平移后在带轮远端加 625 轴承和轴承座，可拆插件和垫片可选；带轮、型材、Z 滑块、Z 皮带和支架对外接口不动。交付 build.py 生成的 STEP 装配。</p><h3>必过项（critical）</h3><p class="muted">13 项 C0–C12 全部 critical，按题面第 1–12 条设。判分在隔离沙箱重新执行 build.py，只读新导出的 STEP；标签、BRepCheck、线投射/布尔和体积都从几何算，不读预置 STEP，也不看说明文字。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0</td><td>交付 STEP 标签齐全且无未声明件</td></tr><tr><td class="id">C1</td><td>全部实体通过 BRepCheck、各为一个实体</td></tr><tr><td class="id">C2</td><td>给定电机只沿 Y 平移</td></tr><tr><td class="id">C3</td><td>625 轴承 5×16×5、同轴且位置正确</td></tr><tr><td class="id">C4</td><td>轴承在带轮远端、轴向间隙 ≥0.3</td></tr><tr><td class="id">C5</td><td>最短轴伸入 ≥0.9、最长轴端留 0.3</td></tr><tr><td class="id">C6</td><td>轴承座托外圈、有轴肩、内圈区空</td></tr><tr><td class="id">C7</td><td>可拆插件滑配合、不重叠、不外凸</td></tr><tr><td class="id">C8</td><td>法兰贴合、四个 M3 孔可装标准螺钉</td></tr><tr><td class="id">C9</td><td>交付件与周边件无干涉、避开旋转包络</td></tr><tr><td class="id">C10</td><td>只在声明区去料、接口与沉孔保留</td></tr><tr><td class="id">C11</td><td>垫片内孔 5.0、外半径 ≤4.15</td></tr><tr><td class="id">C12</td><td>交付几何可判读、配不成对 ≤2%</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项来自 11-30 逐题计划，本题适用 5 项：CB02 壁厚余量、CB03 悬垂与支撑、CB06 几何卫生、CB07 关键尺寸参数化、CB09 配合间隙。专项 7 项：S1 螺钉头下板厚 1.358 mm、S2 法兰贴合 0.943、S3 座面接触面积 1.0、S4 轴肩覆盖 1.0、S5 两处轴向间隙 0.685/1.704 mm、S6 垫片外半径 3.5 mm、S7 全宽座孔 1.0。旧 T1–T9 权重只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">CB02</td><td>壁厚余量</td><td>支架是 FDM 打印件，声明了工艺，壁厚有可比的推荐值。</td></tr><tr><td class="id">CB03</td><td>悬垂与支撑</td><td>交付的 mount 是 FDM 打印件，悬垂/支撑属于该工艺的基础项。</td></tr><tr><td class="id">CB06</td><td>几何卫生</td><td>交付 STEP 实体，题面第 12 条要求 BRepCheck 通过且 mount/printed_* 各一个实体。</td></tr><tr><td class="id">CB07</td><td>关键尺寸参数化</td><td>交付 build.py（build123d/OCP），题面要求把关键尺寸写成具名参数。</td></tr><tr><td class="id">CB09</td><td>配合与运动间隙</td><td>FDM 工艺，轴承座、可拆插件、垫片都有配合面。</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">T1→S1</td><td>螺钉头下支承板厚，四个 M3 孔取最薄</td><td>1.358 mm</td><td>THRESHOLD_SOURCES.json: constants.grip_preferred_mm</td></tr><tr><td class="id">T2→S2</td><td>法兰在螺钉孔周围 r3.5 以外与电机端面的贴合比例</td><td>0.943</td><td>THRESHOLD_SOURCES.json: constants.flange_contact_fraction_min.preferred</td></tr><tr><td class="id">T5→S3</td><td>螺钉头座面在环带 r2.2–2.65 上的投影接触面积分数，四孔取最差</td><td>1.0</td><td>THRESHOLD_SOURCES.json: constants.T5_seat_area_zero_point；constants.seat_area_fraction_min.preferred</td></tr><tr><td class="id">T6→S4</td><td>轴承轴肩对外圈的周向覆盖比例，取较大的那一侧</td><td>1.0</td><td>THRESHOLD_SOURCES.json: constants.shoulder_coverage_min.preferred</td></tr><tr><td class="id">T7→S5</td><td>带轮与轴承、带轮与电机凸台两处轴向间隙，取较差</td><td>0.685 mm / 1.704 mm</td><td>THRESHOLD_SOURCES.json: constants.rotating_clearance_mm.preferred</td></tr><tr><td class="id">T8→S6</td><td>垫片外半径，越小越好，取最差垫片</td><td>3.5 mm</td><td>THRESHOLD_SOURCES.json: constants.spacer_max_radius_mm.preferred</td></tr><tr><td class="id">T9→S7</td><td>轴承座沿全宽托住外圈的比例（9 截面 × 36 方向的座孔站位中径向间隙 0–0.5 mm 的占比）</td><td>1.0</td><td>THRESHOLD_SOURCES.json: constants.T9_bearing_full_width</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>一次可比试做：Opus 的 opus1，默认题面，36 次工具调用、约 22 分钟，必过 13/13、总分 99.973。另有一次 DeepSeek 在 2.3 版上的试做（16ca9837），现行 2.6b 判分器重判仍为 0 分、只挂 C10；版本不同，不计入可比试做。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Opus</b><br><span class="muted">opus1</span></td><td>2026-11-27</td><td><span class="chip good">通过</span></td><td>13/13</td><td>19.97/20</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Opus · opus1</b>：Opus，默认题面，36 次工具调用、约 1342 秒，必过 13/13，品味 19.973/20，总分 99.973。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>C7 滑配合下限 0.085 mm 照答案定，误拒 0.075 mm 的合理设计</b><span class="chip">判分器误判（已修）</span></div><p>11-18 第二轮复核构造 slip_gap_0p075（单边 0.075 mm，FDM 常用值），旧 C7 只挂这一项。下限 0.085 取自上游答案 2f1e82db 自己的 0.0866 mm，只差 0.0016 mm。v2.3 把下限改为 0，只禁重叠。</p><p class="src">证据：data/continuation_20261118/stinger_review/round2/REPORT.md</p></li><li><div class="eh"><b>clamp_face_perforated 把贴合面打穿仍通过旧 C10</b><span class="chip">判分器误判（已修）</span></div><p>11-18 第二轮复核的 6 个误收样本里这是唯一仍过的。后续 2.5 用区外去料每方向合计 ≤8 mm³ 和贴合面 0.15 mm 保护补上，44 项回归符合预期。</p><p class="src">证据：data/continuation_20261118/stinger_review/round2/REPORT.md；data/batch_b_20261113/manifest.json 的 ready_basis_v23</p></li><li><div class="eh"><b>2.3 试做 16ca9837 查出四处判分问题</b><span class="chip">判分器误判（已修）</span></div><p>not_applicable 行格式、C10 射线歧义误拒、C9 基线余量 0.0036、C8 标准长度表缺 M3×5；2.4 已修，43/43 回归符合预期。</p><p class="src">证据：data/continuation_20261118/trial_audits/stinger_16ca9837/REPORT.md；data/batch_b_20261113/manifest.json 的 ready_hold_20261120</p></li><li><div class="eh"><b>DeepSeek 16ca9837 在现行判分器下仍挂 C10</b><span class="chip">模型能力（接口区域）</span></div><p>2.6b 重判 0 分，失败项只有 C10；旧 2.3 下挂 C8、C10。去料越出声明区域或碰到贴合面是这道题的主要失败点。</p><p class="src">证据：data/continuation_20261120/cad_common_weighted_20261123/regrade/20261118T130605_stinger_16ca9837/regrade.json；status.json</p></li><li><div class="eh"><b>品味提示曾直接写出 0.685/1.704 mm 两处轴向间隙</b><span class="chip">题包问题（已修）</span></div><p>11-28 轨迹审计发现这句泄漏了必过项的电机平移量；题面已改成只写比旋转间隙 0.3 mm 留得大一些更好，不再给上游数值。</p><p class="src">证据：data/batch_b_20261113/tasks/02a62b6d/prototype/status.json 的 revision_20261128_traj_audit</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>螺钉头下的板不要太薄：上游用同型号电机的所有 M3 安装里，螺钉头下最薄的板是 1.358 mm，比它薄就扣分。</blockquote><p>把 S1 的优选值和零分点（上游最薄 1.358 mm）直接写出，模型不需要再去量上游同型号电机的安装，照着做到 1.358 就能拿满分。</p></li><li><blockquote>轴承座的单边径向间隙在 0.1 mm 左右（上游 Y 驱动的轴承座 0.096），太紧太松都扣分。</blockquote><p>给出轴承座配合的优选值 0.096 mm 和方向，模型的配合设计从查上游变成照抄一个数。</p></li><li><blockquote>可拆插件的滑配合间隙在 0.1 mm 左右（上游后续版本 0.0998），太紧太松都扣分。</blockquote><p>同上，把插件滑配合的优选值 0.0998 mm 写出；这是本题少数需要自己从上游做法里看出来的量。</p></li><li><blockquote>沿轴承宽度取 9 个截面（离轴承近端面 (i + 0.5) × 5/9 mm，i = 0…8，即 0.278、0.833、…、4.722 mm），每个截面 36 个方向取样</blockquote><p>这是判分器 C6 的取样配方。题面本可以只要求沿全宽托住外圈，写出截面位置和方向数后，模型可以只在这 324 个点上做料，而不必设计一个真正连续的座孔。</p></li><li><blockquote>座面是螺钉头压住的环带（距孔轴半径 2.2 mm 到 2.65 mm）上的支承面</blockquote><p>把 C8 座面的三条半径、24 条取样线和 75% 门槛全写出来。模型可以只在 8 个方向留支柱压住座面，恰好落在取样线上，而不是做整圈座面。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>X 型材在左右两个支架的止挡之间可以窜动；本题按文件中的名义位置判断干涉</blockquote><p>型材实际可以在两个止挡之间滑动 2.0 mm，判分只按名义位置。一个在名义位置刚好不碰的设计，型材滑到另一侧可能顶住支架；题面没有说支架要不要在整个窜动范围内留间隙。</p></li><li><blockquote>上限按上游同型号电机的实际用法取 4.64</blockquote><p>4.64 mm 不来自标准，也不在题面里推导；读者不知道为什么图纸的 4.5 MIN 螺纹深会变成 4.64，也不知道换更长或更短的标准螺钉时该按哪一头判。</p></li><li><blockquote>在离外圈端面 0.3 mm 以内，半径 6.7、7.0、7.6 mm 处至少覆盖 87.5% 的周向位置</blockquote><p>覆盖没有定义成有料还是无料：轴肩要挡外圈，应该是有料，但字面也可以读成这些半径处要留空。87.5%（7/8）也没有给出处。</p></li><li><blockquote>按 0.5 mm 网格沿 X、Y、Z 三向投射得到的连通区域）投影面积不超过 15 mm²、体积不超过 2.51 mm³</blockquote><p>15 mm²、2.51 mm³ 和同段的 8 mm³ 都是题面直接给出的上限，没有出处；模型无法判断为什么是这三个数，也无法从零件本身推出局部修整能走多远。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把轴承配合、座孔取样、座面取样、插件截面、螺钉长度、干涉算法和去料上限都写全了，模型主要在照单执行和找空间，查手册、量上游和做取舍的部分被提前做完。对可复现判分是好事，对能力区分偏弱。建议把取样配方和上游数值移到 materials，题面只留功能需求和可行区间。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，9 条覆盖 S1–S7 的全部方向和数值；strip 后能得到无提示版。11-28 轨迹审计已删掉两处轴向间隙的上游数值 0.685/1.704，但 1.358、0.096、0.0998、7 mm 仍在，有提示版仍接近一张打分表。</p><p><b>建议保留</b></p><ul><li>只交付 <code>build.py</code> 和隔离环境重新执行的说明：题面不读预置 STEP，保留能避免模型交缓存文件。</li><li>第 11 条的允许去料区域、局部修整上限和贴合面保护：这是判分边界，必须写清楚。</li><li>数值容差只用于计算比较，不代表打印公差：避免模型把 0.05 mm 一类的数值当成打印公差。</li><li>hardware_before.step 里右上螺钉悬空的说明：这是上游 CAD 自带的错误，不写清楚模型会拿错误的座面基准。</li></ul><p><b>建议删改</b></p><ul><li>螺钉头下的板不要太薄……1.358 mm…… → 改成螺钉头下留足够承压板厚，1.358 和上游最薄值移进 materials。</li><li>轴承座的单边径向间隙在 0.1 mm 左右（上游 Y 驱动的轴承座 0.096）…… → 改成配合尽量接近上游做法，0.096 移进 materials。</li><li>可拆插件的滑配合间隙在 0.1 mm 左右（上游后续版本 0.0998）…… → 同上，0.0998 移进 materials。</li><li>第 6 条的 9 截面×36 方向×88% → 题面只要求沿轴承全宽托住外圈、两端让出倒角，取样配方移进 materials/grader_notes。</li><li>第 9 条座面的三条半径、24 条线、75% → 题面只要求座面整圈承压，取样移进 materials/grader_notes。</li><li>上限按上游同型号电机的实际用法取 4.64 → 改成不超过图纸螺纹深加允许余量，4.64 的推导移进 materials。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/batch_b_20261113/tasks/02a62b6d/prototype/public/task.md</span><span>data/batch_b_20261113/tasks/02a62b6d/prototype/status.json</span><span>data/batch_b_20261113/tasks/02a62b6d/prototype/check.py</span><span>data/batch_b_20261113/tasks/02a62b6d/prototype/private/results_20261126_lp/upstream.json</span><span>data/continuation_20261118/stinger_review/REPORT.md</span><span>data/continuation_20261118/stinger_review/round2/REPORT.md</span><span>data/batch_b_20261113/manifest.json</span><span><a href="https://github.com/lhndo/LH-Stinger">https://github.com/lhndo/LH-Stinger</a></span></div></section>
+<nav class="pager"><a href="hp_heatermeter_jack_swap.html"><span class="eyebrow">上一个</span><span>HeaterMeter 四探头插座换型：改板改壳</span></a><a href="hp_librebms_pwr_leak.html"><span class="eyebrow">下一个</span><span>LibreSolar BMS：Pwr+ 漏电与采样反向</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

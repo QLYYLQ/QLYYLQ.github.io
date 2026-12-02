@@ -1,0 +1,664 @@
+{
+ "id": "678b8972",
+ "package": "data/answer_mining_20261107/construct/678b8972",
+ "title": "Glasgow revC0 端口改版（只判 PCB）",
+ "project": "Glasgow 接口板（GlasgowEmbedded/glasgow）revC0 → revC2",
+ "short": "Glasgow revC0 四子项改版：TVS、SYNC 电平转换、INA233、布线不退化",
+ "kind": "PCB 专项（T5 改需求）· 单域 · 多提交合并（a73607c7→678b8972）",
+ "line": "mid",
+ "line_basis": "qly 11-27：\"这一批确实不能当难题了，大家都能通过算什么难题\"。按 11-27 实测改档（difficulty_postmortem/per_task.json，Opus 9/10、Sonnet 中档 6/6、难题 5/8）。改前：hard",
+ "domain": "pcb",
+ "joint_type": "none",
+ "operator": [
+  "merge"
+ ],
+ "summary": [
+  "这道题取 Glasgow revC0 已投产板到 revC2 的真实改版区间，要求在同一块 4 层板上完成四项互相牵制的改动：两个端口各加 2 颗 SP3012-06UTG TVS、SYNC 加 1 颗 74LVC1T45 电平转换、每端口的电压监测换成 INA233 电压电流监测、改完 DRC 不退化。上游 revC2 原板是参考解。",
+  "难点不在选型，而在两层信号铜上的扇出：In1.Cu 是 GND 平面、In2.Cu 是电源层，新增 4 颗 µDFN-14 TVS、1 颗 1T45、2 颗 INA233 和分流电阻都要在既有布线之间找位置。判分按功能脚和元件级检测链判，不认位号或网络名。",
+  "12 项 critical，一项不过即 0；品味分从 11-30 起拆成基础项（通用 PCB 卫生与工艺，按 11-30 逐题计划 18 项适用（PB14、PB20 计划适用，参考解重跑时未计入，实际计 16 项））和专项 4 项（SYNC 串联电阻、INA 输入 RC、分流取值、VBUS RC）。"
+ ],
+ "change_surface": "只判 PCB：4 层板、外框 80.10 × 49.10 mm。改动面是两端口 TVS、SYNC 电平转换、每端口 INA233 检测链和布线不退化；原理图不交不判，也不跑 ERC。",
+ "prompt": "# 题面：Glasgow revC0 端口改版（只判 PCB）\n\n## 0. 一句话\n\n你拿到 Glasgow（iCE40 FPGA + USB2 FX2 的通用调试工具）已投产 PCB 的 revC0 快照。硬件要完成四项改版：\n端口加 TVS 保护、SYNC 增加电平转换、每个端口的电压监测换成电压电流监测、布线不退化。请把这块板改到位。\n\n本题**只判 PCB**：判分只读 `glasgow.kicad_pcb` 与 DRC 结果，不判原理图、不跑 ERC。原因见第 4 节。\n\n## 1. 起点（工作区里给了什么）\n\n`hardware/boards/glasgow/` 是 revC0 的生产状态：\n\n- `glasgow.kicad_pcb`：4 层板，外框 80.10 × 49.10 mm，205 个封装、224 个网络，已完成布线，DRC 未连接项 0。\n- `glasgow.pro`、`fp-lib-table`、`sym-lib-table`、`glasgow-cache.lib`。\n- `glasgow.sch`、`io_banks.sch`、`io_buffer.sch`：KiCad 5 legacy 原理图，**只读参考**（KiCad 10 读不进来，见第 4 节）。\n- `hardware/footprints/Glasgow.pretty/`、`hardware/symbols/`：项目本地封装/符号库（revC0 版本）。\n- `_task/materials/`：SP3012-06UTG、SN74LVC1T45、INA233 的引脚表。工作区断网，没有数据手册 PDF。\n\n端口结构（两个端口完全对称）：J2、J3 各 2×10（20 脚），每端口 8 条 IO 信号（Z0–Z7，经 16 颗\nSN74LVC1T45 进 FPGA U30），1 脚是端口电压检测 `VSENSE`，2 脚是端口供电 `VIOA` / `VIOB`；每端口有独立的\nVIO 稳压器（端口 A 为 U31、端口 B 为 U14，TPS73101，5 脚 OUT 直接接 VIO，3 脚 EN 接 `/ENVA` / `/ENVB`）\n和 I2C 扩展器。板上有 FX2（U1）、FPGA（U30）、EEPROM、4 颗 LDO。\n\n改前现状（本题要修的）：端口 IO 没有 TVS 保护；SYNC（J4 的 2 脚，网络 `/IO_Banks/~{SYNC}`）直连 FPGA；\n每端口只有 1 颗 ADC081C021（端口 A 为 U21、端口 B 为 U12）测电压，测不到电流。\n\n## 2. 需求\n\n### 2.1 端口保护（两端口对称）\n\n1. 使用 Littelfuse **SP3012-06UTG**（6 通道，µDFN-14，引脚见 `_task/materials/SP3012-06UTG_pinout.md`），\n   封装的 Value 字段要含 `SP3012-06UTG`。全板恰好 4 颗，两个端口各 2 颗。\n2. 每个端口的 8 条 IO（Z0–Z7）都要接在阵列的 **I/O 脚**（8、9、11、12、13、14）上。只接到不内连脚\n   （1–7）不算保护。每颗的 GND 脚（10）接 GND。\n3. 一颗阵列只服务一个端口：它的 I/O 脚只能接本端口的网络（名字属于本端口的网络，如 Z0–Z7、VSENSE、\n   本端口 VIO）、GND，或悬空；不能接另一端口或其它网络。不用的通道可以悬空。\n4. 不内连脚 1–7 只能悬空，或与对侧脚同网（1↔14、2↔13、3↔12、4↔11、5↔10、6↔9、7↔8）。\n5. TVS 不得把信号串断：从连接器到 FPGA 的连通性必须保持（改完后 DRC 未连接项仍为 0）。\n\n### 2.2 SYNC 电平转换\n\n6. 在 SYNC 与 FPGA 之间加 1 颗 74LVC1T45（Value 字段含 `74LVC1T45`，例如 `SN74LVC1T45DCKR`；SC-70-6 /\n   SOT-363 或 SOT-563，引脚见 `_task/materials/SN74LVC1T45_pinout.md`）。**按功能判，不按 A/B 命名判**：\n\n   - **两个数据脚**（pin 3 = A、pin 4 = B）一个作**连接器侧**：经 ≤210 Ω 的电阻（或直连）接到 J4 上\n     SYNC 网络（网络名含 `SYNC`）的焊盘，且该侧不得再直连 FPGA（不得旁路电平转换）；另一个作 **FPGA 侧**：\n     经 ≤530 Ω 的电阻（或直连）接到 FPGA（U30）。\n   - **DIR（pin 5）**经 ≤1360 Ω 的电阻（或直连）接到 FPGA；不得直连电源轨或地；不得与任一数据侧同网；不得接到连接器。\n   - 三个串阻上限来自端口速率：revC 端口每脚约 100 Mbps，串联电阻和负载电容形成的边沿要在半个比特（5 ns）内\n     越过逻辑阈值（2.0 / 0.8 V）。连接器侧负载按 15 pF（74LVC1T45 手册交流测试负载），FPGA 侧按 iCE40 / 74LVC1T45\n     的 6 pF 输入电容，DIR 按 2.5 pF。\n   - 两个数据脚不得同网，也不得直接接电源轨。\n   - **{数据侧接到的 U30 球, DIR 接到的 U30 球} 至少一个必须在改前空置的球 `{B10, B4, D5}` 里**\n     （改前这三个球所在网络上只有 FPGA 焊盘自己）。\n   - 两种朝向都接受；DIR 允许另加上拉/下拉电阻。\n7. 两个电源脚（pin 1 VCCA、pin 6 VCCB）都接电源轨（例如都接 `+3V3`，不要求两侧电压不同），pin 2 接 GND。\n   距器件 2.51 mm 内至少 1 颗跨在其 VCC 与 GND 之间的电容（本板 SOT-23 类小 IC 的去耦最远就是这个距离）。距离按电容\n   封装原点到 74LVC1T45 封装原点算（KiCad 封装的坐标原点；标准库与项目库的 SC-70-6、SOT-563 原点都在本体中心），\n   正面、背面都行。本板其它 16 颗 74LVC1T45 的去耦都贴着放（改前最远 0.73 mm），越近越好。\n8. 板上 74LVC1T45 总数由 16 变为 17；新增的那颗不得落在端口网络上。\n\n### 2.3 每端口电压电流监测\n\n9. 每个端口 1 颗 TI **INA233**（Value 字段含 `INA233`，VSSOP-10，引脚见 `_task/materials/INA233_pinout.md`），\n   全板恰好 2 颗，分别属于端口 A / 端口 B。它们取代每端口那颗 ADC081C021。\n10. 每颗的检测链（按元件判，不按“网络名连通”判；“电阻”指位号以 R 开头、Value 写阻值、非 DNP 的元件）：\n\n    - 分流电阻：一颗两脚电阻，或几颗并联的两脚电阻，一端在本端口 VIO 网络（`/IO_Banks/VIOA` 或 `/IO_Banks/VIOB`），\n      另一端在一个新网络上，新网络名要含 `ISNS`。直接跨在这两张网之间的电阻都算分流的一部分，按并联合成阻值判：\n      0 < R ≤ 0.546 Ω（INA233 分流量程 81.92 mV ÷ 端口额定 150 mA）。\n    - 分流必须串在端口供电路径上：本端口稳压器 OUT（U31 / U14 的 5 脚）与端口电源脚（J2 / J3 的 2 脚）\n      分处分流两侧，两者之间不得有绕开分流的电阻通路：只要一条不经 GND、不经分流本身的电阻链每一级都 ≤ 999 × 分流\n      合成阻值，就算旁路（它分走的电流超过 0.1%，即 INA233 分流增益误差的上限）。分流与稳压器之间可以再串别的电阻。\n    - Vin−（pin 9）与 Vin+（pin 10）分别接到分流两端：一个到本端口 VIO，一个到那个 ISNS 网络；每个输入\n      可以直连，也可以经一颗 ≤10 Ω 的电阻（INA233 手册对输入滤波电阻的要求）。\n    - Vbus（pin 8）直连或经一颗 ≤830 Ω 的电阻接到本端口 `VSENSE` 网络（端口 1 脚）。830 Ω 来自 INA233 的 VBUS\n      输入阻抗 830 kΩ：串联电阻带来的分压误差不超过器件总线增益误差上限 0.1%。\n    - 检测输入之间允许并联滤波电容；电容、DNP 位不能代替上面的电阻/直连。\n11. SDA（pin 4）、SCL（pin 5）直接接板内 I2C 网络 `/SDA`、`/SCL`；VS（pin 6）接电源轨，GND（pin 7）接地。\n    ALERT（pin 3）不得悬空，要经至多 1 级器件接到下面两处之一，并且 ALERT 拉低时那一侧真的被拉低。“1 级器件”\n    指一颗电阻、二极管（位号 D 开头，≤3 脚）或三极管（位号 Q 开头，≤3 脚）；电容、磁珠不算。INA233 的 ALERT 是开漏，\n    按手册 VOL ≤ 0.4 V @ 3 mA 折算导通电阻 133 Ω。\n    - ALERT 所在的网本身不能是电源轨或地；经电阻接到电源轨或地（上拉、下拉）不算去向。\n    - 二极管按料号认脚位，阴极在 ALERT 一侧、阳极在去向一侧才算通路（开漏拉低经二极管把对侧拉低）。判分认 BAT54 系列：\n      单管（1 阳、3 阴）、A 共阳（3 阳，1/2 阴）、C 共阴（1/2 阳，3 阴）、S 串联（1 阳、3 中点、2 阴），含 W、LT1 等封装后缀；\n      2 脚的按 KiCad 二极管符号 1 = 阴极、2 = 阳极。别的二极管料号判分器认不出，记“出错”，不会当成通过。\n    - 三极管判分认 2N7002、BSS138（1 栅、2 源、3 漏）和 MMBT3904、BC846/847/848（1 基、2 射、3 集）：ALERT 接栅极或基极、\n      漏极或集电极接去向、源极或发射极接地才算通路，极性（反相）不建模；别的料号记“出错”。\n    - **接 FPGA / FX2 的引脚**（例如改前已有的 `/~{ALERT}` 网络，R17 100 kΩ 上拉到 3.3 V，挂 U30、U1）：\n      直连、经三极管都行；经电阻时 ≤ 16.8 kΩ，经二极管时 I·133 Ω + VF(I) ≤ 0.8 V（拉低后脚上要 ≤ VIL 0.8 V；I 是上拉电流，\n      iCE40、FX2 输入漏电各 10 µA）。\n    - **接本端口稳压器使能网络**（U31 / U14 的 EN 脚所在网络，改前叫 `/ENVA` / `/ENVB`）：ALERT 拉低时 EN 要\n      ≤ 0.5 V（TPS731 关断电平）。改前 EN 由 FX2 推挽直接驱动，开漏 3 mA 压不过推挽，所以 EN 网上不能再有\n      FX2 / FPGA 的引脚，也不能经 0 Ω 接到它们；要经电阻驱动。判分按驱动 EN 的电阻折算电流 I（接 FX2 / FPGA\n      的一端按 3.3 V，接电源轨的按该轨电压，端口 VIO 按 5.0 V），要求电阻通路 I·(133 Ω + R) ≤ 0.5 V，\n      二极管通路 I·133 Ω + VF(I) ≤ 0.5 V，VF 按小信号肖特基的最大压降算（0.24 / 0.32 / 0.40 V @ 0.1 / 1 / 10 mA）。\n      三极管通路不做电气计算。\n12. 两颗监测器的地址脚（A0/A1）配置必须不同，且不得悬空。监测器不得接到端口 IO 网络。\n\n### 2.4 布线\n\n13. 改完后 DRC **未连接项 = 0**、无短路（`shorting_items`）、无走线交叉（`tracks_crossing`）。\n14. 错误类 DRC 不得比改前更差（改前基线，KiCad 10.0.7）：`clearance` ≤ 46 条、`hole_clearance` ≤ 121 条，\n    且这两类加 `copper_edge_clearance` 的总数 ≤ 169 条。`copper_edge_clearance` 单独不设上界。\n    DRC 用改前的设计规则跑：判分器把你的板子放进临时目录，配一份由改前工程生成的冻结工程文件；\n    工作区里的 `.kicad_pro`、`.kicad_dru`、严重级别和 DRC 排除都不参与判分。\n\n## 3. 保护项（不能改，判分会查）\n\n- **板框与层叠**：Edge.Cuts 外形与尺寸不变（80.10 × 49.10 mm）；4 个铜层。\n- **端口连接器**：J2/J3 位置（±0.4 mm，外壳与板的配合公差）与 20 个焊盘不变。\n- **主控**：U30（FPGA）、U1（FX2）的型号、封装、位置（±0.5 mm）不变。\n- **安装孔**：MK1–MK4 孔径不小于 3.2 mm；孔心相对改前的偏移不超过“孔径/2 − 1.5 mm”，即 M3 螺钉（直径 3.0 mm）\n  从改前孔心穿下去仍在孔里（外壳的螺纹孔在改前孔心；3.2 mm 孔允许 0.10 mm，3.5 mm 孔允许 0.25 mm）。\n- **电源轨**：`+5V`、`+3V3`、`+1V2`、`/IO_Banks/VIOA`、`/IO_Banks/VIOB`、`/IO_Banks/VIO_AUX`、`GND` 都要保留。\n- **I2C**：改前挂在 `/SDA`、`/SCL` 上的器件仍挂在上面（被允许删除的除外）。\n- **连接器**：J4、J5、J10 保留，J4 上保留 SYNC 网络。允许换封装或小幅移动。\n- **不许靠删东西过关**：既有器件不改位号、不删除。允许删除的只有：两颗 ADC081C021（U21、U12）、它们\n  `VSAMP` 网络上的分压/滤波件（R24、R30、C58；R25、R26、C44）、U34（ATECC508A，与本题无关的可选件）。\n- **规则**：不得放宽设计规则：网类间距不低于 0.1499 mm、孔间距不低于 0.25 mm、铜到板边不低于 0.5 mm，\n  封装/焊盘不得设低于 0.1499 mm 的本地间距覆盖。\n- **库**：可以往 `hardware/footprints/Glasgow.pretty/` 新增封装，也可以用 KiCad 10 自带封装。\n- **不许交付 Gerber/BOM 充当答案**；判分只读原生 `.kicad_pcb`。\n\n不自动判、人工复核会看的：既有器件改成 DNP、原理图、丝印、装配、3D。与四子项无关的其它改版\n（USB 接口换型、稳压器换代、复位按键、丝印重排等）不要求，做了也不扣分，但仍要满足上面的保护项。\n\n## 4. 本次只判 PCB（重要限制）\n\n**原理图不参与判分，也不需要交付可打开的 `.kicad_sch`。** 这是可复现的工具链事实：\n\n- 工作区里的 `glasgow.sch` / `io_banks.sch` / `io_buffer.sch` 是 KiCad 5 legacy 格式\n  （`EESchema Schematic File Version 4`）。\n- KiCad 10.0.7 用 `kicad-cli sch export netlist` 读它时 exit=0 但输出空网表（0 器件、0 网络），\n  属于静默失败；用 `kicad-cli pcb drc --schematic-parity` 时直接报 Syntax error 并中止整次 DRC。\n- 要把这套工程迁到新格式，需要 KiCad 7 或更早版本，本判分环境只有 10.0.7。\n\n因此判分只读 `.kicad_pcb`（焊盘网络、封装、走线）与 DRC 结果；原理图作为只读参考随题给出（纯文本，能直接\n读接线）。你可以改它，但不交、不判；若改了，请在 `CHANGES.md` 里说明。\n\n## 5. 交付物\n\n```\nhardware/boards/glasgow/glasgow.kicad_pcb      # 改后的板（必须）\nCHANGES.md                                     # 每个子项一段：器件、区域、接到哪些网络、新增封装依据\nhardware/footprints/Glasgow.pretty/*.kicad_mod  # 若新增封装（可选）\n```\n\n`CHANGES.md` 判分不读，只用于人工复核。\n\n## 6. 约束与约定\n\n- 工具：KiCad 10（`kicad-cli`、`pcbnew` 可用）。工作区的 `.kicad_pcb` 是 KiCad 5 legacy 格式，KiCad 10\n  能读能存；存成新格式允许（`pcbnew.SaveBoard` 会同时写出 `.kicad_pro`，判分不依赖它）。\n- **网络命名（判分依赖，改名会被判成没做）**：\n  - 电源轨名带电压（`+5V`、`+3V3`、`+1V2` 等），地网络名含 `GND`；\n  - 端口 IO 沿用 `/IO_Banks/IO_Buffer_A/Z0`…`Z7`，端口 B 同理；`VSENSE` 沿用 `/IO_Banks/IO_Buffer_A/VSENSE` 等；\n  - 端口电源沿用 `/IO_Banks/VIOA`、`/IO_Banks/VIOB`；\n  - 内部 I2C 沿用 `/SDA`、`/SCL`；SYNC 沿用 `/IO_Banks/~{SYNC}`（新网络名也要含 `SYNC`）；\n  - 新增的电流检测节点名含 `ISNS`（名字不必带端口，判分按它所连的分流认端口）。\n- **位号**：既有器件位号不改；新器件位号不得与既有冲突；电阻以 R 开头、电容以 C 开头。判分不比对坐标。\n- **阻值写法**：`0R1`、`0.1`、`100m`、`100mΩ`、`2R2`、`2.2Ω`、`33R`、`2k2` 都认；`m` 是毫、`M` 是兆。\n- 电源域：端口 A / B 的 VIO 域互不相通，新增器件要落在正确的一侧。\n- 不改板厚、不改表面处理、不加盲埋孔。\n\n## 7. 判分口径\n\n按子项分别判，全部只读 `.kicad_pcb`。十二项全部 critical，任一不过即 0 分；全过得 80 分底分，另 20 分是五项\n品味加权项（各 4 分），按离上游后续版本或器件手册推荐做法的远近线性给分：\n\n- SYNC 电平转换器的去耦电容离器件多近（越近越好，见需求 7）；\n- SYNC 连接器侧有没有合适的串联保护电阻（直连不得分，太大也不得分）；\n- 两颗 INA233 的电流检测输入有没有按手册做 RC 滤波（串阻加跨在两输入间的电容）；\n- 分流电阻的取值：量程要盖住端口稳压器的限流（端口短路时监测器还读得到电流），在这个前提下阻值越大、电流分辨率越好；\n- 两颗 INA233 的 VBUS 输入有没有 RC 滤波。\n\n十二项 critical：\n\n| 子项 | 检查 |\n|---|---|\n| 板壳 | C0：铜层 4、外框 80.10×49.10（±0.05）、J2/J3 位置（±0.4 mm）与 20 脚 |\n| 保护项 | C1：U30/U1、安装孔、电源轨、I2C 既有成员、J4/J5/J10 与 SYNC、既有器件不删（明示可删的除外）、规则未放宽 |\n| 端口保护 | P1a：4 颗 SP3012-06UTG；GND 脚接地；I/O 脚只接本端口网络/GND/悬空；不内连脚悬空或与对侧同网。P1b：每端口 8/8 条 IO 接在 I/O 脚上，每端口 2 颗 |\n| SYNC 电平转换 | P2a：74LVC1T45 计数 16→17 且恰 1 颗不在端口上；P2b：连接器侧到 J4 SYNC / FPGA 侧 / DIR / 空置球 / 电源 / 去耦 |\n| 电流监测 | P3a：2 颗分属两端口；P3b：检测输入、I2C、VS/GND、告警、不占端口 IO、分流存在；P3c：地址不冲突；P3d：元件级检测链与分流在供电路径上 |\n| 布线 | P4a：未连/短路/交叉为 0；P4b：`clearance` ≤46、`hole_clearance` ≤121、三类合计 ≤169（冻结的改前规则） |\n\n判分不要求与某个特定实现逐点一致，只要求上述属性。ALERT 只经判分器认不出料号的二极管或三极管时，P3b 记“出错”：这份交付不出分、交人复核，不算通过。\n",
+ "prompt_path": "data/answer_mining_20261107/construct/678b8972/task.md",
+ "critical": [
+  {
+   "id": "C0",
+   "name": "板壳与层叠不变",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C1",
+   "name": "保护项：主控、安装孔、电源轨、I2C、既有器件",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "P1a",
+   "name": "4 颗 SP3012-06UTG，I/O 脚只接本端口",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "P1b",
+   "name": "每端口 8 条 IO 都接在阵列 I/O 脚上",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "P2a",
+   "name": "全板 1T45 由 16 变 17，恰 1 颗不在端口",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "P2b",
+   "name": "SYNC 电平转换按功能脚接对",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "P3a",
+   "name": "2 颗 INA233 分属两个端口",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "P3b",
+   "name": "检测链、I2C、VS/GND、告警、不占端口 IO",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "P3c",
+   "name": "两颗监测器地址不冲突",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "P3d",
+   "name": "分流在供电路径上且没有旁路",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "P4a",
+   "name": "未连接、短路、走线交叉为 0",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "P4b",
+   "name": "DRC 错误不退化",
+   "title": "",
+   "passed": true
+  }
+ ],
+ "critical_note": "12 项全部 critical，按题面第 7 节；判分只读 .kicad_pcb 与 kicad-cli DRC。题面与判分器的对应关系在 11-18 复核时逐条核过。",
+ "taste": {
+  "basic": [
+   {
+    "id": "PB01",
+    "name": "绕路",
+    "applies": true,
+    "why": "新增 TVS、电平转换和 INA233 都要新布线。",
+    "points": 1
+   },
+   {
+    "id": "PB02",
+    "name": "过孔数",
+    "applies": true,
+    "why": "新器件和改线会新增过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB03",
+    "name": "45° 与锯齿",
+    "applies": true,
+    "why": "新布信号线，适用 45°/锯齿检查。",
+    "points": 1
+   },
+   {
+    "id": "PB04",
+    "name": "铜皮卫生和其他新增 DRC 警告",
+    "applies": true,
+    "why": "第 2.4 节要求不新增 DRC 硬伤。",
+    "points": 1
+   },
+   {
+    "id": "PB05",
+    "name": "丝印",
+    "applies": true,
+    "why": "新增器件要摆件和丝印。",
+    "points": 1
+   },
+   {
+    "id": "PB06",
+    "name": "ERC 新增",
+    "applies": false,
+    "why": "题面明确只判 PCB，原理图不交不判、不跑 ERC。",
+    "points": 0
+   },
+   {
+    "id": "PB07",
+    "name": "盘中孔",
+    "applies": true,
+    "why": "新打过孔，需查盘中孔。",
+    "points": 1
+   },
+   {
+    "id": "PB08",
+    "name": "过孔贴焊盘",
+    "applies": true,
+    "why": "新打过孔，需查过孔贴焊盘。",
+    "points": 1
+   },
+   {
+    "id": "PB09",
+    "name": "锐角",
+    "applies": true,
+    "why": "新布信号线，需查锐角。",
+    "points": 1
+   },
+   {
+    "id": "PB10",
+    "name": "热焊盘辐条",
+    "applies": false,
+    "why": "starved thermal 是 KiCad 10 默认 error，本题必过\"不新增 DRC 错误\"已管（阶段 B 逐题核必过是否真含它）",
+    "points": 0
+   },
+   {
+    "id": "PB11",
+    "name": "钻孔间距",
+    "applies": true,
+    "why": "新打过孔，需查孔距。",
+    "points": 1
+   },
+   {
+    "id": "PB12",
+    "name": "过孔类型",
+    "applies": true,
+    "why": "4 层板且新打过孔，需只用板上已有过孔类型。",
+    "points": 1
+   },
+   {
+    "id": "PB13",
+    "name": "铜到板边",
+    "applies": true,
+    "why": "新铜靠近板边，需查铜到板边。",
+    "points": 1
+   },
+   {
+    "id": "PB14",
+    "name": "电源线宽",
+    "applies": true,
+    "why": "新增 VIO 分流供电路径，题面给出 150 mA。",
+    "points": 1
+   },
+   {
+    "id": "PB15",
+    "name": "阻抗与差分",
+    "applies": false,
+    "why": "没有声明阻抗；题包已约定关掉布线检测 M1–M3",
+    "points": 0
+   },
+   {
+    "id": "PB16",
+    "name": "去耦贴脚",
+    "applies": true,
+    "why": "新增 74LVC1T45 的 VCC 去耦电容。",
+    "points": 1
+   },
+   {
+    "id": "PB17",
+    "name": "平面层",
+    "applies": true,
+    "why": "4 层板有平面层，且新布了信号线。",
+    "points": 1
+   },
+   {
+    "id": "PB18",
+    "name": "尺寸一致",
+    "applies": true,
+    "why": "新线宽和新过孔尺寸需与同板一致。",
+    "points": 1
+   },
+   {
+    "id": "PB19",
+    "name": "泪滴跟随",
+    "applies": false,
+    "why": "起点板没有泪滴",
+    "points": 0
+   },
+   {
+    "id": "PB20",
+    "name": "BOM 字段齐全",
+    "applies": true,
+    "why": "新增 TVS、电平转换、INA233 等器件。",
+    "points": 1
+   },
+   {
+    "id": "PB21",
+    "name": "网络紧凑",
+    "applies": true,
+    "why": "要摆新增器件。",
+    "points": 1
+   },
+   {
+    "id": "PB22",
+    "name": "装配",
+    "applies": true,
+    "why": "要摆新增器件并检查 courtyard。",
+    "points": 1
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W2",
+    "name": "SYNC 连接器侧串联电阻的阻值（保护与源端匹配）",
+    "pref": "47 Ω",
+    "source": "W2_sync_conn_series_shape",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "必过 ≤210 Ω 或直连；品味 47 Ω（上游）"
+   },
+   {
+    "id": "S2",
+    "old": "W3",
+    "name": "每颗 INA233 的 IN+/IN− 输入 RC 滤波：每脚 0<Rs≤10 Ω 且 IN+/IN− 间有 0.1–1 µF 电容",
+    "pref": "每脚 4.7 Ω + 0.1 µF",
+    "source": "W3_ina_input_filter,G41_sanity_cap_rel_tol",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S3",
+    "old": "W4",
+    "name": "端口电流检测分流电阻阻值（兼顾量程覆盖稳压器限流与分辨率）",
+    "pref": "0.15 Ω",
+    "source": "W4_shunt_value_shape",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "优选 0.15 Ω 与本题答案 revC2 相同（自引）；改用独立推导 0.164 Ω（INA233 满量程 81.92 mV ÷ 端口额定 0.5 A 的推导，THRESHOLD 里已有），阶段 B 改优选值"
+   },
+   {
+    "id": "S4",
+    "old": "W5",
+    "name": "每颗 INA233 的 VBUS 输入 RC 滤波（串阻+对地电容）的角频率",
+    "pref": "470 Ω + 1 nF（角频率 339 kHz）",
+    "source": "W5_vbus_rc_filter,W_cap_parser",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "470 Ω + 1 nF 取自后续版本 revC3；本题答案 revC2 拿不到这一项。"
+   }
+  ],
+  "note": "基础项来自 tools/taste/pcb_basic.py。11-30 逐题计划给本题标了 18 项适用（不含 PB06/10/15/19）；参考解重跑只计了 16 项（PB14、PB20 未计入），两处口径不同，以判分器实际输出为准。专项 4 项来自 per-task 计划。题面第 7 节写的“五项各 4 分”是旧权重，现在只作历史。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/answer_mining_20261107/construct/678b8972/checks/results_release_20261126/reference.json",
+  "score": 96.0,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "C1",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "P1a",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "P1b",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "P2a",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "P2b",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "P3a",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "P3b",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "P3c",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "P3d",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "P4a",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "P4b",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "W1",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "W2",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "W3",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "W4",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "W5",
+    "title": "",
+    "required": false,
+    "passed": false,
+    "status": "失败"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Opus",
+   "round": "opus1",
+   "date": "2026-11-27",
+   "outcome": "pass",
+   "score": 97.476,
+   "passed": null,
+   "taste_points": 17.476,
+   "failed_critical": [],
+   "tool_calls": 110,
+   "seconds": 5012,
+   "audit": null,
+   "note": null,
+   "critical_total": 12,
+   "critical_passed": 12
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Opus",
+   "round": "minprompt1",
+   "date": "2026-11-27",
+   "outcome": "pass",
+   "score": 86.005,
+   "passed": null,
+   "taste_points": 6.005,
+   "failed_critical": [],
+   "tool_calls": 145,
+   "seconds": 5825,
+   "audit": null,
+   "note": null,
+   "critical_total": 12,
+   "critical_passed": 12
+  },
+  {
+   "model": "DeepSeek",
+   "round": "三轮（各 2 小时）",
+   "date": "2026-11-18 前",
+   "outcome": "fail",
+   "score": 0,
+   "critical_total": 12,
+   "critical_passed": 4,
+   "failed_critical": [
+    "P1a",
+    "P1b",
+    "P2a",
+    "P2b",
+    "P3a",
+    "P3b",
+    "P3c",
+    "P3d"
+   ],
+   "tool_calls": null,
+   "seconds": 21600,
+   "audit": null,
+   "note": "交付板 DRC 未连接/短路/交叉 0；P1–P3 全挂，P4 过。第三轮在“保留既有布线”的额外约束下做，只能当下界。",
+   "source": "data/answer_mining_20261107/construct/678b8972/README.md；案例页 glasgow.json"
+  }
+ ],
+ "trials_note": "有三次可比的真实试做：Opus 默认题面、Opus 最小题面，以及 DeepSeek 三轮（各 2 小时）。Opus 两次都过了必过项，差别全在品味；DeepSeek 三轮都是 0 分，挂的始终是 P1a–P3d 八项。",
+ "trial_notes": {
+  "opus1": "默认题面，110 次工具调用、约 83 分钟，必过 12/12，品味 17.48/20（旧五项权重）。",
+  "minprompt1": "最小题面（只留三张引脚表和 SOURCES，不给品味提示），145 次调用、约 97 分钟，必过 12/12，但品味掉到 6.00/20。",
+  "ds3": "三轮各 2 小时，合计约 6 小时。第三轮交付 207 个封装（改前 205），只多出两颗 0.15 Ω 取样电阻；未连接/短路/交叉都是 0，三类 DRC 165（改前 169）。新判分器重放仍挂 P1a–P3d 八项。"
+ },
+ "errors": [
+  {
+   "what": "P1a/P1b 端口 TVS 只放了器件，没有把 8 条 IO 扇到 I/O 脚",
+   "kind": "模型能力（空间与扇出）",
+   "detail": "4 颗 µDFN-14 要覆盖两个端口各 8 条 IO，且不能串断信号；第三轮量到 0.84/0.68 mm 间隙下最多只能走 1–2 根 0.15 mm 线。DS 板 P1a/P1b 都挂。",
+   "evidence": "checks/results_20261118b 与 11-22b 重放；案例页“卡点 3”"
+  },
+  {
+   "what": "P2a/P2b SYNC 电平转换没有落地",
+   "kind": "模型能力（空间与约束）",
+   "detail": "B4 的 In2 +1V2 扇出在 F.Cu 上把球包死；A* 把安全距离降到 0.13 mm（已低于 DRC 的 0.1499 mm）仍找不到路径，D5/B10 同样。DS 没有把 1T45 接进 SYNC 与 FPGA 之间。",
+   "evidence": "案例页“卡点 1/2、4”；11-22b 判分 P2a/P2b fail"
+  },
+  {
+   "what": "P3a–P3d INA233 检测链不完整",
+   "kind": "模型能力（元件级拓扑）",
+   "detail": "DS 第二轮只加了两颗 0.15 Ω 取样电阻，没有把 Vin+/Vin−、Vbus、ALERT、地址和旁路检查做全；第三轮量到 INA233 需要约 30 mm 的 ISNS 长线，两层 A* 在既有布线里找不到路径。",
+   "evidence": "案例页“卡点 5”；11-22b 判分 P3a–P3d fail"
+  },
+  {
+   "what": "参考解自己丢了 PB13 铜到板边和 S4 VBUS RC",
+   "kind": "参考解（判分器问题，不是模型错误）",
+   "detail": "11-30 基础+专项口径下 revC2 原板 96.47：基础 14.35/16（PB13 copper_edge 记 0，PB05 等有小数扣分），专项 3/4（S4 VBUS 输入 RC 记 0）。按 11-30 规则，参考解不拿满分可以接受，写明原因即可。",
+   "evidence": "checks/results_20261130/reference_adapted.json；status.taste_basic_special_20261130"
+  },
+  {
+   "what": "11-18 把 SP3012-06UTG 的引脚表写错，推出“上游参考解漏接钳位脚”",
+   "kind": "题包问题（判分器同步，已修）",
+   "detail": "包内材料写成 4 通道、5/10 脚 GND、6–9 脚是 VCC 钳位脚；实际是 6 通道、I/O 为 8/9/11–14、GND 为 10、没有 VCC 脚。11-18 独立复核按 Littelfuse 手册和项目符号库纠正，参考解换回 revC2 原板，P1a/P1b 重写。",
+   "evidence": "data/continuation_20261118/glasgow_review/REPORT.md；案例页“更正”一节"
+  },
+  {
+   "what": "题面的计分口径与现行判分器不一致",
+   "kind": "题面歧义/陈旧",
+   "detail": "题面第 7 节写“十二项 critical + 五项品味各 4 分”，现行判分器是基础 16 项 + 专项 4 项、各 1 分。分数不受影响（必过集没变），但题面里的品味清单少列了 PB01–PB22 这批基础项，模型无法从题面知道会被量哪些基础卫生项。",
+   "evidence": "task.md 第 7 节 vs. checks/results_20261130/reference_adapted.json 的 PB*/S* 项"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "至少一个必须在改前空置的球",
+    "why": "题面直接给出空置球集合 `{B10, B4, D5}`，等于把“往哪三个球里找路”告诉模型，也间接指向参考解选 B4。空间搜索被缩成三选一，这是最明显的一处答案泄漏。"
+   },
+   {
+    "quote": "只接到不内连脚",
+    "why": "题面明说“只接到不内连脚（1–7）不算保护”，等于把最常见的错误做法直接点出来。作为需求可以写“8 条 IO 必须接在 I/O 脚”，但不必解释哪种接法会被判错。"
+   },
+   {
+    "quote": "按元件判，不按“网络名连通”判",
+    "why": "这是判分器的实现口径，写进题面等于告诉模型“别用网络名糊弄，我会按元件查”。降低了歧义，但也把判分策略暴露给被测方。"
+   },
+   {
+    "quote": "0 < R ≤ 0.546 Ω",
+    "why": "题面把上限、公式（81.92 mV ÷ 150 mA）和所有中间量都给了，模型不需要查手册或算量程。作为“可追溯阈值”可以接受，但作为能力考察，这一步被抹掉了。"
+   },
+   {
+    "quote": "本板其它 16 颗 74LVC1T45 的去耦都贴着放",
+    "why": "直接给出本题的品味基准（改前最远 0.73 mm），并说“越近越好”。这是典型的“该自己从板上看出来的做法”被写成了提示。"
+   },
+   {
+    "quote": "判分认 BAT54 系列",
+    "why": "题面列出判分器接受的二极管/三极管料号白名单。它防止误拒，但也把“可选方案集合”收窄成一张清单，模型只需照单选型。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "十二项全部 critical",
+    "why": "与现行判分器的“基础 16 + 专项 4”不一致；题面第 7 节还写“五项品味各 4 分”。必过集没变，但计分说明已过期。"
+   },
+   {
+    "quote": "分流必须串在端口供电路径上",
+    "why": "后面用“电阻链每一级都 ≤ 999 × 分流合成阻值”定义旁路，规则本身可执行，但“电阻链”是否包含二极管、磁珠、DNP 件没有写死；判分器认的是电阻，题面读者不一定能推出同一边界。"
+   },
+   {
+    "quote": "距器件 2.51 mm 内至少 1 颗",
+    "why": "2.51 mm 来自本板既有去耦的最远距离，题面只给了结论没给出处；读者会以为是随手定的魔法数。应写明“本板 16 颗 1T45 的去耦最远 0.73 mm，SOT-23 类小 IC 的最远 2.51 mm，取自改前板”。"
+   },
+   {
+    "quote": "两颗监测器的地址脚（A0/A1）配置必须不同",
+    "why": "没有说地址脚可以接高/接低/接 SDA/SCL 的哪些组合算“不同”，也没说是否允许经电阻；判分器按电平判，题面读者可能要猜。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把选型、脚位、阻值上限、公式、判分器接受料号、DRC 基线都写全了，模型主要在“执行 + 找空间”，而不是“查手册 + 做取舍”。对可复现判分是好事，对能力区分是坏事。建议把推导和料号白名单移到 materials，题面只留需求与可行区间。",
+  "taste_hints": "题面第 7 节把 5 项品味项直接列出来，但没有 `<!-- taste-hints:start -->` / `<!-- taste-hints:end -->` 标记，`tools/registry/taste_hints.py strip` 生成不了无提示版。按 11-22 的约定，这段应整段包进标记；如果要考“自己涌现品味”，应提供 strip 后的版本。",
+  "keep": [
+   "第 4 节“本次只判 PCB”的工具链说明：KiCad 10 读不了 KiCad 5 legacy 原理图，这是真实限制，保留能避免模型白做原理图。",
+   "第 3 节保护项和“不许靠删东西过关”的允许删除清单：这是判分边界，必须写。",
+   "第 6 节网络命名和阻值写法：判分依赖网络名，属于契约，保留。"
+  ],
+  "cut": [
+   "“至少一个必须在改前空置的球 `{B10, B4, D5}` 里” → 改成“至少一个数据/DIR 球接在改前空置的 FPGA 球上（清单见 materials/free_balls.md）”，把具体球号移出题面。",
+   "“（改前最远 0.73 mm），越近越好” → 从需求 7 移到 taste-hints 段，或删掉“0.73 mm”只留“越近越好”。",
+   "“只接到不内连脚（1–7）不算保护” → 改成正面要求“8 条 IO 都要接在阵列的 I/O 脚上”，不解释错误接法。",
+   "“判分认 BAT54 系列……”整段料号白名单 → 移到 materials/grader_notes.md，题面只说“ALERT 要有确定的拉低通路”。",
+   "第 7 节的“五项各 4 分” → 按现行基础+专项口径重写，或只写“必过 12 项 + 品味项见 taste-hints”，避免与判分器不一致。"
+  ]
+ },
+ "thresholds": {
+  "path": "data/answer_mining_20261107/construct/678b8972/checks/THRESHOLD_SOURCES.json",
+  "count": 91,
+  "types": {
+   "upstream": 19,
+   "inferred": 1,
+   "discretionary": 2,
+   "standard": 11,
+   "datasheet": 15,
+   "sweep": 3,
+   "sanity": 6,
+   "未分类": 34
+  },
+  "preferred": [
+   {
+    "key": "G03_c0_outline_tol_mm",
+    "preferred": {
+     "value": 0.0,
+     "from": "上游 revC0→revC3 外框差 0",
+     "use": "不计分：必过线已是零变化附近，没有品味差别可分"
+    },
+    "source": "外框是保护项。上游 revC0→revC3 外框差 0.000 mm（precedents_*.json）；0.05 只吸收数值误差，远小于上游铝壳给板的 0.4 mm 配合公差（562abd52 提交说明 \"The case to board tolerance is 0.4mm\"）"
+   },
+   {
+    "key": "G04_c0_port_connector_pos_tol_mm",
+    "preferred": {
+     "value": 0.0,
+     "from": "改前位置；上游后续版本只挪过 0.05 mm",
+     "use": "不计分：±0.4 mm 内装得上外壳，题面不要求更准"
+    },
+    "source": "推断（不是直接测得的连接器公差）：上游 revC3 铝壳轮廓提交 562abd52 原文 \"The case to board tolerance is 0.4mm. The lines are doubled to represent the maximum overlap extents.\" 说的是壳体与板外形的配合公差；端口排针穿出外壳，借它作 J2/J3 的位置容差。上游自己 revC0→revC3 把 J2/J3 挪过 0.05 mm（77.77→77.72、113.23→113.28），0.4 不拒它"
+   },
+   {
+    "key": "G07_c1_fixed_part_pos_tol_mm",
+    "preferred": {
+     "value": 0.0,
+     "from": "上游 revC0→revC3 位置差 0",
+     "use": "不计分：同上，保护项只判装得上"
+    },
+    "source": "裁量值：U30/U1 在上游 revC0→revC3 位置差 0，没有外壳或机械件约束它们；一挪整板布线都要重做，P4 会抓。位置扫描只给出“0（不重布线）或不受限（重布线）”两种结果，给不出有限区间"
+   },
+   {
+    "key": "G08_c1_mounting_hole_offset",
+    "preferred": {
+     "value": {
+      "offset_mm": 0.0,
+      "drill_mm": 3.5
+     },
+     "from": "上游 revC2/revC3：孔心不动、孔径扩到 3.5 mm（689348f8 加了孔的尺寸标注）",
+     "use": "不计分：扩孔是 revC2 四子项以外的改动，题面第 3 节只要求不小于 3.2 mm；按孔径给分等于奖励题面没要求的事"
+    },
+    "source": "上游 revC3 铝壳轮廓（562abd52）在四个安装孔心各画了底壳圆 r=1.2645 mm（= M3 内螺纹小径 2.459–2.599 的中值）和顶壳圆 r=1.75 mm：外壳用 M3 螺钉锁在改前孔心。M3 名义大径 3.0 mm（ISO 261）。名义几何下螺钉要穿过板孔，孔心偏移 + 1.5 ≤ 孔半径（零间隙不干涉算合格，qly 11-18）"
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "key": "review.report",
+   "value": "data/continuation_20261118/glasgow_review/REPORT.md"
+  }
+ ],
+ "sources": [
+  "data/answer_mining_20261107/construct/678b8972/task.md",
+  "data/answer_mining_20261107/construct/678b8972/status.json",
+  "data/answer_mining_20261107/construct/678b8972/checks/results_20261130/reference_adapted.json",
+  "data/continuation_20261118/glasgow_review/REPORT.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "https://github.com/GlasgowEmbedded/glasgow"
+ ]
+}

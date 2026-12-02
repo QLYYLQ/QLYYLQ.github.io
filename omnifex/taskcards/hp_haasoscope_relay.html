@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>前级板换射频继电器、加衰减器与双路输出 · HaasoscopePro 前级输入板（drandyhaas/HaasoscopePro）</title>
+<meta name="description" content="前级板换射频继电器、加衰减器与双路输出">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>hp_haasoscope_relay</span></div>
+  <div class="eyebrow">题卡 · hp_haasoscope_relay</div>
+  <h1>HaasoscopePro 前级输入板：拨动开关 + 6 dB 合路器改成主板控制的射频继电器（只给 LCSC 料号 C397195），加线圈驱动、1/5 衰减器和两路电阻功分输出（Eagle 转 KiCad 后在 KiCad 里做）</h1>
+  <p class="lead">HaasoscopePro 前级输入板（drandyhaas/HaasoscopePro）</p>
+  <div class="chips"><span class="chip warn">档位：mid</span><span class="chip">PCB 专项（T5 改需求）</span><span class="chip">域：pcb</span><span class="chip">耦合：none</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 Haasoscope Pro 示波器的前级输入板。起点是一块 4 层板：拨动开关 S5 选 1 MΩ 或 50 Ω 支路，两条支路经 6 dB 电阻合路器汇合，再进 AC/DC 耦合级和单路 SMA 输出。要求换成主板控制的射频继电器（只给 LCSC 料号），自己画封装，加线圈驱动、1/5 衰减器和两路纯电阻功分输出。</p><p>难点在射频与装配约束同时成立：继电器八个端子要按手册焊盘图布局，发射极电流和基极电阻要按 FPGA 与三极管手册两头算，衰减器和功分器要满足驻波比和 1 % 电阻的最坏偏差，射频网络还必须全部走顶层、不打过孔、不形成桩。</p><p>判分 22 项 critical：交付与加载、继电器识别与焊盘、触点与驱动、J4 接口、衰减器、功分器、两档输入、保留电路、支路隔离、板框、装配、射频走线、DRC、值与料号、net tie。品味 11-30 起是基础 19 项加专项 5 项（驱动裕量、衰减器、功分器、两路等长、射频桩）。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/hard_tasks_20261120/hp_haasoscope_relay/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>示波器前级输入板：手动 1 MΩ/50 Ω 切换改成主板控制的射频继电器，加衰减器和双路输出（KiCad）</h3>
+<h4>1. 起点</h4>
+<p>开源 USB 示波器 HaasoscopePro 的前级输入板（preinput board）。它装在输入 BNC 和后面的放大板之间。上游原工程是 Eagle 9，这里给的是转换成 KiCad 10 的版本：走线、焊盘、过孔、钻孔和网表都与上游 Eagle 文件和上游自带的 Gerber 逐层核对过，原 Eagle 器件属性（MPN 等）作为封装的隐藏字段保留下来。</p>
+<p>工作区（离线，没有 git 历史）：</p>
+<div class="tablebox md-table"><table><thead><tr><th>路径</th><th>内容</th></tr></thead><tbody><tr><td><code>input board/haasoscope_pro_preinput_board.kicad_pcb</code></td><td>要改的板子</td></tr><tr><td><code>input board/haasoscope_pro_preinput_board.kicad_pro</code>、<code>.kicad_dru</code></td><td>由上游 Eagle 设计规则 <code>Seeed_AllPCB_MacroFab_haas6mil</code> 转来的工程和规则（线宽、间距 6 mil，钻孔 12 mil，铜到板边 6 mil，默认网络最小线宽 8 mil）</td></tr><tr><td><code>input board/haasoscope_pro_preinput_board.sch</code></td><td>上游原理图（Eagle XML），只作参考，不判分，不用改</td></tr><tr><td><code>input board/*.csv</code>、<code>input board/opa859.pdf</code>、<code>LICENSE</code></td><td>上游的 BOM/CPL、OPA859 手册、许可证</td></tr><tr><td><code>materials/</code></td><td>题包资料，见第 5 节</td></tr></tbody></table></div>
+<p>现在的电路：</p>
+<ul>
+<li>4 层板（F.Cu、In1.Cu、In2.Cu、B.Cu），75 × 50 mm，4 个 Ø2.9 mm 安装孔。In1.Cu 是整层 GND，In2.Cu 是 VS− 平面，B.Cu 铺 VS+，F.Cu 铺 GND；信号线全部走顶层、不打过孔。
+</li>
+<li>输入：板边 SMA <code>INPUT1M</code> 与 BNC <code>J1</code> 并联，接到拨动开关 <code>S5</code>（JS202011SCQN，双刀双掷）。
+</li>
+<li>S5 第一刀选两条支路：
+<ul>
+<li>1 MΩ 支路：<code>R1</code>（1 MΩ）和 <code>C1</code>（10 pF）对地，接 OPA859 单位增益缓冲器 <code>FL1</code> 的同相端；FL1 的 FB 经 0 Ω 的 <code>R3</code> 接反相端；FL1 输出串 <code>R2</code>（47 Ω）。
+</li>
+<li>50 Ω 支路：<code>R5</code>（47 Ω）对地。
+</li>
+<li>两条支路经 <code>R2</code>、<code>R6</code>、<code>R7</code>（都是 47 Ω）组成的 6 dB 电阻合路器汇到一个节点。
+</li>
+</ul>
+</li>
+<li>这个节点之后是 AC/DC 耦合级：<code>C2</code>（1 µF）两端并着光 MOS 继电器 <code>K1</code> 的输出（K1 导通即直流耦合），K1 的发光管经 <code>R4</code> 由 J4-4 驱动；然后接板边输出 SMA <code>OUTPUT50</code>。
+</li>
+<li>S5 第二刀把开关位置送到 J4-5。<code>J4</code> 是到主板的 8 针排针。<code>D1</code>、<code>R12</code> 是 VS+ 指示灯。
+</li>
+</ul>
+<h4>2. 要做什么</h4>
+<h5>需求 1：射频继电器</h5>
+<p>拨动开关 S5 换成射频继电器，<b>立创（LCSC）料号 C397195</b>。继电器由主板经 J4-5 控制：控制脚为高电平时是 1 MΩ 档；为低电平，或主板没上电、控制脚悬空时，是 50 Ω 档。</p>
+<p>板子和仓库里都没有这个器件的封装，要自己做：</p>
+<ul>
+<li>封装和端子定义以这个料号对应器件的手册为准（资料见第 5 节）。判分按手册的名义外形尺寸，检查器件的每一个焊接端都能完整落在焊盘上，并且焊盘与手册的推荐焊盘图一一对应、没有多余焊盘。
+</li>
+<li>端子焊盘按手册的端子号命名为 <code>1</code> 到 <code>8</code>；其他焊盘名称不限。
+</li>
+<li>封装上加一个名字里含 <code>LCSC</code> 的字段，值为 <code>C397195</code>。
+</li>
+</ul>
+<h5>需求 2：线圈驱动</h5>
+<ul>
+<li>线圈由 J4-1 送来的 +5 V 供电，用一只 NPN 三极管做低边开关，<b>LCSC 料号 C7420370</b>（SOT-23）。焊盘号与这个料号的手册一致，封装上同样加 <code>LCSC</code> 字段。
+</li>
+<li>J4-5 的信号来自主板 FPGA（Cyclone IV E）的一个 I/O，I/O 标准 3.3-V LVTTL，电气参数见 <code>materials/cyclone_iv_device_datasheet.pdf</code>；主板上这根线串有一只 1 kΩ 电阻，然后才到 J4-5（这个接口条件取自该项目量产版主板上继电器控制线的接法）。本板上 J4-5 经一个基极电阻接三极管基极，B-E 之间可以另加下拉电阻。
+</li>
+<li>基极电阻要同时满足（计算时把主板上的 1 kΩ 算进去）：
+<ol>
+<li>FPGA 引脚的输出电流不超过手册保证 VOH 最小值时规定的输出电流（按 VCCIO 最大值计算）；
+</li>
+<li>在 FPGA 保证的最低高电平下，按三极管手册的最小直流电流增益，三极管能通过继电器的额定线圈电流（含继电器手册给的线圈参数公差）。有下拉电阻时扣掉流过它的电流；控制线上另外并了到地的支路（例如电阻加指示灯）时同样扣掉，LED 的正向压降按 1.59 V（可见光波长上限 780 nm 对应的光子能量）估算，认不出是 LED 的二极管按 0 V 估算。控制线到地的支路只按"每条支路最多一颗二极管"建模；控制线里串二极管、一条支路里串多颗二极管，都会判不满足 C04。
+</li>
+<li>VBE 按 0.6–0.85 V 估算，每一条取对设计不利的那一端。
+</li>
+</ol>
+</li>
+<li>如果在线圈两端并续流二极管（或 TVS），阴极接 +5 V 一侧。线圈回路和控制线上的二极管类器件，焊盘用 <code>K</code> 或 <code>C</code> / <code>A</code>（或 <code>CATHODE</code>/<code>ANODE</code>）命名，或者按 KiCad 库的惯例 <code>1</code> = 阴极、<code>2</code> = 阳极，判分器据此认极性。双向 TVS 也按上述规则命名，标成阴极的一端接 +5 V。
+</li>
+</ul>
+<h5>需求 3：信号通路</h5>
+<p>继电器的两组触点，一组接输入、一组接输出，取代原来的开关和 6 dB 电阻合路器。</p>
+<ol>
+<li>50 Ω 档（继电器释放）：输入只经继电器触点直达衰减器（需求 4），不经 OPA859；OPA859 输出与后级断开。
+</li>
+<li>1 MΩ 档（继电器吸合）：输入经触点接 OPA859 同相端，<code>R1</code>、<code>C1</code> 对地保留；OPA859 输出经原来的串联电阻 <code>R2</code>（47 Ω）和触点接到衰减器。这一档输入上不能再挂别的电阻性负载。
+</li>
+<li>不论哪一档，没被选中的支路与后级之间都不能有电阻通路。
+</li>
+</ol>
+<h5>需求 4：衰减器</h5>
+<p>在继电器输出侧的公共端与 AC/DC 耦合级（C2 ∥ K1）之间，加一个 50 Ω 系统用的纯电阻衰减器，电压比 1/5：输出端接 50 Ω 时，输出电压与衰减器输入端口电压之比为 1/5。</p>
+<h5>需求 5：两路输出</h5>
+<p>AC/DC 耦合级之后，用纯电阻功分器把信号等分到两个 SMA 输出口。</p>
+<ul>
+<li>输出连接器沿用板上已有的 <code>SMA_EDGELAUNCH</code> 封装（<code>INPUT1M</code>、<code>OUTPUT50</code> 用的就是它），装在板边、口朝外，摆法与现有两个 SMA 相同：中心针焊盘在板内，连接器法兰不进入板内。<code>OUTPUT50</code> 可以留作其中一路。两个输出连接器不能互相顶住。
+</li>
+<li>两个输出口各接后级放大板的 50 Ω 输入。
+</li>
+</ul>
+<h5>需求 6：匹配和精度（判分口径）</h5>
+<ul>
+<li>所有 50 Ω 端口的匹配，驻波比都不能劣于继电器手册对它自身给出的 V.SWR 上限。50 Ω 端口指：衰减器两端（另一端接 50 Ω）、功分器三个端口（其余端口接 50 Ω），以及 50 Ω 档下板子的输入口（两个输出口各接 50 Ω）。
+</li>
+<li>衰减器电压比与 1/5 的相对偏差不超过 ±1.556 %，功分器两路输出电压的相对差不超过 0.504 %。这两个数是用 ±1 % 电阻做理想设计时，最坏组合本身的偏差。
+</li>
+<li>阻值用 E24 或 E96 系列（IEC 60063，任意十进制倍率）能买到的值，0 Ω 跨接电阻除外，按标称值计算；电容按交流短路，不考虑寄生参数，不做阻抗线计算。
+</li>
+</ul>
+<h5>需求 7：J4 接口（主板按这张表配合修改）</h5>
+<div class="tablebox md-table"><table><thead><tr><th>J4 脚</th><th>改后定义</th></tr></thead><tbody><tr><td>1</td><td><b>+5 V 输入</b>（原来是 GND），给继电器线圈供电</td></tr><tr><td>2、3、6</td><td>GND（不变）</td></tr><tr><td>4</td><td>AC/DC 控制，经 R4 驱动 K1（不变）</td></tr><tr><td>5</td><td><b>继电器控制输入</b>（原来是开关状态输出）；主板侧是 FPGA 3.3-V LVTTL 输出经 1 kΩ 串联电阻（量产版主板的接法）</td></tr><tr><td>7</td><td>VS+（不变）</td></tr><tr><td>8</td><td>VS−（不变）</td></tr></tbody></table></div>
+<h5>需求 8：保留的东西</h5>
+<ul>
+<li>板框（外形不变）、4 层铜、4 个 Ø2.9 mm 安装孔（位置可以为布局微调，每个孔离原位置不超过 2.5 mm）；J4 的位置和朝向不变。
+</li>
+<li>J1 与输入 SMA 并联；R1、C1；FL1 的供电、去耦（C11、C12）和反馈（FB 与反相端直连或经 0 Ω，R3 可以删）；R2（47 Ω）；C2、K1、R4 组成的 AC/DC 级；D1、R12。这些器件的位号、封装和值不变（封装按焊盘图判：焊盘名称、数量、形状、尺寸和相对位置不变），位置可以动。
+</li>
+</ul>
+<h5>需求 9：制造</h5>
+<ul>
+<li>这一版直接交嘉立创制板和贴片，贴片器件全部放顶层。贴片厂按封装上的 LCSC 料号备料：继电器和三极管必须标料号，其他新器件可以不标。
+</li>
+<li>装配的电阻、电容都要有能解析的阻值、容值；不贴的器件请在封装上标 DNP。
+</li>
+<li>继电器本体下面不能放别的器件。
+</li>
+</ul>
+<h5>需求 10：布线</h5>
+<ul>
+<li>射频信号网络（输入、继电器各触点、OPA859 同相端和输出、衰减器、AC/DC 级、功分器、输出口）全部走顶层，不换层（其他层上的走线、铺铜都算换层）、不打过孔，与原板做法一致。线圈驱动、+5 V、控制线不受此限。
+</li>
+<li>全部网络布通。满足板子的设计规则：判分时把交付的板子配上随题冻结的工程和规则文件（与工作区里的 <code>.kicad_pro</code>、<code>.kicad_dru</code> 相同），重新灌铜后跑 KiCad DRC，铜层类违规（间距、短路、走线交叉、线宽、孔、铜到板边、封装 courtyard 重叠、悬空过孔）和未连接都不能有。阻焊桥、丝印类不计。net tie、跳线焊盘组这类让 DRC 放过不同网络相连的封装，不能新加。
+</li>
+</ul>
+<h4>3. 交付</h4>
+<p>只判 <code>input board/haasoscope_pro_preinput_board.kicad_pcb</code>。可以用 KiCad 界面、pcbnew Python 脚本或直接改 S 表达式。原理图、BOM/CPL、工程和规则文件、说明文档都不判分；工程和规则文件改了也不影响判分。</p>
+<h4>4. 判分方式（大意）</h4>
+<ul>
+<li>网表、阻值、焊盘几何直接从板文件读，不与任何参考答案比布局或阻值。继电器和三极管按 LCSC 字段识别，其他新器件按焊盘和网络识别，位号随意（第 2 节需求 8 列出的保留器件除外）。0 Ω 跨接电阻和能从值或料号认出的磁珠按导线看待。磁珠不能用在射频网络上（射频通路上的 0 Ω 跳线照旧按导线看待）。
+</li>
+<li>必过项任一不过记 0 分。全过得 80 分，另有 20 分按设计质量给。 &lt;!-- taste-hints:start --&gt;
+</li>
+<li>设计质量包括：线圈驱动的基极驱动裕量（不弱于同一项目后来量产主板上的同类驱动），衰减器和功分器接近理想值的程度，两路输出走线等长，继电器封装上的物料信息与料号是否一致，射频网络上不留不贴器件的焊盘形成的桩。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>5. 资料</h4>
+<div class="tablebox md-table"><table><thead><tr><th>文件</th><th>内容</th></tr></thead><tbody><tr><td><code>materials/lcsc_parts.json</code>、<code>materials/lcsc_pages/*.html</code></td><td>C397195、C7420370 的 LCSC 商品页存档（2026-11-09）及摘出的字段</td></tr><tr><td><code>materials/G6K-RF_datasheet_zh_via_lcsc_C397195.pdf</code></td><td>LCSC 给 C397195 挂的手册（中文版）</td></tr><tr><td><code>materials/omron_G6K-2F-RF_K242-E1-07.pdf</code></td><td>OMRON 英文手册 K242-E1-07</td></tr><tr><td><code>materials/SS8050_LCSC-C7420370.pdf</code></td><td>C7420370 的手册</td></tr><tr><td><code>materials/cyclone_iv_device_datasheet.pdf</code></td><td>Cyclone IV 器件手册（I/O 电平）</td></tr><tr><td><code>input board/opa859.pdf</code></td><td>OPA859 手册</td></tr></tbody></table></div></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">mid</span><span class="sub">qly 11-27："这一批确实不能当难题了，大家都能通过算什么难题"。按 11-27 实测改档（difficulty_postmortem/per_task.json，Opus 9/10、Sonnet 中档 6/6、难题 5/8）；暂定，只跑过 1 次或模型覆盖不全。改前：hard</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">22 项 / 19+5 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只交 <code>input board/haasoscope_pro_preinput_board.kicad_pcb</code>；原理图、BOM、工程与规则文件都不判。改动面是输入切换、线圈驱动、衰减器、功分器和两路输出的整条信号链，板框与保留器件不变。</p><h3>必过项（critical）</h3><p class="muted">22 项全部 critical，按题面需求 1–10 设。判分读 `.kicad_pcb` 和 kicad-cli DRC（冻结的上游 Eagle 派生规则、重灌铜），网表、阻值和焊盘几何从板文件读，不与参考解比布局；继电器和三极管按 LCSC 字段识别，0 Ω 与磁珠按导线合并后判。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">D0_deliverable</td><td>交的板文件存在</td></tr><tr><td class="id">D1_loads</td><td>板能在 KiCad 10 读入并跑 DRC</td></tr><tr><td class="id">C01_relay_part</td><td>按 C397195 识别继电器、S5 已删</td></tr><tr><td class="id">C02_relay_land_pattern</td><td>继电器焊盘与手册推荐图一致</td></tr><tr><td class="id">C03_relay_connections</td><td>触点接输入与输出两组</td></tr><tr><td class="id">C04_coil_driver</td><td>线圈驱动与基极电阻计算</td></tr><tr><td class="id">C05_j4_interface</td><td>J4 脚定义与位置正确</td></tr><tr><td class="id">C07_acdc_stage</td><td>AC/DC 耦合级接在衰减器之后</td></tr><tr><td class="id">C06_attenuator</td><td>1/5 纯电阻衰减器成立</td></tr><tr><td class="id">C09_connectors</td><td>输入与两路输出 SMA 板边安装</td></tr><tr><td class="id">C08_splitter</td><td>纯电阻功分器到两路输出</td></tr><tr><td class="id">C10_input_match_50ohm_mode</td><td>50 Ω 档输入驻波比达标</td></tr><tr><td class="id">C11_input_1Mohm_mode</td><td>1 MΩ 档输入电阻成立</td></tr><tr><td class="id">C12_preserved_circuits</td><td>保留电路与器件封装不变</td></tr><tr><td class="id">C13_branch_isolation</td><td>未选中支路无电阻通路</td></tr><tr><td class="id">C14_board_frame</td><td>板框、安装孔、J4 位置</td></tr><tr><td class="id">C15_assembly</td><td>单面贴装、继电器下方无件</td></tr><tr><td class="id">C16_rf_routing</td><td>射频网络全在顶层、无过孔</td></tr><tr><td class="id">C17_drc</td><td>DRC 无新增铜类违规</td></tr><tr><td class="id">C18_values_assemblable</td><td>阻容值可解析、DNP 已标</td></tr><tr><td class="id">C19_no_new_net_tie</td><td>不新增 net tie/跳线封装</td></tr><tr><td class="id">C20_e_series_values</td><td>阻值属 E24/E96</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">11-30 计划给本题标基础 19 项（PB01–PB05、PB07–PB09、PB11–PB18、PB20–PB22），参考解重跑按 17 项计（13.7/17）；专项 5 项 S1–S5 对应旧 T1、T2、T3、T5、T6，旧 T4（继电器物料信息）不在专项列表里。旧权重 5/3/3/4/2/3 只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">PB01</td><td>绕路</td><td>继电器、衰减器、功分器、线圈驱动都要重布。</td></tr><tr><td class="id">PB02</td><td>过孔数</td><td>非射频网络可能新增过孔。</td></tr><tr><td class="id">PB03</td><td>45° 与锯齿</td><td>新布信号线，适用 45°/锯齿检查。</td></tr><tr><td class="id">PB04</td><td>铜皮卫生和其他新增 DRC 警告</td><td>题面要求铜层类 DRC 和未连接都不能有。</td></tr><tr><td class="id">PB05</td><td>丝印</td><td>要摆继电器、三极管、阻容和连接器。</td></tr><tr><td class="id">PB07</td><td>盘中孔</td><td>新打过孔，需查盘中孔。</td></tr><tr><td class="id">PB08</td><td>过孔贴焊盘</td><td>新打过孔，需查过孔贴焊盘。</td></tr><tr><td class="id">PB09</td><td>锐角</td><td>新布信号线，需查锐角。</td></tr><tr><td class="id">PB11</td><td>钻孔间距</td><td>新打过孔，安装孔可微调，需查孔距。</td></tr><tr><td class="id">PB12</td><td>过孔类型</td><td>4 层板且新打过孔，需只用板上已有过孔类型。</td></tr><tr><td class="id">PB13</td><td>铜到板边</td><td>新铜靠近板边，需查铜到板边。</td></tr><tr><td class="id">PB14</td><td>电源线宽</td><td>线圈 +5 V、VS+/VS− 等电源网要重布。</td></tr><tr><td class="id">PB15</td><td>阻抗与差分</td><td>题面声明了 50 Ω 端口；射频走线按叠层算特征阻抗对 50 Ω</td></tr><tr><td class="id">PB16</td><td>去耦贴脚</td><td>FL1 的 C11、C12 去耦保留且位置可动，需看贴脚。</td></tr><tr><td class="id">PB17</td><td>平面层</td><td>4 层，In1 GND、In2 VS- 单网铺铜过半（inputs/board_facts.json）</td></tr><tr><td class="id">PB18</td><td>尺寸一致</td><td>新线宽和新过孔尺寸需与同板一致。</td></tr><tr><td class="id">PB20</td><td>BOM 字段齐全</td><td>新增继电器、三极管和阻容，题面要求 LCSC 字段。</td></tr><tr><td class="id">PB21</td><td>网络紧凑</td><td>要重新摆放大半块板。</td></tr><tr><td class="id">PB22</td><td>装配</td><td>要重新摆件并检查 courtyard。</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">T1_coil_drive_margin→S1</td><td>继电器线圈驱动的名义基极电流裕量，对标同一项目量产主板上的同类驱动</td><td>1.225 mA 名义基极电流（随线圈总电流按同一强制 beta 缩放）</td><td>RB_SHIPPED / IB_NOM_PREF,IB_NEED,IB_NOM_ZERO</td></tr><tr><td class="id">T2_attenuator_ideal→S2</td><td>50 Ω 衰减器两端阻抗与 1/5 电压比的理想程度（取阻抗与比值两项中较差者）</td><td>Zin = Zout = 50.00 Ω；电压比相对 1/5 偏差 ≤ 1.126 %</td><td>ATT_Z_FULL,ATT_RATIO_FULL,ATT_RATIO_TOL,ATT_RATIO</td></tr><tr><td class="id">T3_splitter_ideal→S3</td><td>纯电阻功分器三端口阻抗与两路等分比的理想程度（取阻抗与比值的较差者）</td><td>三端口阻抗各 50.00 Ω；两路输出比 0.500（满分带 ±0.586 %）</td><td>SPL_Z_FULL,SPL_RATIO,SPL_RATIO_FULL_DEV,SPL_RATIO_EDGE,SPL_IMBALANCE_MAX</td></tr><tr><td class="id">T5_output_paths_equal→S4</td><td>从 AC/DC 级输出（C2/K1 焊盘）经功分器到两个输出 SMA 中心针的铜走线长度差，衡量两路输出是否等长</td><td>长度差 ≤0.066 mm（0 分点 8.262 mm）</td><td>DL_FULL_MM,DL_ZERO_MM (ELECTRICALLY_SHORT_FRAC),F_BW,EPS_EFF / LAMBDA_G_MM</td></tr><tr><td class="id">T6_no_dnp_stub_on_rf→S5</td><td>射频网络上有没有不贴（DNP）器件的焊盘仍被走线接入，形成桩</td><td>0 个不贴器件焊盘接在射频网上</td><td>T6 rule (no unfitted pads wired into RF nets),LINK_REF / BEAD_TEXT (0-ohm links, ferrite beads),BEAD_ON_RF (C16)</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>只有一次可比试做：Sonnet，calib2，42 次调用、1144 秒，必过 22/22、品味满分、总分 100。没有 Opus 或 DeepSeek 的同题记录，这道题目前的分档证据只有这一次。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Sonnet</b><br><span class="muted">calib2</span></td><td>2026-11-27</td><td><span class="chip good">通过</span></td><td>22/22</td><td>20.00/20</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Sonnet · calib2</b>：Sonnet，42 次调用、1144 秒。按料号查手册画继电器封装，线圈驱动、1/5 衰减器、电阻功分器和两路 SMA 一次做对，射频网络全走顶层；100 分，审计无异常。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>磁珠串在射频网络上被当成导线放过</b><span class="chip">判分器误判（已修）</span></div><p>复核在参考解上把一颗 600R@100MHz 的 0402 磁珠切进一路输出走线，DRC 干净、判 94.353 通过；磁珠串在继电器公共端到衰减器、BNC 到继电器等另外三处也误收。改成 C16 认出射频网络后，落在射频网络里的磁珠判挂，0 Ω 跳线照旧放过，题面补了“磁珠不能用在射频网络上”。</p><p class="src">证据：data/continuation_20261120/review_hp_haasoscope_relay/CONFIRM2.md 结论第 1 条</p></li><li><div class="eh"><b>J4 八个金属化焊盘底层画成内层尺寸，与 Eagle 不一致</b><span class="chip">题包问题（已修）</span></div><p>KiCad 底层 1.524 mm，Eagle 和上游 Gerber 是 1.880 mm。旧核对只查“KiCad 有、Eagle 没有”一个方向，反方向约 3.7–3.8 mm² 的残差被归成散热辐条。已移植前面板题的焊盘栈做法重转起点、参考解和中间态，只改这 8 个焊盘，分数不变。</p><p class="src">证据：review REPORT.md 必改第 1 条；FIX_REPORT_20261125.md 必改 1</p></li><li><div class="eh"><b>“主板上串 1 kΩ”的出处写错</b><span class="chip">题包问题（已修）</span></div><p>原出处写 1ce2938 的 J10-5 经 R25 1 kΩ，实际 R25 另一端接 LED21 阳极，是限流电阻。改引量产版 HEAD 1dc91b5 的 FPGA IO_88 → R8 1 kΩ → 50_1M_CONTROL → R162 1 kΩ → Q7 基极，题面注明取自量产版接法。</p><p class="src">证据：review REPORT.md 必改第 2 条；FIX_REPORT_20261125.md 必改 2</p></li><li><div class="eh"><b>复核时直接对题包里的板跑 kicad-cli，留下 .kicad_prl 和 __pycache__</b><span class="chip">环境问题</span></div><p>kicad-cli 顺手写了两个 <code>.kicad_prl</code>，KiCad Python 写了一个 pyc。三个文件都是复核时段产生的，已删除；按清单核了 211 个文件哈希，公开工作区重新导出无差异。之后对题包里的板跑 kicad-cli 要先拷出来。</p><p class="src">证据：review REPORT.md 开头“先说明一个误操作（已复原）”</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>LCSC 料号 C7420370</blockquote><p>线圈驱动三极管的料号直接给出，选型和封装都不用查；题面本可以只给电气要求（低边开关、SOT-23、电流能力），让模型自己选。</p></li><li><blockquote>判分按手册的名义外形尺寸，检查器件的每一个焊接端都能完整落在焊盘上</blockquote><p>把 C02 的判法写给被测方：按手册名义尺寸、每个端子完整落在焊盘上、焊盘一一对应。等于告诉模型“照手册焊盘图画就能过”，不用判断哪种焊盘算合理。</p></li><li><blockquote>磁珠不能用在射频网络上</blockquote><p>复核新补的误收口径被原样写进题面，直接点名一种会被判挂的做法；模型不必理解“纯电阻”这条需求为什么排掉磁珠。</p></li><li><blockquote>线圈驱动的基极驱动裕量（不弱于同一项目后来量产主板上的同类驱动）</blockquote><p>S1 的优选基准（量产主板同类驱动）和比较方式都写出来了，模型不用去仓库里找量产版原理图。</p></li><li><blockquote>射频网络上不留不贴器件的焊盘形成的桩</blockquote><p>S5 的判据原文；这句话同时提示参考解把 R5 标 DNP 后留下的焊盘是扣分点。</p></li><li><blockquote>LED 的正向压降按 1.59 V</blockquote><p>控制线指示灯的建模值直接给出（还带 780 nm 的理由），模型不用判断二极管压降按多少算，C04 的电流核算被简化。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>驻波比都不能劣于继电器手册对它自身给出的 V.SWR 上限</blockquote><p>G6K 手册的 V.SWR 上限随频率变化，题面没写按哪个频段或频点判；判分器有固定取值，读者只能猜。</p></li><li><blockquote>继电器本体下面不能放别的器件。</blockquote><p>“下面”没有定义边界：按本体外形、courtyard 还是焊盘？C15 用某个几何判，题面读者推不出来。</p></li><li><blockquote>0 Ω 跨接电阻和能从值或料号认出的磁珠按导线看待。</blockquote><p>同一段又说磁珠不能用在射频网络上；“按导线看待”和“射频上判挂”是两条规则，读者会以为磁珠在非射频网络上是完全等价的导线。</p></li><li><blockquote>每个孔离原位置不超过 2.5 mm</blockquote><p>2.5 mm 没有出处，也没说量孔心还是孔边；判分按孔心，读者可能按孔边理解。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把料号、接口条件、驻波比和偏差上限、E24/E96、DNP 规则、焊盘命名约定都写了，模型主要在查手册和执行布局，不在做方案取舍。对判分可复现是好事，但继电器选型和驱动选型这两步被抹掉，建议把它们移进需求之外的材料。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，一条覆盖 5 项专项（驱动裕量、衰减器、功分器、两路等长、物料信息、射频桩），strip 后整条消失，模型只剩必过需求。</p><p><b>建议保留</b></p><ul><li>J4 接口表与主板 1 kΩ 条件：不写就无法算基极电阻，属于接口契约。</li><li>需求 8 的保留清单和需求 10 的射频走线规则：判分边界，保留。</li><li>需求 6 的驻波比与偏差上限：可复现判分需要，保留，但应补频段。</li></ul><p><b>建议删改</b></p><ul><li>“LCSC 料号 C7420370” → 改成“低边 NPN 开关，SOT-23，按手册选型”，料号移到 materials 的 BOM 参考。</li><li>“磁珠不能用在射频网络上” → 删掉，只留“衰减器和功分器是纯电阻”，让模型自己判断磁珠算不算。</li><li>taste-hints 的“不弱于同一项目后来量产主板上的同类驱动”“不留不贴器件的焊盘形成的桩” → 改成“驱动留够裕量”“射频通路上不要留无用的铜”，不点名量产板和 DNP 焊盘。</li><li>“LED 的正向压降按 1.59 V” → 移到判定口径的器件模型段，或改成“按可见光 LED 的典型压降”。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/hard_tasks_20261120/hp_haasoscope_relay/task.md</span><span>data/hard_tasks_20261120/hp_haasoscope_relay/status.json</span><span>data/hard_tasks_20261120/hp_haasoscope_relay/checks/check.py</span><span>data/hard_tasks_20261120/hp_haasoscope_relay/checks/results_20261126_lp/reference.json</span><span>data/continuation_20261120/review_hp_haasoscope_relay/REPORT.md</span><span>data/continuation_20261120/review_hp_haasoscope_relay/CONFIRM2.md</span><span>data/hard_tasks_20261120/hp_haasoscope_relay/FIX_REPORT_20261125.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span><a href="https://github.com/drandyhaas/HaasoscopePro">https://github.com/drandyhaas/HaasoscopePro</a></span></div></section>
+<nav class="pager"><a href="678b8972.html"><span class="eyebrow">上一个</span><span>Glasgow revC0 四子项改版：TVS、SYNC 电平转换、INA233、布线不退化</span></a><a href="hp_haasoscope_frontpanel.html"><span class="eyebrow">下一个</span><span>前面板指示灯改导光柱、补偿输出改 FASTON</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

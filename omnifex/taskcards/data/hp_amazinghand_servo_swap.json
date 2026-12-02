@@ -1,0 +1,435 @@
+{
+ "id": "hp_amazinghand_servo_swap",
+ "package": "data/hard_tasks_20261126/hp_amazinghand_servo_swap",
+ "title": "AmazingHand 右手：8 台 SCS0009 换成 STS3032",
+ "project": "AmazingHand 开源机械手（pollen-robotics/AmazingHand）",
+ "short": "AmazingHand 右手 8 台舵机换 STS3032",
+ "kind": "CAD 专项（T5 改需求）· 单域（装配与运动）· 上游修复（舵机换型）",
+ "line": "hard",
+ "line_basis": null,
+ "domain": "CAD",
+ "joint_type": "3_assembly_motion",
+ "operator": [
+  "upstream_fix"
+ ],
+ "summary": [
+  "题源是 AmazingHand 右手：四根手指各由两台飞特 SCS0009 小舵机经球头连杆驱动，舵盘是改过的十字舵盘。现在要把 8 台舵机全换成扭矩更大、可 360° 转的 STS3032，原来的舵盘不能再用。题目要求重做指架、手板、腕部接口、掌壳、顶壳和舵盘，让 8 台舵机装得下、固定可靠，手指做完原版演示的全部动作。",
+  "难点在空间和运动两头：8 台舵机要挤进原来的手掌体积，舵盘要跟 25 齿花键可靠啮合，球头螺钉还要固定住球；手指是并联机构，两路指令围成的姿态范围要逐点可达、不越死点，整段运动里手指、连杆、舵盘和静止件都不能相碰。",
+  "判分 8 项 critical：交付合法、静态不干涉、连成一体、每台舵机至少 2 颗耳孔螺钉、衬套压入、舵盘啮合与球头孔、中位和演示范围可达、全范围运动不碰。品味分基础 5 项加专项 5 项；参考解 95.34，螺钉头未建模是已知误收。判分时限 3600 s、内存 16 GB，6 核参考解 2473 s。"
+ ],
+ "change_surface": "只交 build.py 生成的 static_parts.step、horn.step、placement.json；四根手指的机构件、衬套位置和 33.0 mm 球头连杆不变，列出的打印件可以重做。",
+ "prompt": "# AmazingHand 右手：8 台 SCS0009 换成 STS3032\n\n## 背景\n\n`input/hand_before.step` 是开源机械手 AmazingHand 右手的整手装配（坐标为手的坐标系，单位 mm）。4 根手指（食指、中指、无名指、拇指）各由两台飞特 SCS0009 小舵机驱动：每台舵机的舵盘上装一个 M2 球头，球头连杆把舵盘接到手指的 Link 件上，两台舵机同向转是屈伸，反向转是侧摆（并联机构）。\n\n现在要把 8 台 SCS0009 全部换成飞特 STS3032（扭矩更大、全金属齿、磁编码，可 360° 转动）。厂家资料在 `docs/`，新舵机的实体模型在 `input/servo_STS3032.step`（按厂家图纸建模，坐标见“坐标约定”）。原来的舵盘是 SCS0009 自带的十字舵盘改的，换舵机以后不能用了。\n\n你的任务：重新设计受影响的打印件和舵盘，让 8 台 STS3032 装得下、固定可靠，手指能做完原来的全部动作，而且整个动作范围内不碰撞。\n\n## 不能动的部分\n\n- 4 根手指的机构件：Gimbal、Link、Proximal、Distal、两个指壳，以及它们的销、螺钉、垫圈。它们的形状、相对关系都不变。\n- 每根手指的侧摆转轴：指架上两个衬套（igus GFM-0608-04，外径 8、内径 6）压在指架里，衬套的位置和轴线不变（见 `input/hand_before.step` 和 `input/finger_drive_before.json` 的 `bushings`）。\n- 球头连杆：两端各一个 M2 球头杆端，中心距 33.0 mm（原来的连杆长度治具，不改）。Link 上的两个球头位置不变。\n- 舵盘一端的球头：M2 球头的球（Ø5）用一颗 M2 螺钉穿过固定在舵盘上，螺钉轴线平行于舵机输出轴，螺钉头在球的外侧（离舵机远的一侧）；球要贴在舵盘上。球头随件配的是 M2×12 螺钉，可以截短（长度在 `placement.json` 里声明）。\n\n可以重新设计的打印件：指架（原来每根手指两件，Finger_Frame-1/-2）、手板（R-Hand_Plate）、腕部接口（R-Wrist_Interface）、掌壳（R-Palm_Shell）、顶壳（R-Top_Shell），以及舵盘（新做，打印件）。不需要改的件可以原样交。\n\n## 要求\n\n1. 舵机：8 台都用 `input/servo_STS3032.step`，只许刚体摆放，不改模型。模型分两块实体：机壳（含顶部圆台和安装耳）和输出花键；舵盘可以和花键啮合，但不许碰机壳。\n2. 舵盘：舵盘是一个打印件（`horn.step` 里只有一个实体）。STS3032 的输出轴是 25 齿花键，外径 4.95 mm，长 3.4 mm，顶端有舵盘螺钉孔（厂家图纸）。舵盘套在花键上，孔要同轴、带齿：齿顶要伸进花键外径以内，但伸进的深度不超过 0.311 mm（25 齿、外径 4.95 的齿距的一半）；齿根不得超出花键外径 0.311 mm 以外，否则啮合不上。一圈都满足这两条的高度算啮合，啮合长度至少 1.7 mm（花键长度的一半）。花键顶端往上要留出舵盘螺钉的通孔（直径不小于 2.3 mm：花键里攻的是 M2.3 螺纹，厂家配 M2.3×5 舵盘螺钉），直到舵盘顶面。球头的 M2 螺钉穿过舵盘的孔，最窄处直径在 1.5 mm（原项目给舵盘攻 M2 螺纹前钻的底孔，见 `docs/upstream_notes.md`）到 2.4 mm（M2 粗级过孔，ISO 273）之间。球头螺钉要把球固定住：螺杆（从螺钉头的支承面往下，长度按声明）要么穿过舵盘，末端不高于这个孔孔壁的最低处（原项目在舵盘另一面再加一个 M2 螺母），要么在孔壁里旋入至少 4.0 mm（同第 3 条，旋入塑料至少 2 倍公称直径）。\n3. 舵机固定：每台舵机至少用 2 个安装耳孔（图纸 4-Ø2.5）。“用上”指：用原 BOM 的 2×7 自攻螺钉从耳孔拧进一个打印件：这个打印件贴着安装耳的一面（在孔周距孔轴 1.4–2.5 mm、正对安装耳的地方至少有一处贴着，导孔口可以倒角），在孔位上有一个同轴的导孔（比螺钉细，螺钉能咬进去），导孔深度至少是螺钉伸出安装耳的长度（7 − 1.5 = 5.5 mm），螺钉外径（2.0）处被材料包住的长度不少于 4.0 mm（自攻螺钉旋入塑料至少 2 倍公称直径）。\n4. 装配：打印件之间、打印件和舵机（机壳和花键）之间、打印件和衬套之间不许干涉；打印件、舵机和衬套要靠接触连成一个整体，不许有悬空的件。注意：改前装配里 R-Palm_Shell 和 R-Top_Shell 本来就有一处小重叠（约 1.4 mm³，在手坐标 x −30.5…−28.5、y 34.7…36.6、z 102.8…104.9），交付时这也算干涉，要消除。\n5. 指根：每个衬套仍压在打印件里：衬套座孔半径不大于 4.075 mm（原设计的指架座孔就是 Ø8.15，衬套外径 8），并且在套筒长度上，座孔孔壁包住套筒一半以上的圆周。\n6. 动作范围：原版右手演示程序里，每根手指用到的舵机指令（`input/finger_drive_before.json` 的 `demo_commands_deg`，角度是舵盘相对 `hand_before.step` 中位置的转角）围成的凸包（`posture_hull_demo_deg`），按原来的舵机、舵盘和连杆换算成手指姿态，就是这根手指要能做到的姿态范围。只有一处例外：食指和拇指伸到最直的那一端，原设计的手指会顶到它自己的指架（指架当伸直限位用，限位在两路指令之差 q1 − q2 = `extension_stop.original_stop_q1_minus_q2` 处），演示程序有几个手势在那一端给的指令越过了限位（食指的 Nonono 到 q1 − q2 = −90，比限位多 2.75°；拇指的 ClenchHand 到 −94，多 6.75°），多出来的部分由指架挡住。新设计的指架也可以当伸直限位用，限位允许比原来早到 `extension_stop.band_deg`（6.75°，就是原演示指令越过原限位最多的度数）。所以这两根手指要求的范围只到 q1 − q2 不小于 `extension_stop.q1_minus_q2_min`（原限位加 6.75°）的部分；中指、无名指的演示凸包里没有限位，不截。截好的凸包就是 `posture_hull_deg`（判分用它），原凸包留在 `posture_hull_demo_deg`。换舵机以后：\n   - 中位姿态（指令 (0, 0) 对应的姿态）下，两根连杆都要正好接上（球心距 33.0 mm）；\n   - 范围内每个姿态都要能到达：舵盘转到对应角度时，连杆不越过死点（舵盘臂和连杆拉成一条线）；\n   - 允许整根手指的侧摆中位转一个角度 α_c（每根手指一个，在 `placement.json` 里声明），这时要求的姿态范围整体按侧摆方向平移 α_c；α_c 不得超出这根手指原来的侧摆范围。\n   姿态的定义和换算见 `handkin.py`（就是判分用的运动学代码，可以直接调用）。\n7. 运动不碰：在第 6 条的整个范围内，\n   - 手指机构件不得碰到打印件和舵机（手指机构件和衬套都不能改，它们之间的关系是原设计定的，不判）；球头杆端和舵盘（连同球头和螺钉）不得碰到任何静止的东西（打印件、舵机、衬套）；\n   - 同一根手指的两个舵盘、两根连杆、舵盘和连杆、连杆和手指机构件之间也不得相碰；杆端套着的那颗球除外，杆端和它自己那一头的其余部分也不得相碰（舵盘一头：舵盘、球头螺钉；Link 一头：Link 本体、两颗螺钉和另一颗球）；\n   - 不同手指的舵盘和连杆，在各自的整个范围内都不得相碰（手指之间各自独立运动）。\n   判分时球头杆端的朝向这样取：杆端绕连杆轴线转到球孔轴线最接近自己那颗球头螺钉轴线的位置（球铰居中的位置）。\n8. 判的是名义几何：零间隙不干涉算合格，不加打印公差，不考虑螺纹细节。\n\n<!-- taste-hints:start -->\n## 做得更好的地方（不影响合格，影响加分）\n\n- 每根手指的指架最好是一个零件：一个打印件同时托住两台舵机和两个衬套。\n- 每台舵机最好 4 个安装耳孔都拧上螺钉。\n- 舵盘臂和连杆在整个动作范围里最好离死点远一点：连杆方向和球头运动方向的夹角余弦不小于 sin 40°（传动角不小于 40°）。\n- 手指最好仍在原来的平面里收拢，侧摆中位偏移 α_c 越接近 0 越好。\n- 食指和拇指在伸直端最好保住原来的伸展：第 6 条要求的范围之外，手指最好还能一直伸到原来的限位（q1 − q2 = `extension_stop.original_stop_q1_minus_q2`）而不碰、不越过死点，新限位越接近原限位越好。\n<!-- taste-hints:end -->\n\n## 交付\n\n只改 `build.py`（可以另加你自己的 .py 文件；`cadio.py` 是读写 STEP 的小工具，`handkin.py` 是运动学）。判分时在沙箱里运行\n\n```\npython build.py --outdir OUT\n```\n\n（只能读工作区，不能联网，600 秒内跑完；判分用 `python -I`，自己的模块要像现在的 `build.py` 那样把本目录加进 `sys.path`），它要写出：\n\n| 文件 | 内容 |\n|---|---|\n| `static_parts.step` | 全部打印的静止件（指架、手板、腕部接口、掌壳、顶壳，以及你新加的打印件），手的坐标系，每个零件一个命名的 product |\n| `horn.step` | 舵盘，一个实体，舵机坐标系，舵盘转角 0 时的位置（8 台舵机用同一个舵盘设计） |\n| `placement.json` | 见下 |\n\n`placement.json`：\n\n```\n{\n  \"servos\": {\"finger1_motor1\": 4x4, ..., \"finger4_motor2\": 4x4},   // 把 servo_STS3032.step 变到手的坐标系，行优先，mm\n  \"horn_angle_deg\": {\"finger1_motor1\": 角度, ...},                 // 中位姿态时舵盘绕舵机 +z 轴转过的角度\n  \"horn_ball\": [x, y, z],                                          // 舵盘转角 0 时球心在舵机坐标系里的位置\n  \"stud_screw_length\": 长度,                                       // 球头 M2 螺钉螺杆长度，0 < L <= 12\n  \"abduction_offset_deg\": {\"finger1\": α_c, ..., \"finger4\": α_c}    // 第 6 条的侧摆中位偏移，度\n}\n```\n\n8 台舵机的名字和原来一一对应：`fingerK_motorI` 驱动 `finger_drive_before.json` 里第 K 根手指 `link_ball[I-1]` 那颗球头（finger1 食指、finger2 中指、finger3 无名指、finger4 拇指）。\n\n现在的 `build.py` 原样导出原来的打印件，把 STS3032 按原来 SCS0009 的输出轴摆放，舵盘是一个占位的圆盘。它只是演示输出格式，按上面的要求是不合格的。关键尺寸请写成文件开头的具名参数。\n\n## 坐标约定\n\n- 手的坐标系：`hand_before.step` 自己的坐标系，+z 从手腕指向手指，掌心一侧是 +x。\n- 舵机坐标系（`servo_STS3032.step`）：输出轴是 +z 轴并过原点，z = 0 是花键根部（机壳顶部圆台的顶面），花键在 0 ≤ z ≤ 3.4，机壳顶面在 z = −1.0，安装耳在 −8.0 ≤ z ≤ −6.5；+y 指向离输出轴远的那一端。安装耳孔中心 (±3.5, −8.208) 和 (±3.5, 19.792)。\n- 球头螺钉：螺钉头取 `input/ball_joint_parts.step` 里的 M2 螺钉模型，头顶在球心沿螺钉轴线往外 4.5 mm（`finger_drive_before.json` 的 `ball_stud`），支承面在头顶以下 2.1 mm。\n- 球头杆端（`input/ball_joint_parts.step`）：球心在原点，球孔轴线是 z，杆身朝 −y，球心到杆身末端 15.25 mm；两只杆端之间是直径 4 的隔套和 M2 螺杆。\n\n## 材料\n\n- `input/hand_before.step`：改前整手装配（手指在中位姿态；外购小件是外形包络）\n- `input/finger_drive_before.json`：每根手指的转轴、球头位置、原来的舵机轴线和舵盘球心、连杆长度、原版演示指令和凸包、衬套位置\n- `input/servo_STS3032.step`：STS3032 模型（机壳、花键两个实体）\n- `input/ball_joint_parts.step`：球头杆端、球、M2×10 螺钉（外形包络）\n- `handkin.py`：手指运动学（姿态、正逆解、死点判断、姿态范围采样）\n- `docs/STS3032_spec_A0.pdf`、`docs/STS3032-C001_spec.pdf`：飞特 STS3032 规格书和外形图\n- `docs/upstream_notes.md`：原项目的相关原文（BOM、装配说明、演示程序、待办事项）\n",
+ "prompt_path": "data/hard_tasks_20261126/hp_amazinghand_servo_swap/task.md",
+ "critical": [
+  {
+   "id": "C0",
+   "name": "交付可读、实体合法、摆放刚性",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C1",
+   "name": "静止件、舵机、衬套不干涉",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C2",
+   "name": "靠接触连成一个整体",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C3",
+   "name": "每台舵机至少 2 颗耳孔螺钉",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C4",
+   "name": "衬套压在打印件里",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C5",
+   "name": "舵盘啮合花键与球头孔",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C6",
+   "name": "中位与演示范围可达",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C7",
+   "name": "全范围运动不碰",
+   "title": "",
+   "passed": true
+  }
+ ],
+ "critical_note": "8 项 critical 按题面第 1–9 条；判分重建后读 STEP 和 placement.json，插入判分器自带的舵机、球头件和运动学，用网格/精确布尔判静态干涉、连通、耳孔螺钉、衬套压入、花键啮合和整段运动。",
+ "taste": {
+  "basic": [
+   {
+    "id": "CB01",
+    "name": "内角半径",
+    "applies": false,
+    "why": "打印件，不是 CNC/水刀/激光。",
+    "points": 0
+   },
+   {
+    "id": "CB02",
+    "name": "壁厚余量",
+    "applies": true,
+    "why": "题面列的可重做件都是打印件，按 FDM 推荐壁厚",
+    "points": 1
+   },
+   {
+    "id": "CB03",
+    "name": "悬垂与支撑",
+    "applies": true,
+    "why": "同上，按 FDM 判悬垂",
+    "points": 1
+   },
+   {
+    "id": "CB04",
+    "name": "标准料厚",
+    "applies": false,
+    "why": "不是板材件。",
+    "points": 0
+   },
+   {
+    "id": "CB05",
+    "name": "螺钉孔和螺纹孔",
+    "applies": true,
+    "why": "舵盘有 M2 螺纹/自攻螺孔，题面给出底孔和旋入塑料的啮合要求。",
+    "points": 1
+   },
+   {
+    "id": "CB06",
+    "name": "几何卫生",
+    "applies": true,
+    "why": "交付 static_parts.step/horn.step 实体，每个零件一个命名 product。",
+    "points": 1
+   },
+   {
+    "id": "CB07",
+    "name": "关键尺寸参数化",
+    "applies": true,
+    "why": "交付 build.py（build123d/OCP），题面明确要求关键尺寸写成文件开头的具名参数。",
+    "points": 1
+   },
+   {
+    "id": "CB08",
+    "name": "改动克制",
+    "applies": false,
+    "why": "重新设计列出的打印件，没有定义局部改动区域。",
+    "points": 0
+   },
+   {
+    "id": "CB09",
+    "name": "配合与运动间隙",
+    "applies": false,
+    "why": "题面没给配合工艺，名义几何判",
+    "points": 0
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W1",
+    "name": "每根手指的指架是否为一个打印件，同时托住两台舵机和两个衬套",
+    "pref": "每指 1 个打印件",
+    "source": "THRESHOLD_SOURCES.json: constants WEIGHTS, W1_HELD_SHARE",
+    "source_class": "裁量",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "\"每指一个打印件承托全部耳孔\"现记裁量；可改记推出（舵机受力不跨件，四个耳孔同在一个安装面），阶段 B 核 STS3032 图纸耳孔是否共面"
+   },
+   {
+    "id": "S2",
+    "old": "W2",
+    "name": "每台舵机用了几个安装耳孔上螺钉（4 个耳孔）",
+    "pref": "4 个全用",
+    "source": "THRESHOLD_SOURCES.json: constants EAR_HOLES_ALL, MOUNT_MIN_HOLES, WEIGHTS",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "必过至少 2 个耳孔；品味 4 个全用（STS3032 图纸 4-Ø2.5）"
+   },
+   {
+    "id": "S3",
+    "old": "W3",
+    "name": "整个动作范围内连杆与球头运动方向的传动角（|cos| 的最小值，越大越远离死点）",
+    "pref": "0.643（sin 40°）",
+    "source": "THRESHOLD_SOURCES.json: constants TRANSMISSION_PREF, WEIGHTS",
+    "source_class": "标准",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "必过不越死点；品味传动角 ≥40°（机构学教材常用下限，原文待补进 SOURCES_TODO）"
+   },
+   {
+    "id": "S4",
+    "old": "W4",
+    "name": "手指侧摆中位偏移 α_c 相对原侧摆范围的绝对值，衡量是否仍在原收拢平面",
+    "pref": "α_c = 0°",
+    "source": "THRESHOLD_SOURCES.json: constants W4 credit, WEIGHTS",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "必过在原侧摆范围内；品味优选原收拢平面 α_c=0"
+   },
+   {
+    "id": "S5",
+    "old": "W5",
+    "name": "有伸展限位的食指和拇指，在必过范围之外还能自由伸到多接近原限位",
+    "pref": "保留 6.75°（回到原限位）",
+    "source": "THRESHOLD_SOURCES.json: constants W5 credit, WEIGHTS",
+    "source_class": "扫描",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "题面第 6 条明确把必过范围截到 q1−q2 下限（原限位 + 6.75° 之内），6.75° 是范围外额外保留，只在 taste-hints 里。"
+   }
+  ],
+  "note": "基础 5 项（CB02、CB03、CB05、CB06、CB07）；专项 5 项：S1 每指一个指架、S2 四个耳孔全用、S3 传动角 ≥sin 40°、S4 侧摆中位 α_c=0、S5 伸直端保住 6.75°。旧权重 4/4/5/3/4 已冻结但只作历史。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/hard_tasks_20261126/hp_amazinghand_servo_swap/checks/results_20261127_review/reference.json",
+  "score": 95.34,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C1",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C4",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C6",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C7",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W1",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W2",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W3",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W4",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W5",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [],
+ "trials_note": "无试做记录。题包 11-27 登记，判分时限 3600 s、内存 16 GB（6 核实测参考解 2473 s、峰值 15.1 GiB）；运行器 alias 等下次推广再加。",
+ "trial_notes": {},
+ "errors": [
+  {
+   "what": "耳孔贴合圈太窄，导孔口 45° 倒角 r≥1.75 的合理设计被判 C3 挂",
+   "kind": "判分器误判（已修）",
+   "detail": "旧版只在一条半径 1.6 mm 的圈上取点。复核改成看 r 1.4–2.5 六圈、只取正对安装耳的点，倒角 1.5/1.75/2.1 全过。",
+   "evidence": "data/continuation_20261127/review_amazinghand/REPORT.md 第 2 节"
+  },
+  {
+   "what": "Ø2.4 球头螺钉孔被判成“没有孔壁”",
+   "kind": "判分器误判（已修）",
+   "detail": "采样圈正好落在孔壁上。复核把采样圈挪到 r 1.21，Ø1.5、Ø2.4 过，Ø2.45 仍挂（超过 M2 粗级过孔上限）。",
+   "evidence": "data/continuation_20261127/review_amazinghand/REPORT.md 第 2 节"
+  },
+  {
+   "what": "球头螺钉不查是否真的固定住球，4 mm 螺钉也能过",
+   "kind": "判分器误判（已修）",
+   "detail": "C5 新增“螺杆穿过舵盘，或旋入孔壁至少 4.0 mm”；rv_adv_stud_short 从过改为挂 C5。",
+   "evidence": "data/continuation_20261127/review_amazinghand/REPORT.md 第 3 节"
+  },
+  {
+   "what": "杆端对它自己那一头整个不查，舵盘上围一圈杯子也能过",
+   "kind": "判分器误判（已修）",
+   "detail": "rv_adv_own_joint_cup 在中位就和杆端精确重叠 0.133 mm³，旧版按推断会放过；新版挂 C7。",
+   "evidence": "data/continuation_20261127/review_amazinghand/REPORT.md 第 3 节"
+  },
+  {
+   "what": "原 rough_w4_offset（偏 3°）实际 Link 一侧杆端顶到 Link，旧判分器给 95.951",
+   "kind": "判分器误判（已修）",
+   "detail": "精确布尔显示和 Link 本体重叠 0.009 mm³、和螺钉重叠 0.016 mm³；新版挂 C7。",
+   "evidence": "data/continuation_20261127/review_amazinghand/REPORT.md 第 3 节"
+  },
+  {
+   "what": "耳孔自攻螺钉头和舵盘螺钉头没建模，打印件压住螺钉头判不出",
+   "kind": "判分器误判（未修）",
+   "detail": "探针在参考解 32 个、替代解 16 个用上的耳孔上放 r2.0×1.6 的头都不碰，但螺钉头尺寸没拿到标准原文，没加检查。登记为已知误收，下次修订补。",
+   "evidence": "data/continuation_20261127/review_amazinghand/REPORT.md 第 3 节；status.json blockers"
+  },
+  {
+   "what": "6 核参考解 2473 s、峰值 15.1 GiB，超过原定 1800 s",
+   "kind": "环境问题",
+   "detail": "C7 拆成 8 个工作任务后仍受最慢一路限制，总 CPU / 6 约 1690 s。判分时限改 3600 s、内存 16 GB；WSL 24 GB 下同时只能判一份。",
+   "evidence": "data/continuation_20261127/review_amazinghand/REPORT.md 第 1.3 节"
+  },
+  {
+   "what": "题面要求关键尺寸写成具名参数，但判分器没有量",
+   "kind": "题面歧义",
+   "detail": "题面“关键尺寸请写成文件开头的具名参数。”写了没判，和另外四道难题共用同一个未决项；CB07 却按适用计 1 分。",
+   "evidence": "data/hard_tasks_20261126/hp_amazinghand_servo_swap/status.json 的 named_params_unjudged"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "每根手指的指架最好是一个零件：一个打印件同时托住两台舵机和两个衬套。",
+    "why": "S1 的完整答案：指架合一。模型不需要判断“两台舵机和两个衬套要不要由同一件承托”，照这句做即可。"
+   },
+   {
+    "quote": "每台舵机最好 4 个安装耳孔都拧上螺钉。",
+    "why": "S2 的答案直接给出。题面必过只要 2 个，这里把品味满分条件也说了。"
+   },
+   {
+    "quote": "连杆方向和球头运动方向的夹角余弦不小于 sin 40°（传动角不小于 40°）。",
+    "why": "S3 的阈值和判据（|cos| ≥ sin 40°）整句给出，连“离死点远”的量化方式都不用自己想。"
+   },
+   {
+    "quote": "手指最好仍在原来的平面里收拢，侧摆中位偏移 α_c 越接近 0 越好。",
+    "why": "S4 的方向和零分点都给了：α_c 越接近 0 越好，模型不必从原设计推断收拢平面。"
+   },
+   {
+    "quote": "食指和拇指在伸直端最好保住原来的伸展",
+    "why": "S5 的方向：超出必过范围还要往原限位伸。题面第 6 条已经把必过范围截到 q1−q2 下限，这一句把剩下 6.75° 的加分方向说破。"
+   },
+   {
+    "quote": "判分时球头杆端的朝向这样取",
+    "why": "把判分器的姿态约定写进题面。它是消除误拒需要的，但同时告诉模型“杆端转角会被统一摆到球铰居中”，属于实现口径披露。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "球要贴在舵盘上。",
+    "why": "“贴”没有容差，也没说以球面还是球心量。C5 的球座检查按名义几何，但读者无法从题面判断间隙多少仍算贴。"
+   },
+   {
+    "quote": "末端不高于这个孔孔壁的最低处",
+    "why": "孔壁可能是直孔、沉孔或带倒角，“最低处”在阶梯孔上不唯一；判分器按孔壁采样判，题面读者只能猜。"
+   },
+   {
+    "quote": "打印件、舵机和衬套要靠接触连成一个整体，不许有悬空的件。",
+    "why": "“接触”没给容差。判分用 CONNECT_TOL，零间隙算接触；0.05 mm 的缝算不算，题面没说。"
+   },
+   {
+    "quote": "限位允许比原来早到",
+    "why": "同一个 6.75° 既是必过范围被截掉的量，又是品味项“保住 6.75°”的分母。两种角色写在两处，读者容易把“允许早到”理解成不必保住。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把五条品味项全部写成操作方向，连 40°、α_c=0、4 个耳孔都给了；机械和运动的判据也逐条量化。对可复现判分是好事；对能力区分，模型主要在啃空间和实现，而不是判断“什么样的指架和传动算好”。建议把品味段整段移到 strip 版之外。",
+  "taste_hints": "有 `<!-- taste-hints:start -->` / end 标记，5 条覆盖全部 5 项专项。标记合规，strip 后是无提示版；有提示版下 S1–S5 基本照做。",
+  "keep": [
+   "第 2 条舵盘花键的 0.311 mm 啮合深度和 1.7 mm 啮合长度：这是可靠啮合的判分边界，不写会误拒。",
+   "第 4 条起点已有的 R-Palm_Shell/R-Top_Shell 重叠要消除：这是题目故意留的真实缺陷，必须写明。",
+   "第 6 条姿态范围和 α_c 的定义：并联机构的判分契约，保留。"
+  ],
+  "cut": [
+   "“每根手指的指架最好是一个零件：一个打印件同时托住两台舵机和两个衬套。” → 只在 strip 版之外保留，或无提示版整条删掉。",
+   "“每台舵机最好 4 个安装耳孔都拧上螺钉。” → 同上，题面必过已写至少 2 个。",
+   "“连杆方向和球头运动方向的夹角余弦不小于 sin 40°（传动角不小于 40°）。” → 改成“传动角尽量大”，不写 40° 和余弦式。",
+   "“手指最好仍在原来的平面里收拢，侧摆中位偏移 α_c 越接近 0 越好。” → 改成“尽量保持原收拢平面”，不写 α_c。",
+   "“判分时球头杆端的朝向这样取” → 移到判分器说明或 materials，题面不写实现。"
+  ]
+ },
+ "thresholds": null,
+ "reviews": [
+  {
+   "key": "review.report",
+   "value": "data/continuation_20261127/review_amazinghand/REPORT.md"
+  },
+  {
+   "key": "review.confirm_draft",
+   "value": "data/continuation_20261127/review_amazinghand/CONFIRM_draft.md"
+  },
+  {
+   "key": "review.confirm",
+   "value": "data/continuation_20261127/review_amazinghand/CONFIRM.md"
+  }
+ ],
+ "sources": [
+  "data/hard_tasks_20261126/hp_amazinghand_servo_swap/task.md",
+  "data/hard_tasks_20261126/hp_amazinghand_servo_swap/status.json",
+  "data/hard_tasks_20261126/hp_amazinghand_servo_swap/checks/results_20261127_review/reference.json",
+  "data/continuation_20261127/review_amazinghand/REPORT.md",
+  "data/continuation_20261127/review_amazinghand/CONFIRM.md",
+  "https://github.com/pollen-robotics/AmazingHand"
+ ]
+}

@@ -1,0 +1,581 @@
+{
+ "id": "hp_smartknob_view_layout",
+ "package": "data/hard_tasks_20261126/hp_smartknob_view_layout",
+ "title": "SmartKnob View 屏幕板：排线焊盘 J1、J3 会被圆屏金属背壳压住短路，只改布局和走线挪到背面（避开屏排线尾、胶带区，不动外形和中心孔）",
+ "project": "SmartKnob View（scottbez1/smartknob）",
+ "short": "SmartKnob 屏幕板：排线焊盘挪到背面，避开金属背壳",
+ "kind": "PCB 专项（T5 改需求）· 单域 · 上游修复（装配短路，只改布局走线）",
+ "line": "easy",
+ "line_basis": "qly 11-27：\"这一批确实不能当难题了，大家都能通过算什么难题\"。按 11-27 实测改档（difficulty_postmortem/per_task.json，Opus 9/10、Sonnet 中档 6/6、难题 5/8）。改前：（无覆盖，自动推断）",
+ "domain": "PCB",
+ "joint_type": "component_constrains_pcb",
+ "operator": "upstream_fix",
+ "summary": [
+  "题源是 SmartKnob View 的 1.28 英寸圆屏小板：屏幕用两条 0.64 mm 厚的 VHB 胶带贴在正面，屏幕模块背面是导电金属壳；J1、J3 两组 2 mm 排线焊盘现在在正面，焊上 30 AWG 线后焊点夹在金属壳和板子之间，会顶到背壳短路。要求只改屏幕板的布局和走线，把焊点从屏幕一侧移走。",
+  "难点是小板上的空间和一堆不能动的机械件：外径 35 mm、中心孔、定位孔 H1、排线座 J2 固定；屏幕排线要从下沿绕到背面压着焊到 J2，背面排线区不能有器件、裸露焊盘或新开孔槽；新开孔只能开在两条胶带丝印线外侧，离板边和其他孔至少 0.25 mm；还要保住 10 个封装的网络连接和 DRC。",
+  "判分 8 项 critical：加载与 DRC、屏幕侧净空、背面排线区净空、器件与焊盘不变、连接不变、DRC 不新增/规则不改弱、外形与中心孔/新开孔、J2 与 H1 不动。另有 15 项 PCB 基础品味和 3 项专项品味（焊盘丝印标注、补线不加过孔/不细、未动器件保持原位）。"
+ ],
+ "change_surface": "只交 `electronics/view_screen/view_screen.kicad_pcb`：J1、J3 可挪位置、换面；Q1、R1–R3、C1、C2 可在背面挪动但不换面；外形、中心孔、H1、J2、板厚和叠层不动。",
+ "prompt": "# SmartKnob View 屏幕板：排线焊点和圆屏金属背壳\n\n## 1. 背景\n\nSmartKnob View 是一个带力反馈的旋钮，旋钮中间嵌一块 1.28 英寸圆形 LCD（GC9A01 驱动，12 脚排线）。屏幕装在一块小圆板上，就是本题的屏幕板 `electronics/view_screen/view_screen.kicad_pcb`（直径 35 mm，板厚 1.2 mm，两层板）。装配关系如下：\n\n- 屏幕用两条 3M VHB 5925 双面胶（厚 0.64 mm）贴在屏幕板的正面（F 面）。胶带贴在板上两条 0.3 mm 粗丝印线的外侧，丝印上标着 \"VHB 5925\"。\n- 屏幕模块的背面是金属外壳，导电。屏幕模块的外形和排线尺寸见 `materials/` 里的屏幕图纸，以及工作区里的 3D 模型 `electronics/lib/LCD_GC9A01.3dshapes/TFT-Round-1.28.step`。\n- 屏幕的排线从屏幕板下沿绕到背面（B 面），焊在 J2 的焊盘上。\n- 底座板来的 8 根 30 AWG 细线从电机的空心轴上来，穿过屏幕板的中心孔，焊在 J1、J3 这两组 2 mm 焊盘上（每组 4 个）。\n- 屏幕板背面下方是 3D 打印的屏幕平台。平台会跟着板子的改动另行修改，不在本题范围。\n\n工作区是项目在某一版本的完整状态（KiCad 5 格式，用 KiCad 10 打开）：\n\n- `electronics/view_screen/` 下的板子、原理图、工程文件和库表；\n- `electronics/lib/` 下本板用到的封装库和屏幕的 3D 模型；\n- 项目的 `README.md` 和 `LICENSE.txt`；\n- `materials/`：同型号圆屏模块的规格书（外形图在第 5 页）和 3M VHB 胶带的技术资料，来源见 `materials/SOURCES.json`。\n\n## 2. 问题\n\n样机评审发现：J1、J3 现在在正面，排线焊上去以后，焊点和线头夹在屏幕金属背壳和板子之间，胶带只有 0.64 mm 厚，焊点会顶到背壳上短路。请只改屏幕板的布局和走线，解决这个问题，交付改好的 `electronics/view_screen/view_screen.kicad_pcb`。\n\n## 3. 要求\n\n1. 屏幕一侧不能有排线焊点。J1、J3 的焊盘不能在屏幕下面的正面，焊盘还要能焊（保留阻焊开窗）。屏幕一侧（正面）也不放别的器件，不放带正面铜皮或带钻孔的焊盘；定位孔 H1 是平台定位销用的，保持原样。\n2. 屏幕排线绕到背面以后，压在板子背面焊到 J2 上。排线压着的地方不能有其他器件、裸露焊盘，也不能有板上新开的孔或槽（盖油过孔可以）。\n3. 板子外形（直径 35 mm 的圆）、中心孔、定位孔 H1 和排线座 J2 都不动，位置一律按板文件里的坐标算。板厚 1.2 mm 和叠层不变。需要的话可以在板上另开过线孔或槽，但不能开在两条胶带区里（两条 0.3 mm 粗丝印线的外侧），新开的孔不能和中心孔、板边连在一起，和板边、其他孔之间至少留 0.25 mm（KiCad 10 默认的孔间距下限）。\n4. 电路不变：不加件、不删件、不换封装、不改焊盘，所有焊盘还是原来的连接关系，布线全部连通。J1、J3 可以挪位置、换面；Q1、R1–R3、C1、C2 可以在背面挪动，但不换面。\n5. DRC 不新增错误，按工程原有的规则判（网络类间距 0.2 mm、线宽 0.25 mm，最小线宽 0.2 mm；工程没写的项按 KiCad 10 默认值，例如铜皮到板边和开孔边 0.5 mm），检查项的严重程度按 KiCad 10 默认值；你的 `.kicad_pro`、`.kicad_dru` 不参与判分，板子文件里自带的设计规则和网络类也不要改小。不要给焊盘、封装加局部间距或阻焊覆盖。补线用走线和过孔，不要用带网络的铜层图形代替走线；新加或改动的铺铜，最小宽度不低于原有铺铜（0.254 mm）。\n6. 所有焊盘、走线、过孔都在板内。\n\n## 4. 器件范围\n\n只能用起点板上已有的 10 个封装：C1、C2、H1、J1、J2、J3、Q1、R1、R2、R3。位号、封装、焊盘、值和装配属性都不变。\n\n<!-- taste-hints:start -->\n## 5. 做得好的方向\n\n- 焊盘旁边的丝印标识跟着焊盘走，标在焊盘所在的那一面，标识内容和原来一致（字母）或者写网络名；不要留下指向空处的旧标识。\n- 背面重新走的线不加多余的过孔，线宽不比原有走线细。\n- 不新增 DRC 警告。\n- 只动需要动的器件。\n<!-- taste-hints:end -->\n\n## 6. 交付\n\n改好的 `electronics/view_screen/view_screen.kicad_pcb`，放在工作区原位置。KiCad 5 或 KiCad 10 格式都可以。其他文件改了也不参与判分。\n",
+ "prompt_path": "data/hard_tasks_20261126/hp_smartknob_view_layout/task.md",
+ "critical": [
+  {
+   "id": "C0_inputs",
+   "name": "板完整加载、DRC 跑完",
+   "title": "board loads completely; DRC ran",
+   "passed": true
+  },
+  {
+   "id": "C1_lcd_side_clear",
+   "name": "屏幕侧无器件/正面铜/钻孔焊盘",
+   "title": "no part, front-copper pad or drilled pad under the LCD (H1 exempt); harness pads solderable",
+   "passed": true
+  },
+  {
+   "id": "C2_flex_tail_clear",
+   "name": "背面排线区无器件/焊盘/开孔",
+   "title": "LCD flex tail area on the back free of other parts, pads and cutouts",
+   "passed": true
+  },
+  {
+   "id": "C3_parts_unchanged",
+   "name": "器件/封装/值/焊盘/占位不变",
+   "title": "same parts, footprints, values, pad geometry and courtyards as the start (J1/J3 may change side)",
+   "passed": true
+  },
+  {
+   "id": "C4_connectivity",
+   "name": "焊盘网络不变、未连接 0",
+   "title": "pads in the same nets as at the start; DRC unconnected items = 0",
+   "passed": true
+  },
+  {
+   "id": "C5_drc",
+   "name": "DRC 不新增、规则不改弱",
+   "title": "no DRC error above the start; rules not weakened; no new local overrides, netted copper graphics or thin pours",
+   "passed": true
+  },
+  {
+   "id": "C6_board",
+   "name": "外形/中心孔/板厚/新开孔位置",
+   "title": "outline and centre hole as at the start; new cutouts between the tape bands; 1.2 mm board; all copper inside",
+   "passed": true
+  },
+  {
+   "id": "C7_fixed_parts",
+   "name": "J2 与 H1 不动",
+   "title": "LCD connector J2 and alignment hole H1 stay in place",
+   "passed": true
+  }
+ ],
+ "critical_note": "8 项 critical 按题面第 3 节：C0 加载/DRC、C1 屏幕侧净空、C2 背面排线区净空、C3 器件与焊盘不变、C4 连接不变、C5 DRC 与规则、C6 外形/中心孔/新开孔、C7 J2/H1 固定。判分只读交付的 `.kicad_pcb`，用 KiCad 10 加载并跑 DRC。",
+ "taste": {
+  "basic": [
+   {
+    "id": "PB01",
+    "name": "绕路",
+    "applies": true,
+    "why": "题面要求改布局和走线，并“布线全部连通”。",
+    "points": 1
+   },
+   {
+    "id": "PB02",
+    "name": "过孔数",
+    "applies": true,
+    "why": "改布局重布会产生新走线和新过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB03",
+    "name": "45° 与锯齿",
+    "applies": true,
+    "why": "有重新走的线，适用 45° 与锯齿检查。",
+    "points": 1
+   },
+   {
+    "id": "PB04",
+    "name": "铜皮卫生和其他新增 DRC 警告",
+    "applies": true,
+    "why": "题面要求“DRC 不新增错误”。",
+    "points": 1
+   },
+   {
+    "id": "PB05",
+    "name": "丝印",
+    "applies": true,
+    "why": "J1、J3 换面后丝印标识要跟着走，属于改丝印。",
+    "points": 1
+   },
+   {
+    "id": "PB06",
+    "name": "ERC 新增",
+    "applies": false,
+    "why": "题目只交 PCB，原理图不改也不判。",
+    "points": 0
+   },
+   {
+    "id": "PB07",
+    "name": "盘中孔",
+    "applies": true,
+    "why": "重新布线会产生新过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB08",
+    "name": "过孔贴焊盘",
+    "applies": true,
+    "why": "重新布线会产生新过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB09",
+    "name": "锐角",
+    "applies": true,
+    "why": "重新布线会产生新走线。",
+    "points": 1
+   },
+   {
+    "id": "PB10",
+    "name": "热焊盘辐条",
+    "applies": false,
+    "why": "必过 DRC 已管",
+    "points": 0
+   },
+   {
+    "id": "PB11",
+    "name": "钻孔间距",
+    "applies": true,
+    "why": "新过孔/新开孔需查钻孔间距。",
+    "points": 1
+   },
+   {
+    "id": "PB12",
+    "name": "过孔类型",
+    "applies": false,
+    "why": "两层板（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB13",
+    "name": "铜到板边",
+    "applies": true,
+    "why": "重布会增加新铜，题面要求所有铜在板内。",
+    "points": 1
+   },
+   {
+    "id": "PB14",
+    "name": "电源线宽",
+    "applies": true,
+    "why": "J1 的 8 根线含 GND、VDD（品味提示的焊盘标识列出 −/+），焊盘换面后需重走电源线。",
+    "points": 1
+   },
+   {
+    "id": "PB15",
+    "name": "阻抗与差分",
+    "applies": false,
+    "why": "题面没有声明阻抗或差分对。",
+    "points": 0
+   },
+   {
+    "id": "PB16",
+    "name": "去耦贴脚",
+    "applies": true,
+    "why": "题面允许 Q1、R1–R3、C1、C2 在背面挪动，C1/C2 属于可挪的电容。",
+    "points": 1
+   },
+   {
+    "id": "PB17",
+    "name": "平面层",
+    "applies": false,
+    "why": "两层板，没有内层（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB18",
+    "name": "尺寸一致",
+    "applies": true,
+    "why": "重新走的线适用线宽/过孔尺寸一致性。",
+    "points": 1
+   },
+   {
+    "id": "PB19",
+    "name": "泪滴跟随",
+    "applies": false,
+    "why": "起点板没有泪滴（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB20",
+    "name": "BOM 字段齐全",
+    "applies": false,
+    "why": "题面不加件、不删件。",
+    "points": 0
+   },
+   {
+    "id": "PB21",
+    "name": "网络紧凑",
+    "applies": true,
+    "why": "题面要求挪 J1/J3 等器件位置。",
+    "points": 1
+   },
+   {
+    "id": "PB22",
+    "name": "装配",
+    "applies": true,
+    "why": "题面要求挪件且焊盘/器件不能压排线区。",
+    "points": 1
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W1_pad_labels",
+    "name": "排线焊盘（J1、J3 共 8 个）是否在各自所在面就近标注，且屏幕侧不留指向空处的旧标识",
+    "pref": "8/8 焊盘在所在丝印面 2.5 mm 内标注（起点字母或网络名），屏幕侧 0 个旧标识",
+    "source": "LABEL_MAX_MM；LABEL_MAX_CHARS；W1_STALE_FACTOR",
+    "source_class": "推出",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "标识内容与 1.9 mm 距离从起点板推出，参考解只作对照。"
+   },
+   {
+    "id": "S2",
+    "old": "W2_rerouting",
+    "name": "补线质量：排线信号网络上是否有过孔，以及是否有走线比起点最细线宽更细",
+    "pref": "排线信号网络 0 个过孔；最小线宽不低于起点 0.25 mm",
+    "source": "W2.no_signal_via_pref（推出）；W2.min_track_from_start（起点板 0.25 mm）；W2_HALF",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "过孔子项（排线信号 0 过孔，负载都在背面推出）是本题意图，留专项；线宽子项和 PB18 重叠，阶段 B 把线宽子项交给 PB18，W2 只留过孔"
+   },
+   {
+    "id": "S3",
+    "old": "W4_untouched_parts",
+    "name": "不需要移动的器件（Q1、R1–R3、C1、C2）是否保持原位、原旋转和原面",
+    "pref": "6/6 器件位置误差 ≤0.001 mm、旋转差 ≤0.01°、层不变",
+    "source": "items.json W4（preferred_source 写“无登记”）；GEOM_EPS_MM；ANGLE_EPS_DEG",
+    "source_class": "推出",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "\"不该挪的 6 个件不挪\"优选 6/6 是自然上界；题面\"只动需要动的器件\"是改版意图"
+   }
+  ],
+  "note": "基础项来自 tools/taste/pcb_basic.py，本题适用 15 项（PB06/10/12/15/17/19/20 不适用，两层板、无 ERC、不新增器件）。专项 3 项按 11-30 逐题计划：S1 8 个排线焊盘在所在面 2.5 mm 内标注、屏幕侧无旧标识；S2 排线信号网络 0 个过孔、线宽不低于起点 0.25 mm；S3 Q1/R1–R3/C1/C2 保持原位原面。旧 W1–W4 权重只作历史。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/hard_tasks_20261126/hp_smartknob_view_layout/checks/results_20261126b/reference.json",
+  "score": 100.0,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0_inputs",
+    "title": "board loads completely; DRC ran",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C1_lcd_side_clear",
+    "title": "no part, front-copper pad or drilled pad under the LCD (H1 exempt); harness pads solderable",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2_flex_tail_clear",
+    "title": "LCD flex tail area on the back free of other parts, pads and cutouts",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3_parts_unchanged",
+    "title": "same parts, footprints, values, pad geometry and courtyards as the start (J1/J3 may change side)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C4_connectivity",
+    "title": "pads in the same nets as at the start; DRC unconnected items = 0",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5_drc",
+    "title": "no DRC error above the start; rules not weakened; no new local overrides, netted copper graphics or thin pours",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C6_board",
+    "title": "outline and centre hole as at the start; new cutouts between the tape bands; 1.2 mm board; all copper inside",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C7_fixed_parts",
+    "title": "LCD connector J2 and alignment hole H1 stay in place",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W1_pad_labels",
+    "title": "harness pads labelled on their own side; no stale labels left on the LCD side",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W2_rerouting",
+    "title": "no via on the harness signal nets; no track below the start minimum width",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W3_drc_warnings",
+    "title": "no DRC warning type more frequent than on the start board",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W4_untouched_parts",
+    "title": "parts that did not need to move stay in place",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": 1,
+   "date": "2026-11-27",
+   "outcome": "pass",
+   "score": 97.0,
+   "passed": null,
+   "taste_points": 17.0,
+   "failed_critical": [],
+   "tool_calls": 21,
+   "seconds": 383,
+   "audit": "clean (v3)",
+   "note": null,
+   "critical_total": 8,
+   "critical_passed": 8
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": 2,
+   "date": "2026-11-27",
+   "outcome": "pass",
+   "score": 96.0,
+   "passed": null,
+   "taste_points": 16.0,
+   "failed_critical": [],
+   "tool_calls": 15,
+   "seconds": 221,
+   "audit": null,
+   "note": null,
+   "critical_total": 8,
+   "critical_passed": 8
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "sbx_tier1",
+   "date": "2026-11-28",
+   "outcome": "pass",
+   "score": 89.0,
+   "passed": null,
+   "taste_points": 9.0,
+   "failed_critical": [],
+   "tool_calls": 28,
+   "seconds": 217,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 8,
+   "critical_passed": 8
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "sbx_tier1",
+   "date": "2026-11-28",
+   "outcome": "pass",
+   "score": 86.0,
+   "passed": null,
+   "taste_points": 6.0,
+   "failed_critical": [],
+   "tool_calls": 11,
+   "seconds": 146,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 8,
+   "critical_passed": 8
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "sbx_tier1",
+   "date": "2026-11-28",
+   "outcome": "pass",
+   "score": 89.0,
+   "passed": null,
+   "taste_points": 9.0,
+   "failed_critical": [],
+   "tool_calls": 207,
+   "seconds": 865,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 8,
+   "critical_passed": 8
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_smartknob_r1",
+   "date": "2026-11-29",
+   "outcome": "pass",
+   "score": 90.0,
+   "passed": true,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 79,
+   "steps": 72,
+   "seconds": 1810.4,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 8,
+   "critical_passed": 8
+  }
+ ],
+ "trials_note": "有七条记录，其中 Sonnet 第一轮先标 contaminated、复核后改记 pass，同一 run 不重复计。有效试做：Sonnet 五次（97、96、89、86、89 分），DeepSeek 一次 90 分，全部过 8 项必过，没有可归因的失败项；按 11-28 口径定 easy。参考解 100 分。",
+ "trial_notes": {
+  "1": "Sonnet 第一轮，21 次调用、383 秒，97 分、必过 8/8；审计先标 contaminated，v3 复核 clean 后改记 pass。第二轮 15 次调用、221 秒，96 分。",
+  "2": "Sonnet 第二轮，15 次调用、221 秒，96 分、必过 8/8，品味 16/20。",
+  "sbx_tier1": "Sonnet 在 sandbox 定档轮跑了三次：28 次调用/217 秒得 89、11 次/146 秒得 86、207 次/865 秒得 89，都过 8 项必过。三次是同一题面的不同尝试，不是三次独立试做。",
+  "dsc_smartknob_r1": "DeepSeek，79 次调用、72 步、约 30 分钟，90 分、必过 8/8，审计 clean。"
+ },
+ "errors": [
+  {
+   "what": "Sonnet 第一轮被审计标成 contaminated",
+   "kind": "环境问题",
+   "detail": "v3 审计把它自己的输出当成外部泄漏；复核后同一 run 改记 pass，分数 97 不变。统计时不能按两次试做算。",
+   "evidence": "data/continuation_20261127/claude_trials/trial_runs.jsonl 的 correction 行"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "J1、J3 可以挪位置、换面；Q1、R1–R3、C1、C2 可以在背面挪动，但不换面。",
+    "why": "第 2 节只说“焊点夹在背壳和板子之间”，这句直接把解法告诉模型：把 J1/J3 换到背面、其他件也可在背面挪。模型不需要自己判断“移到哪一面、哪些件能动”。"
+   },
+   {
+    "quote": "需要的话可以在板上另开过线孔或槽，但不能开在两条胶带区里",
+    "why": "直接给出“另开过线孔/槽”这一种走线方法，并说明禁区。作为需求可以只写“新开孔槽不得在胶带区”，不必主动提示可以开孔。"
+   },
+   {
+    "quote": "（盖油过孔可以）",
+    "why": "把背面排线区“不能有新开孔槽”的豁免直接写出，模型不用判断盖油过孔算不算开孔。"
+   },
+   {
+    "quote": "新加或改动的铺铜，最小宽度不低于原有铺铜（0.254 mm）",
+    "why": "直接给出铺铜最小宽度和起点值；模型不需要量原板铺铜，只要按 0.254 mm 做。"
+   },
+   {
+    "quote": "背面重新走的线不加多余的过孔，线宽不比原有走线细。",
+    "why": "这是专项 S2 的完整判据，写在 taste-hints 里。虽然有标记可 strip，但有提示版下模型只需照做“不过孔、不细线”。"
+   },
+   {
+    "quote": "焊盘旁边的丝印标识跟着焊盘走，标在焊盘所在的那一面，标识内容和原来一致（字母）或者写网络名；不要留下指向空处的旧标识。",
+    "why": "这是专项 S1 的完整做法和判据（2.5 mm 内、字母或网络名、屏幕侧 0 个旧标识），模型不需要自己判断“丝印该怎么跟”。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "屏幕排线绕到背面以后，压在板子背面焊到 J2 上。排线压着的地方不能有其他器件、裸露焊盘，也不能有板上新开的孔或槽（盖油过孔可以）。",
+    "why": "“排线压着的地方”没有给几何范围：是按屏幕图纸的排线宽度、还是按 J2 到板边的整条带？判分器 C2 用固定的背面尾区判，读者无法从题面复现同一个边界。"
+   },
+   {
+    "quote": "不能开在两条胶带区里（两条 0.3 mm 粗丝印线的外侧）",
+    "why": "“丝印线的外侧”没有说以哪一侧为内：是圆板中心一侧，还是板边一侧？两条线各自有两侧，读者可能把可开孔区理解反。"
+   },
+   {
+    "quote": "屏幕一侧（正面）也不放别的器件，不放带正面铜皮或带钻孔的焊盘；定位孔 H1 是平台定位销用的，保持原样。",
+    "why": "H1 本身是带钻孔的焊盘，题面只给了“保持原样”的豁免，没有说 H1 周围的正面铜和丝印是否也算例外；C1 按 H1 整件豁免判，读者需要猜边界。"
+   },
+   {
+    "quote": "DRC 不新增错误，按工程原有的规则判（网络类间距 0.2 mm、线宽 0.25 mm，最小线宽 0.2 mm；工程没写的项按 KiCad 10 默认值，例如铜皮到板边和开孔边 0.5 mm），检查项的严重程度按 KiCad 10 默认值",
+    "why": "题面同时给了工程规则和 KiCad 10 默认值，但没有说两者冲突时以谁为准；C5 按“起点严重度 + 不改弱规则”判，读者可能以为只要满足 0.2/0.25 就行。"
+   },
+   {
+    "quote": "只能用起点板上已有的 10 个封装",
+    "why": "“只能用这 10 个封装”与“J1、J3 可以换面”并存；换面后 J1/J3 的封装库和焊盘不变，但装配属性/3D 模型是否要跟着翻、丝印是否镜像，题面没有写死。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把问题的物理机制、装配关系、可动件清单、不能动的机械件、开孔禁区、DRC 规则和品味方向都写全了，连“J1/J3 可以换面”“可以开过线孔”“盖油过孔可以”这种解法也给了。对可复现判分是好事；对能力区分，这题本来就不难，题面再把解法说破，模型主要在“照做”。建议把可动件清单和开孔方法移到 materials，题面只留“焊点不能在屏幕一侧、机械件不动、DRC 不新增”。",
+  "taste_hints": "有 `<!-- taste-hints:start -->` / end 标记，4 条覆盖 3 项专项。标记合规，strip 后能得到无提示版；但有提示版把“丝印跟着焊盘走”“不过孔、不细线”“只动需要动的器件”都写成操作清单，专项项基本没有判断空间。",
+  "keep": [
+   "第 1 节装配关系（VHB 厚度、金属背壳、排线走向、J1/J3 与 J2）：不懂装配就无法判断为什么会短路，保留。",
+   "第 3 节外形、中心孔、H1、J2、板厚和叠层不动：这是机械边界，必须写。",
+   "第 4 节只能用起点 10 个封装、不改焊盘和值：这是判分边界，保留。"
+  ],
+  "cut": [
+   "“J1、J3 可以挪位置、换面；Q1、R1–R3、C1、C2 可以在背面挪动，但不换面。” → 改成“允许移动必要的器件，不得更换封装或改焊盘”，把具体可动件移进 materials。",
+   "“需要的话可以在板上另开过线孔或槽，但不能开在两条胶带区里” → 只留“新开孔槽不得在胶带区”，不主动提“可以开孔”。",
+   "“（盖油过孔可以）” → 删掉，让模型自己判断盖油过孔是否算开孔。",
+   "“新加或改动的铺铜，最小宽度不低于原有铺铜（0.254 mm）” → 改成“铺铜宽度不低于原板铺铜”，数值移进判分说明。",
+   "taste-hints 里“背面重新走的线不加多余的过孔，线宽不比原有走线细”和“焊盘旁边的丝印标识跟着焊盘走……” → 只留方向词，具体 2.5 mm、0 个旧标识等移进判分器。"
+  ]
+ },
+ "thresholds": {
+  "path": "data/hard_tasks_20261126/hp_smartknob_view_layout/checks/THRESHOLD_SOURCES.json",
+  "count": 66,
+  "types": {
+   "未分类": 66
+  },
+  "preferred": [
+   {
+    "key": "W2.min_track_from_start",
+    "preferred": 0.25,
+    "source": "起点板最细的走线 0.25 mm，也是网络类 Default 线宽（https://github.com/scottbez1/smartknob/blob/a20609e3642d6a8bbf491256ce7eb0412edeb0f6/electronics/view_screen/view_screen.kicad_pcb 第 108 行 \"(trace_width 0.25)\"）；从 start_facts.json 读，不是 check.py 里的常量。必过只要求不低于 DRC 最小线宽 0.2（第 42 行 \"(trace_min 0.2)\"），0.25 是品味优选值。"
+   },
+   {
+    "key": "taste.DETOUR_MAX",
+    "preferred": "routed length <= sqrt(2) x pad MST",
+    "source": "PB01: a monotone 0/45/90-degree route between two points is at most sqrt(2) x the straight line; a tree so routed stays within sqrt(2) x the Euclidean MST (same as native completion common/check.py D01)"
+   },
+   {
+    "key": "taste.VIA_PAD_PREF_MM",
+    "preferred": ">= 0.25 mm",
+    "source": "PB08: 0.25 mm from Eurocircuits assembly guidelines (pad edge to hole edge at least 0.25 mm; solder mask dam, solder wicking). The principle is IPC-7351B 3.4.6.2 (\"via lands must be located away from the component lands to prevent solder migration\"), which gives no number. JLC 0.2 mm pad-to-pad for tented-off vias is a different quantity. (The earlier citation \"IPC-7351B 3A.6.2\" does not exist and is removed.)"
+   },
+   {
+    "key": "taste.EDGE_PREF_MM",
+    "preferred": ">= 0.5 mm",
+    "source": "PB13: KiCad DEFAULT_COPPEREDGECLEARANCE 0.5 mm; 4pcb and PCBWay 0.020 in (0.508 mm). Standards: IPC-2221B has no conductor-to-edge clause (Table 6-1 is conductor to conductor); IPC-2222A 10.1.1 only in a Chinese scan, OCR shows \"IPC-2221 ... 0.4mm[0.0157in]\" (Table 6-1 plus 0.4 mm, side evidence only); IPC-6012E 3.5.2: conductor-to-edge spacing \"per the master drawing\". No standard number, so the preferred value stays the KiCad default."
+   }
+  ]
+ },
+ "reviews": [],
+ "sources": [
+  "data/hard_tasks_20261126/hp_smartknob_view_layout/task.md",
+  "data/hard_tasks_20261126/hp_smartknob_view_layout/status.json",
+  "data/hard_tasks_20261126/hp_smartknob_view_layout/checks/results_20261126/reference.json",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "data/continuation_20261128/ds_probe_calib/results.jsonl",
+  "https://github.com/scottbez1/smartknob"
+ ]
+}

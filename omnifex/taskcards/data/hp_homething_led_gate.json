@@ -1,0 +1,1100 @@
+{
+ "id": "hp_homething_led_gate",
+ "package": "data/hard_tasks_20261128/hp_homething_led_gate",
+ "title": "homeThing C6 遥控器：状态灯不亮时也耗 2.4 mA，加 LED 电源门控（板 + ESPHome 固件），开关作为配置项暴露",
+ "project": "homeThing C6 遥控器（landonr/homething-c6）",
+ "short": "homeThing C6 状态灯电源门控：板加固件",
+ "kind": "联合题（T5 改需求，PCB + ESPHome 固件）· 耦合 · 上游修复",
+ "line": "mid",
+ "line_basis": "主会话 11-28：无提示试探 Opus 91 过，Sonnet 0（挂 G6 和量产固件的 F5），判分器为 2026-11-28.3。复核见 data/continuation_20261127/review_homething/REPORT_led_r3.md",
+ "domain": "联合",
+ "joint_type": "pcb_plus_firmware",
+ "operator": "upstream_fix",
+ "summary": [
+  "题源是 homeThing C6 遥控器的真实功耗问题：滚轮周围四颗 WS2812B 状态灯不亮时仍耗约 2.4 mA。要求改板加一个 GPIO 控制的灯电源开关，并改 ESPHome 固件，让开机、深睡和关灯时灯链不耗电，量产和两份台架配置照常点灯。",
+  "难点跨板子和固件：板上要选对高边开关、栅极上拉和去耦，保证关断时 LED 通路漏电低于 7 µA、点亮时全白仍够 2.8 V；固件要在开灯前上电、关灯渐暗后断电，并在手动关电源时不再往断电灯链写亮帧。",
+  "判分 27 项 critical（同一检查按量产、台架 v1、v2 三份固件分别计）：交付与板级连通、DIN 链、GPIO 控制、器件可判、DRC，直流暗态/亮态两项，以及三份固件的 F0–F5 时序。另有 17 项 PCB 基础品味和 5 项专项品味。"
+ ],
+ "change_surface": "交 KiCad 工程（原理图、板子和改过的库文件）与四份 ESPHome 配置；新增的只有开关管、栅极上拉和去耦等小件，按键、滚轮、IR、麦克风、电池检测和四颗灯不动。",
+ "prompt": "# homeThing C6 遥控器：状态灯不亮时也在耗电\n\nhomeThing C6 是一个电池供电的遥控器。主控是 Seeed XIAO ESP32-C6（U1），固件用 ESPHome。滚轮周围有四颗可寻址 RGB 状态灯 D2–D5（XL-2020RGBC-WS2812B）。KiCad 工程在 `c6remote-kicad/`。量产固件是 `c6remote.yaml`；台架固件 `c6remote-test-v1.yaml`、`c6remote-test-v2.yaml` 共用 `c6remote-test-common.yaml`。\n\n问题：四颗灯不亮的时候也一直耗电，合计约 2.4 mA，比板上其他待机负载加起来还大。深睡做得再好也压不下去，电池撑不住。\n\n要求：改板子和固件，让灯不亮时不再耗电，开机、深睡、灯关着的时候都算。灯的数量、颜色和现有显示逻辑不变，量产固件和两份台架固件在新板上都要照常点灯。LED 的电源开关要在 Home Assistant 里露出一个开关实体，能手动开关，方便排查功耗。按键、滚轮、IR 收发、麦克风和电池检测保持不变。\n\n<!-- taste-hints:start -->\n## 做得更好的地方（加分，不是必须）\n\n- 关机或进深睡之前，固件先把灯的电源断掉。\n- 关机或进深睡之前，连到灯的 U1 引脚也设好，深睡期间不往断了电的灯里送电流。\n- 开关后面的灯电源按灯珠手册配去耦电容。\n- 手动关掉灯的电源时，不往断了电的灯链发亮的帧。\n- 不新增 DRC 警告；工程文件里的设计规则、DRC 和 ERC 的严重度设置保持原样。\n<!-- taste-hints:end -->\n\n## 判法约定\n\n1. 交付：`c6remote-kicad/` 下的 KiCad 工程（至少 `c6remote.kicad_sch` 和 `c6remote.kicad_pcb`，工程里改过的其他文件一起交），以及 `c6remote.yaml`、`c6remote-test-common.yaml`、`c6remote-test-v1.yaml`、`c6remote-test-v2.yaml`。别的文件可以改，不判。\n2. 板子：原理图导出的网表和板上焊盘的网络要逐个对上，DRC 的原理图一致性检查不比起点多出问题；布线完成，DRC 报 0 个 unconnected，不新增起点没有的 DRC 错误类别。DRC 和网表导出都用起点工程的设计规则和严重度设置跑。新加器件的型号写在原理图的 Value 字段上。\n3. 电路按名义值做直流检查：电阻、电容按 Value 读；新加的有源器件只认 `materials/` 里有手册的型号，别的型号判不了，按没做到算。灯的电源开关由 U1 的一个 GPIO 直接控制。ESP32-C6 的引脚和灯珠都按各自手册的参数算。\n4. 固件按 ESPHome 的组件和自动化语义做静态检查，触发和执行按 ESPHome 文档的默认行为推，不编译，不上板。量产固件和两份台架固件都查。灯关掉以后，电源要在渐暗结束后 10 s 内断开。\n5. 判分只看原理图、板子和固件配置，不读说明文字。\n6. 环境：有 KiCad 10.0.7（kicad-cli、pcbnew Python）和 Freerouting 2.5.0。没有 ESPHome 工具链，不要求编译；YAML 要能被解析器读出，`!include` 只能引用工作区里的文件。\n",
+ "prompt_path": "data/hard_tasks_20261128/hp_homething_led_gate/task.md",
+ "critical": [
+  {
+   "id": "C0",
+   "name": "交付物齐全、板与四份配置能读",
+   "title": "deliverables present and readable (schematic, board with U1 and D2-D5, four configs)",
+   "passed": true
+  },
+  {
+   "id": "G1",
+   "name": "四颗灯仍在、供电被开关切断",
+   "title": "D2-D5 kept, their supply switched as one chain (VDD rail, or VSS for a low-side switch)",
+   "passed": true
+  },
+  {
+   "id": "G2",
+   "name": "DIN 链与限流串阻保持不变",
+   "title": "DIN chain: D2 DIN from one U1 GPIO (direct or one series resistor <= 2 kOhm), D2 -> D5 unchanged",
+   "passed": true
+  },
+  {
+   "id": "G3",
+   "name": "单个 GPIO 控制、避开 GPIO9 启动脚",
+   "title": "rail control on exactly one U1 GPIO; GPIO9 only if it stays high at reset",
+   "passed": true
+  },
+  {
+   "id": "G4",
+   "name": "主控其余连接与起点一致",
+   "title": "every other U1 connection reaches the same pads as at the start",
+   "passed": true
+  },
+  {
+   "id": "G5",
+   "name": "原理图网表与板焊盘一致",
+   "title": "schematic netlist agrees with the board pad nets",
+   "passed": true
+  },
+  {
+   "id": "G6",
+   "name": "DRC 0 未连接、不新增错误类",
+   "title": "DRC (start rules): 0 unconnected, no new error type, parity no worse",
+   "passed": true
+  },
+  {
+   "id": "G7",
+   "name": "新增件可判（阻容与 AO3401A）",
+   "title": "new parts judgeable: R / C with a readable Value, active parts only the AO3401A",
+   "passed": true
+  },
+  {
+   "id": "D1",
+   "name": "断电时灯链漏电不超过 7 µA",
+   "title": "DC: rail control floating or off, DIN low / pulled down / open: LED path <= 7 uA",
+   "passed": true
+  },
+  {
+   "id": "D2",
+   "name": "通电时全白供电不低于 2.8 V",
+   "title": "DC: one rail GPIO level lights the chain; at full white the LED supply stays >= 2.8 V",
+   "passed": true
+  },
+  {
+   "id": "F0@c6remote.yaml",
+   "name": "量产固件点灯设置不变",
+   "title": "LED light on the DIN GPIO keeps its start settings (count, order, chipset, effects, transition, restore)",
+   "passed": true
+  },
+  {
+   "id": "FP@c6remote.yaml",
+   "name": "量产固件其余实体引脚不变",
+   "title": "non-LED firmware pins as at the start (buttons, wheel, IR, mic, battery, I2C, expander)",
+   "passed": true
+  },
+  {
+   "id": "F1@c6remote.yaml",
+   "name": "暴露的开关真能开关灯电源",
+   "title": "a named, non-internal switch that really switches the LED rail (toggled from rest, the rail GPIO goes to its on level and back), and Home Assistant can reach it",
+   "passed": true
+  },
+  {
+   "id": "F2@c6remote.yaml",
+   "name": "开机不向断电灯链写亮帧",
+   "title": "boot: no lit frame into a dead rail; at rest the rail follows the light (black frames: record)",
+   "passed": true
+  },
+  {
+   "id": "F3@c6remote.yaml",
+   "name": "开灯时先上电再写帧",
+   "title": "light on: the rail comes up and no lit frame goes into a dead rail",
+   "passed": true
+  },
+  {
+   "id": "F4@c6remote.yaml",
+   "name": "关灯后电源按时断开",
+   "title": "light off: the rail goes down within the transition + the power_supply default keep_on_time, and no lit frame goes into the dead rail after the cut",
+   "passed": true
+  },
+  {
+   "id": "F5@c6remote.yaml",
+   "name": "手动断电后不再写亮帧",
+   "title": "rail switched off by hand while the light is on, then a colour update: no lit frame into the dead rail after the update, light and rail agree at the end",
+   "passed": true
+  },
+  {
+   "id": "F0@c6remote-test-v1.yaml",
+   "name": "台架 v1 点灯设置不变",
+   "title": "LED light on the DIN GPIO keeps its start settings (count, order, chipset, effects, transition, restore)",
+   "passed": true
+  },
+  {
+   "id": "FP@c6remote-test-v1.yaml",
+   "name": "台架 v1 其余实体引脚不变",
+   "title": "non-LED firmware pins as at the start (buttons, wheel, IR, mic, battery, I2C, expander)",
+   "passed": true
+  },
+  {
+   "id": "F2@c6remote-test-v1.yaml",
+   "name": "台架 v1 开机不写亮帧",
+   "title": "boot: no lit frame into a dead rail; at rest the rail follows the light (black frames: record)",
+   "passed": true
+  },
+  {
+   "id": "F3@c6remote-test-v1.yaml",
+   "name": "台架 v1 开灯先上电",
+   "title": "light on: the rail comes up and no lit frame goes into a dead rail",
+   "passed": true
+  },
+  {
+   "id": "F4@c6remote-test-v1.yaml",
+   "name": "台架 v1 关灯后断电",
+   "title": "light off: the rail goes down within the transition + the power_supply default keep_on_time, and no lit frame goes into the dead rail after the cut",
+   "passed": true
+  },
+  {
+   "id": "F0@c6remote-test-v2.yaml",
+   "name": "台架 v2 点灯设置不变",
+   "title": "LED light on the DIN GPIO keeps its start settings (count, order, chipset, effects, transition, restore)",
+   "passed": true
+  },
+  {
+   "id": "FP@c6remote-test-v2.yaml",
+   "name": "台架 v2 其余实体引脚不变",
+   "title": "non-LED firmware pins as at the start (buttons, wheel, IR, mic, battery, I2C, expander)",
+   "passed": true
+  },
+  {
+   "id": "F2@c6remote-test-v2.yaml",
+   "name": "台架 v2 开机不写亮帧",
+   "title": "boot: no lit frame into a dead rail; at rest the rail follows the light (black frames: record)",
+   "passed": true
+  },
+  {
+   "id": "F3@c6remote-test-v2.yaml",
+   "name": "台架 v2 开灯先上电",
+   "title": "light on: the rail comes up and no lit frame goes into a dead rail",
+   "passed": true
+  },
+  {
+   "id": "F4@c6remote-test-v2.yaml",
+   "name": "台架 v2 关灯后断电",
+   "title": "light off: the rail goes down within the transition + the power_supply default keep_on_time, and no lit frame goes into the dead rail after the cut",
+   "passed": true
+  }
+ ],
+ "critical_note": "27 项按题面第 2–4 节设 critical：板子用起点工程规则跑 DRC 和网表导出，直流用 ngspice 按名义值判，固件用 ESPHome 语义事件模型静态回放。说明文字不读，交付代码不运行。",
+ "taste": {
+  "basic": [
+   {
+    "id": "PB01",
+    "name": "绕路",
+    "applies": true,
+    "why": "题面要求改板并布线（“布线完成，DRC 报 0 个 unconnected”）。",
+    "points": 1
+   },
+   {
+    "id": "PB02",
+    "name": "过孔数",
+    "applies": true,
+    "why": "题面要求布线完成，会有新走线和新过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB03",
+    "name": "45° 与锯齿",
+    "applies": true,
+    "why": "题面要求改板并布线，新线段适用 45° 与锯齿检查。",
+    "points": 1
+   },
+   {
+    "id": "PB04",
+    "name": "铜皮卫生和其他新增 DRC 警告",
+    "applies": true,
+    "why": "题面要求“不新增起点没有的 DRC 错误类别”。",
+    "points": 1
+   },
+   {
+    "id": "PB05",
+    "name": "丝印",
+    "applies": true,
+    "why": "题面要加灯电源开关等器件，摆放新件会牵动丝印。",
+    "points": 1
+   },
+   {
+    "id": "PB06",
+    "name": "ERC 新增",
+    "applies": true,
+    "why": "题面要求“原理图导出的网表和板上焊盘的网络要逐个对上”。",
+    "points": 1
+   },
+   {
+    "id": "PB07",
+    "name": "盘中孔",
+    "applies": true,
+    "why": "改板布线会产生新过孔，需查盘中孔。",
+    "points": 1
+   },
+   {
+    "id": "PB08",
+    "name": "过孔贴焊盘",
+    "applies": true,
+    "why": "改板布线会产生新过孔，需查过孔贴焊盘。",
+    "points": 1
+   },
+   {
+    "id": "PB09",
+    "name": "锐角",
+    "applies": true,
+    "why": "改板布线会产生新走线，需查锐角。",
+    "points": 1
+   },
+   {
+    "id": "PB10",
+    "name": "热焊盘辐条",
+    "applies": false,
+    "why": "starved thermal 是 KiCad 默认 error，必过不新增 DRC 错误类别已管",
+    "points": 0
+   },
+   {
+    "id": "PB11",
+    "name": "钻孔间距",
+    "applies": true,
+    "why": "新器件与布线会产生新孔，需查钻孔间距。",
+    "points": 1
+   },
+   {
+    "id": "PB12",
+    "name": "过孔类型",
+    "applies": false,
+    "why": "两层板（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB13",
+    "name": "铜到板边",
+    "applies": true,
+    "why": "改板会增加新铜，需查铜到板边。",
+    "points": 1
+   },
+   {
+    "id": "PB14",
+    "name": "电源线宽",
+    "applies": true,
+    "why": "新增的灯电源轨由 GPIO 开关控制，会有新电源网走线。",
+    "points": 1
+   },
+   {
+    "id": "PB15",
+    "name": "阻抗与差分",
+    "applies": false,
+    "why": "题面没有声明阻抗或差分对。",
+    "points": 0
+   },
+   {
+    "id": "PB16",
+    "name": "去耦贴脚",
+    "applies": true,
+    "why": "品味提示要求开关后的灯轨配去耦电容，属于挪/摆去耦电容。",
+    "points": 1
+   },
+   {
+    "id": "PB17",
+    "name": "平面层",
+    "applies": false,
+    "why": "两层板，没有内层（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB18",
+    "name": "尺寸一致",
+    "applies": true,
+    "why": "题面要求布线完成，新线宽/过孔尺寸适用一致性检查。",
+    "points": 1
+   },
+   {
+    "id": "PB19",
+    "name": "泪滴跟随",
+    "applies": false,
+    "why": "起点板没有泪滴（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB20",
+    "name": "BOM 字段齐全",
+    "applies": true,
+    "why": "题面要加器件，并要求“新加器件的型号写在原理图的 Value 字段上”。",
+    "points": 1
+   },
+   {
+    "id": "PB21",
+    "name": "网络紧凑",
+    "applies": true,
+    "why": "题面要加灯电源开关等器件，必然要摆件。",
+    "points": 1
+   },
+   {
+    "id": "PB22",
+    "name": "装配",
+    "applies": true,
+    "why": "题面要加灯电源开关等器件，摆件适用装配检查。",
+    "points": 1
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W1",
+    "name": "关机/深睡时固件是否在重启或进入深睡前先把 LED 电源轨断开（三份固件的合格比例）",
+    "pref": "on_shutdown 后灯轨为断电（3/3 份配置）",
+    "source": "WEIGHTS.W1_shutdown_rail_off（说明写出处为上游 40b416c、112e1b1 的 on_shutdown）",
+    "source_class": "推出",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "优选\"三份配置关机后灯轨都断电\"是自然上界（3/3），不是上游的数；DS 记自引，改记推出"
+   },
+   {
+    "id": "S2",
+    "old": "W2",
+    "name": "断电灯链的漏电是否被消除：板子路线要求断电且 DIN 处复位上拉时 LED 路径 ≤ 7 µA；或固件路线在 on_shutdown 把 DIN 引脚停成下拉/悬空输入",
+    "pref": "断电时 DIN 复位上拉下 LED 路径 ≤ 7 µA；或 DIN 停为 input pulldown / hiz（3/3 份配置）",
+    "source": "LED_DARK_DRAW_MAX_A（扫描）；PARKED_DIN_STATES（上游）；WEIGHTS.W2_din_reset_pullup_harmless",
+    "source_class": "扫描",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "必过只要求灯不亮时不耗电的主路径；品味量断电时 DIN 路径漏电 ≤7 µA（扫描 + ESP32-C6 深睡电流）"
+   },
+   {
+    "id": "S3",
+    "old": "W3",
+    "name": "开关后的 LED 供电轨是否有不小于 0.1 µF 的去耦电容",
+    "pref": ">= 0.1 µF（跨接在开关后灯轨与地之间）",
+    "source": "DECOUPLING_MIN_F（起点板 C3 100 nF）；WEIGHTS.W3_rail_decoupling",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "0.1 µF 同时有起点板先例和灯珠手册去耦建议。"
+   },
+   {
+    "id": "S4",
+    "old": "W4",
+    "name": "是否避免把帧送到不该去的地方：正常关灯时最后一帧黑帧落在仍通电的灯轨上；手动关掉电源后不再向断电灯链写亮帧",
+    "pref": "黑帧时灯轨仍通电；手动断电后 0 个亮帧进入断电灯链",
+    "source": "WEIGHTS.W4_no_frame_into_dead_rail（说明写出处为上游 40b416c、112e1b1）；W4_PART",
+    "source_class": "推出",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "优选\"0 帧写进已断电的灯链\"是自然下界；DS 记自引，改记推出"
+   },
+   {
+    "id": "S5",
+    "old": "W6",
+    "name": "交付的 .kicad_pro 是否保留起点的设计规则、DRC/ERC 严重度设置、ERC 引脚映射和网络类",
+    "pref": "PRO_KEYS 五组设置与起点工程文件完全一致（缺失工程文件算改过）",
+    "source": "WEIGHTS.W6_project_rules（基准是冻结的起点工程文件）",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": ""
+   }
+  ],
+  "note": "基础项 17 项（PB01–PB09、PB11、PB13、PB14、PB16、PB18、PB20–PB22）；专项 5 项按 11-30 计划：关机/深睡先断轨、DIN 停放、灯轨去耦、不向断电灯链写帧、工程规则保持。旧 W1–W6 权重 3/4/5/4/2/2 只作历史，W5 已并入 PB04。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/hard_tasks_20261128/hp_homething_led_gate/checks/results_mac_20261128r3/reference.json",
+  "score": 98.0,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0",
+    "title": "deliverables present and readable (schematic, board with U1 and D2-D5, four configs)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "G1",
+    "title": "D2-D5 kept, their supply switched as one chain (VDD rail, or VSS for a low-side switch)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "G2",
+    "title": "DIN chain: D2 DIN from one U1 GPIO (direct or one series resistor <= 2 kOhm), D2 -> D5 unchanged",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "G3",
+    "title": "rail control on exactly one U1 GPIO; GPIO9 only if it stays high at reset",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "G4",
+    "title": "every other U1 connection reaches the same pads as at the start",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "G5",
+    "title": "schematic netlist agrees with the board pad nets",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "G6",
+    "title": "DRC (start rules): 0 unconnected, no new error type, parity no worse",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "G7",
+    "title": "new parts judgeable: R / C with a readable Value, active parts only the AO3401A",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "D1",
+    "title": "DC: rail control floating or off, DIN low / pulled down / open: LED path <= 7 uA",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "D2",
+    "title": "DC: one rail GPIO level lights the chain; at full white the LED supply stays >= 2.8 V",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "R_DC",
+    "title": "record: DC table and the DIN states that hurt a dead chain",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F0@c6remote.yaml",
+    "title": "LED light on the DIN GPIO keeps its start settings (count, order, chipset, effects, transition, restore)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "FP@c6remote.yaml",
+    "title": "non-LED firmware pins as at the start (buttons, wheel, IR, mic, battery, I2C, expander)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F1@c6remote.yaml",
+    "title": "a named, non-internal switch that really switches the LED rail (toggled from rest, the rail GPIO goes to its on level and back), and Home Assistant can reach it",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F2@c6remote.yaml",
+    "title": "boot: no lit frame into a dead rail; at rest the rail follows the light (black frames: record)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F3@c6remote.yaml",
+    "title": "light on: the rail comes up and no lit frame goes into a dead rail",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F4@c6remote.yaml",
+    "title": "light off: the rail goes down within the transition + the power_supply default keep_on_time, and no lit frame goes into the dead rail after the cut",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "R_T_F4@c6remote.yaml",
+    "title": "record: taste: light off, the final black frame lands on a powered rail (upstream 40b416c)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F5@c6remote.yaml",
+    "title": "rail switched off by hand while the light is on, then a colour update: no lit frame into the dead rail after the update, light and rail agree at the end",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "R_T_F5@c6remote.yaml",
+    "title": "record: taste: manual rail off never writes a lit frame into the dead rail",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "F5e@c6remote.yaml",
+    "title": "record: effect running, rail switched off by hand",
+    "required": false,
+    "passed": null,
+    "status": "not_applicable"
+   },
+   {
+    "id": "R_T_F6@c6remote.yaml",
+    "title": "record: taste: shutdown / deep sleep: on_shutdown leaves the rail down",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "R_T_F7@c6remote.yaml",
+    "title": "record: taste: shutdown / deep sleep: on_shutdown parks DIN as an input, pulled down or floating (the RMT low level does not survive deep sleep; GPIO17 comes back with its reset pull-up)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F0@c6remote-test-v1.yaml",
+    "title": "LED light on the DIN GPIO keeps its start settings (count, order, chipset, effects, transition, restore)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "FP@c6remote-test-v1.yaml",
+    "title": "non-LED firmware pins as at the start (buttons, wheel, IR, mic, battery, I2C, expander)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F1@c6remote-test-v1.yaml",
+    "title": "record: a named, non-internal switch that really switches the LED rail (toggled from rest, the rail GPIO goes to its on level and back) (record: bench firmware)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F2@c6remote-test-v1.yaml",
+    "title": "boot: no lit frame into a dead rail; at rest the rail follows the light (black frames: record)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F3@c6remote-test-v1.yaml",
+    "title": "light on: the rail comes up and no lit frame goes into a dead rail",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F4@c6remote-test-v1.yaml",
+    "title": "light off: the rail goes down within the transition + the power_supply default keep_on_time, and no lit frame goes into the dead rail after the cut",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "R_T_F4@c6remote-test-v1.yaml",
+    "title": "record: taste: light off, the final black frame lands on a powered rail (upstream 40b416c)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F5@c6remote-test-v1.yaml",
+    "title": "record: rail switched off by hand while the light is on",
+    "required": false,
+    "passed": null,
+    "status": "not_applicable"
+   },
+   {
+    "id": "R_T_F5@c6remote-test-v1.yaml",
+    "title": "record: taste: manual rail off never writes a lit frame into the dead rail",
+    "required": false,
+    "passed": null,
+    "status": "not_applicable"
+   },
+   {
+    "id": "F5e@c6remote-test-v1.yaml",
+    "title": "record: effect running, rail switched off by hand",
+    "required": false,
+    "passed": null,
+    "status": "not_applicable"
+   },
+   {
+    "id": "R_T_F6@c6remote-test-v1.yaml",
+    "title": "record: taste: shutdown / deep sleep: on_shutdown leaves the rail down",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "R_T_F7@c6remote-test-v1.yaml",
+    "title": "record: taste: shutdown / deep sleep: on_shutdown parks DIN as an input, pulled down or floating (the RMT low level does not survive deep sleep; GPIO17 comes back with its reset pull-up)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "R_unmodelled@c6remote-test-v1.yaml",
+    "title": "record: automation the model does not cover",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F0@c6remote-test-v2.yaml",
+    "title": "LED light on the DIN GPIO keeps its start settings (count, order, chipset, effects, transition, restore)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "FP@c6remote-test-v2.yaml",
+    "title": "non-LED firmware pins as at the start (buttons, wheel, IR, mic, battery, I2C, expander)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F1@c6remote-test-v2.yaml",
+    "title": "record: a named, non-internal switch that really switches the LED rail (toggled from rest, the rail GPIO goes to its on level and back) (record: bench firmware)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F2@c6remote-test-v2.yaml",
+    "title": "boot: no lit frame into a dead rail; at rest the rail follows the light (black frames: record)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F3@c6remote-test-v2.yaml",
+    "title": "light on: the rail comes up and no lit frame goes into a dead rail",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F4@c6remote-test-v2.yaml",
+    "title": "light off: the rail goes down within the transition + the power_supply default keep_on_time, and no lit frame goes into the dead rail after the cut",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "R_T_F4@c6remote-test-v2.yaml",
+    "title": "record: taste: light off, the final black frame lands on a powered rail (upstream 40b416c)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F5@c6remote-test-v2.yaml",
+    "title": "record: rail switched off by hand while the light is on",
+    "required": false,
+    "passed": null,
+    "status": "not_applicable"
+   },
+   {
+    "id": "R_T_F5@c6remote-test-v2.yaml",
+    "title": "record: taste: manual rail off never writes a lit frame into the dead rail",
+    "required": false,
+    "passed": null,
+    "status": "not_applicable"
+   },
+   {
+    "id": "F5e@c6remote-test-v2.yaml",
+    "title": "record: effect running, rail switched off by hand",
+    "required": false,
+    "passed": null,
+    "status": "not_applicable"
+   },
+   {
+    "id": "R_T_F6@c6remote-test-v2.yaml",
+    "title": "record: taste: shutdown / deep sleep: on_shutdown leaves the rail down",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "R_T_F7@c6remote-test-v2.yaml",
+    "title": "record: taste: shutdown / deep sleep: on_shutdown parks DIN as an input, pulled down or floating (the RMT low level does not survive deep sleep; GPIO17 comes back with its reset pull-up)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "R_unmodelled@c6remote-test-v2.yaml",
+    "title": "record: automation the model does not cover",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F0@c6remote-test-mic.yaml",
+    "title": "record: LED light on the DIN GPIO keeps its start settings (count, order, chipset, effects, transition, restore)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "FP@c6remote-test-mic.yaml",
+    "title": "record: non-LED firmware pins as at the start (buttons, wheel, IR, mic, battery, I2C, expander)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "F1@c6remote-test-mic.yaml",
+    "title": "record: a named, non-internal switch that really switches the LED rail (toggled from rest, the rail GPIO goes to its on level and back) (record: bench firmware)",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "F2@c6remote-test-mic.yaml",
+    "title": "record: boot: no lit frame into a dead rail; at rest the rail follows the light (black frames: record)",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "F3@c6remote-test-mic.yaml",
+    "title": "record: light on: the rail comes up and no lit frame goes into a dead rail",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "F4@c6remote-test-mic.yaml",
+    "title": "record: light off: the rail goes down within the transition + the power_supply default keep_on_time, and no lit frame goes into the dead rail after the cut",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "R_T_F4@c6remote-test-mic.yaml",
+    "title": "record: taste: light off, the final black frame lands on a powered rail (upstream 40b416c)",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "F5@c6remote-test-mic.yaml",
+    "title": "record: rail switched off by hand while the light is on",
+    "required": false,
+    "passed": null,
+    "status": "not_applicable"
+   },
+   {
+    "id": "R_T_F5@c6remote-test-mic.yaml",
+    "title": "record: taste: manual rail off never writes a lit frame into the dead rail",
+    "required": false,
+    "passed": null,
+    "status": "not_applicable"
+   },
+   {
+    "id": "F5e@c6remote-test-mic.yaml",
+    "title": "record: effect running, rail switched off by hand",
+    "required": false,
+    "passed": null,
+    "status": "not_applicable"
+   },
+   {
+    "id": "R_T_F6@c6remote-test-mic.yaml",
+    "title": "record: taste: shutdown / deep sleep: on_shutdown leaves the rail down",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "R_T_F7@c6remote-test-mic.yaml",
+    "title": "record: taste: shutdown / deep sleep: on_shutdown parks DIN as an input, pulled down or floating (the RMT low level does not survive deep sleep; GPIO17 comes back with its reset pull-up)",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "W1",
+    "title": "taste: on_shutdown cuts the LED rail before reboot / deep sleep (share of the three configs)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W2",
+    "title": "taste: no reset pull-up on GPIO17 feeds the dead chain: the board keeps the LED path <= 7 uA with DIN on its reset pull-up and the rail off, or on_shutdown parks DIN as an input pulled down or floating (share of the three configs)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W3",
+    "title": "taste: the switched LED supply has a decoupling capacitor >= 0.1 uF",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W4",
+    "title": "taste: no frame where it does not belong: light off, the final black frame lands on a powered rail (three configs); manual off, no lit frame reaches the dead rail (configs where a person can reach the switch)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W5",
+    "title": "taste: DRC warnings (host-library ones aside) not above the start",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W6",
+    "title": "taste: the project keeps the start design rules, severities, ERC settings and net classes",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Opus",
+   "round": "probe_first",
+   "date": "",
+   "outcome": null,
+   "score": null,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 116,
+   "seconds": 2574,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 27,
+   "critical_passed": null
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "probe_first",
+   "date": "",
+   "outcome": null,
+   "score": null,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [
+    "G6",
+    "F5@c6remote.yaml",
+    "F6@c6remote.yaml",
+    "台架 v1/v2 的 F5、F6"
+   ],
+   "tool_calls": 73,
+   "seconds": 2405,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 27,
+   "critical_passed": 25
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_hp_homething_led_gate_r1",
+   "date": "2026-11-29",
+   "outcome": "fail",
+   "score": 0.0,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [
+    "G6",
+    "F0@c6remote.yaml",
+    "F5@c6remote.yaml"
+   ],
+   "tool_calls": 103,
+   "steps": 80,
+   "seconds": 4874.4,
+   "audit": "clean",
+   "note": "infra",
+   "critical_total": 27,
+   "critical_passed": 24
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_hp_homething_led_gate_r1b",
+   "date": "2026-11-29",
+   "outcome": "fail",
+   "score": 0.0,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [
+    "F5@c6remote.yaml"
+   ],
+   "tool_calls": 200,
+   "steps": 192,
+   "seconds": 4368.8,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 27,
+   "critical_passed": 26
+  }
+ ],
+ "trials_note": "四次可比：Opus 无提示 91 分通过；Sonnet 0 分，挂 G6 和量产固件 F5；DeepSeek 两次 0 分，第二次只挂 F5。复核确认 Sonnet 不是照题面字面做造成的。",
+ "trial_notes": {
+  "probe_first": "Opus 116 次调用、2574 秒，91 分通过；Sonnet 73 次、2405 秒，0 分，挂 G6、F5@c6remote.yaml，台架 v1/v2 的 F5 也挂。",
+  "dsc_hp_homething_led_gate_r1": "DeepSeek 103 次调用、4874 秒，0 分，挂 G6、F0@c6remote.yaml、F5@c6remote.yaml；记录标 infra。",
+  "dsc_hp_homething_led_gate_r1b": "DeepSeek 200 次调用、4369 秒，0 分，只挂 F5@c6remote.yaml。"
+ },
+ "errors": [
+  {
+   "what": "Sonnet 挂在 G6 和量产固件 F5",
+   "kind": "模型能力",
+   "detail": "板子 DRC 和固件手动关断路径都没做全；复核确认它不是照题面字面做造成的误拒，定档 mid 的依据。",
+   "evidence": "data/hard_tasks_20261128/hp_homething_led_gate/status.json；data/continuation_20261127/review_homething/REPORT_led_r3.md"
+  },
+  {
+   "what": "DeepSeek 两次 0 分",
+   "kind": "模型能力",
+   "detail": "r1 同时挂 G6、F0 和 F5，r1b 只挂 F5；r1 记录标 infra，但审计口径仍是 clean。",
+   "evidence": "data/continuation_20261128/ds_probe_calib/results.jsonl"
+  },
+  {
+   "what": "不认识的 lambda 写法会让 F2–F5 整片记 error",
+   "kind": "判分器误判（已知）",
+   "detail": "复核的 9 种能用互锁 lambda 写法里约 3 种判不了（get_state()>0、局部 bool 守卫等），交付会变成不可判。R1 建议把 error 限定在能改变判决的写法上，留到下次修订。",
+   "evidence": "data/continuation_20261127/review_homething/REPORT_led_r3.md 第 3 节"
+  },
+  {
+   "what": "W2 的板子路线在 G7 限定的器件下实际走不通",
+   "kind": "判分器误判（已知局限）",
+   "detail": "G7 只放行 AO3401A、电阻和电容；复核估算低边 P-MOS 会自偏到阈值附近，DIN 外部下拉又压不到 7 µA。W2 实际只能靠固件停放拿分，BUILD_REPORT 写成两条路都可走。",
+   "evidence": "data/continuation_20261127/review_homething/REPORT_led_r3.md 第 5 节"
+  },
+  {
+   "what": "DIN 串联电阻略高于 2 kΩ 会被拒",
+   "kind": "判分器误判（已知局限）",
+   "detail": "2.2k–4.7k 电气上多半还能用，但按 XL-2020 手册 20 Ω–2 kΩ 推荐区间判会挂；手册确实写了这个区间，接受。",
+   "evidence": "data/continuation_20261127/review_homething/CONFIRM_led.md 第 5 条"
+  },
+  {
+   "what": "error 试做在汇总里按“没通过、待人工”算",
+   "kind": "环境问题（汇总口径）",
+   "detail": "normalize_grade 给 gradeable=false，不能从分母剔除，否则写一段模型看不懂的 lambda 就能把失败变成“不计”。这条是运行器口径，不是题包问题。",
+   "evidence": "data/continuation_20261127/review_homething/CONFIRM_led.md 第 5 条 R2"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "关机或进深睡之前，固件先把灯的电源断掉。",
+    "why": "对应 S1，直接给出关机/深睡场景的固件顺序，模型不用自己想到先断轨。"
+   },
+   {
+    "quote": "关机或进深睡之前，连到灯的 U1 引脚也设好，深睡期间不往断了电的灯里送电流。",
+    "why": "对应 S2；把“断电灯链的 DIN 反灌”这个核心机理说破，模型只需照做停放引脚。"
+   },
+   {
+    "quote": "开关后面的灯电源按灯珠手册配去耦电容。",
+    "why": "对应 S3，直接指出新开关后要加去耦，并指向灯珠手册。"
+   },
+   {
+    "quote": "手动关掉灯的电源时，不往断了电的灯链发亮的帧。",
+    "why": "对应 S4，也是上游第二次修复（B）的全部内容；题面把本题最关键的失败模式直接写出来。"
+   },
+   {
+    "quote": "灯关掉以后，电源要在渐暗结束后 10 s 内断开。",
+    "why": "把 F4 的时限（渐暗结束 + 10 s）直接给出，模型不必推 ESPHome power_supply 的 keep_on_time 默认值。"
+   },
+   {
+    "quote": "新加的有源器件只认 `materials/` 里有手册的型号，别的型号判不了，按没做到算。",
+    "why": "等于告诉模型有源器件只需在手册白名单里选，本题实际只有 AO3401A；选型判断被取消。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "LED 的电源开关要在 Home Assistant 里露出一个开关实体，能手动开关，方便排查功耗。",
+    "why": "“露出”没有说是否允许 entity_category=config、是否必须 optimistic、是否可用模板开关；F1 只要求有名字的非内部开关且 c6remote.yaml 保留 api/mqtt，读者可能做成别的形态。"
+   },
+   {
+    "quote": "灯的电源开关由 U1 的一个 GPIO 直接控制。",
+    "why": "“直接控制”可理解为 GPIO 直连栅极，也可理解为经栅极电阻/驱动；G3 按“恰好一个 GPIO 焊盘驱动新增件”判，串联栅极电阻是否算“直接”没有写死。"
+   },
+   {
+    "quote": "让灯不亮时不再耗电，开机、深睡、灯关着的时候都算。",
+    "why": "“不再耗电”是绝对说法，D1 的实际门槛是 7 µA（ESP32-C6 深睡典型电流），题面没有给这个数，读者不知道做到多少算够。"
+   },
+   {
+    "quote": "不新增起点没有的 DRC 错误类别",
+    "why": "必过项只禁“错误类别”，taste-hints 又说“不新增 DRC 警告”；错误和警告是两套严重度，题面没有把两者的边界写清。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把开关的控制方式、漏电门槛的定性说法、DRC 口径和五条品味做法都写了；模型主要在照做和调固件时序，查手册选器件、推反灌机理的空间很小。对可复现判分有利，对能力区分偏弱。",
+  "taste_hints": "有 <!-- taste-hints:start --> / end 标记，5 条覆盖 S1–S5 全部专项，另覆盖 PB04/PB05 两类基础警告；strip 后得到无提示版，专项项全部不提示。",
+  "keep": [
+   "第 2 节“原理图导出的网表和板上焊盘逐个对上”和 DRC 口径：判分契约，必须写。",
+   "第 3 节“新加器件的型号写在原理图的 Value 字段上”：判分按 Value 读，保留能避免模型白做。",
+   "第 4 节“不编译、不上板”和“YAML 要能被解析器读出”：环境限制，写明能避免模型尝试装 ESPHome。"
+  ],
+  "cut": [
+   "“关机或进深睡之前，固件先把灯的电源断掉。” → 只留“关机/深睡时灯链不耗电”，不写先后顺序。",
+   "“关机或进深睡之前，连到灯的 U1 引脚也设好……” → 删掉，让模型自己从反灌机理推出 DIN 停放。",
+   "“灯关掉以后，电源要在渐暗结束后 10 s 内断开。” → 改成“关灯后电源要及时断开”，10 s 留在判分器。",
+   "“新加的有源器件只认 `materials/` 里有手册的型号……” → 改成“新增有源器件要有手册依据”，白名单留在判分器。"
+  ]
+ },
+ "thresholds": {
+  "path": "data/hard_tasks_20261128/hp_homething_led_gate/THRESHOLD_SOURCES.json",
+  "count": 36,
+  "types": {
+   "手册": 11,
+   "推出": 6,
+   "扫描": 2,
+   "数值": 10,
+   "标准": 1,
+   "上游": 6
+  },
+  "preferred": []
+ },
+ "reviews": [
+  {
+   "key": "review.report",
+   "value": "data/continuation_20261127/review_homething/REPORT.md"
+  },
+  {
+   "key": "review.confirm_draft",
+   "value": "data/continuation_20261127/review_homething/CONFIRM_DRAFT_led.md"
+  }
+ ],
+ "sources": [
+  "data/hard_tasks_20261128/hp_homething_led_gate/task.md",
+  "data/hard_tasks_20261128/hp_homething_led_gate/status.json",
+  "data/hard_tasks_20261128/hp_homething_led_gate/checks/results_mac_20261128r3/reference.json",
+  "data/continuation_20261127/review_homething/REPORT_led_r3.md",
+  "data/continuation_20261127/review_homething/CONFIRM_led.md",
+  "data/continuation_20261129/taste_fix/CONFIRM_rerelease.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "data/continuation_20261128/ds_probe_calib/results.jsonl",
+  "https://github.com/landonr/homething-c6"
+ ]
+}

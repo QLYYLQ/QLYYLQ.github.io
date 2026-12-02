@@ -1,0 +1,457 @@
+{
+ "id": "hp_pwrman_charger_vbus_seq",
+ "package": "data/hard_tasks_20261128/hp_pwrman_charger_vbus_seq",
+ "title": "Power Manifold charger blade: converter up behind the open VBUS switch first, and a port that comes back after any unplug or fault (host tests, real build)",
+ "project": "Power Manifold 充电刀片（mikesmitty/power-manifold）",
+ "short": "充电刀片：先升压到 5 V 再合 VBUS 开关",
+ "kind": "固件（T5 改需求）· 单域 · 上游修复（上电顺序 + 故障恢复）",
+ "line": "mid",
+ "line_basis": "主会话 11-28：第三次无提示试探，用判分器 2026-11-28.4 重判两份交付，Opus 100（在 supervisor 层恢复，整机能回来）、Sonnet 0（挂整机 C4/C6），各 1 次。裁定见 data/continuation_20261127/review_pwrman_charger/REPORT_probe3.md",
+ "domain": "固件",
+ "joint_type": null,
+ "operator": "upstream_fix (reshaped: the start already had the latent unplug fault)",
+ "summary": [
+  "题源是 Power Manifold 的充电刀片固件：每口一块插在背板上的刀片，STM32G071 控制 TPS55288 升降压变换器和 TCPP02-M18 VBUS 开关。现在开 VBUS 时先合开关再从 0 V 软启动，过冲会送到对端；题目要求改成开关断开时先把变换器升到 5 V 并稳住再合闸，冲击低于 TCPP02 跳闸，且任意合同下拔插、故障原因消失后都要能重新上电。只改固件。",
+  "难点是隐含条件“EN 为低、变换器输出还带电时起口”。故障恢复和 20 V 下 MCU 重启都会遇到，只在 power 层盖住残压会跳自己的 OVP 并锁在 FAULT。Opus 把等待放进 supervisor.c，按真实控制器流程整机每次都在第一次探测回来；Sonnet 只在 `conv_ready` 时处理，EN 早于就绪就锁死。",
+  "判分 8 项 critical，一项不过即 0；编译交付的 `src/` 和 `include/`，配判分方的宿主测试，再跑整机联合仿真判 C4、C6。判分只读最终源码和运行结果，不编译目标固件，也不看提交说明。品味分没有基础项（FB01 不适用），专项 4 项（阈值跟随输出、自带回归测试、等满软启动、合闸限流），参考解 97.0。"
+ ],
+ "change_surface": "只改 `firmware/charger-module/` 下的文件；`hardware/`、`docs/`、`materials/` 只读。`power.h` 对外接口不变，`src/hw/` 以外只调起点已有硬件接口，标准库只用 `string.h` 里不做 I/O 的函数。",
+ "prompt": "# 充电刀片：VBUS 上电改成先升压、再合开关\n\nPower Manifold 是一台六口 USB-C 电源。每个口是一块插在背板上的充电刀片（`hardware/charger-module`），刀片上的 STM32G071 跑 `firmware/charger-module` 里的固件：TPS55288 升降压变换器产生口上的电压，TCPP02-M18 管 VBUS 开关和端口保护。\n\n现在打开 VBUS 时，固件先合 TCPP02 的开关，再让 TPS55288 从 0 V 软启动。启动过冲和设错的电压会直接送到对端设备。\n\n请改成：变换器先在开关断开时升到 5 V 并稳住，再合开关；合闸时的冲击电流要低于 TCPP02 的过流跳闸。这个口在任意合同下被拔掉再插回，都要能正常重新上电；出过故障的口，故障原因消失后也要能照常重新上电，不能锁在故障里。只改固件，不改板。\n\n## 判法约定\n\n- 交付：直接改 `firmware/charger-module/` 下的文件。`hardware/`、`docs/`、`materials/` 和本文件只读。\n- 判分只看宿主测试的结果：编译你交付的 `firmware/charger-module/src/`（除 `main.c`、`image_header.c` 以外的顶层 `.c` 都编进去）和 `include/`，配判分方自备的一套宿主测试。这套测试以起点的 `test/` 为底，按题面要求改写或增加；起点已有的测试，和题面要求冲突的断言已经改写，其余照样要过。必过项不用你交付的 `test/`；你交付的 `test/` 也会照它的 `test/CMakeLists.txt` 编译运行，只用于加权项。\n- `power.h` 的对外接口不变。`src/hw/` 以外的代码只调用起点已有的硬件接口（`hw.h`、`dac.h`、`meter.h`、`bus.h`、`console.h`、`stack.h` 里声明的函数），判分方的测试只实现这些；标准库只用 `string.h` 里不做 I/O 的函数。\n\n## 环境\n\n- 没有 cmake、ninja，没有 STM32 的交叉工具链，也没有网络。目标固件编不了，不要求编。\n- 有 clang 19（`/usr/bin/clang`），可以照 `test/CMakeLists.txt` 列的文件直接用 clang 编宿主测试。\n\n<!-- taste-hints:start -->\n## 做得好的方向\n\n- 各项保护的余量照现有设计来，不要为了省事放宽。\n- 像仓库里已有的提交那样，改动配上宿主测试：测试在改之前挂、改之后过。\n- 合开关之前，等变换器的软启动走完。\n- 合开关时，变换器的限流不比接入时宽。\n<!-- taste-hints:end -->\n",
+ "prompt_path": "data/hard_tasks_20261128/hp_pwrman_charger_vbus_seq/task.md",
+ "critical": [
+  {
+   "id": "C0_inputs",
+   "name": "源文件齐全",
+   "title": "firmware/charger-module/src/ present with power.c and blade.h, no links",
+   "passed": true
+  },
+  {
+   "id": "C1_build",
+   "name": "测试构建通过",
+   "title": "suite, scenarios, probes and the whole-blade program build with the submission, which keeps to the start's interfaces",
+   "passed": true
+  },
+  {
+   "id": "C2_vbus_order",
+   "name": "VBUS 开关顺序",
+   "title": "converter first, switch onto 5 V (06ac0ae tests)",
+   "passed": true
+  },
+  {
+   "id": "C3_unplugged_at_20v",
+   "name": "20 V 拔出恢复",
+   "title": "unplugged at 20 V and plugged back in (d95f71c test, outcome only)",
+   "passed": true
+  },
+  {
+   "id": "C4_mcu_restart_at_20v",
+   "name": "MCU 在 20 V 下重启",
+   "title": "the blade's MCU restarts at 20 V with the converter on: no alerting fault, no trip, the port back, 5 V into a sink (whole blade)",
+   "passed": true
+  },
+  {
+   "id": "C5_replug_any_contract",
+   "name": "多电压重插恢复",
+   "title": "unplug and replug under 9 V, 15 V, 20 V, PPS 11 V, and a second later; VBUS off within tSafe0V",
+   "passed": true
+  },
+  {
+   "id": "C6_back_after_fault",
+   "name": "故障后探针恢复",
+   "title": "back on the first probe after a fault at 20 V whose cause has gone, three controller orders: no alerting fault, no trip since boot, the port back, 5 V into a sink (whole blade)",
+   "passed": true
+  },
+  {
+   "id": "C7_start_tests",
+   "name": "起始测试通过",
+   "title": "the start's other host tests",
+   "passed": true
+  }
+ ],
+ "critical_note": "8 项全部 critical，按 check.py 的 C0–C7；判分编译交付源码配判分方测试，并跑整机联合仿真（控制器 + 刀片）判 C4、C6，起点测试改写冲突断言后照过。R_port_up_over_charge 和 R_back_after_fault_power_layer 只记录，不算必过。",
+ "taste": {
+  "basic": [
+   {
+    "id": "FB01",
+    "name": "新增编译警告",
+    "applies": false,
+    "why": "题面写'目标固件编不了，不要求编'，只编判分方的宿主测试",
+    "points": 0
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W1_threshold_follows_charge",
+    "name": "开关断开时 OVP/过压阈值是否跟随变换器输出实际保持的电压（按起点 1.2× 规则、封顶 23 V），而不是直接跳到天花板；覆盖 MCU 重启后与 VBUS 关闭后的共 7 个探测点",
+    "pref": "阈值 ≤ ovp_transition_mv(输出, 5 V)：1.2 × max(Vout, 5 V)，封顶 23 V",
+    "source": "T-W1a、T-W1b、T-W1c、T-W1d、T-W1e",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "T-W1a 明说 1.2× 和 23 V 来自起点 src/ovp.h、src/board.h，不是答案自己的数；题面只在提示里说保护余量照现有设计。"
+   },
+   {
+    "id": "S2",
+    "old": "W2_regression_tests",
+    "name": "提交自带的宿主测试是否能在自己的 src 上通过，并且能抓住上游 06ac0ae 的拔出/残余电荷故障",
+    "pref": "自己的测试在自己的 src 上全过（含给 power.c 加一行注释的对照），且在 06ac0ae 的 power 路径上失败",
+    "source": "T05、S09、S08、T08（上游 06ac0ae + d95f71c）",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "题面没要求交测试，只说你交的 test/ 会编译并用于加权；提示里才写“像仓库里已有的提交那样，改动配上宿主测试”。"
+   },
+   {
+    "id": "S3",
+    "old": "W3_soft_start_waited",
+    "name": "冷启动 VBUS 上电时，变换器输出使能后到 VBUS 开关合闸之间等待了多久，对标 TPS55288 的最大软启动时间",
+    "pref": "≥ 5 ms（TPS55288 tSS 最大值）",
+    "source": "T-W3、S08（TPS55288 SLVSF01B 6.5，tSS 3/4/5 ms）",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "必过要求升到 5 V 稳住再合闸；品味量等满 tSS 最大 5 ms（TPS55288 手册 6.5），不重复"
+   },
+   {
+    "id": "S4",
+    "old": "W4_close_current_limit",
+    "name": "合闸时变换器的限流值，满分在起点接入限流 3.3 A，零分在 TCPP02 过流跳闸约 6 A；覆盖冷启动、9 V/3 A 后再插、20 V/5 A 后再插三种情形",
+    "pref": "≤ 3300 mA（起点 CABLE_LIMIT_AT_ATTACH_MA）",
+    "source": "T-W4、S08（3300 mA 来自起点 src/blade.h；6000 mA 来自起点 docs/overview.md）",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "必过只要求冲击低于约 6 A 跳闸；品味量合闸时限流不宽于接入时的 3.3 A（起点 blade.h），不重复"
+   }
+  ],
+  "note": "基础项只有 FB01（新增编译警告），本题目标固件不编，记不适用，实际无基础项。专项 4 项：开关断开时阈值跟随变换器输出（1.2×、封顶 23 V）、自带宿主测试能在自己的 src 上过并抓住 06ac0ae、等满 TPS55288 软启动 5 ms、合闸限流 ≤3.3 A。旧权重 8/6/4/2 只作历史。参考解 97.0，专项 3.4/4（S3 得 0.4）。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/hard_tasks_20261128/hp_pwrman_charger_vbus_seq/checks/results_20261128f/reference.json",
+  "score": 97.6,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0_inputs",
+    "title": "firmware/charger-module/src/ present with power.c and blade.h, no links",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C1_build",
+    "title": "suite, scenarios, probes and the whole-blade program build with the submission, which keeps to the start's interfaces",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2_vbus_order",
+    "title": "converter first, switch onto 5 V (06ac0ae tests)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3_unplugged_at_20v",
+    "title": "unplugged at 20 V and plugged back in (d95f71c test, outcome only)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C4_mcu_restart_at_20v",
+    "title": "the blade's MCU restarts at 20 V with the converter on: no alerting fault, no trip, the port back, 5 V into a sink (whole blade)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5_replug_any_contract",
+    "title": "unplug and replug under 9 V, 15 V, 20 V, PPS 11 V, and a second later; VBUS off within tSafe0V",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C6_back_after_fault",
+    "title": "back on the first probe after a fault at 20 V whose cause has gone, three controller orders: no alerting fault, no trip since boot, the port back, 5 V into a sink (whole blade)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C7_start_tests",
+    "title": "the start's other host tests",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "R_port_up_over_charge",
+    "title": "record only: power_port_up over 15 V on the converter output (d95f71c test; C4 until 2026-11-28.3)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "R_back_after_fault_power_layer",
+    "title": "record only: the power-layer fault scenarios, converter or line first (C6 until 2026-11-28.3)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W1_threshold_follows_charge",
+    "title": "with the switch open the threshold follows what the converter output holds (start rule 1.2 x, ceiling 23 V)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W2_regression_tests",
+    "title": "the submission's own host tests pass on its src (and with a comment added to power.c) and catch 06ac0ae's faults",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W3_soft_start_waited",
+    "title": "the switch closes after the converter soft start (tSS max 5 ms)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W4_close_current_limit",
+    "title": "the converter's current limit when the switch closes (attach limit 3.3 A full, TCPP02 trip 6 A zero)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Opus",
+   "round": "probe_first",
+   "date": "",
+   "outcome": null,
+   "score": null,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [
+    "port up over leftover charge (:42, POWER_TRIPPED)",
+    "unplugged at 20 V (:196，只是场景断言，按主会话决定作例外，不算失败)"
+   ],
+   "tool_calls": 46,
+   "seconds": 1080,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 8,
+   "critical_passed": null
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Opus",
+   "round": "probe_first",
+   "date": "",
+   "outcome": null,
+   "score": 0.0,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [
+    "C4_port_up_over_charge",
+    "C6_back_after_fault（两种顺序都挂）"
+   ],
+   "tool_calls": 53,
+   "seconds": 1374,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 8,
+   "critical_passed": 7
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "probe_first",
+   "date": "",
+   "outcome": "fail",
+   "score": 0.0,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [
+    "C4_port_up_over_charge",
+    "C6_back_after_fault（仅 line-first 顺序）"
+   ],
+   "tool_calls": 10,
+   "seconds": 119,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 8,
+   "critical_passed": 7
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Opus",
+   "round": "probe_first",
+   "date": "",
+   "outcome": "fail",
+   "score": 0.0,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [
+    "C4_port_up_over_charge",
+    "C6_back_after_fault（line-first 顺序）"
+   ],
+   "tool_calls": 60,
+   "seconds": 1656,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 8,
+   "critical_passed": 7
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_hp_pwrman_charger_vbus_seq_r1",
+   "date": "2026-11-29",
+   "outcome": "pass",
+   "score": 100.0,
+   "passed": true,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 187,
+   "steps": 170,
+   "seconds": 5030.8,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 8,
+   "critical_passed": 8
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_hp_pwrman_charger_vbus_seq_r2",
+   "date": "2026-11-29",
+   "outcome": "fail",
+   "score": 0.0,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [
+    "C4_mcu_restart_at_20v",
+    "C6_back_after_fault"
+   ],
+   "tool_calls": 177,
+   "steps": 159,
+   "seconds": 2404.4,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 8,
+   "critical_passed": 6
+  }
+ ],
+ "trials_note": "四次无提示试探跨三版题面。最终题面下 Opus 100（判分器改整机后重判）、Sonnet 0（挂 C4、C6）；DeepSeek 两次，r1 100、r2 0（C4、C6）。早先 Opus 的失败发生在有问题的题面或误拒下，不作难度证据。定档 mid。",
+ "trial_notes": {
+  "probe_first": "Opus 三次：46 次调用约 18 分钟、53 次约 23 分钟、60 次约 28 分钟；前两次的失败被题面 M1、N1 污染，第三次被判分器按 power 层误拒，三次都不作难度证据。第三次把恢复放进 supervisor 层，整机三种 PROBE 顺序加 MCU 复位都能回来，改用整机判后记 100。Sonnet 第三次 10 次调用、2 分钟，0 分：只在变换器已就绪时盖住残压，EN 一早就跳 OVP 锁死。",
+  "dsc_hp_pwrman_charger_vbus_seq_r1": "DeepSeek 187 次调用、170 步、约 84 分钟，100 分过。",
+  "dsc_hp_pwrman_charger_vbus_seq_r2": "DeepSeek 177 次调用、159 步、约 40 分钟，0 分，挂 C4、C6。"
+ },
+ "errors": [
+  {
+   "what": "C4、C6 只在 power 层判，把 Opus 的 supervisor 层恢复判成失败",
+   "kind": "判分器误判（已修）",
+   "detail": "旧 C4 和 line-first 的 C6 直接在 EN 为低时调 `power_port_up`，判的是“在哪一层处理”，不是“能不能回来”。按真实控制器流程跑整机（FAULT、PROBE 三种顺序、MCU 复位），Opus 每次第一次 PROBE 就回来，比较器一次没跳。改成整机场景判 C4、C6、W1，Opus 重判 100。",
+   "evidence": "data/continuation_20261127/review_pwrman_charger/REPORT_probe3.md 的结论和第 1 节"
+  },
+  {
+   "what": "题面说起点测试“冲突断言未改写”，判分器 C7 其实已经改成了 24 V",
+   "kind": "题面歧义（已修）",
+   "detail": "M1 期间题面写“除了要按新上电顺序改写的断言，其余照样要过”，Opus 按字面保留 9 V 跳闸那条测试，才没去动 `power_port_up`，只补一行就能拿 94。这个失败被题面误导，不能作 hard 证据。现在改成“和题面要求冲突的断言已经改写”。",
+   "evidence": "data/continuation_20261127/review_pwrman_charger/REPORT.md 的 M1；CONFIRM.md"
+  },
+  {
+   "what": "Sonnet 没有处理 EN 为低、输出带电时起口",
+   "kind": "模型能力（隐含条件）",
+   "detail": "`power_port_up` 只在 `conv_ready` 时盖残压；起口早于变换器就绪就跳 OVP，控制器回 FAULT，模拟板上 EN 低时输出不放电，于是永远锁住。20 V 下 MCU 重启必挂，上游 B 在台架上遇到的正是这个问题。",
+   "evidence": "data/continuation_20261127/review_pwrman_charger/REPORT_probe3.md 的第 2 节"
+  },
+  {
+   "what": "参考解在 11-30 口径下只有 97.0，S3 软启动等待只拿 0.4",
+   "kind": "参考解/品味（不是模型错误）",
+   "detail": "参考解 8 项必过全过，专项 3.4/4：S1、S2、S4 满分，S3 等软启动只记 0.4（约 2 ms，低于 TPS55288 tSS 最大 5 ms）。按 11-30 规则参考解不拿满分可以接受，写明原因即可。",
+   "evidence": "data/hard_tasks_20261128/hp_pwrman_charger_vbus_seq/checks/results_20261130/reference.json"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "各项保护的余量照现有设计来，不要为了省事放宽。",
+    "why": "S1 的判据（开关断开时阈值按起点 1.2× 规则跟随输出、封顶 23 V）被这句直接指向。模型不用自己从 `ovp.h` 推阈值该怎么随输出电压走，照“照现有设计”做即可。"
+   },
+   {
+    "quote": "像仓库里已有的提交那样，改动配上宿主测试：测试在改之前挂、改之后过。",
+    "why": "S2 的检查方法原样写在提示里：自带测试要在改前挂、改后过，还要能抓住 06ac0ae 的故障。模型不需要判断“该不该补测试、补到什么程度”。"
+   },
+   {
+    "quote": "合开关之前，等变换器的软启动走完。",
+    "why": "S3 的修法。模型不必从 TPS55288 手册查 tSS，只要在合闸前等一等；满分点 5 ms 也正是“软启动走完”的最大值。"
+   },
+   {
+    "quote": "合开关时，变换器的限流不比接入时宽。",
+    "why": "S4 的判据（合闸限流 ≤ 起点接入限流 3.3 A，零分在 TCPP02 跳闸 6 A）被这句话说成操作要求。模型不用在 3.3 A 和 6 A 之间做取舍。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "判分只看宿主测试的结果",
+    "why": "判分器除了宿主测试套件，还跑整机联合仿真（控制器 + 刀片）判 C4、C6，这不是“宿主测试”四个字能覆盖的。读者会以为只要宿主测试过就行，实际还要看整机流程。"
+   },
+   {
+    "quote": "合闸时的冲击电流要低于 TCPP02 的过流跳闸",
+    "why": "没有给跳闸电流数值。判分按约 6 A 判，3.3 A 是品味满分点；数值只在 `docs/overview.md` 和 `blade.h` 里，题面既没写出处也没说按哪个值判。"
+   },
+   {
+    "quote": "出过故障的口，故障原因消失后也要能照常重新上电，不能锁在故障里。",
+    "why": "“照常重新上电”没有定义时间窗和路径。C6 要求“第一次探测就回来”、比较器一次不跳，还要覆盖三种控制器顺序和 MCU 复位；模型无法从题面知道“回来”是按第一次 PROBE 还是按若干秒内可用判。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把上电顺序、5 V、恢复要求和接口约束写全，四条品味提示又逐条对应 S1–S4，等于把加分项列成清单。真正难的是“EN 为低、输出带电时起口”这个隐含条件，题面没有点破；除此之外信息明显偏多。",
+  "taste_hints": "有 `<!-- taste-hints:start -->` / end 标记，4 行分别覆盖 S1（保护余量）、S2（自带回归测试）、S3（等软启动）、S4（合闸限流），不含基础项。strip 后四项提示全部消失，模型要自己决定阈值跟随、补测试、等 5 ms 和限流；有提示版下四项专项基本是照做。",
+  "keep": [
+   "“变换器先在开关断开时升到 5 V 并稳住，再合开关；合闸时的冲击电流要低于 TCPP02 的过流跳闸。”——这是题目本身，保留。",
+   "“这个口在任意合同下被拔掉再插回……出过故障的口……也要能照常重新上电。”——故障恢复是必过项，必须写；可补“第一次探测”的口径。",
+   "“`power.h` 的对外接口不变……”整段接口约束——判分契约，保留。",
+   "“起点已有的测试，和题面要求冲突的断言已经改写”——M1 后必须保留，否则模型会被起点断言误导。",
+   "“没有 cmake、ninja，没有 STM32 交叉工具链”——环境事实，保留。"
+  ],
+  "cut": [
+   "“各项保护的余量照现有设计来，不要为了省事放宽。”→ 从提示里删掉，或只留“不要削弱现有保护”，1.2×/23 V 留在 materials。",
+   "“像仓库里已有的提交那样，改动配上宿主测试：测试在改之前挂、改之后过。”→ 改成“改动最好配测试”，删掉“改前挂、改后过”的判据。",
+   "“合开关之前，等变换器的软启动走完。”→ 删掉；模型应从 TPS55288 手册查 tSS。",
+   "“合开关时，变换器的限流不比接入时宽。”→ 删掉；3.3 A 的取舍留给模型从 `blade.h` 推。"
+  ]
+ },
+ "thresholds": null,
+ "reviews": [
+  {
+   "key": "review",
+   "value": "independent review, short review and probe-3 ruling, 2026-11-28, archived by the main session; every item mapped in BUILD_REPORT.md sections 11 (M, S), 14 (N) and 15 (probe-3 ruling)"
+  }
+ ],
+ "sources": [
+  "data/hard_tasks_20261128/hp_pwrman_charger_vbus_seq/task.md",
+  "data/hard_tasks_20261128/hp_pwrman_charger_vbus_seq/status.json",
+  "data/hard_tasks_20261128/hp_pwrman_charger_vbus_seq/checks/results_20261130/reference.json",
+  "data/continuation_20261127/review_pwrman_charger/REPORT.md",
+  "data/continuation_20261127/review_pwrman_charger/REPORT_probe3.md",
+  "data/continuation_20261127/review_pwrman_charger/CONFIRM.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "data/continuation_20261128/ds_probe_calib/results.jsonl",
+  "https://github.com/mikesmitty/power-manifold"
+ ]
+}

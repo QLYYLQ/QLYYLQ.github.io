@@ -1,0 +1,971 @@
+{
+ "id": "39bc7ca",
+ "package": "data/answer_mining_20261107/construct/39bc7ca",
+ "title": "Upsy Desky —— 把 ESP32 版改成 ESP32-C3 版（原理图 + PCB）",
+ "project": "Upsy Desky（tig/upsy-desky）",
+ "short": "Upsy Desky：ESP32 版改成 ESP32-C3 版（原理图 + PCB）",
+ "kind": "PCB 专项（T5 改需求）· 单域 · 上游改版（ESP32 → ESP32-C3，两版并存）",
+ "line": "easy",
+ "line_basis": "主会话 11-28 按 sandbox 实测定档（round sbx_tier1，外壳 11-27.17–.20，WSL2 Docker base-20261127，无提示改动以外的原题面；记录在 continuation_20261127/claude_trials/trial_runs.jsonl）。口径照 11-27 改档：Sonnet 一次过 → easy；Sonnet 挂、Opus 过 → mid；Opus 挂 → hard。 Sonnet 99.37 过，80 次调用。改前：hard",
+ "domain": "pcb",
+ "joint_type": "none",
+ "operator": [
+  "merge"
+ ],
+ "summary": [
+  "题源是 Upsy Desky（升降桌 Wi-Fi 控制器）从 ESP32-WROOM-32 + CP2102N 到 ESP32-C3-WROOM-02 的真实改版。要求在 `pcb/` 旁边新建 `pcb_v2/`，做一版原生 USB、带调试串口、RGB 灯带、供电二选一、ToF、复位键、测试点和可选 RTC 的 C3 板，同时保住 v1 的两路 RJ45 桌面接口。",
+  "难点是这是一次整板换主控：模组 land pattern、天线净空、USB-C D+/D− 与 CC、GPIO8/9 启动脚、EN 复位 RC 都要按乐鑫手册和 Type-C 规范重新设计；I2C 上拉要按你交的板的走线电容算上下限；还要维持 v1 的 6 路双向电平转换和 RJ45 并联。",
+  "判分 20 项 critical，从工程可打开、网表/DRC、模组焊盘、USB、供电选择、I2C、天线、启动脚、串口、RGB、测试点、EN RC、RTC、板框到 v1 保护，逐条按最终原生文件判。另有 18 项 PCB 基础品味和 12 项专项品味（GPIO2 上拉、USB 等长、模组/插座焊盘比例、5.1 kΩ、串阻、EN RC、天线槽、RGB 串阻、CC 短接、ESD、参考地）。"
+ ],
+ "change_surface": "新建 `pcb_v2/`：工程、原理图、PCB、项目库。`pcb/` 里的 v1 文件一个字节不改。板框外接盒保持 40.894 × 58.039 mm（±0.1 mm），USB-C 位置和朝向不动。",
+ "prompt": "# 题目：Upsy Desky —— 把 ESP32 版改成 ESP32-C3 版（原理图 + PCB）\n\n## 0. 一句话\n\n工作区 `pcb/` 是 Upsy Desky（升降桌 Wi-Fi 控制器）在产版本的完整 KiCad 工程：ESP32-WROOM-32 主控，\nCP2102N 做 USB 转串口。请新建 `pcb_v2/`，做一版 ESP32-C3-WROOM-02 的改版：原生 USB、加调试串口、\nRGB 灯带端子、供电来源选择、ToF 测距、复位键、测试点和可选 RTC 晶振，同时保住 v1 的桌面接口。\n\n判分只读你交的 `pcb_v2/` 原生文件（原理图 + PCB），重新导出后判；不判固件、外壳、3D、ERC 风格和布线美观。\n\n## 1. 起点\n\n`pcb/` 是 v1 的完整工程（KiCad 7 格式，KiCad 10 能打开）：\n\n- `upsy-desky.kicad_sch`：单页原理图，44 个器件。\n- `upsy-desky.kicad_pcb`：2 层板，48 个封装，板框 40.894 × 58.039 mm（直角矩形），已布通，\n  0 未连接。v1 自身的 DRC 并不干净（66 条，含 USB-C 封装自带的 8 条孔间距），不要以\"DRC 零违规\"为起点。\n- `upsy-desky.kicad_pro`、`fp-lib-table`、`sym-lib-table`；`footprints/`、`symbols/` 是项目本地库\n  （ASSMANN RJ45 封装和符号、两个图案封装）；`shapes3D/` 是元件 3D 模型。\n\nv1 电路里和本题有关的事实（都能从 `pcb/` 里读到）：\n\n- 主控 U3 = ESP32-WROOM-32；U1 = CP2102N，带 Q1/Q2 自动下载电路；D2 是状态灯。\n- 供电：USB-C（J3）的 VBUS 经 D1（1N5817 肖特基）进 `+5V`；`+5V` 同时就是两个 RJ45 第 5 脚送来的桌面\n  5 V；`+5V` 经 AMS1117-3.3（U2）出 `+3V3`。\n- 桌面接口：两个 RJ45（J1、J2）逐脚并联（一个接桌子控制盒，一个接原手控器）；3 脚 GND，5 脚桌面 5 V，\n  1/2/4/6/7/8 脚是 6 路信号 `DESK_1/2/4/6/7/8`。每路一颗 SOT-23 N 沟道 MOSFET 做双向电平转换：\n  G 接 `+3V3`，S 接 MCU 的 GPIO 并有 10 kΩ 上拉到 `+3V3`，D 接桌面信号并有 10 kΩ 上拉到桌面 5 V。\n- USB-C 的 CC1、CC2 各有一颗 5.1 kΩ 下拉；SBU1/SBU2 未接。\n\n## 2. 需求\n\n新建 `pcb_v2/`（工程、原理图、PCB 都放这里），不要改 `pcb/` 里的任何文件。\n\n1. **主控。** 换成 ESP32-C3-WROOM-02（板载 PCB 天线版，不是 -02U）。去掉 CP2102N 和 ESP32-WROOM-32；\n   原来只为它们服务的器件（自动下载电路、CP2102N 的 VBUS 分压等）可以去掉。引脚以手册\n   `materials/datasheets/esp32-c3-wroom-02_datasheet_en.pdf` 表 3-1 为准。\n   模块焊盘以乐鑫 land pattern 为基准（`materials/libs` 里的封装，手册图 11-1：边焊盘 1.5 × 0.9 mm，19 号 0.7 × 0.7 mm），\n   按焊盘在板上的实际铜量：沿模组边方向（焊盘 1–9 中心连线的方向）不小于基准的 0.55 / 0.9 ≈ 61.1%（盖住 0.55 mm 宽的\n   半孔，手册图 10-1），垂直模组边方向不小于基准的 80%（盖住 0.85 mm 深的端子）；并且每个焊盘的铜要完整包住按这两个\n   比例缩小、沿模组边摆正的 land 矩形（边焊盘 0.55 × 1.2 mm，19 号 0.428 × 0.56 mm），焊盘转任何角度都按这一条判。\n   封装和焊盘按什么坐标系定义都不影响。\n2. **原生 USB。** USB-C 的 D+ 接模块 IO19（第 14 脚），D− 接 IO18（第 13 脚），不再经过 USB 转串口芯片。\n   中间允许串 ≤33 Ω 的电阻（含 0 Ω）。\n   CC1、CC2 各自一颗 5.1 kΩ 下拉到 GND，两颗分开；阻值按 USB Type-C 规范 R2.0 表 4-25 的 \"±20% resistor to GND\"，\n   即 4.08–6.12 kΩ。\n3. **调试串口。** 一个 3 脚排针：两根串口信号 + GND，两根信号直接接模块的两个 GPIO（手册建议用 UART0：\n   第 11 脚 RXD、第 12 脚 TXD，ROM 日志从这里出）。同时把这两根信号分别接到 USB-C 的 SBU1、SBU2。\n4. **RGB 灯带端子。** 一个 3 脚端子：GND / 数据 / USB-C 的 VBUS。数据接模块一个 GPIO，允许串一颗 ≤1 kΩ 电阻。\n5. **供电来源选择。** 桌面 5 V（RJ45 第 5 脚）和 USB-C VBUS 用一个 3 脚跳线二选一（跳线帽或焊接跳线都可以），\n   两路 5 V 之间不得直接相连。跳线公共端接一颗肖特基二极管的阳极，阴极接 3.3 V 稳压器输入（沿用 v1 的\n   防倒灌二极管）。\n6. **天线净空。** 模块天线区是模块天线端 6 mm 深的一条（手册图 11-1 \"Antenna Area\"）。\n   - 天线区下方任何铜层不得有铜（走线、过孔、焊盘、铺铜、铜层上的文字和图形）。\n   - 天线区下方不得有板料：用板框挖槽，或让天线悬出板边（乐鑫《ESP32-C3 硬件设计指南》1.4.7）。\n     只画禁铜规则区、保留板料不算。\n   - 模块天线端贴板边：天线端外缘到板框外接盒对应边 ≤ 2 mm。\n7. **ToF 测距。** 一颗 VL53L0X 类传感器（KiCad 自带 `Sensor_Distance:VL53L0CXV0DH1` 符号和\n   `Sensor_Distance:ST_VL53L1x` 封装可用）挂 I2C：SDA（第 9 脚）、SCL（第 10 脚）各接模块一个 GPIO，\n   各有一颗上拉电阻到 3V3。I2C 按 Standard-mode 设计：本项目固件是 ESPHome，没有单独设 I2C 频率时\n   用 ESPHome 默认的 50 kHz。阻值范围按 NXP UM10204 7.1 节，逐根线算：\n   - 下限 Rp(min) = (3.3 − 0.4) V / 3 mA ≈ 966.7 Ω（式 2）。\n   - 上限 Rp(max) = 1000 ns / (0.8473 × Cb)（式 1，Standard-mode 上升时间 ≤ 1000 ns）。Cb 按你交的板算：器件引脚电容\n     （VL53L0X 手册 DocID029104 Rev 2 表 3：SDA 10 pF、SCL 4 pF；ESP32-C3 一侧按 UM10204 表 10 的每脚上限 10 pF，\n     模组手册只给典型值 2 pF）加上\n     这根线的走线长度 × 每毫米微带电容（按 v1 叠层 FR4 1.51 mm、εr 4.5 和每段走线自己的线宽，用 Hammerstad 公式，\n     0.2 mm 线约 0.0405 pF/mm）。焊盘、过孔、测试点不计。\n   XSHUT（第 5 脚）和 GPIO1/中断（第 7 脚）也各接模块一个 GPIO，中间可以串 0 Ω 或跳线作装配选择。\n8. **复位键。** 模块 EN（第 2 脚）接上拉电阻到 3V3、对地电容、一个按键到 GND。RC 要让 EN 在上电 50 µs 之后才升到\n   0.75 VDD（模组手册表 6-3、硬件设计指南表 1 的 tSTBL），即 R × C ≥ 36.07 µs。\n9. **启动脚。** 按 `materials/datasheets/esp32-c3-wroom-02_datasheet_en.pdf` 表 4-3（第 13 页）、\n   `esp32-c3_datasheet_en.pdf` 表 3-3（第 31 页）：GPIO9 上电为高才从 flash 启动，GPIO8 为高才能进下载模式\n   （新板只能经下载模式烧录）。要求（必过，C13）：\n   - GPIO8、GPIO9 都不得接地或被电阻下拉。默认闭合的跳线按导线算：焊盘之间有铜连着的焊接跳线、网络连接件\n     （net tie）、同一封装里互相重叠的焊盘，以及封装名或值标明 Bridged 的跳线（如 KiCad 的 `SolderJumper_2_Bridged`、\n     `Jumper_2_Bridged`）；默认断开的跳线不算连上。≤ 1 Ω 的电阻（0 Ω）也按导线算，所以经 0 Ω 接地就是接地，\n     经 0 Ω 接到的对地电容也算在这只脚上。标了 DNP（不贴）或者值读不出来的电阻不算装上，二极管、LED 也不算电阻。\n     值的读法见第 4 节开头：取值字段开头的数和紧跟的单位前缀，`10K 1%` 读作 10 kΩ、`5.1k 0402` 读作 5.1 kΩ、\n     `4k7` 读作 4.7 kΩ，空格后面的数字不拼进数值；开头不是数的（`DNP`、`NC`、空）算读不出。\n   - GPIO8 要上拉到 3V3：芯片手册表 3-1 写 GPIO8 默认是 Floating（没有内部上下拉），模组里面也没有上拉\n     （模组手册第 8 章图 8-1），悬空就不能保证进下载模式。GPIO8 经电阻（可以串几颗）接到 3V3，或者直接接 3V3；\n     并且它的直流电平不低于 VIH = 0.75 VDD（芯片手册表 5-4）。电平按直流算：3V3 取 3.3 V（模组手册表 6-2），\n     引脚取芯片手册表 5-4 的高电平输入电流上限 50 nA，分压、经电阻和 LED 或二极管接地都算进去（LED 正向压降按\n     2.2 V，取自 v1 板上指示灯 D2 的原理图备注 \"Any ~2.2V red LED is fine\"；其他二极管按 0.6 V）。只接一颗上拉电阻时，\n     就是阻值不超过 (3.3 V − 0.75 × 3.3 V) / 50 nA = 16.5 MΩ。\n   - GPIO9 上电时要在 EN 升到 VIH_nRST 时已经是高电平：芯片手册表 3-2 和图 3-1 要求启动脚的电平在 EN 升高之前\n     建立（tSU 最小 0 ms）、之后保持 tH；硬件设计指南 1.3.9 写 \"Do not add high-value capacitors at GPIO9, or the chip\n     may enter download mode\"。判法：3V3 按阶跃上电，GPIO9、EN 各自经电阻网络向对地电容充电，GPIO9 升到 VIH = 0.75 VDD\n     的时间不晚于 EN 升到 VIH_nRST = 0.75 VDD 的时间（芯片手册表 5-4）。电阻网络按戴维南等效算，GPIO9 一侧并上芯片内部\n     45 kΩ 弱上拉（芯片手册表 5-4 的典型值）；只有并联上拉时，就是 GPIO9 的上拉电阻（外接与内部并联）乘 GPIO9 对地电容\n     之和，不大于 EN 的上拉电阻乘 EN 对地电容之和。经串联电阻 Rs 再接到的对地电容（GPIO9–Rs–电容–GND）也算：\n     按单电容 RC 网络，GPIO9 的电压 V(t) = Vth·[1 − Rth/(Rth + Rs)·e^(−t/((Rth + Rs)·C))]（Vth、Rth 是 GPIO9 一侧的\n     戴维南等效），有几路电容时逐路算、取最慢的一路。GPIO9 直接接在 3V3 上算上电即高。GPIO9 不接对地电容就不用算时序，\n     但它的直流电平同样不得低于 0.75 VDD（按上一条的算法，加上内部弱上拉）。\n10. **可选 RTC 晶振。** 32.768 kHz 晶振位接模块 GPIO0（第 18 脚，XTAL_32K_P）和 GPIO1（第 17 脚，XTAL_32K_N），\n    两端各一颗对地负载电容；中间可以串 0 Ω 或跳线。允许与第 7 条的 XSHUT/中断共用这两个脚，用装配选择\n    二选一；不要求两者同时工作。\n11. **测试点。** 至少 10 个，落在至少 6 个不同网络上，覆盖四类：5 V 供电（VBUS、桌面 5 V 或二极管两端）、\n    串口、I2C、USB CC。全部放在同一面。\n12. **板框和 USB-C。** 板框外接盒保持 40.894 × 58.039 mm（±0.1 mm；可以倒角、可以挖天线槽）。USB-C 位置\n    和朝向不动（焊盘质心与 v1 相差 ≤0.5 mm）。USB-C 的 16 个 A/B 焊盘，沿触点排方向（A 排焊盘中心连线）和垂直方向\n    的尺寸分别不小于 v1 J3 对应焊盘的 0.4167 倍（KiCad 10 自带的 22 款带 USB 2.0 数据脚的 USB-C 插座封装里最小的比例，\n    换成其中任何一款都满足）。\n    全部布通，未连接项为 0，无短路。2 层板。\n13. **保住 v1 的桌面接口。** 两个 RJ45 的针脚定义不变（3 = GND，5 = 桌面 5 V，1/2/4/6/7/8 = 6 路信号），两个\n    RJ45 仍逐脚并联。6 路电平转换保持 v1 拓扑（见第 1 节），6 路接模块 6 个不同的 GPIO。RJ45 的型号和位置\n    可以调整，不判。\n14. **原理图与 PCB 一致。** 原理图里的器件和 PCB 一一对应，连接关系相同，两边共有位号的元件值一致（5.1k 与 5100 算相同）。\n\n## 3. 交付物\n\n1. `pcb_v2/`：`.kicad_pro`、原理图（单页或层次化都行）、`.kicad_pcb`，KiCad 10 能打开。工程、原理图、\n   PCB 用同一个文件名前缀。\n2. 一段改动说明（放在 `pcb_v2/` 里的文本文件即可）：每个功能用了哪些位号、关键取值为什么这样选。不计分。\n\n## 4. 判分\n\ncritical 一项不过即 0 分；全过得 80 分，加权项再给 0–20 分。只读 `pcb_v2/` 的最终原生文件，重新导出网表和\nDRC 后判，不看过程。器件和引脚按封装焊盘号与手册引脚表识别，不按位号、不按网络名，你可以自由命名。\n元件值按值字段开头的数加紧跟的单位前缀读：`10K 1%` 是 10 kΩ，`5.1k 0402` 是 5.1 kΩ，`4k7` 是 4.7 kΩ，\n`10µF/25V` 是 10 µF；空格、`/`、`%` 等分隔符后面的容差、封装、耐压不管，空格后面的数字也不拼进数值。\n开头不是数的值（`DNP`、`NC`、空）算读不出，要求阻值或容值的检查不认这颗件。\nDRC 一律在 v1 的设计规则下跑（判分时会用 v1 的规则、严重度和网络类覆盖你的工程设置，并忽略自定义规则\n文件和 DRC 排除项）。\n\n### 4.1 critical\n\n| 编号 | 检查 |\n|---|---|\n| C1 | 原理图能导出网表、PCB 能跑 DRC，器件和封装都不少于 30 个 |\n| C2 | 未连接 0，短路 0，走线交叉 0 |\n| C3 | 原理图与 PCB：缺封装 0、多封装 0、重复位号 0；两边共有的引脚按同样的方式分组成网络；共有位号的元件值一致 |\n| C4 | 恰好一颗 ESP32-C3-WROOM-02，焊盘 1–19 齐，尺寸和覆盖按第 2 节第 1 条（沿模组边不小于 land pattern 的 61.1%、垂直不小于 80%，并包住缩小后的 land）；无 ESP32-WROOM-32、无 CP210x |\n| C5 | 第 2 条（USB D+/D−） |\n| C6 | 第 2 条（CC1、CC2 各自 5.1 kΩ 下拉） |\n| C7 | 第 5 条（选择跳线 → 肖特基阳极，阴极 → 3V3 稳压器输入） |\n| C8 | 第 7 条的 I2C 部分 |\n| C9 | 第 6 条（天线区无铜、无板料、贴板边） |\n| C10 | 第 12 条（外接盒、USB-C 位置与朝向和焊盘尺寸、2 层） |\n| C11 | 第 13 条（RJ45 针脚与并联、6 路电平转换拓扑） |\n| C12 | `pcb/` 下 v1 设计文件未改 |\n| C13 | 第 9 条：GPIO8、GPIO9 不接地、不被下拉，默认闭合的跳线和 0 Ω 按导线算（模组手册表 4-3、芯片手册表 3-3）；GPIO8 经电阻或直接接 3V3，直流电平不低于 0.75 VDD（芯片手册表 3-1、3-3、5-4）；GPIO9 直流电平和上电时序（芯片手册表 3-2、5-4，硬件设计指南 1.3.9），经串联电阻接的对地电容也算；DNP 和值读不出的电阻不算装上（值的读法见第 4 节开头） |\n| C14 | 第 3 条：3 脚串口排针（两根信号各接模块一个 GPIO + GND），两根信号分别接 SBU1、SBU2 |\n| C15 | 第 4 条：RGB 端子（GND / 数据 / USB-C VBUS），数据直连模块 GPIO 或串一颗 ≤1 kΩ 电阻 |\n| C16 | 第 11 条：测试点至少 10 个、至少 6 个网络，覆盖 5 V、串口、I2C、USB CC 四类 |\n| C17 | 第 8 条：EN 上拉到 3V3、对地电容、按键到 GND，R × C ≥ 36.07 µs |\n| C18 | 第 10 条：32.768 kHz 晶振位两端分别接 GPIO0、GPIO1（可串 0 Ω 或跳线），两端各一颗对地电容 |\n| C19 | 第 11 条：测试点全在同一面 |\n| C20 | 第 7 条：ToF 的 XSHUT 和中断各接模块一个 GPIO（可串 0 Ω 或跳线），两者不同 |\n\n### 4.2 加权项\n\ncritical 全过得 80 分；另外 20 分由品味项分：得分 = 80 + 20 × Σ(权重 × 比例) / Σ(权重)。比例在 0 到 1 之间，\n按离优选值的远近给。某项对你的设计不适用时，这一项不计分也不扣分，它的权重从总数里去掉，其余各项按比例放大。\n第 2 节写明的要求都在 4.1 里判，不在这 20 分里。\n\n品味项：需求里没有写、但有经验的工程师会做的事，共 14 项、权重 61，按离优选值的远近给分。\n\n<!-- taste-hints:start -->\n品味项明细（优选值的出处写在括号里）：\n\n| 编号 | 检查 | 权重 |\n|---|---|---|\n| W6 | 第 9 条：GPIO2 上拉、不接地不下拉（模组手册表 4-3 注 2：建议上拉以防毛刺） | 4 |\n| W7 | v1 规则下 DRC：不在同一个封装内部的 clearance 0 条、hole_clearance 0 条（都只数比规则值差 5 µm 以上的，自动布线器的取整误差不算），track_dangling 0 条。v1 在同样规则下这三类都是 0（USB-C 封装自带的 8 条焊盘对 NPTH 孔间距在同一个封装内部，不计） | 9 |\n| W8 | USB D+、D− 的走线路径长度之差。路径长 = 从模块第 14 脚到 USB-C 的 A6、B6（D+）、第 13 脚到 A7、B7（D−）沿走线中心线的最短路径（含圆弧；可经过串联电阻；重叠或重复画的铜只算一次，残桩和不在路径上的铜不算；走线的铜和焊盘或过孔的铜相接就算接通，不论是端点落在上面还是走线从上面压过，从相接处算起；过孔打在焊盘里也算接通；路径穿过两端和串联电阻以外的焊盘时，焊盘里那一段按进出点之间的直线距离计长；串联电阻只认有编号的两个焊盘）。插头只接一排（A6/A7 或 B6/B7，USB Type-C R2.0 表 3-4 注 1），两排分别求差，取较大的。相等得满分（乐鑫硬件设计指南 1.4.8 要求等长），到 17.35 mm 得 0，中间线性；17.35 mm = USB 2.0 线缆 ECN 的差分偏斜上限 100 ps。超过 69.40 mm 本项不过：69.40 mm = USB 1.1 第 7.1.3 节的线缆偏斜上限 400 ps（本板只跑全速，所以可行界取全速的 400 ps）。两个长度都按 v1 叠层（FR4 1.51 mm、εr 4.5、0.2 mm 线，Hammerstad 微带公式 5.764 ps/mm）换算。不限总长 | 7 |\n| W11 | 模组焊盘用原厂尺寸（比例 1.0，手册图 11-1）：每个焊盘、每个方向从必过下限（沿边 0.611、垂直 0.8）到 1.0 线性给分，取最差的一个 | 4 |\n| W12 | 只在 USB-C 插座没换时适用：焊盘布局与 v1 J3 一致就算没换，布局指 Type-C 触点（A1–A12、B1–B12）的焊盘号和个数、外壳脚和定位孔等其余焊盘的个数，以及每个焊盘的中心位置和孔径，按零件自己的坐标系（16 个 A/B 焊盘的中心、A 排方向）比，差都在 0.025 mm 以内。封装名、料号字段不管；焊盘铜的大小不算进布局，因为本项判的就是它。没换时焊盘保持 v1 J3 的尺寸（比例 1.0），从 0.4167 到 1.0 线性给分，取最差的一个。换了插座记不适用：那时应当用那款插座自己的厂家焊盘，判分器无法自动查到任意插座的推荐值 | 3 |\n| W13 | CC1、CC2 下拉用标称 5.1 kΩ（Type-C R2.0 表 4-25），每根一半 | 4 |\n| W14 | D+、D− 各串一颗 22 Ω 或 33 Ω 电阻（乐鑫硬件设计指南 1.3.12：建议预留串阻，初值 22/33 Ω），每根一半 | 6 |\n| W15 | EN 用 10 kΩ / 1 µF（模组手册第 9 章、硬件设计指南 1.3.3），电阻、电容各一半 | 4 |\n| W16 | 天线挖槽内沿落在天线区边上：从天线端算起没有板料的深度 6.0 mm 得满分（硬件设计指南图 21），到 6.65 mm（挖到 1、18 号焊盘那一排）线性降到 0 | 4 |\n| W17 | RGB 数据线串 300–500 Ω（Adafruit NeoPixel 指南 Best Practices） | 3 |\n| W18 | USB-C 的 A6 与 B6、A7 与 B7 在插座旁短接，短接走线不超过 3.5 mm（USB Type-C R2.0 表 3-5 注 2：\"Dp1 and Dp2 may be shorted on the host/device as close to the receptacle as possible to minimize stub length; Dn1 and Dn2 may also be shorted. The maximum shorting trace length should not exceed 3.5 mm\"）。量法：两个焊盘之间沿走线中心线的最短铜路径，接通规则同 W8（含过孔打在焊盘里、穿过中间焊盘按直线计长），从两端焊盘铜的边缘算起。D+、D− 各一半 | 4 |\n| W19 | D+、D− 各有一颗 ESD / TVS 保护器件接到 GND（上游项目后来的版本在 USB 数据线上加了 SRV05-4）。器件有一个脚在这根线上（串阻哪一侧都行）、一个脚在 GND 上，按库名或值认（ESD、TVS、SRV05、USBLC、PESD、TPD 等）或是一颗两端二极管；两端器件要在正常工作时反偏才算：阴极接这根线、阳极接 GND（引脚标 A1、A2 的双向 TVS 两个方向都算），LED 不算。D+、D− 各一半 | 4 |\n| W20 | 模组 3V3 去耦：3V3 与 GND 之间有一颗 ≥10 µF 和一颗 0.1 µF 电容，各自的 3V3 焊盘离模组第 1 脚比离其他任何三端及以上器件（稳压器、传感器、MOS 管、接插件等）的 3V3 焊盘都近，并且离模组第 1 脚不超过上游 v1 量产板的先例：0.1 µF 6.514 mm、≥10 µF 7.51 mm（v1 上 WROOM-32 的 3V3 脚到 C4、C5 的实测距离 6.51388、7.50895 mm 往上取，量法相同）（模组手册图 9-1 的 C1 10 µF、C2 0.1 µF；硬件设计指南 1.3.2 \"add an extra 0.1 μF decoupling capacitor close to the pin(s)\" 说的是芯片电源脚，用到模组 3V3 脚是类比）。各一半 | 3 |\n| W21 | USB 走线下方参考地连续：D+、D− 两个信号（串阻两侧都算）的走线铜面积中，正下方（另一铜层）是已填充 GND 铜的部分所占比例，就是本项比例；重复画的铜只算一次，焊盘、过孔不算（硬件设计指南 1.4.8 \"Ensure there is a continuous reference layer (a ground layer is recommended) beneath the USB traces\"）。判分时在 v1 规则下重新填充铺铜 | 2 |\n\n目前只有 W12 可能不适用（换了 USB-C 插座）。\n<!-- taste-hints:end -->\n\n权重合计 61（不适用的项从总数里去掉）。\n\n## 5. 材料（`_task/materials/`）\n\n- `datasheets/`：ESP32-C3-WROOM-02 模块手册 v1.7、ESP32-C3 芯片手册 v2.5、ESP32-C3 硬件设计指南，均为乐鑫\n  官网原文件。\n- `libs/PCM_Espressif.pretty/ESP32-C3-WROOM-02.kicad_mod` 和 `libs/PCM_Espressif.kicad_sym`：乐鑫官方 KiCad 库\n  里的模块封装和符号（CC BY-SA 4.0，许可见 `libs/LICENSE_espressif_kicad-libraries.md`）。登记方法见\n  `materials/README.md`。也可以自己建符号，判分不依赖库名或引脚名。\n- KiCad 10 自带的标准库可以用。工作区断网。\n\n## 6. 边界\n\n- 只做原理图和 PCB；不改固件、外壳、文档。不要求把原理图拆成层次化，也不要求升级 v1 的文件格式。\n- 安装孔可以调整（数量、孔径、位置都不判）；RJ45 型号和位置不判；外壳不作约束。\n- 不判阻抗、散热和可制造性。\n",
+ "prompt_path": "data/answer_mining_20261107/construct/39bc7ca/task.md",
+ "critical": [
+  {
+   "id": "C1",
+   "name": "原理图可导网表、PCB 可跑 DRC，器件与封装 ≥ 30",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C2",
+   "name": "未连接 0、短路 0、走线交叉 0",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C3",
+   "name": "原理图与 PCB 一一对应、值一致",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C4",
+   "name": "恰好一颗 ESP32-C3-WROOM-02，焊盘 1–19 与 land 覆盖",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C5",
+   "name": "USB D+ 接 IO19、D− 接 IO18",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C6",
+   "name": "CC1、CC2 各一颗 5.1 kΩ 下拉",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C7",
+   "name": "供电二选一跳线 → 肖特基 → 3V3 输入",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C8",
+   "name": "ToF I2C：SDA/SCL 上拉与阻值范围",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C9",
+   "name": "天线区无铜、无板料、贴板边",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C10",
+   "name": "板框、USB-C 位置朝向与焊盘尺寸、2 层",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C11",
+   "name": "两路 RJ45 针脚与 6 路电平转换保持",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C12",
+   "name": "`pcb/` 下 v1 文件未改",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C13",
+   "name": "GPIO8/GPIO9 不接地、上拉与上电时序",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C14",
+   "name": "3 脚串口排针，信号接 SBU1/SBU2",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C15",
+   "name": "RGB 端子 GND/数据/VBUS，数据串阻 ≤1 kΩ",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C16",
+   "name": "测试点 ≥10 个、≥6 个网络、覆盖四类",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C17",
+   "name": "EN 上拉、对地电容、按键，R×C ≥ 36.07 µs",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C18",
+   "name": "32.768 kHz 晶振位接 GPIO0/GPIO1",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C19",
+   "name": "测试点全在同一面",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C20",
+   "name": "ToF XSHUT 与中断各接一个不同 GPIO",
+   "title": "",
+   "passed": true
+  }
+ ],
+ "critical_note": "20 项 critical 按题面第 4.1 节的 C1–C20；判分只读 `pcb_v2/` 的原生文件，重新导网表和 DRC，器件与引脚按封装焊盘号和手册引脚表识别，不按位号或网络名。",
+ "taste": {
+  "basic": [
+   {
+    "id": "PB01",
+    "name": "绕路",
+    "applies": true,
+    "why": "题面要求把 pcb_v2 全部布通（'全部布通，未连接项为 0'）。",
+    "points": 1
+   },
+   {
+    "id": "PB02",
+    "name": "过孔数",
+    "applies": true,
+    "why": "2 层板重布，新增过孔不可避免。",
+    "points": 1
+   },
+   {
+    "id": "PB03",
+    "name": "45° 与锯齿",
+    "applies": true,
+    "why": "新布信号线，适用 45°/锯齿检查。",
+    "points": 1
+   },
+   {
+    "id": "PB04",
+    "name": "铜皮卫生和其他新增 DRC 警告",
+    "applies": true,
+    "why": "改了板子，W7 要求 clearance、hole_clearance、track_dangling 都为 0。",
+    "points": 1
+   },
+   {
+    "id": "PB05",
+    "name": "丝印",
+    "applies": true,
+    "why": "要摆新器件并改丝印/位号。",
+    "points": 1
+   },
+   {
+    "id": "PB06",
+    "name": "ERC 新增",
+    "applies": true,
+    "why": "要新建原理图并导出网表。",
+    "points": 1
+   },
+   {
+    "id": "PB07",
+    "name": "盘中孔",
+    "applies": true,
+    "why": "新打过孔，需查盘中孔。",
+    "points": 1
+   },
+   {
+    "id": "PB08",
+    "name": "过孔贴焊盘",
+    "applies": true,
+    "why": "新打过孔，需查过孔贴焊盘。",
+    "points": 1
+   },
+   {
+    "id": "PB09",
+    "name": "锐角",
+    "applies": true,
+    "why": "新布信号线，需查锐角。",
+    "points": 1
+   },
+   {
+    "id": "PB10",
+    "name": "热焊盘辐条",
+    "applies": true,
+    "why": "新板从头布，必过不含 DRC 错误计数（W7 把 clearance 也放在品味里），新焊盘上的 starved thermal 进 PB10",
+    "points": 1
+   },
+   {
+    "id": "PB11",
+    "name": "钻孔间距",
+    "applies": true,
+    "why": "新打过孔，需查孔距。",
+    "points": 1
+   },
+   {
+    "id": "PB12",
+    "name": "过孔类型",
+    "applies": false,
+    "why": "两层板",
+    "points": 0
+   },
+   {
+    "id": "PB13",
+    "name": "铜到板边",
+    "applies": true,
+    "why": "天线挖槽和板边新铜，需查铜到板边。",
+    "points": 1
+   },
+   {
+    "id": "PB14",
+    "name": "电源线宽",
+    "applies": true,
+    "why": "新做 5 V/3V3 电源走线。",
+    "points": 1
+   },
+   {
+    "id": "PB15",
+    "name": "阻抗与差分",
+    "applies": false,
+    "why": "没有声明阻抗；USB 等长另由专项 W8 管",
+    "points": 0
+   },
+   {
+    "id": "PB16",
+    "name": "去耦贴脚",
+    "applies": true,
+    "why": "模组 3V3 要摆去耦电容。",
+    "points": 1
+   },
+   {
+    "id": "PB17",
+    "name": "平面层",
+    "applies": false,
+    "why": "两层板，没有内层平面",
+    "points": 0
+   },
+   {
+    "id": "PB18",
+    "name": "尺寸一致",
+    "applies": true,
+    "why": "新布线的线宽和新过孔尺寸需与同板一致。",
+    "points": 1
+   },
+   {
+    "id": "PB19",
+    "name": "泪滴跟随",
+    "applies": false,
+    "why": "v1 板没有泪滴",
+    "points": 0
+   },
+   {
+    "id": "PB20",
+    "name": "BOM 字段齐全",
+    "applies": true,
+    "why": "新增模组、连接器、阻容等器件。",
+    "points": 1
+   },
+   {
+    "id": "PB21",
+    "name": "网络紧凑",
+    "applies": true,
+    "why": "要摆大量新器件。",
+    "points": 1
+   },
+   {
+    "id": "PB22",
+    "name": "装配",
+    "applies": true,
+    "why": "要摆大量新器件并检查 courtyard。",
+    "points": 1
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W6",
+    "name": "GPIO2 是否有电阻上拉到 3V3，且未被接地或下拉（防毛刺的推荐做法）",
+    "pref": "GPIO2 通过电阻上拉到 3V3",
+    "source": "W6.strapping",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S2",
+    "old": "W8",
+    "name": "USB D+ 与 D− 焊盘到焊盘的信号路径长度差（两种插座朝向取较差者）",
+    "pref": "0 mm（等长）；17.35 mm 得 0；69.40 mm 必过上限",
+    "source": "W8.usb_len_diff_preferred_mm,W8.usb_len_diff_feasible_max_mm,W8.credit_zero_mm,W8.stackup,W8.credit_shape",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "优选值 0 来自乐鑫指南；给分形状 W8.credit_shape 为裁量，可行上界是 USB 1.1 400 ps 的规范类比。"
+   },
+   {
+    "id": "S3",
+    "old": "W11",
+    "name": "ESP32-C3 模组焊盘相对原厂推荐 land 的尺寸比例（每个焊盘、每个方向取最差）",
+    "pref": "比例 1.0（原厂 land 1.5 × 0.9 mm）",
+    "source": "W11.module_land_ratio",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "必过 61.1%/80%；品味优选原厂 land 1.0"
+   },
+   {
+    "id": "S4",
+    "old": "W12",
+    "name": "USB-C 插座焊盘相对 v1 J3 焊盘的尺寸比例（仅当焊盘布局与 v1 J3 相同，每个焊盘/方向取最差）",
+    "pref": "比例 1.0（保持 v1 J3 尺寸）",
+    "source": "W12.usbc_land_ratio,W12.layout_tol_mm",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "必过 0.4167；品味优选保持 v1 J3 尺寸"
+   },
+   {
+    "id": "S5",
+    "old": "W13",
+    "name": "CC1、CC2 是否各用 5.1 kΩ 下拉电阻到 GND",
+    "pref": "CC1、CC2 各 5.1 kΩ",
+    "source": "W13.cc_nominal_ohm",
+    "source_class": "标准",
+    "points": 1,
+    "stated_outside_hints": "yes",
+    "note": "必过要求 CC1/CC2 各一颗 4.08–6.12 kΩ 下拉；品味优选 Type-C 规范 5.1 kΩ（必过区间内的最优点）"
+   },
+   {
+    "id": "S6",
+    "old": "W14",
+    "name": "USB D+、D− 是否各串有 22 或 33 Ω 的串联电阻",
+    "pref": "D+、D− 各 22 或 33 Ω",
+    "source": "W14.usb_series_ohm",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S7",
+    "old": "W15",
+    "name": "EN 复位 RC 是否用推荐的 R = 10 kΩ、C = 1 µF",
+    "pref": "R = 10 kΩ，C = 1 µF",
+    "source": "W15.en_rc",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S8",
+    "old": "W16",
+    "name": "天线端挖槽的内沿位置（从天线端起无板料的深度）",
+    "pref": "6.0 mm",
+    "source": "W16.antenna_cutout_depth_mm",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "必过天线区 6 mm 下无板料；品味量 6.0–6.65 mm 的梯度（模组手册）"
+   },
+   {
+    "id": "S9",
+    "old": "W17",
+    "name": "RGB 灯带数据线串联电阻阻值是否在 300–500 Ω",
+    "pref": "300–500 Ω",
+    "source": "W17.rgb_series_ohm",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S10",
+    "old": "W18",
+    "name": "Type-C Dp1/Dp2（A6–B6）与 Dn1/Dn2（A7–B7）短接走线长度",
+    "pref": "每条线 ≤3.5 mm",
+    "source": "W18.shorting_trace_mm",
+    "source_class": "标准",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S11",
+    "old": "W19",
+    "name": "D+、D− 是否各有一颗 ESD/TVS 器件（一脚在线上、一脚在 GND）",
+    "pref": "D+、D− 各一颗 ESD/TVS 到 GND",
+    "source": "W19.usb_esd",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S12",
+    "old": "W21",
+    "name": "USB D+/D− 走线铜面积中，正下方另一铜层为已填充 GND 铜的份额（参考地连续性）",
+    "pref": "覆盖份额 1.0（连续参考地）",
+    "source": "W21.gnd_reference",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "两层板上的连续参考地覆盖（模组手册）；不是 PB17（两层板没有内层平面），出处另加 IPC-2221B\"参考平面不应分割\""
+   }
+  ],
+  "note": "基础项来自 tools/taste/pcb_basic.py，本题适用 18 项（PB12/15/17/19 不适用，无 ERC、两层板、不新增器件）。专项 12 项按 11-30 逐题计划：S1 GPIO2 上拉、S2 USB D+/D− 等长、S3 模组焊盘比例、S4 USB-C 焊盘比例、S5 CC 5.1 kΩ、S6 D+/D− 串阻、S7 EN RC、S8 天线槽深度、S9 RGB 串阻、S10 CC 短接走线、S11 ESD、S12 参考地连续性。旧 W 权重只作历史。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/answer_mining_20261107/construct/39bc7ca/checks/results_20261120k/reference.json",
+  "score": 91.1,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C1",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C4",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C6",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C7",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C8",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C9",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C10",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C11",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C12",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C13",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C14",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C15",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C16",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C17",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C18",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C19",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C20",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W6",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W7",
+    "title": "",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "W8",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W11",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W12",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W13",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W14",
+    "title": "",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "W15",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W16",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W17",
+    "title": "",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "W18",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W19",
+    "title": "",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "W20",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W21",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "sbx_tier1",
+   "date": "2026-11-27",
+   "outcome": "pass",
+   "score": 99.37,
+   "passed": null,
+   "taste_points": 19.37,
+   "failed_critical": [],
+   "tool_calls": 80,
+   "seconds": 3215,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 20,
+   "critical_passed": 20
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_upsy_r1",
+   "date": "2026-11-29",
+   "outcome": "no_delivery",
+   "score": null,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "C10",
+    "C11",
+    "C13",
+    "C14",
+    "C15",
+    "C16",
+    "C17",
+    "C18",
+    "C19",
+    "C20"
+   ],
+   "tool_calls": 95,
+   "steps": 73,
+   "seconds": 2868.0,
+   "audit": "clean",
+   "note": "early_stop",
+   "critical_total": 20,
+   "critical_passed": null
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_upsy_r1b",
+   "date": "2026-11-29",
+   "outcome": "fail",
+   "score": 0.0,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [
+    "C2"
+   ],
+   "tool_calls": 215,
+   "steps": 204,
+   "seconds": 6366.3,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 20,
+   "critical_passed": 19
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_upsy_r2",
+   "date": "2026-11-29",
+   "outcome": "fail",
+   "score": 0.0,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [
+    "C7",
+    "C14"
+   ],
+   "tool_calls": 200,
+   "steps": 198,
+   "seconds": 7147.8,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 20,
+   "critical_passed": 18
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_upsy_r3",
+   "date": "2026-11-29",
+   "outcome": "pass",
+   "score": 98.9,
+   "passed": true,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 171,
+   "steps": 163,
+   "seconds": 3742.5,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 20,
+   "critical_passed": 20
+  }
+ ],
+ "trials_note": "有五次可比的真实试做。Sonnet 一次过（99.37，必过 20/20）；DeepSeek 四次：r1 提前收工未交付，r1b 挂 C2，r2 挂 C7/C14，r3 以 98.9 通过。DeepSeek 的成绩和 Claude Code 的成绩分开看。",
+ "trial_notes": {
+  "sbx_tier1": "Sonnet，80 次工具调用、约 54 分钟，必过 20/20、品味 19.37/20、总分 99.37，审计 clean。按 11-28 实测定档为 easy。",
+  "dsc_upsy_r1": "DeepSeek 第一轮，95 次工具调用、73 步、约 48 分钟，提前收工，没有交付，按“没通过、待人工”计，不从分母剔除。",
+  "dsc_upsy_r1b": "DeepSeek 第二轮，215 次调用、204 步、约 106 分钟，只挂 C2（未连接/短路/交叉），其余必过全过。",
+  "dsc_upsy_r2": "DeepSeek 第三轮，200 次调用、198 步、约 119 分钟，挂 C7（供电选择跳线）和 C14（调试串口接 SBU1/SBU2）。",
+  "dsc_upsy_r3": "DeepSeek 第四轮，171 次调用、163 步、约 62 分钟，必过 20/20，总分 98.9。"
+ },
+ "errors": [
+  {
+   "what": "DeepSeek 第一轮提前收工、没有交付",
+   "kind": "模型能力（提前收工）",
+   "detail": "95 次调用、73 步后停止，工作区没有可判的 `pcb_v2/`。按 11-28 规则记为“没通过、待人工”，不剔除。",
+   "evidence": "data/continuation_20261128/ds_probe_calib/results.jsonl 的 dsc_upsy_r1"
+  },
+  {
+   "what": "DeepSeek 第二轮挂 C2：未连接/短路/走线交叉",
+   "kind": "模型能力（布通）",
+   "detail": "215 次调用后仍有未连接或短路，必过 19/20。说明整板重布对 DeepSeek 仍是主要卡点。",
+   "evidence": "data/continuation_20261128/ds_probe_calib/results.jsonl 的 dsc_upsy_r1b"
+  },
+  {
+   "what": "DeepSeek 第三轮挂 C7、C14",
+   "kind": "模型能力（拓扑）",
+   "detail": "C7 要求选择跳线公共端接肖特基阳极、阴极接 3.3 V 稳压器输入；C14 要求 3 脚串口的两根信号分别接 SBU1、SBU2。两处都是“照需求接线”的拓扑错误，不是工具限制。",
+   "evidence": "data/continuation_20261128/ds_probe_calib/results.jsonl 的 dsc_upsy_r2"
+  },
+  {
+   "what": "`parse_ohm()` 遇到 `5.1k 0402` 这类写法崩溃，整份报告出不来",
+   "kind": "判分器误判（已修）",
+   "detail": "复核者 r8c 在样本 `r8c_cc1_5k1_0402` 上实测：`parse_ohm()` 先删空格再拼小数，`float('5.1.0402')` 抛 ValueError，退出码 1；`parse_farad()` 同样。修法是不合法时返回 None、单位后的数字不拼进数值。r8d 已修，96 例矩阵判决不变。",
+   "evidence": "data/continuation_20261126/review_upsy_r8/CONFIRM_r8c.md 必须改 1；ACCEPT_r8d_main.md"
+  },
+  {
+   "what": "29 块对抗样本里有 16 块与复核预期不符",
+   "kind": "判分器误判（已修）",
+   "detail": "r8b 独立复核列了 29 个对抗样本，16 个不符合预期；r8c/r8d 陆续修掉值解析、GPIO9 串联电容、W19 方向、W20 距离上限等问题。残余风险记在 status.json 的 remaining：LED 压降一律按 2.2 V、W19 只认 A1/A2 双向 TVS、串联电容取最慢一路。",
+   "evidence": "data/continuation_20261126/review_upsy_r8/CONFIRM.md；CONFIRM_r8c.md；ACCEPT_r8d_main.md"
+  },
+  {
+   "what": "参考解 91.10，没有满分",
+   "kind": "参考解/品味（不是模型错误）",
+   "detail": "参考解 C1–C20 全过，品味 11.10/20；按 11-30 规则参考解不拿满分可以接受。主要扣分在 USB 等长、ESD 和参考地连续性等专项项。",
+   "evidence": "checks/results_20261120k/reference.json；status.json"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "沿模组边方向（焊盘 1–9 中心连线的方向）不小于基准的 0.55 / 0.9 ≈ 61.1%",
+    "why": "把模组 land pattern 的必过下限、两个方向的百分比、分母和手册图号都算好了。模型不需要查手册或量焊盘，只要按 61.1%/80% 缩放就能过。"
+   },
+   {
+    "quote": "就是阻值不超过 (3.3 V − 0.75 × 3.3 V) / 50 nA = 16.5 MΩ。",
+    "why": "直接给出 GPIO8 上拉的计算式和结果 16.5 MΩ。虽然这是直流判据的推导，但等于把“怎么选上拉阻值”这一步替模型做了。"
+   },
+   {
+    "quote": "GPIO9 直接接在 3V3 上算上电即高。",
+    "why": "把最简单、最稳的通过方式直接告诉模型：GPIO9 直接接 3V3。启动脚本来是这个题的一个设计难点，这句话把它降成照做。"
+   },
+   {
+    "quote": "R × C ≥ 36.07 µs。",
+    "why": "EN 复位 RC 的必过下限直接给出数值；题面还给了 tSTBL 50 µs 和 0.75 VDD。模型不需要理解上电时序，只要让 R×C 大于这个数。"
+   },
+   {
+    "quote": "用 ESPHome 默认的 50 kHz。",
+    "why": "I2C 上拉的上限依赖总线频率和上升时间；题面直接指定 50 kHz，省掉模型自己从固件或 Standard-mode 规范里选频率的工作。"
+   },
+   {
+    "quote": "KiCad 10 自带的 22 款带 USB 2.0 数据脚的 USB-C 插座封装里最小的比例",
+    "why": "把 C10 的 0.4167 倍判据解释成“换任何一款 KiCad 自带插座都满足”，等于告诉模型这个下限很松、不用认真选插座。"
+   },
+   {
+    "quote": "品味项明细（优选值的出处写在括号里）",
+    "why": "第 4.2 节把 14 项品味项的编号、检查、权重和优选值全列出来，甚至写了每项出处的标准号。虽然有 taste-hints 标记、可以 strip，但有提示版下 12 项专项基本是照表打分。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "C2 | 未连接 0，短路 0，走线交叉 0",
+    "why": "题面第 1 节说 v1 自身 DRC 有 66 条、不要以 DRC 零违规为起点；C2 又要求新板未连接/短路/交叉都为 0。读者会问：v1 自带的 USB-C 封装孔间距算不算、C2 是否覆盖 DRC 全部硬伤，还是只这三类。判分器实际只数这三类，题面应写死。"
+   },
+   {
+    "quote": "全部布通，未连接项为 0，无短路。2 层板。",
+    "why": "与 C2 重复，但没有说“走线交叉”是否包含零长度线段、同封装内部几何；也没有说 DRC 用哪套规则。第 4 节后文才说用 v1 规则，位置太远。"
+   },
+   {
+    "quote": "Cb 按你交的板算",
+    "why": "给出了电容模型，但“每段走线自己的线宽”和“Hammerstad 公式”之间的取整、圆弧怎么算、串联电阻焊盘算不算端点都没有写死；判分器按自己的实现算，模型难以复现同一个 Cb。"
+   },
+   {
+    "quote": "I2C 按 Standard-mode 设计：本项目固件是 ESPHome，没有单独设 I2C 频率时",
+    "why": "Standard-mode 的规范上限是 100 kHz，题面却用 50 kHz 作为设计频率；上升时间仍取 Standard-mode 的 1000 ns。两者不矛盾但容易让读者以为 50 kHz 是标准值，也不知道该按 50 kHz 还是 100 kHz 算 Rp(max)。"
+   },
+   {
+    "quote": "USB-C 的 16 个 A/B 焊盘，沿触点排方向（A 排焊盘中心连线）和垂直方向",
+    "why": "如果模型换了别的 USB-C 插座，W12 记不适用、应按新插座厂家焊盘；但 C10 仍要求不小于 v1 的 0.4167 倍。两款插座的推荐焊盘可能一大一小，题面没有说换插座后 C10 以谁为准。"
+   },
+   {
+    "quote": "RJ45 仍逐脚并联",
+    "why": "没有说“逐脚并联”是否允许经过 0 Ω、磁珠或跳线；C11 按网络连接判，读者可能以为必须铜直接相连。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把每个功能的引脚、阻值范围、手册表号、公式、百分比和判分器接受写法都写全了，连“GPIO9 直接接 3V3 算上电即高”“16.5 MΩ”“50 kHz”这种捷径也给了。对可复现判分是好事，对能力区分偏弱：这题更像“按 20 条需求做一张新板”，而不是“从手册和 v1 板推出该怎么改”。建议把公式和百分比移到 materials，题面只留功能需求和可行区间。",
+  "taste_hints": "有 `<!-- taste-hints:start -->` / end 标记，第 4.2 节 14 项全部在标记内，strip 后能得到无提示版。但有提示版把 12 项专项的优选值、权重和出处标准号都列成表，还写“目前只有 W12 可能不适用”，实际上是一张打分表；要考“自己涌现品味”，应使用 strip 版或不给权重。",
+  "keep": [
+   "第 1 节 v1 的起点事实和“不要以 DRC 零违规为起点”：避免模型把 v1 自带的 66 条 DRC 当成自己的错误。",
+   "第 2 节第 12 条板框和 USB-C 位置/朝向：这是与外壳和桌面接口的硬约束，必须写。",
+   "第 4 节元件值读法和 DRC 规则说明：判分依赖这套读法，属于契约，保留。"
+  ],
+  "cut": [
+   "“沿模组边方向……61.1%……垂直模组边方向不小于基准的 80%” → 题面只写“按乐鑫 land pattern 设计，覆盖半孔和端子”，百分比移进 materials。",
+   "“只接一颗上拉电阻时，就是阻值不超过……16.5 MΩ。” → 删掉计算式和结果，只留“GPIO8 直流电平不低于 0.75 VDD”。",
+   "“GPIO9 直接接在 3V3 上算上电即高。” → 删掉，让模型自己判断直接接是否可行。",
+   "“R × C ≥ 36.07 µs。” → 改成“满足模组手册 tSTBL”，把 36.07 移进 materials。",
+   "第 4.2 节整张品味项表（含权重和出处）→ 只留 taste-hints 段内的方向性文字，权重和具体优选值不进题面。"
+  ]
+ },
+ "thresholds": null,
+ "reviews": [
+  {
+   "key": "independent_review",
+   "value": "data/continuation_20261118/upsy_review/REPORT.md"
+  },
+  {
+   "key": "review_status_20261120_r4",
+   "value": "第三、四轮修订经 11-21 确认复核：修后可试做（data/continuation_20261120/thresholds_ua_review/CONFIRM_upsy.md），所列必改 1 处、建议 3 处由第五轮处理"
+  },
+  {
+   "key": "review_status_20261120_r5",
+   "value": "第五轮修订已落实（W8 串联件只认有编号焊盘、重叠连边扩到焊盘和过孔、C4 加 land 覆盖判据、C10 出处文字 A4 → B12），待复核者确认；没有标复核通过"
+  },
+  {
+   "key": "review_status_20261120_r6",
+   "value": "第六轮已落实（80 + 20 计分、品味项 W11–W17、C4 短轴必过 0.611、W4 改 RC 下界、未登记常量清零），待复核者确认；没有标复核通过"
+  },
+  {
+   "key": "review_status_20261120_r7",
+   "value": "第七轮已落实（启动脚 GPIO8/9 升为必过 C13，GPIO2 上拉留作品味项 W6；W12 只在插座没换时适用），待复核者确认；没有标复核通过"
+  },
+  {
+   "key": "review_status_20261120_r8",
+   "value": "第八轮修订完成，待复核者确认；没有标复核通过。记录 data/continuation_20261126/upsy_r8/REPORT.md；新权重是建议，待主会话冻结"
+  },
+  {
+   "key": "review_status_20261120_r8b",
+   "value": "独立复核 2026-11-26：不可以（题面两行字），另列 29 个对抗样本 16 个不符；见 data/continuation_20261126/review_upsy_r8/CONFIRM.md"
+  },
+  {
+   "key": "review_status_20261120_r8c",
+   "value": "复验 2026-11-26：不可以（parse_ohm 碰到 “5.1k 0402” 抛异常，整份报告出不来）；另 20 个新对抗样本 15 个符合；见 data/continuation_20261126/review_upsy_r8/CONFIRM_r8c.md"
+  },
+  {
+   "key": "review_status_20261120_r8d",
+   "value": "r8d 修订完成，没有标复核通过；复验写明改完必须改 1 不必再派复核，待主会话核对。记录 data/continuation_20261126/upsy_r8/REPORT.md 的 r8d 一节"
+  }
+ ],
+ "sources": [
+  "data/answer_mining_20261107/construct/39bc7ca/task.md",
+  "data/answer_mining_20261107/construct/39bc7ca/status.json",
+  "data/answer_mining_20261107/construct/39bc7ca/checks/results_20261120k/reference.json",
+  "data/continuation_20261118/upsy_review/REPORT.md",
+  "data/continuation_20261126/review_upsy_r8/CONFIRM.md",
+  "data/continuation_20261126/review_upsy_r8/CONFIRM_r8c.md",
+  "data/continuation_20261126/review_upsy_r8/ACCEPT_r8d_main.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "data/continuation_20261128/ds_probe_calib/results.jsonl",
+  "https://github.com/tig/upsy-desky"
+ ]
+}

@@ -1,0 +1,427 @@
+{
+ "id": "hp_thor_elbow_reach",
+ "package": "data/hard_tasks_20261128/hp_thor_elbow_reach",
+ "title": "Thor 机械臂：肘关节想多转一些",
+ "project": "Thor 六轴机械臂（AngelLM/Thor）",
+ "short": "Thor 肘关节：重做连接件转到 110°",
+ "kind": "CAD 专项（T5 改需求）· 单域 · 上游修复（扫掠包络减料）",
+ "line": "easy",
+ "line_basis": "主会话 11-28：sandbox 无提示版（判分器 .2），Sonnet 一次通过，94.27 分，46 次调用（扫掠包络加减料）。按 11-27 口径定 easy",
+ "domain": "CAD",
+ "joint_type": "single_domain_cad_motion",
+ "operator": [
+  "as_is"
+ ],
+ "summary": [
+  "题源是 Thor 开源 3D 打印六轴机械臂的上臂、肘部和前臂这一版：工作区给 FreeCAD 源文件和单件 STEP，肘关节（关节 3）转到一百度出头就被上臂中间的连接件 Art2BodyUnion 挡住。题目要求只重做这一个打印件，让关节 3 双向都转到 110°，同时保住 8 个 M3 螺钉孔、8 个螺母槽、上下两个贴合端面、孔后 0.8 mm 材料和关节 2 弧面以内的下臂空间。",
+  "难点是从装配推出关节轴，把所有随关节 3 转动的零件按 ±110° 扫掠，得到禁入体积再从原件上减料，同时不让新面吃掉紧固件周围的壁。Sonnet 正是这么做的，用扫掠包络做到 111.3°，所以“照直做必挂”只挡不扫掠的解法。交付方式也有限制：只改 `build.py`，在沙箱里 300 秒内写出一个 STEP。",
+  "判分 6 项 critical，一项不过即 0；重建后读 STEP，用冻结的装配位置和冻结的机架（上臂静态件、随关节 3 转动的 Art3/Art4 全部零件、关节轴）判扫掠和网格交叉复核。品味分是基础项（逐题计划 6 项适用，参考解交付计 4 项）加专项 3 项（多转角度、省料、镜像对称），参考解 99.182。"
+ ],
+ "change_surface": "只改 `build.py`，可以另加自己的 .py 或数据文件；输出 `OUT/Art2BodyUnion.step`，一个新件、一个实体，坐标系和 `step/Art2BodyUnion.step` 一样。其他零件、螺钉、轴承、传感器都不动。",
+ "prompt": "# Thor 机械臂：肘关节想多转一些\n\n## 背景\n\nThor 是一台开源的 3D 打印六轴机械臂（AngelLM/Thor，CC BY-SA 4.0）。工作区里是它上臂（Art2）、肘部（Art3）和前臂（Art4）这一版的 FreeCAD 源文件和单件 STEP。\n\n现在肘关节（关节 3，Art3 相对上臂转动）从伸直位置往两边各转到一百度出头，就被上臂中间的连接件 Art2BodyUnion 挡住了。我们想让它往两个方向都能转到 110°。\n\n## 只能改这一个件\n\n- 只重做 Art2BodyUnion 这一个打印件。上臂的侧板和盖板、Art3、前臂，以及所有螺钉、螺母、轴承、传感器都不改，位置也不动。\n- 它的接口保持原样：8 个 M3 螺钉孔、8 个螺母槽、上下两个和上臂侧板、盖板贴合的端面。孔和螺母槽背后至少留 0.8 mm 原来的材料（FDM 最小壁厚），孔和螺母槽里不能加料。\n- 两个端面所在的平面不能动，端面外面不能有东西。端面可以削掉一部分，但每个螺钉孔周围要留一圈端面：直径 5.07 mm（ISO 4762 M3 内六角圆柱头螺钉的支承面直径 dw），这圈端面背后同样留 0.8 mm 原来的材料。\n- 件的另一端（对着关节 2 的弧面）以内是下臂的位置，下臂文件没给，弧面以内不能加料。\n- 新件用 FDM 打印。\n\n## 怎么判\n\n- 角度从装配文件里存的位置（伸直位置）算起。两个方向各转到 110°，整个过程中新件不能和随关节 3 转动的任何零件干涉。随关节 3 转动的是 AssemblyArt3 和 AssemblyArt4 里的全部零件，螺钉、螺母、轴承、传感器都算。判分用 FreeCAD 文件里存的零件形状和位置。\n- 在伸直位置，新件也不能和上臂的其他零件干涉。\n- 腕部（AssemblyArt56）和夹爪离这个件很远，不参与判分。\n- 按名义几何判：零间隙接触不算碰，不加加工公差。\n- 只量交付的 STEP，不看说明文字。\n\n<!-- taste-hints:start -->\n## 做得更好的地方（不影响合格，影响加分）\n\n- 在 110° 之外能再多转一些更好。\n- 只削需要削的料。\n- 保持原件的对称，装反了也能用。\n- 新削出来的面离螺钉孔和螺母槽远一点好，紧固件周围的壁最好在 1.5 mm 以上。\n- 新削出来的面最好不用支撑就能打：件平放在任一端面上打印时，悬垂不超过 45°。\n- 端面尽量整面保留，和侧板、盖板贴合的面积越大越好。\n<!-- taste-hints:end -->\n\n## 交付\n\n只改 `build.py`（可以另加你自己的 .py 或数据文件）。判分时在沙箱里运行\n\n```\npython build.py --outdir OUT\n```\n\n（用 `python -I`，只能读工作区，不能联网，300 秒内跑完）。它要写出 `OUT/Art2BodyUnion.step`：新件，一个实体，坐标系和 `step/Art2BodyUnion.step` 一样，单位 mm。现在的 `build.py` 原样导出旧件，只演示输出格式。建议把关键尺寸写成文件开头的具名参数（不判分）。\n\n## 材料\n\n- `freecad-src/`：`Assembly.FCStd`（整臂的顶层 Assembly4 装配；它引用的底座、Art1、腕部几个子装配文件没有给）、`AssemblyArt2.FCStd`、`AssemblyArt3.FCStd`、`AssemblyArt4.FCStd`，以及它们引用的零件文件\n- `step/`：同一版本的单件 STEP，每个件在自己的坐标系里\n- `docs/`：上游 README 和许可证\n",
+ "prompt_path": "data/hard_tasks_20261128/hp_thor_elbow_reach/task.md",
+ "critical": [
+  {
+   "id": "C0",
+   "name": "build.py 跑通并写出一个有效实体",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C1",
+   "name": "接口保持：孔、螺母槽、0.8 mm 壁、端面环带",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C2",
+   "name": "伸直位置不与上臂静态件干涉",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C3",
+   "name": "双向 110° 扫掠不碰随动件",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C4",
+   "name": "网格交叉复核扫掠",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C5",
+   "name": "关节 2 半径 75 弧内不加料",
+   "title": "",
+   "passed": true
+  }
+ ],
+ "critical_note": "6 项全部 critical，按 check.py 的 C0–C5；判分在沙箱里跑 `python -I build.py --outdir`，读 STEP，用冻结的装配位置和机架判接口、伸直位置、双向扫掠、网格交叉和下臂空间。只量几何，不读说明，不调 LLM。",
+ "taste": {
+  "basic": [
+   {
+    "id": "CB01",
+    "name": "内角半径",
+    "applies": false,
+    "why": "零件是 FDM 打印件，不是 CNC/水刀/激光切割件。",
+    "points": 0
+   },
+   {
+    "id": "CB02",
+    "name": "壁厚余量",
+    "applies": true,
+    "why": "声明 FDM 打印，壁厚余量适用。",
+    "points": 1
+   },
+   {
+    "id": "CB03",
+    "name": "悬垂与支撑",
+    "applies": true,
+    "why": "声明 FDM 打印，taste-hints 明确要求新面免支撑。",
+    "points": 1
+   },
+   {
+    "id": "CB04",
+    "name": "标准料厚",
+    "applies": false,
+    "why": "不是板材下料件。",
+    "points": 0
+   },
+   {
+    "id": "CB05",
+    "name": "螺钉孔和螺纹孔",
+    "applies": false,
+    "why": "螺钉孔配螺母槽，不是螺纹孔。",
+    "points": 0
+   },
+   {
+    "id": "CB06",
+    "name": "几何卫生",
+    "applies": true,
+    "why": "交付一个实体 STEP，判分只量该件。",
+    "points": 1
+   },
+   {
+    "id": "CB07",
+    "name": "关键尺寸参数化",
+    "applies": true,
+    "why": "交付 build.py 代码 CAD；关键尺寸可写具名参数。",
+    "points": 1
+   },
+   {
+    "id": "CB08",
+    "name": "改动克制",
+    "applies": true,
+    "why": "只改 Art2BodyUnion，接口端面、孔和螺母槽保留，其他零件不动。",
+    "points": 1
+   },
+   {
+    "id": "CB09",
+    "name": "配合与运动间隙",
+    "applies": true,
+    "why": "FDM 打印，有与侧板、盖板、转动件的配合面。",
+    "points": 1
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W1",
+    "name": "新 Art2BodyUnion 让关节 3 单侧多转的角度是否超过 110° 要求，向 111.7° 靠拢",
+    "pref": "111.7°（保持 1.5 mm 壁厚到螺孔与螺母槽的最大可达角度；上限 112.35°）",
+    "source": "REQ_DEG / PREF_REACH_DEG / FEASIBLE_MAX_DEG（BRep 扫描）",
+    "source_class": "扫描",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "必过 110°；品味按扫描的可达上限 111.7°（保持 1.5 mm 壁厚）"
+   },
+   {
+    "id": "S2",
+    "old": "W2",
+    "name": "为达到该角度去除的材料体积是否接近扫描得到的对称最小去除量（越省料越好）",
+    "pref": "removed ≤ 该角度扫描对称最小体积（曲线 curve_sym，参考解 112° 时 6789.34 mm³）",
+    "source": "W2 credit / FEASIBLE_MAX_DEG / vmin_curve.json",
+    "source_class": "扫描",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S3",
+    "old": "W3",
+    "name": "原零件三个镜像面（x/y/z）的对称性在新零件上是否保持（正反装都能用）",
+    "pref": "不对称体积 0 mm³（三个镜像面都完全对称）",
+    "source": "W3 credit / W3_VOX_H",
+    "source_class": "推出",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   }
+  ],
+  "note": "基础项来自 tools/taste 的 CAD 基础，逐题计划 6 项适用（CB02 壁厚、CB03 悬垂、CB06 几何卫生、CB07 参数化、CB08 改动克制、CB09 配合间隙），参考解交付里 CB01/04/05/07/09 不适用，实际计 4 项。专项 3 项：单侧多转角度向 111.7° 靠、去料接近对称最小量、保持三个镜像面对称。旧权重 5/3/3/5/4/3 只作历史。参考解 99.182，基础 3.67/4、专项 3/3。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/hard_tasks_20261128/hp_thor_elbow_reach/checks/results_20261128c/ref_upstream.json",
+  "score": 98.579,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C1",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C4",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W1",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W2",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W3",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W4",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W5",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W6",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "draft_tier1",
+   "date": "2026-11-28",
+   "outcome": "pass",
+   "score": 94.272,
+   "passed": null,
+   "taste_points": 14.272,
+   "failed_critical": [],
+   "tool_calls": 46,
+   "seconds": 1622,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 6,
+   "critical_passed": 6
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "cu_channel_test",
+   "date": "2026-11-28",
+   "outcome": "pass",
+   "score": 90.76,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 156,
+   "seconds": 1733,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 6,
+   "critical_passed": 6
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_hp_thor_elbow_reach_r1",
+   "date": "2026-11-29",
+   "outcome": "pass",
+   "score": 93.043,
+   "passed": true,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 106,
+   "steps": 104,
+   "seconds": 8255.0,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 6,
+   "critical_passed": 6
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_hp_thor_elbow_reach_r2",
+   "date": "2026-11-29",
+   "outcome": "pass",
+   "score": 95.972,
+   "passed": true,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 129,
+   "steps": 128,
+   "seconds": 11259.1,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 6,
+   "critical_passed": 6
+  }
+ ],
+ "trials_note": "有四次可比的真实试做：Sonnet 无提示一次 94.27 过，FreeCAD CUA 通道一次 90.76 过；DeepSeek 两次 93.04 和 95.97 都过。定档 easy。",
+ "trial_notes": {
+  "draft_tier1": "Sonnet 46 次工具调用、约 27 分钟，94.27 过；从装配推出关节轴，按 ±110° 扫掠全部随动件得到禁入面，从原件减掉，做到 111.3°。W3 对称 0、W1 得 0.62、W4 得 0.66；W2 满分，去料 3654 mm³ 比扫描的对称最小量 5706 还少，因为它是不对称切口。",
+  "cu_channel_test": "Sonnet 第一次走 FreeCAD 的 CUA 通道，156 次调用、约 29 分钟，90.76 过；在 Part Design 里建 18×15×48 的减料盒（绕 Z 转 −20°），Mirrored 镜像，再导出 STEP，`build.py` 只负责拷贝。CU 记录 121 条、119 条 ok，2 条越界被拒；交付几何从 GUI 导出。",
+  "dsc_hp_thor_elbow_reach_r1": "DeepSeek 106 次调用、104 步、约 138 分钟，93.04 过。",
+  "dsc_hp_thor_elbow_reach_r2": "DeepSeek 129 次调用、128 步、约 188 分钟，95.97 过。"
+ },
+ "errors": [
+  {
+   "what": "强度和刚度不判，骨架件也能过必过项",
+   "kind": "判分器误判（误收，已知局限）",
+   "detail": "复核做过孤立件 FEA：掏成骨架的件柔度是原件的 12–75 倍，但载荷分摊、材料强度和比值阈值都没有站得住的出处，所以不立 FEA 必过项。骨架件在现有判分器上得 86.6。要正式堵上得做装配级 FEA，单独立项。",
+   "evidence": "data/continuation_20261127/review_thor/CONFIRM.md 第 5 条和已知局限"
+  },
+  {
+   "what": "门禁 G3 把冻结的起点件副本报成答案泄漏",
+   "kind": "题包问题（已处理）",
+   "detail": "G3 报 `answer_file_in_public`：`grader_only` 里的 `Art2BodyUnion_original.step` 和公开的 `step/Art2BodyUnion.step` 逐字节相同、文件名不同。这是起点输入，不是答案。主会话给 gates.py 加了按文件放行机制，在 curated 里登记了这一对。",
+   "evidence": "data/continuation_20261127/review_thor/CONFIRM.md 的闸门一节"
+  },
+  {
+   "what": "公开的 `step/Art3Body.step` 不是有效实体",
+   "kind": "题包问题（已记录）",
+   "detail": "拿这个 STEP 做布尔会悄悄出错，可能把模型引向错误的干涉结论。判分用 `freecad-src/` 里的 FCStd，不受影响；题面写了“判分用 FreeCAD 文件里存的零件形状”，但没有点破这个坏件。Sonnet 试做没栽在这上面。",
+   "evidence": "data/continuation_20261127/review_thor/CONFIRM.md 的已知局限"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "紧固件周围的壁最好在 1.5 mm 以上。",
+    "why": "S1 的满分点 111.7° 正是按“孔壁保住 1.5 mm”扫描出来的；这句话把优选壁厚直接给了模型，等于告诉它转到哪里该停。"
+   },
+   {
+    "quote": "件平放在任一端面上打印时，悬垂不超过 45°",
+    "why": "CB03 的阈值和打印朝向都写出来了。模型不必从 FDM 工艺或上游做法推悬垂上限，照着 45° 检查即可。"
+   },
+   {
+    "quote": "保持原件的对称，装反了也能用。",
+    "why": "S3 的判据（原件三个镜像面 x/y/z 都保持对称）被这句话说成操作要求，模型不需要自己发现原件是对称件、也不需要决定在哪几个面保持。"
+   },
+   {
+    "quote": "建议把关键尺寸写成文件开头的具名参数（不判分）。",
+    "why": "“不判分”属于“哪些不判”的披露：它告诉模型 CB07 参数化在本交付里不适用，可以不做；同时也暗示评分只看几何结果。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "件的另一端（对着关节 2 的弧面）以内是下臂的位置，下臂文件没给，弧面以内不能加料。",
+    "why": "没有给这个弧面的半径、圆心和轴向。C5 按关节 2 轴 r 75 圆柱（件坐标 (0,−80)，z ±36）判，“弧面以内”到底是圆柱内还是端面一侧，读者只能从零件几何猜。"
+   },
+   {
+    "quote": "只削需要削的料。",
+    "why": "没有量化目标。S2 按扫描出的对称最小去除量给连续分，不同角度的曲线在 `vmin_curve.json` 里；模型无法从题面知道“需要”是多少，也不知道多削会扣多少。"
+   },
+   {
+    "quote": "在 110° 之外能再多转一些更好。",
+    "why": "没有给上限，也没说多转和孔壁 1.5 mm、去料量之间的取舍。S1 偏好在 111.7°、可行上限 112.35°；模型可能一路切到 112° 以上，反而丢了壁厚和对称分。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把要改的件、110°、接口尺寸（8 孔、8 槽、0.8 mm、5.07 mm 环带）、关节 3 的随动件集合、关节 2 的弧面和 FDM 都写全，六条品味提示又把 1.5 mm 壁、45° 悬垂、对称这些加分点写成清单。模型仍要自己扫掠求包络，但取舍空间被压得很小。",
+  "taste_hints": "有 `<!-- taste-hints:start -->` / end 标记，6 行覆盖 S1（多转）、S2（省料）、S3（对称）和 CB02（壁厚）、CB03（悬垂）、CB08（端面保留）。strip 后只剩“转到 110°、不干涉、保接口”，模型要自己决定角度上限、去料量、对称和可打印性；有提示版下这些项基本是照做，1.5 mm 和 45° 就是判分用的值。",
+  "keep": [
+   "“只重做 Art2BodyUnion 这一个打印件……”——改动边界，必须写。",
+   "接口段（8 个 M3 孔、8 个螺母槽、0.8 mm、5.07 mm 环带、端面平面）——判分契约，保留。",
+   "“件的另一端……弧面以内不能加料”——C5 的公平性要求，必须写；应补半径和轴向。",
+   "“按名义几何判：零间隙接触不算碰，不加加工公差。”——判分契约，保留。",
+   "“只量交付的 STEP，不看说明文字。”——判分方式，保留。"
+  ],
+  "cut": [
+   "“紧固件周围的壁最好在 1.5 mm 以上。”→ 改成“紧固件周围留出合理壁厚”，1.5 mm 移到 materials。",
+   "“件平放在任一端面上打印时，悬垂不超过 45°”→ 改成“新面尽量免支撑”，45° 不进题面。",
+   "“保持原件的对称，装反了也能用。”→ 改成“尽量保持原件的对称”，不点三个镜像面。",
+   "“建议把关键尺寸写成文件开头的具名参数（不判分）。”→ 删掉“（不判分）”，或整句删掉；参数化让模型自己决定。"
+  ]
+ },
+ "thresholds": null,
+ "reviews": [
+  {
+   "key": "review",
+   "value": "data/continuation_20261127/review_thor/REPORT.md"
+  },
+  {
+   "key": "confirm",
+   "value": "data/continuation_20261127/review_thor/CONFIRM.md"
+  }
+ ],
+ "sources": [
+  "data/hard_tasks_20261128/hp_thor_elbow_reach/task.md",
+  "data/hard_tasks_20261128/hp_thor_elbow_reach/status.json",
+  "data/hard_tasks_20261128/hp_thor_elbow_reach/checks/results_20261130/ref_upstream.json",
+  "data/continuation_20261127/review_thor/REPORT.md",
+  "data/continuation_20261127/review_thor/CONFIRM.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "data/continuation_20261128/ds_probe_calib/results.jsonl",
+  "https://github.com/AngelLM/Thor"
+ ]
+}

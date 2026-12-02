@@ -1,0 +1,542 @@
+{
+ "id": "hp_openhand_v3",
+ "package": "data/hard_tasks_20261120/hp_openhand_v3",
+ "title": "OpenHand v3 控制板定稿后，把 STM32CubeMX 工程（.ioc + main.h 引脚宏）跟到新板上",
+ "project": "OpenHand 肌电假手控制板（AleksaHeler/OpenHand）",
+ "short": "OpenHand v3 定稿后把 CubeMX 工程跟上",
+ "kind": "联合题（T5 改需求）· 板与固件 · 板上定稿、配置落后一版",
+ "line": "easy",
+ "line_basis": "主会话 11-28 按 sandbox 实测定档（round sbx_tier1，外壳 11-27.17–.20，WSL2 Docker base-20261127，无提示改动以外的原题面；记录在 continuation_20261127/claude_trials/trial_runs.jsonl）。口径照 11-27 改档：Sonnet 一次过 → easy；Sonnet 挂、Opus 过 → mid；Opus 挂 → hard。 Sonnet 100 过，4 次调用。改前：hard",
+ "domain": "joint",
+ "joint_type": "4_pcb_firmware",
+ "operator": "merge",
+ "summary": [
+  "题源是开源肌电假手 OpenHand。控制板已经改版到 v3 并定稿投产，但固件里的 STM32CubeMX 工程还停在 v2：MCU 型号、每个引脚的功能、定时器、ADC 和时钟都按旧板配。要求把 `.ioc` 和 CubeMX 生成的 `main.h` 引脚宏改到与 v3 板逐脚一致，板子只读、一个字节不许改。",
+  "难点在逐脚对照：从 v3 的 KiCad 原理图导出 MCU 网络，再到 STM32F103RE 的引脚复用表里找每个网络能用的外设，还要保证重映射整组切换、HAL 时基不占引脚、PWM 频率落在 100 Hz–200 kHz、USB 恰好 48 MHz。编码器模式要照 CubeMX 的写法写进 `.ioc`，写错外设读入后是关着的。",
+  "判分 16 项 critical：文件在、板不改、芯片型号、引脚列表、各类引脚功能、资源不冲突、时钟、PWM 频率、标签、main.h 宏。品味 11-30 起没有基础项（不判编译、不判板），专项 5 项：PWM 频率贴近 50 kHz、占空比级数、输入上下拉、时基定时器、空闲脚设模拟，参考解 89.72。"
+ ],
+ "change_surface": "只交 `OpenHandFirmware.ioc` 和 `Core/Inc/main.h`；板子、原理图、自定义库只读。改动面是 MCU 选型、全部引脚功能、外设与时钟树、引脚标签宏。",
+ "prompt": "# 题面：OpenHand 控制板换到 v3 后，把 STM32CubeMX 工程跟上\n\n## 0. 一句话\n\nOpenHand 是一只开源肌电假手。它的控制板已经改版到 v3 并定稿投产，但固件里的 STM32CubeMX 工程还停在上一版（v2）板子的配置。请把 CubeMX 工程改到与 v3 板一致，并同步 CubeMX 生成的引脚宏。板子是只读输入，不许改。\n\n## 1. 工作区里有什么\n\n- `hardware/OpenHand_v3/`：v3 控制板的 KiCad 8 原生工程（6 页原理图 + 4 层 PCB），已定稿，只读。`Datasheets/` 里有 STM32F103RET6 数据手册（ST Doc ID 14611 Rev 8，第 30–35 页 Table 5 是引脚复用表，含默认和重映射两列）和 DRV8833 电机驱动手册。\n- `hardware/OpenHand_v2/`：上一版控制板（现在这份 CubeMX 工程对应的板），只作对照。\n- `firmware/OpenHand_STM32/OpenHandFirmware/`：固件工程，处于 v2 板的状态。\n  - `OpenHandFirmware.ioc`：STM32CubeMX 工程文件（纯文本，`键=值`）。\n  - `Core/`：CubeMX 生成的代码加用户代码；`Core/Inc/main.h` 的 Private defines 段是 CubeMX 按引脚标签生成的宏。\n  - `OpenHandFirmware.pdf`、`OpenHandFirmware.txt`：v2 配置的 CubeMX 报告。\n- `firmware/Datasheets/stm32f103rb.pdf`：v2 固件选用的 MCU 的数据手册。\n- `materials/`：`ioc_encoder_example.md` 是另一个独立开源工程 `.ioc` 里定时器编码器模式的原文片段，只示范写法；它的定时器和引脚是那个工程自己的分配，与本板无关，不能照搬。`SOURCES.json` 是工作区资料的出处和许可。\n- 环境里没有 STM32CubeMX，没有编译器，断网。`.ioc` 直接按文本编辑。\n\n## 2. 要交的东西\n\n1. `firmware/OpenHand_STM32/OpenHandFirmware/OpenHandFirmware.ioc`\n2. `firmware/OpenHand_STM32/OpenHandFirmware/Core/Inc/main.h`\n\n两份都判。`main.c`、`stm32f1xx_hal_msp.c`、启动文件、链接脚本等其余生成文件不判，默认之后由 CubeMX 按你的 `.ioc` 重新生成。不判编译，不判 FreeRTOS、DMA、中断优先级这类与板子无关的软件选择。\n\n## 3. 需求\n\n### 3.1 必须满足（任一不满足即 0 分）\n\n1. **目标芯片**：`Mcu.Name` 是 v3 板上实际焊接的 MCU（以原理图为准），封装 LQFP64。`Mcu.UserName` 和 `ProjectManager.DeviceId` 也要写成原理图上 U1 的型号（与 CubeMX 的器件名写法相同）：CubeMX 生成代码时按 `Mcu.UserName` 选器件宏和头文件，按 `ProjectManager.DeviceId` 选启动文件和链接脚本，写错了生成出来的工程就对不上芯片。`Mcu.CPN` 不判。\n2. **逐脚功能**：v3 板上每一个接到 MCU 功能网络的引脚，都配成这个网络需要的功能：\n   - 电机和触觉马达驱动（DRV8833）的 `*_EN`、`*_DIR`：数字输出。`*_PWM`：由定时器通道以 PWM 模式硬件输出（CubeMX 的 PWM Generation）。输出比较模式不算：冻结模式不驱动引脚，其余输出比较模式给不出可调占空比，电机都没法调速。`*_FAULT`：数字输入（轮询或该引脚自己的外部中断线都可以）。\n   - `*_PWM` 的频率要在 **100 Hz 到 200 kHz** 之间（含两端），这是电机能正常驱动的范围；原理图上写的 50 kHz 是设计值，必须项只要求落在这个范围里。频率按第 4 条算出的定时器时钟和 `.ioc` 里该定时器的 `Prescaler`、`Period` 计算：f = 定时器时钟 / ((Prescaler+1)·(Period+1))，没写的按 CubeMX 默认值（Prescaler 0、Period 65535）。中心对齐计数（`TIMx.CounterMode` 为 `TIM_COUNTERMODE_CENTERALIGNED1/2/3`）时 f = 定时器时钟 / ((Prescaler+1)·2·Period)。\n   - 三路电机编码器的 `*_ENCODER_A/B`：用定时器的正交编码器接口硬件计数，每个电机一个定时器。\n   - 模拟量网络（EMG、微调电位器、电池和 5 V 采样、板温）：ADC 输入，并且在某个 ADC 上启用了该通道。\n   - `UC_SCL`/`UC_SDA`：同一个 I2C 外设；`UC_TX`/`UC_RX`：同一个异步串口外设（`UC_TX` 是 MCU 发送）；`USB_D-`/`USB_D+`：USB 全速设备；`SWDIO`/`SWCLK`：串行调试口；`HSE_IN`/`HSE_OUT`：接板上的晶体。\n   - `LED_*`：数字输出；按键 `BTN`：数字输入。\n   - 输出脚配成开漏时，必须是板上该网络另有外部上拉、而且引脚能承受上拉电压的情况，否则用推挽。\n   - 只连到测试点的引脚可以不配置。\n3. **资源不冲突**（配置要在 CubeMX 里真能实现）：STM32F1 一个外设的引脚重映射是整组切换的，同一外设的各个引脚必须属于同一种映射；同一个外设信号只能出现在一个引脚上；HAL 时基所用的定时器不能同时用于引脚功能；调试口模式不能占用板上另有用途的引脚。\n4. **时钟**：HSE 频率与板上晶体一致；USB 时钟为 48 MHz，由以 HSE 为输入的 PLL 提供；SYSCLK、HCLK 不超过 72 MHz，PCLK1 不超过 36 MHz，PCLK2 不超过 72 MHz（数据手册上限）。判分器按 `RCC.*` 里的时钟源、分频和倍频设置自己算各路频率，不读 CubeMX 写的 `*_Value`/`*Freq*` 派生行；没写的设置按 CubeMX 默认值算。\n5. **文件能被 CubeMX 原样读入**：CubeMX 只按编号读 `Mcu.Pin0` … `Mcu.Pin<PinsNb-1>` 这一段。每个配置了 `Signal` 的引脚（包括 `VP_` 虚拟引脚）都要以 `Mcu.Pin<i>` 列出，而且 i 小于 `Mcu.PinsNb`；编号不连续不要紧，编号不小于 `PinsNb` 的条目会被丢掉。除了引脚信号，外设本身也要启用：定时器通道的工作模式、I2C/串口/USB/调试口/HSE 的模式、ADC 通道归属哪个 ADC，都要写进文件，否则 CubeMX 读入后这些外设是关着的。键名和取值沿用 CubeMX 的写法（文件里已有的条目就是样例；编码器模式的写法见 `materials/ioc_encoder_example.md`）。\n6. **引脚标签**：用作 GPIO、定时器通道、ADC 输入的引脚，User Label 取板上网络名，去掉开头的 `/` 和结尾的 `_UC`（例：网络 `EMG_01_UC` 的标签是 `EMG_01`）。同一个标签不能出现在两个引脚上（包括 v2 留下、现在只接测试点的引脚）。USB、SWD、I2C、串口、晶体引脚可以不加标签，加了也行。\n7. **main.h 引脚宏**：每个第 6 条要求的标签在 `main.h` 里有 CubeMX 式的 `#define <标签>_Pin GPIO_PIN_<n>` 和 `#define <标签>_GPIO_Port GPIO<X>`，指向该标签所在的引脚。不能留下与新 `.ioc` 矛盾的宏：标签已不在任何引脚上的（v2 遗留）要删掉，指向别的引脚的要改对。总线脚上额外标签的宏可写可不写。\n8. **板子只读**：`hardware/OpenHand_v3/` 下的原理图（`*.kicad_sch`）、PCB（`*.kicad_pcb`）和自定义库（`CustomParts/`）一个字节都不改。用 KiCad 或 kicad-cli 读板时它在目录里新建的文件（网表、报告、`.kicad_prl` 等）、以及它可能改写的 `.kicad_pro` 和库表不算改板，判分不看。\n\n### 3.2 品味项（必须项全过后，在 80 分基础上加，满分 100）\n\n必须项全过得 80 分。另外 20 分看品味：在满足 3.1 的各种配置里，按有经验的工程师会偏向的做法计分。判分只看交上来的文件，不读说明文字。\n\n<!-- taste-hints:start -->\n好的做法（不做不算错，做了加分；括号里是分值）：\n\n- PWM 频率做到原理图写的 50 kHz 整（5 分）。72 MHz 的定时器时钟能整除出 50 kHz；离得越远分越少，到 3.1 第 2 条范围的两端（100 Hz、200 kHz）不得分。\n- PWM 占空比至少有 100 级（4 分），也就是 `Period+1` 不少于 100，预分频尽量小。\n- GPIO 输入脚的上下拉与板上电路配合（5 分）：DRV8833 的 nFAULT 是开漏输出，板上没有上拉，要开内部上拉；按键板上已有外部上拉，不要再开内部下拉。\n- 只接测试点的空闲引脚设成模拟输入，不要留在复位后的浮空输入（3 分）。可以逐脚设，也可以用 CubeMX“空闲引脚全部设为模拟”的选项。\n<!-- taste-hints:end -->\n\n## 4. 判分方式\n\n判分器解析你交的 `.ioc` 和 `main.h`，与 v3 板的原生 KiCad 文件导出的 MCU 引脚网表逐脚核对，并按 STM32F103RE 的引脚复用表核对外设可用性和重映射分组。判分器不运行 CubeMX、不编译、不调用语言模型。\n",
+ "prompt_path": "data/hard_tasks_20261120/hp_openhand_v3/task.md",
+ "critical": [
+  {
+   "id": "C0_ioc_present",
+   "name": ".ioc 与 main.h 存在可读",
+   "title": "CubeMX project file present",
+   "passed": true
+  },
+  {
+   "id": "C1_board_unchanged",
+   "name": "v3 板文件一个字节不改",
+   "title": "v3 schematic, PCB and custom libraries are byte-identical (read-only input)",
+   "passed": true
+  },
+  {
+   "id": "C2_mcu_matches_board",
+   "name": "目标芯片是板上 F103RE、LQFP64",
+   "title": "CubeMX target is the MCU on the v3 board (STM32F103RETx): Mcu.Name, package, Mcu.UserName, DeviceId",
+   "passed": true
+  },
+  {
+   "id": "C3_ioc_pin_list",
+   "name": "配置引脚都在 PinsNb 以内",
+   "title": "every configured pin is listed as Mcu.Pin<i> with i < Mcu.PinsNb (the part of the list CubeMX loads)",
+   "passed": true
+  },
+  {
+   "id": "C4_gpio_outputs",
+   "name": "EN/DIR/LED 配成数字输出",
+   "title": "LED, EN and DIR nets are GPIO outputs; open-drain only where the board has an external pull-up (EN nets, 10k to +5V on FT pins)",
+   "passed": true
+  },
+  {
+   "id": "C5_gpio_inputs",
+   "name": "FAULT/BTN 配成数字输入",
+   "title": "nFAULT and button nets are GPIO inputs (polled or EXTI on their own line)",
+   "passed": true
+  },
+  {
+   "id": "C6_adc_inputs",
+   "name": "模拟量在 ADC 通道上启用",
+   "title": "analog board nets (EMG, trim pots, supply sense, board temperature) are ADC channels of their pins",
+   "passed": true
+  },
+  {
+   "id": "C7_pwm_outputs",
+   "name": "PWM 必须是定时器 PWM 模式",
+   "title": "motor/haptic PWM nets are driven by timer channels in PWM generation mode",
+   "passed": true
+  },
+  {
+   "id": "C8_encoders",
+   "name": "三路编码器用正交接口",
+   "title": "each motor encoder A/B pair is CH1/CH2 of its own timer in encoder mode",
+   "passed": true
+  },
+  {
+   "id": "C9_comms",
+   "name": "I2C/串口/USB 成对外设",
+   "title": "I2C, UART and USB nets carry matching peripheral signals in the right peripheral mode",
+   "passed": true
+  },
+  {
+   "id": "C10_debug_and_hse",
+   "name": "调试口与 HSE 不占他用脚",
+   "title": "SWD in serial-wire mode, HSE in crystal mode on the crystal pins",
+   "passed": true
+  },
+  {
+   "id": "C11_resources",
+   "name": "外设资源不冲突、重映射整组",
+   "title": "no peripheral is claimed twice: one AFIO remap per peripheral, no signal on two pins, time-base timer not used on pins",
+   "passed": true
+  },
+  {
+   "id": "C12_clock",
+   "name": "时钟不超上限、USB 48 MHz",
+   "title": "HSE = board crystal; USB clock 48 MHz from PLL on HSE; SYSCLK/HCLK/PCLK within datasheet limits",
+   "passed": true
+  },
+  {
+   "id": "C13_pwm_frequency_window",
+   "name": "PWM 频率 100 Hz–200 kHz",
+   "title": "PWM frequency of every motor/haptic PWM pin within 0.1-200 kHz",
+   "passed": true
+  },
+  {
+   "id": "C14_labels",
+   "name": "引脚标签唯一且按网络名",
+   "title": "GPIO/timer/ADC pins carry the board net name as user label (no \"/\", no \"_UC\"); no label used twice",
+   "passed": true
+  },
+  {
+   "id": "C15_main_h",
+   "name": "main.h 宏与 .ioc 一致",
+   "title": "main.h <label>_Pin / <label>_GPIO_Port macros match the board labels; no stale or contradicting macro",
+   "passed": true
+  }
+ ],
+ "critical_note": "16 项全部 critical，按题面 3.1 的八条设。判分只读 `.ioc` 和 `main.h`，与 v3 板导出的 MCU 引脚网表逐脚核对，按 F103RE 引脚复用表判外设可用性和重映射分组；不运行 CubeMX、不编译、不调 LLM。",
+ "taste": {
+  "basic": [
+   {
+    "id": "FB01",
+    "name": "新增编译警告",
+    "applies": false,
+    "why": "题面明写'不判编译'，交付是 .ioc 和 main.h",
+    "points": 0
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "T1_pwm_exact_50khz",
+    "name": "四路 *_PWM 的定时器实际频率与原理图注明的 50 kHz 的接近程度",
+    "pref": "50 000 Hz（72 MHz / (PSC+1)/(ARR+1)，如 72 MHz/1440）",
+    "source": "PWM_TARGET_HZ、PWM_CLOSENESS_RULE（原理图注 50 kHz，并有同项目 DRV8833_Test 0a836d2 的先例）",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "必过 100 Hz–200 kHz；品味优选原理图注的 50 kHz（同项目 DRV8833_Test 先例）"
+   },
+   {
+    "id": "S2",
+    "old": "T2_pwm_resolution",
+    "name": "PWM 占空比级数（ARR+1）是否达到至少 100 级，并按频率接近 50 kHz 的程度加权",
+    "pref": ">= 100 级（Period+1 ≥ 100，预分频尽量小）",
+    "source": "PWM_STEPS_PREFERRED、PWM_CLOSENESS_RULE（同项目 DRV8833_Test 0a836d2 用 Period=100-1）",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "题面必过项没有分辨率要求；items.json 权重 3，题面提示与 THRESHOLD_SOURCES 的 TASTE_WEIGHTS 已改为 4。"
+   },
+   {
+    "id": "S3",
+    "old": "T4_input_pulls",
+    "name": "GPIO 输入脚的内部上下拉是否与板上电路一致：开漏 nFAULT 无外部上拉需开内部上拉，按键已有外部上拉不得开下拉",
+    "pref": "nFAULT 脚 GPIO_PULLUP；BTN GPIO_NOPULL 或 GPIO_PULLUP",
+    "source": "INPUT_PULL_RULE、SUPPLY_NETS（DRV8833 手册、STM32F103 手册和 v3 网表）",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "题面必过项只约束输出开漏的上拉条件，没有要求输入脚内部上下拉；items.json 权重 4，题面提示与 THRESHOLD_SOURCES 的 TASTE_WEIGHTS 已改为 5。"
+   },
+   {
+    "id": "S4",
+    "old": "T5_timebase_basic_timer",
+    "name": "HAL 时基是否放在基本定时器 TIM6/TIM7 上（无 RTOS 时也可用 SysTick），避免占用有引脚功能的定时器",
+    "pref": "TIM6 或 TIM7；无 FreeRTOS 时 SysTick 也可",
+    "source": "TIMEBASE_PREFERRED、BASIC_TIMERS（STM32F103 数据手册 2.3.17）",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "必过只禁止时基定时器兼作引脚功能；品味量'用基本定时器 TIM6/TIM7'（STM32F103 手册 2.3.17），不重复"
+   },
+   {
+    "id": "S5",
+    "old": "T6_unused_pins_analog",
+    "name": "只接测试点的空闲引脚是否设为模拟输入，而不是复位后的浮空输入",
+    "pref": "8/8 测试点引脚 Signal=GPIO_Analog，或未配置且 ProjectManager.FreePins=true",
+    "source": "UNUSED_PIN_ANALOG、GPIO_ANALOG（ST AN4899 7.1、RM0008 9.1.10）",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "题面必过项只说“只连到测试点的引脚可以不配置”，是许可不是要求；模拟输入只在提示里。"
+   }
+  ],
+  "note": "11-30 计划给本题标 0 项基础（不判编译、不判板，FB01 不适用）；专项 5 项 S1–S5 对应旧 T1、T2、T4、T5、T6，旧 T3（PWM 模式）已于 11-29 并入必过 C7。旧权重 5/4/5/3/3 只作历史；参考解 11-30 重跑 89.53，专项 2.38/5。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/hard_tasks_20261120/hp_openhand_v3/checks/results_20261129_t3c7/reference.json",
+  "score": 89.72,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0_ioc_present",
+    "title": "CubeMX project file present",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C1_board_unchanged",
+    "title": "v3 schematic, PCB and custom libraries are byte-identical (read-only input)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2_mcu_matches_board",
+    "title": "CubeMX target is the MCU on the v3 board (STM32F103RETx): Mcu.Name, package, Mcu.UserName, DeviceId",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3_ioc_pin_list",
+    "title": "every configured pin is listed as Mcu.Pin<i> with i < Mcu.PinsNb (the part of the list CubeMX loads)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C4_gpio_outputs",
+    "title": "LED, EN and DIR nets are GPIO outputs; open-drain only where the board has an external pull-up (EN nets, 10k to +5V on FT pins)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5_gpio_inputs",
+    "title": "nFAULT and button nets are GPIO inputs (polled or EXTI on their own line)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C6_adc_inputs",
+    "title": "analog board nets (EMG, trim pots, supply sense, board temperature) are ADC channels of their pins",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C7_pwm_outputs",
+    "title": "motor/haptic PWM nets are driven by timer channels in PWM generation mode",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C8_encoders",
+    "title": "each motor encoder A/B pair is CH1/CH2 of its own timer in encoder mode",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C9_comms",
+    "title": "I2C, UART and USB nets carry matching peripheral signals in the right peripheral mode",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C10_debug_and_hse",
+    "title": "SWD in serial-wire mode, HSE in crystal mode on the crystal pins",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C11_resources",
+    "title": "no peripheral is claimed twice: one AFIO remap per peripheral, no signal on two pins, time-base timer not used on pins",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C12_clock",
+    "title": "HSE = board crystal; USB clock 48 MHz from PLL on HSE; SYSCLK/HCLK/PCLK within datasheet limits",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C13_pwm_frequency_window",
+    "title": "PWM frequency of every motor/haptic PWM pin within 0.1-200 kHz",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C14_labels",
+    "title": "GPIO/timer/ADC pins carry the board net name as user label (no \"/\", no \"_UC\"); no label used twice",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C15_main_h",
+    "title": "main.h <label>_Pin / <label>_GPIO_Port macros match the board labels; no stale or contradicting macro",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "T1_pwm_exact_50khz",
+    "title": "PWM at exactly the 50 kHz of the board note (reachable: 72 MHz / 1440)",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "T2_pwm_resolution",
+    "title": "PWM duty resolution of at least 100 steps (ARR+1), weighted by how close the frequency is to 50 kHz",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "T4_input_pulls",
+    "title": "GPIO input pulls fit the board circuit (nFAULT pull-up, button not pulled down)",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "T5_timebase_basic_timer",
+    "title": "HAL time base on TIM6/TIM7 (or SysTick when no RTOS uses it)",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "T6_unused_pins_analog",
+    "title": "test-point-only pins set to analog (per pin or \"free pins as analog\")",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "sbx_tier1",
+   "date": "2026-11-27",
+   "outcome": "pass",
+   "score": 100.0,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 4,
+   "seconds": 69,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 16,
+   "critical_passed": 16
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_openhand_r1",
+   "date": "2026-11-29",
+   "outcome": "pass",
+   "score": 100.0,
+   "passed": true,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 56,
+   "steps": 52,
+   "seconds": 2592.8,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 16,
+   "critical_passed": 16
+  }
+ ],
+ "trials_note": "两次可比试做，都是 100 分：Sonnet sbx_tier1（4 次调用、69 秒）和 DeepSeek dsc_openhand_r1（56 次调用、2593 秒）。注意 11-29 把“PWM 必须用 PWM Generation”从品味升进必过并换了参考解，按 release 备注题面变过、旧交付不计入通过率，这两次只代表改前口径。",
+ "trial_notes": {
+  "sbx_tier1": "Sonnet，4 次调用、69 秒，必过全过、品味满分。做法是直接按原理图逐个网络在 `.ioc` 里配外设，再用引脚复用表核重映射；没有编译步骤，速度很快。",
+  "dsc_openhand_r1": "DeepSeek，56 次调用、2593 秒，100 分。同一口径下通过，耗时主要花在逐脚核对和编码器写法上。"
+ },
+ "errors": [
+  {
+   "what": "在板目录里跑 kicad-cli 生成的输出文件被判成改了板",
+   "kind": "判分器误判（已修）",
+   "detail": "C1 原来只要 `hardware/OpenHand_v3/` 多出文件就判失败；kicad-cli 默认会写 `.net`、`-erc.rpt`、`-drc.rpt`，板子没改也拿 0。改成只核 `.kicad_sch`、`.kicad_pcb`、`CustomParts/` 的存在和哈希，多余文件不管。",
+   "evidence": "data/continuation_20261120/review_hp_openhand_v3/REPORT.md 必改 M1"
+  },
+  {
+   "what": "同一键出现两次、最后值正确却判 0",
+   "kind": "判分器误判（已修）",
+   "detail": "CubeMX 按 properties 规则取最后一次的值，另存还会自动去重；判分器原来把重复键当错误。改成按最后值解析，只在 detail 里提示。",
+   "evidence": "review REPORT.md 必改 M2；CONFIRM.md M2"
+  },
+  {
+   "what": "Mcu.Name 写型号 `STM32F103RETx` 被判 0",
+   "kind": "判分器误判（已修）",
+   "detail": "CubeMX 6.11 实测接受型号写法并自动规整成系列名。C2 改为接受系列名或板上型号两种写法，THRESHOLD_SOURCES 的 MCU_REFNAME 同步改。",
+   "evidence": "review REPORT.md 必改 M3；CONFIRM.md M3"
+  },
+  {
+   "what": "DeviceId 留着 v2 的 `STM32F103RBTx` 被判 0，但影响没核实",
+   "kind": "判分器误判（已修）",
+   "detail": "CubeMX 另存时原样保留这一行，对生成代码的影响没验证。按主会话决定，UserName、DeviceId、CPN 合为加权 W6 的三分之一，不再当必过。",
+   "evidence": "review REPORT.md 必改 M4；CONFIRM.md M4"
+  },
+  {
+   "what": "开漏输出、USB 预分频、HSE /2 三类错误配置被判通过",
+   "kind": "判分器误判（已修）",
+   "detail": "a1 把 10 路输出里 6 路改开漏仍 96.5；a3 把 USB 预分频改 /1、a5 去掉 HSE /2，靠派生行仍写 48 MHz 骗过 C12。改成开漏只在标了 open_drain_ok 的脚放行，频率按 RCC 设置自己算、不读派生行。",
+   "evidence": "review REPORT.md 对抗样本表 a1/a3/a5；CONFIRM.md“时钟自算核对”"
+  },
+  {
+   "what": "11-29 把 PWM 模式从品味升进必过，参考解与旧交付口径变了",
+   "kind": "题包问题（已修）",
+   "detail": "旧 T3 只扣分不拦，输出比较模式也能过；qly 11-29 批 A 方案后 C7 只认 PWM Generation，参考解改用上游 87eb794 派生件（PC8 改 PWM），89.72。题面与判分器同时变，release 备注写明旧交付不计通过率。",
+   "evidence": "data/hard_tasks_20261120/hp_openhand_v3/checks/check.py 头部 2026-11-29 修订说明；status.json 的 release 备注"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "原理图上写的 50 kHz 是设计值，必须项只要求落在这个范围里。",
+    "why": "把设计意图值和必过窗口的宽严关系说出来，模型不用判断 50 kHz 是硬指标还是参考，直接按区间做即可。"
+   },
+   {
+    "quote": "GPIO 输入脚的上下拉与板上电路配合（5 分）：DRV8833 的 nFAULT 是开漏输出",
+    "why": "S3 的完整答案：哪类脚、为什么、开什么。这本来是“看板上电路决定上下拉”的判断，题面替模型做完了。"
+   },
+   {
+    "quote": "只接测试点的空闲引脚设成模拟输入，不要留在复位后的浮空输入（3 分）。",
+    "why": "S5 的做法和理由都给了，模型只需照设，不用想浮空输入的功耗/噪声问题。"
+   },
+   {
+    "quote": "编码器模式的写法见 `materials/ioc_encoder_example.md`",
+    "why": "把最难的 `.ioc` 编码器写法指到一个可抄的实例；虽然注明别照搬引脚，格式门槛已被抹掉。"
+   },
+   {
+    "quote": "频率按第 4 条算出的定时器时钟和 `.ioc` 里该定时器的 `Prescaler`、`Period` 计算",
+    "why": "给出判分器的计算公式、中心对齐修正和默认值，模型不用查 CubeMX 语义就能把频率算对。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "原理图上写的 50 kHz 是设计值，必须项只要求落在这个范围里。",
+    "why": "必过只要 100 Hz–200 kHz，品味却要求“做到 50 kHz 整”；同一概念两套口径，读者会以为 50 kHz 是必须项而不敢取别的值。"
+   },
+   {
+    "quote": "`Mcu.CPN` 不判。",
+    "why": "C2 要求 UserName、DeviceId 写成 U1 型号，又说 CPN 不判；CPN 和型号的一致性算什么关系没说明，读者不知道要不要填。"
+   },
+   {
+    "quote": "不判编译，不判 FreeRTOS、DMA、中断优先级这类与板子无关的软件选择。",
+    "why": "但 C11 判 HAL 时基不能占用有引脚功能的定时器；HAL 时基算不算“与板子无关的软件选择”边界不清，题面后面又把它列进品味。"
+   },
+   {
+    "quote": "只连到测试点的引脚可以不配置。",
+    "why": "与品味“只接测试点的空闲引脚设成模拟输入”冲突：一个说可以不配，一个说设模拟才加分，读者无法判断哪种是预期。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把每个网络的正确功能、PWM 计算公式、时钟上限、`.ioc` 读入规则、标签规则和四条品味答案都写全了，模型主要在对照原理图执行，不在查手册做判断。建议把功能映射表和公式移进 materials，题面只留“按板上网络配置、资源必须可实现”。",
+  "taste_hints": "有 `<!-- taste-hints:start -->` / end 标记，四条覆盖 S1、S2、S3、S5，S4（时基定时器）不在提示里；strip 后四条全去掉，只剩 3.1 的必过需求。",
+  "keep": [
+   "3.1 第 5 条 `.ioc` 读入规则：CubeMX 的编号语义是硬约束，不写判分不可复现。",
+   "3.1 第 8 条板子只读：题目边界。",
+   "第 1 节工作区说明和编码器示例的“不能照搬引脚”：防止模型抄错，属于必要提醒。"
+  ],
+  "cut": [
+   "“原理图上写的 50 kHz 是设计值，必须项只要求落在这个范围里。” → 只写“PWM 频率要能让电机正常驱动”，具体区间移进判定口径。",
+   "taste-hints 的 nFAULT 上拉、空闲脚模拟输入两条 → 改成“输入脚上下拉要和板上电路一致”“空闲脚按低功耗惯例处理”，不点名开漏和模拟。",
+   "“编码器模式的写法见 `materials/ioc_encoder_example.md`” → 材料里保留示例，题面只说“按 CubeMX 的编码器模式配置”，不给入口。",
+   "PWM 频率公式和默认值 → 移到判定口径附录，题面只写频率要落在可驱动范围。"
+  ]
+ },
+ "thresholds": {
+  "path": "data/hard_tasks_20261120/hp_openhand_v3/checks/THRESHOLD_SOURCES.json",
+  "count": 66,
+  "types": {
+   "未分类": 66
+  },
+  "preferred": [
+   {
+    "key": "PWM_TARGET_HZ",
+    "preferred": {
+     "value": 50000,
+     "from": "board note + bench test 0a836d2"
+    },
+    "source": "Text note on the v3 board schematic, sheets Control and MotorControl: '... PWM frequency should be 50kHz.' Independent precedent in the same project: the DRV8833 bench test (git 0a836d2, 2024-05-16, 'Testing of DRV8833 motor driver finished succesfully', DRV8833_Test.ioc on an STM32F401 at 25 MHz) runs TIM4 PWM with Prescaler=5-1, Period=100-1, i.e. exactly 25e6/(5*100) = 50 000 Hz, written in the N-1 convention. That shows the 49 315 Hz of the v2 file and of the reference (Prescaler=72 next to Period=20-1) is an off-by-one, not the author's target. Exact 50 kHz is reachable on TIM8 here: 72 MHz / 1440."
+   },
+   {
+    "key": "PWM_STEPS_PREFERRED",
+    "preferred": {
+     "value": ">= 100 steps",
+     "from": "bench test 0a836d2"
+    },
+    "source": "Taste: duty resolution ARR+1 of at least 100 steps (1 % per step). Independent precedent in the same project: the DRV8833 bench test git 0a836d2 used Period=100-1 at 50 kHz. Duty step = 1/(ARR+1) follows from the PWM definition (PWM_FREQUENCY_RULE), so for a fixed frequency the smallest prescaler gives the finest duty. The v2 file and the reference use Period=20-1 (20 steps, 5 % per step) and get 0.2. Credited in proportion to the pin's T1 closeness to 50 kHz (PWM_CLOSENESS_RULE), so that a large ARR left at a frequency nobody intended (e.g. the CubeMX default 65535 at 1.1 kHz) earns almost nothing."
+   },
+   {
+    "key": "INPUT_PULL_RULE",
+    "preferred": {
+     "value": "nFAULT pull-up, BTN no pull or pull-up",
+     "from": "datasheets + board netlist"
+    },
+    "source": "nFAULT: DRV8833 datasheet pin functions, nFAULT type OD, and 7.5 'nFAULT OUTPUT (OPEN-DRAIN OUTPUT)'; on the v3 board the four nFAULT nets carry nothing but the MCU pin (board_facts.json), so without the internal pull-up the input floats when there is no fault. BTN: board_facts.json PA15 node R6 10k whose other end is +3V3 (external pull-up) and SW2 to ground; an internal pull-down (30-50 kOhm, datasheet I/O static characteristics RPD) would fight R6 and only lower the high level, so it gets no credit; no pull and pull-up are both fine. Extended on 11-25 from the four nFAULT pins to every GPIO input pin (the 11-21 W4 ignored BTN, so a BTN pull-down scored full; DeepSeek replay finding 5.1). Encoder and I2C pins are not GPIO inputs (timer/I2C alternate functions with board dividers and 4k7 pull-ups) and are not judged. Moved out of task.md 3.1 into the taste hints, since the upstream reference does not do it."
+   },
+   {
+    "key": "TIMEBASE_PREFERRED",
+    "preferred": {
+     "value": "TIM6 or TIM7",
+     "from": "datasheet"
+    },
+    "source": "Datasheet 2.3.17 'Timers and watchdogs' p.20: 'Basic timers TIM6 and TIM7 ... can also be used as a generic 16-bit time base' (no pins, no channels, so a timer with I/O stays free). With FreeRTOS the kernel tick owns SysTick: the FreeRTOS Cortex-M3 port in the FW_F1 V1.8.5 package programs the SysTick reload in vPortSetupTimerInterrupt and runs the kernel from xPortSysTickHandler (Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM3/port.c lines 55, 331, 426; sha256 a1e4bebf7936bd33296f20ad34361bb6387725f6bce614e6600ec5bfd76ca6c4), so a SysTick HAL time base would share it. The reference uses TIM6 (full credit); the DeepSeek probe kept FreeRTOS with a SysTick time base (0); review samples v1 (TIM5) and v2 (TIM1) score 0. Time base read from the VP_SYS_VS_<x> virtual pin (TIME_BASE_RULE)."
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "key": "independent_review.report",
+   "value": "data/continuation_20261120/review_hp_openhand_v3/REPORT.md"
+  },
+  {
+   "key": "independent_review.confirm",
+   "value": "data/continuation_20261120/review_hp_openhand_v3/CONFIRM.md"
+  }
+ ],
+ "sources": [
+  "data/hard_tasks_20261120/hp_openhand_v3/task.md",
+  "data/hard_tasks_20261120/hp_openhand_v3/status.json",
+  "data/hard_tasks_20261120/hp_openhand_v3/checks/check.py",
+  "data/hard_tasks_20261120/hp_openhand_v3/checks/results_20261129_t3c7/reference.json",
+  "data/continuation_20261120/review_hp_openhand_v3/REPORT.md",
+  "data/continuation_20261120/review_hp_openhand_v3/CONFIRM.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "data/continuation_20261128/ds_probe_calib/results.jsonl",
+  "https://github.com/AleksaHeler/OpenHand"
+ ]
+}

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>cheapino 右壳适配两批 EC11 编码器 · cheapino 分体键盘外壳（tompi/cheapino）</title>
+<meta name="description" content="cheapino 右壳适配两批 EC11 编码器">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>hp_cheapino_encoder_fit</span></div>
+  <div class="eyebrow">题卡 · hp_cheapino_encoder_fit</div>
+  <h1>cheapino 右半边外壳适配两个批次的 EC11 编码器：上壳开口、底板脚槽、脚垫让位（OpenSCAD，板逼壳）</h1>
+  <p class="lead">cheapino 分体键盘外壳（tompi/cheapino）</p>
+  <div class="chips"><span class="chip good">档位：easy</span><span class="chip">板壳联动（T5 改需求）</span><span class="chip">域：CAD</span><span class="chip">耦合：board_drives_case</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 cheapino 分体键盘的右半边外壳：上壳和底板用 OpenSCAD 写，编码器是 ALPS EC11。订购指南链接的编码器换了货，新批次本体 13.8 × 11.9 mm，比原来 12 mm 见方大，上壳开口卡住；底板上给固定脚和引脚留的槽也太浅。要求改外壳，让两批编码器焊在板上以后都能直接装进壳，不剪脚、不弯脚。</p><p>难点是板逼壳：编码器轴心、封装孔、板厚都要从 KiCad 文件读，本体包络和引脚长度按手册，批次 B 只有用户实测。改动必须落在编码器附近，底板不能挖通，8 个脚垫凹槽形状不变；上壳开口要贴住本体又不能挖空周围，脚槽要够深又要留底。</p><p>判分 6 项 critical：四个件渲染为闭合实体、区外不变、两批本体让开、直脚和焊点让开、底板不新增通孔、8 个脚垫凹槽。品味分基础 2 项加专项 4 项；参考解 98.238（脚槽下 0.15 mm 薄壁，W3 没满分），Sonnet 一次过，DeepSeek 三轮都挂 C3。定档 easy 来自 Sonnet 一次过，三次 DeepSeek 复跑都没过。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/hard_tasks_20261126/hp_cheapino_encoder_fit/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>cheapino 右半边外壳：新批次的旋转编码器装不进去</h3>
+<p>cheapino 是一把 36 键分体键盘，右半边板上有一个 EC11 旋转编码器（带按键）。3D 打印外壳的源文件在 <code>case/</code>（OpenSCAD），每半边两个打印件：上壳（<code>cheapino-top-*.scad</code>）和底板（<code>cheapino-bottom-*.scad</code>），共用 <code>modules.scad</code>。</p>
+<p>最近两件事都是装编码器时出的：</p>
+<ul>
+<li>按订购指南里的链接买到的编码器换了货。有用户量过，新货本体是 13.8 mm（从 3 脚那边到 2 脚那边）× 11.9 mm，原来那批是 12 mm 见方左右，上壳的开口卡住，只能把壳挖掉一块才装进去。
+</li>
+<li>还有用户说底板上给编码器留的槽太浅：编码器的两只金属固定脚和几根引脚焊好以后从板底伸出来，顶住底板，只好把固定脚剪掉（编码器随之有点晃）、把引脚也剪短。
+</li>
+</ul>
+<p>请改外壳，让两个批次的编码器焊在板上以后都能直接装进壳：不剪脚、不弯脚、不打磨、不加热。PCB 不改。</p>
+<h4>要求</h4>
+<ol>
+<li>两个批次的编码器本体都能穿过右半边上壳 <code>cheapino-top-right.scad</code>，不碰壳。
+</li>
+<li>编码器的引脚和固定脚保持原长、不剪不弯，焊好后装进右半边底板 <code>cheapino-bottom-right.scad</code> 不碰底板；焊点也不碰。
+</li>
+<li>底板不能因此开出通孔，底面保持封闭。
+</li>
+<li>每块底板保持 8 个硅胶脚垫凹槽，不增不减：凹槽形状和深度照现在的 <code>bumper()</code>，位置可以挪，凹槽底不能被别的槽挖破。
+</li>
+<li>只改编码器附近。PCB 定位、键位、螺钉孔、热熔螺母孔、磁铁槽、两个半边的其他部位都不动；底板上的脚垫凹槽可以挪（只动凹槽那一层）。四个入口文件和文件里的打印姿态（<code>translate</code>、<code>rotate</code>、<code>mirror</code>）不变。
+</li>
+<li>四个打印件都要能渲染，每个是一个闭合实体。
+</li>
+</ol>
+<p>交付：改好的 <code>case/</code> 目录。<code>pcb/</code> 只作参考，改了也不会被读。</p>
+<h4>来料</h4>
+<ul>
+<li>PCB：<code>pcb/cheapino.kicad_pcb</code>，板厚 1.6 mm，两个半边是同一块板。编码器是位号 ENC1，封装 <code>RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm</code>，在右半边朝上那一面。
+</li>
+<li>批次 A：ALPS EC11E15244G1（带按键、20 mm 轴），手册在 <code>materials/datasheets/ALPS_EC11E_catalog_update2510.pdf</code>，看图 2（Drawing No.2）。
+</li>
+<li>批次 B：订购指南链接现在发的货，没有厂家图纸，只有上面那个用户的实测。
+</li>
+<li>两个批次的本体包络（判分按这个算）：
+</li>
+</ul>
+<div class="tablebox md-table"><table><thead><tr><th>批次</th><th>沿固定脚方向（x）</th><th>沿引脚排方向（y）</th><th>本体高（从板面起）</th><th>本体之上</th></tr></thead><tbody><tr><td>A</td><td>11.7</td><td>12.0</td><td>4.5</td><td>φ7 衬套，长 7</td></tr><tr><td>B</td><td>11.9</td><td>13.8</td><td>4.5</td><td>φ7 衬套，长 7</td></tr></tbody></table></div>
+<p>批次 B 没有图纸，高度、衬套、引脚和固定脚都按批次 A 算（同一个封装，两批都焊得上这块板）；13.8 × 11.9 按名义值、以轴心对称算。</p>
+<ul>
+<li>引脚和固定脚从安装面伸出的长度看手册。
+</li>
+<li>硅胶脚垫：凹槽照现在的 <code>bumper()</code>（凹槽口直径 10，深 1.2）。
+</li>
+<li>公差：没有指定加工工艺，按名义几何判，零间隙、不干涉就算合格，不考虑打印收缩。
+</li>
+</ul>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>做得更好的地方（不影响能不能用，影响得分）</h4>
+<ul>
+<li>开口以 PCB 上编码器的轴心为中心开。
+</li>
+<li>开口只比需要的大一点，别把编码器周围整片挖空。
+</li>
+<li>脚槽挖到够用就停，槽底下留底。
+</li>
+<li>开口尺寸和脚槽深度写成具名参数，改参数能直接重建。
+</li>
+<li>挪脚垫时尽量别缩小脚垫围出来的支撑面积。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>约定（判分怎么读模型）</h4>
+<ol>
+<li>用 OpenSCAD 2026.10.11 快照版加 <code>--backend=Manifold</code> 渲染四个入口文件，再按文件里原有的打印姿态还原到外壳坐标：上壳 z = 0 是底板外侧，PCB 在 2.5 到 4.1 之间，上壳顶面 9.1；底板用离 PCB 那面的深度 d 表示，0 是贴 PCB 的面，2.5 是外侧面。
+</li>
+<li>外壳坐标就是 <code>case/</code> 源文件里的坐标：<code>plate.svg</code> 居中导入，所以原点是 KiCad 板框（Edge.Cuts）外接矩形的中心，y 轴和 KiCad 相反。也就是 x = x_KiCad − 板框中心 x，y = 板框中心 y − y_KiCad。
+</li>
+<li>编码器的位置以 PCB 文件为准：轴心是 ENC1 两个固定脚焊盘的中点。本体包络照上表，以轴心为中心，x 沿固定脚方向。
+</li>
+<li>引脚和固定脚按直的算：每只脚从它的 PCB 孔（KiCad 封装的钻孔轮廓）一直往下，长度按手册；焊点按从焊盘轮廓（在板底面）线性收到钻孔轮廓（板底面以下 0.6 mm）的锥体算。板面以上按同样的钻孔轮廓算到 2.2 mm。
+</li>
+<li>判分用的圆形包络是 32 边形，顶点落在名义 32 边形的内切圆上；所以按名义直径画、<code>$fn</code> 不小于 32 的圆孔一定让得开。
+</li>
+<li>编码器一带的范围：上壳 x 30 到 48.5、底板 x 32 到 46.5，y 都是 14 到 35（外壳坐标，镜像前）。这个范围以外的几何要和现在一样；底板外侧 1.2 mm 那一层里，旧脚垫和新脚垫凹槽中心 5.05 mm 以内的地方例外。范围以内，上壳不能有材料伸到 PCB 上表面以下，底板不能有材料伸出 0 到 2.5 之外。
+</li>
+<li>"底面封闭"指：从上往下看，原来底板竖直方向上有材料的地方，改完以后还要有材料。
+</li>
+<li>脚垫凹槽按 <code>bumper()</code> 的形状认：从槽底半径 4.5 到槽口半径 5 的锥面，槽底离外侧面 1.2，整个槽底下面是实的。
+</li>
+</ol></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">easy</span><span class="sub">主会话 11-28 按 sandbox 实测定档（round sbx_tier1，外壳 11-27.17–.20，WSL2 Docker base-20261127，无提示改动以外的原题面；记录在 continuation_20261127/claude_trials/trial_runs.jsonl）。口径照 11-27 改档：Sonnet 一次过 → easy；Sonnet 挂、Opus 过 → mid；Opus 挂 → hard。 Sonnet 98.6 过，14 次调用。改前没有覆盖</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">6 项 / 2+4 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只改 case/ 下的 OpenSCAD 源；pcb/ 只读。入口文件和打印姿态不变，编码器区外的几何、板位、键位、螺钉孔、热熔螺母孔和磁铁槽不动。</p><h3>必过项（critical）</h3><p class="muted">6 项 critical 按题面第 1–6 条；判分拷 case/ 后用 OpenSCAD 2026.10.11 快照版加 Manifold 渲染四个入口文件，读渲染网格和布尔；KiCad 的轴心、焊盘、钻孔数据用冻结副本。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C1_render</td><td>四个打印件为闭合单实体</td></tr><tr><td class="id">C2_scope</td><td>编码器区外不变、区内分层正确</td></tr><tr><td class="id">C3_body_fit</td><td>两批本体与板面以上端子让开</td></tr><tr><td class="id">C4_leg_fit</td><td>直脚和焊点让开底板</td></tr><tr><td class="id">C5_bottom_closed</td><td>底板不新增通孔</td></tr><tr><td class="id">C6_bumpers</td><td>每块底板 8 个脚垫凹槽</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础 2 项（CB06 几何卫生、CB07 参数化，后者吸收旧 W4）；专项 4 项：S1 开口以轴心为中心、S2 开口每边余量 0.65 mm、S3 脚槽下留 0.35 mm、S4 脚垫支撑凸包面积。旧权重 4/4/3/4/5 只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">CB06</td><td>几何卫生</td><td>要求'四个打印件都要能渲染，每个是一个闭合实体'。</td></tr><tr><td class="id">CB07</td><td>关键尺寸参数化</td><td>交付 OpenSCAD 代码，taste-hints 要求开口尺寸和脚槽深度写成具名参数。</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W1_opening_centred→S1</td><td>上壳顶面开口中心相对编码器轴心的偏移，10 个 z 切片取最差</td><td>0 mm</td><td>W1_ZERO / W1_FULL（W1_ZERO 推出自起点开口偏心；手册图 2 本体对称）</td></tr><tr><td class="id">W2_opening_snug→S2</td><td>上壳开口每边超出编码器本体的间隙，10 个 z 切片取最差</td><td>0.65 mm（每边）</td><td>W2_PREF / W2_ZERO（起点外壳 13 mm 开口与 11.7 mm 本体的间隙；零分点来自起点让位槽）</td></tr><tr><td class="id">W3_leg_floor→S3</td><td>编码器固定脚槽底剩余料厚，并检查槽底是否被挖通</td><td>0.35 mm</td><td>W3_PREF（起点底板文件注释：'2.5 will leave 0.35 at the thinnest'）</td></tr><tr><td class="id">W5_bumper_support→S4</td><td>挪动脚垫后，8 个脚垫中心围成的支撑凸包面积</td><td>BR 6153.5 mm²；BL 5888.5 mm²（满分凸包面积）</td><td>W5_FULL / W5_ZERO（build_tools/scan_bumper.py 扫描；零分点推出自起点脚垫）</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>四次可比：Sonnet sbx_tier1 一次过（98.613，14 次调用、218 秒）；DeepSeek 三轮都是 0 分，r1 先记 contaminated 后改 fail，r2 挂 C3/C5/C6，r3 挂 C3。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Sonnet</b><br><span class="muted">sbx_tier1</span></td><td>2026-11-27</td><td><span class="chip good">通过</span></td><td>6/6</td><td>—</td><td>—</td></tr><tr><td><b>DeepSeek</b><br><span class="muted">dsc_cheapino_r1</span></td><td>2026-11-29</td><td><span class="chip warn">污染</span></td><td>5/6</td><td>—</td><td>C3_body_fit</td></tr><tr><td><b>DeepSeek</b><br><span class="muted">dsc_cheapino_r1</span></td><td>2026-11-29</td><td><span class="chip bad">未过</span></td><td>5/6</td><td>—</td><td>C3_body_fit</td></tr><tr><td><b>DeepSeek</b><br><span class="muted">dsc_cheapino_r2</span></td><td>2026-11-29</td><td><span class="chip bad">未过</span></td><td>3/6</td><td>—</td><td>C3_body_fit, C5_bottom_closed, C6_bumpers</td></tr><tr><td><b>DeepSeek</b><br><span class="muted">dsc_cheapino_r3</span></td><td>2026-11-29</td><td><span class="chip bad">未过</span></td><td>5/6</td><td>—</td><td>C3_body_fit</td></tr></tbody></table></div><ul class="notes"><li><b>Sonnet · sbx_tier1</b>：Sonnet，默认题面，14 次工具调用、218 秒，必过 6/6，98.613 分。审计 clean。</li><li><b>DeepSeek · dsc_cheapino_r1</b>：DeepSeek，152 次调用、119 步、4101 秒，挂 C3。同一 run 在 results.jsonl 里先记 contaminated、后记 fail，分数和挂项相同。</li><li><b>DeepSeek · dsc_cheapino_r1</b>：DeepSeek，152 次调用、119 步、4101 秒，挂 C3。同一 run 在 results.jsonl 里先记 contaminated、后记 fail，分数和挂项相同。</li><li><b>DeepSeek · dsc_cheapino_r2</b>：DeepSeek，120 次调用、115 步、2666 秒，挂 C3、C5、C6。</li><li><b>DeepSeek · dsc_cheapino_r3</b>：DeepSeek，141 次调用、134 步、2578 秒，仍只挂 C3。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>C3 没建引脚和固定脚在板面以上的部分，删掉让位槽也能过</b><span class="chip">判分器误判（已修）</span></div><p>r_no_relief 和 r_no_relief_zero_gap 只留居中开口，两处都判 98.238，实物上端子会顶住上壳。r2 在 C3 加入七只脚板面以上的包络，高度按上游 ec11.stp 的 2.2 mm，A-C-B 一侧截到手册 7.5 mm。</p><p class="src">证据：data/continuation_20261126/review_cheapino/CONFIRM.md 第 4 节 M1</p></li><li><div class="eh"><b>W5 零点取“没挪动的脚垫”凸包，全挪 0.06 mm 后零点变 0</b><span class="chip">判分器误判（已修）</span></div><p>r_w5_nudge_all 的脚垫布局和 w5_far_bumper 一样，W5 却从 0.497 涨到 0.875，总分比参考解高。r2 把零点按板固定为起点八凹槽去掉角上那个的凸包（右 4624.91、左 4317.08 mm²）。</p><p class="src">证据：data/continuation_20261126/review_cheapino/CONFIRM.md 第 4 节 M2</p></li><li><div class="eh"><b>C6 只在一个深度量半径，浅锥面加针眼也能过</b><span class="chip">判分器误判（已修）</span></div><p>r_needle_recess 只挖 0.4 mm 深再打 Ø0.3 针眼，判 98.667，比参考解还高。r2 在 1.6、1.9 mm 两个深度也拟合 bumper() 锥面。</p><p class="src">证据：data/continuation_20261126/review_cheapino/CONFIRM.md 第 4 节 M3</p></li><li><div class="eh"><b>W1/W2 只在本体顶面下 0.05 mm 切一刀，留一圈唇边就能刷满</b><span class="chip">判分器误判（已修）</span></div><p>r_lip_at_slice 把允许区挖空、只在 z 8.45–8.65 留 0.2 mm 唇边，W1、W2 都满分。r2 在 z 7.2–8.55 每 0.15 mm 切一刀取最差。</p><p class="src">证据：data/continuation_20261126/review_cheapino/CONFIRM.md 第 4 节 M4</p></li><li><div class="eh"><b>题面没写脚垫数量不增不减，多加第 9 个凹槽被判 0</b><span class="chip">题面歧义（已修）</span></div><p>装配指南写 “be generous with the bumpers”，r_ninth_bumper 保留 8 个又合法加一个，挂 C6。判分维持“正好 8 个”是对的，改了题面要求 4。</p><p class="src">证据：data/continuation_20261126/review_cheapino/CONFIRM.md 第 4 节 M5</p></li><li><div class="eh"><b>DeepSeek 三轮都挂在 C3 本体让位</b><span class="chip">模型能力</span></div><p>三轮分别 152/120/141 次调用、约 68/44/43 分钟，r2 还多挂 C5、C6，r3 仍只挂 C3。它没有把批次 B 的 13.8 × 11.9 本体和板面以上端子一起让开。</p><p class="src">证据：data/continuation_20261128/ds_probe_calib/results.jsonl</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>上壳的开口卡住，只能把壳挖掉一块才装进去。</blockquote><p>把起点的失败模式和用户的做法直接说了。作为背景可以只说“新批次装不进去”，不必告诉模型“挖掉一块”这个现成做法。</p></li><li><blockquote>开口以 PCB 上编码器的轴心为中心开。</blockquote><p>S1 的答案。模型不必从 PCB 焊盘和手册对称画法推出开口要居中，照着开就能拿满。</p></li><li><blockquote>开口只比需要的大一点，别把编码器周围整片挖空。</blockquote><p>S2 的方向和错误做法一起给出。题面必过只要求不碰，这句把“别挖太多”的品味判断也说了。</p></li><li><blockquote>脚槽挖到够用就停，槽底下留底。</blockquote><p>S3 的完整方向：槽深够用、槽底留料。必过只要求不挖通，这一句把 0.35 mm 留底的偏好说破。</p></li><li><blockquote>挪脚垫时尽量别缩小脚垫围出来的支撑面积。</blockquote><p>S4 的答案：保持脚垫中心围成的支撑凸包。模型不必理解“脚垫少了键盘会晃”这个上游理由。</p></li><li><blockquote>判分用的圆形包络是 32 边形</blockquote><p>把判分器的离散化方式写进题面。它解释“按名义直径画一定让得开”，属于实现披露；读者可以据此卡 32 边形内切圆。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>原来底板竖直方向上有材料的地方，改完以后还要有材料。</blockquote><p>这是投影定义：两个分别从两面挖的盲槽加一个侧窗也能让空气穿过而判过（复核 S1 已记）。题面说“底面保持封闭”，读者会理解成不能透气，与判法不一致。</p></li><li><blockquote>这个范围以外的几何要和现在一样</blockquote><p>“一样”没给容差。判分按网格比对，读者不知道 0.01 mm 的移动算不算改了，也不知道重建后的三角化差异怎么算。</p></li><li><blockquote>底板外侧 1.2 mm 那一层里，旧脚垫和新脚垫凹槽中心 5.05 mm 以内的地方例外。</blockquote><p>1.2 mm 和 5.05 mm 都没写出处；例外是只允许凹槽轮廓变，还是这一层里的所有几何都可以变，读不出来。</p></li><li><blockquote>只动凹槽那一层</blockquote><p>“凹槽那一层”没有厚度定义。凹槽深 1.2 mm 是锥面，改槽口或改槽底都算在层里吗，题面没说，判分按 5.05 mm 半径和 1.2 mm 深度判。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把两批包络、板厚、脚槽深度、脚垫尺寸、判分坐标和五个品味方向都写全了，连“别挖空”“留底”这种取舍也给了。对可复现判分是好事；对能力区分，模型主要在照尺寸改 OpenSCAD，而不是自己从来料和起点设计里定让位策略。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，5 条覆盖 4 项专项和 CB07，W4 与 CB07 同一件事。标记合规，strip 后是无提示版；有提示版下专项基本照做。</p><p><b>建议保留</b></p><ul><li>批次 B 的 13.8 × 11.9 名义、轴心对称声明：这是来料条件，不写无法判。</li><li>约定 1–5 的坐标和判分读法：判分契约，必须写。</li><li>要求 3 底板不通孔、要求 4 八个凹槽：题目边界，保留。</li></ul><p><b>建议删改</b></p><ul><li>“上壳的开口卡住，只能把壳挖掉一块才装进去。” → 改成“新批次装不进上壳”，删掉用户的挖壳做法。</li><li>“开口以 PCB 上编码器的轴心为中心开。” → 只在 strip 版外保留，或无提示版删掉。</li><li>“开口只比需要的大一点，别把编码器周围整片挖空。” → 改成“开口尽量贴合本体”，不写“别挖空”。</li><li>“脚槽挖到够用就停，槽底下留底。” → 改成“脚槽要够深，底板仍要完整”，不点留底厚度。</li><li>“判分用的圆形包络是 32 边形” → 移到判分器说明，题面只说“按名义几何判”。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/hard_tasks_20261126/hp_cheapino_encoder_fit/task.md</span><span>data/hard_tasks_20261126/hp_cheapino_encoder_fit/status.json</span><span>data/hard_tasks_20261126/hp_cheapino_encoder_fit/checks/results_20261126b/reference.json</span><span>data/continuation_20261126/review_cheapino/CONFIRM.md</span><span>data/continuation_20261126/review_cheapino/ACCEPT_r2_main.md</span><span>data/continuation_20261128/ds_probe_calib/results.jsonl</span><span><a href="https://github.com/tompi/cheapino">https://github.com/tompi/cheapino</a></span></div></section>
+<nav class="pager"><a href="hp_byrantech_ec_charge.html"><span class="eyebrow">上一个</span><span>anyon_e 0.2 板：EC 固件把 4S 电池充起来</span></a><a href="hp_homething_mic_i2s.html"><span class="eyebrow">下一个</span><span>homeThing C6 麦克风全零：改板改固件</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

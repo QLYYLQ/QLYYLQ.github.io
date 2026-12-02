@@ -1,0 +1,602 @@
+{
+ "id": "hp_homething_mic_i2s",
+ "package": "data/hard_tasks_20261128/hp_homething_mic_i2s",
+ "title": "homeThing C6 遥控器：麦克风采到全零，修板（MK1 符号引脚号）也修 ESPHome 固件",
+ "project": "homeThing C6 遥控器（landonr/homething-c6）",
+ "short": "homeThing C6 麦克风全零：改板改固件",
+ "kind": "联合题（T5 改需求，PCB + ESPHome 固件）· 耦合 · 上游修复（符号引脚序）",
+ "line": "easy",
+ "line_basis": "主会话 11-28：无提示试探 Opus 100、Sonnet 94，两个都过了（正式判分器 2026-11-28.3 重判）。复核见 data/continuation_20261127/review_homething/REPORT.md",
+ "domain": "联合",
+ "joint_type": "pcb_plus_firmware",
+ "operator": "upstream_fix",
+ "summary": [
+  "题源是 homeThing C6 遥控器麦克风全零的真实故障：起点用 INMP441 符号配 ICS-43434 封装，符号引脚号和物理脚号不一致，WS、SCK、SD、LR 全接错，固件按错的网名配置。要求同时改板和 ESPHome 固件。",
+  "难点是三层材料都说麦克风接好了：符号库名、ROADMAP 的错误映射和网名自洽，只有按焊盘几何对 ICS-43434 手册 Table 8 才能发现。改完还要让原理图网表、板子和固件三处引脚一一对上。",
+  "判分 10 项 critical：交付、MK1 型号、六个物理脚、固件 bclk/lrclk/din、声道、无对打、其余引脚与连接、网表一致、DRC。另有 17 项基础品味和 3 项专项（SD 下拉、工程规则、拾音孔圆环）。"
+ ],
+ "change_surface": "交 KiCad 工程和 c6remote.yaml；只改 MK1 一带的符号、封装、布线及对应固件引脚，按键、滚轮、IR、状态灯、电池检测不动。",
+ "prompt": "# homeThing C6 遥控器：麦克风采到的全是零\n\nhomeThing C6 是一个电池供电的遥控器。主控是 Seeed XIAO ESP32-C6（U1），固件用 ESPHome，配置在 `c6remote.yaml`。板上 MK1 是一颗 I2S 数字麦克风。KiCad 工程在 `c6remote-kicad/`。\n\n第一块样机就是按这一版工程做的。台架上采集麦克风（48 kHz、32 bit、单声道）时，日志里的字节率正常，约 192000 B/s，但采到的样本全是零。`channel:` 设成 left 或 right，结果都一样。\n\n要求：把麦克风电路和固件一起改好，让下一版板子上的麦克风能正常采集。按键、滚轮、IR 收发、状态灯和电池检测保持不变。MK1 已经备了料，型号不换。\n\n<!-- taste-hints:start -->\n## 做得更好的地方（加分，不是必须）\n\n- 麦克风的外围按它的手册补齐。\n- 新加的元件放在它服务的引脚旁边，不比板上已有的同类元件离各自器件更远。\n- 新加件的丝印不压铜、不和别的丝印重叠，不新增丝印类 DRC 警告。\n- 工程文件里的设计规则、DRC 和 ERC 的严重度设置保持原样。\n- 挪了 MK1 的话，正面的拾音孔圆环跟着挪，仍然套住声孔。\n<!-- taste-hints:end -->\n\n## 判法约定\n\n1. 交付：`c6remote-kicad/` 下的 KiCad 工程（至少 `c6remote.kicad_sch` 和 `c6remote.kicad_pcb`，工程里改过的其他文件一起交）和 `c6remote.yaml`。别的文件可以改，不判。\n2. 按名义网表判：原理图导出的网表和板上焊盘的网络要逐个对上，DRC 的原理图一致性检查不比起点多出问题；板子要布线完成，DRC 报 0 个 unconnected，不新增起点没有的 DRC 错误类别。不要求给样机写飞线返修方案。\n3. DRC 和网表导出都用起点工程的设计规则和严重度设置跑，改 `.kicad_pro` 不改变这两项的结果。\n4. 固件按 ESPHome 组件的配置语义静态检查，不编译。`c6remote.yaml` 要能被 YAML 解析器读出，`!include` 只能引用工作区里的文件。\n5. 判分只看原理图、板子和固件配置，不读说明文字。\n6. 环境：有 KiCad 10.0.7（kicad-cli、pcbnew Python）和 Freerouting 2.5.0。没有 ESPHome 工具链。\n7. 手头的手册在 `materials/`。\n",
+ "prompt_path": "data/hard_tasks_20261128/hp_homething_mic_i2s/task.md",
+ "critical": [
+  {
+   "id": "C0",
+   "name": "交付齐全、板与固件能读",
+   "title": "deliverables present and readable (schematic, board with U1 and MK1, c6remote.yaml)",
+   "passed": true
+  },
+  {
+   "id": "J0",
+   "name": "MK1 仍是 ICS-43434",
+   "title": "MK1 is still the stocked ICS-43434 (Value on board and schematic; MPN when filled)",
+   "passed": true
+  },
+  {
+   "id": "J1",
+   "name": "按物理脚接对 WS/SCK/SD/VDD/GND/LR",
+   "title": "MK1 physical pins: WS, SCK, SD each on its own U1 GPIO; VDD on 3V3; GND on GND; LR fixed",
+   "passed": true
+  },
+  {
+   "id": "J2",
+   "name": "固件 bclk/lrclk/din 对上三个脚",
+   "title": "firmware I2S pins = U1 GPIO of MK1 SCK (bclk), WS (lrclk), SD (din); I2S, external ADC",
+   "passed": true
+  },
+  {
+   "id": "J3",
+   "name": "声道设置与 LR 一致",
+   "title": "channel setting matches the LR pin level",
+   "passed": true
+  },
+  {
+   "id": "J4",
+   "name": "输出脚不落在 SD 上、不复用",
+   "title": "no ESP output on the MK1 SD net; the mic GPIOs are not shared with another component",
+   "passed": true
+  },
+  {
+   "id": "J5",
+   "name": "非麦克风固件引脚不变",
+   "title": "non-microphone firmware pins as at the start (buttons, wheel, IR, light, battery, I2C)",
+   "passed": true
+  },
+  {
+   "id": "J6",
+   "name": "板上其余 U1 连接不变",
+   "title": "board: every non-microphone U1 pad reaches the same pads as at the start",
+   "passed": true
+  },
+  {
+   "id": "J7",
+   "name": "原理图网表一致",
+   "title": "schematic netlist agrees with the board pad nets",
+   "passed": true
+  },
+  {
+   "id": "J8",
+   "name": "DRC 按起始规则",
+   "title": "DRC (start rules): 0 unconnected, no new error type, parity no worse",
+   "passed": true
+  }
+ ],
+ "critical_note": "10 项按题面第 2–4 节设 critical；板子按焊盘几何认 MK1 物理脚（不认焊盘号），网表和 DRC 用起点工程规则跑，固件按 ESPHome 配置语义检查。说明文字不读。",
+ "taste": {
+  "basic": [
+   {
+    "id": "PB01",
+    "name": "绕路",
+    "applies": true,
+    "why": "题面要求“板子要布线完成，DRC 报 0 个 unconnected”。",
+    "points": 1
+   },
+   {
+    "id": "PB02",
+    "name": "过孔数",
+    "applies": true,
+    "why": "补麦克风外围并布线会产生新走线和新过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB03",
+    "name": "45° 与锯齿",
+    "applies": true,
+    "why": "题面要求布线完成，新线段适用 45° 与锯齿检查。",
+    "points": 1
+   },
+   {
+    "id": "PB04",
+    "name": "铜皮卫生和其他新增 DRC 警告",
+    "applies": true,
+    "why": "题面要求“不新增起点没有的 DRC 错误类别”。",
+    "points": 1
+   },
+   {
+    "id": "PB05",
+    "name": "丝印",
+    "applies": true,
+    "why": "题面要补外围器件，摆放或挪件会牵动丝印。",
+    "points": 1
+   },
+   {
+    "id": "PB06",
+    "name": "ERC 新增",
+    "applies": true,
+    "why": "题面要求“原理图导出的网表和板上焊盘的网络要逐个对上”。",
+    "points": 1
+   },
+   {
+    "id": "PB07",
+    "name": "盘中孔",
+    "applies": true,
+    "why": "改板布线会产生新过孔，需查盘中孔。",
+    "points": 1
+   },
+   {
+    "id": "PB08",
+    "name": "过孔贴焊盘",
+    "applies": true,
+    "why": "改板布线会产生新过孔，需查过孔贴焊盘。",
+    "points": 1
+   },
+   {
+    "id": "PB09",
+    "name": "锐角",
+    "applies": true,
+    "why": "改板布线会产生新走线，需查锐角。",
+    "points": 1
+   },
+   {
+    "id": "PB10",
+    "name": "热焊盘辐条",
+    "applies": false,
+    "why": "必过不新增 DRC 错误类别已管",
+    "points": 0
+   },
+   {
+    "id": "PB11",
+    "name": "钻孔间距",
+    "applies": true,
+    "why": "新器件与布线会产生新孔，需查钻孔间距。",
+    "points": 1
+   },
+   {
+    "id": "PB12",
+    "name": "过孔类型",
+    "applies": false,
+    "why": "两层板（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB13",
+    "name": "铜到板边",
+    "applies": true,
+    "why": "改板会增加新铜，需查铜到板边。",
+    "points": 1
+   },
+   {
+    "id": "PB14",
+    "name": "电源线宽",
+    "applies": true,
+    "why": "麦克风 VDD 及其去耦会带来电源网新走线。",
+    "points": 1
+   },
+   {
+    "id": "PB15",
+    "name": "阻抗与差分",
+    "applies": false,
+    "why": "题面没有声明阻抗或差分对。",
+    "points": 0
+   },
+   {
+    "id": "PB16",
+    "name": "去耦贴脚",
+    "applies": true,
+    "why": "品味提示要求“新加的元件放在它服务的引脚旁边”。",
+    "points": 1
+   },
+   {
+    "id": "PB17",
+    "name": "平面层",
+    "applies": false,
+    "why": "两层板，没有内层（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB18",
+    "name": "尺寸一致",
+    "applies": true,
+    "why": "题面要求布线完成，新线宽/过孔尺寸适用一致性检查。",
+    "points": 1
+   },
+   {
+    "id": "PB19",
+    "name": "泪滴跟随",
+    "applies": false,
+    "why": "起点板没有泪滴（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB20",
+    "name": "BOM 字段齐全",
+    "applies": true,
+    "why": "题面要补新器件，新件需带齐 BOM/型号字段。",
+    "points": 1
+   },
+   {
+    "id": "PB21",
+    "name": "网络紧凑",
+    "applies": true,
+    "why": "题面要补外围器件并把新件放在服务引脚旁，属于摆件。",
+    "points": 1
+   },
+   {
+    "id": "PB22",
+    "name": "装配",
+    "applies": true,
+    "why": "题面要摆新件，适用装配检查。",
+    "points": 1
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W2",
+    "name": "SD 网上是否有 10k–100k Ω 下拉电阻（可在串联件任一侧）",
+    "pref": "10 kΩ–100 kΩ",
+    "source": "SD_PULLDOWN_MIN_OHM；SD_PULLDOWN_MAX_OHM（ICS-43434 手册）；WEIGHTS.W2_sd_pulldown",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": ""
+   },
+   {
+    "id": "S2",
+    "old": "W4",
+    "name": "交付工程是否保持起点的设计规则、DRC/ERC 严重度、ERC 设置和网络类",
+    "pref": "与起点完全一致（0 处差异）",
+    "source": "items.json W4；THRESHOLD_SOURCES 无此键；基准为 checks/data/start.kicad_pro（meta.json checker_files）",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "THRESHOLD_SOURCES 未登记 W4，依据是起点工程文件。"
+   },
+   {
+    "id": "S3",
+    "old": "W5",
+    "name": "正面丝印的麦克风拾音孔圆环是否仍套住 MK1 的声孔",
+    "pref": "环圆心与声孔同心，且 r ≥ 圆心偏移 + 孔半径（起点 r 1.15 mm、声孔 r 0.25 mm）",
+    "source": "items.json W5；THRESHOLD_SOURCES 无此键；起点值见 checks/data/start_board.json（meta.json checker_files）",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "THRESHOLD_SOURCES 未登记 W5，依据是起点板。"
+   }
+  ],
+  "note": "基础项 17 项；专项 3 项按 11-30 计划：SD 网 10k–100k 下拉（原 W2）、.kicad_pro 规则保持（原 W4）、拾音孔圆环套住声孔（原 W5）。原 W1 去耦并入 PB16、W3 丝印并入 PB05；旧权重 6/6/4/2/2 只作历史。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/hard_tasks_20261128/hp_homething_mic_i2s/checks/results_mac_20261128r3/reference.json",
+  "score": 88.0,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0",
+    "title": "deliverables present and readable (schematic, board with U1 and MK1, c6remote.yaml)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "J0",
+    "title": "MK1 is still the stocked ICS-43434 (Value on board and schematic; MPN when filled)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "J1",
+    "title": "MK1 physical pins: WS, SCK, SD each on its own U1 GPIO; VDD on 3V3; GND on GND; LR fixed",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "J2",
+    "title": "firmware I2S pins = U1 GPIO of MK1 SCK (bclk), WS (lrclk), SD (din); I2S, external ADC",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "J3",
+    "title": "channel setting matches the LR pin level",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "J4",
+    "title": "no ESP output on the MK1 SD net; the mic GPIOs are not shared with another component",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "J5",
+    "title": "non-microphone firmware pins as at the start (buttons, wheel, IR, light, battery, I2C)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "J6",
+    "title": "board: every non-microphone U1 pad reaches the same pads as at the start",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "J7",
+    "title": "schematic netlist agrees with the board pad nets",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "J8",
+    "title": "DRC (start rules): 0 unconnected, no new error type, parity no worse",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W1",
+    "title": "taste: 0.1 uF decoupling across MK1 VDD-GND, within 4.253 mm of both pin 3 (GND) and pin 5 (VDD), as close as the start board places its decoupling",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "W2",
+    "title": "taste: 10k-100k pull-down on the SD net, either side of a series part (data sheet Table 8, p12)",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "W3",
+    "title": "taste: silkscreen DRC warnings not above the start",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W4",
+    "title": "taste: the project keeps the start design rules, severities, ERC settings and net classes",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W5",
+    "title": "taste: the front-silk mic-port ring still surrounds the acoustic hole",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Opus",
+   "round": "probe_first",
+   "date": "",
+   "outcome": null,
+   "score": null,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 82,
+   "seconds": 1393,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 10,
+   "critical_passed": null
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "probe_first",
+   "date": "",
+   "outcome": null,
+   "score": null,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [
+    "J8"
+   ],
+   "tool_calls": 55,
+   "seconds": 1573,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 10,
+   "critical_passed": 9
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_hp_homething_mic_i2s_r1",
+   "date": "2026-11-29",
+   "outcome": "pass",
+   "score": 88.0,
+   "passed": true,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 99,
+   "steps": 89,
+   "seconds": 3182.6,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 10,
+   "critical_passed": 10
+  }
+ ],
+ "trials_note": "三次可比：Opus 100、Sonnet 94，都通过（正式判分器）；DeepSeek 一次 88 分通过。记录表里 Sonnet 那条 J8 是试探判卷口径，正式重判为 94 分通过。",
+ "trial_notes": {
+  "probe_first": "Opus 82 次调用、1393 秒，100 分；Sonnet 55 次、1573 秒，正式判分器 94 分通过。记录表里 Sonnet 的 failed_critical 列 J8，是旧判卷脚本口径。",
+  "dsc_hp_homething_mic_i2s_r1": "DeepSeek 99 次调用、3183 秒，88 分通过；品味项有扣分，必过 10/10。"
+ },
+ "errors": [
+  {
+   "what": "公开工作区的 materials/SOURCES.json 带个人标识和建题注记",
+   "kind": "题包问题（已修）",
+   "detail": "写着 \"Fetched by the probe build agent\" 和让 qly 手动下载 TDK 原件的说明。已挪到判分侧并把措辞改中性，泄露扫描加了个人标识词表。",
+   "evidence": "data/continuation_20261127/review_homething/REPORT.md P5-1 M1"
+  },
+  {
+   "what": "J2–J5 不处理 substitutions 和 packages，误拒合法配置",
+   "kind": "判分器误判（已修）",
+   "detail": "alt_subst_pins 和 alt_package_mic 都是参考解，只换了 ESPHome 写法就挂 J2/J4、0 分。改成先合并 packages 再代入 substitutions，两个样本重判 88 分。",
+   "evidence": "data/continuation_20261127/review_homething/REPORT.md P5-1 M2"
+  },
+  {
+   "what": "J0 只看 Value 和 MPN 拼起来的文本里有没有 43434",
+   "kind": "判分器误判（已修）",
+   "detail": "Value 写 INMP441、MPN 留 ICS-43434 也能过。改成 Value 必须是 ICS-43434，MPN 有值时不能写别的型号。",
+   "evidence": "data/continuation_20261127/review_homething/REPORT.md P5-1 M3"
+  },
+  {
+   "what": "J1 只认直连，串 22–33 Ω 或磁珠的合理设计被拒",
+   "kind": "判分器误判（已修）",
+   "detail": "WS 串阻、LR 经 0 Ω 跳线、VDD 串磁珠三种做法都挂 J1。改成顺着一颗两脚元件找一跳，串阻上限 383 Ω 由手册 SD 负载 85 pF 和 BCLK 3.072 MHz 推出。",
+   "evidence": "data/continuation_20261127/review_homething/REPORT.md P5-1 M4"
+  },
+  {
+   "what": "Sonnet 的试探记录和正式判分器不一致",
+   "kind": "判分器误判（记录口径）",
+   "detail": "trial_runs.jsonl 的 Sonnet probe_first 列 J8 失败，正式判分器（2026-11-28.3）重判为 94 分通过；同一条 run 不能按失败统计，也不能算两次试做。",
+   "evidence": "data/continuation_20261127/review_homething/CONFIRM_mic.md；data/continuation_20261127/claude_trials/trial_runs.jsonl"
+  },
+  {
+   "what": "ICS-43434 手册用的是 Adafruit 托管副本",
+   "kind": "环境问题（资料）",
+   "detail": "TDK 原站是 JavaScript 下载页，抓不到 PDF；当前副本是同一版本，待 qly 手动下载 TDK 原件替换。不影响判分。",
+   "evidence": "data/hard_tasks_20261128/hp_homething_mic_i2s/status.json blockers"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "麦克风的外围按它的手册补齐。",
+    "why": "本题的核心答案就是“外围没按 ICS-43434 手册补齐”；这句话直接指向缺失的去耦和下拉，省掉从手册 Table 8 找外围的一步。"
+   },
+   {
+    "quote": "新加的元件放在它服务的引脚旁边，不比板上已有的同类元件离各自器件更远。",
+    "why": "把 W1 的摆放判据和比较基准（板上现有同类元件的最远距离）直接给出，模型不用自己量起点板。"
+   },
+   {
+    "quote": "挪了 MK1 的话，正面的拾音孔圆环跟着挪，仍然套住声孔。",
+    "why": "对应 S3，直接告诉模型挪 MK1 时要跟着挪丝印圆环。"
+   },
+   {
+    "quote": "工程文件里的设计规则、DRC 和 ERC 的严重度设置保持原样。",
+    "why": "对应 S2，把工程文件要保持的字段列全，模型只需照做。"
+   },
+   {
+    "quote": "不要求给样机写飞线返修方案。",
+    "why": "明确划掉一项本来可能要做的交付，模型可以跳过返修思路。"
+   },
+   {
+    "quote": "判分只看原理图、板子和固件配置，不读说明文字。",
+    "why": "把判分读取面和“说明不读”直接写出，等于告诉模型不用解释设计，也暴露了判分器的输入集合。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "按名义网表判",
+    "why": "“名义网表”容易被读成按网络名比对，但 J7 只比焊盘连接、网络名自由；题面没有说明网络名是否参与。"
+   },
+   {
+    "quote": "麦克风的外围按它的手册补齐。",
+    "why": "“外围”没有列清单。手册里有去耦、SD 下拉、串联电阻、LR 上下拉多项，判分只把去耦和 SD 下拉放进品味项，读者无法知道补齐到什么程度。"
+   },
+   {
+    "quote": "新加的元件放在它服务的引脚旁边，不比板上已有的同类元件离各自器件更远。",
+    "why": "“同类元件”和“离各自器件”的距离定义都没写；按焊盘中心还是本体、取最近还是最远，判分器有自己的一套。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把交付面、DRC 口径、固件检查方式和五条品味做法都写了，模型主要在读图、核对物理脚和补外围；真正的难点（符号引脚号错）题面没点破，但品味提示把补什么外围提示得比较明显。",
+  "taste_hints": "有 <!-- taste-hints:start --> / end 标记，5 条覆盖 S1–S3 全部专项，另覆盖 PB05/PB16；strip 后得到无提示版，专项项不再提示。",
+  "keep": [
+   "第 2 节“按名义网表判”和 DRC 口径：判分契约，必须写。",
+   "第 4 节“按 ESPHome 组件语义静态检查，不编译”：环境限制，保留能避免模型装工具链。",
+   "“MK1 已经备了料，型号不换”：这是题目边界，不写的话换一颗引脚不同的麦克风就绕开了本题。"
+  ],
+  "cut": [
+   "“麦克风的外围按它的手册补齐。” → 改成“按手册核对 MK1 的外围”，不点明“补齐”这个动作。",
+   "“新加的元件放在它服务的引脚旁边，不比板上已有的同类元件离各自器件更远。” → 只留“新件靠近它服务的引脚”，比较基准留在判分器。",
+   "“不要求给样机写飞线返修方案。” → 删掉，避免提示“样机需要返修”这条思路。",
+   "“判分只看原理图、板子和固件配置，不读说明文字。” → 改成“判分读交付的原生文件”，不列具体输入。"
+  ]
+ },
+ "thresholds": {
+  "path": "data/hard_tasks_20261128/hp_homething_mic_i2s/THRESHOLD_SOURCES.json",
+  "count": 75,
+  "types": {
+   "标准": 15,
+   "裁量": 5,
+   "上游": 7,
+   "推出": 4,
+   "手册": 6,
+   "数值": 4,
+   "未分类": 34
+  },
+  "preferred": [
+   {
+    "key": "taste.DETOUR_MAX",
+    "preferred": "routed length <= sqrt(2) x pad MST",
+    "source": "PB01: a monotone 0/45/90-degree route between two points is at most sqrt(2) x the straight line; a tree so routed stays within sqrt(2) x the Euclidean MST (same as native completion common/check.py D01)"
+   },
+   {
+    "key": "taste.VIA_PAD_PREF_MM",
+    "preferred": ">= 0.25 mm",
+    "source": "PB08: 0.25 mm from Eurocircuits assembly guidelines (pad edge to hole edge at least 0.25 mm; solder mask dam, solder wicking). The principle is IPC-7351B 3.4.6.2 (\"via lands must be located away from the component lands to prevent solder migration\"), which gives no number. JLC 0.2 mm pad-to-pad for tented-off vias is a different quantity. (The earlier citation \"IPC-7351B 3A.6.2\" does not exist and is removed.)"
+   },
+   {
+    "key": "taste.EDGE_PREF_MM",
+    "preferred": ">= 0.5 mm",
+    "source": "PB13: KiCad DEFAULT_COPPEREDGECLEARANCE 0.5 mm; 4pcb and PCBWay 0.020 in (0.508 mm). Standards: IPC-2221B has no conductor-to-edge clause (Table 6-1 is conductor to conductor); IPC-2222A 10.1.1 only in a Chinese scan, OCR shows \"IPC-2221 ... 0.4mm[0.0157in]\" (Table 6-1 plus 0.4 mm, side evidence only); IPC-6012E 3.5.2: conductor-to-edge spacing \"per the master drawing\". No standard number, so the preferred value stays the KiCad default."
+   },
+   {
+    "key": "taste.DT_FULL_C",
+    "preferred": "temperature rise <= 10 C",
+    "source": "PB14 full credit at a 10 C rise. IPC-2152 (2009) A.3.1: \"A 10 °C rise is a common temperature rise for a design. The temperature rise should always be minimized.\" -- 10 C is the common design rise, not a recommended value or limit. Altium (tutorial) \"keep the conductor temperature rise ... within 10-20 C\" as a second reading."
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "key": "review.report",
+   "value": "data/continuation_20261127/review_homething/REPORT.md"
+  },
+  {
+   "key": "review.confirm_draft",
+   "value": "data/continuation_20261127/review_homething/CONFIRM_DRAFT_mic.md"
+  }
+ ],
+ "sources": [
+  "data/hard_tasks_20261128/hp_homething_mic_i2s/task.md",
+  "data/hard_tasks_20261128/hp_homething_mic_i2s/status.json",
+  "data/hard_tasks_20261128/hp_homething_mic_i2s/checks/results_mac_20261128r3/reference.json",
+  "data/continuation_20261127/review_homething/REPORT.md",
+  "data/continuation_20261127/review_homething/CONFIRM_mic.md",
+  "data/continuation_20261129/taste_fix/CONFIRM_rerelease.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "data/continuation_20261128/ds_probe_calib/results.jsonl",
+  "https://github.com/landonr/homething-c6"
+ ]
+}

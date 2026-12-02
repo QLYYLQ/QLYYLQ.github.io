@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>关节 1 换 DM4340P：改底座、保行程与限位 · reBot B601 六轴机械臂（Seeed-Projects/reBot-DevArm）</title>
+<meta name="description" content="关节 1 换 DM4340P：改底座、保行程与限位">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>hp_rebot_j1motor</span></div>
+  <div class="eyebrow">题卡 · hp_rebot_j1motor</div>
+  <h1>机械臂关节 1 换装 DM4340P：改底座，保证关节 1 的行程和限位</h1>
+  <p class="lead">reBot B601 六轴机械臂（Seeed-Projects/reBot-DevArm）</p>
+  <div class="chips"><span class="chip warn">档位：mid</span><span class="chip">CAD 专项（T5 改需求）</span><span class="chip">域：CAD</span><span class="chip">耦合：3_assembly_motion</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 reBot B601 桌面六轴机械臂的整机装配。关节 1 原来装达妙 DM4310，实际要换成更长的 DM4340P：直径同为 57 mm，但输出法兰凸出量和背面螺孔规格不同。要求改底座一侧的打印件、垫片、转盘等接口零件，让新电机装得下、固定可靠，整条手臂在 ±150° 行程内不碰、限位照常挡住。</p><p>难点在三轴一起算：转动件要落到输出法兰上、link 1 和手臂随之下沉不超过 0.35 mm；定子要经前端面至少 5 个 M3 孔夹紧；底座不能长高，底板仍是最低层且支承面积保住。关节 1 全扫、关节 2 的预计算扫掠区不能占，限位角还要落在 150°±0.5°。</p><p>判分 10 项 critical：交付与刚体摆放、电机在轴线上、贴合法兰与 link 1、定子夹紧、静止件不干涉且连成一体、底板、底座高度、关节 2 扫掠区、关节 1 行程、机械限位。品味 11-30 起是基础 5 项加专项 3 项（限位角、贴合间隙、螺钉建模），参考解 98.286。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/hard_tasks_20261120/hp_rebot_j1motor/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>机械臂关节 1 换装 DM4340P：改底座，保证关节 1 的行程和限位</h3>
+<h4>背景</h4>
+<p><code>input/reBot_B601_DM_v1.0_20260331.step</code> 是一台六轴桌面机械臂的整机装配（开源硬件，许可 CERN-OHL-W-2.0）。关节 1 是底座的偏航关节，现在装的是达妙 DM4310。实际要用的是 DM4340P：直径同为 57 mm，但更长，输出法兰的凸出量、背面螺孔规格也不一样，见 <code>docs/</code> 里两份厂家图纸。新电机的模型在 <code>input/motor_DM4340P.step</code>。</p>
+<p>你的任务：把关节 1 换成 DM4340P，并修改底座这一侧的零件，让新电机装得下、固定可靠，而且整条手臂在关节 1 的行程内转动不受阻、机械限位照常起作用。</p>
+<h4>不能动的部分</h4>
+<p>link 1（<code>02-BAN-LINK-1</code>，坐在关节 1 转盘上的钣金件）以及它上面的整条手臂，零件和位置都不改。下面这些属于“关节 1 接口”，由你重新设计或保留：</p>
+<div class="tablebox md-table"><table><thead><tr><th>现在的零件（装配里的产品名）</th><th>作用</th></tr></thead><tbody><tr><td><code>02-BASE</code></td><td>底板，放在桌面上</td></tr><tr><td><code>02-BASE_02</code></td><td>底座（打印件），包住电机</td></tr><tr><td><code>02-BAN-DOWN_SHIM</code></td><td>电机前端面上的垫片，带关节 1 限位挡块、轴承座</td></tr><tr><td><code>02-LINK1_2_6MM</code></td><td>关节 1 转盘（随关节 1 转动），带限位凸齿，link 1 坐在它顶面上</td></tr><tr><td><code>02-4310P</code>（关节 1 那台）</td><td>关节 1 电机</td></tr><tr><td>6707ZZ、AXK5578</td><td>关节 1 的深沟球轴承和推力轴承（外购件）</td></tr><tr><td>底座附近的 <code>M3_8_JIMI</code>×5、<code>M3_22_YUANZHU</code>×4、<code>M4_25_YUANZHU</code>×8、<code>M3_16_CHEN</code>×6、<code>XIAO_M4_8</code>×3</td><td>这一处的紧固件（同名件在手臂上别处也有，只算底座附近的）</td></tr></tbody></table></div>
+<h4>要求</h4>
+<ol>
+<li>电机：用 <code>input/motor_DM4340P.step</code>，只允许刚体摆放，不许改模型。电机轴线和关节 1 轴线重合，输出端朝手臂。
+</li>
+<li>输出端：转动件（转盘等）落在电机输出法兰端面上，再由 link 1 坐在转动件顶面上；这两处都是贴合面，不许干涉。图上留了间隙的，按螺钉拧紧以后的状态判：转动件沿关节 1 轴线落到法兰上，link 1 连同整条手臂落到转动件上；手臂因此下沉的总量不得超过 0.35 mm，下沉以后第 7 条照样要满足。法兰上 6 个 M3 螺孔（Ø27 圆周）处，转动件要开通孔，孔径按 ISO 273 不小于 3.2 mm。
+</li>
+<li>定子固定：用电机前端面 Ø50 圆周上的 M3 螺孔，至少 5 个孔要用上（现在的设计就是 5 个）。“用上”指：有一个静止件贴在电机前端面上盖住这个孔的周围，并在孔位上开一个同轴的 M3 孔穿过这个件（螺纹孔、过孔都行：最窄处直径在 2.5 mm（M3 底孔，ISO 2306）到 3.6 mm（ISO 273 粗级过孔）之间，其余部分不小于 2.5 mm），孔要在这个件的另一侧开口。
+</li>
+<li>装配：静止件之间、静止件和电机之间不许干涉；所有静止件要靠接触连成一体并连到电机上（不许有悬空的件）。紧固件（螺钉、销、铜柱）和它们拧进去的孔允许按模型重叠，单独交付，不算进这一条。
+</li>
+<li>底板：底板仍是整机最低的一层，底面是垂直于关节 1 轴线的平面，其他任何零件（含电机、紧固件）不得低于这个平面；底面支承面积不少于现在底板的 95%。
+</li>
+<li>底座不许往上长：静止件（含静止侧紧固件）的最高点不得高于现在底座的顶面（装配坐标 z = −41.5，“上”是 −z）。这上面是 link 1 和整条手臂（关节 2、3 收折时）用的空间。
+</li>
+<li>关节 1 行程：现在关节 1 由转盘凸齿和垫片挡块限位，在 ±150° 处挡住。改完以后（按第 2 条拧紧以后的状态），关节 1 在 ±149.5° 以内转动时，任何转动的东西（转动件、转动侧紧固件、link 1 和整条手臂）都不得碰到任何静止的东西（静止件、静止侧紧固件、电机定子）。限位仍要在 150°±0.5° 处挡住（两个方向都要），而且是真挡住（再往前转就会干涉）。
+</li>
+<li>判的是名义几何：零间隙不干涉算合格，不加加工公差，不考虑螺纹细节。
+</li>
+<li>关节 2 的空间：底板底面放在一张水平桌面上，桌面就是现在底板底面所在的平面，向四周一直延伸。桌面的位置是固定的：就是改前底板底面所在的平面（装配坐标 z = 31.5），不随你改后的底板移动。你的底板底面比它低（底座加高）或比它高都可以，关节 2 要保住的扫掠区都按这个固定的桌面算，也就是改前整机放在桌上时关节 2 能折到的范围。静止件（含静止侧紧固件）不得占用手臂在关节 2 行程内扫过的地方。扫的时候用输入装配里的手臂，关节 1 取 ±150° 以内任意角度，关节 3–6 停在图上的位姿；关节 2 从图上的位姿往底座方向折，折到手臂第一次碰到桌面或改前的底座侧零件为止，再退回 0.5°。按这个条件是手臂远端先碰到桌面，行程约 43°，和关节 1 的角度无关。上游 CAD 在这个方向没有机械限位；URDF 给的关节 2 范围更大（从图上位姿算 179.9°，会穿过底板和桌面），判分以先碰到的为准。扫掠区是预先按 1 mm 网格算好的，静止件里面包住了扫掠区的网格点就算占用。
+</li>
+</ol>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>做得更好的地方（不影响合格，影响加分）</h4>
+<ul>
+<li>输出法兰和转动件最好面贴面，间隙为零。
+</li>
+<li>限位角最好仍然正好是 150°，不只是落在 ±0.5° 以内。
+</li>
+<li>静止件最好不超出原来的平面外廓：原底板上面那一段不超出原底座的外形，底板那一层不超出原底板的外形。这样桌面安装孔位和底座周围给手臂留的空间都不变。
+</li>
+<li>紧固件最好画出来一起交付：定子前端面的螺钉、法兰上的 6 颗螺钉，都要旋进电机的螺孔至少一个公称直径（M3 即 3 mm），又不能比手册给的螺孔深度长（前端面 5 mm、法兰 6 mm），否则拧不紧。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>交付</h4>
+<p>只改 <code>build.py</code>（可以另加你自己的 .py 文件；<code>cadio.py</code> 是读写 STEP 的小工具，可以用）。判分时在沙箱里运行</p>
+<pre class="md-code"><code>python build.py --outdir OUT</code></pre>
+<p>（只能读工作区，不能联网，600 秒内跑完；判分用 <code>python -I</code>，自己的模块要像现在的 <code>build.py</code> 那样把本目录加进 <code>sys.path</code>），它要写出：</p>
+<div class="tablebox md-table"><table><thead><tr><th>文件</th><th>内容</th></tr></thead><tbody><tr><td><code>static_parts.step</code></td><td>不随关节 1 转动的零件（不含紧固件），必交</td></tr><tr><td><code>rotor_parts.step</code></td><td>随关节 1 转动、在 link 1 下面的零件（不含紧固件），必交</td></tr><tr><td><code>placement.json</code></td><td><code>{"motor_DM4340P": 4×4 矩阵}</code>，行优先，把 <code>input/motor_DM4340P.step</code> 的坐标变到装配坐标，单位 mm</td></tr><tr><td><code>static_fasteners.step</code></td><td>静止侧紧固件，可选；交了就参加第 6、7 条的检查</td></tr><tr><td><code>rotor_fasteners.step</code></td><td>转动侧紧固件，可选；同上</td></tr><tr><td><code>bearings.step</code></td><td>外购轴承，可选，不判</td></tr></tbody></table></div>
+<p>坐标用装配文件自己的坐标系：关节 1 轴线是 z 轴、过原点；手臂在底座的 −z 一侧（这个文件里“上”是 −z）。<code>input/motor_DM4340P.step</code> 的坐标：轴线是 z 轴，前端面（装定子的那个大平面）在 z = 0，输出端朝 +z。</p>
+<p>现在的 <code>build.py</code> 原样导出现有的接口零件，并把 DM4340P 放在原来 DM4310 前端面的位置。它只是演示输出格式，按上面的要求是不合格的。关键尺寸请写成文件开头的具名参数。</p>
+<h4>材料</h4>
+<ul>
+<li><code>input/reBot_B601_DM_v1.0_20260331.step</code>：整机装配（改前）
+</li>
+<li><code>input/motor_DM4340P.step</code>：DM4340P 模型（局部坐标，见上）
+</li>
+<li><code>docs/DM4340P_datasheet.pdf</code>：DM4340P 产品资料，第 5 页是外形和孔位图（Ø57、长 56.5、前端 6×M3 Ø50、法兰 6×M3 Ø27、背面 4×M2.5 Ø38）
+</li>
+<li><code>docs/DM4310_drawing.pdf</code>：DM4310 外形和孔位图（对照用）
+</li>
+</ul></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">mid</span><span class="sub">主会话 11-28 按 sandbox 实测定档（round sbx_tier1，外壳 11-27.17–.20，WSL2 Docker base-20261127，无提示改动以外的原题面；记录在 continuation_20261127/claude_trials/trial_runs.jsonl）。口径照 11-27 改档：Sonnet 一次过 → easy；Sonnet 挂、Opus 过 → mid；Opus 挂 → hard。 Sonnet 0（C4 电机与 02-BASE_02 真干涉，OCC 布尔漏判，被 penetration_witness 抓到）；Opus 100，82 次调用。改前没有覆盖</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">10 项 / 5+3 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只改 <code>build.py</code>（可另加 .py）；判分时运行 <code>python build.py --outdir OUT</code>，交 <code>static_parts.step</code>、<code>rotor_parts.step</code>、<code>placement.json</code> 和可选的紧固件/轴承。link 1 和整条手臂不动。</p><h3>必过项（critical）</h3><p class="muted">10 项全部 critical，按题面要求 1–9 设。判分在沙箱里跑 `build.py`（600 秒、禁网），读 STEP 和 placement.json；干涉用布尔加顶点深度复核，扫掠用预先按 1 mm 网格算好的区域，判名义几何、不计公差。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0</td><td>交付重建、可读、实体有效、刚体摆放</td></tr><tr><td class="id">C1</td><td>DM4340P 在关节 1 轴线上、输出朝手臂</td></tr><tr><td class="id">C2</td><td>转动件贴合法兰与 link 1、下沉 ≤0.35 mm</td></tr><tr><td class="id">C3</td><td>定子经 ≥5 个前端 M3 孔夹紧</td></tr><tr><td class="id">C4</td><td>静止件互不干涉且都连到电机</td></tr><tr><td class="id">C8</td><td>底板最低、支承面积 ≥95%</td></tr><tr><td class="id">C7</td><td>静止件不高于原底座顶面</td></tr><tr><td class="id">C9</td><td>不占关节 2 的预计算扫掠区</td></tr><tr><td class="id">C5</td><td>关节 1 ±149.5° 内不碰</td></tr><tr><td class="id">C6</td><td>限位 150°±0.5° 真挡住</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">11-30 计划给本题标基础 5 项（CB02、CB03、CB06、CB07、CB08），专项 3 项 S1–S3 对应旧 W1、W2、W4：限位角仍正好 150°、输出法兰面贴面零间隙、前端与法兰螺钉建模且旋入 3 mm 到手册深度之间。旧 W3（外廓不超出）不在专项列表里；旧权重 6/6/4（W3 4）只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">CB02</td><td>壁厚余量</td><td>题面写明底座是打印件，按 FDM 推荐壁厚</td></tr><tr><td class="id">CB03</td><td>悬垂与支撑</td><td>同上，按 FDM 判悬垂（六个摆向取最好）</td></tr><tr><td class="id">CB06</td><td>几何卫生</td><td>交付多个 STEP 实体并检查干涉、贴合与连通。</td></tr><tr><td class="id">CB07</td><td>关键尺寸参数化</td><td>交付 build.py 代码 CAD。</td></tr><tr><td class="id">CB08</td><td>改动克制</td><td>只改关节 1 接口件，link 1、手臂、原底座/底板外廓和顶面高度都要保留。</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W1→S1</td><td>关节 1 机械限位角相对原 150° 的最大偏差（两方向）</td><td>150°（偏差 0°）</td><td>STOP_DEG / STOP_TOL_DEG / STOP_PREFERRED_TOL_DEG</td></tr><tr><td class="id">W2→S2</td><td>转动件沿关节轴落到电机输出法兰上的行程（贴合间隙）</td><td>0 mm</td><td>SEAT_PREFERRED / DROP_MAX</td></tr><tr><td class="id">W4→S3</td><td>前端面与法兰螺钉是否建模交付，旋入深度是否≥3 mm 且不超过手册螺纹深度</td><td>每个孔旋入 ≥3.0 mm；前端不超过 5.0 mm、法兰不超过 6.0 mm，且不顶底</td><td>ENGAGE_PREF / FRONT_THREAD_DEPTH / FLANGE_THREAD_DEPTH</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>四次可比试做：Sonnet sbx_tier1 挂 C4，Opus sbx_tier1_opus 100 分，DeepSeek dsc_rebot_r1 100 分、dsc_rebot_r2 挂 C4。同一模型两次结果相反，说明 C4 的干涉判定对做法敏感，不是随机波动。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Sonnet</b><br><span class="muted">sbx_tier1</span></td><td>2026-11-27</td><td><span class="chip bad">未过</span></td><td>9/10</td><td>—</td><td>C4</td></tr><tr><td><b>Opus</b><br><span class="muted">sbx_tier1_opus</span></td><td>2026-11-28</td><td><span class="chip good">通过</span></td><td>10/10</td><td>20.00/20</td><td>—</td></tr><tr><td><b>DeepSeek</b><br><span class="muted">dsc_rebot_r1</span></td><td>2026-11-29</td><td><span class="chip good">通过</span></td><td>10/10</td><td>—</td><td>—</td></tr><tr><td><b>DeepSeek</b><br><span class="muted">dsc_rebot_r2</span></td><td>2026-11-29</td><td><span class="chip bad">未过</span></td><td>9/10</td><td>—</td><td>C4</td></tr></tbody></table></div><ul class="notes"><li><b>Sonnet · sbx_tier1</b>：Sonnet，32 次调用、1566 秒，挂 C4。主会话重建交付后核实：z 17.0–17.5 层电机和 02-BASE_02 大片重叠，5122 个网格点里 1505 点同时在两个实体内。OCC 布尔求交返回空，它用布尔自检所以以为无干涉；判分器的 penetration_witness 抓到了。</li><li><b>Opus · sbx_tier1_opus</b>：Opus，82 次调用、3944 秒，100 分。底座零件重新建模，静止件之间和电机之间无重叠，关节 1 行程与限位都成立。</li><li><b>DeepSeek · dsc_rebot_r1</b>：DeepSeek，106 次调用、9281 秒，100 分。全套零件重建，必过与品味都过。</li><li><b>DeepSeek · dsc_rebot_r2</b>：DeepSeek，98 次调用、6341 秒，挂 C4：静止件和电机或彼此之间仍有重叠，其余项通过。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>Sonnet 交付在底座与电机之间留下大片重叠，自检没发现</b><span class="chip">模型能力</span></div><p>z 17.0–17.5 层，电机与 02-BASE_02 重叠，网格采样 5122 点中 1505 点同时在两个实体内。它用 OCC 布尔求交自检，布尔给 0 就以为无干涉；判分器用 penetration_witness（布尔为空再做顶点深度复核）判挂。这是真失败，不是误拒。</p><p class="src">证据：data/continuation_20261127/claude_trials/trial_runs.jsonl（sbx_tier1 的 note）</p></li><li><div class="eh"><b>DeepSeek 第二次试做同样挂 C4</b><span class="chip">模型能力</span></div><p>98 次调用、6341 秒，静止件与电机或彼此之间仍有重叠；第一次同类做法通过，说明结果取决于具体几何，不是判分抖动。</p><p class="src">证据：data/continuation_20261128/ds_probe_calib/results.jsonl（dsc_rebot_r2）</p></li><li><div class="eh"><b>电机夹具 motor_local.brep 的主实体 BRepCheck 不通过，布尔求交不可信</b><span class="chip">题包问题（已知局限）</span></div><p>ShapeFix 修不好，C2、C4、C5、C6 的重叠判定改走 interference()：布尔为空再做顶点深度复核（BRepExtrema 的 InnerSolution 加深度），C5 扫掠用的定子件是合法实体。夹具没换，记录在 BUILD_REPORT 第 12 节。</p><p class="src">证据：data/hard_tasks_20261120/hp_rebot_j1motor/status.json 的 blockers</p></li><li><div class="eh"><b>关节 3–6 不单独扫掠，关节 2 用预计算扫掠区</b><span class="chip">题包问题（已知局限）</span></div><p>关节 1 全扫；关节 2 用起点设计的手臂、从图上位姿往底座折到碰桌面或改前零件再退 0.5°；关节 3–6 停在图上位姿。题面第 9 条已写明这个条件，但关节 3–6 自身转动带来的空间没有覆盖。</p><p class="src">证据：status.json 的 blockers；task.md 第 9 条</p></li><li><div class="eh"><b>SolidWorks 干涉/运动算例交叉核验没做</b><span class="chip">参考解/核验（未做）</span></div><p>题包把 SW 交叉核验列为可选项，目前没做；判分器的干涉与扫掠结论只有自身样本矩阵支撑。这是没跑，不记成通过。</p><p class="src">证据：status.json 的 blockers（sw_crosscheck_not_done）</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>扫掠区是预先按 1 mm 网格算好的，静止件里面包住了扫掠区的网格点就算占用。</blockquote><p>把 C9 的判分实现（网格、包含判据）写给被测方，等于告诉模型按网格近似就能过关，不用自己判断扫掠边界。</p></li><li><blockquote>上游 CAD 在这个方向没有机械限位；URDF 给的关节 2 范围更大</blockquote><p>关节 2 该用哪个范围本来要自己查 URDF 和装配，题面直接给出结论和数值，省掉这一步判断。</p></li><li><blockquote>限位角最好仍然正好是 150°，不只是落在 ±0.5° 以内。</blockquote><p>S1 的优选值（正好 150°）和必过区间一起给出，品味项变成照数做。</p></li><li><blockquote>输出法兰和转动件最好面贴面，间隙为零。</blockquote><p>S2 的零间隙答案直接写出；这道题里“拧紧后落到法兰上”是真实装配判断，题面替模型定了。</p></li><li><blockquote>紧固件最好画出来一起交付</blockquote><p>S3 的做法（把螺钉建模交付）被写成提示，模型不用判断判分是否会量紧固件。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>手臂因此下沉的总量不得超过 0.35 mm</blockquote><p>0.35 mm 没有出处：既不是图纸公差，也不是电机法兰的实际间隙；读者无法判断这是装配余量还是判分上限。</p></li><li><blockquote>你的底板底面比它低（底座加高）或比它高都可以</blockquote><p>与第 5 条“底板仍是整机最低的一层”并读会矛盾：底面比原桌面高时，整机不再由底板支承，最低层变成了别的零件；题面没解释这种状态怎么同时成立。</p></li><li><blockquote>所有静止件要靠接触连成一体并连到电机上（不许有悬空的件）</blockquote><p>“接触”是否允许零间隙贴合、面接触算不算连成一体，与 C4“不许干涉”的边界没写死；零间隙在名义几何里既不算干涉也不算有间隙。</p></li><li><blockquote>关节 1 在 ±149.5° 以内转动时，任何转动的东西</blockquote><p>必过只要求到 149.5°，限位又要求 150°±0.5° 真挡住；149.5° 到 150.5° 之间既是允许接触的余量又是限位区，读者不知道 149.6° 处碰了算不算失败。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把每个约束的判法（贴合面、下沉量、孔径区间、扫掠网格、限位角）都写得很细，连判分实现也写了；模型主要在建模和算几何，不在定义需求。对可复现判分有利，但装配判断被削薄。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，四条覆盖 3 项专项（限位角、贴合、紧固件）和 1 项基础（外廓不超出）；strip 后整段消失。</p><p><b>建议保留</b></p><ul><li>第 2 条“不能动的部分”和 link 1 清单：题目边界。</li><li>第 7、9 条行程与关节 2 扫掠条件：判分核心，必须写清。</li><li>第 8 条名义几何、零间隙不干涉算合格：判分口径。</li></ul><p><b>建议删改</b></p><ul><li>“扫掠区是预先按 1 mm 网格算好的……” → 改成“静止件不得进入手臂在关节 2 行程内扫过的空间”，网格实现移进判分说明。</li><li>“上游 CAD 在这个方向没有机械限位；URDF 给的关节 2 范围更大……” → 只写“关节 2 折到碰桌面或改前零件为止”，让模型自己从装配判断。</li><li>taste-hints 的“正好 150°”“间隙为零”“紧固件画出来” → 改成“限位尽量准”“贴合面尽量贴实”“紧固件按实际装配处理”，不写判据。</li><li>“手臂因此下沉的总量不得超过 0.35 mm” → 补出处（按法兰与转盘的配合面），或改成“手臂下沉量按装配公差控制”。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/hard_tasks_20261120/hp_rebot_j1motor/task.md</span><span>data/hard_tasks_20261120/hp_rebot_j1motor/status.json</span><span>data/hard_tasks_20261120/hp_rebot_j1motor/checks/check.py</span><span>data/hard_tasks_20261120/hp_rebot_j1motor/checks/results_20261126d/reference.json</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span>data/continuation_20261128/ds_probe_calib/results.jsonl</span><span><a href="https://github.com/Seeed-Projects/reBot-DevArm">https://github.com/Seeed-Projects/reBot-DevArm</a></span></div></section>
+<nav class="pager"><a href="hp_moteus_c1_r11.html"><span class="eyebrow">上一个</span><span>moteus-c1 r1.0 改 r1.1：稳压器与高边回路</span></a><a href="hp_stackchan_servo_connector.html"><span class="eyebrow">下一个</span><span>stack-chan 底板适配 XL330 新外壳</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

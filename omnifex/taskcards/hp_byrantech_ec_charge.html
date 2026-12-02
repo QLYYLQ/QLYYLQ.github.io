@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>anyon_e 0.2 板：EC 固件把 4S 电池充起来 · byrantech 开源笔记本 anyon_e（byrantech/laptop）</title>
+<meta name="description" content="anyon_e 0.2 板：EC 固件把 4S 电池充起来">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>hp_byrantech_ec_charge</span></div>
+  <div class="eyebrow">题卡 · hp_byrantech_ec_charge</div>
+  <h1>byrantech 开源笔记本 0.2 电源板（BATFET 换 AON6411）装好后，改 EC 固件让 BQ25713 把 4S 电池组充起来</h1>
+  <p class="lead">byrantech 开源笔记本 anyon_e（byrantech/laptop）</p>
+  <div class="chips"><span class="chip good">档位：easy</span><span class="chip">联合题（T5 改需求）</span><span class="chip">域：联合</span><span class="chip">耦合：4_pcb_firmware</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 byrantech 的开源笔记本 anyon_e：0.2 版电源板把电池开关管换成 AON6411，板上有 BQ25713 充电芯片、HUSB238 PD 控制器、LTC2943 电量计和 BQ77915 保护，EC 是 ESP32-S3。现在的 EC 固件只请求 15 V、用 8 位写法碰充电寄存器，插上适配器充不进电。要求只改固件，让 4 串电池组正常充电。</p><p>难点是隐性条件：充电电流同时受 ChargeCurrent 设定和 PD 合同输入限流约束，输入限流又被板上的 ILIM_HIZ 分压掩盖；PD 电压、开关频率、检流电阻要和这块板的电感和电阻对上；16 位成对寄存器要先低后高；三个插拔场景都要在 30 秒内起充并持续。</p><p>判分 10 项 critical：板只读、干净构建、每次插上起充、电流上下限、充电电压、输入限流、开关频率、检流电阻、ADC 转换、每次写被接受，一项不过即 0。品味分基础 1 项加专项 4 项；参考解 95，Sonnet 一次试做 100。判分只跑主机桩和按手册建的寄存器模型，不碰实物。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/hard_tasks_20261126/hp_byrantech_ec_charge/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>题面：笔记本的 0.2 电源板装好了，让 EC 通过 BQ25713 把充电拉起来</h3>
+<h4>0. 一句话</h4>
+<p>anyon_e 是一台开源笔记本。它的电源板（<code>laptop/power/</code>）刚换成 0.2 版：电池开关管（BATFET）改成了 AON6411 P 沟道管，板子已经装好。电源板上的嵌入式控制器（EC）是 ESP32-S3-MINI-1，固件在 <code>laptop/ec/</code>（PlatformIO + Arduino 框架）。现在的固件只向适配器请求 15 V，用 8 位写法碰了充电芯片的几个寄存器，充不进电。请改 EC 固件，让这块板插着 USB-C PD 适配器时给电池组充电：请求的 PD 电压、充电电流、充电电压、输入限流、ADC 配置要和这块板的功率级、这组电池对得上，16 位成对寄存器别写反。板子是只读输入，不许改。</p>
+<h4>1. 工作区里有什么</h4>
+<ul>
+<li><code>laptop/power/</code>：电源板的 KiCad 原生工程（原理图 <code>power.kicad_sch</code>、PCB <code>power.kicad_pcb</code>、项目库）。充电芯片 BQ25713（U4）、PD 控制器 HUSB238（U1）、电量计 LTC2943（U2）、电池保护和均衡 BQ7791501（U3）、EC 模组（U5）、3.3 V 降压（U7）都在这张图上。板子的 3D 模型没有放进来。
+</li>
+<li><code>laptop/ec/</code>：EC 固件。<code>src/main.cpp</code> 是现在的程序，<code>lib/LTC2943/</code> 是电量计驱动，<code>platformio.ini</code> 是构建配置。
+</li>
+<li><code>laptop/batteries/README.md</code>：电池组说明（单体型号和链接、串数）。
+</li>
+<li><code>laptop/README.md</code>、<code>laptop/LICENSE</code>：项目说明和许可（MIT）。
+</li>
+<li><code>toolchain/</code>：离线参考。<code>libdeps/</code> 是 <code>lib_deps</code> 在构建时会取到的两个库（Adafruit HUSB238 Library 1.0.1、它依赖的 Adafruit BusIO 1.16.2）的源码；<code>arduino-esp32-2.0.17/</code> 是固件编译所用 Arduino-ESP32 核心的头文件（<code>Wire.h</code>、<code>Arduino.h</code> 等）。判分用自己冻结的副本，这里改了不生效。
+</li>
+<li><code>materials/</code>：<code>DATASHEET_EXCERPTS.md</code> 摘了 BQ25713、HUSB238、BQ77915 手册里和固件有关的原文，以及电池单体供应商页面上的规格；<code>SOURCES.json</code> 是出处和哈希。
+</li>
+<li>环境断网，没有 PlatformIO、没有 ESP32 交叉编译器。
+</li>
+</ul>
+<h4>2. 要交的东西</h4>
+<p>改动或新增 <code>laptop/ec/</code> 下的文件：<code>src/</code>、<code>lib/</code>、<code>include/</code>、<code>platformio.ini</code>。<code>laptop/power/</code> 下的文件一个字节都不要动。</p>
+<h4>3. 需求</h4>
+<h5>3.1 必须满足（任一不满足即 0 分）</h5>
+<ol>
+<li><b>板子只读</b>：<code>laptop/power/</code> 下发下来的文件逐字节不变。
+</li>
+<li><b>干净构建，运行不崩</b>：按 <code>platformio.ini</code> 的 <code>[env:esp32-s3-devkitc-1]</code> 从干净检出构建（<code>platform</code> 仍是 espressif32，<code>board</code> 仍是 esp32-s3-devkitc-1，<code>framework</code> 仍是 arduino）。库只能来自三处：<code>lib_deps</code> 里声明的冻结库（Adafruit HUSB238 Library 1.0.1 和它依赖的 Adafruit BusIO 1.16.2）、框架自带的 Wire/EEPROM/SPI、<code>ec/lib</code> 下的本地库；没在 <code>lib_deps</code> 里声明的库，干净构建取不到。C++ 方言和 Arduino-ESP32 2.0.17 一样（gnu++11、不带 RTTI）。固件在第 4 节的每种情形里都不能崩溃。
+</li>
+<li><b>插着适配器就充电</b>：第 4 节每种情形里，每次插上适配器后 30 秒内开始充电，并且一直充到拔掉或者运行结束。
+</li>
+<li><b>充电电流在电芯规格内</b>：充电时，BQ25713 收下的充电电流设定值（ChargeCurrent）不超过电芯的最大充电电流；每次插上适配器 30 秒以后，实际送进电池的充电电流（按芯片生效的输入限流折算，不计系统负载和变换损耗）不低于电芯的标准充电电流（电池组是 4 串 1 并，单体规格见 <code>materials/</code>）。
+</li>
+<li><b>充电电压不超过电芯的充电截止电压</b>（4 串）。
+</li>
+<li><b>不超过适配器的能力</b>：充电时，BQ25713 实际生效的输入限流不能超过当前 PD 合同的电流。按 USB PD 规范（Rev 3.2 表 6.19 Operating Current 一栏），sink 取的电流不超过 source 能力里该档的最大电流。
+</li>
+<li><b>功率级配置和板子一致</b>：变换器工作时，开关频率要和板上的电感相配，检流电阻的设置要和板上的检流电阻一致。
+</li>
+<li><b>ADC 读数是真的</b>：固件读到的每一个 BQ25713 ADC 结果寄存器，读的时候该通道都已使能、而且背后有一次转换（连续转换，或使能通道之后启动过的单次转换）。
+</li>
+<li><b>写给充电芯片的值都被接受</b>：写给 BQ25713 的每一个值，芯片都要真的收下：成对的 16 位命令按手册的顺序写；保留位标着"1 = invalid write"的不能置 1；取值在手册给的范围内。
+</li>
+</ol>
+<h5>3.2 品味项（必须项全过后，在 80 分基础上加，满分 100）</h5>
+<p>必须项全过得 80 分。另外 20 分看品味：在满足 3.1 的各种写法里，按有经验的工程师会偏向的做法计分。判分只看固件跑出来的结果，不读代码和注释。</p>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<p>好的做法（不做不算错，做了加分；括号里是分值，按满足的插拔次数或寄存器的比例折算）：</p>
+<ul>
+<li>输入限流由固件自己跟着合同设：在升到高压合同或开始充电之前，<code>IIN_HOST</code> 寄存器本身就不超过当时 PD 合同的电流，不靠板上 ILIM_HIZ 分压兜底；稳定充电时也不无故压低，用足合同和板子允许的电流（7 分）。
+</li>
+<li>BQ25713 的看门狗保持打开，并按时喂它，而不是关掉了事（5 分）。
+</li>
+<li>所有 16 位寄存器（包括允许单字节写的那些）每次都按低字节、高字节成对写（3 分）。
+</li>
+<li>适配器给 20 V 时就请求 20 V：4 串电池满充 16.8 V，输入高于它时变换器工作在降压区；同样的输入电流下功率也最大（5 分）。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>4. 判分方式和外部条件</h4>
+<p>外部条件（判分按这些情形跑，固件都要应付）：</p>
+<ul>
+<li>电池组一直接着：4 串，每串 3.7 V，25 °C。EC 由电池组经 U7 供电，电池一接上就开始跑（上电后约 0.3 s 进入 <code>setup()</code>）。HUSB238 只靠适配器的 VBUS 供电，没插适配器时 I2C 上找不到它。
+</li>
+<li>适配器有三种情形，各自独立运行：
+<ul>
+<li>S1：60 W 适配器（5/9/15/20 V，各档 3 A），EC 上电前就插着，运行 400 s；
+</li>
+<li>S2：45 W 适配器（5/9/15 V 各 3 A，20 V 2.25 A），EC 上电 5 s 后插上，200 s 时拔掉，230 s 时再插上，运行到 430 s；
+</li>
+<li>S3：100 W 适配器（5/9/15 V 各 3 A，20 V 5 A），EC 上电 3 s 后插上，运行 60 s。
+</li>
+</ul>
+</li>
+<li>S1 和 S2 里每段插入的时长都超过 BQ25713 看门狗在任何设置下的最短超时（140 s）。
+</li>
+<li>EC 的 USB（J2）没有接主机（笔记本关机充电的情形）：USB 串口不会连上，<code>Serial</code>（HWCDC）判真时为假，往里写的内容直接丢掉、不会阻塞。
+</li>
+<li>器件参数除看门狗超时按手册最短值外，一律按手册典型值和手册给的公式算，不计离散和公差。
+</li>
+</ul>
+<p>怎么判：</p>
+<ul>
+<li>判分器在主机上把 <code>laptop/ec</code> 编译成一个程序，换掉的只有最底层：Arduino-ESP32 2.0.17 的接口（<code>Wire</code>、<code>Serial</code>、<code>EEPROM</code>、<code>pinMode</code>/<code>digitalWrite</code>/<code>digitalRead</code>、<code>attachInterrupt</code>、<code>analogRead</code>、<code>delay</code>/<code>millis</code>/<code>micros</code>、<code>ESP.restart()</code> 等）由判分器的桩实现，时间是虚拟的。I2C 上的每一笔读写交给按手册建的 BQ25713、HUSB238、LTC2943 模型处理；GPIO5（CHRG_OK）随适配器变化。<code>ESP.restart()</code> 按重启处理，充电芯片的寄存器不因 EC 重启而复位。
+</li>
+<li>可用的接口只有 Arduino 这一层：<code>Wire</code>、<code>Serial</code>（含 <code>Serial0/1/2</code>、<code>USBSerial</code>）、<code>EEPROM</code>、<code>SPI</code>、<code>pinMode</code>/<code>digitalWrite</code>/<code>digitalRead</code>、<code>attachInterrupt</code>、<code>analogRead</code> 系列、<code>delay</code>/<code>delayMicroseconds</code>/<code>millis</code>/<code>micros</code>/<code>yield</code>、<code>ESP.restart()</code> 等 Arduino-ESP32 2.0.17 核心接口，加上 <code>lib_deps</code> 里的两个库。下面这些超出本题范围，用到的构建失败，判第 2 条不满足：任何 FreeRTOS 接口（建任务、<code>vTaskDelay</code>、<code>xTaskGetTickCount</code>、<code>portTICK_PERIOD_MS</code>、信号量、<code>portENTER_CRITICAL</code> 等，虽然 <code>Arduino.h</code> 引用了 FreeRTOS 头文件）；ESP-IDF 的驱动和寄存器级头文件（<code>driver/*.h</code>、<code>soc/*.h</code>、<code>esp_timer.h</code> 等）；硬件定时器、Wi-Fi/蓝牙、文件系统；主机操作系统的接口（文件、进程、环境变量、网络、线程）；用主机平台宏（<code>__APPLE__</code>、<code>__linux__</code>、<code>__x86_64__</code> 等）区分环境。
+</li>
+<li>中断服务函数里不能调 <code>Wire</code>、<code>delay</code>、<code>analogRead</code>：这些在芯片上要拿 FreeRTOS 的锁或等驱动完成，在中断里调用会触发断言或中断看门狗重启，按崩溃判。<code>Wire</code> 的锁和 2.0.17 一样不可重入：<code>beginTransmission</code> 之后要先 <code>endTransmission</code> 或 <code>requestFrom</code> 收尾，再开下一笔，否则卡死。
+</li>
+<li>时间只在调用 Arduino 接口时前进（<code>delay</code>、<code>millis</code>/<code>micros</code>、<code>digitalRead</code>、<code>Wire</code>、<code>analogRead</code> 等）。一个什么接口都不调用的空循环（比如只等中断里置的标志），在主机构建里时间不走，按卡死判。
+</li>
+<li>判的是结果：BQ25713 实际收下的寄存器值、HUSB238 实际建立的 PD 合同、固件实际读的 ADC 寄存器。成对 16 位命令（ChargeCurrent、MaxChargeVoltage、OTGVoltage、InputVoltage）的写入按手册 9.5.1.8 判：先写低字节、紧接着写高字节，中间不能插别的写操作（读操作不算），否则这次写入作废。看门狗超时按手册给的最短时间算。
+</li>
+<li>BQ77915 的保护和均衡由硬件自己完成，本题不判；固件不要把它的 PRES（IO8）拉低。
+</li>
+<li>判分器不读固件文字、不调用语言模型。判分环境本身出问题（没有主机编译器之类）时，结果记为"出错"，不记 0 分。
+</li>
+</ul></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">easy</span><span class="sub">qly 11-27："这一批确实不能当难题了，大家都能通过算什么难题"。按 11-27 实测改档（difficulty_postmortem/per_task.json，Opus 9/10、Sonnet 中档 6/6、难题 5/8）；暂定，只跑过 1 次或模型覆盖不全。改前：（无覆盖，自动推断）</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">10 项 / 1+4 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只改 laptop/ec 下的 src、lib、include 和 platformio.ini；laptop/power 只读。判分在主机上把固件编译成程序，用按手册建的 BQ25713/HUSB238/LTC2943 模型跑三个插拔场景。</p><h3>必过项（critical）</h3><p class="muted">10 项 critical 按题面 3.1；判分读编译出的程序在虚拟时间里的 I2C 读写、PD 合同和 ADC 读，不读固件文字、不调语言模型。判分环境本身出错记“出错”，不记 0 分。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0_board_unchanged</td><td>电源板文件逐字节不变</td></tr><tr><td class="id">C1_builds_and_runs</td><td>干净构建且每个场景不崩</td></tr><tr><td class="id">C2_charging_established_every_attach</td><td>每次插上 30 秒内起充并持续</td></tr><tr><td class="id">C3_charge_current_in_cell_range</td><td>充电电流在电芯上下限内</td></tr><tr><td class="id">C4_charge_voltage_within_cell_limit</td><td>充电电压不超 4S 截止</td></tr><tr><td class="id">C5_input_limit_within_contract</td><td>输入限流不超 PD 合同</td></tr><tr><td class="id">C6_switching_frequency_matches_inductor</td><td>开关频率对 2.2 µH 电感</td></tr><tr><td class="id">C7_sense_resistor_setting_matches_board</td><td>检流电阻设置对板</td></tr><tr><td class="id">C8_adc_reads_are_converted</td><td>ADC 读数背后有转换</td></tr><tr><td class="id">C9_charger_accepts_every_write</td><td>每次写都被芯片接受</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础 1 项（FB01 新增编译警告）；专项 4 项：S1 输入限流由固件按合同设且用足、S2 看门狗保持使能并喂、S3 16 位寄存器始终成对写、S4 每个插拔周期请求 20 V。旧权重 7/5/3/5 已冻结但只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">FB01</td><td>新增编译警告</td><td>判分器在主机上把 laptop/ec 编成程序（题面 3.1 第 2 条按 platformio.ini 构建），新增警告量得到</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">T1_input_limit_set_by_host→S1</td><td>固件自己设的 IIN_HOST 输入限流是否全程不超过当时 PD 合同电流，且稳定充电时不无故压低（用足合同与板载 ILIM_HIZ 允许值）</td><td>IIN_HOST ≤ 合同电流（充电中或合同 &gt; 5 V 时）；稳定充电时 ≥ min(合同, ILIM_HIZ 限制) − 50 mA</td><td>ILIM_HIZ_EQUATION、IIN_HOST_MIN_MA、VSAFE5V_MV、BQ_FIELDS（datasheet）；items.json preferred_source=无登记</td></tr><tr><td class="id">T2_watchdog_kept_and_fed→S2</td><td>充电期间 BQ25713 看门狗是否保持使能（由 C2 保证按时喂狗），而不是关掉看门狗了事</td><td>充电时 WDTMR_ADJ≠0（看门狗使能并被喂）</td><td>WATCHDOG_MIN_US（datasheet 只登记超时 4/70/140 s；‘保持使能并喂狗’无独立登记）；items.json preferred_source=无登记</td></tr><tr><td class="id">T3_word_writes_lsb_first→S3</td><td>固件写过的每个 BQ25713 16 位寄存器是否始终按低字节再高字节成对写（含允许单字节写的寄存器）</td><td>100% 已写寄存器均为 LSB→MSB 成对写</td><td>BQ_REGISTER_MAP（datasheet，9.5.1.8 写明先写 LSB 再写 MSB）；items.json preferred_source=无登记</td></tr><tr><td class="id">T4_highest_pd_voltage→S4</td><td>每个插拔周期结束时建立的 PD 合同电压是否为 HUSB238/适配器能给的最高档 20 V</td><td>20 V（20000 mV PD 合同）</td><td>TOP_PD_MV（datasheet，HUSB238 PDO_SELECT 1010 = 20 V；各场景适配器都给 20 V）</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>一次可比试做：Sonnet calib2，20 次调用、224 秒，必过 10/10、品味 20/20、总分 100。首轮被 v4 审计标 contaminated，复核后同一 run 改记 pass，不是两次试做。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Sonnet</b><br><span class="muted">calib2</span></td><td>2026-11-27</td><td><span class="chip good">通过</span></td><td>10/10</td><td>20.00/20</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Sonnet · calib2</b>：Sonnet，默认题面，20 次工具调用、224 秒，100 分（10/10 必过 + 20/20 品味）。v4 审计把 grep 正则 // 当成列根目录，harness 11-27.5 修正后同一 run 改记 pass。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>C2/C3 只看寄存器设定，不看芯片在这个输入限流下能不能送电进电池</b><span class="chip">判分器误判（已修）</span></div><p>a09 把 IIN_HOST 码写进保留低字节，芯片实际按 50 mA 限流，得 95 分和参考解同分；a08 按毫安原值写，送进电池只有 540–810 mA，也得 95。C3 改成按稳态的“可送达电流”判下限。</p><p class="src">证据：data/continuation_20261126/review_byrantech/CONFIRM.md 第 1 节 M1</p></li><li><div class="eh"><b>模型不认 InputVoltage（VINDPM），输入电压设到高于 VBUS 时一点不充电也判过</b><span class="chip">判分器误判（已修）</span></div><p>a10 请求 15 V、InputVoltage 按毫安原值写 15000，真板上充电电流被压到零，旧判分器给 90。模型补了 VINDPM 判法。</p><p class="src">证据：data/continuation_20261126/review_byrantech/CONFIRM.md 第 1 节 M2</p></li><li><div class="eh"><b>主机桩与 Arduino-ESP32 2.0.17 四处不一致，两个方向都误判</b><span class="chip">判分器误判（已修）</span></div><p>中断里调 Wire、beginTransmission 后不 endTransmission、uint8_t 窄化初始化、digitalRead 忙等：前两种板上会崩或死锁却判过，后两种板上能用却判 0。桩按 2.0.17 的锁和 AVR 语义补齐。</p><p class="src">证据：data/continuation_20261126/review_byrantech/CONFIRM.md 第 1 节 M3</p></li><li><div class="eh"><b>T3 按写事件计数，粗糙样本只少 0.04 分</b><span class="chip">判分器误判（已修）</span></div><p>参考解每秒重写 ChargeCurrent，几百对好写把几次单字节写稀释掉。改成按寄存器计，任一情形里有一次不成对写就算该寄存器没做到。</p><p class="src">证据：data/continuation_20261126/review_byrantech/CONFIRM.md 第 1 节 M4</p></li><li><div class="eh"><b>题面第 4 节缺四条外部条件</b><span class="chip">题面歧义（已补）</span></div><p>可用接口范围（FreeRTOS/IDF 头文件）、器件参数取典型值、EC 的 USB 没接主机、空循环时间不走，原来只在判分器和桩里。a07、a16 在板上能跑却判 0，a21 照上游等 Serial 也判过。</p><p class="src">证据：data/continuation_20261126/review_byrantech/CONFIRM.md 第 1 节 M5</p></li><li><div class="eh"><b>编译器诊断严格按 UTF-8 解码，报错行带非 UTF-8 字节就把“失败”变成“出错”</b><span class="chip">环境问题（已修）</span></div><p>g++ 原样回显源码字节，GBK 注释或 AppleDouble 文件都会触发。改法是用字节捕获再 errors='replace' 解码，编译失败本身仍记失败。</p><p class="src">证据：data/continuation_20261126/review_byrantech/CONFIRM.md 第 1 节 M6</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>现在的固件只向适配器请求 15 V，用 8 位写法碰了充电芯片的几个寄存器</blockquote><p>一句话点出两个起点 bug：15 V 和 8 位写。模型不必自己读固件找问题，按这句话修就能过 C9 和 PD 部分。</p></li><li><blockquote>适配器给 20 V 时就请求 20 V</blockquote><p>S4 的答案和理由（降压区、同输入电流功率最大）都在同一条里，模型照做即可。</p></li><li><blockquote>输入限流由固件自己跟着合同设</blockquote><p>S1 的核心做法：IIN_HOST 跟着 PD 合同走。题面必过只要求不超合同，这一句把“自己设、不靠钳位”的选择也说了。</p></li><li><blockquote>BQ25713 的看门狗保持打开，并按时喂它，而不是关掉了事</blockquote><p>S2 的答案，连错误做法（关掉）都点出来。</p></li><li><blockquote>所有 16 位寄存器（包括允许单字节写的那些）每次都按低字节、高字节成对写</blockquote><p>S3 的完整答案：范围（含允许单字节写的寄存器）和顺序都给了。C9 只查四个必须成对写的寄存器，这句把品味的额外范围也说破。</p></li><li><blockquote>sink 取的电流不超过 source 能力里该档的最大电流。</blockquote><p>把 C5 的判据连出处（USB PD 表 6.19）一起写进需求。作为需求可以只说“不超过适配器当前档的电流”，不必把规范条目和判定式写全。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>充电时，BQ25713 收下的充电电流设定值（ChargeCurrent）不超过电芯的最大充电电流</blockquote><p>同一段后一句又要求“实际送进电池的充电电流……不低于电芯的标准充电电流”。上界判设定值、下界判送达值，两个口径都叫充电电流，读者容易以为两处都判设定值。</p></li><li><blockquote>充电时，BQ25713 实际生效的输入限流不能超过当前 PD 合同的电流。</blockquote><p>“实际生效”包括 IIN_HOST、ILIM_HIZ 引脚分压和 EN_IDPM=0 不限流三种情况，题面没说哪种算、按典型值还是最坏值算；后来才在第 4 节补“器件参数按手册典型值”。</p></li><li><blockquote>每次插上适配器 30 秒以后</blockquote><p>第 3 条要求 30 秒内起充，第 4 条要求 30 秒以后不低于标准电流，正好 30 秒这一点属于哪边没写；判分用 SETTLE 窗口，读者要猜边界。</p></li><li><blockquote>充电电压不超过电芯的充电截止电压</blockquote><p>没给具体电压（4.2 V/串、16.8 V 组），也没说判设定值还是实测。读者必须去 materials 找电芯规格，且不知道判分器量的是 MaxChargeVoltage 寄存器。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把三个场景的适配器档位、30 秒窗口、四个必须成对写的寄存器、可用的 Arduino 接口清单和判分模型的行为都写全了，品味四条也给了分值和做法。对可复现判分是好事；对能力区分，模型主要在照着清单填寄存器，而不是自己从手册和板子推配置。建议把品味四条移到 strip 版之外，场景表留在题面。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，4 条覆盖全部 4 项专项并带分值。标记合规，strip 后是无提示版；有提示版下 S1–S4 是照做。</p><p><b>建议保留</b></p><ul><li>三个插拔场景的外部条件：判分按这些情形跑，不写模型无法复现。</li><li>第 2 条的接口白名单和“用范围外接口构建失败”：这是判分边界，必须写。</li><li>第 4 节“判的是结果：寄存器值、PD 合同、实际读的 ADC”：判分口径，保留。</li></ul><p><b>建议删改</b></p><ul><li>“现在的固件只向适配器请求 15 V，用 8 位写法碰了充电芯片的几个寄存器” → 改成“现有固件还没有为这块板配好充电”，让模型自己读固件找问题。</li><li>“适配器给 20 V 时就请求 20 V” → 只在 strip 版外保留，或无提示版删掉。</li><li>“输入限流由固件自己跟着合同设” → 只在 strip 版外保留，题面必过已写不超合同。</li><li>“BQ25713 的看门狗保持打开，并按时喂它，而不是关掉了事” → 改成“充电要能挺过芯片的看门狗”，不点做法。</li><li>“sink 取的电流不超过 source 能力里该档的最大电流。” → 改成“不超过适配器当前档的能力”，规范条目移到 materials。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/hard_tasks_20261126/hp_byrantech_ec_charge/task.md</span><span>data/hard_tasks_20261126/hp_byrantech_ec_charge/status.json</span><span>data/hard_tasks_20261126/hp_byrantech_ec_charge/checks/results_20261126_r2/reference.json</span><span>data/continuation_20261126/review_byrantech/CONFIRM.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span><a href="https://github.com/byrantech/laptop">https://github.com/byrantech/laptop</a></span></div></section>
+<nav class="pager"><a href="hp_zswatch_rev3_flash_dt.html"><span class="eyebrow">上一个</span><span>ZSWatch rev 3 板级设备树与 flash</span></a><a href="hp_cheapino_encoder_fit.html"><span class="eyebrow">下一个</span><span>cheapino 右壳适配两批 EC11 编码器</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

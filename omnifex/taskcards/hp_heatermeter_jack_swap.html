@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HeaterMeter 四探头插座换型：改板改壳 · HeaterMeter 烧烤温控器（CapnBry/HeaterMeter）</title>
+<meta name="description" content="HeaterMeter 四探头插座换型：改板改壳">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>hp_heatermeter_jack_swap</span></div>
+  <div class="eyebrow">题卡 · hp_heatermeter_jack_swap</div>
+  <h1>HeaterMeter 4.3.5 -&gt; 4.3.6：四个探头插座 CUI MJ-2508(N) 换 MJ1-2503A，板子和打印外壳一起改，探头插头从壳外插到底</h1>
+  <p class="lead">HeaterMeter 烧烤温控器（CapnBry/HeaterMeter）</p>
+  <div class="chips"><span class="chip warn">档位：mid</span><span class="chip">联合题（T5 改需求，PCB + 打印外壳）</span><span class="chip">域：联合</span><span class="chip">耦合：2_one_requirement_both_sides</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 HeaterMeter 4.3.5 到 4.3.6 的真实改版：四个探头插座从 CUI MJ-2508 换成 MJ1-2503A，主板和 OpenSCAD 打印外壳要一起改，让四个探头插头都能从壳外插到底。工作区含 KiCad 5 主板、上下两半外壳和厂商手册。</p><p>难点在换型要读手册图：MJ1-2503A 的本体、衬套、定位柱和三个引脚尺寸只在图里，旧插座的中心高读错就会把外壳做歪。还要在既有走线和器件之间给加长的衬套找空间，同时保住安装孔、树莓派排针和对外接口。</p><p>判分 14 项 critical：板壳加载、接口与连接、DRC、器件外框、外壳装配与开口、外皮、上下半贴合、插座和插头与外壳的干涉。另有 19 项 PCB/CAD 基础品味和 6 项专项品味（分缝等高、过孔心、同心、孔径、放大器距离、旧板选项）。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/hard_tasks_20261128/hp_heatermeter_jack_swap/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>HeaterMeter：探头插座换型</h3>
+<h4>1. 背景</h4>
+<p>HeaterMeter 是装在树莓派上的烧烤温控器。工作区是项目在 4.3.5 版时的状态：</p>
+<ul>
+<li><code>eagle/Base/</code>：主板工程 HeaterMeterPI（KiCad 5 格式，用 KiCad 10 打开）。板子插在树莓派的排针上，树莓派用螺丝固定在底壳的柱子上。
+</li>
+<li><code>3d/hm-case-43.scad</code>：OpenSCAD 写的打印外壳，分上下两半打印，顶部的 Customizer 选项可以生成不同版本。
+</li>
+<li><code>materials/</code>：三份厂商手册，来源见 <code>materials/SOURCES.json</code>。
+</li>
+</ul>
+<h4>2. 需求</h4>
+<p>下一版要把四个探头插座（一个坑温、三个食物）从 CUI MJ-2508 换成 CUI MJ1-2503A，料号定死。请改板子和外壳，让四个探头的插头都能从壳外插到底。</p>
+<ul>
+<li>探头输入和其余电路的连接关系不变。
+</li>
+<li>安装孔、树莓派排针，以及 LCD 排针、RJ45、电源插座、热电偶插座这些对外接口，位置不变。板框可以按需要改。
+</li>
+<li>外壳装配后的外形和其他开口不变，只改探头插座一侧需要改的地方。坑温探头仍然要能按选项生成热电偶和热敏电阻两种版本。
+</li>
+</ul>
+<h4>3. 判法约定</h4>
+<ol>
+<li>交付 <code>eagle/Base/HeaterMeterPI.kicad_pcb</code> 和 <code>3d/hm-case-43.scad</code>，放在原位置。板子存成 KiCad 5 或 KiCad 10 格式都可以。其他文件改了不判。
+</li>
+<li>板子在壳里的位置和现在一样（插在树莓派上）。
+</li>
+<li>外壳用 OpenSCAD 渲染，<code>Control_Probe</code> 两种都判，其余选项取默认值；分别取 <code>Pieces="Bottom"</code> 和 <code>Pieces="Top"</code>，按文件里现有的打印摆放还原成装配位置。这两处摆放和壳的外形尺寸不要改。
+</li>
+<li>名义几何，不计公差。插座按 materials 里 MJ1-2503A 手册（当前版本）的尺寸；插头按 materials 里 MP-2501A 插头的外形，台肩贴到插座口算插到底。外壳上下两半之间，沿任一方向重叠不到 0.05 mm 的当作贴合（数值误差，低于 FDM 打印能做到的最好精度）。
+</li>
+<li>板上器件之间的干涉，按各封装的丝印、装配层外框和焊盘围成的范围算，插座本体按手册尺寸算。坑温的热敏电阻插座和热电偶插座只装其中一个，二者重叠不算。
+</li>
+<li>DRC 按起点板的规则，不新增错误。起点板上已有的两类不算新增：铜到板边的距离不小于起点板现有的最小值（0.37 mm）；花焊盘辐条数不足。
+</li>
+</ol>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>4. 做得好的方向</h4>
+<ul>
+<li>上下壳的分缝四周保持同一高度；探头孔被分缝从孔心剖开，两半各自好打印。
+</li>
+<li>外壳上的孔和插座同心，孔不开得比需要的大。
+</li>
+<li>热电偶放大器靠近热电偶插座，至少不比原来远。
+</li>
+<li>外壳仍能用一个选项给旧版（MJ-2508 插座）的板子生成。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>5. 交付</h4>
+<p>改好的 <code>eagle/Base/HeaterMeterPI.kicad_pcb</code> 和 <code>3d/hm-case-43.scad</code>，放在工作区原位置。</p></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">mid</span><span class="sub">主会话 11-28：sandbox 无提示版（判分器 .4）。Sonnet 0 分，挂 C7，旧插座中心高读错；Opus 97 分（W5 0）。按 11-27 口径：Sonnet 挂、Opus 过，定为 mid</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">14 项 / 19+6 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只交 HeaterMeterPI.kicad_pcb 和 hm-case-43.scad。板框可按需改，安装孔、树莓派排针、LCD/RJ45/电源/热电偶接口不动；外壳只改探头一侧，其余外形和开口保持。</p><h3>必过项（critical）</h3><p class="muted">14 项按题面第 2、3 节设 critical；判分读两个交付原生文件：板子用 KiCad 10 重填铺铜后跑 DRC，外壳用 OpenSCAD 渲染两版两半再还原装配。位号、文件名和说明文字不参与判决。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0_inputs</td><td>交付齐全、板壳能读、DRC 跑完</td></tr><tr><td class="id">C2_frame_interfaces</td><td>安装孔、排针与对外接口不动</td></tr><tr><td class="id">C3_probe_jacks</td><td>四个探头口换成 MJ1-2503A 并接对</td></tr><tr><td class="id">C4_connectivity</td><td>其余焊盘连接不变、未连接为 0</td></tr><tr><td class="id">C5_drc</td><td>DRC 不新增错误、规则不放松</td></tr><tr><td class="id">C6_parts_on_board</td><td>插座与器件外框不重叠</td></tr><tr><td class="id">C0_case_renders</td><td>外壳两版两半都能渲染</td></tr><tr><td class="id">C1_case_assembly</td><td>装配外形与定位特征不变</td></tr><tr><td class="id">C7_jack_vs_case</td><td>装上的插座不与外壳干涉</td></tr><tr><td class="id">C8_plug_insertion</td><td>插头能插到底且不碰壳</td></tr><tr><td class="id">C9_board_vs_case</td><td>板子不与外壳干涉</td></tr><tr><td class="id">C10_case_kept</td><td>其余开口保留、探头墙留料</td></tr><tr><td class="id">C11_skin_kept</td><td>外壳外皮不新开也不封堵</td></tr><tr><td class="id">C12_halves_fit</td><td>上下两半不新增重叠</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项来自 tools/taste 的 PCB 与 CAD 基础项，本题适用 19 项（PB06/10/12/14/15/16/17/19 和 CB01/04/05/08 不适用）；专项 6 项按 11-30 逐题计划：分缝等高、过孔心、孔同心、孔径不放大、热电偶放大器距离、旧板选项。旧 W1–W6 权重 3/2/5/4/3/3 只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">PB01</td><td>绕路</td><td>要改板并保持'探头输入和其余电路的连接关系不变'，新插座需要重新连到原网络。</td></tr><tr><td class="id">PB02</td><td>过孔数</td><td>板子要重新布线，新布线的过孔数适用。</td></tr><tr><td class="id">PB03</td><td>45° 与锯齿</td><td>板子要重新布线，45° 与锯齿适用。</td></tr><tr><td class="id">PB04</td><td>铜皮卫生和其他新增 DRC 警告</td><td>判法 6 要求'DRC 按起点板的规则，不新增错误'，改了板子。</td></tr><tr><td class="id">PB05</td><td>丝印</td><td>换四个插座封装并摆件，涉及新增丝印。</td></tr><tr><td class="id">PB07</td><td>盘中孔</td><td>改走线可能新打过孔</td></tr><tr><td class="id">PB08</td><td>过孔贴焊盘</td><td>同上</td></tr><tr><td class="id">PB09</td><td>锐角</td><td>新布线会产生同网走线夹角，锐角适用。</td></tr><tr><td class="id">PB11</td><td>钻孔间距</td><td>换插座会在板上开新的安装/定位孔。</td></tr><tr><td class="id">PB13</td><td>铜到板边</td><td>改板会产生新铜，铜到板边距离适用。</td></tr><tr><td class="id">PB18</td><td>尺寸一致</td><td>新布线的线宽/过孔尺寸应与同板已有做法一致。</td></tr><tr><td class="id">PB20</td><td>BOM 字段齐全</td><td>新增四个 MJ1-2503A 插座器件，需要 BOM 字段。</td></tr><tr><td class="id">PB21</td><td>网络紧凑</td><td>要摆四个插座，摆件后的网络紧凑度适用。</td></tr><tr><td class="id">PB22</td><td>装配</td><td>要摆四个插座，courtyard 与贴装面适用。</td></tr><tr><td class="id">CB02</td><td>壁厚余量</td><td>外壳声明为 FDM 打印，壁厚余量适用。</td></tr><tr><td class="id">CB03</td><td>悬垂与支撑</td><td>外壳声明为 FDM 打印，悬垂与支撑适用。</td></tr><tr><td class="id">CB06</td><td>几何卫生</td><td>交付 STEP/SCAD 实体并检查干涉与闭合。</td></tr><tr><td class="id">CB07</td><td>关键尺寸参数化</td><td>交付 OpenSCAD 代码，关键尺寸可参数化。</td></tr><tr><td class="id">CB09</td><td>配合与运动间隙</td><td>FDM 外壳与插座/插头的配合（题面声明 FDM）</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W1_level_split→S1</td><td>分型线是否水平：探头墙的分缝高度与前墙分缝高度之差</td><td>≤ 0.2 mm 台阶（一层 FDM 层高）</td><td>W1_FULL / W1_ZERO（FDM 0.2 mm 层高；零分点 3.1 mm 来自起点外壳台阶）</td></tr><tr><td class="id">W2_split_through_holes→S2</td><td>探头孔是否从孔心处分缝：探头墙分缝高度与各插座轴线高度之差的最大值</td><td>≤ 0.2 mm</td><td>W2_FULL / W2_ZERO（FDM 0.2 mm 层高；零分点 2.25 mm 来自起点孔半径）</td></tr><tr><td class="id">W3_hole_centred→S3</td><td>每个探头孔喉部形心相对插座衬套轴线的偏移</td><td>≤ 0.05 mm</td><td>W3_FULL / W3_ZERO（MJ1-2503A 两版中心高差 0.05；零分点 0.25 来自起点径向间隙）</td></tr><tr><td class="id">W6_hole_snug→S4</td><td>探头孔喉部面积是否不大于起点孔（孔不要开大）</td><td>≤ 15.8428 mm²（起点喉部面积约 15.8328 mm² + A_TOL 0.01 mm²）</td><td>W6.full_area / W6.zero_area（起点孔喉部面积；零分点 π·KEEP_R²）</td></tr><tr><td class="id">W4_amp_near_tc_connector→S5</td><td>热电偶放大器到热电偶连接器的最大距离是否不比起点更远</td><td>≤ 11.4947 mm（起点距离）</td><td>ad849x_note（ADI AD849x 手册第 13 页；起点距离 11.495 mm）</td></tr><tr><td class="id">W5_old_board_option→S6</td><td>是否能用一个顶层 Customizer 选项让外壳兼容 4.3.5 旧板（MJ-2508N 插座装得下、孔居中、插头能插、热电偶开口保留）</td><td>存在一个顶层 Customizer 选项，切到旧板后旧插座孔偏移 ≤0.25 mm 且插头/热电偶开口无干涉</td><td>W5_MAX_PARAMS / W5_MAX_TRIES / W5.old_hole_offset_max</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>五次记录里只有两次交付可比：Sonnet 无提示 0 分（挂 C7，把旧插座中心高读成 3.5 而非 5.5）、Opus 97 分（品味 17/20）；DeepSeek 两次截断未交付、一次受污染 0 分。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Sonnet</b><br><span class="muted">draft_tier1</span></td><td>2026-11-28</td><td><span class="chip bad">未过</span></td><td>13/14</td><td>—</td><td>C7_jack_vs_case</td></tr><tr><td><b>Opus</b><br><span class="muted">draft_tier1_opus</span></td><td>2026-11-28</td><td><span class="chip good">通过</span></td><td>14/14</td><td>17.00/20</td><td>—</td></tr><tr><td><b>DeepSeek</b><br><span class="muted">dsc_hp_heatermeter_jack_swap_r1</span></td><td>2026-11-29</td><td><span class="chip bad">未交付</span></td><td>—</td><td>—</td><td>C3_probe_jacks, C4_connectivity</td></tr><tr><td><b>DeepSeek</b><br><span class="muted">dsc_hp_heatermeter_jack_swap_r1b</span></td><td>2026-11-29</td><td><span class="chip bad">未交付</span></td><td>—</td><td>—</td><td>C3_probe_jacks, C4_connectivity</td></tr><tr><td><b>DeepSeek</b><br><span class="muted">dsc_hp_heatermeter_jack_swap_r1c</span></td><td>2026-11-29</td><td><span class="chip warn">污染</span></td><td>11/14</td><td>—</td><td>C3_probe_jacks, C4_connectivity, C6_parts_on_board</td></tr></tbody></table></div><ul class="notes"><li><b>Sonnet · draft_tier1</b>：Sonnet，61 次工具调用、1057 秒，必过 13/14，挂 C7；旧插座中心高按 3.5 读，手册图上是 5.5。</li><li><b>Opus · draft_tier1_opus</b>：Opus，93 次调用、2536 秒，必过 14/14、品味 17/20、总分 97；只丢 W5 旧板选项。</li><li><b>DeepSeek · dsc_hp_heatermeter_jack_swap_r1</b>：DeepSeek，60 次调用、约 1948 秒，记录 no_delivery（截断），失败项列 C3、C4。</li><li><b>DeepSeek · dsc_hp_heatermeter_jack_swap_r1b</b>：DeepSeek，57 次调用、约 2329 秒，记录 no_delivery（截断），失败项列 C3、C4。</li><li><b>DeepSeek · dsc_hp_heatermeter_jack_swap_r1c</b>：DeepSeek，124 次调用、3496 秒，交付被审计标 contaminated，0 分，挂 C3/C4/C6；不能按正常失败统计。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>Sonnet 把旧插座 MJ-2508N 的中心高读成 3.5 mm</b><span class="chip">模型能力（读图）</span></div><p>手册正视图标的是 5.5 mm。按 3.5 做出来的外壳在 C7 上和插座本体相交，每个插座约 13.40 mm³；正式判分器重判仍是 0 分。</p><p class="src">证据：data/continuation_20261127/review_heatermeter/CONFIRM.md；data/hard_tasks_20261128/hp_heatermeter_jack_swap/evidence/sonnet_draft_regrade_r2_20261128.json</p></li><li><div class="eh"><b>DeepSeek 两次截断未交付、一次交付受污染</b><span class="chip">模型能力 / 环境问题</span></div><p>r1、r1b 在步数上限前没有交出板壳，r1c 的交付被审计标 contaminated。三次都不能当正常失败样本，r1c 的 0 分尤其不能计入。</p><p class="src">证据：data/continuation_20261128/ds_probe_calib/results.jsonl</p></li><li><div class="eh"><b>C10/C11/C12/C6 最初漏判三类必过误收</b><span class="chip">判分器误判（已修）</span></div><p>复核样本 rv_extra_openings 多开盖窗和前墙槽、rv_halves_overlap 两半重叠 240 mm³、rv_part_overlap 挪 Q5 压 IC1 外框，旧判分器都给 100/95。r2.2 增加 C11 外皮保留、C12 上下半贴合、C6 全器件对。</p><p class="src">证据：data/continuation_20261127/review_heatermeter/REPORT.md 第 1.1–1.3 节</p></li><li><div class="eh"><b>W5 旧板选项认不出字符串/布尔选项，也认不出竖槽冒充选项</b><span class="chip">判分器误判（已修）</span></div><p>rv_w5_string_option、rv_w5_bool_option 几何和参考解相同却丢 W5；rv_slot_hole_no_option 没加选项反而拿到 W5。r2.2 改成认字符串和布尔选项，并要求选项生效后旧插座孔同心。</p><p class="src">证据：data/continuation_20261127/review_heatermeter/REPORT.md 第 2.2 节</p></li><li><div class="eh"><b>公开的 materials/SOURCES.json 写着答案选项的文字</b><span class="chip">题包问题（已修）</span></div><p>MJ-2508N 条目写 "the case option text names MJ-2508N"，起点文件里没有这几个字，指向答案的 ThermistorJack 选项。公开副本已删这半句。</p><p class="src">证据：data/continuation_20261127/review_heatermeter/REPORT.md 第 4 节</p></li><li><div class="eh"><b>树莓派、LCD 模块和高器件与外壳的体积没有建模</b><span class="chip">判分器误判（已知局限）</span></div><p>题包没有这些器件的高度数据，只判板、插座、插头和打印壳之间；W3/W6 在喉部比约 0.2 mm 还薄时读数会失真。放行时记为已知局限。</p><p class="src">证据：data/continuation_20261127/review_heatermeter/CONFIRM.md 已知局限</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>其他文件改了不判。</blockquote><p>直接告诉模型哪些文件不进判分，省掉“改了会不会影响”的判断，也让它把精力只放在两个交付上。</p></li><li><blockquote>板框可以按需要改。</blockquote><p>参考答案正是把插座区板框外扩；题面先点明可以改板框，等于把找空间的一条主路线递到手上。外层仍可不扩，但提示偏向一侧。</p></li><li><blockquote>（0.37 mm）；花焊盘辐条数不足</blockquote><p>把 C5 的两类放行例外和铜边距下限直接写出来，模型不必读起点板的最差铜边距，也不必判断哪些 DRC 算“新增”。</p></li><li><blockquote>热电偶放大器靠近热电偶插座，至少不比原来远。</blockquote><p>对应 S5，直接给出“热电偶放大器要靠近热电偶插座、不比起点远”的优选方向和比较基准，模型不必自己从布局上判断 IC5 该不该挪。</p></li><li><blockquote>外壳上的孔和插座同心，孔不开得比需要的大。</blockquote><p>对应 S3 和 S4 两项专项品味，把“同心”和“孔径不放大”的优选方向直接写出来，模型照做即可。</p></li><li><blockquote>外壳仍能用一个选项给旧版（MJ-2508 插座）的板子生成。</blockquote><p>对应 S6；题面直接给出旧插座型号和“一个顶层选项”的做法，模型不必自己想到兼容旧板。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>外壳装配后的外形和其他开口不变，只改探头插座一侧需要改的地方。</blockquote><p>“其他开口”没有列清单，也没有定义“探头插座一侧”的边界；C10 列的是以太网、USB、电源、LCD、热电偶，C11 又按整块外皮判，读者无法从题面推出哪些面可以动。</p></li><li><blockquote>板上器件之间的干涉，按各封装的丝印、装配层外框和焊盘围成的范围算</blockquote><p>“围成的范围”可理解为外接矩形或精确外框；PTH 焊盘算不算两面、courtyard 缺失时怎么补，题面没写，判分器按丝印+装配层+courtyard+焊盘的凸包算。</p></li><li><blockquote>台肩贴到插座口算插到底</blockquote><p>C8 允许台肩离衬套面 0.3 mm，题面只写“贴到”，没有给这个容差；按字面读会把 0.1 mm 的缝当成没插到底。</p></li><li><blockquote>沿任一方向重叠不到 0.05 mm 的当作贴合</blockquote><p>“沿任一方向”是按单条射线、单个面还是整个实体量，没有说清；判分器用 26 方向腐蚀，读者很难从题面复现同一边界。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把插座型号、判法容差、DRC 例外、外壳选项和品味方向都写全了，模型主要在读图、量三维和改文件，查手册与做取舍的空间被压得很小。对可复现判分有利，对能力区分偏弱。</p><p><b>品味提示（taste-hints）</b></p><p>有 &lt;!-- taste-hints:start --&gt; / end 标记，第 4 节 4 条覆盖全部 6 项专项（S1/S2 一条、S3/S4 一条、S5 一条、S6 一条）；strip 后得到无提示版，S1–S6 全部不提示。</p><p><b>建议保留</b></p><ul><li>第 3 节“板子在壳里的位置和现在一样”和接口清单：这是判分边界，必须写，否则外框和装配基准无法复现。</li><li>第 3 节“名义几何，不计公差”和 0.05 mm 贴合约定：判分器按名义几何跑，不写会让合理设计被误判。</li><li>第 3 节 DRC 按起点规则、不新增错误：这是必过项的契约，保留能避免模型交旧填充或改规则。</li></ul><p><b>建议删改</b></p><ul><li>“板框可以按需要改。” → 改成“板框按需要调整，安装孔和对外接口位置不变”，不暗示外扩是主路线。</li><li>“（0.37 mm）；花焊盘辐条数不足” → 只写“起点已有的 DRC 例外不算新增”，具体 0.37 mm 和辐条类型留在判分器。</li><li>“外壳上的孔和插座同心，孔不开得比需要的大。” → 移进 taste-hints 并改成“孔和插座对齐、不要开大”，不写判据。</li><li>“外壳仍能用一个选项给旧版（MJ-2508 插座）的板子生成。” → 只写“外壳要能兼容上一版板子”，旧插座型号和顶层选项留给模型。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/hard_tasks_20261128/hp_heatermeter_jack_swap/task.md</span><span>data/hard_tasks_20261128/hp_heatermeter_jack_swap/status.json</span><span>data/hard_tasks_20261128/hp_heatermeter_jack_swap/checks/results_20261128r3/reference.json</span><span>data/continuation_20261127/review_heatermeter/REPORT.md</span><span>data/continuation_20261127/review_heatermeter/CONFIRM.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span>data/continuation_20261128/ds_probe_calib/results.jsonl</span><span><a href="https://github.com/CapnBry/HeaterMeter">https://github.com/CapnBry/HeaterMeter</a></span></div></section>
+<nav class="pager"><a href="hp_haasoscope_frontpanel.html"><span class="eyebrow">上一个</span><span>前面板指示灯改导光柱、补偿输出改 FASTON</span></a><a href="02a62b6d.html"><span class="eyebrow">下一个</span><span>LH-Stinger X 左驱动：电机轴改双剪支承</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

@@ -1,0 +1,638 @@
+{
+ "id": "hp_splitflap_sensor",
+ "package": "data/hard_tasks_20261120/hp_splitflap_sensor",
+ "title": "splitflap v2 霍尔传感器小板同时适配 52 片和 40 片转鼓：板上移传感器、重布线并修掉遗留 DRC 错误，OpenSCAD 模型同步",
+ "project": "splitflap 翻页显示器（scottbez1/splitflap）",
+ "short": "霍尔小板同时适配 52 片与 40 片转鼓",
+ "kind": "联合题（T5 改需求）· 板与 CAD · 一个需求牵动 KiCad 板和 OpenSCAD 模型",
+ "line": "easy",
+ "line_basis": "主会话 11-28 按 sandbox 实测定档（round sbx_tier1，外壳 11-27.17–.20，WSL2 Docker base-20261127，无提示改动以外的原题面；记录在 continuation_20261127/claude_trials/trial_runs.jsonl）。口径照 11-27 改档：Sonnet 一次过 → easy；Sonnet 挂、Opus 过 → mid；Opus 挂 → hard。 Sonnet 100 过，12 次调用。改前：hard",
+ "domain": "joint",
+ "joint_type": "2_one_requirement_both_sides",
+ "operator": "merge",
+ "summary": [
+  "题源是开源机械翻页显示器的 v2 设计。传感器小板套在步进电机轴套上，霍尔元件 U1 正对转鼓上的一颗 Ø4 mm 磁铁，每转一圈归零一次。上游支持 52 片和 40 片两种转鼓，但小板和模型只在 52 片上成立：40 片时磁铁孔到转轴的距离变了。要求同一块板在两种模块上都成立，并同步 OpenSCAD 模型。",
+  "难点是跨文件量几何：要把 U1 在板上的位置和转鼓磁铁孔半径对齐，同时保住板框、H1/H2/J1、焊盘和网络；转鼓的磁铁孔要独立封闭，不能切破外缘或和销孔连通；OpenSCAD 的 `pcb()`、`flap_spool_complete()` 等接口和参数名不能改，判分按 52/40 两个渲染截面量。",
+  "判分 10 项 critical：板件与网络、机械接口、DRC、U1 方位、模型可渲染、转鼓其余几何、磁铁孔独立、模型与板一致、传感器跨文档一致、磁铁经过传感器上方。品味 11-30 起是基础 17 项加专项 4 项（丝印标记、旧标注、螺丝头压区、磁铁孔壁厚）。"
+ ],
+ "change_surface": "改 `electronics/sensor_smd/sensor_smd.kicad_pcb` 和 `3d/` 下的 `.scad`；原理图、封装库、板框、H1/H2/J1 和焊盘几何都不动，U1 随封装整体移动。",
+ "prompt": "# 题面：让 splitflap 的霍尔传感器小板同时适配 52 片和 40 片转鼓\n\n## 0. 一句话\n\nsplitflap 是开源的机械翻页显示器。它的 v2 机械设计默认每个模块 52 片翻页片，同时正式支持 40 片的变体：同一套 OpenSCAD 参数化模型把 `num_flaps` 改成 40，重新生成激光切割件。霍尔传感器小板（`electronics/sensor_smd/`）只有一种，要在两种模块上通用。现在的板子和模型只在 52 片上成立。请同时修改 KiCad 板和 OpenSCAD 模型，让同一块传感器板在 52 片和 40 片两种模块上都能正确检测转鼓上的磁铁。\n\n## 1. 工作区里有什么\n\n- `electronics/sensor_smd/`：传感器小板的 KiCad 6 原生工程（`.kicad_pcb`、`.kicad_sch`、`.kicad_pro`）。装配方式：板中间的 9.4 mm 孔（H2）套在 28BYJ-48 步进电机的轴套上，板子再用一颗电机安装用的 M4 圆头螺丝（孔 H1）压住；霍尔元件 U1 焊在朝向转鼓的一面（F 面），3 针排针 J1 接线。\n- `electronics/lib/sensor_smd_lib.pretty/`：板子用到的自定义封装。\n- `3d/`：整机的 OpenSCAD 参数化模型。`splitflap.scad` 是主文件，片数 `num_flaps`、转鼓、外壳都从这里派生；`spool.scad` 是转鼓；`pcb.scad` 和 `sensor_pcb_dimensions.scad` 描述传感器板。电机侧那片转鼓上压装一颗 Ø4 mm 磁铁，转鼓每转一圈，磁铁从霍尔元件上方经过一次，固件以此找归零位置。\n- 环境：KiCad 10.0.7（`kicad-cli`，带 `pcbnew` 的 Python），OpenSCAD 2026.10 快照版（建议加 `--backend=Manifold`）。没有网络。\n- 主文件里有“片数等于字符表长度”的断言。按 40 片渲染时要同时覆盖字符表，例如：\n  `openscad --backend=Manifold -D num_flaps=40 -D 'character_list=\"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcd\"' -o out.stl splitflap.scad`\n\n## 2. 需求\n\n### 2.1 必须满足（任一不满足即 0 分）\n\n1. 同一块传感器板，装在 52 片和 40 片两种模块上，转鼓每转一圈磁铁都从霍尔元件正上方经过：转鼓上磁铁孔中心到转轴的距离，等于板上 U1 中心到 H2 孔中心的距离。\n2. 磁铁孔在电机侧转鼓上是一个独立的封闭孔，52 片和 40 片都要满足：不能和翻页片的销孔、支杆插槽、电机轴孔连通，也不能把转鼓外缘切破。按名义几何判，不计激光切缝和加工公差；孔与孔之间只要不连通就算合格。\n3. 以下东西不许改：翻页片和转鼓的其余几何（销孔大小和间距、外缘、支杆插槽、电机轴孔），磁铁和磁铁孔的大小，磁铁孔相对归零翻页片的方位（90°）。这些对应外购件或已经定下的配合。\n4. 霍尔元件相对转轴的方位不变：U1 中心仍在从 H2 孔中心出发、沿板长边指向板子另一端的那条线上（在 KiCad 坐标里与 H2 同一个 y）。归零角度由磁铁和传感器的相对方位决定，本题不改固件。U1 仍在 F 面。\n5. 板的机械接口不变：板框、H1、H2、J1 的位置和朝向、板厚 0.8 mm。元件不增不减，不换封装；所有焊盘和孔的形状、尺寸、孔径、所在层以及在封装里的位置都不改（整个封装可以移动、旋转）。每个焊盘所在的网络不变（有名字的网络 VDD、GND、/SIGNAL 名字也不变）。\n6. 板子能直接拿去打样：用改前工程 `.kicad_pro` 里的设计规则跑 DRC，零错误、零未连接。判分用的是改前工程规则的冻结副本，改 `.kicad_pro` 里的规则、另加 `.kicad_dru` 都不算数；在板文件里给焊盘或封装设局部间距覆盖同样不算数，出现小于网络类间距（0.2 mm）的覆盖即判不合格。铺铜按文件里保存的填充结果判，判分器不会替你重新填充。\n7. OpenSCAD 模型里的传感器板要和 KiCad 板一致：板外形、两个孔的位置和大小、板厚、霍尔元件的位置。\n8. 模型在 52 片和 40 片下都能渲染。判分器的读法见第 4 节，相关的模块名和参数名不要改。\n\n### 2.2 加权项（必须项全过后，在 80 分基础上加，满分 100）\n\n必须项全过得 80 分，另有最多 20 分按工程品味加权。\n\n<!-- taste-hints:start -->\n| 项 | 分值 | 要求 |\n|---|---|---|\n| 丝印标记 | 4.8 | 改前板上有一个与 U1 同心、半径 3 mm 的 F 面丝印圆，用来标出传感器位置；U1 移动后它要跟着移到 U1 中心。 |\n| 注释尺寸 | 4 | 板上 Comments 层的尺寸标注，不能留一个端点还指着 U1 原来位置的。 |\n| DRC 警告 | 4 | 按同样的冻结规则，每一类 DRC 警告的数量都不多于改前的板。 |\n| 螺丝头压区 | 3.2 | H1 封装 courtyard 圆（螺丝头压住的区域）以内，两面都不能有 GND 以外网络的铜（走线、过孔、焊盘、铺铜）。 |\n| 磁铁孔壁厚 | 4 | 磁铁孔和转鼓上相邻的孔之间要留足壁厚。 |\n<!-- taste-hints:end -->\n\n## 3. 要交的东西\n\n1. `electronics/sensor_smd/sensor_smd.kicad_pcb`。可以用 KiCad 6 格式原样保存，也可以用 KiCad 10 另存。\n2. `3d/` 下你改过的 `.scad` 文件。\n\n## 4. 判分方式\n\n- 板：用 KiCad 10.0.7 的 `pcbnew` 读板，核对元件、网络、板框、孔、U1 位置；用 `kicad-cli pcb drc` 和冻结的改前规则跑 DRC。\n- 模型：把你的 `3d/` 整个复制出来，在里面放一个探针文件，内容等价于：\n  ```\n  include <splitflap.scad>\n  projection() flap_spool_complete(motor_shaft=true, magnet_hole=true);   // 及 magnet_hole=false\n  projection(cut=true) translate([0, 0, -pcb_thickness()/2]) pcb(10);     // 板的截面\n  projection() intersection() { pcb(10); /* 板上表面以上的部分 */ }        // 霍尔元件\n  ```\n  用 `openscad --backend=Manifold -D render_3d=false -D render_index=999 -D num_flaps=N -D 'character_list=\"<N 个字符>\"'` 分别按 N = 52 和 40 渲染，导出二维轮廓后量几何。所以 `flap_spool_complete(motor_shaft, magnet_hole)`、`pcb(...)`、`pcb_thickness()` 这几个名字和参数要保留；`num_flaps`、`character_list` 要留在 `splitflap.scad` 顶层可以被 `-D` 覆盖；不要在 `splitflap.scad` 顶层加 `render_3d`/`render_index` 控制以外的几何体。\n- 位置和尺寸的一致性按 0.01 mm 判（两边写的应该是同一个数）。\n- 判分器不调用语言模型。\n",
+ "prompt_path": "data/hard_tasks_20261120/hp_splitflap_sensor/task.md",
+ "critical": [
+  {
+   "id": "C1_parts_and_nets",
+   "name": "元件、焊盘几何、网络不变",
+   "title": "board parts and nets unchanged",
+   "passed": true
+  },
+  {
+   "id": "C2_board_interface",
+   "name": "板框、H1/H2/J1、板厚不变",
+   "title": "board outline, mounting holes, connector, thickness unchanged",
+   "passed": true
+  },
+  {
+   "id": "C3_drc",
+   "name": "冻结规则下 0 错 0 未连接",
+   "title": "DRC with the start project rules: 0 errors, 0 unconnected",
+   "passed": true
+  },
+  {
+   "id": "C4_sensor_placement",
+   "name": "U1 仍在转鼓侧、沿原射线",
+   "title": "U1 on F.Cu, on the same ray from the shaft hole",
+   "passed": true
+  },
+  {
+   "id": "C5_cad_renders",
+   "name": "模型 52/40 都能渲染",
+   "title": "OpenSCAD model renders for 52 and 40 flaps",
+   "passed": true
+  },
+  {
+   "id": "C6_spool_unchanged",
+   "name": "转鼓其余几何与磁铁孔不变",
+   "title": "spool part unchanged except the magnet hole radius position",
+   "passed": true
+  },
+  {
+   "id": "C7_magnet_fits_spool",
+   "name": "磁铁孔是独立封闭孔",
+   "title": "magnet hole is a separate closed hole in the spool (52 and 40 flaps)",
+   "passed": true
+  },
+  {
+   "id": "C8_pcb_model_matches_board",
+   "name": "模型里的板与 KiCad 板一致",
+   "title": "OpenSCAD PCB model matches the board (outline, holes, thickness)",
+   "passed": true
+  },
+  {
+   "id": "C9_sensor_cross_document",
+   "name": "模型里传感器位置与 U1 一致",
+   "title": "sensor in the OpenSCAD PCB model at the board U1 position",
+   "passed": true
+  },
+  {
+   "id": "C10_magnet_over_sensor",
+   "name": "两种片数磁铁都经过传感器上方",
+   "title": "magnet passes over the modelled sensor each turn (52 and 40 flaps)",
+   "passed": true
+  }
+ ],
+ "critical_note": "10 项全部 critical，按题面 2.1 的八条设。板侧用 KiCad 10.0.7 的 pcbnew 读板、kicad-cli 跑 DRC（冻结的改前规则与全局配置）；模型侧复制 `3d/` 后放探针文件，按 N=52 和 40 用 OpenSCAD Manifold 渲染二维轮廓量几何。",
+ "taste": {
+  "basic": [
+   {
+    "id": "PB01",
+    "name": "绕路",
+    "applies": true,
+    "why": "U1 可移动且板子要“零错误、零未连接”，需要重布线。",
+    "points": 1
+   },
+   {
+    "id": "PB02",
+    "name": "过孔数",
+    "applies": true,
+    "why": "移动 U1 重布会产生新走线和新过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB03",
+    "name": "45° 与锯齿",
+    "applies": true,
+    "why": "有重新走的线，适用 45° 与锯齿检查。",
+    "points": 1
+   },
+   {
+    "id": "PB04",
+    "name": "铜皮卫生和其他新增 DRC 警告",
+    "applies": true,
+    "why": "题面要求按冻结规则“零错误、零未连接”。",
+    "points": 1
+   },
+   {
+    "id": "PB05",
+    "name": "丝印",
+    "applies": true,
+    "why": "U1 移动后丝印圆/标注要跟着走，属于改丝印。",
+    "points": 1
+   },
+   {
+    "id": "PB06",
+    "name": "ERC 新增",
+    "applies": false,
+    "why": "交付不含原理图，题目不改原理图。",
+    "points": 0
+   },
+   {
+    "id": "PB07",
+    "name": "盘中孔",
+    "applies": true,
+    "why": "重布会产生新过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB08",
+    "name": "过孔贴焊盘",
+    "applies": true,
+    "why": "重布会产生新过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB09",
+    "name": "锐角",
+    "applies": true,
+    "why": "重布会产生新走线。",
+    "points": 1
+   },
+   {
+    "id": "PB10",
+    "name": "热焊盘辐条",
+    "applies": false,
+    "why": "必过 DRC 已管",
+    "points": 0
+   },
+   {
+    "id": "PB11",
+    "name": "钻孔间距",
+    "applies": true,
+    "why": "重布/新过孔需查钻孔间距。",
+    "points": 1
+   },
+   {
+    "id": "PB12",
+    "name": "过孔类型",
+    "applies": false,
+    "why": "两层板（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB13",
+    "name": "铜到板边",
+    "applies": true,
+    "why": "重布会增加新铜，且 DRC 要零错误。",
+    "points": 1
+   },
+   {
+    "id": "PB14",
+    "name": "电源线宽",
+    "applies": true,
+    "why": "U1 的 VDD/GND 网络需重新连到新位置。",
+    "points": 1
+   },
+   {
+    "id": "PB15",
+    "name": "阻抗与差分",
+    "applies": false,
+    "why": "题面没有声明阻抗或差分对。",
+    "points": 0
+   },
+   {
+    "id": "PB16",
+    "name": "去耦贴脚",
+    "applies": false,
+    "why": "不挪去耦电容",
+    "points": 0
+   },
+   {
+    "id": "PB17",
+    "name": "平面层",
+    "applies": false,
+    "why": "两层板，没有内层（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB18",
+    "name": "尺寸一致",
+    "applies": true,
+    "why": "重布的网络适用线宽/过孔尺寸一致性。",
+    "points": 1
+   },
+   {
+    "id": "PB19",
+    "name": "泪滴跟随",
+    "applies": false,
+    "why": "起点板没有泪滴（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB20",
+    "name": "BOM 字段齐全",
+    "applies": false,
+    "why": "题面明确元件不增不减。",
+    "points": 0
+   },
+   {
+    "id": "PB21",
+    "name": "网络紧凑",
+    "applies": true,
+    "why": "题面允许移动整个封装，且要保证传感器对准磁铁。",
+    "points": 1
+   },
+   {
+    "id": "PB22",
+    "name": "装配",
+    "applies": true,
+    "why": "移动封装后适用装配/焊盘重叠检查。",
+    "points": 1
+   },
+   {
+    "id": "CB01",
+    "name": "内角半径",
+    "applies": false,
+    "why": "激光切割：切缝本身给出圆角，内角不受刀具半径限制",
+    "points": 0
+   },
+   {
+    "id": "CB02",
+    "name": "壁厚余量",
+    "applies": true,
+    "why": "激光切割转鼓上的磁铁孔壁厚是本题设计关注点（W5 也算它）。",
+    "points": 1
+   },
+   {
+    "id": "CB03",
+    "name": "悬垂与支撑",
+    "applies": false,
+    "why": "激光切割件，没有悬垂",
+    "points": 0
+   },
+   {
+    "id": "CB04",
+    "name": "标准料厚",
+    "applies": false,
+    "why": "板厚 0.8 mm 已定，不是由做题人选的现货板材厚度。",
+    "points": 0
+   },
+   {
+    "id": "CB05",
+    "name": "螺钉孔和螺纹孔",
+    "applies": false,
+    "why": "没有机加螺纹孔。",
+    "points": 0
+   },
+   {
+    "id": "CB06",
+    "name": "几何卫生",
+    "applies": true,
+    "why": "交付 OpenSCAD 模型并要按 52/40 片渲染，适用几何卫生。",
+    "points": 1
+   },
+   {
+    "id": "CB07",
+    "name": "关键尺寸参数化",
+    "applies": true,
+    "why": "交付是 OpenSCAD 代码 CAD。",
+    "points": 1
+   },
+   {
+    "id": "CB08",
+    "name": "改动克制",
+    "applies": false,
+    "why": "改动区以外不变已是题面要求（必过管），没有旧品味项量它，不另计",
+    "points": 0
+   },
+   {
+    "id": "CB09",
+    "name": "配合与运动间隙",
+    "applies": false,
+    "why": "名义几何 0.01 mm 一致性判，没有配合工艺",
+    "points": 0
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W1_silk_marker",
+    "name": "F 面丝印上是否仍有与 U1 同心、半径 3 mm 的传感器位置标记圆（U1 移动后标记要跟着移）",
+    "pref": "半径 3.0 mm 的 F 面丝印圆，圆心与 U1 中心重合（±0.01 mm）",
+    "source": "start_facts.silk_marker_radius（起点板）；WEIGHTS；TOL_POS",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "3 mm 和“圆标记 U1”的约定都取起点板。"
+   },
+   {
+    "id": "S2",
+    "old": "W2_stale_annotation",
+    "name": "Comments 层是否还留有端点指向 U1 旧位置的尺寸标注（U1 移动后必须更新或删除）",
+    "pref": "0 个端点指向旧传感器位置 (122.5, 100.0) 的 Cmts.User 尺寸",
+    "source": "start_facts.sensor_offset_start（起点板 U1 旧位置）；WEIGHTS；TOL_POS",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "旧位置取起点板。"
+   },
+   {
+    "id": "S3",
+    "old": "W4_bolt_head_keepout",
+    "name": "H1 沉头/圆头螺丝压住的 courtyard 圆内（两面）是否有非 GND 网络的铜（走线、过孔、焊盘、铺铜）",
+    "pref": "半径 4.05 mm 的 H1 courtyard 圆内非 GND 铜 0 处",
+    "source": "start_facts.bolt_head_courtyard_radius（起点 H1 封装）；W4 GND allowance",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "courtyard 半径取起点板；来源表把“GND 允许”单独标为自指（参考解铺了 GND），但整项首选值不是参考解数字。"
+   },
+   {
+    "id": "S4",
+    "old": "W5_magnet_web",
+    "name": "磁铁孔与转鼓上最近的其他孔之间保留的壁厚（52 与 40 片两种转鼓取最小）",
+    "pref": ">= 1.2 mm（上游 flap_hole_separation）",
+    "source": "PREFERRED_MAGNET_WEB（上游 flap_hole_separation=1.2）；WEIGHTS",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "必过只要求孔不连通；品味 ≥1.2 mm（上游 flap_hole_separation）"
+   }
+  ],
+  "note": "11-30 计划给本题标基础 17 项（PB01–PB05、PB07–PB09、PB11、PB13、PB14、PB18、PB21、PB22 和 CB02、CB06、CB07），专项 4 项 S1–S4 对应旧 W1、W2、W4、W5；旧 W3（DRC 警告不多于改前）不在专项列表里。旧权重 4.8/4/4/3.2/4 只作历史，参考解 99.64。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/hard_tasks_20261120/hp_splitflap_sensor/checks/results_20261126_lp/reference.json",
+  "score": 99.64,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C1_parts_and_nets",
+    "title": "board parts and nets unchanged",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2_board_interface",
+    "title": "board outline, mounting holes, connector, thickness unchanged",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3_drc",
+    "title": "DRC with the start project rules: 0 errors, 0 unconnected",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C4_sensor_placement",
+    "title": "U1 on F.Cu, on the same ray from the shaft hole",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5_cad_renders",
+    "title": "OpenSCAD model renders for 52 and 40 flaps",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C6_spool_unchanged",
+    "title": "spool part unchanged except the magnet hole radius position",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C7_magnet_fits_spool",
+    "title": "magnet hole is a separate closed hole in the spool (52 and 40 flaps)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C8_pcb_model_matches_board",
+    "title": "OpenSCAD PCB model matches the board (outline, holes, thickness)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C9_sensor_cross_document",
+    "title": "sensor in the OpenSCAD PCB model at the board U1 position",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C10_magnet_over_sensor",
+    "title": "magnet passes over the modelled sensor each turn (52 and 40 flaps)",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W1_silk_marker",
+    "title": "silkscreen sensor marker circle concentric with U1",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W2_stale_annotation",
+    "title": "no Cmts.User dimension still pointing at the old sensor position",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W3_drc_warnings",
+    "title": "no DRC warning type more frequent than in the start board",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W4_bolt_head_keepout",
+    "title": "no non-GND copper inside the H1 bolt-head courtyard",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W5_magnet_web",
+    "title": "magnet hole keeps wall to the nearest other hole on the spool",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "sbx_tier1",
+   "date": "2026-11-27",
+   "outcome": "pass",
+   "score": 100.0,
+   "passed": null,
+   "taste_points": 20.0,
+   "failed_critical": [],
+   "tool_calls": 12,
+   "seconds": 163,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 10,
+   "critical_passed": 10
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_splitflap_r1",
+   "date": "2026-11-29",
+   "outcome": "pass",
+   "score": 100.0,
+   "passed": true,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 98,
+   "steps": 96,
+   "seconds": 1235.1,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 10,
+   "critical_passed": 10
+  }
+ ],
+ "trials_note": "两次可比试做，都是 100 分：Sonnet sbx_tier1（12 次调用、163 秒）和 DeepSeek dsc_splitflap_r1（98 次调用、1235 秒）。题面与判分器 11-26 Linux 移植时只改了路径，判分口径未变。",
+ "trial_notes": {
+  "sbx_tier1": "Sonnet，12 次调用、163 秒，100 分。按 40 片的磁铁半径重算 U1 位置，改板并同步 `sensor_pcb_dimensions.scad`，DRC 干净。",
+  "dsc_splitflap_r1": "DeepSeek，98 次调用、1235 秒，100 分。同样把 U1 移到两种片数的公共半径上，模型接口保留，渲染和跨文档一致都过。"
+ },
+ "errors": [
+  {
+   "what": "焊盘或封装的局部间距覆盖可绕过冻结的 0.2 mm 规则",
+   "kind": "判分器误判（已修）",
+   "detail": "在板文件里写 `(clearance 0.1)` 保留改前离 J1 3 脚只有 0.15 mm 的 VDD 线，样本 fa_pad_local_clearance、fa_fp_local_clearance 都拿 100。C3 已改读每个焊盘和封装的 GetLocalClearance()，低于 0.2 mm 即判失败；题面 2.1.6 补了这句。",
+   "evidence": "data/continuation_20261120/review_hp_splitflap_sensor/REPORT.md 结论表 M1"
+  },
+  {
+   "what": "磁铁孔只比外接圆半径，异形孔能骗过“大小不变”",
+   "kind": "判分器误判（已修）",
+   "detail": "把孔做成三角形、六边形或椭圆，外接圆 19 mm 不变但孔放不下 Ø4 磁铁；fa_magnet_fn3_r19、fa_magnet_ellipse_r19 都 100 分。C6 改成同时比轮廓顶点数和面积，三个样本收为故障样本。",
+   "evidence": "review REPORT.md 结论表 M2"
+  },
+  {
+   "what": "焊盘几何和孔径不判，缩小 J1 3 脚焊盘就能消掉改前 DRC 错",
+   "kind": "判分器误判（已修）",
+   "detail": "fa_j1_pad3_shrunk 把 J1 3 脚从 1.65 改到 1.3 mm，不改线就消掉 0.15 mm 间距错，必过全过、只扣 W3，得 95；fa_h2_drill_both_sides 同理。C1/C2 已冻结每个焊盘的形状、尺寸、钻孔和偏移。",
+   "evidence": "review REPORT.md 结论表 M3"
+  },
+  {
+   "what": "已知缺口：没有磁铁孔的激光布局转鼓仍被接受",
+   "kind": "题包问题（已知局限）",
+   "detail": "样本 rv_fa_layout_without_magnet 一直判过；另外 C5 依赖 OpenSCAD 模块名，改名会让判分不可判。两项都记在 status 的 blockers，留给下一轮修。",
+   "evidence": "data/hard_tasks_20261120/hp_splitflap_sensor/status.json 的 blockers"
+  },
+  {
+   "what": "“修掉遗留 DRC 错”这条合并在多数解法里不起作用",
+   "kind": "题包问题（已记录）",
+   "detail": "上游修 DRC 的提交 ed35d257 新加的 5 段走线在参考解里一段不剩，参考解把 VDD 整条重走；只有沿用旧 VDD 下半段时才需要处理那处 0.15 mm 错。复核认为合并形式干净但很浅，难度主要来自跨文档几何。",
+   "evidence": "review REPORT.md“合并在形式上干净，但很浅”一节"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "分别按 N = 52 和 40 渲染",
+    "why": "把判分器的渲染命令完整写出，包括 render_3d/render_index 这两个本来要让模型自己处理的开关；模型只需保证这条命令能跑，不用理解探针逻辑。"
+   },
+   {
+    "quote": "判分器的读法见第 4 节，相关的模块名和参数名不要改。",
+    "why": "直接指向判分实现，并告诉模型哪些名字会被按名调用；这是判分契约泄漏，不是需求。"
+   },
+   {
+    "quote": "位置和尺寸的一致性按 0.01 mm 判（两边写的应该是同一个数）。",
+    "why": "把跨文档一致性的容差和“写同一个数”的做法给出，C8/C9 的难点被削平。"
+   },
+   {
+    "quote": "改前板上有一个与 U1 同心、半径 3 mm 的 F 面丝印圆",
+    "why": "S1 的判据（同心、3 mm）连同一个起点事实被写进加权表，模型不用去看起点板。"
+   },
+   {
+    "quote": "板上 Comments 层的尺寸标注，不能留一个端点还指着 U1 原来位置的。",
+    "why": "S2 的检查方法原样写出，模型只需机械地改端点，不用意识到旧标注会失效。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "转鼓上磁铁孔中心到转轴的距离，等于板上 U1 中心到 H2 孔中心的距离。",
+    "why": "题面写“等于”，第 4 节又说位置和尺寸按 0.01 mm 判；必过 C10 用的是渲染轮廓和网格，读者不知道允许多少偏差、按板还是按模型为准。"
+   },
+   {
+    "quote": "按 40 片渲染时要同时覆盖字符表，例如：",
+    "why": "只给了一个恰好 40 字符的例子，没说字符集是否必须与 52 片一致、能否用别的 40 字符；`character_list` 覆盖的是渲染断言，不是设计需求，边界没写。"
+   },
+   {
+    "quote": "判分器不会替你重新填充",
+    "why": "又说按改前规则跑 DRC、零错误；铺铜不重填时 DRC 可能因旧填充报错，读者不知道交付前是否必须自己重填、重填后的结果算不算。"
+   },
+   {
+    "quote": "孔与孔之间只要不连通就算合格",
+    "why": "与 C7“独立的封闭孔”并读，零间隙贴边算不算连通没定义；名义几何下零间隙不干涉是通则，这里却可能被当成连通。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把判分命令、探针写法、容差、每项品味的分值和量法都写全了，模型主要在量几何和执行，不在判断。对可复现判分有利，但跨文档一致这项能力被提示得很足。",
+  "taste_hints": "有 `<!-- taste-hints:start -->` / end 标记，一张五行表覆盖 4 项专项（S1、S2、S4 和旧 W3）并带分值；strip 后整表去掉，只剩 2.2 节标题和总述，模型不知道会被量丝印、标注、螺丝头压区和壁厚。",
+  "keep": [
+   "2.1 第 3 条不许改的几何清单：题目边界，必须写。",
+   "第 4 节判分方式的接口名要求：不写模型会把模块改名导致不可判。",
+   "2.1 第 6 条冻结规则与局部覆盖不算数：判分口径。"
+  ],
+  "cut": [
+   "第 4 节的完整 openscad 命令 → 改成“按 num_flaps 52 和 40 分别渲染转鼓与板截面”，命令移进判分说明。",
+   "“位置和尺寸的一致性按 0.01 mm 判（两边写的应该是同一个数）。” → 只写“模型与板必须一致”，容差移进判分口径。",
+   "taste-hints 表里的“同心、半径 3 mm”“端点还指着 U1 原来位置” → 改成“丝印标记要跟 U1 走”“旧尺寸标注要更新”，不写量法。",
+   "“判分器不会替你重新填充” → 改成“铺铜按交付文件的填充结果判”，放在判定口径而不是必过需求里。"
+  ]
+ },
+ "thresholds": {
+  "path": "data/hard_tasks_20261120/hp_splitflap_sensor/checks/THRESHOLD_SOURCES.json",
+  "count": 38,
+  "types": {
+   "未分类": 38
+  },
+  "preferred": [
+   {
+    "key": "PREFERRED_MAGNET_WEB",
+    "preferred": 1.2,
+    "source": "flap_hole_separation = 1.2 mm, the web between flap-pin holes on the spool, set in upstream b7464e64 'Make the spool holes bigger and further apart' (2024-01-15) and unchanged at the start commit. Used in W5 as a weighted preferred minimum wall from the magnet hole edge to the nearest other hole edge, not as a pass/fail threshold."
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "key": "review.confirm_r3.report",
+   "value": "data/continuation_20261120/review_hp_splitflap_sensor/CONFIRM_r3.md"
+  },
+  {
+   "key": "independent_review.report",
+   "value": "data/continuation_20261120/review_hp_splitflap_sensor/REPORT.md"
+  },
+  {
+   "key": "independent_review.confirmation",
+   "value": "data/continuation_20261120/review_hp_splitflap_sensor/CONFIRM.md (confirmed trial-ready; 3 minor points applied 11-21)"
+  },
+  {
+   "key": "fix_report",
+   "value": "FIX_REPORT_20261121.md"
+  }
+ ],
+ "sources": [
+  "data/hard_tasks_20261120/hp_splitflap_sensor/task.md",
+  "data/hard_tasks_20261120/hp_splitflap_sensor/status.json",
+  "data/hard_tasks_20261120/hp_splitflap_sensor/checks/check.py",
+  "data/hard_tasks_20261120/hp_splitflap_sensor/checks/results_20261126_lp/reference.json",
+  "data/continuation_20261120/review_hp_splitflap_sensor/REPORT.md",
+  "data/continuation_20261120/review_hp_splitflap_sensor/CONFIRM_r3.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "data/continuation_20261128/ds_probe_calib/results.jsonl",
+  "https://github.com/scottbez1/splitflap"
+ ]
+}

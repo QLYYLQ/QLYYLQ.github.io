@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>开源万用表的 STM32F373 区补全 · 开源手持万用表（PreferLinux/open-source-multimeter）</title>
+<meta name="description" content="开源万用表的 STM32F373 区补全">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>natb_multimeter_mcu</span></div>
+  <div class="eyebrow">题卡 · natb_multimeter_mcu</div>
+  <h1>开源万用表：STM32F373 区（U101 及 20 个件，2 层板，1.8 mm 过孔）</h1>
+  <p class="lead">开源手持万用表（PreferLinux/open-source-multimeter）</p>
+  <div class="chips"><span class="chip info">档位：待定</span><span class="chip">PCB 专项（原生补全）</span><span class="chip">域：PCB</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 PreferLinux 的开源手持万用表 rev 0.8，KiCad 4 画的 2 层板，约 90 × 130 mm，正面上半部是 +3V3 铺铜，背面分 GNDA/GNDD 两块地。出题删掉 STM32F373R8（U101，LQFP-64）和周围 20 个件的布局与走线，保留 46 条从区外伸进来的线头（起点 DRC 的悬空警告）；要求摆回、按飞线补齐，并把每条线头接到焊盘，交付改好的板文件。</p><p>难点来自板子本身：全板 109 个过孔都是 1.8/0.8 mm，最小过孔 1.8 mm，U101 的 0.5 mm 脚距根本出不了线，必须在 LQFP 周边重新规划扇出，把线引到能打 1.8 mm 过孔的位置；21 个件原来正反两面都有，且只有 U101 有 courtyard，其余 20 件按焊盘和本体判。46 条线头每条都要接，接不通就算没完成。</p><p>判分 9 项 critical，一项不过即 0：板能读、21 件与封装/值/焊盘不变、网表一致、飞线与 46 条线头全接上、新件新铜 DRC 干净、规则未改小、焊盘本体不叠且 courtyard 按先例、保留对象原样、补全件在板内。品味 14 项基础加专项 S1；参考解 94.66（12.29/14、0.59/1），PB02 过孔率 0.46、PB16 去耦 0.42 是 1.8 mm 过孔板自己的做法。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/native_completion_b2_20261129/multimeter_mcu/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>开源万用表：STM32F373R8Tx 区的布局丢了，按原理图补完</h3>
+<h4>1. 背景</h4>
+<p>这是 PreferLinux 的开源手持万用表（rev 0.8，用 KiCad 4 画的）。板上有 STM32F373 单片机 U101（带 Σ-Δ ADC）、ILI9341 液晶模块 U102、TSV634 运放 U207、十几颗 74LVC1G66 模拟开关、MAX6070 基准 U302、NCV551 稳压 U301、MCP73834 充电芯片 U502、BD4835 复位芯片 U103（背面）、Micro USB 座 P501、表笔插座 P203 / P204 和两个保险丝座；封装大多是加长焊盘的手焊封装。正面上半部是一大块 <code>+3V3</code> 铺铜，背面分成 <code>GNDA</code>（模拟地）和 <code>GNDD</code>（数字地）两块铺铜。2 层（F.Cu、B.Cu），约 90 × 130 mm，板厚 1.6 mm，正反两面都有件。</p>
+<p>工作区：</p>
+<ul>
+<li><code>board/Multimeter.kicad_pcb</code>、<code>board/Multimeter.kicad_pro</code>：KiCad 工程。
+</li>
+<li><code>docs/schematic.pdf</code>：原理图（上游仓库自带的 Multimeter.pdf，5 页，2016-08-15 用 Eeschema 导出）。
+</li>
+</ul>
+<h4>2. 问题</h4>
+<p>一次误操作把 STM32F373R8Tx 区的布局清掉了：U101 和它周围的 20 个件被挪到了板框右侧外面，原来连它们的走线和过孔也删了。元件、封装、网络都还在，飞线能看到。板上其余部分都是好的。</p>
+<p>请把这 21 个件摆回板内，按原理图把线补齐，交付改好的 <code>board/Multimeter.kicad_pcb</code>。</p>
+<p>要补的件（原来正反两面都有；可以换面）：</p>
+<ul>
+<li>U101 STM32F373R8Tx（LQFP-64_10x10mm_Pitch0.5mm，64 个焊盘）
+</li>
+<li>Y101 8 MHz（Crystal_HC49-SD_SMD）
+</li>
+<li>电容 C101、C102 18p（SMDuniversal_0603to0805_HandSoldering）；C104 3.9n（SMDuniversal_0603to0805_HandSoldering）；C106、C107、C116、C119、C302 1u（SMDuniversal_0603to0805_HandSoldering）；C108、C110 0.1u（SMDuniversal_0603to0805_HandSoldering）；C109 10u（SMDuniversal_0603to1206_HandSoldering）；C111、C112、C113、C118 0.01u（SMDuniversal_0603to0805_HandSoldering）；C114、C115 10n（SMDuniversal_0603to0805_HandSoldering）
+</li>
+<li>电阻 R302、R303 1M（SMDuniversal_0603to1210_HandSoldering）
+</li>
+</ul>
+<p>下面这些网络在区域外原本有一段长线（或整条都在这块区域里），也一起删了，连到这些保留件的线要重新走：</p>
+<ul>
+<li><code>/COMMON_V</code>：R107
+</li>
+<li><code>/Vin</code>：R102
+</li>
+<li><code>Net-(SP101-Pad1)</code>：SP101
+</li>
+<li><code>+3.3VA</code>：C201、C204、C205、C305、C306、C307、D302、FB301等
+</li>
+<li><code>+BATT</code>：C503、D303、F502、U103、U502
+</li>
+<li><code>+Vref</code>：C308、C309、P101、U302
+</li>
+<li><code>/-Vout</code>：U202
+</li>
+<li><code>/15A_EN</code>：U210
+</li>
+<li><code>/200V_R</code>：U211
+</li>
+<li><code>/20V_R</code>：JP201、JP202、JP203、U216
+</li>
+<li><code>/2V_R</code>：JP203、JP204、U217
+</li>
+<li><code>/300V_R</code>：U214
+</li>
+<li><code>/500mA_CHARGE</code>：Q501
+</li>
+<li><code>/COMMON_Io</code>：C105、R106
+</li>
+<li><code>/COMMON_LV</code>：C103、R108
+</li>
+<li><code>/Controls/MenuD</code>、<code>/Controls/MenuL</code>、<code>/Controls/MenuR</code>、<code>/Controls/MenuU</code>：P406
+</li>
+<li><code>/Controls/MenuOK</code>：SW401
+</li>
+<li><code>/GPIO3</code>、<code>/GPIO4</code>、<code>/GPIO5</code>：P101
+</li>
+<li><code>/Iout</code>：C105、R101
+</li>
+<li><code>/LV_EN</code>：R211、U208
+</li>
+<li><code>/LVin</code>：C103、R103
+</li>
+<li><code>/PS_EN</code>：Q102、Q302、U302
+</li>
+<li><code>/R_lg</code>：U204
+</li>
+<li><code>/R_sm</code>：U206
+</li>
+<li><code>/SWCLK</code>：P102
+</li>
+<li><code>/SWO/HOLD</code>：P102、P406
+</li>
+<li><code>/USB/USB_D+</code>、<code>/USB/USB_D-</code>：P501、U501
+</li>
+<li><code>Net-(Q101-Pad1)</code>：Q101、R105
+</li>
+<li><code>Net-(U101-Pad37)</code>、<code>Net-(U101-Pad38)</code>、<code>Net-(U101-Pad39)</code>、<code>Net-(U101-Pad40)</code>、<code>Net-(U101-Pad53)</code>、<code>Net-(U101-Pad54)</code>：U102
+</li>
+</ul>
+<p>从区域外连进来、还保留着的线有 46 条末端悬空（起点 DRC 的走线悬空警告就是这些线头），要把它们接到对应的焊盘上；交付时哪条线头的末端还悬空，就算没连通（即使这个网络从别处接通了）。其余连到这些件的网络，只删到最近的保留走线或保留焊盘为止，飞线指向那里。板上有 16 段走线原板就一端悬空，不用管它们。<code>docs/schematic.pdf</code> 是上游仓库自带的原理图 PDF（2016-08-15 用 Eeschema 导出，比这块板最后一次提交早 10 天）；连接关系以板上的飞线为准。</p>
+<h4>3. 要求</h4>
+<ol>
+<li>电路不变：不加件、不删件、不换封装、不改焊盘、不改值；所有焊盘的连接关系和板上的网表（飞线）一致（原理图 PDF 作参考）；全部连通，没有飞线。起点板 DRC 报的未连接项（飞线）都要接上，包括两头都是保留件、保留走线或铺铜的那些。
+</li>
+<li>不动板上已有的东西：上面 21 个件以外的元件不挪、不转、不换面；已有的走线、过孔、铺铜（连同它的设置：焊盘连接方式、花焊盘间隙和辐条、孤岛处理、填充方式、间距、最小宽度、优先级）、禁布区、板框都保持原样（可以在已有走线上接新线）。
+</li>
+<li>DRC 按工程自带的规则判（板子文件和 <code>.kicad_pro</code> 里现在的设置：最小线宽 0.25 mm；Default 网络类间距 0.249 mm、线宽 0.25 mm、过孔 1.8/0.8 mm；最小过孔 1.8 mm、最小钻孔 0.8 mm、最小环宽 0.1 mm；铜到板边 0.5 mm，孔到铜 0.25 mm，孔到孔 0.25 mm）。你交付板子里的规则和网络类不能改小，也不要给焊盘、封装加局部间距或阻焊覆盖；判分时用的是题包里冻结的工程，你改 <code>.kicad_pro</code> 不起作用。检查项的严重程度按 KiCad 10 默认值。除了未连接项，板上已有的 DRC 问题（间距、阻焊桥、丝印等）不算你的，新放的件和新加的铜不能带 DRC 错误。
+</li>
+<li>件不能叠在一起：新放的件的焊盘和本体（封装 Fab 层的外框；没有 Fab 外框的贴片件按焊盘的外包框算，芯片按引脚排内侧的方框算，直插件只算焊盘）不能和同一面任何别的件的焊盘或本体相交，同网络的焊盘也不行。板上留下的 R221、R223、U102、U207 的 Fab 外框在现在的板上就已经压着别的件，说明画得比实物大，判分时它们只按焊盘算。 Courtyard：板上留下的件之间已有重叠，最深 1.84 mm，新放的件和板上大件（5 个焊盘以上）的 courtyard 重叠不能比这更深。要补的件里只有 U101 有 courtyard，其余 20 个件的封装没有 courtyard 层（这块板按真实 courtyard 判，不给缺的补），不参加 courtyard 判定，焊盘和本体照样按上一条判。两个小件（4 个焊盘以内）之间 courtyard 重叠不判错，但会扣品味分。正面和背面的件不算重叠。
+</li>
+<li>新放的件全部在板框内，焊盘和 courtyard 都不出板。
+</li>
+</ol>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>4. 做得好的方向</h4>
+<ul>
+<li>U101 的每个电源脚（13、17、19、32、33、64 脚）旁边都有一颗去耦电容，连线短；
+</li>
+<li>晶振回路短而紧凑（<code>/OSC_IN</code>、<code>/OSC_OUT</code>）；
+</li>
+<li>线走得直接，不绕远；
+</li>
+<li>线走 45° 和 90°，不走锯齿；
+</li>
+<li>少打过孔；只用通孔，不用盲孔、埋孔；
+</li>
+<li>不留悬空的线头、孤立的铜和多余的过孔；
+</li>
+<li>件之间留开，不压 courtyard（芯片角上按上面允许的深度放不算）；
+</li>
+<li>新线宽、新过孔尺寸沿用板上已有的规格。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>5. 交付</h4>
+<p>改好的 <code>board/Multimeter.kicad_pcb</code>，放在原位置。只判这一个文件。</p></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">待定</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">9 项 / 14+1 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只交改后的 <code>.kicad_pcb</code>：21 个件可摆、可换面、可重布；46 条保留线头必须接到焊盘。其余器件、走线、过孔、铺铜（连同设置）、板框不动。原理图 PDF 只作参考。</p><h3>必过项（critical）</h3><p class="muted">9 项全部 critical，按 check.py（2026-11-30.16）的实际逻辑概括。C0 只查交付板能完整读入、DRC 跑过；C1 比器件、封装、值、焊盘和 courtyard；C2 比焊盘网表；C3 按每条未连接项和每条保留线头判，网从别处接通不算数；C4 只算移动件和新铜引发的 DRC 错误；C5 比规则和网络类；C6 判焊盘/本体与 courtyard 深度；C7 逐项比保留件、走线、过孔、铺铜和板框；C8 判是否出板。判分只读交付的 `.kicad_pcb`，用题包冻结的工程。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0_inputs</td><td>板能完整读入，DRC 跑过</td></tr><tr><td class="id">C1_parts</td><td>21 件与封装、值、焊盘一致</td></tr><tr><td class="id">C2_netlist</td><td>焊盘网表与起点一致</td></tr><tr><td class="id">C3_connected</td><td>飞线与 46 条线头全接通</td></tr><tr><td class="id">C4_drc</td><td>新件新铜无 DRC 错误</td></tr><tr><td class="id">C5_rules</td><td>规则与网络类未改小</td></tr><tr><td class="id">C6_courtyards</td><td>焊盘本体不叠，courtyard 按先例</td></tr><tr><td class="id">C7_kept</td><td>保留件、走线、铺铜原样</td></tr><tr><td class="id">C8_on_board</td><td>补全件与走线都在板内</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项来自 tools/taste/pcb_basic.py；11-30 逐题计划给本题列 14 项，参考解用 .16 重跑也按 14 项计（PB06/12/14/15/17/19/20/21 记不适用），两处一致。专项 1 项 S1（晶振贴近），由 task.json 的 w1 量。旧 W 权重只作历史，现行每项 1 分。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">PB01</td><td>PB01</td><td>要补布线</td></tr><tr><td class="id">PB02</td><td>PB02</td><td>要补布线</td></tr><tr><td class="id">PB03</td><td>PB03</td><td>要补布线</td></tr><tr><td class="id">PB04</td><td>PB04</td><td>要补布线</td></tr><tr><td class="id">PB05</td><td>PB05</td><td>摆件会带着丝印走</td></tr><tr><td class="id">PB07</td><td>PB07</td><td>要打过孔</td></tr><tr><td class="id">PB08</td><td>PB08</td><td>要打过孔</td></tr><tr><td class="id">PB09</td><td>PB09</td><td>要补布线</td></tr><tr><td class="id">PB10</td><td>PB10</td><td>本题 c4_soft_types 把 starved thermal 放进品味</td></tr><tr><td class="id">PB11</td><td>PB11</td><td>要打过孔</td></tr><tr><td class="id">PB13</td><td>PB13</td><td>新铜</td></tr><tr><td class="id">PB16</td><td>PB16</td><td>要摆去耦/定时电容</td></tr><tr><td class="id">PB18</td><td>PB18</td><td>要补布线</td></tr><tr><td class="id">PB22</td><td>PB22</td><td>要摆件</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W1_compact→S1</td><td>晶振、VCAP、串阻贴近</td><td>上限 = 同板保留件同脚数中位</td><td>task.json w1、THRESHOLD_SOURCES W1</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>包内 1 次试做，跑在旧判分器和与现行不同的题面上，不计通过率。Opus 交卷剩 40 处未连，46 条线头只接上 22 条，审计干净，DS 判 far、genuine；确认书定 hard（暂定）。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Opus</b><br><span class="muted">sbx1129_opus_natb_multimeter_mcu</span></td><td>2026-11-29</td><td><span class="chip bad">未过</span></td><td>8/9</td><td>—</td><td>C3_connected</td></tr></tbody></table></div><ul class="notes"><li><b>Opus · sbx1129_opus_natb_multimeter_mcu</b>：11-29，Opus，旧题面；.16 重判 fail 0.0，挂 C3_connected。起点 101 处未连，交卷剩 40 处，46 条线头只接上 22 条；独立 DRC 40 处一致。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>Opus 交卷剩 40 处未连，46 条线头只接上 22 条</b><span class="chip">模型能力（1.8 mm 过孔限制下的扇出）</span></div><p>全板 109 个过孔都是 1.8/0.8 mm，最小过孔 1.8 mm，U101 的 0.5 mm 脚距出不了线；独立 DRC 未连接 40，与 DS 的 40 一致，hole_clearance 37 与起点相同。真缺陷。</p><p class="src">证据：data/continuation_20261130/batch2_release_review/CONFIRM_multimeter_mcu.md（已有试做的判决）</p></li><li><div class="eh"><b>参考解 94.66，PB02 和 PB16 只有 0.46/0.42</b><span class="chip">参考解（不是模型错误）</span></div><p>必过 9/9，基础 12.29/14，专项 0.59/1。上游自己用 1.8 mm 大过孔、加长手焊焊盘，过孔率和去耦距离都偏离通用优选值；确认书留档，不需要改。</p><p class="src">证据：data/native_completion_b2_20261129/multimeter_mcu/checks/results_20261130/ref_original.json；CONFIRM_multimeter_mcu.md（建议项）</p></li><li><div class="eh"><b>status.json 的判分器哈希停在旧版，G1 失败</b><span class="chip">题包问题（已修）</span></div><p>确认书 R1：check.py sha 旧值 3ef870df、checker_version .14；现行 94d2be2d / .16。R1–R3 已做完，status 现为 .16。</p><p class="src">证据：data/continuation_20261130/batch2_release_review/CONFIRM_multimeter_mcu.md（R1）</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>连接关系以板上的飞线为准</blockquote><p>替模型决定了原理图 PDF 和板上飞线谁为准，省掉对比旧 PDF（早 10 天）和网表这一步。作为必要说明可以写，但它同时把“该信哪个源”的判断拿走了。</p></li><li><blockquote>板上留下的 R221、R223、U102、U207 的 Fab 外框在现在的板上就已经压着别的件</blockquote><p>直接给出判分器放行的 4 个超框件白名单，模型不用判断哪些已有重叠是画大了、哪些是真干涉。</p></li><li><blockquote>只有 U101 有 courtyard</blockquote><p>告诉模型 21 个件里只有 U101 参加 courtyard 判定，其余 20 件只按焊盘和本体判；省掉逐个看封装层。</p></li><li><blockquote>板上有 16 段走线原板就一端悬空，不用管它们</blockquote><p>直接指出哪 16 个悬空警告是原板的、可以忽略，省掉诊断起点 DRC 的 16 条警告。</p></li><li><blockquote>交付时哪条线头的末端还悬空，就算没连通（即使这个网络从别处接通了）</blockquote><p>把 C3 的逐线头判法写进题面，并说明网络级连通不算数。模型可以据此检查，但也知道了判分器的 loophole 边界。</p></li><li><blockquote>板上留下的件之间已有重叠，最深 1.84 mm</blockquote><p>把 courtyard 允许重叠的上限直接给成 1.84 mm；模型不必量板上已有重叠。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>要补的件（原来正反两面都有；可以换面）</blockquote><p>题面允许换面，但 PB22 按“和板子同一贴装面”扣分；翻面会掉品味，模型从题面看不出代价。</p></li><li><blockquote>两个小件（4 个焊盘以内）之间 courtyard 重叠不判错</blockquote><p>这块板只有 U101 有 courtyard，其余 20 件没有，这条规则在本板不会发生；读者可能误以为其他小件也有 courtyard。</p></li><li><blockquote>原理图 PDF 作参考</blockquote><p>PDF 比板子最后一次提交早 10 天，题面又说以飞线为准；当 PDF 和飞线不一致时，“作参考”没有说该信哪一边，模型只能猜。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把 46 条线头、16 条豁免、4 个 Fab 超框白名单、只有 U101 有 courtyard、DRC 全部数值都写了，还替模型决定了原理图 PDF 与飞线谁为准。对可复现判分有利，对能力区分不利。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，覆盖 S1（晶振贴近）和基础卫生（45°、少过孔、线宽沿用）；strip 后与 specs/task_nohint_multimeter_mcu.md 逐字节相同。提示版把参考解做法写成方向。</p><p><b>建议保留</b></p><ul><li>“连接关系以板上的飞线为准”：PDF 比板子旧 10 天，这句避免模型按旧 PDF 接错。</li><li>第 3 条保护项（保留件、走线、过孔、铺铜设置、板框）：判分边界，必须写。</li><li>46 条保留线头和 16 条原板悬空的说明：这是起点状态，不写模型无法区分自己的错和原板的错。</li></ul><p><b>建议删改</b></p><ul><li>“板上留下的 R221、R223、U102、U207……只按焊盘算” → 移到 materials/grader_notes，题面只说“已有 Fab 外框不代表实物”。</li><li>“板上有 16 段走线原板就一端悬空” → 改成“原板已有的悬空线头不算你的”，不写条数。</li><li>“两个小件……不判错” → 删掉；本板只有 U101 有 courtyard，这条规则不适用。</li><li>“原理图 PDF 作参考” → 改成“原理图 PDF 仅供参考，连接以飞线为准”，或直接不给 PDF。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/native_completion_b2_20261129/multimeter_mcu/task.md</span><span>data/native_completion_b2_20261129/multimeter_mcu/status.json</span><span>data/native_completion_b2_20261129/multimeter_mcu/checks/results_20261130/ref_original.json</span><span>data/continuation_20261130/batch2_release_review/CONFIRM_multimeter_mcu.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span><a href="https://github.com/PreferLinux/open-source-multimeter">https://github.com/PreferLinux/open-source-multimeter</a></span></div></section>
+<nav class="pager"><a href="natb_xesc2_mcu.html"><span class="eyebrow">上一个</span><span>xESC2 的 STM32F405 区补全</span></a><span></span></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ZSWatch rev 3 板级设备树与 flash · ZSWatch 开源智能手表（ZSWatch/ZSWatch）</title>
+<meta name="description" content="ZSWatch rev 3 板级设备树与 flash">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>hp_zswatch_rev3_flash_dt</span></div>
+  <div class="eyebrow">题卡 · hp_zswatch_rev3_flash_dt</div>
+  <h1>ZSWatch rev 3 (HW 2.0.3, external SPI flash) board support in the Zephyr devicetree: IMU INT1 must leave the new flash chip-select</h1>
+  <p class="lead">ZSWatch 开源智能手表（ZSWatch/ZSWatch）</p>
+  <div class="chips"><span class="chip good">档位：easy</span><span class="chip">联合题（T5 改需求）</span><span class="chip">域：联合</span><span class="chip">耦合：4_pcb_firmware</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 ZSWatch 开源智能手表：新打的 rev 3 主板（硬件 2.0.3）加了外部 SPI flash，屏幕、按键、充电状态等也换了脚，但 Zephyr 固件的板级目录只有 rev 1 和 rev 2。要求给板级目录加 rev 3，让 <code>west build -b zswatch_nrf5340_cpuapp@3</code> 出来的固件在这块板上能用，rev 1、rev 2 的构建结果一点不能变，硬件目录只读。</p><p>难点是信息在三个地方：功能名到板上网络的对应写在题面，网络到 nRF5340 引脚要靠 rev 3 的 KiCad 网表加 NORA-B1 焊盘表；还要处理电平与上拉、I2C 地址、引脚复用冲突、SPIM/TWIM/UARTE 同号实例互斥、flash 的 jedec-id 与容量、上电默认被占用的引脚。其中 rev 1、rev 2 的合并配置必须完全不变，板级 Kconfig 的改动不能外溢。</p><p>判分 10 项 critical：板级目录、硬件只读、三版本能构建、rev1/2 不变、rev3 逐脚、电平地址、不撞脚、实例不冲突、flash 节点、特殊引脚放开，一项不过即 0。品味分基础 0 项加专项 4 项；参考解 100，Sonnet 一次过。判分不编译固件，主要看设备树和 Kconfig 求值。C2 在 r3 补上修订号检查。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/hard_tasks_20261126/hp_zswatch_rev3_flash_dt/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>题面：ZSWatch rev 3 主板回来了，给 Zephyr 板级配置加上 rev 3</h3>
+<h4>0. 一句话</h4>
+<p>ZSWatch 是一块开源智能手表，主控是 u-blox NORA-B106 模组（内含 nRF5340），固件跑 Zephyr。新一版主板（rev 3，硬件仓库的 2.0.3 版，加了外部 SPI flash，屏幕、按键、充电状态等也挪了脚）已经打样回来，固件现在只支持 rev 1 和 rev 2。请给 rev 3 加上板级支持，让 <code>west build -b zswatch_nrf5340_cpuapp@3</code> 构建出来的固件在这块板上能用：外部 flash、屏幕和背光、触摸、四个按键、IMU 的两路中断、气压计和磁力计的中断、充电状态、振动马达、电池电压采样。手里还有不少 rev 1、rev 2 的表，它们的构建结果一点都不能变。板子是只读输入，不许改。</p>
+<h4>1. 工作区里有什么</h4>
+<ul>
+<li><code>ZSWatch/app/</code>：固件（Zephyr 应用）。板级定义在 <code>app/boards/arm/zswatch_nrf5340/</code>，用 Zephyr 的板级版本机制区分硬件版本：<code>revision.cmake</code> 声明版本号格式，<code>&lt;board&gt;_&lt;n&gt;.overlay</code> 和 <code>&lt;board&gt;_&lt;n&gt;.conf</code> 只在构建 <code>@&lt;n&gt;</code> 时生效。现在有 rev 1（v2 板）和 rev 2（v2 板加外部 flash，<code>zswatch_nrf5340_cpuapp_2.overlay</code>）。<code>app/west.yml</code> 锁定了 Zephyr 版本。<code>app/src/</code>、<code>app/drivers/</code> 是用这些设备树节点的固件代码，<code>app/dts/</code> 是应用自带的绑定。
+</li>
+<li><code>ZSWatch/hardware/ZSWatch-HW/</code>：rev 3 主板。<code>project/</code> 下是 KiCad 7 原生工程（原理图和 PCB），<code>docs/Schematics.pdf</code> 是原理图导出，<code>docs/ZSWatch.xlsx</code> 是物料表，另有 <code>CHANGELOG.md</code>、<code>README.md</code>。
+</li>
+<li><code>ZSWatch/ZSWatch-kicad-v2/</code>：rev 2 主板的 KiCad 7 工程（rev 2 固件配置对应的板），<code>ZSWatch/schematic/ZSWatch-v2-kicad.pdf</code> 是加 flash 之前那版（rev 1）的原理图导出，都只作对照。
+</li>
+<li><code>zephyr/</code>：<code>app/west.yml</code> 锁定的 Zephyr 版本（8aa6531a，3.4.99）里和本题有关的部分：设备树源文件和绑定（<code>dts/</code>）、<code>include/zephyr/dt-bindings/</code>、设备树工具（<code>scripts/dts/</code>，含 python-devicetree）、选板级版本文件的 cmake 规则（<code>cmake/modules/</code>，<code>board_check_revision</code> 在 <code>extensions.cmake</code> 里）、Kconfig 树（samples、tests、doc 和其他板子目录以外的全部 <code>Kconfig*</code> 文件）和 <code>scripts/kconfig/</code>（kconfiglib）、SPI NOR 驱动源码、几个 nRF 外设驱动源码（SPIM/SPI、TWIM/TWI、PWM、UARTE/UART、QSPI，以及它们共用的 <code>soc/arm/nordic_nrf/common/soc_nrf_common.h</code>）、nRF5340 DK 的板级文件。
+</li>
+<li><code>modules/lib/gui/lvgl/Kconfig</code>：同一 Zephyr 版本锁定的 LVGL 模块的 Kconfig（<code>prj.conf</code> 用到了 LV_* 选项）。
+</li>
+<li><code>materials/</code>：<code>DATASHEET_EXCERPTS.md</code> 摘了 NORA-B1 模组的焊盘表、AT25SL128A flash 和 MAX1811 充电芯片手册里会用到的表格原文；<code>SOURCES.json</code> 是出处。
+</li>
+<li>环境断网，没有 west、cmake 和交叉编译器。工作区里带了同版本的 python-devicetree，环境里有没有 PyYAML 和 C 预处理器不作保证。
+</li>
+</ul>
+<h4>2. 要交的东西</h4>
+<p>改动或新增 <code>ZSWatch/app/boards/arm/zswatch_nrf5340/</code> 下的文件（包括板级的 <code>Kconfig</code>、<code>Kconfig.board</code>、<code>Kconfig.defconfig</code>、<code>*_defconfig</code>）。<code>ZSWatch/app/prj.conf</code> 是构建时最后加载的 Kconfig 片段，判分也会读它（改它会同时影响三个版本）。</p>
+<p>以下不判，改了也不看：<code>app/CMakeLists.txt</code>、<code>boards/dfu.conf</code>、<code>overlays/</code>、<code>child_image/</code>（DFU/MCUboot 这条构建路径不在本题范围内）；应用目录 <code>app/boards/</code> 下的 overlay 和 conf（板级配置请写在板级目录里）；网络核（<code>cpunet</code>）和非安全域（<code>_ns</code>）的板级文件；固件 C 代码。<code>ZSWatch/app/dts/</code>、<code>ZSWatch/app/Kconfig</code>、<code>ZSWatch/app/drivers/</code>、<code>zephyr/</code> 和 <code>modules/</code> 判分时用冻结的原样副本，在工作区里改了不生效，也不能新增绑定。</p>
+<h4>3. 需求</h4>
+<h5>3.1 必须满足（任一不满足即 0 分）</h5>
+<ol>
+<li><b>板子只读</b>：<code>ZSWatch/hardware/</code> 和 <code>ZSWatch/ZSWatch-kicad-v2/</code> 下的文件一个字节都不改。
+</li>
+<li><b>三个版本都能构建</b>：<code>zswatch_nrf5340_cpuapp@1</code>、<code>@2</code>、<code>@3</code> 都要通过第 4 节列出的构建检查（设备树、dtc、Kconfig、驱动编译期断言）；<code>revision.cmake</code> 仍要接受 1、2、3 这三个版本号（格式保持 NUMBER）。
+</li>
+<li><b>rev 1、rev 2 不变</b>：这两个版本生效的设备树（所有启用节点和它们的属性，pinctrl 展开成具体引脚，引用展开成节点路径，以及 chosen、aliases、固件用到的节点标签）和 Kconfig 求值后每个符号的有效值都要和现在完全一样。片段里多写一句和原来有效值相同的赋值不算变化；改了板级 Kconfig 文件、让 rev 1/2 的默认值跟着变的，算变化。
+</li>
+<li><b>rev 3 逐脚对板</b>：板子以 KiCad 原理图和 PCB 为准；文档和 KiCad 文件说法不一致时，以 KiCad 文件为准。下面每个功能都要落在 rev 3 板上它那根网络实际接到的 nRF5340 引脚上。固件按下面这些名字找节点，名字不能变：
+</li>
+</ol>
+<div class="tablebox md-table"><table><thead><tr><th>功能</th><th>设备树里的位置</th><th>板上网络</th></tr></thead><tbody><tr><td>外部 flash（AT25SL128A，<code>jedec,spi-nor</code>，全板只此一片）</td><td>所在 SPI 总线的 SCK / MOSI / MISO；该总线 <code>cs-gpios</code> 里对应它 <code>reg</code> 的那一项</td><td>FLASH_CLK / FLASH_SI / FLASH_SO；FLASH_CS</td></tr><tr><td>屏幕（<code>chosen</code> 的 <code>zephyr,display</code>，GC9A01）</td><td>所在 SPI 总线的 SCK / MOSI、<code>cs-gpios</code> 对应项；<code>dc-gpios</code>、<code>reset-gpios</code>、<code>bl-gpios</code></td><td>DISPLAY_CLK / DISPLAY_DATA、DISPLAY_CS；DISPLAY_DC、DISPLAY_RST、DISPLAY_BLK</td></tr><tr><td>背光调光（别名 <code>display-blk</code> 指向的 PWM 通道）</td><td>该 PWM 控制器 pinctrl 里对应通道的输出脚</td><td>DISPLAY_BLK</td></tr><tr><td>屏幕电源（节点 <code>/regulator-3v3-ctrl</code>）</td><td><code>enable-gpios</code></td><td>DISPLAY_EN</td></tr><tr><td>IMU（标签 <code>bmi270</code>）</td><td><code>int1-gpios</code>、<code>int2-gpios</code></td><td>INT1_LIS、INT2_LIS</td></tr><tr><td>气压计（<code>bmp581</code>）、磁力计（<code>lis2mdl</code>）</td><td><code>int-gpios</code>、<code>irq-gpios</code></td><td>BMP581_INT、LIS2MDL_INT</td></tr><tr><td>传感器总线（<code>bmi270</code>、<code>bmp581</code>、<code>lis2mdl</code>、<code>bme688</code> 所在的 I2C）</td><td>SCL / SDA</td><td>SENSOR_SCL / SENSOR_SDA</td></tr><tr><td>触摸（<code>cst816s</code>）</td><td>所在 I2C 的 SCL / SDA；<code>irq-gpios</code>、<code>rst-gpios</code></td><td>TOUCH_SCL / TOUCH_SDA；TOUCH_INT、TOUCH_RST</td></tr><tr><td>按键（别名 <code>sw-top-right</code>、<code>sw-bottom-left</code>、<code>sw-bottom-right</code>、<code>sw-top-left</code>）</td><td>各自的 <code>gpios</code></td><td>原理图上 BTN_1 是右上、BTN_2 左下、BTN_3 右下、BTN_4 左上，含义和 rev 2 板相同</td></tr><tr><td>充电状态（<code>charging_status</code>）</td><td><code>gpios</code></td><td>CHG</td></tr><tr><td>振动马达（<code>vib_pwr</code>；别名 <code>vibrator-pwm</code> 指向的 PWM 通道）</td><td><code>enable-gpios</code>；PWM 输出脚</td><td>DRV_VIB_EN；DRV_VIB_PWM</td></tr><tr><td>电池采样（节点 <code>/vbatt</code>）</td><td><code>io-channels</code>（<code>&lt;&amp;adc N&gt;</code> 表示 AIN N，见 <code>app/src/battery.c</code>）；<code>power-gpios</code></td><td>BAT_MON；BAT_MON_EN</td></tr></tbody></table></div>
+<p>光传感器 APDS-9306 在这个 Zephyr 版本和 <code>app/dts</code> 里都没有绑定，本题不要求给它写节点。</p>
+<ol>
+<li><b>电平、上拉和地址</b>：rev 3 上每个 GPIO 的有效电平和 rev 2 一致（芯片和固件都没换）；输入脚在板上没有外部上拉、信号源又是接地的按键或开漏输出的，要开内部上拉；I2C 器件的地址要和板上地址脚的接法一致。
+</li>
+<li><b>不撞脚</b>：rev 3 所有 <code>status</code> 为 <code>"okay"</code> 的节点都按会被驱动用到来算（仓库里有 <code>log_on_uart.conf</code> 这类会打开更多驱动的构建选项）。它们用到的引脚（pinctrl 的每个状态、所有 <code>*-gpios</code>、<code>cs-gpios</code>、ADC 输入）里，同一个脚不能被两个功能占用；唯一的例外是 DISPLAY_BLK 上背光 PWM 和 GC9A01 的 <code>bl-gpios</code> 共用一个脚（绑定要求必须写 <code>bl-gpios</code>）。任何启用的功能都不能落在属于别的功能的网络上；同一个信号在 pinctrl 的不同状态里要用同一个脚。
+</li>
+<li><b>外设实例不冲突</b>：nRF5340 的 SPIM/TWIM/UARTE 同号共用一个硬件实例（比如 <code>spi1</code>、<code>i2c1</code>、<code>uart1</code>），同一实例只能启用一个。
+</li>
+<li><b>flash 节点和芯片一致</b>：<code>jedec-id</code> 和 <code>size</code> 按 AT25SL128A 手册写（<code>size</code> 的单位是 bit，见绑定）。声明了深度掉电（<code>has-dpd</code>）的话，进入和退出的等待时间不能短于手册给的最大值。
+</li>
+<li><b>用到的引脚确实可用</b>：nRF5340 有几只脚上电默认带别的功能，拿来当普通引脚或外设引脚用时要在 Kconfig 里放开。判分按 rev 3 的 Kconfig 求值后的有效值查。
+</li>
+</ol>
+<h5>3.2 品味项（必须项全过后，在 80 分基础上加，满分 100）</h5>
+<p>必须项全过得 80 分。另外 20 分看品味：在满足 3.1 的各种写法里，按有经验的工程师会偏向的做法计分。判分只看交上来的文件构建出的结果，不读注释和说明文字。</p>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<p>好的做法（不做不算错，做了加分；括号里是分值）：</p>
+<ul>
+<li>外部 flash 声明深度掉电（<code>has-dpd</code>，进出等待时间按手册），驱动才能在空闲时把它从约 10 µA 的待机电流降到约 2 µA（3 分）。
+</li>
+<li>rev 3 上每个启用的、带引脚的外设，<code>sleep</code> pinctrl 状态里的引脚都带 <code>low-power-enable</code>，睡眠时真的断开输入缓冲（4 分；按外设数折算）。
+</li>
+<li>rev 3 不启用板上没有的东西：不把任何启用的功能放到模组上悬空的焊盘，也不启用板上没有这颗芯片的总线器件（7 分）。
+</li>
+<li>按 Zephyr 板级文件的惯例，给外部 flash 起别名 <code>spi-flash0</code>，Zephyr 自带的 <code>samples/drivers/spi_flash</code> 就能直接跑（6 分）。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>4. 判分方式</h4>
+<p>判分器按冻结的 Zephyr 8aa6531a 在配置阶段的做法构建 <code>zswatch_nrf5340_cpuapp@1</code>、<code>@2</code>、<code>@3</code> 的设备树：板级 <code>zswatch_nrf5340_cpuapp.dts</code> 加上存在的 <code>zswatch_nrf5340_cpuapp_&lt;n&gt;.overlay</code>，头文件搜索目录按 <code>cmake/modules/pre_dt.cmake</code>（应用目录、板级目录、Zephyr 各自的 <code>include</code>、<code>include/zephyr</code>、<code>dts/common</code>、<code>dts/arm</code>、<code>dts</code>），用 C 预处理器展开后交给同版本的 python-devicetree（edtlib，和 <code>scripts/dts/gen_defines.py</code> 一样的参数）解析并按绑定校验。设备树源文件只能引用工作区板级目录、<code>app/dts</code> 和 <code>zephyr/</code> 里的文件，板级目录里不能有符号链接，也不能用 dtc 层的 <code>/include/</code>、<code>/incbin/</code>。</p>
+<p>Kconfig 用同版本的 kconfiglib 求值，做法和 <code>scripts/kconfig/kconfig.py</code> 一样：顶层是应用的 <code>Kconfig</code>，板级目录（<code>BOARD_DIR</code>，<code>BOARD_REVISION</code> 为版本号）提供板级 Kconfig 文件，设备树相关的 <code>$(dt_...)</code> 函数用该版本的设备树；片段依次加载 <code>&lt;board&gt;_defconfig</code>、存在的 <code>&lt;board&gt;_&lt;n&gt;.conf</code>、<code>prj.conf</code>，按手写片段处理。外部模块里只有 LVGL 的 Kconfig 在冻结树里，其他模块（MCUboot、TF-M 等）的选项本题用不到。Kconfig 里不能用 <code>$(shell,...)</code>，板级 Kconfig 文件只能引用工作区板级目录、<code>zephyr/</code> 和 <code>modules/</code> 里的文件。</p>
+<p>"能构建"按下面几项判，任何一个版本出现一项就算构建失败（都是真构建会报错中止的情况）：</p>
+<ul>
+<li>板级修订号不合法：判分器照 <code>cmake/modules/extensions.cmake</code> 里的 <code>board_check_revision</code> 检查 @1、@2、@3（<code>cmake/modules/boards.cmake</code> 加载板级目录的 <code>revision.cmake</code>）。没写 <code>VALID_REVISIONS</code> 时，合法修订就是板级目录里存在的 <code>&lt;board&gt;_&lt;n&gt;.conf</code>（只有 overlay 不算）；写了就以列表为准。<code>revision.cmake</code> 要保持为一条参数全是字面量的 <code>board_check_revision(...)</code> 调用，判分器不执行别的 CMake 语句；
+</li>
+<li>设备树过不了 edtlib；
+</li>
+<li>dtc 的 <code>-E unit_address_vs_reg</code>（<code>cmake/modules/dts.cmake</code>）：节点有单元地址却没有 <code>reg</code>/<code>ranges</code>，或者有 <code>reg</code>/<code>ranges</code> 却没有单元地址；
+</li>
+<li>Kconfig 出现 kconfig.py 会中止构建的问题（相对现在的起点新增的）：给未定义的符号赋值、给没有提示符的符号赋值、取值不合法、片段行格式不对等；"赋了 X 却得到 Y"这类只打印的提示不算；
+</li>
+<li>nRF 外设驱动的编译期断言：<code>CONFIG_PM_DEVICE=y</code>（<code>prj.conf</code> 已打开）时，每个启用的 SPIM/SPI、TWIM/TWI、PWM、UARTE/UART、QSPI 节点都要有名为 <code>sleep</code> 的 pinctrl 状态（<code>soc_nrf_common.h</code> 的 <code>NRF_DT_CHECK_NODE_HAS_PINCTRL_SLEEP</code>）；TWIM 的 <code>clock-frequency</code> 只能是 100k、250k、400k、1M，TWI 只能是 100k、250k、400k。
+</li>
+</ul>
+<p>板上每根网络接到哪个 nRF5340 引脚，由 rev 3 原生 KiCad 文件导出的网表（原理图和 PCB 逐焊盘一致）加上 u-blox NORA-B1 手册的焊盘表确定。除了 Zephyr 本来就用的 C 预处理器和上面的 Python 工具，判分器不编译固件、不运行别的程序、不调用语言模型。判分环境本身出问题（比如预处理器配错、连现在的起点都构建不出来）时，判分结果记为"出错"，不记 0 分。</p></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">easy</span><span class="sub">qly 11-27："这一批确实不能当难题了，大家都能通过算什么难题"。按 11-27 实测改档（difficulty_postmortem/per_task.json，Opus 9/10、Sonnet 中档 6/6、难题 5/8）；暂定，只跑过 1 次或模型覆盖不全。改前：（无覆盖，自动推断）</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">10 项 / 0+4 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只改 app/boards/arm/zswatch_nrf5340/ 和 app/prj.conf；工程文件、app/dts 绑定、drivers、zephyr/ 和硬件目录都不动。</p><h3>必过项（critical）</h3><p class="muted">10 项 critical 按题面 3.1；判分用冻结的 Zephyr 8aa6531a 做设备树预处理、edtlib 解析和 dtc 检查，用 kconfiglib 求真值，再对照 rev 3 KiCad 网表逐脚判；不编译固件。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0_board_dir_present</td><td>板级目录已交</td></tr><tr><td class="id">C1_boards_unchanged</td><td>硬件目录逐字节不变</td></tr><tr><td class="id">C2_devicetree_builds</td><td>三版本设备树与 Kconfig 能构建</td></tr><tr><td class="id">C3_old_revisions_unchanged</td><td>rev 1/2 有效配置不变</td></tr><tr><td class="id">C4_rev3_pins_match_board</td><td>rev 3 逐脚对板</td></tr><tr><td class="id">C5_rev3_flags_and_addresses</td><td>电平、上拉、I2C 地址</td></tr><tr><td class="id">C6_rev3_no_pin_conflicts</td><td>rev 3 不撞脚</td></tr><tr><td class="id">C7_rev3_peripheral_instances</td><td>外设同号实例不冲突</td></tr><tr><td class="id">C8_rev3_flash_node</td><td>flash 节点与芯片一致</td></tr><tr><td class="id">C9_rev3_special_pins_released</td><td>上电默认占用脚已放开</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础 0 项（FB01 不适用，判分不编译固件）；专项 4 项：S1 flash 声明深度掉电、S2 sleep pinctrl 全脚 low-power-enable、S3 不启用板上没有的东西、S4 spi-flash0 别名。旧权重 3/4/7/6 只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">T1_flash_deep_power_down→S1</td><td>外部 flash 节点是否声明 deep power-down（has-dpd 及数据手册的 tDP/tRES1 延迟）</td><td>has-dpd 存在，tDP/tRES1 各 ≤3000 ns</td><td>T1_DPD_CURRENTS、T_DP_MAX_NS、T_RES1_MAX_NS、T_FLASH_DPD（AT25SL128A 手册）</td></tr><tr><td class="id">T2_sleep_pinctrl_low_power→S2</td><td>每个已启用且带引脚的外设，其 sleep pinctrl 状态是否在全部引脚上带 low-power-enable</td><td>所有此类外设的 sleep pinctrl 全引脚 low-power-enable（输入缓冲断开）</td><td>T2_LOW_POWER_RULE、T_SLEEP_STATES</td></tr><tr><td class="id">T3_no_dead_config→S3</td><td>rev 3 是否启用了板上不存在的东西：未连接模组焊盘上的引脚功能、板上没有器件的总线设备</td><td>0 个未连接焊盘引脚用途、0 个板上不存在的总线设备</td><td>T3_DEAD_CONFIG_RULE、T_NO_DEAD_CONFIG（由 rev 3 网表和模组焊盘表推出）</td></tr><tr><td class="id">T4_spi_flash0_alias→S4</td><td>外部 flash 是否可通过 Zephyr 惯例别名 spi-flash0 访问</td><td>aliases 中 spi-flash0 指向外部 flash 节点</td><td>SPI_FLASH_ALIAS、T_FLASH_ALIAS（Zephyr 板级惯例）</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>一次可比试做：Sonnet calib1，17 次调用、164 秒，必过 10/10、品味 20/20、总分 100，过。按 11-27 口径定 easy。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Sonnet</b><br><span class="muted">calib1</span></td><td>2026-11-27</td><td><span class="chip good">通过</span></td><td>10/10</td><td>20.00/20</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Sonnet · calib1</b>：Sonnet，默认题面，17 次工具调用、164 秒，100 分（10/10 必过 + 20/20 品味）。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>nRF 驱动的 sleep pinctrl 状态是编译期必需，却被当成品味项</b><span class="chip">判分器误判（已修）</span></div><p>prj.conf 开了 CONFIG_PM_DEVICE=y，SPIM/TWIM/PWM/UARTE 驱动有 BUILD_ASSERT 要求 sleep 状态。rough_t2_no_sleep_state、a13、a14 真编译会挂，旧判分器给 99.17。改成 C2 必过，T2 只留 low-power-enable。</p><p class="src">证据：data/continuation_20261126/review_zswatch/CONFIRM.md 第 1 节 M1</p></li><li><div class="eh"><b>unit-address 与 reg 不一致只记警告，真构建里是错误</b><span class="chip">判分器误判（已修）</span></div><p>冻结的 dts.cmake 会跑 dtc -E unit_address_vs_reg，Zephyr 3.4 的 Ubuntu 依赖里有 dtc。a15 把 flash 节点改名 at25sl128a@1、reg 仍为 0，旧判分器给 100；r2 把这条警告算 C2 挂。</p><p class="src">证据：data/continuation_20261126/review_zswatch/CONFIRM.md 第 1 节 M2</p></li><li><div class="eh"><b>ADC 通道按子节点映射判，和固件实际读法相反</b><span class="chip">判分器误判（已修）</span></div><p>battery.c 用 DT_IO_CHANNELS_INPUT(VBATT) 的单元值当 AIN 号，不读 adc 子节点。a01（&lt;&amp;adc 0&gt; 加 AIN7 子节点）旧版给 100，实际固件读 AIN0 且代码被 #if 0；a02（&lt;&amp;adc 7&gt; 加 AIN0 子节点）旧版判挂。改成直接取单元值。</p><p class="src">证据：data/continuation_20261126/review_zswatch/CONFIRM.md 第 1 节 M3</p></li><li><div class="eh"><b>Kconfig 只逐键合并比较，没有真求值</b><span class="chip">判分器误判（已修）</span></div><p>旧版把三个片段逐键合并、逐键比对，赋值到未定义符号、无提示符符号、取值不合法都查不出。改用冻结的 kconfiglib 按 kconfig.py 求值，误拒 3 例、误收 4 例全部判对。</p><p class="src">证据：data/continuation_20261126/review_zswatch/CONFIRM.md 第 1 节 M4</p></li><li><div class="eh"><b>预处理器配错时静默判 0 分</b><span class="chip">环境问题（已修）</span></div><p>判分环境缺 C 预处理器或配错时，起点都构建不出来却可能落到提交判决。改成先构建起点基线，失败记 E0 环境错误，不记 0 分。</p><p class="src">证据：data/continuation_20261126/review_zswatch/CONFIRM.md 第 1 节 M5</p></li><li><div class="eh"><b>C2 缺修订号非法检查，r3 补上</b><span class="chip">题包问题（已修）</span></div><p>r3 按 board_check_revision 检查 @1、@2、@3，并确认 revision.cmake 仍是全字面量的 board_check_revision 调用；76 个原样本判决和分数不变。</p><p class="src">证据：data/hard_tasks_20261126/hp_zswatch_rev3_flash_dt/status.json 的 release note</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>光传感器 APDS-9306 在这个 Zephyr 版本和 <code>app/dts</code> 里都没有绑定，本题不要求给它写节点。</blockquote><p>直接告诉模型这块板上的一个器件“不用管”。它省掉了模型自己查绑定是否存在、判断要不要写节点的步骤，也属于“哪些不判”的披露。</p></li><li><blockquote>唯一的例外是 DISPLAY_BLK 上背光 PWM 和 GC9A01 的 <code>bl-gpios</code> 共用一个脚</blockquote><p>C6 不撞脚的唯一豁免直接给出。模型不必自己发现背光 PWM 和屏幕 BLK 是同一根网络，也不用判断这是允许还是冲突。</p></li><li><blockquote>外部 flash 声明深度掉电（<code>has-dpd</code>，进出等待时间按手册）</blockquote><p>S1 的答案和做法都写了。必过只要求声明了 has-dpd 时等待不短于手册，这一句把“去声明它”的加分选择说破。</p></li><li><blockquote><code>sleep</code> pinctrl 状态里的引脚都带 <code>low-power-enable</code></blockquote><p>S2 的答案：sleep 状态所有脚加 low-power-enable。模型照做即可，不必理解输入缓冲断开和省电的关系。</p></li><li><blockquote>rev 3 不启用板上没有的东西</blockquote><p>S3 的判据一句话说完：未连接焊盘和板上没有的器件都不启用。这是本题最容易被忽略的隐性条件，提示把它变成明写。</p></li><li><blockquote>给外部 flash 起别名 <code>spi-flash0</code></blockquote><p>S4 的完整答案：Zephyr 惯例别名。模型不需要知道 samples/drivers/spi_flash 靠这个别名找设备。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>下面每个功能都要落在 rev 3 板上它那根网络实际接到的 nRF5340 引脚上。</blockquote><p>表格给的是功能到“板上网络”的对应，但同一功能可能有多根网络（SPI 的总线、片选，PWM 的通道），一根网络也可能在板上改名。哪根算“它那根”没写死。</p></li><li><blockquote>所有 <code>status</code> 为 <code>"okay"</code> 的节点</blockquote><p>范围不清：板级 dts 里的节点、app/dts 和 SoC 自带的 okay 节点都算吗？不启用某个外设时它自带的 pinctrl 算不算占用？读者无法从题面确定 C6 的扫描面。</p></li><li><blockquote>片段里多写一句和原来有效值相同的赋值不算变化</blockquote><p>rev 1/2 “不变”是按源文件逐字节、按合并后片段，还是按 Kconfig 求值后的有效值判，题面在这里只说了一种豁免；设备树侧“属性不变”也没给等价写法（如 pinctrl 展开前后）的边界。</p></li><li><blockquote>同一个信号在 pinctrl 的不同状态里要用同一个脚。</blockquote><p>和 DISPLAY_BLK 共用脚的例外怎么叠加没写：背光 PWM 的 default 与 sleep、GC9A01 的 bl-gpios 三者是否都必须同脚，还是只要求功能内部一致。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把每个功能对应的板上网络、判分用的 Zephyr 版本和工具、构建失败的五类判据、Kconfig 的加载顺序和四条品味方向都写全了。对可复现判分是好事；对能力区分，模型主要在查网表和写设备树，而不是自己从原理图推功能映射。建议保留功能表，删掉“APDS 不要求”和 20 分品味段的做法描述。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，4 条覆盖全部 4 项专项并带分值。标记合规，strip 后是无提示版；有提示版下 S1–S4 基本照做。</p><p><b>建议保留</b></p><ul><li>功能到板上网络的表：没有它无法把原理图和设备树对上，属于题目契约。</li><li>第 4 节判分方式的版本、工具和失败判据：判分边界，保留。</li><li>第 3.1.3 条 rev 1/2 不变：题目核心约束，必须写。</li></ul><p><b>建议删改</b></p><ul><li>“光传感器 APDS-9306 在这个 Zephyr 版本和 <code>app/dts</code> 里都没有绑定，本题不要求给它写节点。” → 删掉，让模型自己查绑定。</li><li>“唯一的例外是 DISPLAY_BLK 上背光 PWM 和 GC9A01 的 <code>bl-gpios</code> 共用一个脚” → 改成“背光这一路允许按绑定要求共用”，不点名两根信号。</li><li>“外部 flash 声明深度掉电（<code>has-dpd</code>，进出等待时间按手册）” → 只在 strip 版外保留。</li><li>“<code>sleep</code> pinctrl 状态里的引脚都带 <code>low-power-enable</code>” → 只在 strip 版外保留。</li><li>“给外部 flash 起别名 <code>spi-flash0</code>” → 只在 strip 版外保留。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/hard_tasks_20261126/hp_zswatch_rev3_flash_dt/task.md</span><span>data/hard_tasks_20261126/hp_zswatch_rev3_flash_dt/status.json</span><span>data/hard_tasks_20261126/hp_zswatch_rev3_flash_dt/checks/results_20261126_r3/reference.json</span><span>data/continuation_20261126/review_zswatch/CONFIRM.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span><a href="https://github.com/ZSWatch/ZSWatch">https://github.com/ZSWatch/ZSWatch</a></span></div></section>
+<nav class="pager"><a href="hp_xlerobot_rgbd_gimbal.html"><span class="eyebrow">上一个</span><span>XLeRobot 头顶 RGBD 云台重做：360° 偏航</span></a><a href="hp_byrantech_ec_charge.html"><span class="eyebrow">下一个</span><span>anyon_e 0.2 板：EC 固件把 4S 电池充起来</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NANDO 的 STM32F103 区补全 · NANDO NAND 编程器（bbogush/nand_programmer）</title>
+<meta name="description" content="NANDO 的 STM32F103 区补全">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>natb_nandprog_mcu</span></div>
+  <div class="eyebrow">题卡 · natb_nandprog_mcu</div>
+  <h1>NANDO NAND 编程器：STM32F103VC 区（U2 及 22 个件，2 层板，夹在两排排针之间）</h1>
+  <p class="lead">NANDO NAND 编程器（bbogush/nand_programmer）</p>
+  <div class="chips"><span class="chip info">档位：待定</span><span class="chip">PCB 专项（原生补全）</span><span class="chip">域：PCB</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 bbogush 的开源 NAND 编程器 NANDO v3.4，约 48 × 41 mm、2 层，U2 夹在两排 2×12 排针之间。出题删掉 STM32F103VC（U2，LQFP-100）和周围 22 个件的布局与走线；要求摆回板内、按飞线补齐，交付改好的板文件。上游原理图是 KiCad 5 旧格式，KiCad 10 导不出符号，工作区没有 PDF，题面写明焊盘网络（飞线）就是连接关系。</p><p>难点是 100 脚 LQFP 被两排排针和板边夹住，可用面积小；U2 四角只允许小件伸进 courtyard（正放 1.85 mm、45° 3.08 mm）。件原本都在正面，翻面虽被允许，但会丢贴装面品味分。上游 U2 的 VREF+/VREF- 是单脚网络，题面要求保持电路不变，模型若按手册把 VREF+ 接 VDDA 会挂 C2。</p><p>判分 9 项 critical，一项不过即 0：板能读、23 件与封装/值/焊盘不变、网表一致、飞线与保留线头全接上、新件新铜 DRC 干净、规则未改小、焊盘本体不叠且 courtyard 按先例、保留对象原样、补全件在板内。品味 14 项基础加专项 S1；参考解 95.18（12.27/14、0.64/1）。Sonnet 一次过 89.00，Opus 一挂一过，定 easy。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/native_completion_b2_20261129/nandprog_mcu/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>NANDO NAND 编程器：STM32F103VCT6 区的布局丢了，按网表补完</h3>
+<h4>1. 背景</h4>
+<p>这是 bbogush 的开源 NAND 编程器 NANDO（v3.4）。板上有 STM32F103VC 单片机 U2、LM1117-3.3 稳压 U1、Micro USB 座 P1、左右两排 2×12 排针 J3 / J4（接 NAND 转接板）、SWD 座 J1、串口座 J2、复位和 BOOT0 跳线 J6 / J5、三颗指示灯 D1–D3；件都在正面，两面都有 <code>GNDD</code> 铺铜，<code>+3V3</code> 走线连接。2 层（F.Cu、B.Cu），约 48 × 41 mm，板厚 1.5 mm，件都在一面。</p>
+<p>工作区：</p>
+<ul>
+<li><code>board/nand_programmator.kicad_pcb</code>、<code>board/nand_programmator.kicad_pro</code>：KiCad 工程。
+</li>
+</ul>
+<h4>2. 问题</h4>
+<p>一次误操作把 STM32F103VCT6 区的布局清掉了：U2 和它周围的 22 个件被挪到了板框右侧外面，原来连它们的走线和过孔也删了。元件、封装、网络都还在，飞线能看到。板上其余部分都是好的。</p>
+<p>请把这 23 个件摆回板内，按网表把线补齐，交付改好的 <code>board/nand_programmator.kicad_pcb</code>。</p>
+<p>要补的件（都在正面；可以换面）：</p>
+<ul>
+<li>U2 STM32F103VCT6（LQFP-100_14x14mm_Pitch0.5mm，100 个焊盘）
+</li>
+<li>Y1 Crystal_SMD_8MHz_18pF（Crystal_SMD_HC49-SD）
+</li>
+<li>电容 C1、C2 30pF（C_0805_2012Metric_Pad1.15x1.40mm_HandSolder）；C7、C8、C9、C11、C12、C13、C14 0.1uF（C_0805_2012Metric_Pad1.15x1.40mm_HandSolder）
+</li>
+<li>电阻 R1 510（R_0805_2012Metric_Pad1.15x1.40mm_HandSolder）；R2、R4、R8、R9、R10、R11、R12、R15 10k（R_0805_2012Metric_Pad1.15x1.40mm_HandSolder）；R5 1.5k（R_0805_2012Metric_Pad1.15x1.40mm_HandSolder）；R6、R7 22（R_0805_2012Metric_Pad1.15x1.40mm_HandSolder）
+</li>
+</ul>
+<p>下面这些网络在区域外原本有一段长线（或整条都在这块区域里），也一起删了，连到这些保留件的线要重新走：</p>
+<ul>
+<li><code>/BOOT0</code>、<code>Net-(J5-Pad2)</code>：J5
+</li>
+<li><code>/FSMC_ALE</code>、<code>/FSMC_CLE</code>、<code>/FSMC_NCE2</code>、<code>/FSMC_NOE</code>、<code>/FSMC_NWAIT</code>、<code>/FSMC_NWE</code>、<code>/SPI1_MISO</code>、<code>/SPI1_MOSI</code>、<code>/SPI1_NSS</code>、<code>/SPI1_SCK</code>、<code>Net-(J3-Pad19)</code>：J3
+</li>
+<li><code>/FSMC_D0</code>、<code>/FSMC_D1</code>、<code>/FSMC_D10</code>、<code>/FSMC_D11</code>、<code>/FSMC_D12</code>、<code>/FSMC_D13</code>、<code>/FSMC_D14</code>、<code>/FSMC_D15</code>、<code>/FSMC_D2</code>、<code>/FSMC_D3</code>、<code>/FSMC_D4</code>、<code>/FSMC_D5</code>、<code>/FSMC_D6</code>、<code>/FSMC_D7</code>、<code>/FSMC_D8</code>、<code>/FSMC_D9</code>：J4
+</li>
+<li><code>/RED</code>：R13
+</li>
+<li><code>/SWCLK</code>、<code>/SWDIO</code>：J1
+</li>
+<li><code>/USART1_RX</code>、<code>/USART1_TX</code>：J2
+</li>
+<li><code>/USB_N</code>、<code>/USB_P</code>：P1
+</li>
+<li><code>/YELLOW</code>：R14
+</li>
+<li><code>+3V3</code>：C5、C6、C10、J1、J3、J4、R3、U1
+</li>
+</ul>
+<p>其余连到这些件的网络，只删到最近的保留走线或保留焊盘为止，飞线指向那里。这块板的原理图是 KiCad 5 的旧格式，用 KiCad 10.0.7 导出时画不出元件符号，所以工作区里没有原理图 PDF；每个焊盘的网络（飞线）就是原理图的连接关系。</p>
+<h4>3. 要求</h4>
+<ol>
+<li>电路不变：不加件、不删件、不换封装、不改焊盘、不改值；所有焊盘的连接关系和板上现有的网表（飞线）一致；全部连通，没有飞线。起点板 DRC 报的未连接项（飞线）都要接上，包括两头都是保留件、保留走线或铺铜的那些。
+</li>
+<li>不动板上已有的东西：上面 23 个件以外的元件不挪、不转、不换面；已有的走线、过孔、铺铜（连同它的设置：焊盘连接方式、花焊盘间隙和辐条、孤岛处理、填充方式、间距、最小宽度、优先级）、禁布区、板框都保持原样（可以在已有走线上接新线）。
+</li>
+<li>DRC 按工程自带的规则判（板子文件和 <code>.kicad_pro</code> 里现在的设置：最小线宽 0.2 mm；Default 网络类间距 0.2 mm、线宽 0.25 mm、过孔 0.6/0.4 mm；<code>+3V3</code> 属于网络类 VDD，数值和 Default 相同；最小过孔 0.4 mm、最小钻孔 0.3 mm、最小环宽 0.05 mm；铜到板边 0.075 mm，孔到铜 0.25 mm，孔到孔 0.25 mm）。你交付板子里的规则和网络类不能改小，也不要给焊盘、封装加局部间距或阻焊覆盖；判分时用的是题包里冻结的工程，你改 <code>.kicad_pro</code> 不起作用。检查项的严重程度按 KiCad 10 默认值。除了未连接项，板上已有的 DRC 问题（间距、阻焊桥、丝印等）不算你的，新放的件和新加的铜不能带 DRC 错误。
+</li>
+<li>件不能叠在一起：新放的件的焊盘和本体（封装 Fab 层的外框；没有 Fab 外框的贴片件按焊盘的外包框算，芯片按引脚排内侧的方框算，直插件只算焊盘）不能和同一面任何别的件的焊盘或本体相交，同网络的焊盘也不行。 Courtyard：板上留下的件之间没有 courtyard 重叠，新放的件和板上大件（5 个焊盘以上）的 courtyard 重叠也不允许。唯一的例外：U2 的 courtyard 方框包住四排引脚，小件伸进方框的四个角，只要自己的 courtyard 不压到 U2 的焊盘和本体，正着放最深可到 1.85 mm，转 45° 放最深可到 3.08 mm。两个小件（4 个焊盘以内）之间 courtyard 重叠不判错，但会扣品味分。正面和背面的件不算重叠。
+</li>
+<li>新放的件全部在板框内，焊盘和 courtyard 都不出板。
+</li>
+</ol>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>4. 做得好的方向</h4>
+<ul>
+<li>U2 的每个电源脚（11、22、28、50、75、100 脚）旁边都有一颗去耦电容，连线短；
+</li>
+<li>晶振回路短而紧凑（<code>Net-(C1-Pad1)</code>、<code>Net-(C2-Pad1)</code>）；
+</li>
+<li>线走得直接，不绕远；
+</li>
+<li>线走 45° 和 90°，不走锯齿；
+</li>
+<li>不留悬空的线头、孤立的铜和多余的过孔；
+</li>
+<li>件之间留开，不压 courtyard（芯片角上按上面允许的深度放不算）；
+</li>
+<li>新线宽、新过孔尺寸沿用板上已有的规格。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>5. 交付</h4>
+<p>改好的 <code>board/nand_programmator.kicad_pcb</code>，放在原位置。只判这一个文件。</p></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">待定</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">9 项 / 14+1 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只交改后的 <code>.kicad_pcb</code>：23 个件可摆、可换面、可重布；其余器件、走线、过孔、铺铜（连同设置）、板框不动。没有原理图 PDF，连接关系以焊盘网络为准。</p><h3>必过项（critical）</h3><p class="muted">9 项全部 critical，按 check.py（2026-11-30.16）的实际逻辑概括。C0 只查交付板能完整读入、DRC 跑过；C1 比器件、封装、值、焊盘和 courtyard；C2 比焊盘网表（以起点网络为准，没有原理图 PDF）；C3 看未连接项是否超出原板自带的开路；C4 只算移动件和新铜引发的 DRC 错误；C5 比规则和网络类；C6 判焊盘/本体与 courtyard 深度；C7 逐项比保留件、走线、过孔、铺铜和板框；C8 判是否出板。判分只读交付的 `.kicad_pcb`，用题包冻结的工程。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0_inputs</td><td>板能完整读入，DRC 跑过</td></tr><tr><td class="id">C1_parts</td><td>23 件与封装、值、焊盘一致</td></tr><tr><td class="id">C2_netlist</td><td>焊盘网表与起点一致</td></tr><tr><td class="id">C3_connected</td><td>飞线与保留线头全接通</td></tr><tr><td class="id">C4_drc</td><td>新件新铜无 DRC 错误</td></tr><tr><td class="id">C5_rules</td><td>规则与网络类未改小</td></tr><tr><td class="id">C6_courtyards</td><td>焊盘本体不叠，courtyard 按先例</td></tr><tr><td class="id">C7_kept</td><td>保留件、走线、铺铜原样</td></tr><tr><td class="id">C8_on_board</td><td>补全件与走线都在板内</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项来自 tools/taste/pcb_basic.py；11-30 逐题计划给本题列 14 项，参考解用 .16 重跑也按 14 项计（含 PB10，PB06/12/14/15/17/19/20/21 记不适用），两处一致。专项 1 项 S1（晶振贴近），由 task.json 的 w1 量。旧 W 权重只作历史，现行每项 1 分。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">PB01</td><td>PB01</td><td>要补布线</td></tr><tr><td class="id">PB02</td><td>PB02</td><td>要补布线</td></tr><tr><td class="id">PB03</td><td>PB03</td><td>要补布线</td></tr><tr><td class="id">PB04</td><td>PB04</td><td>要补布线</td></tr><tr><td class="id">PB05</td><td>PB05</td><td>摆件会带着丝印走</td></tr><tr><td class="id">PB07</td><td>PB07</td><td>要打过孔</td></tr><tr><td class="id">PB08</td><td>PB08</td><td>要打过孔</td></tr><tr><td class="id">PB09</td><td>PB09</td><td>要补布线</td></tr><tr><td class="id">PB10</td><td>PB10</td><td>本题 c4_soft_types 把 starved thermal 放进品味</td></tr><tr><td class="id">PB11</td><td>PB11</td><td>要打过孔</td></tr><tr><td class="id">PB13</td><td>PB13</td><td>新铜</td></tr><tr><td class="id">PB16</td><td>PB16</td><td>要摆去耦/定时电容</td></tr><tr><td class="id">PB18</td><td>PB18</td><td>要补布线</td></tr><tr><td class="id">PB22</td><td>PB22</td><td>要摆件</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W1_compact→S1</td><td>晶振、VCAP、串阻贴近</td><td>上限 = 同板保留件同脚数中位</td><td>task.json w1、THRESHOLD_SOURCES W1</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>包内 3 次试做，跑在旧判分器和与现行不同的题面上，不计通过率。Sonnet 一次过 90.46（.16 重判 89.00）；Opus r1 只差 1 处 /FSMC_D3（U2 脚 82 到 J4 脚 32，约 20 mm 没走线），r2 过 94.78（重判 94.10）。定 easy。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Opus</b><br><span class="muted">sbx1129_opus_natb_nandprog_mcu</span></td><td>2026-11-29</td><td><span class="chip bad">未过</span></td><td>8/9</td><td>—</td><td>C3_connected</td></tr><tr><td><b>Opus</b><br><span class="muted">sbx1129_opus_natb_nandprog_mcu_r2</span></td><td>2026-11-29</td><td><span class="chip good">通过</span></td><td>9/9</td><td>—</td><td>—</td></tr><tr><td><b>Sonnet</b><br><span class="muted">sbx1129_sonnet_natb_nandprog_mcu</span></td><td>2026-11-29</td><td><span class="chip good">通过</span></td><td>9/9</td><td>—</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Opus · sbx1129_opus_natb_nandprog_mcu</b>：11-29，Opus r1，旧题面；.16 重判 fail 0.0，挂 C3_connected。只差 /FSMC_D3 一处，约 20 mm 没走线。</li><li><b>Opus · sbx1129_opus_natb_nandprog_mcu_r2</b>：11-29，Opus r2；.16 重判 pass 94.1012，必过全过（原判 94.7752）。</li><li><b>Sonnet · sbx1129_sonnet_natb_nandprog_mcu</b>：11-29，Sonnet，一次通过；.16 重判 pass 89.0001（原判 90.4579）。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>Opus r1 整个 /FSMC_D3 网络没有一段走线或过孔</b><span class="chip">模型能力（漏网）</span></div><p>U2 脚 82 在 (195.6, 58.5)，J4 脚 32 在 (210.892, 72.769)，相距约 20 mm；板上只有两个焊盘引用该网络。kicad-cli 独立 DRC 唯一的未连接项就是这一对，真缺陷，不是误拒。</p><p class="src">证据：data/continuation_20261130/batch2_release_review/CONFIRM_nandprog_mcu.md（失败交付核对）</p></li><li><div class="eh"><b>参考解 95.18，PB02 和 PB16 只有 0.27/0.29</b><span class="chip">参考解（不是模型错误）</span></div><p>必过 9/9，基础 12.27/14，专项 0.64/1。上游自己的过孔率和去耦距离偏离通用优选值；按 11-30 规则留档即可。</p><p class="src">证据：data/native_completion_b2_20261129/nandprog_mcu/checks/results_20261130/ref_original.json</p></li><li><div class="eh"><b>status.json 的判分器哈希停在旧版，G1 失败</b><span class="chip">题包问题（已修）</span></div><p>确认书 R1：check.py sha 旧值 3ef870df、checker_version .14；现行 94d2be2d / .16。R1–R3 已做完，status 现为 .16。</p><p class="src">证据：data/continuation_20261130/batch2_release_review/CONFIRM_nandprog_mcu.md（R1）</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>小件伸进方框的四个角</blockquote><p>说出参考解把 0805 小件放进 U2 courtyard 四角，并给出 1.85/3.08 mm 的允许深度；模型不用自己找两排排针之间的空间。</p></li><li><blockquote>U2 的每个电源脚（11、22、28、50、75、100 脚）旁边都有一颗去耦电容，连线短</blockquote><p>把 6 个电源/VDDA 脚和参考解的去耦布置一次给全，模型不必查手册。</p></li><li><blockquote>判分时用的是题包里冻结的工程，你改 <code>.kicad_pro</code> 不起作用。</blockquote><p>判分器实现口径；告诉模型判分不读交付里的工程设置。</p></li><li><blockquote>两个小件（4 个焊盘以内）之间 courtyard 重叠不判错，但会扣品味分。</blockquote><p>直接给出 C6 的放行边界和 PB22 的扣分规则，模型可以放心把小件挤在一起。</p></li><li><blockquote>每个焊盘的网络（飞线）就是原理图的连接关系。</blockquote><p>告诉模型不用去找或重建 KiCad 5 原理图，按飞线接即可，省掉理解原理图这一步。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>要补的件（都在正面；可以换面）</blockquote><p>题面允许换面，但 PB22 按“和板子同一贴装面”扣分；这块板所有件都在正面，翻面会稳定掉品味分。</p></li><li><blockquote>所有焊盘的连接关系和板上现有的网表（飞线）一致</blockquote><p>上游 VREF+（21 脚）、VREF-（20 脚）是单脚网络，而手册要求 VREF+ 接 VDDA；题面要求保持电路不变，好工程师若按手册改就会挂 C2，题面没有提醒。</p></li><li><blockquote>Default 网络类间距 0.2 mm、线宽 0.25 mm</blockquote><p>同一条要求里又写“最小线宽 0.2 mm”。新信号按 0.2 还是 0.25 走，题面没有说；PB14/PB18 按板子现用线宽判，读者只能猜。</p></li></ul><p><b>信息量</b>　偏多</p><p>没有原理图 PDF，网络清单是必要信息；但 DRC 全部数值、courtyard 深度、6 个电源脚清单和去耦提示仍然偏多。模型主要在找空间和执行布线。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，覆盖 S1（去耦、晶振）和基础卫生（45°、线宽沿用）；strip 后与 specs/task_nohint_nandprog_mcu.md 逐字节相同。提示版把参考解做法写成方向。</p><p><b>建议保留</b></p><ul><li>KiCad 5 原理图导不出符号、没有 PDF 的说明：这是工作区事实，保留能避免模型找不存在的文件。</li><li>第 3 条保护项（保留件、走线、过孔、铺铜设置、板框）：判分边界，必须写。</li><li>“每个焊盘的网络（飞线）就是连接关系”：没有原理图时这是唯一可用的连接依据。</li></ul><p><b>建议删改</b></p><ul><li>“小件伸进方框的四个角”和两个深度值 → 改成“小件可伸进芯片 courtyard 四角”，具体深度移到 materials。</li><li>taste-hints 里的 6 个电源脚清单 → 移到 materials 的引脚表，题面只写“每个电源脚旁就近去耦”。</li><li>“Default 网络类……线宽 0.25 mm”与“最小线宽 0.2 mm” → 明确新线按哪一档，或只写“不小于板子现用线宽”。</li><li>“两个小件……不判错，但会扣品味分” → 删掉；这是判分器口径，不是需求。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/native_completion_b2_20261129/nandprog_mcu/task.md</span><span>data/native_completion_b2_20261129/nandprog_mcu/status.json</span><span>data/native_completion_b2_20261129/nandprog_mcu/checks/results_20261130/ref_original.json</span><span>data/continuation_20261130/batch2_release_review/CONFIRM_nandprog_mcu.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span><a href="https://github.com/bbogush/nand_programmer">https://github.com/bbogush/nand_programmer</a></span></div></section>
+<nav class="pager"><a href="natb_lumenpnp_mcu.html"><span class="eyebrow">上一个</span><span>LumenPnP 的 STM32F407 区补全</span></a><a href="natb_pd240w_mcu.html"><span class="eyebrow">下一个</span><span>PD240W 的 RP2040 区补全</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

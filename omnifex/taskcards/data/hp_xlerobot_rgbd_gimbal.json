@@ -1,0 +1,451 @@
+{
+ "id": "hp_xlerobot_rgbd_gimbal",
+ "package": "data/hard_tasks_20261126/hp_xlerobot_rgbd_gimbal",
+ "title": "XLeRobot 头顶相机云台换型：偏航全景、塔身竖直、D435/D415 和 D455 都能装",
+ "project": "XLeRobot 双臂移动机器人（Vector-Wangel/XLeRobot）",
+ "short": "XLeRobot 头顶 RGBD 云台重做：360° 偏航",
+ "kind": "CAD 专项（T5 改需求）· 单域（装配与运动）· 上游换型",
+ "line": "easy",
+ "line_basis": "qly 11-27：\"这一批确实不能当难题了，大家都能通过算什么难题\"。按 11-27 实测改档（difficulty_postmortem/per_task.json，Opus 9/10、Sonnet 中档 6/6、难题 5/8）；暂定，只跑过 1 次或模型覆盖不全。改前：（无覆盖，自动推断）",
+ "domain": "CAD",
+ "joint_type": "3_assembly_motion",
+ "operator": [
+  "as_is"
+ ],
+ "summary": [
+  "题源是 XLeRobot 头顶的 RGBD 相机云台：现在照搬 SO-101 机械臂肩部，两个件又重又大，偏航只能转约 ±120°，塔身也不竖直。要求重新设计成偏航加俯仰两轴、仍用两台 STS3215，底座和偏航台让 D435/D415 与 D455 三种相机共用，只换俯仰托架，偏航两个方向合计至少 295°，任何水平方向都能进视野。",
+  "难点是运动包络：底座要用颈部顶上四个现成孔固定，舵盘端面 4 个 M3 孔至少用 2 个；俯仰托架要按三种相机各自的安装孔和外形做；偏航时偏航台不能碰静止件，俯仰 −52° 到 +33° 不能碰偏航台，两者同时转也不能碰。相机螺钉还不能旋进相机超过手册最大深度。",
+  "判分 10 项 critical：交付、颈部接口、舵机托住、舵盘连接、轴线零位、偏航行程、俯仰窗口、相机安装、零位装配、组合扫掠，一项不过即 0。品味分基础 4 项加专项 4 项；参考解 88.664（W3、W5 没拿满），Sonnet 一次过 94.814。题面把相机螺钉超深改成必过，W1 只留旋入深度。"
+ ],
+ "change_surface": "只改 build.py，交 base、yaw、pitch_d435、pitch_d455 和 placement.json；颈部、两台 STS3215 和相机按外部模型，底座与偏航台三种相机共用。",
+ "prompt": "# XLeRobot 头顶相机云台换型：偏航全景、塔身竖直、D435/D415 和 D455 都能装\n\n## 背景\n\nXLeRobot 是一台双臂移动机器人（开源硬件，Apache-2.0）。它头顶的 RGBD 相机云台现在照搬 SO-101 机械臂的肩部：`input/Neck.step` 里颈部上面那两个件（SO-101 的肩部底座和肩部转动件），加上 `input/Headmount.step` 里的相机连接件。用下来有三个问题：\n\n1. 肩部结构本来要扛整条机械臂，只带一台相机太笨重，结构应该简化（零件数和重量不判分，见第 10 条）。\n2. 偏航只能转大约 −120° 到 +120°，我们要 360° 全景，也就是任何水平方向都能转进相机视野。\n3. 塔身最好竖直。\n\n请重新设计头部云台：偏航、俯仰两个轴，仍用两台 STS3215 舵机，装在颈部顶面上。相机要能装 Intel RealSense D435、D415（D415 与 D435 安装接口相同，共用同一个俯仰托架）和 D455（换一个俯仰托架）。底座和偏航台三种相机共用，只换俯仰托架。\n\n## 不能动的部分\n\n- 颈部：`input/Neck.step` 里体积最大的那个实体，顶面在 z = 1061.4，不改也不挪。顶面上 4 个 Ø3.4 孔是现成的固定孔（下面有 M3 螺母槽），圆心在 (−234.62, −21.25)、(−234.62, 33.45)、(−193.362, −13.6)、(−193.362, 25.8)。颈部上方原来的两个件和 `Headmount.step` 里的件都可以弃用。\n- 舵机：用 `input/STS3215.step`（5 个实体：输出舵盘、背面从动盘、壳体 3 块），只许刚体摆放，不许改模型。舵盘套在花键上，装上去的角度可以任意，判分时把舵盘模型绕输出轴转到和你的孔位对齐的角度。背面从动盘是选装件：装了就在 `placement.json` 的 `idle_horns` 里列出（`\"yaw\"`、`\"pitch\"`），列出的跟着输出轴一起转、参加判分；没列出的当作没装。\n- 相机：D435 用 `input/D435.step`。D415、D455 没有模型，按 `docs/` 里 Intel 手册的外形和安装孔处理。判分用的三种相机都是按手册名义尺寸做的包络：长圆形外轮廓（两端半圆），D435 宽 90、高 25、深 25.05，D415 宽 99、高 23、深 20，D455 宽 124、高 29、深 26；安装孔在背面水平中心线上、左右对称。\n\n## 要求\n\n1. 底座装在颈部顶面上，用颈部那 4 个孔固定：每个孔处，有底座零件贴在颈部顶面上、盖住孔的周围（以孔中心为圆心、半径 2.3 mm 的一圈至少四分之三落在零件上，也就是 M3 螺钉头压得住的范围），并开一个同轴 M3 孔穿过这个零件（螺纹孔、过孔都行：最窄处直径在 2.5 mm（M3 底孔，ISO 2306）到 3.6 mm（ISO 273 粗级过孔）之间），孔从贴合面算起 40 mm 以内在零件的另一侧开口（可以做沉头孔）。\n2. 舵机固定：偏航舵机壳体由底座零件托住，俯仰舵机壳体由偏航台零件托住（贴合接触）。\n3. 舵盘连接：偏航台贴在偏航舵机输出舵盘的外端面上，每个俯仰托架贴在俯仰舵机输出舵盘的外端面上；舵盘端面上 4 个 M3 孔（直径 14 mm 圆周上，均布）里至少 2 个孔位要开同轴 M3 孔；算数的孔位，零件在孔的周围贴住舵盘端面，孔周、孔径和开口的规定同第 1 条。\n4. 轴线和零位：偏航轴竖直（平行于 z 轴），俯仰轴水平（垂直于偏航轴）。零位时两种相机的光轴水平朝 +X（机器人前方），相机长边平行于俯仰轴。`placement.json` 给的就是零位。角度允差是舵机的一个位置步长 360°/4096。\n5. 偏航行程：从零位往两个方向转，偏航台（含偏航舵盘、装了的从动盘、俯仰舵机、偏航台上交付的紧固件）碰到静止件（颈部、底座零件、偏航舵机壳体、底座上交付的紧固件）之前，两个方向加起来至少 295°。这个数来自手册：三种相机里水平视场最窄的是 D415 的深度视场 65°，360° − 65° = 295°，这样任何水平方向都能转进视野。可以设机械限位，也可以不设、整圈转。\n6. 俯仰行程：从零位向下俯 52°、向上仰 33° 以内，俯仰台（托架、相机、俯仰舵盘和装了的从动盘、俯仰台上交付的紧固件）不碰偏航台（偏航台零件、偏航舵盘和从动盘、俯仰舵机壳体、偏航台上交付的紧固件）。D435、D415、D455 三种都要满足。\n7. 俯仰和偏航同时转：在第 5 条的偏航行程内任何角度、第 6 条的俯仰范围内任何角度，俯仰台都不碰静止件。\n8. 相机安装：D435、D415 用背面 2 个 M3 安装孔（孔距 45 mm，最大旋入深度 3 mm），D455 用背面 2 个 M4 安装孔（孔距 95 mm，最大旋入深度 4 mm），见 Intel 手册图 10-8、10-9、10-12。托架贴住相机背面、盖住每个安装孔的周围（M3 孔半径 2.3 mm、M4 孔半径 3.0 mm 的一圈至少四分之三落在托架上），在孔位开同轴孔：M3 最窄处 2.5–3.6 mm，M4 最窄处 3.3 mm（ISO 2306 底孔）到 4.8 mm（ISO 273 粗级过孔），孔在托架另一侧开口（40 mm 以内）。\n9. 零位装配：零件之间不干涉（例外：舵盘、从动盘和它自己的舵机壳体之间；紧固件和它所在那一组的零件之间；舵盘中心螺钉，即整颗离舵机轴线不超过 2.75 mm 的紧固件，和它自己的舵机之间）。相机不算“所在那一组的零件”：紧固件只能从安装孔进入相机，在孔轴线 1.8 mm（M3）/ 2.4 mm（M4）半径以内、第 8 条的最大旋入深度以内和相机重叠（螺纹不建模）；旋得比最大旋入深度深，或者伸进相机别处，都算干涉。底座零件靠接触连成一体并连到颈部；每个转动组的零件靠接触连成一体并连到它的舵盘；相机贴在托架上。\n10. 判的是名义几何：零间隙不干涉算合格，不加加工公差，不考虑螺纹细节。线缆不建模、不判。零件数、重量、打印方向不判。舵机壳体靠贴合托住即可，壳体上的安装螺钉不判。\n\n<!-- taste-hints:start -->\n## 做得更好的地方（不影响合格，影响加分）\n\n- 相机螺钉画出来一起交付（`pitch_d435_fasteners.step`、`pitch_d455_fasteners.step`），长度按手册选：旋进相机的深度不超过手册的最大旋入深度，在这之内越深越好。\n- 俯仰轴最好正好从偏航轴正上方穿过，塔身对中。\n- 相对转动的零件之间最好留出打印间隙，至少 0.3 mm。\n- 偏航最好有机械限位挡住，不让线缆被一圈圈绕上去（限位放在第 5 条的行程之外）。\n- 俯仰行程最好保住旧头部的范围（向下 83°、向上 43.5°，旧头部仿真模型里的限位），不只是满足第 6 条。\n<!-- taste-hints:end -->\n\n## 交付\n\n只改 `build.py`（可以另加你自己的 .py 文件；`cadio.py` 是读写 STEP 的小工具，可以用）。判分时在沙箱里运行\n\n```\npython build.py --outdir OUT\n```\n\n（只能读工作区，不能联网，300 秒内跑完；判分用 `python -I`，自己的模块要像现在的 `build.py` 那样把本目录加进 `sys.path`），它要写出：\n\n| 文件 | 内容 |\n|---|---|\n| `base.step` | 装在颈部上、不转的零件（不含舵机、紧固件），必交 |\n| `yaw.step` | 随偏航转的零件（不含舵机、紧固件），必交 |\n| `pitch_d435.step` | D435/D415 用的俯仰托架零件（不含舵机、相机、紧固件），必交 |\n| `pitch_d455.step` | D455 用的俯仰托架零件，必交 |\n| `placement.json` | `{\"yaw_servo\": …, \"pitch_servo\": …, \"d435\": …, \"d455\": …, \"idle_horns\": […]}`：前四个是 4×4 刚体矩阵（行优先，mm），把模型的局部坐标变到装配坐标，取零位；`d435` 同时是 D415 的位置；`idle_horns` 可省，省了就是两个从动盘都没装 |\n| `base_fasteners.step`、`yaw_fasteners.step` | 底座、偏航台上的紧固件，可选；交了就参加第 5、7、9 条 |\n| `pitch_d435_fasteners.step`、`pitch_d455_fasteners.step` | 俯仰台上的紧固件（相机螺钉等），可选；交了就参加第 6、7、9 条 |\n\n坐标用 `input/Neck.step` 自己的坐标系：z 向上，+X 是机器人前方。局部坐标：\n\n- `input/STS3215.step`：z 是输出轴、从舵盘向外为正，原点在输出舵盘外端面的中心；x 从输出轴指向壳体中部（壳体长 45.2 沿 x）。\n- 相机（`input/D435.step`，以及判分用的三种包络）：x 是光轴（从背面指向镜头），y 沿长边，z 向上；原点在背面上两个安装孔连线的中点。\n\n现在的 `build.py` 原样导出旧头部的零件，舵机和相机只是大致摆了个位置，按上面的要求是不合格的，只演示输出格式。建议把关键尺寸写成文件开头的具名参数（不判分）。\n\n## 材料\n\n- `input/Neck.step`：颈部和现在的头部（SO-101 肩部底座、肩部转动件）\n- `input/Headmount.step`：现在的相机连接件\n- `input/STS3215.step`：舵机模型（局部坐标，见上）\n- `input/D435.step`：D435 模型（局部坐标，见上）\n- `docs/D400_datasheet_mech_excerpt.pdf`：Intel RealSense D400 系列手册（337029-017，2026 年 3 月）的视场表、机械尺寸表和 D415、D435、D455 的外形安装图\n- `docs/STS3215_spec.md`：飞特 ST-3215-C018 厂家页摘录\n- `docs/LICENSE_XLeRobot_Apache-2.0`：`Neck.step`、`Headmount.step` 来自 XLeRobot 开源仓库，按 Apache-2.0 许可使用\n",
+ "prompt_path": "data/hard_tasks_20261126/hp_xlerobot_rgbd_gimbal/task.md",
+ "critical": [
+  {
+   "id": "C0",
+   "name": "交付构建与文件",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C1",
+   "name": "底座用颈部四个孔",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C2",
+   "name": "两台舵机被零件托住",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C3",
+   "name": "舵盘连接与孔位",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C4",
+   "name": "轴线方向与零位",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C8",
+   "name": "零位装配与相机禁入",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C7",
+   "name": "三种相机都装得上",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C5",
+   "name": "偏航行程至少 295°",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C6",
+   "name": "俯仰窗口不碰偏航台",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C9",
+   "name": "俯仰乘偏航不碰静止件",
+   "title": "",
+   "passed": true
+  }
+ ],
+ "critical_note": "10 项 critical 按题面第 1–10 条；判分重建后读 STEP 和 placement.json，插入判分器自带的舵机、三种相机包络，用网格/布尔做整圈偏航和俯仰扫掠。",
+ "taste": {
+  "basic": [
+   {
+    "id": "CB01",
+    "name": "内角半径",
+    "applies": false,
+    "why": "零件是打印件，不是 CNC/水刀/激光切割件。",
+    "points": 0
+   },
+   {
+    "id": "CB02",
+    "name": "壁厚余量",
+    "applies": false,
+    "why": "题面没声明工艺",
+    "points": 0
+   },
+   {
+    "id": "CB03",
+    "name": "悬垂与支撑",
+    "applies": false,
+    "why": "题面没声明工艺",
+    "points": 0
+   },
+   {
+    "id": "CB04",
+    "name": "标准料厚",
+    "applies": false,
+    "why": "不是板材下料件。",
+    "points": 0
+   },
+   {
+    "id": "CB05",
+    "name": "螺钉孔和螺纹孔",
+    "applies": false,
+    "why": "托架上的 M3/M4 是通孔，相机螺纹在相机内，没有要求打印件攻丝。",
+    "points": 0
+   },
+   {
+    "id": "CB06",
+    "name": "几何卫生",
+    "applies": true,
+    "why": "交付多个 STEP 实体并检查零位干涉与连通。",
+    "points": 1
+   },
+   {
+    "id": "CB07",
+    "name": "关键尺寸参数化",
+    "applies": true,
+    "why": "交付 build.py 代码 CAD。",
+    "points": 1
+   },
+   {
+    "id": "CB08",
+    "name": "改动克制",
+    "applies": true,
+    "why": "颈部不改不挪，重做头部云台并保留颈部四个固定孔接口。",
+    "points": 1
+   },
+   {
+    "id": "CB09",
+    "name": "配合与运动间隙",
+    "applies": true,
+    "why": "旧 W3 运动间隙 ≥0.3 mm（Prusa 运动件建议）量的就是配合间隙；XLeRobot 全是打印件",
+    "points": 1
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W1",
+    "name": "D435/D415 与 D455 相机螺钉是否交付，且旋入相机深度不超过手册最大值（越深越好，超过即 0）",
+    "pref": "D435/D415 的 M3 旋入 3.0 mm；D455 的 M4 旋入 4.0 mm",
+    "source": "CAMERAS[...]['max_insert'] / INSERT_MIN / W_WEIGHTS['W1']（Intel D400 手册）",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "题面给最大旋入深度；品味量螺钉画出来、旋入到位（手册最大旋入 3/4 mm）"
+   },
+   {
+    "id": "S2",
+    "old": "W2",
+    "name": "俯仰轴到偏航轴的距离（塔身是否对中在偏航舵盘上方）",
+    "pref": "0 mm",
+    "source": "HORN_RADIUS / W_WEIGHTS['W2']",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S3",
+    "old": "W4",
+    "name": "偏航行程是否在一圈以内被机械限位挡住（避免线缆绕死）",
+    "pref": "有界：一圈内两方向均碰到硬限位",
+    "source": "W_WEIGHTS['W4']（上游 yaw bracket 的五个 M3 螺纹孔先例）",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "题面明确允许不设机械限位、整圈转；此项只写在 taste-hints。"
+   },
+   {
+    "id": "S4",
+    "old": "W5",
+    "name": "俯仰超出必过窗口后，朝旧头部行程方向还能转多远（三台相机取最差）",
+    "pref": "向下 83.08°、向上 43.54°（起点 URDF 旧头部限位）",
+    "source": "URDF_TILT_DOWN_RAD / URDF_TILT_UP_RAD / ELEV_DOWN_DEG / ELEV_UP_DEG / W_WEIGHTS['W5']",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   }
+  ],
+  "note": "基础 4 项（CB06、CB07、CB08、CB09，CB09 吸收旧 W3）；专项 4 项：S1 相机螺钉旋入、S2 塔身对中、S3 偏航硬限位、S4 俯仰超出窗口仍朝旧头部范围。旧权重 5/3/5/4/3 只作历史。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/hard_tasks_20261126/hp_xlerobot_rgbd_gimbal/checks/results_20261127r/reference.json",
+  "score": 88.664,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C1",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C4",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C8",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C7",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C6",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C9",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W1",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W2",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W3",
+    "title": "",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "W4",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W5",
+    "title": "",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "calib3",
+   "date": "2026-11-27",
+   "outcome": "pass",
+   "score": 94.814,
+   "passed": null,
+   "taste_points": 14.814,
+   "failed_critical": [],
+   "tool_calls": 14,
+   "seconds": 379,
+   "audit": null,
+   "note": null,
+   "critical_total": 10,
+   "critical_passed": 10
+  }
+ ],
+ "trials_note": "一次可比试做：Sonnet calib3，14 次调用、379 秒，必过 10/10、品味 14.814、总分 94.814，过。按 11-27 口径定 easy。",
+ "trial_notes": {
+  "calib3": "Sonnet，默认题面，14 次工具调用、379 秒，必过 10/10，94.814 分。"
+ },
+ "errors": [
+  {
+   "what": "零间隙销轴的双边叉架被判 C6 “出错”",
+   "kind": "判分器误判（已修）",
+   "detail": "题面第 10 条允许零间隙不干涉，mr_yoke_pin_zero 的销端面与臂面齐平，jointsweep 按同面同侧判成了错。改成对同面同侧、径向分开的面对只判接触。",
+   "evidence": "data/continuation_20261127/review_xlerobot/REPORT.md 第 1 节"
+  },
+  {
+   "what": "相机螺钉超过手册最大旋入深度只扣品味分，紧固件豁免能让料藏进相机",
+   "kind": "判分器误判（已修）",
+   "detail": "Intel D400 手册和题面第 8 条都写了最大旋入深度（M3 3 mm、M4 4 mm），超深会顶底或伤相机。改成 C8 的相机禁入区必过，紧固件只能在孔轴线半径和最大深度内与相机重叠；W1 只留“上限以内越深越好”。",
+   "evidence": "data/continuation_20261127/review_xlerobot/CONFIRM.md 第 3 项"
+  },
+  {
+   "what": "偏航限位不对称时 C9 的偏航窗口被截到 ±180°，有一段没查",
+   "kind": "判分器误判（已修）",
+   "detail": "mr_stop_asym（−196°…+136°）判决对，但 C9 漏查 −196° 到 −180° 那一段。r2 不再截断。",
+   "evidence": "data/continuation_20261127/review_xlerobot/REPORT.md 第 1、3 节"
+  },
+  {
+   "what": "俯仰向下 53° 的必过窗口超出上游实测",
+   "kind": "判分器误判（已修）",
+   "detail": "上游答案在 52.861° 时托架和偏航支架首次接触，53.0° 已重叠 9.8e-5 mm³。按“首次接触往里取整到度”改成 52°，只会放宽，不多误拒。",
+   "evidence": "data/continuation_20261127/review_xlerobot/CONFIRM.md 第 2 项"
+  },
+  {
+   "what": "RING_FRACTION 0.9 是裁量值，压在误拒参考解的边上，题面也没写",
+   "kind": "判分器误判（已修）",
+   "detail": "孔周贴合比例原来只要 90%，扫描后定为 0.75，并写进题面“至少四分之三落在零件上”。",
+   "evidence": "data/continuation_20261127/review_xlerobot/REPORT.md 结论表第 5 条"
+  },
+  {
+   "what": "参考解 88.664，W3 运动间隙和 W5 旧头部行程没拿满",
+   "kind": "参考解",
+   "detail": "必过 10/10 全过，失败的品味项是基础 CB09（旧 W3 运动间隙）和专项 S4（旧 W5 旧头部行程）。按 11-30 规则参考解不拿满分可以接受，原因写在参考结果里。",
+   "evidence": "data/hard_tasks_20261126/hp_xlerobot_rgbd_gimbal/checks/results_20261127r/reference.json"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "两个方向加起来至少 295°",
+    "why": "把 C5 的阈值和算法（360° 减最窄水平视场 65°）都写出来。作为需求可以只说“任何水平方向都能进视野”，不必给数。"
+   },
+   {
+    "quote": "俯仰轴最好正好从偏航轴正上方穿过，塔身对中。",
+    "why": "S2 的答案：俯仰轴对中到偏航轴上方。模型不必自己判断塔身该不该居中。"
+   },
+   {
+    "quote": "相对转动的零件之间最好留出打印间隙，至少 0.3 mm。",
+    "why": "CB09 的推荐值和做法直接给出，模型照 0.3 mm 留即可。"
+   },
+   {
+    "quote": "俯仰行程最好保住旧头部的范围（向下 83°、向上 43.5°",
+    "why": "S4 的两个目标值都给了，模型不用去 URDF 或旧头部量。"
+   },
+   {
+    "quote": "相机螺钉画出来一起交付",
+    "why": "S1 的一半答案：螺钉要作为交付实体画出来。后半句还给了旋入深度的判法。"
+   },
+   {
+    "quote": "偏航最好有机械限位挡住",
+    "why": "S3 的答案。题面明确允许不设限位、整圈转，这一句把加分方向说破。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "之前，两个方向加起来至少 295°",
+    "why": "只给两个方向之和，没说从零位往两边各能转多少，也没说不对称（如 −200°/+95°）算不算满足。"
+   },
+   {
+    "quote": "半径 2.3 mm 的一圈至少四分之三落在零件上",
+    "why": "“四分之三”是按面积、按角度还是按采样点算没写；环形上有缺口、沉头或倒角时怎么计也不清楚。判分按采样比例，题面读者要猜。"
+   },
+   {
+    "quote": "长圆形外轮廓（两端半圆）",
+    "why": "三种相机都按两端半圆建包络，D415、D455 手册图的角部圆角并不是半圆；外形角部差多少仍算装得上，题面没给。"
+   },
+   {
+    "quote": "零位时两种相机的光轴水平朝 +X",
+    "why": "光轴原点在相机包络背面上两孔连线中点，但“光轴朝 +X”是否意味着镜头面也水平、相机长边平行俯仰轴，只写了后者；D455 深度不同的包络怎么摆没写死。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把颈部四孔坐标、舵机局部坐标、三种相机包络、孔周比例、偏航 295°、俯仰 52°/33° 和五条品味方向都写全了。对可复现判分是好事；对能力区分，模型主要在摆零件和做扫掠，而不是自己从相机视场和上游结构定行程。建议把 295° 的推导和旧头部 83°/43.5° 移到 materials。",
+  "taste_hints": "有 `<!-- taste-hints:start -->` / end 标记，5 条覆盖 4 项专项和 CB09。标记合规，strip 后是无提示版；有提示版下专项基本照做。",
+  "keep": [
+   "颈部四个孔和顶面 z = 1061.4：题目边界，不能挪，必须写。",
+   "三种相机包络尺寸和安装孔距：来料条件，判分按它。",
+   "第 9 条的例外清单（舵盘、从动盘、紧固件、舵盘中心螺钉）：不写会误拒所有合格解。"
+  ],
+  "cut": [
+   "“两个方向加起来至少 295°” → 改成“任何水平方向都能转进视野”，推导移进 materials。",
+   "“俯仰轴最好正好从偏航轴正上方穿过，塔身对中。” → 只在 strip 版外保留。",
+   "“相对转动的零件之间最好留出打印间隙，至少 0.3 mm。” → 改成“相对转动的零件留打印间隙”，不写数。",
+   "“俯仰行程最好保住旧头部的范围（向下 83°、向上 43.5°” → 只在 strip 版外保留。",
+   "“偏航最好有机械限位挡住” → 改成“偏航的线缆不要被绕死”，不点限位做法。"
+  ]
+ },
+ "thresholds": null,
+ "reviews": [
+  {
+   "key": "review.dir",
+   "value": "data/continuation_20261127/review_xlerobot/"
+  }
+ ],
+ "sources": [
+  "data/hard_tasks_20261126/hp_xlerobot_rgbd_gimbal/task.md",
+  "data/hard_tasks_20261126/hp_xlerobot_rgbd_gimbal/status.json",
+  "data/hard_tasks_20261126/hp_xlerobot_rgbd_gimbal/checks/results_20261127r/reference.json",
+  "data/continuation_20261127/review_xlerobot/REPORT.md",
+  "data/continuation_20261127/review_xlerobot/CONFIRM.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "https://github.com/Vector-Wangel/XLeRobot"
+ ]
+}

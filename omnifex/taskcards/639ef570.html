@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Miniscope 双色激发：驱动板与模块联合改版 · Miniscope v4 双色激发（Aharoni-Lab/Miniscope-v4）</title>
+<meta name="description" content="Miniscope 双色激发：驱动板与模块联合改版">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>639ef570</span></div>
+  <div class="eyebrow">题卡 · 639ef570</div>
+  <h1>Miniscope v4 双色激发：LED/EWL 驱动板与激发模块联合改版</h1>
+  <p class="lead">Miniscope v4 双色激发（Aharoni-Lab/Miniscope-v4）</p>
+  <div class="chips"><span class="chip warn">档位：mid</span><span class="chip">联合题（T5 改需求）</span><span class="chip">域：joint</span><span class="chip">耦合：1_board_forces_enclosure</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 Miniscope v4 双色激发分支在 2019 年 10 月的状态：一块 6 层、0.8 mm 的双 LED/EWL 驱动板和一个 CNC 机加的激发模块。要求同时改两侧：用两颗 M1 自攻螺钉把板固定并定位到模块上，取消胶接，两颗 LED 对准 Ø3 通光孔，板外形与模块匹配，滤光片腔完全遮光。</p><p>难点在板与模块的互相定位：板相对模块的平移由两颗螺钉孔决定，LED 位置又决定滤光片腔和拼缝；模块只能改 z &lt; −1.5 的部分，腔体要从模块最低面一直开到座面，还要给 LED、滤光片、螺钉头和遮光边同时让位。板侧要改板框、打两个无网络螺钉孔、重新布线和灌铜。</p><p>判分 12 项 critical：模块侧八项管实体、主体接口、滤光片腔、两个自攻导孔、同轴定位、螺钉头座、LED 对光轴和遮光贴合，板侧三项管网表、DRC 以及板层板厚和 J10/H1 接口；C9 只记录不计分。品味按 11-30 计划拆成基础 18 项和专项 3 项，旧 W1–W5 只作历史。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/batch_b_20261113/tasks/639ef570/prototype/public/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>Miniscope v4 双色激发：LED/EWL 驱动板与激发模块联合改版</h3>
+<h4>半成品</h4>
+<p>本工作区是开源头戴显微镜 Miniscope v4 的双色激发分支在 2019 年 10 月的状态：</p>
+<ul>
+<li><code>pcb/</code>：双 LED/EWL 驱动板 KiCad 工程。<code>MS_v4_ETL_LED_Driver.kicad_pcb</code> 为 6 层、0.8 mm 厚，已布线；<code>.sch</code> 是 KiCad 5 旧格式原理图，只作参考（KiCad 10 打开会是空的），网表以板文件为准。
+</li>
+<li><code>input/module_before.step</code>：双色激发模块（CNC 机加塑料件），一个实体，单位 mm。本题所有模块坐标都用这个文件的坐标系。模块里有一个 Ø3 mm 的通光孔，下方是放滤光片的腔，腔口开在模块最低的平面上，驱动板贴在这个面上。
+</li>
+<li><code>input/reference_v4_emission_module.step</code>、<code>input/reference_v4_excitation_module.step</code>：同一仓库单色 v4 的发射模块和激发模块，取自上游整机装配（它们自己的装配坐标，与本题模块坐标无关）。两件之间有两处螺钉连接，用的就是下面那种 M1 自攻螺钉。
+</li>
+<li><code>input/screw_96817A704.step</code>：McMaster-Carr 96817A704 的厂家模型（M1、长 3 mm、薄塑料用自攻螺钉，盘头直径约 1.875 mm、头高 0.8 mm），这是本项目 README 里列的标准螺钉。
+</li>
+<li><code>docs/</code>：仓库总 README（滤光片、螺钉规格）、驱动板 README、机加件说明、一张单色模块测量截图。
+</li>
+</ul>
+<p>现状问题（按上一版实物）：两颗 LED 没有对准模块通光孔中心；板宽与模块宽度不一致；板和模块靠胶水对位，很难装准。</p>
+<h4>要做的</h4>
+<p>同时改驱动板和激发模块：用两颗上述 M1 自攻螺钉把板固定在模块上并完成对位，取消胶接；LED 对准通光孔；板外形与模块匹配；腔体做到完全遮挡外部光线。电路功能不变。</p>
+<h4>装配约定</h4>
+<ul>
+<li>板的 B 面（背面）贴在模块最低的平面上。板坐标（KiCad，x 向右、y 向下）与模块坐标的方向关系固定为：板 x 增大对应模块 −x，板 y 增大对应模块 −y。板相对模块的平移不预先给定，由两颗螺钉的轴线确定。
+</li>
+<li>螺钉从板的正面（F 面）穿过板，旋进模块。
+</li>
+<li>模块在 z ≥ −1.5 mm 的部分是与 Miniscope 主体配合的接口，形状不得改动。只能改 z &lt; −1.5 的部分。
+</li>
+<li>两片滤光片沿模块 x 方向并排放在腔里，拼缝沿模块 y 方向并穿过通光孔轴线；每颗 LED 对应一片滤光片。
+</li>
+</ul>
+<h4>设计要求</h4>
+<p>下列要求就是验收内容。数值容差只用于计算比较。</p>
+<ol>
+<li>交付。<code>build.py</code> 重建出的 STEP 里只有一个顶层子件，标签为 <code>module</code>，是一个通过 OCC BRepCheck 的实体，坐标系与 <code>input/module_before.step</code> 相同。板文件仍是 <code>pcb/MS_v4_ETL_LED_Driver.kicad_pcb</code>，板框为单一闭合外形。
+</li>
+<li>主体接口不变。模块 z ≥ −1.5 的部分与 <code>module_before.step</code> 一致（逐点偏差不超过 0.02 mm，合计不超过 0.2 mm³）；在改前件外形以外的这一区域新增材料也算改动。
+</li>
+<li>滤光片腔。滤光片为 Chroma 定制切片 4×4×1 mm（Miniscope wiki Parts-List / Part-Procurement）；厂家未公开外形公差，本题按标称尺寸判，与单色 v4 的 4.0×4.0 槽、双色 v1 的 8.0×4.0 槽做法一致。两片标称 4.00 × 4.00 × 1.00 mm 的滤光片以通光孔轴线为中心并排，要能从腔口一直放到座面：在这 8.00 × 4.00 mm 范围内，从模块最低面到座面整段都不能有材料（允许零间隙，四个角也算）；滤光片靠在腔顶的平面上（座面高差不超过 0.02 mm）；座面离模块最低面的高度至少等于 LED 高 0.66 mm（LUXEON Z 厂家模型）+ 滤光片厚 1.0 mm（滤光片可以贴着 LED，零间隙即可）；座面以上通光孔保持畅通：以光轴为中心、半径 1.45 mm（Ø2.90，比 Ø3 孔小 0.05）的圆内，从座面到模块顶的任一高度都不能有材料。
+</li>
+<li>模块上的螺钉孔。模块最低面上除腔口外恰有两个螺钉孔。孔径在螺钉伸入段内量，0.70–0.88 mm 都能用（塑料用自攻螺钉的底孔推荐 0.70 d–0.88 d，d = 1.0 mm，按 EJOT Type-PT 底孔表；本模块材料未定，取各塑料的范围）；入口 0.3 mm 以内允许倒角，不计入孔径。螺钉伸入模块的长度 = 3.0 mm − 板厚；孔深至少为伸入长度（或通孔），孔深按螺钉尖能到的深度计：到这个深度为止，孔轴周围直径 0.424 mm（厂家模型的螺钉尖端直径）以内不能有材料，沿轴的细孔不算通孔；整个伸入段内，孔周 0.3 mm 都是实体材料（每个高度 24 个方向中至少 90%）；螺钉尖不得进入 z ≥ −1.5 的接口区。
+</li>
+<li>同轴定位。板上恰有两个不带网络、钻孔直径 1.0–1.2 mm 的螺钉孔，按上面的装配约定能与模块的两个螺钉孔同轴，每个孔的轴线偏差不超过 0.05 mm。
+</li>
+<li>螺钉头座。每个螺钉头（直径 1.875 mm）完整落在板上；螺钉头范围内，正面没有带网络的焊盘，也没有其他正面器件的外形（贴边、零间隙算过）。
+</li>
+<li>LED 对光轴。两颗 LUXEON Z（封装名含 <code>LXZ1</code>，1.3 × 1.7 mm）都在 B 面。每颗中心落在通光孔（Ø3）内，即离轴线不超过 1.5 mm；两颗分居拼缝两侧，每颗封装越过拼缝不超过 0.1 mm。
+</li>
+<li>遮光与贴合。腔体从模块最低面到滤光片座面四周封闭：这一段任一高度的截面上，腔口都必须是封闭的内环，侧壁和贴合面上不能有通向外部的窗口或槽。腔口外扩 0.1 mm 的遮光边整圈落在板上，这个范围内没有任何钻孔（过孔除外）和板框开孔；模块最低面下方（贴合面）不压任何 B 面器件；腔内除两颗 LED 外不放其他器件，两颗 LED 的外形完整在腔口内。器件外形按封装 courtyard 的外接矩形计（没有 courtyard 用 Fab 层，再没有用焊盘）。模块最低面是平的贴合面，面积至少能托住两颗螺钉头下的支承环（按最大允许孔径算，2 × π × (0.9375² − 0.44²) ≈ 4.31 mm²）。
+</li>
+<li>外形匹配（不作验收要求，只记录，不计分）。判分记录未盖住的贴合面积（模块贴合面内缩 0.05 mm 后伸出板外的部分）和板超出模块侧面、+y 端面的距离（小于 0.6 mm 的内凹过渡视为填平；J10 所在的排线舌片，即改前板上主边 x = 13.284 以左、y 15.28–19.78 的部分，以及模块下方即 y 小于模块最低面范围的板，都不计）。遮光由第 8 条判，定位由第 5 条判。
+</li>
+<li>网表不变。改前板上所有器件保留（J1 这个单独的 GND 焊盘可删，若保留须仍接 GND），焊盘之间的连接关系、各器件封装不变，不新增带网络焊盘的器件。阻值等文字字段不判。
+</li>
+<li>DRC 不退化。判分把板重存为 KiCad 10 格式，配冻结的规则文件、重新灌铜后跑 DRC：未连接 0；短路、间距、铜到板边、孔间距、孔到孔、走线交叉、courtyard 重叠均为 0；阻焊桥不多于 2。冻结规则沿用板上原有的网类（间距与线宽 0.0889 mm、过孔 0.45/0.2 mm），并设铜到板边 0.10 mm、孔间距 0.2 mm、孔到孔 0.2 mm。工作区里的 <code>.kicad_pro</code>、<code>.kicad_dru</code> 不参与判分。
+</li>
+<li>接口与工艺。6 层、板厚 0.8 mm 不变。J10 与 H1 是与其他板相连的柔性排线焊盘，位置、角度、所在面和各焊盘位置都不得改动（0.02 mm、0.1°）。
+</li>
+</ol>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<p>好的做法（不做也不算错，做了加分）：</p>
+<ul>
+<li>模块螺钉孔的孔径沿用本项目机加件对这种 M1 自攻螺钉的现有做法（以 <code>input/reference_v4_*.step</code> 实测为准）。
+</li>
+<li>孔周壁厚也参照同类接头的做法，比验收下限 0.3 mm 厚得多（本项目单色 v4.2 激发模块约 0.625 mm）。
+</li>
+<li>孔比螺钉伸入长度再深一些（本项目同类接头多出 0.3 mm）。
+</li>
+<li>模块最低面的贴合面积做大（本项目单色 v4.2 激发模块约 25 mm²）。
+</li>
+<li>两颗 LED 尽量对称地贴近光轴（封装宽度 1.30 mm，各自离轴不超过 0.65 mm 为佳）。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>交付</h4>
+<ul>
+<li><code>pcb/MS_v4_ETL_LED_Driver.kicad_pcb</code>：改好的原生 KiCad 板（KiCad 10 格式可以），完成布线和灌铜。可以用任何可用的自动布线工具，再手工修整。
+</li>
+<li><code>build.py</code>：调用方式 <code>python build.py --output /absolute/path/part.step</code>，读取本工作区 <code>input/</code>，用 build123d 或 OCP 建模，写出上述 STEP。把关键尺寸（贴合面高度、腔体尺寸、螺钉孔位置与孔径、耳部尺寸等）写成具名参数。初始 <code>build.py</code> 只导出改前模块，不满足要求。
+</li>
+</ul>
+<p>验收在隔离环境里重新执行 <code>build.py</code>，不读取预先放好的 STEP；执行时只能读本工作区和 Python/CAD 运行库，输出只能写到指定目录，网络和派生进程关闭，限时 90 秒。板文件单独复制出来读取。</p>
+<p>本题检查名义几何、装配关系和原生板文件，不评价：机加内角的刀具半径、螺钉拉拔力与材料强度、滤光片实际外形公差（按标称判）、除 LED 外元件的真实高度、过孔透光、光学效率与串色、EWL 柔性板的实际对位、模块与主体其他零件的整机干涉。</p></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">mid</span><span class="sub">qly 11-27："这一批确实不能当难题了，大家都能通过算什么难题"。按 11-27 实测改档（difficulty_postmortem/per_task.json，Opus 9/10、Sonnet 中档 6/6、难题 5/8）。改前：hard</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">12 项 / 18+3 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>两侧都改。PCB：6 层 0.8 mm 驱动板改板框、加两个 M1 螺钉孔、重新布线灌铜，J10/H1 和网表不动。模块：只改 z &lt; −1.5 的滤光片腔、两个 M1 自攻导孔和贴合面；z ≥ −1.5 的主体接口不变。交付原生 .kicad_pcb 和 build.py。</p><h3>必过项（critical）</h3><p class="muted">12 项 critical：C0–C8 与 P1–P3；C9（板外形对齐）只记录。判分在隔离沙箱重新执行 build.py 导出唯一 module 实体，板文件单独复制出来读：网表、DRC（重存 KiCad 10、冻结规则、重灌铜）和接口位置都从原生文件算。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0</td><td>交付齐全：module 唯一、板框闭合</td></tr><tr><td class="id">C1</td><td>module 为单一有效实体</td></tr><tr><td class="id">C2</td><td>z ≥ −1.5 的主体接口不变</td></tr><tr><td class="id">C3</td><td>双滤光片腔、座面平、通光孔畅通</td></tr><tr><td class="id">C4</td><td>两个 M1 自攻导孔：孔径、深度、孔壁</td></tr><tr><td class="id">C5</td><td>两颗螺钉同轴定位板与模块</td></tr><tr><td class="id">C6</td><td>螺钉头座、头下无铜无件、旋合长度</td></tr><tr><td class="id">C7</td><td>两颗 LED 对光轴且分居拼缝两侧</td></tr><tr><td class="id">C8</td><td>腔体遮光、板盖住腔口、贴合面无件</td></tr><tr><td class="id">P1</td><td>网表与器件不变（J1 可删）</td></tr><tr><td class="id">P2</td><td>DRC 不退化（冻结规则、重灌铜）</td></tr><tr><td class="id">P3</td><td>6 层 0.8 mm 不变、J10/H1 不动</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项来自 11-30 逐题计划，本题适用 18 项：PCB 13 项（PB01–PB04、PB07–PB09、PB11–PB14、PB17、PB18）加 CAD 5 项（CB02、CB05、CB06、CB07、CB09）。专项 3 项：S1 孔深余量 0.3 mm、S2 贴合面积 25.048 mm²、S3 两颗 LED 最大离轴 0.65 mm。旧 W1–W5 权重只作历史；W1 并入 CB05、W2 并入 CB02、W3–W5 对应 S1–S3。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">PB01</td><td>绕路</td><td>题面要求完成布线和灌铜，会在现有板上新布线。</td></tr><tr><td class="id">PB02</td><td>过孔数</td><td>新布线会打过孔。</td></tr><tr><td class="id">PB03</td><td>45° 与锯齿</td><td>新布线的 45°/锯齿属于新线卫生。</td></tr><tr><td class="id">PB04</td><td>铜皮卫生和其他新增 DRC 警告</td><td>板子被改动，题面要求 DRC 不退化（未连接/短路/间距/铜到板边/孔距/走线交叉/courtyard）。</td></tr><tr><td class="id">PB07</td><td>盘中孔</td><td>新布线的过孔要检查是否打到 SMD 焊盘。</td></tr><tr><td class="id">PB08</td><td>过孔贴焊盘</td><td>新打的过孔要检查离 SMD 焊盘的阻焊坝。</td></tr><tr><td class="id">PB09</td><td>锐角</td><td>新布线要检查同网锐角和进焊盘夹角。</td></tr><tr><td class="id">PB11</td><td>钻孔间距</td><td>板上有新螺钉孔，冻结规则要求孔间距/孔到孔 0.2 mm。</td></tr><tr><td class="id">PB12</td><td>过孔类型</td><td>6 层板且新打过孔，应只用板上已有的过孔类型。</td></tr><tr><td class="id">PB13</td><td>铜到板边</td><td>板框和铜都会改，冻结规则设铜到板边 0.10 mm。</td></tr><tr><td class="id">PB14</td><td>电源线宽</td><td>驱动板会新布电源/驱动线，应按原板电源轨线宽。</td></tr><tr><td class="id">PB17</td><td>平面层</td><td>6 层板，In1 GND、In4 +3V3 单网铺铜过半（inputs/board_facts.json）</td></tr><tr><td class="id">PB18</td><td>尺寸一致</td><td>新布线的线宽/过孔尺寸应与同网/同网类已有的一致。</td></tr><tr><td class="id">CB02</td><td>壁厚余量</td><td>CNC 机加塑料件，孔周壁厚是 W2。</td></tr><tr><td class="id">CB05</td><td>螺钉孔和螺纹孔</td><td>模块上有 M1 自攻螺钉导孔（底孔），题面给出 0.70–0.88 的标准范围。</td></tr><tr><td class="id">CB06</td><td>几何卫生</td><td>交付 module 实体，要求通过 OCC BRepCheck 且为一个实体。</td></tr><tr><td class="id">CB07</td><td>关键尺寸参数化</td><td>交付 build.py（build123d/OCP），要求把关键尺寸写成具名参数。</td></tr><tr><td class="id">CB09</td><td>配合与运动间隙</td><td>CNC 工艺，板-模块贴合面、滤光片腔、螺钉孔都有配合关系。</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W3→S1</td><td>孔深超出螺钉伸入长度的余量，取最差孔（通孔按满分）</td><td>0.3 mm</td><td>THRESHOLD_SOURCES.json: constants id=pilot_extra_depth（preferred 0.3, upstream）</td></tr><tr><td class="id">W4→S2</td><td>模块最低面与板贴合的平面面积，衡量是否接近上游 v4.2 的 25.048 mm²</td><td>25.048 mm²</td><td>THRESHOLD_SOURCES.json: constants id=mating_area_preferred（25.048, upstream）</td></tr><tr><td class="id">W5→S3</td><td>两颗 LED 各自离通光孔轴线的距离取最大值，衡量 LED 是否靠近光轴</td><td>0.65 mm</td><td>THRESHOLD_SOURCES.json: constants id=led_max_axis_distance_taste（preferred 0.65, datasheet；零分点 1.5）</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>一次可比试做：Opus 的 opus1，默认题面，50 次工具调用、约 33 分钟，必过 12/12、总分 99.765。盘上另有两次旧版试做（8f2319a6、6c0cd7a0），11-25 重判分别为 94.542 通过和 0 分挂 C4；题面早于 11-26b，未计入可比。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Opus</b><br><span class="muted">opus1</span></td><td>2026-11-27</td><td><span class="chip good">通过</span></td><td>12/12</td><td>19.77/20</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Opus · opus1</b>：Opus，默认题面，50 次工具调用、约 1989 秒，必过 12/12，品味 19.765/20，总分 99.765。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>旧 C7 的 LED 中点容差 0.15 mm 误拒能用的设计</b><span class="chip">判分器误判（已修）</span></div><p>f_led_offset 的两颗 LED 中点偏 0.2102 mm，但两颗分别离轴 0.6553 和 0.8057 mm，都在 Ø3 通光孔内；旧判据只挂中点。11-26 把中点从必过移除，新增品味项 W5（最大离轴距离）。</p><p class="src">证据：data/continuation_20261120/cad_common_weighted_20261123/REPORT.md 第 7 节；data/batch_b_20261113/tasks/639ef570/prototype/FIX_REPORT.md</p></li><li><div class="eh"><b>LED 越拼缝 0.1 mm 是裁量值，LUXEON Z 的 LES 尺寸没有抓到</b><span class="chip">题包问题（未决）</span></div><p>官方 DS120 的 LES 边长在本沙箱抓不到，0.1 mm 按兜底条款保留并标裁量值。复核给的两个参考数是 (1.30−1.0)/2=0.15 和 0.1；0.1 比 0.15 严 0.05 mm，题面没写出处。</p><p class="src">证据：data/batch_b_20261113/tasks/639ef570/prototype/FIX_REPORT.md 的 11-26 小修</p></li><li><div class="eh"><b>C7 曾用取整后的值比较，藏了一个 +5e-5 mm 容差</b><span class="chip">判分器误判（已修）</span></div><p>11-26b 把中心离轴和封装越缝比较改用未取整值，4 位小数只用于阅读，不再有未公开的容差。</p><p class="src">证据：data/batch_b_20261113/tasks/639ef570/prototype/FIX_REPORT.md 的 11-26b 小修</p></li><li><div class="eh"><b>C9 原来是必过项，但恒为通过或 not_run</b><span class="chip">题包问题（已修）</span></div><p>11-25 把 C9（板盖满贴合面、板外凸）改成 required=False、scored=False，只记录；必过集变为 C0–C8 加 P1–P3。</p><p class="src">证据：data/batch_b_20261113/tasks/639ef570/prototype/FIX_REPORT.md</p></li><li><div class="eh"><b>参考解 99.635，没有满分</b><span class="chip">参考解/品味（不是模型错误）</span></div><p>必过 12/12 全过；品味丢在 W4 贴合面积 24.017 mm²，低于上游 v4.2 的 25.048 mm²。按 11-30 规则参考解不拿满分可以接受。</p><p class="src">证据：data/batch_b_20261113/tasks/639ef570/prototype/private/results_20261126_lp/reference.json；status.json</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>座面离模块最低面的高度至少等于 LED 高 0.66 mm（LUXEON Z 厂家模型）+ 滤光片厚 1.0 mm（滤光片可以贴着 LED，零间隙即可）</blockquote><p>把座面高度的计算式和两个输入量都写出来。模型不需要从 LUXEON Z 模型和滤光片厚度推出腔深，只要把 1.66 mm 代进去。</p></li><li><blockquote>在这 8.00 × 4.00 mm 范围内，从模块最低面到座面整段都不能有材料（允许零间隙，四个角也算）</blockquote><p>给出滤光片腔的准确包络 8×4 mm 和从最低面到座面的整段清空要求。腔体本来要靠两片 4×4 滤光片和通光孔自己推，这句话把它变成照尺寸挖一个方腔。</p></li><li><blockquote>孔径在螺钉伸入段内量，0.70–0.88 mm 都能用（塑料用自攻螺钉的底孔推荐 0.70 d–0.88 d，d = 1.0 mm，按 EJOT Type-PT 底孔表</blockquote><p>M1 自攻导孔的可行区间和出处都给了。模型不需要查塑料自攻底孔表，也不需要在孔径和保持力之间做取舍，在 0.70–0.88 里挑一个数即可。</p></li><li><blockquote>孔周壁厚也参照同类接头的做法，比验收下限 0.3 mm 厚得多（本项目单色 v4.2 激发模块约 0.625 mm）。</blockquote><p>把 W2 对应的优选值 0.625 mm 直接写出。孔周壁厚本来是让模型从同项目 v4.2 接头量出来的，这句话省掉了测量。</p></li><li><blockquote>两颗 LED 尽量对称地贴近光轴（封装宽度 1.30 mm，各自离轴不超过 0.65 mm 为佳）。</blockquote><p>把 S3 的优选值 0.65 mm 和 1.30 mm 封装宽度写出。模型不需要读 LXZ1 手册的光学中心，也知道往 0.65 mm 靠。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>板相对模块的平移不预先给定，由两颗螺钉的轴线确定。</blockquote><p>两个孔只能定一条轴线，平移还剩一个沿轴线的翻转自由度：板孔与模块孔有两种配对，两种放置相差 180°。题面没有说哪颗板孔对哪颗模块孔，而板上有 J10 舌片，放置不同结果不同。</p></li><li><blockquote>腔体从模块最低面到滤光片座面四周封闭：这一段任一高度的截面上，腔口都必须是封闭的内环</blockquote><p>封闭的内环容易读成腔口要封死，但滤光片又必须从腔口放进去。题面实际指的是侧壁绕成一圈、最低面留开口；两种读法会导致完全不同的腔体。</p></li><li><blockquote>整个伸入段内，孔周 0.3 mm 都是实体材料（每个高度 24 个方向中至少 90%）</blockquote><p>24 个方向的 90% 是 21.6，取 21 还是 22 没有写；每个高度的取样步长、入口 0.3 mm 倒角段算不算也没有写。判分器按自己的实现取整。</p></li><li><blockquote>两颗分居拼缝两侧，每颗封装越过拼缝不超过 0.1 mm。</blockquote><p>封装指本体、courtyard 还是焊盘没有写死。第 8 条明确说器件外形按 courtyard 外接矩形计，第 7 条却只写封装；0.1 mm 本身也是裁量值。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把滤光片腔的 8×4 mm 包络、座面高度 1.66 mm、导孔 0.70–0.88 mm、通光半径 1.45 mm、LED 离轴 1.5 mm、DRC 规则和接口容差都写全了。对可复现判分是好事，对能力区分偏弱：模型主要在照单挖腔、打孔和布线，查手册和从单色 v4 推尺寸的部分被提前做完。建议把尺寸来源和取值移到 materials，题面只留功能需求和可行区间。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，5 条覆盖旧 W1–W5；11-30 计划把 W1/W2 并入基础 CB05/CB02，W3–W5 变成专项 S1–S3。strip 后能得到无提示版；有提示版把 0.625 mm、25 mm²、0.65 mm 这些优选值写出，专项基本没有留判断空间。</p><p><b>建议保留</b></p><ul><li>板文件仍是 <code>pcb/MS_v4_ETL_LED_Driver.kicad_pcb</code>：交付路径是契约，保留能避免模型另存一份。</li><li>模块 z ≥ −1.5 的部分是接口、只能改 z &lt; −1.5：这是与主体配合的硬边界，必须写。</li><li>判分把板重存为 KiCad 10、配冻结规则、重新灌铜后跑 DRC：规则集和重灌铜方式属于判分契约，保留能避免模型按工作区的 .dru 设计。</li><li>验收在隔离环境重新执行 build.py、板文件单独复制出来：说明判分读什么，避免模型交缓存 STEP 或改 input。</li></ul><p><b>建议删改</b></p><ul><li>座面离模块最低面的高度至少等于 LED 高 0.66 mm + 滤光片厚 1.0 mm → 题面只留座面高度不小于 LED 加滤光片，0.66 和 1.0 移进 materials。</li><li>在这 8.00 × 4.00 mm 范围内，从模块最低面到座面整段都不能有材料 → 改成两片 4×4 滤光片并排能放到座面，具体包络移进 materials。</li><li>孔径在螺钉伸入段内量，0.70–0.88 mm 都能用（EJOT 底孔表）→ 改成按 M1 塑料自攻螺钉底孔设计，区间和标准移进 materials。</li><li>孔周壁厚……约 0.625 mm → 只留孔周要有足够壁厚，0.625 移进 materials。</li><li>两颗 LED……各自离轴不超过 0.65 mm 为佳 → 只留尽量贴近光轴，0.65 和 1.30 mm 移进 materials。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/batch_b_20261113/tasks/639ef570/prototype/public/task.md</span><span>data/batch_b_20261113/tasks/639ef570/prototype/status.json</span><span>data/batch_b_20261113/tasks/639ef570/prototype/check.py</span><span>data/batch_b_20261113/tasks/639ef570/prototype/private/results_20261126_lp/reference.json</span><span>data/batch_b_20261113/tasks/639ef570/prototype/FIX_REPORT.md</span><span>data/continuation_20261120/cad_common_weighted_20261123/REPORT.md</span><span><a href="https://github.com/Aharoni-Lab/Miniscope-v4">https://github.com/Aharoni-Lab/Miniscope-v4</a></span></div></section>
+<nav class="pager"><a href="hp_mmm_driver_review.html"><span class="eyebrow">上一个</span><span>MMM V1 Alpha 下单前审板：修三处潜伏缺陷</span></a><a href="hp_oas_board_review.html"><span class="eyebrow">下一个</span><span>OAS v0.51 投板前审板：反接、雷达串口、I2C</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

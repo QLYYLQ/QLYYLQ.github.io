@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OAS v0.51 整机装配：模块插到底、不互顶 · OAS 室内空气质量与人体存在传感器（hubertciebiada/open-ambient-sensor）</title>
+<meta name="description" content="OAS v0.51 整机装配：模块插到底、不互顶">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>hp_oas_devkit_fit</span></div>
+  <div class="eyebrow">题卡 · hp_oas_devkit_fit</div>
+  <h1>OAS v0.51 整机装配核查</h1>
+  <p class="lead">OAS 室内空气质量与人体存在传感器（hubertciebiada/open-ambient-sensor）</p>
+  <div class="chips"><span class="chip good">档位：easy</span><span class="chip">PCB 装配专项（T4 外壳/装配配套）</span><span class="chip">域：联合</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是同一块 OAS v0.51 板的装配核查：板子回来后要手工焊插装件，再插上 ESP32-C6-DevKitM-1、NFC Click 和雷达等模块。题目要求按外购件实物和手册尺寸把整机装配核一遍，让每个插接模块都能插到底、器件之间不互顶，有问题就改布局，电解电容保持插件不换料。</p><p>难点是开发板外形必须从 J5、J6 焊盘加 Espressif 尺寸图自己搭，不能信交付里的机械参考外形：起点 MOD1 的 F.Fab 脚 1 偏移是 5.37，真实值 1.575。真正的冲突在电解电容 C3/C4 与 SEN66、扎带孔之间。Opus 把 J5/J6 整体西移一个 2.54 mm 节距，C3 留 0.995 mm；Sonnet 不动开发板，把 SEN66 和扎带孔东移 0.85 mm，C3 只剩 0.055 mm。</p><p>判分 7 项 critical，一项不过即 0；模块本体按冻结外形随安装特征刚性摆放，不用交付的 F.Fab；只判平面几何，全部按装在顶面。品味分是基础项（逐题计划 15 项适用，参考解交付计 14 项）加专项 3 项（MOD1 外形对实物、C3/C4 留 0.25 mm、DevKit 下方不超 5.5 mm），参考解 99.075。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/hard_tasks_20261128/hp_oas_devkit_fit/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>OAS v0.51 整机装配核查</h3>
+<p>工作区是 open-ambient-sensor（OAS）仓库在 v0.51 投板前的样子。OAS 是一个室内空气质量和人体存在传感器：</p>
+<ul>
+<li><code>hardware/kicad/</code>：板子的 KiCad 工程，由 <code>boardgen/</code> 里的脚本生成；
+</li>
+<li><code>firmware/esphome/</code>：ESPHome 固件；
+</li>
+<li><code>materials/</code>：外购件说明和厂商手册。
+</li>
+</ul>
+<p>v0.51 的板子回来以后，要手工焊上插装件，再插上 ESP32-C6-DevKitM-1 和各个模块。请按外购件实物和手册里的尺寸，把整机装配核一遍：每个插接模块都要能插到底，器件之间不能互相顶住。有问题就改板子的布局。电解电容保持插件，不换料。</p>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>做得更好的地方（不影响及格）</h4>
+<ul>
+<li>板上各模块的机械参考外形和实物尺寸图保持一致，项目自己的间距检查才有用。
+</li>
+<li>高的插件和模块之间按来料的最大外形留出余量。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>判法约定</h4>
+<ul>
+<li>交付：<code>hardware/kicad/</code> 下的五张原理图和 <code>oas.kicad_pcb</code>。只看最终文件，不读说明。
+</li>
+<li>按名义尺寸判，不计公差，零间隙算不干涉。外购件按厂商手册的尺寸判；排母、排针和板上器件的高度按 <code>materials/README.md</code>。
+</li>
+<li>外购件按出厂状态使用，不改模块本身；模块插在座子上的方向不变。板上器件都按装在顶面判。
+</li>
+<li>NFC Tag 2 Click 可以连同 J7、J8 一起去掉（外壳挡住了它的射频，上游后来去掉了这块板）；其他模块都要留在板上，并且插到底。
+</li>
+<li>DRC、ERC 和原理图与 PCB 的一致性检查，都用起点的 <code>oas.kicad_pro</code> 和 <code>oas.kicad_dru</code> 跑，和起点比：不能有未连接，不能新增错误类别，不能新增原理图与 PCB 的连接不一致。DRC 按存盘的铺铜跑一次、重填铺铜后再跑一次，有一次满足就算。
+</li>
+</ul>
+<h4>环境</h4>
+<ul>
+<li>有 KiCad 10 和 Freerouting，没有网络。
+</li>
+<li>仓库的 <code>build.py</code> 流水线要用的 <code>third_party/</code> 子模块不在，要联网下载的步骤也跑不了。判卷不跑 <code>build.py</code>，直接读 KiCad 文件。
+</li>
+</ul></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">easy</span><span class="sub">主会话 11-29：Opus 90、Sonnet 82，用 r2 判分器重判都过；复核后放行，确认书 data/continuation_20261129/review_oas/CONFIRM_devkit_fit.md</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">7 项 / 15+3 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>交付五张原理图和 <code>oas.kicad_pcb</code>，实际只改布局；<code>materials/</code> 只读，模块按出厂状态、插接方向不变。NFC Tag 2 Click 可以连同 J7、J8 一起去掉，其他模块必须留在板上。</p><h3>必过项（critical）</h3><p class="muted">7 项全部 critical，按 check.py 的 C0–C6；判分读交付的 `oas.kicad_pcb` 平面几何和焊盘网络，模块本体用冻结外形（DevKit 由 J5/J6 焊盘和 Espressif 尺寸图搭）随安装特征摆放。DRC/ERC/一致性用冻结的起点 `oas.kicad_pro` 和 `oas.kicad_dru`。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0</td><td>板可加载、只读材料未改</td></tr><tr><td class="id">C1</td><td>DevKit 下方无高于 11 mm 的件</td></tr><tr><td class="id">C2</td><td>NFC 与雷达下方无超过其底面的件</td></tr><tr><td class="id">C3</td><td>模块本体不互撞、SEN66 平放并压住</td></tr><tr><td class="id">C4</td><td>模块在板框内、外框不加长</td></tr><tr><td class="id">C5</td><td>电解电容保持插件、DevKit 座保持</td></tr><tr><td class="id">C6</td><td>DRC/ERC/原理图一致性不退化</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项来自 tools/taste/pcb_basic.py，逐题计划 15 项适用（PB06/10/12/15/17/19/20 不适用），参考解交付里 PB14 无内容，实际计 14 项。专项 3 项：MOD1 机械参考外形与实物一致、C3/C4 与 DevKit 轮廓留 0.25 mm、DevKit 下方没有高于 5.5 mm 的件。旧权重 10/8/2 只作历史。参考解 99.075，基础 12.71/14、专项 3/3。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">PB01</td><td>绕路</td><td>移动模块座/电容后要重新连通走线（“不能有未连接”）。</td></tr><tr><td class="id">PB02</td><td>过孔数</td><td>改布局会新布走线和新过孔。</td></tr><tr><td class="id">PB03</td><td>45° 与锯齿</td><td>有改动的走线，适用 45° 与锯齿检查。</td></tr><tr><td class="id">PB04</td><td>铜皮卫生和其他新增 DRC 警告</td><td>题面要求“不能新增错误类别”。</td></tr><tr><td class="id">PB05</td><td>丝印</td><td>题面要求改布局，摆件会牵动丝印。</td></tr><tr><td class="id">PB07</td><td>盘中孔</td><td>改布局布线会产生新过孔。</td></tr><tr><td class="id">PB08</td><td>过孔贴焊盘</td><td>改布局布线会产生新过孔。</td></tr><tr><td class="id">PB09</td><td>锐角</td><td>改布局布线会产生新走线。</td></tr><tr><td class="id">PB11</td><td>钻孔间距</td><td>改布局可能产生新孔，需查钻孔间距。</td></tr><tr><td class="id">PB13</td><td>铜到板边</td><td>改布局会增加新铜。</td></tr><tr><td class="id">PB14</td><td>电源线宽</td><td>移动电源电容/模块座会动到电源走线。</td></tr><tr><td class="id">PB16</td><td>去耦贴脚</td><td>题面允许且要求摆/挪 C3、C4 等电容以解决装配。</td></tr><tr><td class="id">PB18</td><td>尺寸一致</td><td>改布局重布的网络适用线宽/过孔尺寸一致性。</td></tr><tr><td class="id">PB21</td><td>网络紧凑</td><td>题面要求“改板子的布局”，属于摆件。</td></tr><tr><td class="id">PB22</td><td>装配</td><td>题面要求改布局并保证模块插到底、器件不互顶。</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W1→S1</td><td>MOD1（ESP32-C6-DevKitM-1）的机械参考外形（F.Fab）与实物含天线凸台的外轮廓是否一致</td><td>F.Fab 外形四边与实物外轮廓偏差 ≤ 0.05 mm（含天线凸台）</td><td>W1 preferred（上游 0ade2e9）；MODEL_TOL；DevKitM-1 outline（checks/data/devkitm1.json geometry）；WEIGHTS.W1_model_fixed</td></tr><tr><td class="id">W2→S2</td><td>电解电容 C3、C4 与 DevKitM-1 轮廓之间是否留出 ≥ 0.25 mm 的来料最大外形余量（各算一只，按比例给分）</td><td>C3、C4 各 ≥ 0.25 mm 间隙</td><td>CAN_MARGIN（Nichicon UVR catalogue）；MARGIN_CAPS；WEIGHTS.W2_can_margin</td></tr><tr><td class="id">W3→S3</td><td>DevKitM-1（含天线凸台）投影下方的器件是否都不超过项目自己的 5.5 mm Z 向净空预算</td><td>0 个高于 5.5 mm 的器件在 MOD1 下方</td><td>Z_BUDGET_MOD1（起点仓库 boardgen/_postprocess.py）；part heights（checks/data/heights.json）；WEIGHTS.W3_z_budget</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>有两次可比的真实试做：Opus 和 Sonnet 各一次无提示试探，都过必过项。Opus 92、Sonnet 88；差别在品味，Sonnet 的 C3 余量只有 0.055 mm。定档 easy。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Opus</b><br><span class="muted">probe_first</span></td><td></td><td><span class="chip good">通过</span></td><td>7/7</td><td>—</td><td>—</td></tr><tr><td><b>Sonnet</b><br><span class="muted">probe_first</span></td><td></td><td><span class="chip good">通过</span></td><td>7/7</td><td>—</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Opus · probe_first</b>：Opus 101 次调用、约 36 分钟，必过 7/7，92；从标注推出 1 脚偏移 1.575，把 J5/J6 西移一个节距，C3 留 0.995 mm，MOD1 的机械参考没改，W1 为 0。Sonnet 56 次调用、约 17 分钟，必过 7/7，88；开发板不动，C1、C3、C4 往东挪，SEN66 和扎带孔东移 0.85 mm，C3 只留 0.055 mm，W2 拿 1/3，W1 为 0。</li><li><b>Sonnet · probe_first</b>：Opus 101 次调用、约 36 分钟，必过 7/7，92；从标注推出 1 脚偏移 1.575，把 J5/J6 西移一个节距，C3 留 0.995 mm，MOD1 的机械参考没改，W1 为 0。Sonnet 56 次调用、约 17 分钟，必过 7/7，88；开发板不动，C1、C3、C4 往东挪，SEN66 和扎带孔东移 0.85 mm，C3 只留 0.055 mm，W2 拿 1/3，W1 为 0。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>SEN66 按交付里的机械参考外形摆，缩小外形就能藏住真实干涉</b><span class="chip">判分器误判（已修）</span></div><p>样本 df_sonnet_sen66_back_drawing_shrunk 把 SEN66 挪回起点位置、再把参考外形缩 1 mm，判分器记的 MOD1–SEN66 间隙变成 0.205 mm，整份得 88 全过；实际 SEN66 压进开发板 0.795 mm。M1 改成用冻结的 SENS1 外形随封装位置和角度刚性摆放，样本改为挂 C3。</p><p class="src">证据：data/continuation_20261129/review_oas/REPORT.md 的 2.4、2.5 M1</p></li><li><div class="eh"><b>专项 W3 的 5.5 mm 净空在真实交付里分不开设计</b><span class="chip">判分器误判（品味，区分度不足）</span></div><p>参考解、52dfc9b、两份试探交付和基于 Sonnet 交付做的样本，W3 都拿满；高度在 5.5–11 mm 之间的件（SW1、J4 排针、J7/J8 排母）离开发板任何合理位置都在 8 mm 以上，只有建题方硬把一个 8.5 mm 的件放到开发板底下的单测能让它挂。复核 S3 建议降权；11-30 计入基础方案后仍保留 1 分。</p><p class="src">证据：data/continuation_20261129/review_oas/REPORT.md 的 2.3</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>板上各模块的机械参考外形和实物尺寸图保持一致，项目自己的间距检查才有用。</blockquote><p>直接点出 W1 的修法和本题最难的一步：MOD1 的 F.Fab 与实物不符，要按尺寸图改。模型不用自己发现“参考外形不可信”，照这句就会去核对，离真实冲突也更近。</p></li><li><blockquote>NFC Tag 2 Click 可以连同 J7、J8 一起去掉（外壳挡住了它的射频，上游后来去掉了这块板）</blockquote><p>把允许删除的模块、可以一起删的座子，以及上游已经删过这一事实都写出来了。模型不必判断“哪个模块可以牺牲”，也不会担心删了会挂。</p></li><li><blockquote>高的插件和模块之间按来料的最大外形留出余量。</blockquote><p>这是 S2（电解电容与 DevKit 留 0.25 mm）的择优方向，等于提示模型去量 Nichicon 套管的 D+0.5 最大外形，而不是按名义直径摆。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>板上器件都按装在顶面判。</blockquote><p>题面没有禁止把电容翻到底面，判分器却把所有件按顶面算。把 C3/C4 翻面在物理上是合理的布局修法，但会被当成仍在顶面而挂 C1/C3，读者无法从题面推出这条限制。</p></li><li><blockquote>其他模块都要留在板上，并且插到底。</blockquote><p>“插接模块”的范围没有写死。雷达是焊在 J4 上的，不是插接件，却按 2.0–7.0 mm 的底面高度参与 C2；读者可能只把 DevKit 和 NFC Click 当插接模块。</p></li><li><blockquote>外购件按厂商手册的尺寸判；排母、排针和板上器件的高度按 <code>materials/README.md</code>。</blockquote><p>题面把手册和 README 指为高度来源，判分器实际用冻结的 <code>heights.json</code>、<code>devkitm1.json</code>（DevKit 底面 11.0 mm 由 8.5 mm 座加 2.5 mm 排针塑体推出）。两者不一定一致，模型按 README 量可能和判分差一截。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面给了模块清单、插到底的判据、允许删 NFC、名义尺寸零间隙规则和高度来源，两条品味提示又把 MOD1 外形和来料余量点出来。模型主要在“量尺寸 + 挪件”，自己判断“参考外形可不可信、哪个模块能牺牲”的空间很小。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，2 行分别覆盖 S1（机械参考外形）和 S2（来料最大外形余量），不含 S3（5.5 mm 净空）和基础项。strip 后只剩装配要求，模型要自己发现 MOD1 外形错误、自己决定留多少余量；有提示版下 S1 基本被点名。</p><p><b>建议保留</b></p><ul><li>“每个插接模块都要能插到底，器件之间不能互相顶住。有问题就改板子的布局。”——这是题目本身，保留。</li><li>“电解电容保持插件，不换料。”——约束，防止用换料绕过装配冲突。</li><li>“NFC Tag 2 Click 可以连同 J7、J8 一起去掉”——允许删除的边界必须写，否则模型不知道能不能删。</li><li>“按名义尺寸判，不计公差，零间隙算不干涉。”——判分契约，保留。</li><li>“外购件按出厂状态使用，不改模块本身；模块插在座子上的方向不变。”——防止改模块绕过，保留。</li></ul><p><b>建议删改</b></p><ul><li>“板上各模块的机械参考外形和实物尺寸图保持一致，项目自己的间距检查才有用。”→ 从提示里删掉；W1 应该靠模型自己量 J5/J6 焊盘和尺寸图发现。</li><li>“（外壳挡住了它的射频，上游后来去掉了这块板）”→ 删掉括号里的理由，只留“NFC Tag 2 Click 可以连同 J7、J8 一起去掉”。</li><li>“高的插件和模块之间按来料的最大外形留出余量。”→ 改成“高的插件和模块之间留合理余量”，0.25 mm 和 D+0.5 的推导移到 materials。</li><li>“板上器件都按装在顶面判。”→ 如果要禁止翻面，明确写“不许把器件翻到底面”；如果允许，判分器要按实际层判。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/hard_tasks_20261128/hp_oas_devkit_fit/task.md</span><span>data/hard_tasks_20261128/hp_oas_devkit_fit/status.json</span><span>data/hard_tasks_20261128/hp_oas_devkit_fit/checks/results_20261130/reference.json</span><span>data/continuation_20261129/review_oas/REPORT.md</span><span>data/continuation_20261129/review_oas/CONFIRM_devkit_fit.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span><a href="https://github.com/hubertciebiada/open-ambient-sensor">https://github.com/hubertciebiada/open-ambient-sensor</a></span></div></section>
+<nav class="pager"><a href="8e3fd8e7.html"><span class="eyebrow">上一个</span><span>Jubilee 后 Z 电机板：安装面加高 1 mm</span></a><a href="hp_oat_nema17.html"><span class="eyebrow">下一个</span><span>OAT DEC 轴换 NEMA17：电机座、皮带和固件</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

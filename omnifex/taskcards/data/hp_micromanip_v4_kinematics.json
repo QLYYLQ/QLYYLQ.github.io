@@ -1,0 +1,515 @@
+{
+ "id": "hp_micromanip_v4_kinematics",
+ "package": "data/hard_tasks_20261128/hp_micromanip_v4_kinematics",
+ "title": "Open Micro-Manipulator: firmware kinematics and hw_config brought in line with the v4 mechanics",
+ "project": "Open Micro-Manipulator 三轴微操作台（0x23/MicroManipulatorStepper）",
+ "short": "MicroManipulator v4：固件运动学跟上机械",
+ "kind": "联合题（CAD 只读 + 固件常量）· 耦合 · 上游修复（v3→v4）",
+ "line": "mid",
+ "line_basis": "主会话 11-28：用最终无提示题面 r3a 复测，Opus 87.7 过（自己从 CAD 草图和碰撞扫描推出止挡），Sonnet 0（试探版题面）。确认 mid",
+ "domain": "联合",
+ "joint_type": "CAD read-only -> firmware constants (mechanics-to-code consistency)",
+ "operator": null,
+ "summary": [
+  "题源是 Open Micro-Manipulator 的真实升级：机械从 v3 换成 v4 球关节连杆，控制器换 Pico 2 和 1.8° 步进电机，固件还按 v3 的几何和常量跑。要求只改固件，让运动学和 hw_config 与 v4 CAD 一致，CAD 和 PCB 只读。",
+  "难点是从 FreeCAD 导出的 STEP 反推中性位姿、止挡行程和关节零位：零位在止挡处，回零回退 1.8° 是另一种读法；还要把校准范围压到行程以内、对极数改成 50，并让正解/反解在 ±8 mm 内与 CAD 对上。",
+  "判分 11 项 critical：只读材料、宿主机编译、接口符号、正解/反解/闭环、目标宏版一致、对极数、校准范围、无内联汇编。另 1 项固件基础品味和 4 项专项（校准跨度、中性位姿闭合、编码器表跟 hw_config、编译期守卫）。"
+ ],
+ "change_surface": "只改 firmware/MotionControllerRP/ 下的运动学和配置；construction/、electronics/、materials/ 和题面只读，接口名和配置常量名不变。",
+ "prompt": "# Open Micro-Manipulator：固件跟上 v4 机械\n\n这是一台开源的三轴微操作台：三个步进电机各带一个摇臂，经连杆推动末端执行器（EE），并联结构；控制器是一块 Pico 板，固件在 `firmware/MotionControllerRP/`，经 USB 串口收 G-code。\n\n机械已经换成 v4 的球关节连杆，CAD 在 `construction/micro_manipulator/`（FreeCAD 工程）。控制器还在跑照 v3 机械写的固件，装到 v4 上以后，若干姿态下位置不对。v4 同时换了 Raspberry Pi Pico 2 和 1.8° 步进电机；控制板和编码器的接线不变。\n\n请把固件改到和 v4 的机械、硬件一致。\n\n## 判分约定\n\n- 交付：直接改 `firmware/MotionControllerRP/` 下的文件。`construction/`、`electronics/`、`materials/` 和本文件只读，不改 CAD 和 PCB。\n- 坐标系的原点在 v4 CAD 装配里 EE 所在的中性位姿，轴向和 CAD 的基座坐标系相同。关节角的含义沿用固件现有的定义。按名义几何判，不计制造公差。\n- `firmware/MotionControllerRP/src/kinematic_models/` 里的运动学代码要能脱离 Arduino 和 pico-sdk，用 C++17 在宿主机上编译。\n- 判分时在宿主机上编译交付的运动学代码和配置头文件，按固件现有的接口调用运动学、读出配置常量，这些接口和常量保持原名和原含义。判分方用自己的 `main()` 调用运动学，`kinematic_models/` 下不要定义 `main()`。还会加上 `-DARDUINO -DARDUINO_ARCH_RP2040 -DPICO_RP2350 -D__arm__ -D__thumb__ -D__ARM_ARCH_8M_MAIN__` 再编一次（宿主机上同样没有 Arduino 和 pico-sdk，只提供 Arduino-pico 为 Pico 2 定义的板级引脚宏）。两次编出来的运动学结果只允许有浮点舍入量级的差别（关节角差不超过 1e-4°，位置差不超过 1e-4 mm），配置常量必须完全一样。位置和关节角在这个原点附近 ±8 mm 的范围里比对。\n- 运动学代码只能用 `kinematic_models/` 自己的代码、`utilities/` 里的头文件（数学、常量、日志）、C++ 标准库和数学库，不读输入、不读写文件。判分时编译的运动学代码和配置头文件，连同它们包含的头文件，里面不能有内联汇编，也不能用 `#line` 指令；固件其他文件不受这条限制。\n\n<!-- taste-hints:start -->\n评分：必须项全过得 80 分，另外 20 分看品味，按有经验的工程师会偏向的做法计分。品味项只看编出来的程序跑出来的结果，不读代码和注释。好的做法（不做不算错，做了加分；括号里是分值）：\n\n- 校准范围取得尽量大，同时留出约 1° 的余量（6 分）。\n- 运动学的各个参数都从同一个装配里读：正向解代入 CAD 装配里画出的那组关节角，正好回到原点；反过来，原点的反解也正好是那组关节角（4 分）。\n- 伺服控制器在还没有校准数据时用的默认编码器换算，直接取 `hw_config.h` 里的磁铁参数，不在别处另写一份数（4 分）。\n- 校准范围一旦越界，编译期就报错（编译期断言）（6 分）。\n<!-- taste-hints:end -->\n\n## 环境\n\n- 没有 FreeCAD。`.FCStd` 是 FreeCAD 的原生文件（zip 包，里面是 `Document.xml` 和 BRep）。`materials/cad_step/` 是用 FreeCAD 1.1.4 从 `construction/micro_manipulator/` 的每个 FCStd 导出的 STEP，保留了装配结构。\n- 没有 RP2350 工具链（没有 PlatformIO 的 raspberrypi 平台，也没有能编它的 arm-none-eabi-gcc），不要求编译整个固件。宿主机上有 clang++。\n",
+ "prompt_path": "data/hard_tasks_20261128/hp_micromanip_v4_kinematics/task.md",
+ "critical": [
+  {
+   "id": "C0_read_only_unchanged",
+   "name": "只读材料逐字节不变",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C8_no_inline_assembly",
+   "name": "运动学代码无内联汇编与 #line",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C1_kinematics_builds_on_host",
+   "name": "运动学能在宿主机编过",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C9_interface_symbols",
+   "name": "只导入允许的接口与库符号",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C2_inverse_matches_cad",
+   "name": "反解对上 v4 CAD",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C3_forward_matches_cad",
+   "name": "正解对上 v4 CAD",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C4_inverse_forward_consistent",
+   "name": "反解再正解闭环",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C5_hw_config_builds_on_host",
+   "name": "配置头文件也能编过",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C10_target_macro_build_agrees",
+   "name": "目标宏版结果一致",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C6_pole_pairs_1p8_deg",
+   "name": "对极数按 1.8° 电机",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C7_calibration_range_inside_travel",
+   "name": "校准范围在行程内留余量",
+   "title": "",
+   "passed": true
+  }
+ ],
+ "critical_note": "11 项按题面判分约定设 critical；判分在宿主机用 C++17 编译交付的运动学和 hw_config，分三次独立进程跑反解、正解和闭环，另加目标宏版重编比对。不读代码文本（除汇编扫描），不调用 LLM。",
+ "taste": {
+  "basic": [
+   {
+    "id": "FB01",
+    "name": "新增编译警告",
+    "applies": true,
+    "why": "判分要在宿主机上编译交付的运动学代码和配置头文件。",
+    "points": 1
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "T1_calibration_span",
+    "name": "校准范围 CALIBRATION_RANGE 是否尽量大且相对 v4 CAD 行程保留约 1° 余量",
+    "pref": "83 deg",
+    "source": "C10（CAL_PREFERRED_DEG=83，上游 hw_config.h）；C08/C21（下界 77.8）；C07（CAD 行程 84）；S03（权重）",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "优选 83° 直接取上游 v4 固件 CALIBRATION_RANGE，是参考解自己的数（自引）。改成由 CAD 行程 84° 和 v3 的 6.2° 余量比例推出（独立先例），阶段 B 重算优选值"
+   },
+   {
+    "id": "S2",
+    "old": "T2_neutral_pose_closure",
+    "name": "运动学模型是否闭合 CAD 画出的中性位姿：CAD 中性关节角正解回到原点，原点反解回同一组关节角",
+    "pref": "闭合误差 ≤0.0001 mm 且 ≤0.001°（浮点噪声地板），两端取较小 credit",
+    "source": "C03（FLOAT32_FLOOR_MM/DEG，由浮点噪声推出）；C06（CAD 中性角 42°）；S03（权重）",
+    "source_class": "推出",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "零分点是 CAD 读数自身闭合误差，不是参考解答案。"
+   },
+   {
+    "id": "S3",
+    "old": "T4_encoder_table_follows_hw_config",
+    "name": "伺服控制器在校准数据之前的默认编码器换算表是否直接取自 hw_config.h 的磁铁参数（改参数表随之缩放）",
+    "pref": "默认编码器表斜率随 ENCODER_MAGNET_PITCH 或 ENCODER_ANGLE_TO_ROTOR_ANGLE 按同一倍率缩放（扰动 1.1×，斜率比容差 1%）",
+    "source": "items.json T4 preferred_source='无登记'；C12/C13 只是测量扰动系数与容差（sanity）",
+    "source_class": "推出",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "\"编码器表随 hw_config 常量变\"是跨文件一致性（X），优选行为是自然的\"改一处连着改\"，不需要数值出处"
+   },
+   {
+    "id": "S4",
+    "old": "T5_build_rejects_out_of_travel_range",
+    "name": "编译期守卫是否拒绝越界的 CALIBRATION_RANGE：84°（CAD 行程）与 95°（v3 值）必须编译失败，80° 合法值必须仍能编译",
+    "pref": "84° 与 95° 均触发 static_assert/#error；80° 编译通过",
+    "source": "C11（V3_CAL_RANGE_DEG=95，起点 v3 固件）；C07（TRAVEL_DEG=84，CAD）；C24（T5_IN_RANGE_DEG=80，扫描）；C21/S03",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "95 来自起点 v3，84 来自 CAD，80 来自扫描；没有取参考解的数。"
+   }
+  ],
+  "note": "基础项只有 1 项 FB01（交付的固件 .cpp 在宿主机语法编译下警告不比起始多）；专项 4 项按 11-30 计划：校准跨度、中性位姿双向闭合、默认编码器表跟随 hw_config、越界编译期报错。旧 T1/T2/T4/T5 权重 6/4/4/6 只作历史。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/hard_tasks_20261128/hp_micromanip_v4_kinematics/checks/results_20261128_r3a_mac/reference.json",
+  "score": 86.0,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0_read_only_unchanged",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C8_no_inline_assembly",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C1_kinematics_builds_on_host",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C9_interface_symbols",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2_inverse_matches_cad",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3_forward_matches_cad",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C4_inverse_forward_consistent",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5_hw_config_builds_on_host",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C10_target_macro_build_agrees",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C6_pole_pairs_1p8_deg",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C7_calibration_range_inside_travel",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "T1_calibration_span",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "T2_neutral_pose_closure",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "T4_encoder_table_follows_hw_config",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "T5_build_rejects_out_of_travel_range",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "R2_firmware_syntax_record",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "R1_builtin_led_record",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Opus",
+   "round": "probe_first",
+   "date": "",
+   "outcome": null,
+   "score": null,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 84,
+   "seconds": 1427,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 11,
+   "critical_passed": null
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "probe_first",
+   "date": "",
+   "outcome": null,
+   "score": null,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [
+    "K1",
+    "K2",
+    "H2"
+   ],
+   "tool_calls": 32,
+   "seconds": 515,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 11,
+   "critical_passed": null
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Opus",
+   "round": "final_text_reprobe",
+   "date": "",
+   "outcome": "pass",
+   "score": 87.692,
+   "passed": true,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 88,
+   "seconds": 2000,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 11,
+   "critical_passed": 11
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_hp_micromanip_v4_kinematics_r1",
+   "date": "2026-11-29",
+   "outcome": "fail",
+   "score": 0.0,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [
+    "C2_inverse_matches_cad",
+    "C3_forward_matches_cad",
+    "C7_calibration_range_inside_travel"
+   ],
+   "tool_calls": 196,
+   "steps": 158,
+   "seconds": 5120.5,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 11,
+   "critical_passed": 8
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_hp_micromanip_v4_kinematics_r2",
+   "date": "2026-11-29",
+   "outcome": "fail",
+   "score": 0.0,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [
+    "C2_inverse_matches_cad",
+    "C3_forward_matches_cad",
+    "C7_calibration_range_inside_travel"
+   ],
+   "tool_calls": 207,
+   "steps": 198,
+   "seconds": 5793.9,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 11,
+   "critical_passed": 8
+  }
+ ],
+ "trials_note": "四次可比：Opus 最终无提示题面 87.692 分通过；Sonnet 试探版 0 分，挂 C2、C3、C7；DeepSeek 两次 0 分，挂 C2、C3、C7。Opus 早期 96.5 分那次题面带“行程也不对”，证据偏弱。",
+ "trial_notes": {
+  "probe_first": "Opus 两次（84 次/1427 秒、88 次/2000 秒），Sonnet 32 次/515 秒。Sonnet 0 分，挂 C2、C3、C7；Opus 早期 96.538 分，但题面含“行程也不对”。",
+  "final_text_reprobe": "Opus 用最终 r3a 无提示题面复测，88 次调用、2000 秒，87.692 分通过；自己从 CAD 草图和碰撞扫描推出止挡。",
+  "dsc_hp_micromanip_v4_kinematics_r1": "DeepSeek 196 次调用、5121 秒，0 分，挂 C2、C3、C7。",
+  "dsc_hp_micromanip_v4_kinematics_r2": "DeepSeek 207 次调用、5794 秒，0 分，仍挂 C2、C3、C7。"
+ },
+ "errors": [
+  {
+   "what": "Sonnet 和 DeepSeek 都把零位、校准范围对不上 v4 CAD",
+   "kind": "模型能力",
+   "detail": "Sonnet 试探 0 分（C2、C3、C7），DeepSeek 两次 0 分同样三项；不是判分器误拒。Opus 自己从 CAD 草图和碰撞扫描推出止挡后通过。",
+   "evidence": "data/continuation_20261127/review_micromanip/CONFIRM.md"
+  },
+  {
+   "what": "题面“行程也不对”把 CALIBRATION_RANGE 指给了模型",
+   "kind": "题面歧义（泄漏，已修）",
+   "detail": "轨迹审查发现 Opus 和 Sonnet 都用上了这句，Opus 那次通过证据偏弱。r3a 只删掉这半句，判分器不变，C7 变成隐含要求。",
+   "evidence": "data/continuation_20261128/traj_audit/FINAL_20261128.md；data/continuation_20261127/review_micromanip/CONFIRM_r3a.md"
+  },
+  {
+   "what": "运动学探针的同一份输入里带着 IK 答案",
+   "kind": "判分器误判（已修）",
+   "detail": "rv01 的 v3 运动学原样不动，只加一个构造函数读整份输入，在只读段找令牌，用输入里自带的 CAD 关节角回答，Mac/Linux 都过、86.309 分。修法是把探针拆成三次独立运行，IK 进程里没有答案。",
+   "evidence": "data/continuation_20261127/review_micromanip/REPORT.md M1"
+  },
+  {
+   "what": "C9 把 std::vector、std::sort 等常见标准库用法判违规",
+   "kind": "判分器误判（已修）",
+   "detail": "Mac 上 std::vector、std::sort、std::cout、std::map 被拒，Linux 上 std::string、std::map 被拒，两平台还不一致。改成接受 __cxxabiv1 的 vtable/typeinfo 和 __clang_call_terminate，并按 mangled 名判 std。",
+   "evidence": "data/continuation_20261127/review_micromanip/REPORT.md M2"
+  },
+  {
+   "what": "T5 和 T4 的实现误拒合理写法",
+   "kind": "判分器误判（已修）",
+   "detail": "T5 只改第一处文本匹配，落在注释或 #if 的 v3 分支上；T4 只扰动 ENCODER_MAGNET_PITCH，按“每圈磁铁数”定义或经 RobotJoint 传参时判错。改成注释掩码后逐处改定义、T4 两种参数都扰动并走 RobotJoint 路径。",
+   "evidence": "data/continuation_20261127/review_micromanip/REPORT.md M3、M4"
+  },
+  {
+   "what": "C10 逐位比较目标宏版，atan2f/atan2 的合理写法跨平台判决不同",
+   "kind": "判分器误判（已修）",
+   "detail": "r2g 在 ARDUINO 分支用单精度 atan2f、宿主机用双精度，Mac 上 207 个 IK 结果差最后一位就挂 C10，Linux 上逐位相同。改成按 1e-4°、1e-4 mm 比较，配置常量仍精确比较；TARGET_DEFINES 补上 __arm__ 等三个宏。",
+   "evidence": "data/continuation_20261127/review_micromanip/REPORT_r2.md N1、N2"
+  },
+  {
+   "what": "双真值接受止挡外约 1.3–2.3° 的零位读法",
+   "kind": "判分器误判（已知局限）",
+   "detail": "为接受回零回退的读法加第二份真值，实际接受约 39.7–40.7°；已知的 45、46.2、37.59 等错读仍挂。确认书写进已知局限。",
+   "evidence": "data/continuation_20261127/review_micromanip/CONFIRM.md 已知局限"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "校准范围取得尽量大，同时留出约 1° 的余量（6 分）。",
+    "why": "直接给出 T1 的优选值和 1° 余量，模型不必自己从行程和回零回退推。"
+   },
+   {
+    "quote": "运动学的各个参数都从同一个装配里读",
+    "why": "直接点出 T2 的核心做法（参数同源、中性位姿双向闭合），省掉“为什么正反解要闭合”的判断。"
+   },
+   {
+    "quote": "直接取 `hw_config.h` 里的磁铁参数，不在别处另写一份数",
+    "why": "把 T4 的做法写成一句操作指令，模型只需照做，不用理解编码器换算的来源。"
+   },
+   {
+    "quote": "校准范围一旦越界，编译期就报错（编译期断言）（6 分）。",
+    "why": "把 T5 的实现手段（编译期断言）直接给出，模型不必自己想到用 static_assert 做守卫。"
+   },
+   {
+    "quote": "还会加上 `-DARDUINO -DARDUINO_ARCH_RP2040 -DPICO_RP2350",
+    "why": "把 C10 第二次编译的宏集合列出来，模型知道哪些分支会被交叉检查，也堵住了按这些宏分叉的写法。"
+   },
+   {
+    "quote": "两次编出来的运动学结果只允许有浮点舍入量级的差别",
+    "why": "把 C10 的容差口径写进题面，模型不用猜两次构建允许差多少。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "关节角的含义沿用固件现有的定义。",
+    "why": "“现有定义”有两种读法：零位在回零端止挡上，或在回零回退 1.8° 之后。判分器接受两份真值，但题面没有说这 1.8° 怎么算。"
+   },
+   {
+    "quote": "坐标系的原点在 v4 CAD 装配里 EE 所在的中性位姿",
+    "why": "“中性位姿”只在 CAD 里画出来，题面没有给它的坐标或关节角；模型要先在 STEP 里找到这个位姿才能建坐标系。"
+   },
+   {
+    "quote": "按名义几何判，不计制造公差。",
+    "why": "题面说不计公差，但 C2/C3 实际有 0.5° 关节角容差、C7 有 77.8–84° 的校准范围，这些数值没有写进题面。"
+   },
+   {
+    "quote": "请把固件改到和 v4 的机械、硬件一致。",
+    "why": "C7（校准范围必须落在行程内）是 critical，但 r3a 删掉“行程也不对”后，题面只剩这句笼统要求；无提示版里完全没有校准范围的约束，读者无法知道它会被判。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把编译接口、宏集合、容差、只读范围和四条品味做法都写全了，模型主要在读 CAD 和推几何；真正的难点（零位和止挡）没有直接点破，但品味提示把 T1/T2 的方向说得很清楚。",
+  "taste_hints": "有 <!-- taste-hints:start --> / end 标记，4 条正好覆盖 S1–S4 全部专项；strip 后得到无提示版，专项项不再提示。",
+  "keep": [
+   "“接口和常量保持原名和原含义”以及“kinematic_models/ 下不要定义 main()”：判分接口契约，必须写。",
+   "“只改 firmware/…，construction/、electronics/、materials/ 只读”：题目边界，保留能避免模型改 CAD。",
+   "“运动学代码只能用…C++ 标准库和数学库，不读输入、不读写文件”：C9 的契约，必须写。"
+  ],
+  "cut": [
+   "“校准范围取得尽量大，同时留出约 1° 的余量（6 分）。” → 只留“校准范围要覆盖可用行程”，1° 和满分点留在判分器。",
+   "“运动学的各个参数都从同一个装配里读……” → 改成“运动学要闭合 CAD 的中性位姿”，不写正反解两条。",
+   "“直接取 `hw_config.h` 里的磁铁参数，不在别处另写一份数” → 改成“默认编码器换算用 hw_config 的参数”，不点明“不另写”。",
+   "“校准范围一旦越界，编译期就报错（编译期断言）（6 分）。” → 改成“越界要能被构建挡住”，不指定编译期断言。"
+  ]
+ },
+ "thresholds": null,
+ "reviews": [
+  {
+   "key": "review.report",
+   "value": "data/continuation_20261127/review_micromanip/REPORT.md"
+  },
+  {
+   "key": "review.confirm_draft",
+   "value": "data/continuation_20261127/review_micromanip/CONFIRM_DRAFT.md"
+  },
+  {
+   "key": "review.r2_short_review",
+   "value": "data/continuation_20261127/review_micromanip/REPORT_r2.md (修后可放行)"
+  }
+ ],
+ "sources": [
+  "data/hard_tasks_20261128/hp_micromanip_v4_kinematics/task.md",
+  "data/hard_tasks_20261128/hp_micromanip_v4_kinematics/status.json",
+  "data/hard_tasks_20261128/hp_micromanip_v4_kinematics/checks/results_20261128_r3a_mac/reference.json",
+  "data/continuation_20261127/review_micromanip/REPORT.md",
+  "data/continuation_20261127/review_micromanip/REPORT_r2.md",
+  "data/continuation_20261127/review_micromanip/CONFIRM.md",
+  "data/continuation_20261127/review_micromanip/CONFIRM_r3a.md",
+  "data/continuation_20261128/traj_audit/FINAL_20261128.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "data/continuation_20261128/ds_probe_calib/results.jsonl",
+  "https://github.com/0x23/MicroManipulatorStepper"
+ ]
+}

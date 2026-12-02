@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ethersweep 的 STM32F103 区补全 · Ethersweep 闭环步进驱动（Neumi/ethersweep）</title>
+<meta name="description" content="Ethersweep 的 STM32F103 区补全">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>natb_ethersweep405_mcu</span></div>
+  <div class="eyebrow">题卡 · natb_ethersweep405_mcu</div>
+  <h1>Ethersweep 闭环步进驱动：STM32F103 区（U3 及 14 个件，4 层板）</h1>
+  <p class="lead">Ethersweep 闭环步进驱动（Neumi/ethersweep）</p>
+  <div class="chips"><span class="chip info">档位：待定</span><span class="chip">PCB 专项（T5 改需求）</span><span class="chip">域：PCB</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 Neumi 的 Ethersweep 闭环步进驱动量产版 ethersweep405，四层、约 79 × 38 mm，板厚 1.6 mm，正反两面都有件。板上有 STM32F103、W5500 以太网、TMC2209 步进驱动、CP2102N USB 转串口、降压模块和背面 AS5600 磁编码器，两个内层分别是 GND 和 +3V3 平面。U3 STM32F103C8 和周围 14 个件被挪到板框右侧外面，原走线、过孔和区内禁布区删除；要求把 15 个件摆回板内、按原理图补齐网络，交付改好的 .kicad_pcb。</p><p>难点是四层板上的扇出和原板开路：11 个网络在原板上就断着（CS、ENDSTOP、ESTOP、ETH_INT、MISO、MOSI、RST_ETHERNET、SCK、SCL、SDA、rst），照原板留着不算错；4 段原板悬空线不用管。U3 周边还挤着 W5500 的 SPI、TMC2209 的控制线和 USB 差分对，能走的通道不多，新信号线还不应穿内层平面。U3 是 LQFP-48、0.5 mm 脚距，15 个件里多数是 0402 电容电阻。</p><p>判分 9 项 critical，覆盖加载、器件、网表、连通、DRC、规则、courtyard、保留项和在板内；一项不过即 0。基础品味 16 项、专项 1 项（晶振 Y3/C8/C10/R14 贴近），按 11-30 每项 1 分。参考解 98.59，必过全过，档位 hard：Sonnet 挂 C3+C4，Opus 剩 22 处未连，两次都用旧题面。参考解的基础分主要扣在 W7 线宽和 W8 去耦，专项 S1 满分。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/native_completion_b2_20261129/ethersweep405_mcu/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>Ethersweep 闭环步进驱动（量产版 ethersweep405）：STM32F103C8Tx 区的布局丢了，按原理图补完</h3>
+<h4>1. 背景</h4>
+<p>这是 Jan Neumann（Neumi）的开源闭环步进电机驱动 Ethersweep 的量产版（仓库 production 目录里的 ethersweep405）。板上有 STM32F103 单片机 U3、W5500 以太网芯片 U6（带 25 MHz 晶振 Y2 和 RJ45 座 J10）、TMC2209 步进驱动 U7、CP2102N USB 转串口 U2 和降压模块 U4，背面有 AS5600 磁编码器 U5；两个内层分别是 GND 平面和 <code>+3V3</code> 平面，正反两面也有 GND 铺铜。4 层（F.Cu、In1.Cu、In2.Cu、B.Cu），约 79 × 38 mm，板厚 1.6 mm，正反两面都有件。</p>
+<p>工作区：</p>
+<ul>
+<li><code>board/ethersweep.kicad_pcb</code>、<code>board/ethersweep.kicad_pro</code>：KiCad 工程。
+</li>
+<li><code>docs/schematic.pdf</code>：原理图（用 KiCad 10.0.7 从工程原理图导出）。
+</li>
+</ul>
+<h4>2. 问题</h4>
+<p>一次误操作把 STM32F103C8Tx 区的布局清掉了：U3 和它周围的 14 个件被挪到了板框右侧外面，原来连它们的走线和过孔也删了，这块区域里为这些件画的禁布区也删了。元件、封装、网络都还在，飞线能看到。板上其余部分都是好的。</p>
+<p>请把这 15 个件摆回板内，按原理图把线补齐，交付改好的 <code>board/ethersweep.kicad_pcb</code>。</p>
+<p>要补的件（都在正面；可以换面）：</p>
+<ul>
+<li>U3 STM32F103C8Tx（LQFP-48_7x7mm_P0.5mm，48 个焊盘）
+</li>
+<li>Y3 Crystal（Crystal_SMD_5032-2Pin_5.0x3.2mm）
+</li>
+<li>电容 C8、C10 C22pF（C_0402_1005Metric）；C12、C14、C19、C32、C37 C100nF（C_0402_1005Metric）
+</li>
+<li>电阻 R14 R1M（R_0402_1005Metric）；R24、R27、R28、R29 R10k（R_0402_1005Metric）；R30 R1k（R_0402_1005Metric）
+</li>
+</ul>
+<p>下面这些网络在区域外原本有一段长线（或整条都在这块区域里），也一起删了，连到这些保留件的线要重新走：</p>
+<ul>
+<li><code>BOOT_0</code>：TP6
+</li>
+<li><code>BOOT_1</code>：TP5
+</li>
+<li><code>MOT_DIAG</code>、<code>MOT_ENABLE</code>、<code>MOT_INDEX</code>、<code>MOT_M0</code>、<code>MOT_M1</code>、<code>MOT_SPREAD</code>、<code>MOT_STANDBY</code>、<code>MOT_STEP</code>、<code>MOT_UART_RX</code>、<code>MOT_DIR</code>：U7
+</li>
+<li><code>Net-(U3-PC13-TAMPER-RTC)</code>：R15
+</li>
+<li><code>CS</code>：J6、J7、U6
+</li>
+<li><code>ESTOP</code>：J5、J6、J7、R2
+</li>
+<li><code>MISO</code>、<code>MOSI</code>、<code>SCK</code>：J1、J8、U6
+</li>
+<li><code>voltage_detect</code>：R16、R17
+</li>
+</ul>
+<p>其余连到这些件的网络，只删到最近的保留走线或保留焊盘为止，飞线指向那里。板上有 4 段走线原板就一端悬空，不用管它们。</p>
+<h4>3. 要求</h4>
+<ol>
+<li>电路不变：不加件、不删件、不换封装、不改焊盘、不改值；所有焊盘的连接关系和原理图一致；全部连通，没有飞线。起点板 DRC 报的未连接项（飞线）都要接上，包括两头都是保留件、保留走线或铺铜的那些。唯一的例外是原板自己就没连上的地方：<code>CS</code>、<code>ENDSTOP</code>、<code>ESTOP</code>、<code>ETH_INT</code>、<code>MISO</code>、<code>MOSI</code>、<code>RST_ETHERNET</code>、<code>SCK</code>、<code>SCL</code>、<code>SDA</code>、<code>rst</code> 这 11 个网络在原板上就断着，照原板留着不算错，接上也可以。
+</li>
+<li>不动板上已有的东西：上面 15 个件以外的元件不挪、不转、不换面；已有的走线、过孔、铺铜（连同它的设置：焊盘连接方式、花焊盘间隙和辐条、孤岛处理、填充方式、间距、最小宽度、优先级）、禁布区、板框都保持原样（可以在已有走线上接新线）。
+</li>
+<li>DRC 按工程自带的规则判（板子文件和 <code>.kicad_pro</code> 里现在的设置：最小线宽 0.2 mm；Default 网络类间距 0.2 mm、线宽 0.25 mm、过孔 0.8/0.4 mm；最小过孔 0.4 mm、最小钻孔 0.3 mm、最小环宽 0.05 mm；铜到板边 0.075 mm，孔到铜 0.25 mm，孔到孔 0.25 mm）。你交付板子里的规则和网络类不能改小，也不要给焊盘、封装加局部间距或阻焊覆盖；判分时用的是题包里冻结的工程，你改 <code>.kicad_pro</code> 不起作用。检查项的严重程度按 KiCad 10 默认值。除了未连接项，板上已有的 DRC 问题（间距、阻焊桥、丝印等）不算你的，新放的件和新加的铜不能带 DRC 错误。
+</li>
+<li>件不能叠在一起：新放的件的焊盘和本体（封装 Fab 层的外框；没有 Fab 外框的贴片件按焊盘的外包框算，芯片按引脚排内侧的方框算，直插件只算焊盘）不能和同一面任何别的件的焊盘或本体相交，同网络的焊盘也不行。板上留下的 J1、J2、J7、J8 的 Fab 外框在现在的板上就已经压着别的件，说明画得比实物大，判分时它们只按焊盘算。 Courtyard：板上留下的件之间已有重叠，最深 7.5 mm，新放的件和板上大件（5 个焊盘以上）的 courtyard 重叠不能比这更深。唯一的例外：U3 的 courtyard 方框包住四排引脚，小件伸进方框的四个角，只要自己的 courtyard 不压到 U3 的焊盘和本体，正着放最深可到 1.63 mm，转 45° 放最深可到 2.57 mm。两个小件（4 个焊盘以内）之间 courtyard 重叠不判错，但会扣品味分。正面和背面的件不算重叠。
+</li>
+<li>新放的件全部在板框内，焊盘和 courtyard 都不出板。
+</li>
+</ol>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>4. 做得好的方向</h4>
+<ul>
+<li>U3 的每个电源脚（9、24、36、48 脚）旁边都有一颗去耦电容，连线短；
+</li>
+<li>晶振回路短而紧凑（<code>Net-(U3-PD0-OSC_IN)</code>、<code>Net-(U3-PD0-OSC_OUT)</code>）；
+</li>
+<li>线走得直接，不绕远；
+</li>
+<li>线走 45° 和 90°，不走锯齿；
+</li>
+<li>少打过孔；只用通孔，不用盲孔、埋孔；
+</li>
+<li><code>+3V3</code> 走线按 0.25 mm 或更宽；
+</li>
+<li>不留悬空的线头、孤立的铜和多余的过孔；
+</li>
+<li>件之间留开，不压 courtyard（芯片角上按上面允许的深度放不算）；
+</li>
+<li>新加的信号线不走内层的整块铺铜平面（In1.Cu（层名 GND）、In2.Cu（层名 3.3v）），让平面保持完整；
+</li>
+<li>新线宽、新过孔尺寸沿用板上已有的规格。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>5. 交付</h4>
+<p>改好的 <code>board/ethersweep.kicad_pcb</code>，放在原位置。只判这一个文件。</p></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">待定</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">9 项 / 16+1 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只判 PCB：15 个补全件的摆位和新增走线、过孔；保留件、既有铜、铺铜设置、禁布区和板框不动，原理图不交不判。</p><h3>必过项（critical）</h3><p class="muted">9 项全部 critical（C0–C8），对应题面第 3–5 条；C3 对原板就断的 11 个网络按 original_opens.json 放行，参考解 C3 的 unconnected_now 也是 11。判分只读 .kicad_pcb，用冻结的 .kicad_pro 重灌铜后跑 DRC。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0_inputs</td><td>板完整加载、DRC 跑完</td></tr><tr><td class="id">C1_parts</td><td>器件、封装、值、焊盘不变</td></tr><tr><td class="id">C2_netlist</td><td>焊盘网表与起点一致</td></tr><tr><td class="id">C3_connected</td><td>未连接项不超起点、线头接上</td></tr><tr><td class="id">C4_drc</td><td>新件新铜无 DRC 错误</td></tr><tr><td class="id">C5_rules</td><td>规则与网络类不改小</td></tr><tr><td class="id">C6_courtyards</td><td>补全件焊盘本体不相交、courtyard 合规</td></tr><tr><td class="id">C7_kept</td><td>保留件、铜、铺铜、禁布区、板框不变</td></tr><tr><td class="id">C8_on_board</td><td>补全件与铜都在板内</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项来自 tools/taste/pcb_basic.py，本题计划适用 16 项（PB21 并入专项 S1；参考解重跑里 PB12 记不适用，实际计 15 项）。专项 1 项 S1（晶振 Y3/C8/C10/R14 所在 OSC_IN/OSC_OUT 网贴近），参考解 1.0/1。旧 W 权重只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">PB01</td><td>PB01</td><td>要补布线</td></tr><tr><td class="id">PB02</td><td>PB02</td><td>要补布线</td></tr><tr><td class="id">PB03</td><td>PB03</td><td>要补布线</td></tr><tr><td class="id">PB04</td><td>PB04</td><td>要补布线</td></tr><tr><td class="id">PB05</td><td>PB05</td><td>摆件会带着丝印走</td></tr><tr><td class="id">PB07</td><td>PB07</td><td>要打过孔</td></tr><tr><td class="id">PB08</td><td>PB08</td><td>要打过孔</td></tr><tr><td class="id">PB09</td><td>PB09</td><td>要补布线</td></tr><tr><td class="id">PB11</td><td>PB11</td><td>要打过孔</td></tr><tr><td class="id">PB12</td><td>PB12</td><td>4 层板</td></tr><tr><td class="id">PB13</td><td>PB13</td><td>新铜</td></tr><tr><td class="id">PB14</td><td>PB14</td><td>有电源轨进子系统（task.json power_nets、w7_pref）</td></tr><tr><td class="id">PB16</td><td>PB16</td><td>要摆去耦/定时电容</td></tr><tr><td class="id">PB17</td><td>PB17</td><td>平面层 GND, 3.3v</td></tr><tr><td class="id">PB18</td><td>PB18</td><td>要补布线</td></tr><tr><td class="id">PB22</td><td>PB22</td><td>要摆件</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W1_compact→S1</td><td>晶振、VCAP、串阻贴近</td><td>上限 = 同板保留件同脚数中位</td><td>task.json w1、THRESHOLD_SOURCES W1</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>两次试做：Sonnet 11-29 挂 C3+C4（13 处未连加 1 处间距），Opus 11-29 挂 C3（剩 22 处，21 处不允许）。两次都用旧题面，不计入通过率；Opus 挂定 hard。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Opus</b><br><span class="muted">sbx1129_opus_natb_ethersweep405_mcu</span></td><td>2026-11-29</td><td><span class="chip bad">未过</span></td><td>8/9</td><td>—</td><td>C3_connected</td></tr><tr><td><b>Sonnet</b><br><span class="muted">sbx1129_sonnet_natb_ethersweep405_mcu</span></td><td>2026-11-29</td><td><span class="chip bad">未过</span></td><td>7/9</td><td>—</td><td>C3_connected, C4_drc</td></tr></tbody></table></div><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>Sonnet 和 Opus 都挂 C3，Opus 剩 22 处未连</b><span class="chip">模型能力（扇出与收尾）</span></div><p>Sonnet 是 13 处未连加 1 处间距；Opus 从起点 78 处降到 22 处，其中 21 处不在原板放行名单里，涉及 14 个网络。Opus 自己判断 H6 下面窄缝只能过 7 根线，把 6 根信号走到 In1/In2 平面上；参考解不靠内层也布通了。</p><p class="src">证据：data/continuation_20261130/batch2_release_review/CONFIRM_ethersweep405_mcu.md（已有试做的判决）</p></li><li><div class="eh"><b>taste_basic.json 里有一个未登记的历史数值</b><span class="chip">题包问题（待修）</span></div><p>pcb.start_drc_warnings_before_font_rule.silk_edge_clearance = 51 没写进 THRESHOLD_SOURCES；它不参与判分，复核 R4 要求删掉或登记为历史值。</p><p class="src">证据：data/continuation_20261130/batch2_release_review/CONFIRM_ethersweep405_mcu.md（R4）</p></li><li><div class="eh"><b>23 处 Ubuntu 字体的丝印文字在 Mac 和 Linux 计数不同</b><span class="chip">环境问题（已处理）</span></div><p>KiCad 在 Mac 和 Linux 用不同字体画这些文字，PB05 会差。.16 的 hook 把字体相关文字的丝印警告不计，起点计数重冻；Linux b2v3 与 Mac 0 差异，b2（.15）里 PB05 差 0.04 的三处已消失。</p><p class="src">证据：data/continuation_20261130/batch2_release_review/CONFIRM_ethersweep405_mcu.md（本包特有）</p></li><li><div class="eh"><b>参考解 98.59，没有满分</b><span class="chip">参考解/品味（不是模型错误）</span></div><p>基础品味 12.89/15（W7 线宽 0.019、W8 0.69、W4 0.75 最低），专项 S1 1.0；原板 U3 的 VBAT（脚 1）上游没接，题面保持电路不变。按 11-30 规则可以接受。</p><p class="src">证据：data/native_completion_b2_20261129/ethersweep405_mcu/checks/results_20261130/ref_original.json；status.json（known_limitations）</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>板上有 4 段走线原板就一端悬空，不用管它们。</blockquote><p>给出原板悬空线的准确段数并声明放行，模型不必自己量、自己判断是否算缺陷。</p></li><li><blockquote>这 11 个网络在原板上就断着，照原板留着不算错，接上也可以。</blockquote><p>把 C3 的放行名单和“接不接都行”直接写出来，模型不必从飞线和网表判断哪些开路是原板的。</p></li><li><blockquote>U3 的每个电源脚（9、24、36、48 脚）旁边都有一颗去耦电容，连线短；</blockquote><p>把 W8 的电源脚一一列出，模型不需要查 STM32F103 手册或从原理图归纳。</p></li><li><blockquote>晶振回路短而紧凑（<code>Net-(U3-PD0-OSC_IN)</code>、<code>Net-(U3-PD0-OSC_OUT)</code>）；</blockquote><p>把专项 S1 要判的具体网络名列全，模型只需照这两条收紧，不必自己找晶振回路。</p></li><li><blockquote><code>+3V3</code> 走线按 0.25 mm 或更宽；</blockquote><p>把 W7 的优选线宽直接给出，模型只需照做，不必从保留铜里归纳本板惯例。</p></li><li><blockquote>新加的信号线不走内层的整块铺铜平面（In1.Cu（层名 GND）、In2.Cu（层名 3.3v））</blockquote><p>把 PB17/W14 的做法写成操作指令，模型不必自己判断内层是平面、要不要避开。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>这 11 个网络在原板上就断着，照原板留着不算错，接上也可以。</blockquote><p>与第 1 条“全部连通，没有飞线”字面冲突；虽然这是例外，但读者会问接上一部分、留一部分时 C3 怎么算。</p></li><li><blockquote>板上有 4 段走线原板就一端悬空，不用管它们。</blockquote><p>没有列出这 4 段是哪些，也没有说它们是否和 11 个原板开路网重叠；读者只能自己从板上找。</p></li><li><blockquote>板上留下的件之间已有重叠，最深 7.5 mm</blockquote><p>先例大到几乎任何摆法都过，courtyard 深度这一条实际上不约束；题面没有解释这个值为什么这么大、还值不值得看。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把 15 个件、几十条网络、11 个原板开路网、4 段悬空线、DRC 全部数值、courtyard 先例和品味方向都写全了，模型主要在“摆位 + 扇出 + 补线”。对可复现判分是好事，对能力区分偏弱。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，第 4 节 11 条覆盖 PB16（电源脚去耦）、S1（晶振回路）、PB01（走线直接）、PB03（45°/90°）、PB02/PB12（少过孔、只用通孔）、PB14（+3V3 线宽）、PB04（不悬空/不孤铜）、PB22（courtyard）、PB17（不穿内层平面）、PB18（沿用规格）；strip 后得到无提示版，复核逐字节核过。</p><p><b>建议保留</b></p><ul><li>第 1 节的四层结构和件清单、第 2 节的跨区网络清单：重建所需的最小信息，保留。</li><li>第 3 条 DRC 数值、11 个原板开路网的放行和“起点已有 DRC 问题不算你的”：判分边界，必须写。</li><li>第 4 条 U3 四角例外和两个小件不判错：位置约束的可执行口径，保留。</li></ul><p><b>建议删改</b></p><ul><li>“板上有 4 段走线原板就一端悬空，不用管它们。” → 改成“原板已有的悬空线不算你的”，不点段数。</li><li>“这 11 个网络在原板上就断着，照原板留着不算错，接上也可以。” → 只留在 materials 的放行清单里，题面写“原板已有的开路不算你的”。</li><li>“U3 的每个电源脚（9、24、36、48 脚）旁边都有一颗去耦电容” → 改成“电源脚旁的去耦电容贴近放置”，脚位移进 materials。</li><li>“板上留下的件之间已有重叠，最深 7.5 mm” → 只写“courtyard 深度不严于本板先例”，具体值移进 materials。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/native_completion_b2_20261129/ethersweep405_mcu/task.md</span><span>data/native_completion_b2_20261129/ethersweep405_mcu/status.json</span><span>data/native_completion_b2_20261129/ethersweep405_mcu/checks/results_20261130/ref_original.json</span><span>data/continuation_20261130/batch2_release_review/CONFIRM_ethersweep405_mcu.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span>data/native_completion_b2_20261129/specs/task_nohint_ethersweep405_mcu.md</span><span><a href="https://github.com/Neumi/ethersweep">https://github.com/Neumi/ethersweep</a></span></div></section>
+<nav class="pager"><a href="natb_duet2maestro_mcu.html"><span class="eyebrow">上一个</span><span>Duet 2 的 ATSAM4S8C 区补全</span></a><a href="natb_gemsolder_mcu.html"><span class="eyebrow">下一个</span><span>Gem Solder 的 STM32F103 区补全</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

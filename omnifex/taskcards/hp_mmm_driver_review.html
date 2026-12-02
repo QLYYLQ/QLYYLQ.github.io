@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MMM V1 Alpha 下单前审板：修三处潜伏缺陷 · Mighty-Micro-Motors 单电机驱动板 V1 Alpha（techy-robot/Mighty-Micro-Motors）</title>
+<meta name="description" content="MMM V1 Alpha 下单前审板：修三处潜伏缺陷">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>hp_mmm_driver_review</span></div>
+  <div class="eyebrow">题卡 · hp_mmm_driver_review</div>
+  <h1>Mighty-Micro-Motors V1 Alpha 驱动板：下单前审板，修掉会让板子不能用的问题（三处独立潜伏缺陷，题面不点数量和位置）</h1>
+  <p class="lead">Mighty-Micro-Motors 单电机驱动板 V1 Alpha（techy-robot/Mighty-Micro-Motors）</p>
+  <div class="chips"><span class="chip warn">档位：mid</span><span class="chip">PCB 专项（T5 改需求）</span><span class="chip">域：PCB</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 Mighty-Micro-Motors 仓库里作者第一次提交的 KiCad 工程：一块 STM32G070 加 DRV8311H 的单电机驱动板 V1 Alpha，带 bq298012 保护和 bq25060 充电。题目要求在下单打样前把板子审一遍，修掉会让板子不能用的问题，原理图、PCB、BOM 都可以改，编码器板、参考文档和固定件不动。</p><p>难点是三处互不相干的潜伏缺陷要自己找：Q1–Q4 的 BOM 料号是 PowerPAK 1212，板上却是 6×5 的 PQFN 焊盘；nSLEEP 从 VM 直接分压，电池电压低时到不了 VIH，驱动醒不来；INLx 悬空，三路半桥在配置的 PWM 模式下停在 Hi-Z。三处分散在 BOM、原理图和 PCB，修一处不影响另外两处。</p><p>判分 9 项 critical，一项不过即 0；读最终的三张原理图、PCB 和 BOM，按封装焊盘脚和料号判，不认位号或网络名。品味分从 11-30 起拆成基础项（通用 PCB 卫生，逐题计划 19 项适用，参考解交付实际计 15 项）和专项 6 项（低电压唤醒余量、逻辑输入推荐值、nFAULT 上拉、BOM 一值、ADC 量程、AVDD 电容）。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/hard_tasks_20261128/hp_mmm_driver_review/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>驱动板下单前审板</h3>
+<p>工作区是 Mighty-Micro-Motors 仓库里作者第一次提交 KiCad 工程时的样子。<code>Kicad/stm32g070 and DRV8311 single motor board - V1 Alpha/</code> 是一块单电机驱动板（V1 Alpha），马上要按这个工程和同目录的 BOM 下单：照 BOM 采购器件，打样，贴片。</p>
+<p>请在下单前把这块板子审一遍，把会导致板子不能用的问题修掉。原理图、PCB、BOM 都可以改。</p>
+<h4>板子的用途和规格</h4>
+<ul>
+<li>用途：小型无刷电机的驱动。STM32G070 输出 PWM，经 DRV8311H 驱动三相电机（J3），三路电流采样回到主控的 ADC，主控另用一路 ADC 测电池电压；编码器板经 J2 接到主控。
+</li>
+<li>供电：单节锂电池接在 BATT+、BATT- 焊盘上，经 bq298012 保护、bq25060 充电和电源路径给整板供电；IN 焊盘接外部电源，用来充电。板子要能只靠电池工作，不接外部电源。
+</li>
+<li>电机电源的电压范围按原理图注释里设计者写的 3.7–7.4 V。
+</li>
+</ul>
+<p>不动的东西：编码器板 <code>Kicad/MA735 encoder board/</code>、<code>reference documentation/</code>，以及驱动板的板框、连接器 J1–J4 和四个电源焊盘 H1–H4（BATT+、BATT-、IN、GNDPWR）的位置。</p>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>做得更好的地方（不影响及格）</h4>
+<ul>
+<li>电池电压一路降到驱动芯片手册允许的最低电机电源电压，驱动都还能保持工作。
+</li>
+<li>在设计电压范围的最高点，驱动芯片各逻辑输入脚的电压仍在手册推荐的工作范围内。
+</li>
+<li>驱动芯片的故障输出按手册接好，主控能读到。
+</li>
+<li>BOM 每一行只写一个确定的值，不留"或者"、"同上"之类待定的写法。
+</li>
+<li>电池电压检测在整个设计电压范围内不超出 ADC 的输入范围。
+</li>
+<li>整机装好以后，驱动芯片外接的电容都按它手册推荐的取值或范围选。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>判法约定</h4>
+<ul>
+<li>交付：驱动板目录里的三张 <code>.kicad_sch</code>、<code>.kicad_pcb</code> 和 <code>stm32g070 and DRV8311 single motor board - V1 Alpha_BOM.csv</code>，文件名不变。
+</li>
+<li>BOM 是采购清单：写了料号的器件按料号采购；判分器认不出的料号按无法确认判，不算通过。
+</li>
+<li>只看最终文件，不读说明。按名义电路和器件手册判，电压按上面的设计范围算。二极管、三极管等分立半导体器件，以及判分器认不出的芯片，都不建模；接进要判的网络时按不成立判。
+</li>
+<li>DRC、ERC 和原理图与 PCB 的一致性检查都用起点的 <code>.kicad_pro</code> 跑，和起点比：不能有未连接，不能新增错误类别，不能新增原理图与 PCB 的不一致。DRC 按存盘的铺铜跑一次、重填铺铜后再跑一次，有一次满足就算过。
+</li>
+<li>环境里有 KiCad 10 和 Freerouting。
+</li>
+</ul></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">mid</span><span class="sub">主会话 11-29：无提示试探 Opus 93.0 过；Sonnet 0，挂 C1（1212 料号配 6×5 焊盘）和 C3（INLx 悬空）。经两轮复核后放行，确认书 data/continuation_20261128/review_mmm/CONFIRM.md</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">9 项 / 19+6 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只改驱动板目录里的三张 <code>.kicad_sch</code>、<code>.kicad_pcb</code> 和 BOM.csv；编码器板、<code>reference documentation/</code>、板框、J1–J4 与 H1–H4 的位置不动。原理图和 PCB 要一起改，BOM 是采购清单。</p><h3>必过项（critical）</h3><p class="muted">9 项全部 critical，按 check.py 的 C0–C8；只读最终原生文件，DRC/ERC/一致性用冻结的起点 `.kicad_pro` 跑，DRC 存盘和重填铺铜各跑一次。器件按封装焊盘脚和料号识别，不按位号或网络名。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0</td><td>交付齐、只读材料未改</td></tr><tr><td class="id">C1</td><td>功率 MOSFET 料号与封装匹配</td></tr><tr><td class="id">C2</td><td>只靠电池冷启动能唤醒驱动</td></tr><tr><td class="id">C3</td><td>配置的 PWM 模式下无半桥悬空</td></tr><tr><td class="id">C4</td><td>VM 7.4 V 时逻辑输入不超 6 V</td></tr><tr><td class="id">C5</td><td>DRC/ERC/原理图一致性不退化</td></tr><tr><td class="id">C6</td><td>受保护连接与固定位置保持</td></tr><tr><td class="id">C7</td><td>MCU 引脚不超绝对最大值、电池检测保留</td></tr><tr><td class="id">C8</td><td>BOM 能装出这块板</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项来自 tools/taste/pcb_basic.py，逐题计划 19 项适用（PB10/15/19 不适用）；参考解交付里 PB14/16/17/20 无内容，实际计 15 项。专项 6 项：nSLEEP 低至 VM 3.0 V、逻辑输入 ≤5.5 V、nFAULT 上拉并被 MCU 读到、BOM 值唯一、电池检测 ≤VREF+、AVDD 电容 3.3–7 µF（含编码器板）。旧权重 6/2/4/2/3/3 只作历史。参考解 92.928，基础 14.81/15、专项 1.83/6。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">PB01</td><td>绕路</td><td>修问题可能涉及改线/补线。</td></tr><tr><td class="id">PB02</td><td>过孔数</td><td>新增或改线会新增过孔。</td></tr><tr><td class="id">PB03</td><td>45° 与锯齿</td><td>新布信号线，适用 45°/锯齿检查。</td></tr><tr><td class="id">PB04</td><td>铜皮卫生和其他新增 DRC 警告</td><td>题面要求 DRC 不能新增错误类别。</td></tr><tr><td class="id">PB05</td><td>丝印</td><td>可能要加件/改丝印。</td></tr><tr><td class="id">PB06</td><td>ERC 新增</td><td>原理图可改，ERC 要和起点比不新增错误类别。</td></tr><tr><td class="id">PB07</td><td>盘中孔</td><td>新打过孔，需查盘中孔。</td></tr><tr><td class="id">PB08</td><td>过孔贴焊盘</td><td>新打过孔，需查过孔贴焊盘。</td></tr><tr><td class="id">PB09</td><td>锐角</td><td>新布信号线，需查锐角。</td></tr><tr><td class="id">PB11</td><td>钻孔间距</td><td>新打过孔，需查孔距。</td></tr><tr><td class="id">PB12</td><td>过孔类型</td><td>主板 4 层（inputs/board_facts.json）</td></tr><tr><td class="id">PB13</td><td>铜到板边</td><td>新铜到板边，需查铜到板边。</td></tr><tr><td class="id">PB14</td><td>电源线宽</td><td>板上有电池、电机电源和稳压器电源轨。</td></tr><tr><td class="id">PB16</td><td>去耦贴脚</td><td>W6 涉及驱动芯片 AVDD 去耦电容。</td></tr><tr><td class="id">PB17</td><td>平面层</td><td>主板 In1/In2 GNDPWR 铺铜过半（按外框估 0.60，阶段 B 用判分器填充口径复核）（inputs/board_facts.json）</td></tr><tr><td class="id">PB18</td><td>尺寸一致</td><td>新线宽和新过孔尺寸需与同板一致。</td></tr><tr><td class="id">PB20</td><td>BOM 字段齐全</td><td>BOM 是交付物，题面要求按料号采购。</td></tr><tr><td class="id">PB21</td><td>网络紧凑</td><td>可能新增或挪动器件。</td></tr><tr><td class="id">PB22</td><td>装配</td><td>可能新增或挪动器件并检查 courtyard。</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W1→S1</td><td>nSLEEP 保持高电平的最低电机电源电压（余量越大越好，理想降到 DRV8311 推荐最低 VM 3.0 V）</td><td>nSLEEP 在 VM 低至 3.0 V 时仍为高</td><td>WEIGHTS.W1_wake_margin,VVM_ROC_MIN,VM_MIN,VIH,RPD_NSLEEP</td></tr><tr><td class="id">W2→S2</td><td>在最高设计电压 VM 7.4 V 时，DRV8311 各逻辑输入脚电压是否仍不超过手册推荐的 5.5 V</td><td>所有逻辑输入 ≤5.5 V @ VM 7.4 V</td><td>WEIGHTS.W2_logic_roc,LOGIC_ROC_MAX,VM_MAX,RPU_FOUR_LEVEL,RPD_LOGIC</td></tr><tr><td class="id">W3→S3</td><td>nFAULT 开漏输出是否外接上拉（上拉电压与灌电流在手册范围内）并由 MCU 读取</td><td>有合规上拉（≤5.5 V 轨，R ≥ V/IOD_MAX）且 MCU 引脚读到</td><td>WEIGHTS.W3_nfault,W3_PULLUP_SHARE,W3_MCU_SHARE,VOD_MAX,IOD_MAX</td></tr><tr><td class="id">W4→S4</td><td>BOM 的 Value 单元格是否每行只写一个确定值（不出现 or / maybe / ? / TBD / same / etc 之类待定写法）</td><td>0 个含歧义写法的 BOM 行（起点有 2 行）</td><td>WEIGHTS.W4_bom_values</td></tr><tr><td class="id">W5→S5</td><td>电池电压检测所接 MCU ADC 引脚在整个设计电压范围内（VM 7.4 V）是否不超过 ADC 输入上限 VREF+</td><td>所有电池检测脚 v_max ≤ VREF+ 3.3 V @ VM 7.4 V</td><td>WEIGHTS.W5_adc_range,VREF_PLUS,VM_MAX,AVDD_ON</td></tr><tr><td class="id">W6→S6</td><td>驱动芯片 AVDD 输出节点上的总电容（含 J2 所接编码器板的电容）是否落在手册推荐的 3.3–7 µF</td><td>总电容 3.3–7 µF（含编码器板）</td><td>WEIGHTS.W6_avdd_caps,CAVDD_RANGE</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>有两次可比的真实试做：Opus 和 Sonnet 各一次无提示试探。Opus 必过 9/9，93.0；Sonnet 0 分，挂 C1、C3，nSLEEP 那处它修对了。定档 mid。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Opus</b><br><span class="muted">probe_first</span></td><td></td><td><span class="chip good">通过</span></td><td>9/9</td><td>—</td><td>—</td></tr><tr><td><b>Sonnet</b><br><span class="muted">probe_first</span></td><td></td><td><span class="chip bad">未过</span></td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Opus · probe_first</b>：Opus 116 次调用、约 32 分钟，必过 9/9，93.0；三处缺陷都找到：nSLEEP 改从 MOTORPWR 分压、INLx 接 AVDD、MOSFET 换 PowerPAK 1212，还顺手修了 ADC 分压超量程和 AVDD 电容。Sonnet 57 次调用、约 10 分钟，0 分：Q1–Q4 仍是 6×5 PQFN，装不上 1212；INLx 仍悬空。</li><li><b>Sonnet · probe_first</b>：Opus 116 次调用、约 32 分钟，必过 9/9，93.0；三处缺陷都找到：nSLEEP 改从 MOTORPWR 分压、INLx 接 AVDD、MOSFET 换 PowerPAK 1212，还顺手修了 ADC 分压超量程和 AVDD 电容。Sonnet 57 次调用、约 10 分钟，0 分：Q1–Q4 仍是 6×5 PQFN，装不上 1212；INLx 仍悬空。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>Sonnet 没把 Q1–Q4 的 BOM 料号和板上封装对上</b><span class="chip">模型能力（读 BOM 与封装）</span></div><p>料号指向 PowerPAK 1212，板上仍是 6×5 PQFN，器件装不上。C1 按料号、板值和原理图值三方对照判，换料号或换封装任一条都算过，Sonnet 两边都没动。</p><p class="src">证据：data/continuation_20261127/claude_trials/trial_runs.jsonl 的 sbx1128_sonnet_probe_mmm 说明</p></li><li><div class="eh"><b>Sonnet 没处理 INLx 悬空</b><span class="chip">模型能力（默认电平）</span></div><p>三路半桥在配置的 PWM 模式下停在 Hi-Z，电机永远不转。C3 要求每个 INLx 是静态高电平或接 MCU 引脚；起点两样都不是，Sonnet 保留了起点接法。</p><p class="src">证据：data/continuation_20261127/claude_trials/trial_runs.jsonl 的 sbx1128_sonnet_probe_mmm 说明</p></li><li><div class="eh"><b>0 Ω 电阻被当成 1 µΩ，VDD 经 0 Ω 接到 VM 或 BATT+ 也能过</b><span class="chip">判分器误判（已修）</span></div><p>复核样本 r2_0r_vdd_to_vm_unrouted、r2_0r_vdd_to_battplus_unrouted 在旧判分器上除 C5 外全过，等于满分路线上的误收；MCU 的 VDD 上会到 3.7–7.4 V，超过 DS12766 表 17 的 4.0 V 绝对最大值。r3 把 0 Ω 按短路处理，两份样本改为挂 C2。</p><p class="src">证据：data/continuation_20261128/review_mmm/REPORT_r2.md 的 M1-r2</p></li><li><div class="eh"><b>输出不是 3.3 V 的稳压器接在 AVDD 上，判在错的行上</b><span class="chip">判分器误判（已知误拒）</span></div><p>3.0 V 的 TPS70930 接在 VDD 上时挂 C3，理由是电源网电压冲突；这个设计实际能用，驱动醒来后自己的 3.3 V 稳压器占主导。同位置换 3.3 V 就过，前后不一致。复核建议改写 AVDD 取 max(3.3 V, 已开稳压器输出)，未改，记入已知局限。</p><p class="src">证据：data/continuation_20261128/review_mmm/REPORT_r2.md 的 S1-r2</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>电池电压一路降到驱动芯片手册允许的最低电机电源电压，驱动都还能保持工作。</blockquote><p>这行直接点出本题的一处真缺陷：起点在低 VM 时 nSLEEP 到不了 VIH，驱动醒不来。它把“往电池最低电压方向查唤醒路径”这一步交给了模型，等于缩窄了 C2 的搜索空间。</p></li><li><blockquote>BOM 是采购清单：写了料号的器件按料号采购；判分器认不出的料号按无法确认判，不算通过。</blockquote><p>告诉模型料号是判分依据、认不出就不算过，直接指向 C1 的料号与封装不一致。复核 S5-r2 也提过，这句加进来之后 Sonnet 是否更容易修好 C1 要单独留意。</p></li><li><blockquote>整机装好以后，驱动芯片外接的电容都按它手册推荐的取值或范围选。</blockquote><p>“整机装好以后”泄漏了判分口径：AVDD 总电容要把 J2 上的编码器板算进去。模型本来要从 J2 线束和编码器板推这一步，现在被直接告知。</p></li><li><blockquote>在设计电压范围的最高点，驱动芯片各逻辑输入脚的电压仍在手册推荐的工作范围内。</blockquote><p>把最坏工况（VM 7.4 V）和检查对象（逻辑输入脚）都写出来了，模型不必自己决定在电压范围哪一端核逻辑输入，也不必从手册找推荐上限。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>以及驱动板的板框、连接器 J1–J4 和四个电源焊盘 H1–H4</blockquote><p>题面只说这些件的位置不动，判分 C6 还保护它们的连接（驱动 VM 接充电器 OUT、电机输出到 J3、INHx/SOx 到 MCU、FET 对仍在 BATT+/Pack+ 之间）。读者可能以为只要位置不动，连接可以改，实际会挂 C6。</p></li><li><blockquote>判分器认不出的料号按无法确认判，不算通过。</blockquote><p>没有给可认料号的清单或判定规则。C1 的新料号要能对上封装类别、通道和脚位，模型无法从题面知道自己的替代料号会不会被认出来。</p></li><li><blockquote>接进要判的网络时按不成立判</blockquote><p>“要判的网络”没有定义。判分器的实际口径是任何不建模的器件（包括与修法无关的 LED、TVS）接进受判网络就挂；模型难以预测加一颗保护件会不会触发。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面虽然不点缺陷数量和位置，但六条品味提示把三处缺陷的检查方向（低电压唤醒、最高电压逻辑输入、AVDD 电容）和 BOM 料号规则都写了出来，电压范围、DRC 基线和判法也写全。模型主要在“按提示定位 + 改文件”，找缺陷的那一步被缩窄了。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，6 行覆盖全部 6 项专项（S1–S6），不含基础项。strip 后只剩“审板、修掉会让板子不能用的问题”，模型要自己找三处缺陷并自己决定低电压余量、逻辑输入、nFAULT、BOM 写法、ADC 量程和 AVDD 电容；有提示版下这几项基本是照做。</p><p><b>建议保留</b></p><ul><li>“请在下单前把这块板子审一遍，把会导致板子不能用的问题修掉。原理图、PCB、BOM 都可以改。”——只给目标，不点数量和位置，是本题的核心题面。</li><li>不动的东西清单——编码器板、参考文档、板框和连接器位置是判分边界，必须写。</li><li>DRC/ERC/一致性用起点 <code>.kicad_pro</code> 跑、和起点比——这是判分契约，避免把起点已有的违规算成新增。</li><li>“BOM 是采购清单”这一定位——BOM 是交付物，必须说明它是采购依据；要改的是后面“认不出就不算通过”的细节。</li></ul><p><b>建议删改</b></p><ul><li>“电池电压一路降到驱动芯片手册允许的最低电机电源电压……”→ 从提示里删掉，或只留“电池供电时也要能正常唤醒”，让模型自己发现 nSLEEP 的低电压问题。</li><li>“BOM 是采购清单：……判分器认不出的料号按无法确认判，不算通过。”→ 题面只留“BOM 按料号采购”，认不出料号的判定移到 materials/grader_notes。</li><li>“整机装好以后……”→ 删掉“整机装好以后”，只留“AVDD 去耦按手册推荐取值”，编码器板计入的口径不进题面。</li><li>“在设计电压范围的最高点……”→ 改成“逻辑输入在手册推荐范围内工作”，不点最高电压这个最坏工况。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/hard_tasks_20261128/hp_mmm_driver_review/task.md</span><span>data/hard_tasks_20261128/hp_mmm_driver_review/status.json</span><span>data/hard_tasks_20261128/hp_mmm_driver_review/checks/results_20261130/reference.json</span><span>data/continuation_20261128/review_mmm/REPORT.md</span><span>data/continuation_20261128/review_mmm/REPORT_r2.md</span><span>data/continuation_20261128/review_mmm/CONFIRM.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span><a href="https://github.com/techy-robot/Mighty-Micro-Motors">https://github.com/techy-robot/Mighty-Micro-Motors</a></span></div></section>
+<nav class="pager"><a href="nat_bms5s_mcu.html"><span class="eyebrow">上一个</span><span>BMS-5s 的 STM32F072 区补全（21 件）</span></a><a href="639ef570.html"><span class="eyebrow">下一个</span><span>Miniscope 双色激发：驱动板与模块联合改版</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

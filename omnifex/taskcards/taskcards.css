@@ -1,0 +1,52 @@
+/* Task-card pages: same reading column and drawing-paper palette as the case pages.
+   The prompt is the centrepiece: monospaced-influenced margins, visible taste-hint markers,
+   and tables that can scroll on narrow screens. */
+.toc { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--font-data); font-size: .78rem; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 10px 0; }
+.toc a { color: var(--muted); text-decoration: none; }
+.toc a:hover { color: var(--copper); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+.facts .st { background: var(--panel); padding: 12px 14px; display: grid; gap: 2px; }
+.st .k { font-size: .78rem; color: var(--muted); }
+.st .v { font-family: var(--font-data); font-size: 1.15rem; font-variant-numeric: tabular-nums; line-height: 1.35; }
+.st .sub { font-size: .76rem; color: var(--muted); line-height: 1.5; }
+
+.promptbox { background: var(--panel); border: 1px solid var(--rule); padding: 22px 26px; max-width: 78ch; }
+.md { display: grid; gap: 12px; }
+.md p { max-width: 72ch; }
+.md h3, .md h4, .md h5, .md h6 { color: var(--ink); margin-top: 10px; }
+.md h3 { font-size: 1.22rem; }
+.md h4 { font-size: 1.06rem; }
+.md h5 { font-size: .98rem; }
+.md ul, .md ol { margin: 0; padding-left: 1.5em; display: grid; gap: 5px; }
+.md li > ul, .md li > ol { margin-top: 5px; }
+.md blockquote { margin: 0; padding: 8px 14px; border-left: 3px solid var(--copper); background: var(--info-bg); color: var(--ink); }
+.md pre.md-code { margin: 0; padding: 12px 14px; background: var(--render); color: #d7e2dc; overflow-x: auto; border: 1px solid #294038; }
+.md pre.md-code code { background: none; padding: 0; color: inherit; font-size: .82rem; }
+.md hr.md-hr { width: 100%; border: 0; border-top: 1px solid var(--rule); margin: 6px 0; }
+.md-marker { font-family: var(--font-data); font-size: .78rem; color: var(--copper); background: var(--warn-bg); padding: 3px 8px; justify-self: start; }
+.md-table table { font-size: .86rem; }
+.md-table td, .md-table th { vertical-align: top; }
+
+.tablebox { overflow-x: auto; border: 1px solid var(--rule); background: var(--panel); }
+.tablebox table { border-collapse: collapse; width: 100%; min-width: 520px; }
+.tablebox th, .tablebox td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.tablebox th { font-size: .78rem; color: var(--muted); font-weight: 500; background: var(--info-bg); white-space: nowrap; }
+.tablebox tr:last-child td { border-bottom: 0; }
+.tablebox td.id { font-family: var(--font-data); font-size: .8rem; color: var(--copper); white-space: nowrap; }
+.tablebox table.crit td.id { font-weight: 500; }
+.notes { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.notes b { font-weight: 700; }
+.errs { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.errs > li { background: var(--panel); border: 1px solid var(--rule); padding: 12px 16px; display: grid; gap: 6px; }
+.errs .eh { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.errs .src { color: var(--muted); font-size: .82rem; }
+.quotes { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.quotes blockquote { margin: 0; padding: 8px 14px; border-left: 3px solid var(--bad); background: var(--bad-bg); font-family: var(--font-data); font-size: .84rem; overflow-wrap: anywhere; }
+.quotes p { color: var(--muted); font-size: .92rem; margin-top: 4px; }
+.srcs { display: flex; flex-direction: column; gap: 4px; font-family: var(--font-data); font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; }
+.cgroup .tablebox td .muted { font-size: .8rem; margin-top: 2px; }
+.chip.dom { color: var(--copper); border-color: var(--copper); background: transparent; }
+@media (max-width: 620px) {
+  .promptbox { padding: 16px; }
+  .tablebox table { min-width: 460px; }
+}

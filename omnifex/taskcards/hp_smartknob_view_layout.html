@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SmartKnob 屏幕板：排线焊盘挪到背面，避开金属背壳 · SmartKnob View（scottbez1/smartknob）</title>
+<meta name="description" content="SmartKnob 屏幕板：排线焊盘挪到背面，避开金属背壳">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>hp_smartknob_view_layout</span></div>
+  <div class="eyebrow">题卡 · hp_smartknob_view_layout</div>
+  <h1>SmartKnob View 屏幕板：排线焊盘 J1、J3 会被圆屏金属背壳压住短路，只改布局和走线挪到背面（避开屏排线尾、胶带区，不动外形和中心孔）</h1>
+  <p class="lead">SmartKnob View（scottbez1/smartknob）</p>
+  <div class="chips"><span class="chip good">档位：easy</span><span class="chip">PCB 专项（T5 改需求）</span><span class="chip">域：PCB</span><span class="chip">耦合：component_constrains_pcb</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 SmartKnob View 的 1.28 英寸圆屏小板：屏幕用两条 0.64 mm 厚的 VHB 胶带贴在正面，屏幕模块背面是导电金属壳；J1、J3 两组 2 mm 排线焊盘现在在正面，焊上 30 AWG 线后焊点夹在金属壳和板子之间，会顶到背壳短路。要求只改屏幕板的布局和走线，把焊点从屏幕一侧移走。</p><p>难点是小板上的空间和一堆不能动的机械件：外径 35 mm、中心孔、定位孔 H1、排线座 J2 固定；屏幕排线要从下沿绕到背面压着焊到 J2，背面排线区不能有器件、裸露焊盘或新开孔槽；新开孔只能开在两条胶带丝印线外侧，离板边和其他孔至少 0.25 mm；还要保住 10 个封装的网络连接和 DRC。</p><p>判分 8 项 critical：加载与 DRC、屏幕侧净空、背面排线区净空、器件与焊盘不变、连接不变、DRC 不新增/规则不改弱、外形与中心孔/新开孔、J2 与 H1 不动。另有 15 项 PCB 基础品味和 3 项专项品味（焊盘丝印标注、补线不加过孔/不细、未动器件保持原位）。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/hard_tasks_20261126/hp_smartknob_view_layout/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>SmartKnob View 屏幕板：排线焊点和圆屏金属背壳</h3>
+<h4>1. 背景</h4>
+<p>SmartKnob View 是一个带力反馈的旋钮，旋钮中间嵌一块 1.28 英寸圆形 LCD（GC9A01 驱动，12 脚排线）。屏幕装在一块小圆板上，就是本题的屏幕板 <code>electronics/view_screen/view_screen.kicad_pcb</code>（直径 35 mm，板厚 1.2 mm，两层板）。装配关系如下：</p>
+<ul>
+<li>屏幕用两条 3M VHB 5925 双面胶（厚 0.64 mm）贴在屏幕板的正面（F 面）。胶带贴在板上两条 0.3 mm 粗丝印线的外侧，丝印上标着 "VHB 5925"。
+</li>
+<li>屏幕模块的背面是金属外壳，导电。屏幕模块的外形和排线尺寸见 <code>materials/</code> 里的屏幕图纸，以及工作区里的 3D 模型 <code>electronics/lib/LCD_GC9A01.3dshapes/TFT-Round-1.28.step</code>。
+</li>
+<li>屏幕的排线从屏幕板下沿绕到背面（B 面），焊在 J2 的焊盘上。
+</li>
+<li>底座板来的 8 根 30 AWG 细线从电机的空心轴上来，穿过屏幕板的中心孔，焊在 J1、J3 这两组 2 mm 焊盘上（每组 4 个）。
+</li>
+<li>屏幕板背面下方是 3D 打印的屏幕平台。平台会跟着板子的改动另行修改，不在本题范围。
+</li>
+</ul>
+<p>工作区是项目在某一版本的完整状态（KiCad 5 格式，用 KiCad 10 打开）：</p>
+<ul>
+<li><code>electronics/view_screen/</code> 下的板子、原理图、工程文件和库表；
+</li>
+<li><code>electronics/lib/</code> 下本板用到的封装库和屏幕的 3D 模型；
+</li>
+<li>项目的 <code>README.md</code> 和 <code>LICENSE.txt</code>；
+</li>
+<li><code>materials/</code>：同型号圆屏模块的规格书（外形图在第 5 页）和 3M VHB 胶带的技术资料，来源见 <code>materials/SOURCES.json</code>。
+</li>
+</ul>
+<h4>2. 问题</h4>
+<p>样机评审发现：J1、J3 现在在正面，排线焊上去以后，焊点和线头夹在屏幕金属背壳和板子之间，胶带只有 0.64 mm 厚，焊点会顶到背壳上短路。请只改屏幕板的布局和走线，解决这个问题，交付改好的 <code>electronics/view_screen/view_screen.kicad_pcb</code>。</p>
+<h4>3. 要求</h4>
+<ol>
+<li>屏幕一侧不能有排线焊点。J1、J3 的焊盘不能在屏幕下面的正面，焊盘还要能焊（保留阻焊开窗）。屏幕一侧（正面）也不放别的器件，不放带正面铜皮或带钻孔的焊盘；定位孔 H1 是平台定位销用的，保持原样。
+</li>
+<li>屏幕排线绕到背面以后，压在板子背面焊到 J2 上。排线压着的地方不能有其他器件、裸露焊盘，也不能有板上新开的孔或槽（盖油过孔可以）。
+</li>
+<li>板子外形（直径 35 mm 的圆）、中心孔、定位孔 H1 和排线座 J2 都不动，位置一律按板文件里的坐标算。板厚 1.2 mm 和叠层不变。需要的话可以在板上另开过线孔或槽，但不能开在两条胶带区里（两条 0.3 mm 粗丝印线的外侧），新开的孔不能和中心孔、板边连在一起，和板边、其他孔之间至少留 0.25 mm（KiCad 10 默认的孔间距下限）。
+</li>
+<li>电路不变：不加件、不删件、不换封装、不改焊盘，所有焊盘还是原来的连接关系，布线全部连通。J1、J3 可以挪位置、换面；Q1、R1–R3、C1、C2 可以在背面挪动，但不换面。
+</li>
+<li>DRC 不新增错误，按工程原有的规则判（网络类间距 0.2 mm、线宽 0.25 mm，最小线宽 0.2 mm；工程没写的项按 KiCad 10 默认值，例如铜皮到板边和开孔边 0.5 mm），检查项的严重程度按 KiCad 10 默认值；你的 <code>.kicad_pro</code>、<code>.kicad_dru</code> 不参与判分，板子文件里自带的设计规则和网络类也不要改小。不要给焊盘、封装加局部间距或阻焊覆盖。补线用走线和过孔，不要用带网络的铜层图形代替走线；新加或改动的铺铜，最小宽度不低于原有铺铜（0.254 mm）。
+</li>
+<li>所有焊盘、走线、过孔都在板内。
+</li>
+</ol>
+<h4>4. 器件范围</h4>
+<p>只能用起点板上已有的 10 个封装：C1、C2、H1、J1、J2、J3、Q1、R1、R2、R3。位号、封装、焊盘、值和装配属性都不变。</p>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>5. 做得好的方向</h4>
+<ul>
+<li>焊盘旁边的丝印标识跟着焊盘走，标在焊盘所在的那一面，标识内容和原来一致（字母）或者写网络名；不要留下指向空处的旧标识。
+</li>
+<li>背面重新走的线不加多余的过孔，线宽不比原有走线细。
+</li>
+<li>不新增 DRC 警告。
+</li>
+<li>只动需要动的器件。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>6. 交付</h4>
+<p>改好的 <code>electronics/view_screen/view_screen.kicad_pcb</code>，放在工作区原位置。KiCad 5 或 KiCad 10 格式都可以。其他文件改了也不参与判分。</p></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">easy</span><span class="sub">qly 11-27："这一批确实不能当难题了，大家都能通过算什么难题"。按 11-27 实测改档（difficulty_postmortem/per_task.json，Opus 9/10、Sonnet 中档 6/6、难题 5/8）。改前：（无覆盖，自动推断）</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">8 项 / 15+3 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只交 <code>electronics/view_screen/view_screen.kicad_pcb</code>：J1、J3 可挪位置、换面；Q1、R1–R3、C1、C2 可在背面挪动但不换面；外形、中心孔、H1、J2、板厚和叠层不动。</p><h3>必过项（critical）</h3><p class="muted">8 项 critical 按题面第 3 节：C0 加载/DRC、C1 屏幕侧净空、C2 背面排线区净空、C3 器件与焊盘不变、C4 连接不变、C5 DRC 与规则、C6 外形/中心孔/新开孔、C7 J2/H1 固定。判分只读交付的 `.kicad_pcb`，用 KiCad 10 加载并跑 DRC。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0_inputs</td><td>板完整加载、DRC 跑完</td></tr><tr><td class="id">C1_lcd_side_clear</td><td>屏幕侧无器件/正面铜/钻孔焊盘</td></tr><tr><td class="id">C2_flex_tail_clear</td><td>背面排线区无器件/焊盘/开孔</td></tr><tr><td class="id">C3_parts_unchanged</td><td>器件/封装/值/焊盘/占位不变</td></tr><tr><td class="id">C4_connectivity</td><td>焊盘网络不变、未连接 0</td></tr><tr><td class="id">C5_drc</td><td>DRC 不新增、规则不改弱</td></tr><tr><td class="id">C6_board</td><td>外形/中心孔/板厚/新开孔位置</td></tr><tr><td class="id">C7_fixed_parts</td><td>J2 与 H1 不动</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项来自 tools/taste/pcb_basic.py，本题适用 15 项（PB06/10/12/15/17/19/20 不适用，两层板、无 ERC、不新增器件）。专项 3 项按 11-30 逐题计划：S1 8 个排线焊盘在所在面 2.5 mm 内标注、屏幕侧无旧标识；S2 排线信号网络 0 个过孔、线宽不低于起点 0.25 mm；S3 Q1/R1–R3/C1/C2 保持原位原面。旧 W1–W4 权重只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">PB01</td><td>绕路</td><td>题面要求改布局和走线，并“布线全部连通”。</td></tr><tr><td class="id">PB02</td><td>过孔数</td><td>改布局重布会产生新走线和新过孔。</td></tr><tr><td class="id">PB03</td><td>45° 与锯齿</td><td>有重新走的线，适用 45° 与锯齿检查。</td></tr><tr><td class="id">PB04</td><td>铜皮卫生和其他新增 DRC 警告</td><td>题面要求“DRC 不新增错误”。</td></tr><tr><td class="id">PB05</td><td>丝印</td><td>J1、J3 换面后丝印标识要跟着走，属于改丝印。</td></tr><tr><td class="id">PB07</td><td>盘中孔</td><td>重新布线会产生新过孔。</td></tr><tr><td class="id">PB08</td><td>过孔贴焊盘</td><td>重新布线会产生新过孔。</td></tr><tr><td class="id">PB09</td><td>锐角</td><td>重新布线会产生新走线。</td></tr><tr><td class="id">PB11</td><td>钻孔间距</td><td>新过孔/新开孔需查钻孔间距。</td></tr><tr><td class="id">PB13</td><td>铜到板边</td><td>重布会增加新铜，题面要求所有铜在板内。</td></tr><tr><td class="id">PB14</td><td>电源线宽</td><td>J1 的 8 根线含 GND、VDD（品味提示的焊盘标识列出 −/+），焊盘换面后需重走电源线。</td></tr><tr><td class="id">PB16</td><td>去耦贴脚</td><td>题面允许 Q1、R1–R3、C1、C2 在背面挪动，C1/C2 属于可挪的电容。</td></tr><tr><td class="id">PB18</td><td>尺寸一致</td><td>重新走的线适用线宽/过孔尺寸一致性。</td></tr><tr><td class="id">PB21</td><td>网络紧凑</td><td>题面要求挪 J1/J3 等器件位置。</td></tr><tr><td class="id">PB22</td><td>装配</td><td>题面要求挪件且焊盘/器件不能压排线区。</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W1_pad_labels→S1</td><td>排线焊盘（J1、J3 共 8 个）是否在各自所在面就近标注，且屏幕侧不留指向空处的旧标识</td><td>8/8 焊盘在所在丝印面 2.5 mm 内标注（起点字母或网络名），屏幕侧 0 个旧标识</td><td>LABEL_MAX_MM；LABEL_MAX_CHARS；W1_STALE_FACTOR</td></tr><tr><td class="id">W2_rerouting→S2</td><td>补线质量：排线信号网络上是否有过孔，以及是否有走线比起点最细线宽更细</td><td>排线信号网络 0 个过孔；最小线宽不低于起点 0.25 mm</td><td>W2.no_signal_via_pref（推出）；W2.min_track_from_start（起点板 0.25 mm）；W2_HALF</td></tr><tr><td class="id">W4_untouched_parts→S3</td><td>不需要移动的器件（Q1、R1–R3、C1、C2）是否保持原位、原旋转和原面</td><td>6/6 器件位置误差 ≤0.001 mm、旋转差 ≤0.01°、层不变</td><td>items.json W4（preferred_source 写“无登记”）；GEOM_EPS_MM；ANGLE_EPS_DEG</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>有七条记录，其中 Sonnet 第一轮先标 contaminated、复核后改记 pass，同一 run 不重复计。有效试做：Sonnet 五次（97、96、89、86、89 分），DeepSeek 一次 90 分，全部过 8 项必过，没有可归因的失败项；按 11-28 口径定 easy。参考解 100 分。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Sonnet</b><br><span class="muted">1</span></td><td>2026-11-27</td><td><span class="chip good">通过</span></td><td>8/8</td><td>17.00/20</td><td>—</td></tr><tr><td><b>Sonnet</b><br><span class="muted">2</span></td><td>2026-11-27</td><td><span class="chip good">通过</span></td><td>8/8</td><td>16.00/20</td><td>—</td></tr><tr><td><b>Sonnet</b><br><span class="muted">sbx_tier1</span></td><td>2026-11-28</td><td><span class="chip good">通过</span></td><td>8/8</td><td>9.00/20</td><td>—</td></tr><tr><td><b>Sonnet</b><br><span class="muted">sbx_tier1</span></td><td>2026-11-28</td><td><span class="chip good">通过</span></td><td>8/8</td><td>6.00/20</td><td>—</td></tr><tr><td><b>Sonnet</b><br><span class="muted">sbx_tier1</span></td><td>2026-11-28</td><td><span class="chip good">通过</span></td><td>8/8</td><td>9.00/20</td><td>—</td></tr><tr><td><b>DeepSeek</b><br><span class="muted">dsc_smartknob_r1</span></td><td>2026-11-29</td><td><span class="chip good">通过</span></td><td>8/8</td><td>—</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Sonnet · 1</b>：Sonnet 第一轮，21 次调用、383 秒，97 分、必过 8/8；审计先标 contaminated，v3 复核 clean 后改记 pass。第二轮 15 次调用、221 秒，96 分。</li><li><b>Sonnet · 2</b>：Sonnet 第二轮，15 次调用、221 秒，96 分、必过 8/8，品味 16/20。</li><li><b>Sonnet · sbx_tier1</b>：Sonnet 在 sandbox 定档轮跑了三次：28 次调用/217 秒得 89、11 次/146 秒得 86、207 次/865 秒得 89，都过 8 项必过。三次是同一题面的不同尝试，不是三次独立试做。</li><li><b>Sonnet · sbx_tier1</b>：Sonnet 在 sandbox 定档轮跑了三次：28 次调用/217 秒得 89、11 次/146 秒得 86、207 次/865 秒得 89，都过 8 项必过。三次是同一题面的不同尝试，不是三次独立试做。</li><li><b>Sonnet · sbx_tier1</b>：Sonnet 在 sandbox 定档轮跑了三次：28 次调用/217 秒得 89、11 次/146 秒得 86、207 次/865 秒得 89，都过 8 项必过。三次是同一题面的不同尝试，不是三次独立试做。</li><li><b>DeepSeek · dsc_smartknob_r1</b>：DeepSeek，79 次调用、72 步、约 30 分钟，90 分、必过 8/8，审计 clean。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>Sonnet 第一轮被审计标成 contaminated</b><span class="chip">环境问题</span></div><p>v3 审计把它自己的输出当成外部泄漏；复核后同一 run 改记 pass，分数 97 不变。统计时不能按两次试做算。</p><p class="src">证据：data/continuation_20261127/claude_trials/trial_runs.jsonl 的 correction 行</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>J1、J3 可以挪位置、换面；Q1、R1–R3、C1、C2 可以在背面挪动，但不换面。</blockquote><p>第 2 节只说“焊点夹在背壳和板子之间”，这句直接把解法告诉模型：把 J1/J3 换到背面、其他件也可在背面挪。模型不需要自己判断“移到哪一面、哪些件能动”。</p></li><li><blockquote>需要的话可以在板上另开过线孔或槽，但不能开在两条胶带区里</blockquote><p>直接给出“另开过线孔/槽”这一种走线方法，并说明禁区。作为需求可以只写“新开孔槽不得在胶带区”，不必主动提示可以开孔。</p></li><li><blockquote>（盖油过孔可以）</blockquote><p>把背面排线区“不能有新开孔槽”的豁免直接写出，模型不用判断盖油过孔算不算开孔。</p></li><li><blockquote>新加或改动的铺铜，最小宽度不低于原有铺铜（0.254 mm）</blockquote><p>直接给出铺铜最小宽度和起点值；模型不需要量原板铺铜，只要按 0.254 mm 做。</p></li><li><blockquote>背面重新走的线不加多余的过孔，线宽不比原有走线细。</blockquote><p>这是专项 S2 的完整判据，写在 taste-hints 里。虽然有标记可 strip，但有提示版下模型只需照做“不过孔、不细线”。</p></li><li><blockquote>焊盘旁边的丝印标识跟着焊盘走，标在焊盘所在的那一面，标识内容和原来一致（字母）或者写网络名；不要留下指向空处的旧标识。</blockquote><p>这是专项 S1 的完整做法和判据（2.5 mm 内、字母或网络名、屏幕侧 0 个旧标识），模型不需要自己判断“丝印该怎么跟”。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>屏幕排线绕到背面以后，压在板子背面焊到 J2 上。排线压着的地方不能有其他器件、裸露焊盘，也不能有板上新开的孔或槽（盖油过孔可以）。</blockquote><p>“排线压着的地方”没有给几何范围：是按屏幕图纸的排线宽度、还是按 J2 到板边的整条带？判分器 C2 用固定的背面尾区判，读者无法从题面复现同一个边界。</p></li><li><blockquote>不能开在两条胶带区里（两条 0.3 mm 粗丝印线的外侧）</blockquote><p>“丝印线的外侧”没有说以哪一侧为内：是圆板中心一侧，还是板边一侧？两条线各自有两侧，读者可能把可开孔区理解反。</p></li><li><blockquote>屏幕一侧（正面）也不放别的器件，不放带正面铜皮或带钻孔的焊盘；定位孔 H1 是平台定位销用的，保持原样。</blockquote><p>H1 本身是带钻孔的焊盘，题面只给了“保持原样”的豁免，没有说 H1 周围的正面铜和丝印是否也算例外；C1 按 H1 整件豁免判，读者需要猜边界。</p></li><li><blockquote>DRC 不新增错误，按工程原有的规则判（网络类间距 0.2 mm、线宽 0.25 mm，最小线宽 0.2 mm；工程没写的项按 KiCad 10 默认值，例如铜皮到板边和开孔边 0.5 mm），检查项的严重程度按 KiCad 10 默认值</blockquote><p>题面同时给了工程规则和 KiCad 10 默认值，但没有说两者冲突时以谁为准；C5 按“起点严重度 + 不改弱规则”判，读者可能以为只要满足 0.2/0.25 就行。</p></li><li><blockquote>只能用起点板上已有的 10 个封装</blockquote><p>“只能用这 10 个封装”与“J1、J3 可以换面”并存；换面后 J1/J3 的封装库和焊盘不变，但装配属性/3D 模型是否要跟着翻、丝印是否镜像，题面没有写死。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把问题的物理机制、装配关系、可动件清单、不能动的机械件、开孔禁区、DRC 规则和品味方向都写全了，连“J1/J3 可以换面”“可以开过线孔”“盖油过孔可以”这种解法也给了。对可复现判分是好事；对能力区分，这题本来就不难，题面再把解法说破，模型主要在“照做”。建议把可动件清单和开孔方法移到 materials，题面只留“焊点不能在屏幕一侧、机械件不动、DRC 不新增”。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，4 条覆盖 3 项专项。标记合规，strip 后能得到无提示版；但有提示版把“丝印跟着焊盘走”“不过孔、不细线”“只动需要动的器件”都写成操作清单，专项项基本没有判断空间。</p><p><b>建议保留</b></p><ul><li>第 1 节装配关系（VHB 厚度、金属背壳、排线走向、J1/J3 与 J2）：不懂装配就无法判断为什么会短路，保留。</li><li>第 3 节外形、中心孔、H1、J2、板厚和叠层不动：这是机械边界，必须写。</li><li>第 4 节只能用起点 10 个封装、不改焊盘和值：这是判分边界，保留。</li></ul><p><b>建议删改</b></p><ul><li>“J1、J3 可以挪位置、换面；Q1、R1–R3、C1、C2 可以在背面挪动，但不换面。” → 改成“允许移动必要的器件，不得更换封装或改焊盘”，把具体可动件移进 materials。</li><li>“需要的话可以在板上另开过线孔或槽，但不能开在两条胶带区里” → 只留“新开孔槽不得在胶带区”，不主动提“可以开孔”。</li><li>“（盖油过孔可以）” → 删掉，让模型自己判断盖油过孔是否算开孔。</li><li>“新加或改动的铺铜，最小宽度不低于原有铺铜（0.254 mm）” → 改成“铺铜宽度不低于原板铺铜”，数值移进判分说明。</li><li>taste-hints 里“背面重新走的线不加多余的过孔，线宽不比原有走线细”和“焊盘旁边的丝印标识跟着焊盘走……” → 只留方向词，具体 2.5 mm、0 个旧标识等移进判分器。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/hard_tasks_20261126/hp_smartknob_view_layout/task.md</span><span>data/hard_tasks_20261126/hp_smartknob_view_layout/status.json</span><span>data/hard_tasks_20261126/hp_smartknob_view_layout/checks/results_20261126/reference.json</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span>data/continuation_20261128/ds_probe_calib/results.jsonl</span><span><a href="https://github.com/scottbez1/smartknob">https://github.com/scottbez1/smartknob</a></span></div></section>
+<nav class="pager"><a href="cp_sra_axis2_bearing_holder.html"><span class="eyebrow">上一个</span><span>SmallRobotArm 第 2 轴：重做两只轴承座</span></a><a href="hp_thor_elbow_reach.html"><span class="eyebrow">下一个</span><span>Thor 肘关节：重做连接件转到 110°</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

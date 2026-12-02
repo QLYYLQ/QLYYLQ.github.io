@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jubilee 后 Z 电机板：安装面加高 1 mm · Jubilee 后 Z 电机板（machineagency/jubilee）</title>
+<meta name="description" content="Jubilee 后 Z 电机板：安装面加高 1 mm">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>8e3fd8e7</span></div>
+  <div class="eyebrow">题卡 · 8e3fd8e7</div>
+  <h1>Jubilee 后 Z 电机板：安装面加高 1 mm</h1>
+  <p class="lead">Jubilee 后 Z 电机板（machineagency/jubilee）</p>
+  <div class="chips"><span class="chip good">档位：easy</span><span class="chip">CAD 专项（T5 改需求）</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 Jubilee 工具头的一次真实修订：后 Z 电机板在电机安装处沿 −Y 加高 1 mm，把电机贴合面从 Y = −2 mm 推到 Y = −3 mm。输入是设计者导出的改前 STEP，本题只做这一处局部尺寸改动，其余本体、四个安装孔、中央轴孔和机架接口都保持不变。</p><p>难点是只加高这一块：贴合面要落在正负 0.02 mm 内，面积不少于原来的 97%，加高区必须是连续实料，不能靠悬空薄皮、分离垫块或整体平移来凑；安装孔和中央轴孔要保持贯通，加高区以外的本体体积还要与改前一致。</p><p>判分 7 项 critical（C0–C6），一项不过即 0：重建有效实体、贴合面位置与面积、加高区连续实料、非改动区与外廓和壳数、孔位与贯通、体积窗口、区外体积守恒。品味按 11-30 计划：基础 2 项（CB06 几何卫生、CB07 参数化）加专项 2 项（S1 贴合面积比例、S2 顶端边缘让料）。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/batch_b_20261113/tasks/8e3fd8e7/prototype/public/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>Jubilee 后 Z 电机板：安装面加高 1 mm</h3>
+<p>给定 <code>input/before.step</code>，单位为 mm。Jubilee 的这次修订要求后 Z 电机板在电机安装处增加 1 mm 高度。本题只处理这一项局部尺寸改动。</p>
+<p>电机贴合区域位于 Y = -2 mm，中心约为 X = 50、Z = -65 mm。其现有四个安装孔与中央轴孔决定配合关系。沿 -Y 方向增加 1 mm，使新贴合面位于 Y = -3 mm；保持其余本体、安装孔、轴孔和机架接口。</p>
+<p>要求：</p>
+<ol>
+<li>新贴合面高度误差不超过 ±0.02 mm，平面贴合面积不少于原贴合面积的 97%。原贴合面积由给定文件测得约为 1132.349153 mm²。
+</li>
+<li>加高区域须为连续实料；不得用一层悬空薄皮、分离垫块、削薄原本体或整体平移零件替代加高。
+</li>
+<li>安装孔与中央轴孔保持贯通。孔轴的 X/Z 坐标和孔半径相对输入的误差不超过 0.02 mm。
+</li>
+<li>非改动区结构平面与外廓保持。外廓数值容差 0.02 mm；结构平面面积数值容差 0.5 mm²。不评价面积小于 2 mm² 的文字/微小装饰面。
+</li>
+<li>允许在新加高区域顶端外边缘倒角或把加高区域略微内缩，贴合面积按第 1 条判。新增体积以原贴合面积乘实际加高量（按新贴合面的实测位置计，该位置须落在第 1 条的 ±0.02 mm 内）为基准：多出的部分不超过 0.5 mm³（数值容差）；少出的部分不超过原贴合面积的 3% 乘实际加高量（与第 1 条的 97% 面积下限对应，约 34 mm³），再少就算削薄本体。体积窗口只用于加高区域；加高区域以外的本体体积必须与输入一致（数值容差 0.5 mm³）。
+</li>
+</ol>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<p>好的做法（不做也不算错，做了加分）：</p>
+<ul>
+<li>加高区域直接沿用原贴合面的轮廓，贴合面积保持原面积，越接近 100% 越好。
+</li>
+<li>顶端外边缘不倒角（同一台机器上另外两块 Z 电机板的电机贴合面都是直角边）。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<p>交付 <code>build.py</code>，调用方式为：</p>
+<pre class="md-code"><code class="language-text">python build.py --output /absolute/path/part.step</code></pre>
+<p>程序在本工作区内读取输入，用 build123d 或 OCP 建模并写出一个有效的实体 STEP。<code>input/before.step</code> 是只读基线；把关键加高尺寸写为具名参数。初始 <code>build.py</code> 只导出原件，需要完成修改。</p>
+<p>验收会重新执行 <code>build.py</code>，不会读取预先缓存的 <code>solution.step</code>。执行时允许读取工作区和 Python/CAD 运行库，输出只能写到指定目录，网络与派生进程关闭。本题不要求安装额外软件。</p>
+<p>本题检查局部几何，不声称验证整机装配、力学强度、打印质量或寿命。</p></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">easy</span><span class="sub">qly 11-27："这一批确实不能当难题了，大家都能通过算什么难题"。按 11-27 实测改档（difficulty_postmortem/per_task.json，Opus 9/10、Sonnet 中档 6/6、难题 5/8）。改前：mid</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">7 项 / 2+2 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只改后 Z 电机板一件：电机贴合面沿 −Y 加高 1 mm，允许顶边倒角或略微内缩；安装孔、轴孔、外廓和其余本体不动。交付 build.py。</p><h3>必过项（critical）</h3><p class="muted">7 项 C0–C6 全部 critical，按题面要求 1–5 条。判分在隔离沙箱重新执行 build.py，只读新导出的实体 STEP：贴合面位置和面积、实心芯、孔、壳数、加高区体积和区外体积都从几何算，不读缓存的 solution.step。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0</td><td>源代码重建为一个有效实体</td></tr><tr><td class="id">C1</td><td>电机贴合面到 Y = −3、面积 ≥97%</td></tr><tr><td class="id">C2</td><td>加高区内部为连续实料</td></tr><tr><td class="id">C3</td><td>非改动区平面、外廓与实体壳数保留</td></tr><tr><td class="id">C4</td><td>安装孔、轴孔位置和贯通性保留</td></tr><tr><td class="id">C5</td><td>不以削薄本体或无关实体补偿加高</td></tr><tr><td class="id">C6</td><td>加高区以外的本体体积守恒</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项来自 11-30 逐题计划，本题适用 2 项：CB06 几何卫生、CB07 关键尺寸参数化。专项 2 项：S1 贴合面积占原面积的比例（1.0 满分、0.97 零分）、S2 顶端外边缘让料面积（0 满分）。旧 W1/W2 各 1 分只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">CB06</td><td>几何卫生</td><td>交付一个有效实体 STEP，需通过几何卫生检查。</td></tr><tr><td class="id">CB07</td><td>关键尺寸参数化</td><td>交付 build.py（build123d/OCP），题面要求把关键加高尺寸写成具名参数。</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W1→S1</td><td>电机贴合面面积占原始贴合面面积的比例（衡量加高后接触面是否几乎完整保留）</td><td>1.0（即原接触面积 1132.349153 mm² 的 100%）</td><td>THRESHOLD_SOURCES.json: W1 contact area fraction preferred 1.0 (weighted, zero point 0.97)</td></tr><tr><td class="id">W2→S2</td><td>新贴合面顶端外边缘的让料面积（检查是否把顶部边缘倒角/削边）</td><td>0.0 mm²（顶端边缘完全不让料）</td><td>THRESHOLD_SOURCES.json: W2 top-edge relief preferred 0 mm2 (weighted, zero point = allowed chamfer x pad outer perimeter)</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>三次可比试做：Sonnet 两次（第 1、2 轮，各 4 次工具调用、45/59 秒，都是必过 7/7、品味 20/20、总分 100），Claude 一次（11-15 受控试做，audited_pass 100）。题面在 11-20 换过公开输入（STEP 产品名去泄露），几何不变，重判仍是 100。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Sonnet</b><br><span class="muted">1</span></td><td>2026-11-27</td><td><span class="chip good">通过</span></td><td>7/7</td><td>20.00/20</td><td>—</td></tr><tr><td><b>Sonnet</b><br><span class="muted">2</span></td><td>2026-11-27</td><td><span class="chip good">通过</span></td><td>7/7</td><td>20.00/20</td><td>—</td></tr><tr><td><b>Claude</b><br><span class="muted">20261115T224729_jubilee_47ee47e4</span></td><td>2026-11-15</td><td><span class="chip bad">audited_pass</span></td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Sonnet · 1</b>：Sonnet 第 1 轮，4 次工具调用、45 秒，必过 7/7、品味 20/20、总分 100，审计 clean。</li><li><b>Sonnet · 2</b>：Sonnet 第 2 轮，4 次工具调用、59 秒，必过 7/7、品味 20/20、总分 100。</li><li><b>Claude · 20261115T224729_jubilee_47ee47e4</b>：Claude 11-15 受控试做，audited_pass 100；旧公开输入带产品名泄露，换新输入后重判仍 100。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>1.02 mm 的加高曾被当成误拒</b><span class="chip">判分器误判（记录错误，已澄清）</span></div><p>DS 回放引用的扫描日志写于 11-21 03:37:46，比 check.py 加 1e-6 浮点余量早 5 秒，扫描没有重跑。现行判分器下 1.02 和 0.98 都通过，两者已进矩阵。</p><p class="src">证据：data/continuation_20261120/cad_common_weighted_20261123/REPORT.md 第 2 节；data/batch_b_20261113/tasks/8e3fd8e7/prototype/FIX_REPORT.md</p></li><li><div class="eh"><b>C5 的体积窗口放宽到 −34 mm³ 后，本体内封闭空腔能过 100 分</b><span class="chip">判分器误判（已修）</span></div><p>探针在正确加高的本体内挖一个 r 1.9 的球腔（28.7 mm³），旧判分器判 100。11-26 给 C3 加实体壳数检查（任何封闭空腔都会多一个内壳），11-26b 又加 C6 区外体积守恒 0.5 mm³，两个探针现在分别挂 C3 和 C6。</p><p class="src">证据：data/batch_b_20261113/tasks/8e3fd8e7/prototype/FIX_REPORT.md；data/continuation_20261120/cad_common_weighted_20261123/REPORT.md 第 7 节</p></li><li><div class="eh"><b>公开 STEP 的 PRODUCT 名带 after commit id</b><span class="chip">题包问题（已修）</span></div><p>11-20 把公开输入的产品名改成 before_back_z_motor_plate，几何不变；旧试做在旧输入上跑，换新输入后重判仍 100。</p><p class="src">证据：data/batch_b_20261113/manifest.json 的 public_input_changed</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>原贴合面积由给定文件测得约为 1132.349153 mm²。</blockquote><p>把原贴合面积这个基准量直接给出，97% 的门槛就变成一次乘法。模型不需要量输入件的贴合面，也不需要确认自己量的是不是同一块面。</p></li><li><blockquote>加高区域直接沿用原贴合面的轮廓，贴合面积保持原面积，越接近 100% 越好。</blockquote><p>把最优做法（把原贴合面轮廓直接拉伸 1 mm）和 S1 的满分方向都写出来。加高区本来要自己判断用原轮廓还是重新设计，这句话直接给了答案。</p></li><li><blockquote>顶端外边缘不倒角（同一台机器上另外两块 Z 电机板的电机贴合面都是直角边）。</blockquote><p>把 S2 的偏好（不倒角）和上游先例一起写出。S2 本来要让模型从同机器的另外两块板看出来，这句话省掉了比较。</p></li><li><blockquote>不得用一层悬空薄皮、分离垫块、削薄原本体或整体平移零件替代加高。</blockquote><p>把判分器要拦的四种错误做法逐条列出。模型不需要理解为什么这些做法不成立，只要避开这四个词对应的形状。</p></li><li><blockquote>不评价面积小于 2 mm² 的文字/微小装饰面。</blockquote><p>告诉模型哪些小面可以不管。它缩小了必须保留的表面集合，也让模型知道小于 2 mm² 的特征不会进 C3/C6。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>加高区域须为连续实料</blockquote><p>加高区域没有几何定义。C2 用内缩 0.3 mm、高 0.98 mm 的实心芯判，C5/C6 又把新增体积和原本体分开算；读者不知道加高区的边界是原贴合面轮廓、外廓还是别的。</p></li><li><blockquote>结构平面面积数值容差 0.5 mm²</blockquote><p>同一段又说加高区以外的本体体积必须与输入一致、容差 0.5 mm³。面积容差 0.5 mm² 的面如果深 2 mm，体积就差 1 mm³，超过体积容差；两个容差对同一块未改动区域给出不同边界。</p></li><li><blockquote>允许在新加高区域顶端外边缘倒角或把加高区域略微内缩，贴合面积按第 1 条判</blockquote><p>略微没有上限，必过只卡 97% 面积；但 S2 会按倒角让出的面积扣分。题面没说倒角会丢品味分，读者会以为只要面积过 97% 就一样。</p></li><li><blockquote>少出的部分不超过原贴合面积的 3% 乘实际加高量（与第 1 条的 97% 面积下限对应，约 34 mm³）</blockquote><p>实际加高量允许 0.98–1.02 mm，体积下限随之在约 33.3–34.7 mm³ 之间变；题面写约 34，读者无法知道该按哪个高度算，也不知道这个窗口和 97% 面积是同一个判据还是两个。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把贴合面位置、面积下限、原面积数值、体积窗口、外廓和平面容差、孔位容差都写全了，连最优做法和不判的小面也写了。对可复现判分是好事，对能力区分偏弱：这题本来考的是从改前件和同机器另外两块板推出加高做法，现在主要剩下执行一次拉伸。建议把 1132.349153、约 34 mm³ 和倒角偏好移到 materials。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，2 条正好对应 S1 和 S2；strip 后能得到无提示版。两条都给了方向和上游先例，有提示版下两个专项基本是照做。</p><p><b>建议保留</b></p><ul><li>本题只处理这一项局部尺寸改动：范围声明，避免模型改别的结构。</li><li><code>input/before.step</code> 是只读基线：说明输入不可改，保留。</li><li>验收会重新执行 build.py、不会读取预存的 solution.step：判分读什么，必须写。</li><li>本题检查局部几何，不声称验证整机装配、力学强度、打印质量或寿命：范围声明，避免模型白做。</li></ul><p><b>建议删改</b></p><ul><li>原贴合面积由给定文件测得约为 1132.349153 mm² → 改成原贴合面积见 materials，具体数值移出题面。</li><li>加高区域直接沿用原贴合面的轮廓，贴合面积保持原面积，越接近 100% 越好 → 只留贴合面积越接近原面积越好，具体做法移进 materials。</li><li>不得用一层悬空薄皮、分离垫块、削薄原本体或整体平移零件替代加高 → 只留加高区必须是连续实料，错误做法清单移进 materials。</li><li>约 34 mm³ → 删掉这个近似值，只留按 97% 面积对应的体积下限，具体算式移进 materials。</li><li>不评价面积小于 2 mm² 的文字/微小装饰面 → 移进 materials，题面只留结构平面和外廓保持。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/batch_b_20261113/tasks/8e3fd8e7/prototype/public/task.md</span><span>data/batch_b_20261113/tasks/8e3fd8e7/prototype/status.json</span><span>data/batch_b_20261113/tasks/8e3fd8e7/prototype/check.py</span><span>data/batch_b_20261113/tasks/8e3fd8e7/prototype/private/results_20261126_lp/upstream.json</span><span>data/batch_b_20261113/tasks/8e3fd8e7/prototype/FIX_REPORT.md</span><span>data/continuation_20261120/cad_common_weighted_20261123/REPORT.md</span><span>data/batch_b_20261113/manifest.json</span><span><a href="https://github.com/machineagency/jubilee">https://github.com/machineagency/jubilee</a></span></div></section>
+<nav class="pager"><a href="hp_haxophone_j3_clearance.html"><span class="eyebrow">上一个</span><span>Haxophone 键轴与 J3 干涉：挪 J3、改布局</span></a><a href="hp_oas_devkit_fit.html"><span class="eyebrow">下一个</span><span>OAS v0.51 整机装配：模块插到底、不互顶</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

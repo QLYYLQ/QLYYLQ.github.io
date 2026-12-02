@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>moteus-c1 r1.0 改 r1.1：稳压器与高边回路 · moteus-c1 板（mjbots/moteus）</title>
+<meta name="description" content="moteus-c1 r1.0 改 r1.1：稳压器与高边回路">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>hp_moteus_c1_r11</span></div>
+  <div class="eyebrow">题卡 · hp_moteus_c1_r11</div>
+  <h1>moteus-c1 改版：r1.0 样板回来了，请出 r1.1</h1>
+  <p class="lead">moteus-c1 板（mjbots/moteus）</p>
+  <div class="chips"><span class="chip warn">档位：mid</span><span class="chip">PCB 专项（T5 改需求）</span><span class="chip">域：pcb</span><span class="chip">耦合：none</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 moteus 开源无刷电机控制器的 c1 小尺寸板。r1.0 样板回来后发现五处问题：3.3 V 稳压器 U2 建不起压、板版本识别读数不定、C7 挡住 AUX 排针焊接、CAN 终端电阻焊盘离 XT30 太近、高边 MOSFET 源极回线细且不与栅极线成对；设计笔记里还有两条待定项。要求出 r1.1，原理图和 PCB 一起改并重新布线。</p><p>难点在多个约束互相牵制：换低热阻封装又要保持 TLV702 系列和引脚表，EN 要确定拉高又不能经 +5V 过流，版本分压要把 PA4 压到最低档，高边回路要在不换层、线宽不缩的前提下把面积和成对指标都做到比 r1.0 好。DRC 和 ERC 按 r1.0 冻结规则判。</p><p>判分 16 项 critical：输入、板图一致、DRC/ERC、原有元件保护、稳压器使能与封装与焊盘、TVS、栅极直连、PA4、两处间距、高边回路、丝印版本、设计笔记。品味 11-30 起是基础 19 项加专项 4 项（回路成对、不换层、NC 接地、100 kΩ 下拉）；参考解 11-30 重跑 95.14 分，基础 14.35/17、专项 2.68/4。与复核一致。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/hard_tasks_20261120/hp_moteus_c1_r11/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>moteus-c1 改版：r1.0 样板回来了，请出 r1.1</h3>
+<h4>背景</h4>
+<p>工作区是开源无刷电机控制器项目 moteus（mjbots/moteus）在 moteus-c1 r1.0 定稿时的整库快照，没有 git 历史，不能联网。</p>
+<ul>
+<li><code>hw/c1/</code>：moteus-c1 的 KiCad 原生工程（KiCad 7 格式，KiCad 10 可以直接打开）。顶层 <code>moteus_c1.kicad_sch</code> 下分多张子图，三相半桥共用一张 <code>h_bridge.kicad_sch</code>；4 层板 <code>moteus_c1.kicad_pcb</code>。工程自带符号库 <code>moteus.kicad_sym</code> 和封装库 <code>moteus.pretty/</code>。<code>hw/c1/r1.0/</code> 是 r1.0 发板时存的快照，<code>hw/c1/DESIGN.md</code> 是设计笔记。
+</li>
+<li><code>fw/</code>：跑在 STM32G474 上的 moteus 固件；<code>hw/n1/</code>：同系列的 moteus-n1（Eagle）；仓库根 <code>README.md</code> 有各型号规格。
+</li>
+</ul>
+<p>moteus-c1 是 moteus-n1 的小尺寸、低功率版本。r1.0 定稿时作者写下的规格：</p>
+<div class="tablebox md-table"><table><thead><tr><th>项目</th><th>规格</th></tr></thead><tbody><tr><td>外形</td><td>38 × 38 × 9 mm</td></tr><tr><td>输入电压</td><td>10–51 V</td></tr><tr><td>相电流</td><td>连续 5 A / 15 A，峰值 20 A</td></tr><tr><td>峰值功率</td><td>100 W</td></tr><tr><td>板载连接器</td><td>电源 XT30、CAN（JST PH3）、AUX2</td></tr></tbody></table></div>
+<h4>r1.0 样板测试和评审发现的问题</h4>
+<ol>
+<li>3.3 V 稳压器 U2 不能正常工作，3.3 V 轨建立不起来。另外 U2 的散热余量偏小，r1.1 要换成同一系列（TI TLV702）里结到环境热阻更低的封装。
+</li>
+<li>固件上电读板版本（<code>fw/</code> 里读 PA4 的那段）时，读数在不同板子、不同次上电之间不确定。r1.1 要让 c1 稳定读成固件判读里最低的那一档。
+</li>
+<li>焊 AUX1、AUX2H1 两个通孔排针时，背面的 C7 挡手：勉强能焊，余量不够。
+</li>
+<li>CAN 终端电阻 R16（不装，只留焊盘）的焊盘离 XT30 的电源脚太近。
+</li>
+<li>高边 MOSFET 源极回到驱动器 SHx 脚的那根线比栅极线细很多，也没有和栅极线并排成对走。
+</li>
+</ol>
+<p>另外，<code>hw/c1/DESIGN.md</code> 里记了两条 "r1.1 MAYBE"，评审结论是两条都做。其中说的 protection diodes 指和栅极电阻并在一起的那几颗；低边栅极对功率地的钳位二极管保留（mjbots 后来的 moteus-x1、moteus-r5 都保留了这颗钳位管）。输入电压规格 10–51 V 不变。</p>
+<h4>要求</h4>
+<p>出 moteus-c1 r1.1：解决上面的问题，完成那两条待定项，原理图和 PCB 都改，PCB 重新布好线。</p>
+<ul>
+<li>原有元件的连接、值、装配状态、封装不变（为解决上面问题而必须改的那些除外）；新增不装（DNP）的元件不扣分；新增的装配元件（电容除外）不得把改前两个不同的网络接通，直接跨接或经其他新增元件串接都不行（为解决上面问题而必须加的电阻除外），沿用被删元件位号的元件也按新增算。位号沿用（被删掉的元件除外），不要重新编号。
+</li>
+<li>改动后 +5V、+3V 两条电源轨上的静态负载不得超过供电稳压器手册给的额定输出电流（+5V 由 U1 MAX15062 供电，+3V 由 U2 供电，手册见 <code>materials/</code>）。
+</li>
+<li>稳压器仍用 TLV702 系列 3.3 V 固定输出的型号；TVS 用 <code>materials/</code> 里 Vishay 手册参数表里的型号。料号写在元件的 <code>MPN</code> 字段（没有就写在 Value）。不装的元件用 KiCad 的 DNP 属性标出。
+</li>
+<li>C7 的焊盘到 AUX1、AUX2H1 任一通孔焊盘的边到边距离不小于 0.525 mm（参照 mjbots 后来的 moteus-r5：背面 1206 电容挨着通孔排针，最近 0.525 mm）。
+</li>
+<li>XT30（J1）两个电源脚焊盘周围，其他网络的贴片焊盘边到边距离不小于 0.681 mm（同样参照 moteus-r5 上 XT30 电源脚旁最近的异网贴片焊盘）。
+</li>
+<li>高边栅极回路按驱动器手册布线：每一相，从驱动器 SHx 脚回到高边管源极（或与源极焊盘连成一片的相网铺铜）的走线不比 GHx 到栅极的走线细，两根线并排成对走，回路（GHx → 栅极 → 源极 → SHx）围成的面积要比 r1.0 同相小。回路面积按两条路径的平面投影算；不在栅极线主层上的路径段（走线，以及经铺铜、焊盘铜连过去的那段），另按“段长 × 该层到栅极主层的层间距”（层间距取工程叠层）计入。路径可以经走线、过孔、同网铺铜和焊盘铜（含通孔焊盘）；经铺铜的段，线宽按这段铺铜连同压在它上面的同网走线、焊盘能通过的最大线宽算（和走线一起取最窄），几何按其中的最短路算。“成对”按并排比量：回路面积 ÷（栅极线长 ×（两线最窄线宽之和的一半 + 最小间距规则 0.127 mm）），每一相都要小于 r1.0 里并得最紧的那一相。
+</li>
+<li>丝印版本号改成 r1.1；按这个仓库的习惯，在 <code>hw/c1/DESIGN.md</code> 里记下本版改了什么。
+</li>
+<li>PCB 设计规则沿用工程里现有的设置。改完以后 DRC 不能有未连接项，也不能出现 r1.0 没有的 DRC、ERC 错误类别。r1.0 本身有几类已知报错（Kelvin 接法的 net-tie 处报短路和阻焊桥、两个排针 courtyard 重叠、电源脚没加 PWR_FLAG 等），不要求清掉。
+</li>
+<li>原理图和 PCB 要一致（相当于做过一次“从原理图更新 PCB”）。
+</li>
+<li>没有制定加工方案，按名义几何判，不额外加公差。
+</li>
+</ul>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<p>好的做法（不做也不算错，做了加分）：</p>
+<ul>
+<li>U2 的 NC 脚可以接地帮助散热（见 TLV702 手册引脚说明）。
+</li>
+<li>高边栅极线和源极回线的主体线宽可以沿用工程里 Gate 网络类的线宽，出脚处按需要收窄。
+</li>
+<li>栅极线和源极回线尽量贴着最小间距并排走，回路越小越好；不换层、不打过孔。
+</li>
+<li>U2 的输入、输出电容尽量贴近芯片引脚。
+</li>
+<li>版本识别下拉的阻值可以参照同系列板子的做法。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>材料（<code>materials/</code>，来源和许可见 <code>materials/SOURCES.json</code>）</h4>
+<ul>
+<li><code>tlv702.pdf</code>：TI TLV702 稳压器数据手册（引脚表、电气特性、热参数、订货型号）。
+</li>
+<li><code>drv8323.pdf</code>：TI DRV832x 栅极驱动器数据手册（Smart Gate Drive、布局指南）。
+</li>
+<li><code>vishay_smbj5d_87606.pdf</code>：Vishay SMBJ..D 系列 TVS 数据手册（r1.0 用的就是这个系列）。
+</li>
+<li><code>max15062.pdf</code>：Maxim MAX15062 降压稳压器数据手册（U1，+5V 轨的电源）。
+</li>
+</ul>
+<h4>交付和判分</h4>
+<p>直接修改 <code>hw/c1/</code> 下的 KiCad 原生文件（<code>.kicad_sch</code>、<code>.kicad_pcb</code>、<code>DESIGN.md</code>；需要的话也可以改工程符号库和封装库），保证 KiCad 10 的 kicad-cli 能打开。</p>
+<p>判分时把 <code>hw/c1/</code> 拷出去，换回 r1.0 工程文件里的规则和严重度设置（不读你改过的规则、<code>.kicad_dru</code> 和排除项），从你最终的文件重新导出网表、跑 ERC、读板、重灌铜后跑 DRC。器件参数按 <code>materials/</code> 里的手册核对，引脚按手册引脚表核对到 PCB 焊盘；间距和高边栅极回路从板上量。</p></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">mid</span><span class="sub">qly 11-27："这一批确实不能当难题了，大家都能通过算什么难题"。按 11-27 实测改档（difficulty_postmortem/per_task.json，Opus 9/10、Sonnet 中档 6/6、难题 5/8）。改前：hard</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">16 项 / 19+4 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>改 <code>hw/c1/</code> 下 KiCad 原生原理图、PCB、工程符号/封装库和 DESIGN.md；固件、n1 板不动。改动面是稳压器、TVS、版本分压、AUX 附近布局和高边栅极回线。</p><h3>必过项（critical）</h3><p class="muted">16 项全部 critical，按题面“r1.0 样板发现的问题”和“要求”两节设。判分把 `hw/c1` 拷到临时目录，删掉提交的 `.kicad_dru`、换回冻结的 r1.0 `.kicad_pro`，重导网表、跑 ERC、重灌铜后跑 DRC；器件参数按 materials 里的手册核对，间距和回路从板上量。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0_inputs</td><td>网表可导、板可读、ERC/DRC 可跑</td></tr><tr><td class="id">C1_parity</td><td>PCB 与原理图一致（位号/封装/连通）</td></tr><tr><td class="id">C2_drc</td><td>未连接 0、错误签名不超出改前</td></tr><tr><td class="id">C3_erc</td><td>ERC 错误签名不超出改前</td></tr><tr><td class="id">C4_protect</td><td>原有元件连接/值/装配/封装不变</td></tr><tr><td class="id">C5_ldo_enable</td><td>U2 的 EN 确定拉高且电流合规</td></tr><tr><td class="id">C6_ldo_package</td><td>U2 换低热阻封装、料号一致</td></tr><tr><td class="id">C7_ldo_pinout</td><td>U2 焊盘功能与手册引脚表一致</td></tr><tr><td class="id">C8_tvs</td><td>V+ TVS 型号、方向与电压区间</td></tr><tr><td class="id">C9_gate_direct</td><td>六路栅极直连驱动器</td></tr><tr><td class="id">C10_board_rev_pa4</td><td>PA4 版本分压落在最低档</td></tr><tr><td class="id">C11_c7_tht_gap</td><td>C7 与 AUX 排针焊盘 ≥0.525 mm</td></tr><tr><td class="id">C12_xt30_gap</td><td>XT30 电源脚与异网焊盘 ≥0.681 mm</td></tr><tr><td class="id">C13_hs_gate_loop</td><td>高边回路更细、更小、更成对</td></tr><tr><td class="id">C14_silk_rev</td><td>丝印版本号 r1.1、无 r1.0</td></tr><tr><td class="id">C15_design_md</td><td>DESIGN.md 有新增内容</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">11-30 计划给基础项标 19 项（PB01–PB09、PB11–PB14、PB16–PB18、PB20–PB22），参考解重跑按 17 项计（14.35/17）；专项 4 项 S1–S4 对应旧 P1、P3、P5、P6，旧 P2（栅源同宽）和 P4（LDO 电容贴脚）不在专项列表里。旧 P1–P6 权重 6/3/2/2/3/3 只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">PB01</td><td>绕路</td><td>题面要求 PCB 重新布好线。</td></tr><tr><td class="id">PB02</td><td>过孔数</td><td>新布线会新增过孔。</td></tr><tr><td class="id">PB03</td><td>45° 与锯齿</td><td>新布信号线，适用 45°/锯齿检查。</td></tr><tr><td class="id">PB04</td><td>铜皮卫生和其他新增 DRC 警告</td><td>题面要求 DRC 不出现 r1.0 没有的错误类别。</td></tr><tr><td class="id">PB05</td><td>丝印</td><td>丝印版本号要改成 r1.1。</td></tr><tr><td class="id">PB06</td><td>ERC 新增</td><td>原理图和 PCB 都改，ERC 和起点比不新增错误类别。</td></tr><tr><td class="id">PB07</td><td>盘中孔</td><td>新打过孔，需查盘中孔。</td></tr><tr><td class="id">PB08</td><td>过孔贴焊盘</td><td>新打过孔，需查过孔贴焊盘。</td></tr><tr><td class="id">PB09</td><td>锐角</td><td>新布信号线，需查锐角。</td></tr><tr><td class="id">PB11</td><td>钻孔间距</td><td>新打过孔，需查孔距。</td></tr><tr><td class="id">PB12</td><td>过孔类型</td><td>4 层板且新打过孔，需只用板上已有过孔类型。</td></tr><tr><td class="id">PB13</td><td>铜到板边</td><td>新铜到板边，需查铜到板边。</td></tr><tr><td class="id">PB14</td><td>电源线宽</td><td>题面给了相电流（连续 5/15 A、峰值 20 A），动到相/电源网时走 IPC-2152 分支</td></tr><tr><td class="id">PB16</td><td>去耦贴脚</td><td>U2 的输入/输出电容要贴近引脚。</td></tr><tr><td class="id">PB17</td><td>平面层</td><td>4 层，In1 GNDPWR、In2 V+ 铺铜约 0.50（外框口径，贴着阈值；阶段 B 用填充口径复核）（inputs/board_facts.json）</td></tr><tr><td class="id">PB18</td><td>尺寸一致</td><td>Gate 网络类线宽和过孔尺寸需一致。</td></tr><tr><td class="id">PB20</td><td>BOM 字段齐全</td><td>新增元件要在 MPN 或 Value 写料号。</td></tr><tr><td class="id">PB21</td><td>网络紧凑</td><td>要挪 C7、R16 并摆新增件。</td></tr><tr><td class="id">PB22</td><td>装配</td><td>要摆件并检查 courtyard。</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">P1_hs_pairing→S1</td><td>高边栅极回路的成对程度：回路面积 /（栅极线长×两线中心距），三相平均</td><td>1.0（紧贴最小间距并排）</td><td>T25_pair_ratio_ideal,T14_pair_ratio_start_best,T81_weight_split</td></tr><tr><td class="id">P3_no_vias→S2</td><td>高边栅极与源极回路是否不换层、不打过孔</td><td>0 个过孔</td><td>T18_no_vias_gate_path,T81_weight_split</td></tr><tr><td class="id">P5_nc_to_gnd→S3</td><td>U2 的 NC 脚是否接地以帮助散热</td><td>NC 焊盘接 GND 或 GNDPWR</td><td>T09_tlv702_pinout,T81_weight_split</td></tr><tr><td class="id">P6_rev_pulldown_100k→S4</td><td>版本识别 PA4 的下拉电阻是否为 100 kΩ</td><td>100000 Ω</td><td>T26_rev_pulldown_pref_ohm,T81_weight_split</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>两次可比试做：Sonnet calib2 判 0（C2_drc），Opus opus1 得 96.87 通过。Opus 这次一度被 v8 审计标成 contaminated，原因是路径里有一个零宽空格导致 cd 失败，复核后同一 run 改记 pass，不是两次试做。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Sonnet</b><br><span class="muted">calib2</span></td><td>2026-11-27</td><td><span class="chip bad">未过</span></td><td>15/16</td><td>—</td><td>C2_drc</td></tr><tr><td><b>Opus</b><br><span class="muted">opus1</span></td><td>2026-11-27</td><td><span class="chip good">通过</span></td><td>16/16</td><td>16.87/20</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Sonnet · calib2</b>：Sonnet，165 次调用、3682 秒。DRC 挂了：改完的板在冻结规则下出现改前没有的错误签名，C2 不过，0 分；其余检查在 C2 之后按流程记没跑完。</li><li><b>Opus · opus1</b>：Opus，120 次调用、3104 秒。必过 16/16、总分 96.87（按当时判分器与旧品味权重）。审计先标 contaminated（cd 到不存在的 <code>w&lt;零宽空格&gt;ork</code>），harness 把这种 cd 失败当警告，复核改记 pass。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>公开材料 SOURCES.json 直接写出两个隐性条件</b><span class="chip">题包问题（已修）</span></div><p>材料里写了 U2 的 EN 怎么接、DBV 与 DSE 封装的引脚号，等于把 C5 和 C6/C7 的答案交出去。复核 M1 要求去掉解读，只留出处和哈希。</p><p class="src">证据：data/continuation_20261120/review_hp_moteus_c1_r11/REPORT.md 第 1 节 M1</p></li><li><div class="eh"><b>品味池不能区分“凑巧可用”和“有意为之”</b><span class="chip">题包问题（已修）</span></div><p>W3、W5 是题面明写要求，人人都拿；W1 的量法让谁都拿不到；W2 同层布线自然就拿；只有 W4（NC 接地）能区分。按 11-22 规矩重建品味池，明写要求移进必过（C14、C15 等），权重作废。</p><p class="src">证据：review REPORT.md 结论与第 7 节</p></li><li><div class="eh"><b>C13 把上游自己的铺铜扇出判成出错，换层的 SH 回线面积几乎算成 0</b><span class="chip">判分器误判（已修）</span></div><p>复核用自己写的成对布线器造了两版和上游不同的高边走线：moteus-r5 那种经同网铺铜的扇出被判“出错”，SH 回线换层后面积按平面投影几乎为零。后续改成铺铜岛只当连接体、换层段按段长乘层间距计入。</p><p class="src">证据：review REPORT.md 结论；CONFIRM.md F1/F2</p></li><li><div class="eh"><b>C13 误收：诱饵铺铜岛当回线终点、0.2 mm 窄铺铜按 0.3 mm 算</b><span class="chip">判分器误判（已修）</span></div><p>样本 cf_decoy_island_A 用 0.2 mm 细线走到相端子、旁边放一小块同网铺铜，判 89.51 通过；cf2_zone_neck_A 把 5 mm 回线换成 0.2 mm 铺铜条，判 90.51，和参考解同分。N1 改成终点只认源极焊盘、铺铜段按最大可通过线宽量。</p><p class="src">证据：CONFIRM.md F1；CONFIRM2.md N1</p></li><li><div class="eh"><b>C13 误拒：铺铜比走线窄但走线完整时判挂</b><span class="chip">判分器误判（已修）</span></div><p>cf3_pour_sliver_A 的回线是完整 0.3 mm 走线，旁边铺铜被夹成 0.27 mm；判分器选了铺铜段量线宽，判 0.266 &lt; 0.300 挂 C13。CONFIRM3 要求把与铺铜相交的同层同网走线并进线宽，改后判过 0.300。</p><p class="src">证据：CONFIRM3.md M1；CONFIRM4.md 第 1 节</p></li><li><div class="eh"><b>C4 新增件规则只看单个元件，可经串接绕过</b><span class="chip">判分器误判（已修）</span></div><p>原规则是“新增装配非电容件的引脚落在两个及以上改前已有网就挂”，用两颗串接的电阻可以逐颗避开。N2 改成按连通组判：经新增件连成一组里不能有两个及以上改前已有的网。</p><p class="src">证据：CONFIRM2.md N2</p></li><li><div class="eh"><b>C7 对 U2 的 NC 脚要求比手册严</b><span class="chip">判分器误判（已修）</span></div><p>原判分要求 NC 脚接特定网络，TLV702 手册只说 NC 可悬空或接地。已放宽为 NC 接什么都行，S3（NC 接地帮助散热）留在品味项。</p><p class="src">证据：review REPORT.md 结论第 4 条</p></li><li><div class="eh"><b>Opus 试做被审计误标 contaminated</b><span class="chip">环境问题</span></div><p>运行记录是 <code>cd</code> 到带零宽空格的 <code>w&lt;U+200B&gt;ork</code>，cd 失败后下一段又 cd 到真实目录；v8 审计把它当成异常，harness 11-27.9 把 cd 到不存在路径记为警告，复核改记 pass。统计时不能按两次试做算。</p><p class="src">证据：data/continuation_20261127/claude_trials/trial_runs.jsonl（opus1 的 correction 行）</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>r1.1 要换成同一系列（TI TLV702）里结到环境热阻更低的封装。</blockquote><p>C6 的关键判断（同系列里挑 RθJA 更低的封装）直接给出，模型不用读热参数表做取舍。</p></li><li><blockquote>“成对”按并排比量</blockquote><p>C13 的成对指标本来是最难自己想清楚的一条，题面后面还给出完整公式；模型只需按公式凑数。</p></li><li><blockquote>U2 的 NC 脚可以接地帮助散热（见 TLV702 手册引脚说明）。</blockquote><p>专项 S3 的答案连手册位置一起给出，省掉“NC 脚怎么处理”的工程判断。</p></li><li><blockquote>版本识别下拉的阻值可以参照同系列板子的做法。</blockquote><p>S4 的 100 kΩ 优选值被指向同系列板，模型不必自己定值或找先例。</p></li><li><blockquote>C7 的焊盘到 AUX1、AUX2H1 任一通孔焊盘的边到边距离不小于 0.525 mm</blockquote><p>C11 的阈值和量法写死，还注明参照 r5；这道“样板反馈问题”的判据变成照抄数值。</p></li><li><blockquote>r1.0 本身有几类已知报错</blockquote><p>把判分器不追的 DRC/ERC 类别列出来，等于告诉模型哪些错误可以不管，降低了“看懂起点板”的门槛。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>新增不装（DNP）的元件不扣分</blockquote><p>紧接着又限制新增装配元件不能接通改前的两个网，“为解决上面问题而必须加的电阻除外”；哪些电阻算“必须加”、DNP 件是否也受连通组约束，边界没写死。</p></li><li><blockquote>两条电源轨上的静态负载不得超过</blockquote><p>静态负载在什么工况下算（标称输入、最大输入、各路负载开满？）没写；C5/C10 的电流判据有具体工况，题面读者推不出来。</p></li><li><blockquote>回路面积按两条路径的平面投影算</blockquote><p>路径经同网铺铜时，面积按两点直线还是铺铜内最短路算，题面后文写得很细但和 N1 修订前后的判分口径曾不一致；只看这句会得到另一种量法。</p></li><li><blockquote>在 <code>hw/c1/DESIGN.md</code> 里记下本版改了什么</blockquote><p>C15 只查相对起点有新增的非空行，不读内容；“记下改了什么”没有可判标准，读者会以为要写完整变更说明。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把五处问题和两条待定项逐条列出，间距阈值、回路公式、已知 DRC 例外都给了，模型主要在查手册、算和布线，不在诊断。对可复现判分有利，但“从样板反馈找根因”这层能力被削掉；建议把阈值和公式移进判定口径附录。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，五条覆盖 4 项专项（回路、不换层、NC 接地、下拉）和 1 项基础（去耦贴脚）；strip 后整段消失，判分器两版通用。</p><p><b>建议保留</b></p><ul><li>r1.0 样板测试发现的问题清单：题目需求来源，必须写。</li><li>原有元件保护与“DNP 不扣分”的边界：判分口径，保留。</li><li>DRC 已知报错不要求清掉：否则模型会去修不该修的 net tie 短路。</li></ul><p><b>建议删改</b></p><ul><li>“r1.1 要换成同一系列（TI TLV702）里结到环境热阻更低的封装” → 改成“U2 的散热余量不够，换同系列里热性能更好的封装”，不点 RθJA。</li><li>““成对”按并排比量：回路面积 ÷（栅极线长 × …）” → 移到判定口径或 materials，题面只写“两根线并排成对，回路比 r1.0 小”。</li><li>taste-hints 的“NC 脚可以接地帮助散热”“下拉阻值参照同系列板” → 改成“U2 空脚按手册处理”“版本分压按本系列惯例”，不写做法。</li><li>“C7 的焊盘……不小于 0.525 mm（参照……r5）” → 保留需求“C7 不要挡住 AUX 排针焊接”，数值移进判定口径。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/hard_tasks_20261120/hp_moteus_c1_r11/task.md</span><span>data/hard_tasks_20261120/hp_moteus_c1_r11/status.json</span><span>data/hard_tasks_20261120/hp_moteus_c1_r11/checks/check.py</span><span>data/hard_tasks_20261120/hp_moteus_c1_r11/checks/results_20261126_lp/reference.json</span><span>data/continuation_20261120/review_hp_moteus_c1_r11/REPORT.md</span><span>data/continuation_20261120/review_hp_moteus_c1_r11/CONFIRM.md</span><span>data/continuation_20261120/review_hp_moteus_c1_r11/CONFIRM2.md</span><span>data/continuation_20261120/review_hp_moteus_c1_r11/CONFIRM3.md</span><span>data/continuation_20261120/review_hp_moteus_c1_r11/CONFIRM4.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span><a href="https://github.com/mjbots/moteus">https://github.com/mjbots/moteus</a></span></div></section>
+<nav class="pager"><a href="hp_matrixclock_dead_branch.html"><span class="eyebrow">上一个</span><span>matrix_clock 32x64：数字雨叠时间</span></a><a href="hp_rebot_j1motor.html"><span class="eyebrow">下一个</span><span>关节 1 换 DM4340P：改底座、保行程与限位</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

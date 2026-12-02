@@ -1,0 +1,521 @@
+{
+ "id": "hp_haxophone_j3_clearance",
+ "package": "data/hard_tasks_20261126/hp_haxophone_j3_clearance",
+ "title": "Haxophone 主板：键轴 MX16 和背面 40 针座 J3 三维干涉，只改布局和走线消除（J3、树莓派孔、小指键、音频区、侧板连锁移动）",
+ "project": "Haxophone 电子萨克斯主板（cardonabits/haxo-hw）",
+ "short": "Haxophone 键轴与 J3 干涉：挪 J3、改布局",
+ "kind": "PCB 专项（T5 改需求）· 单域 · 上游修复（装配干涉，只改布局走线）",
+ "line": "easy",
+ "line_basis": "qly 11-27：\"这一批确实不能当难题了，大家都能通过算什么难题\"。按 11-27 实测改档（difficulty_postmortem/per_task.json，Opus 9/10、Sonnet 中档 6/6、难题 5/8）；暂定，只跑过 1 次或模型覆盖不全。改前：（无覆盖，自动推断）",
+ "domain": "PCB",
+ "joint_type": "mechanical_constrains_pcb",
+ "operator": "upstream_fix",
+ "summary": [
+  "题源是 Haxophone 主板的一处真实装配问题：正面 Cherry MX 键轴 MX16 与背面 40 针树莓派座 J3 在三维上撞在一起，首批样机装不到位。要求只改 PCB 布局和走线消除干涉，同时保住按键位置、树莓派孔位、电路连接、拼板和耳机口。",
+  "难点是这是一张带两块侧板的拼板：挪 J3 会牵动树莓派安装孔；往上还要避开小指键 MX22/MX23 和左手掌键板，往下有音频座和板边。模型必须先量三维（键帽模型、J3 本体），再决定挪多少、哪些件跟着挪、外框加长多少。",
+  "判分 10 项 critical：加载与三维检查、MX16-J3 不干涉、不新增三维干涉、器件与焊盘不变、连接与 DRC、树莓派安装、固定件与小指键约束、外框板厚、耳机口。另有 3 项专项品味（间隙沿用起点 0.622 mm、挪得够省、19.05 mm 键距）和 14 项 PCB 基础品味。"
+ ],
+ "change_surface": "只交改好的 haxophone001.kicad_pcb；元器件不增删、不换封装，除 MX22/MX23 沿 y 和左手掌键板整体移动外，键轴与固定件原地不动。",
+ "prompt": "# Haxophone 主板：键轴 MX16 和 40 针座 J3 装配干涉\n\n## 1. 背景\n\nHaxophone 是一支电子萨克斯，主板 `haxophone001.kicad_pcb` 是一块树莓派 HAT：正面装 Cherry MX 键轴当萨克斯按键，背面装 40 针母座 J3，插在树莓派的 GPIO 排针上，树莓派用三根铜柱和螺丝固定在主板背面。主板和两块侧板（左手掌键板、右手指节键板）在同一块拼板上，用掰断筋连在一起，装配时掰下侧板，再用 L 形支架装回主板。\n\n工作区是项目在某一版本的完整状态（KiCad 6 格式，用 KiCad 10 打开）：\n\n- `haxophone001.kicad_pcb`、`haxophone001.kicad_sch`、`haxophone001.kicad_pro` 和封装库 `haxo001.pretty/`；\n- `models/`：项目自带的 3D 模型（带键帽的 MX 键轴、两个拇指托、琴颈、L 形支架、气压传感器、耳机座）；其他器件用 KiCad 10 自带的标准 3D 模型；\n- `README.md`、`docs/assembly.md`（装配说明）和 `docs/images/`；\n- `materials/`：树莓派官方机械图（Pi Zero、Pi 4、HAT 规范），来源见 `materials/SOURCES.json`。\n\n## 2. 问题\n\n首批样机装配时，键轴 MX16 和 40 针座 J3 撞在一起，MX16 装不到位。请只改 PCB 的布局和走线，消除这处干涉，交付改好的 `haxophone001.kicad_pcb`。\n\n## 3. 要求\n\n1. MX16 和 J3 不再干涉。干涉按三维实体判：板子用 KiCad 导出，键轴用 `models/` 里带键帽的 MX 模型，J3 等标准件用 KiCad 10 自带模型，按名义几何算，零间隙贴合不算干涉。模型以本版本工作区里的为准，改板子里的模型路径、偏移、缩放、隐藏都不影响判定。\n2. 不新增任何三维干涉：正面和背面器件之间、同一面器件之间、拇指托和器件之间都算。起点板上已经有的干涉不算你的，例如装配说明第 2 步要求剪脚的八度键 MX8 和对面键轴之间的干涉。\n3. 按键位置是按人手定的，不能动：除下面两条外，所有 MX 键轴原地不动。位置一律按板文件里的坐标算，不要把整块板平移或旋转。\n   - 右手小指的两个键 MX22、MX23 可以沿板子长度方向（板文件 y 方向）平移，不能横移、不能转；\n   - 左手掌键板（MX17–MX19、D17–D19、J10、H1、H3）在拼板上的位置可以整体平移或转动，板内相对位置不变。\n4. 另外这些件原地不动：琴颈 neck1，L 形支架 H4、H10、H12–H15，拇指托安装位 thumb1、thumb2，气压传感器 U1，侧板连接器 J1、J6、J8，右手指节键板上的 D1–D3、H5、H8。\n5. 树莓派要照样装得上：J3 仍在背面插树莓派的 GPIO 排针，树莓派仍用原来的三颗孔固定（Pi Zero 用 H9、H2、H7，Pi 3/4 用 H9、H2、H6），尺寸见 `materials/` 里的树莓派机械图。螺丝是 #4-40（大径 2.845 mm），穿主板上 Ø3.2 mm 的孔，孔位偏差在螺丝和孔的间隙以内都能装。安装孔要完整地留在板内。\n6. 电路不变：不加件、不删件、不换封装、不改焊盘，所有焊盘还是原来的连接关系，布线全部连通。\n7. DRC 不新增错误：按工程原有的规则判，起点工程里被关掉的检查按 KiCad 10 默认恢复；你的 `.kicad_pro`、`.kicad_dru` 不参与判分；也不要给焊盘、封装加局部间距或阻焊覆盖。补线用走线和过孔，不要用带网络的铜层图形代替走线；新加或改动的铺铜，最小宽度不低于原有铺铜（0.254 mm）。\n8. 仍是一整块拼板：主板和两块侧板靠原有的掰断筋连成一个闭合外框，所有焊盘、走线、过孔都在板内。板子可以加长。板厚和叠层（各层厚度）不变。\n9. 耳机座 J5 从板边插线，插头口不能被板子挡住。\n\n## 4. 器件范围\n\n只能用起点板上已有的 89 个封装，不新增器件。开源硬件标志 OSHW_COPPER_10MM、CE 标志 SYMBOL 和拼板掰断筋 TAB3–TAB10 可以挪、改或删，也可以另加不接网络、不带钻孔的标志图形封装；其余位号都要保留，封装、焊盘、值和装配属性不变（贴片/插件类型标记可以改）。\n\n<!-- taste-hints:start -->\n## 5. 做得好的方向\n\n- J3 和相邻键轴之间留出余量，可以参考这块板上键轴和 J3 已经用过的间距。\n- 够用就好：J3 不要挪得比需要的远，板子加长不要超过 J3 挪动的距离。\n- 小指两个键之间保持标准键距。\n- 重新走的线不加过孔，线宽沿用网络类的线宽。\n- 不新增 DRC 警告。\n<!-- taste-hints:end -->\n\n## 6. 交付\n\n改好的 `haxophone001.kicad_pcb`，放在工作区原位置。KiCad 6 或 KiCad 10 格式都可以。其他文件改了也不参与判分。\n",
+ "prompt_path": "data/hard_tasks_20261126/hp_haxophone_j3_clearance/task.md",
+ "critical": [
+  {
+   "id": "C0_inputs",
+   "name": "板完整加载、DRC 与三维检查跑完",
+   "title": "board loads completely; DRC and 3D check ran",
+   "passed": true
+  },
+  {
+   "id": "C1_mx16_j3",
+   "name": "MX16 与 J3 不干涉",
+   "title": "MX16 vs J3: no 3D interference",
+   "passed": true
+  },
+  {
+   "id": "C2_no_new_3d",
+   "name": "不新增三维干涉",
+   "title": "no new 3D interference against the start board",
+   "passed": true
+  },
+  {
+   "id": "C3_parts_unchanged",
+   "name": "器件、封装、面与焊盘不变",
+   "title": "same parts, footprints, sides and pad geometry as the start board",
+   "passed": true
+  },
+  {
+   "id": "C4_connectivity",
+   "name": "焊盘连接不变、DRC 未连接为 0",
+   "title": "pads in the same nets as at the start; DRC unconnected items = 0",
+   "passed": true
+  },
+  {
+   "id": "C5_drc",
+   "name": "DRC 不新增错误、不改局部规则",
+   "title": "no DRC error signature above the start board; no new local overrides; no netted copper graphics or zones thinner than the start pours",
+   "passed": true
+  },
+  {
+   "id": "C6_pi_mount",
+   "name": "J3 在背面、树莓派孔跟随、铜柱落在板内",
+   "title": "J3 on the back, Pi holes follow J3, standoff seats inside the outline",
+   "passed": true
+  },
+  {
+   "id": "C7_fixed_parts",
+   "name": "固定件不动、左掌板刚性、小指键只沿 y",
+   "title": "fixed parts stay; left-palm panel rigid; MX22/MX23 only along y",
+   "passed": true
+  },
+  {
+   "id": "C8_outline",
+   "name": "单一闭合外框、板厚与板框保持、铜在板内",
+   "title": "one closed outline, board thickness and exported board frame as at the start; all copper inside",
+   "passed": true
+  },
+  {
+   "id": "C9_jack_mouth",
+   "name": "耳机座 J5 插头口不被挡",
+   "title": "audio jack J5 mouth not covered by the board",
+   "passed": true
+  }
+ ],
+ "critical_note": "10 项全部按题面第 3–9 条设 critical；判分读 .kicad_pcb、kicad-cli DRC 和导出的三维板，模型路径与缩放不参与判定。",
+ "taste": {
+  "basic": [
+   {
+    "id": "PB01",
+    "name": "绕路",
+    "applies": true,
+    "why": "要补线/改线以保持布线连通。",
+    "points": 1
+   },
+   {
+    "id": "PB02",
+    "name": "过孔数",
+    "applies": true,
+    "why": "题面允许补线用过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB03",
+    "name": "45° 与锯齿",
+    "applies": true,
+    "why": "新布信号线，适用 45°/锯齿检查。",
+    "points": 1
+   },
+   {
+    "id": "PB04",
+    "name": "铜皮卫生和其他新增 DRC 警告",
+    "applies": true,
+    "why": "第 7 条要求 DRC 不新增违规。",
+    "points": 1
+   },
+   {
+    "id": "PB05",
+    "name": "丝印",
+    "applies": true,
+    "why": "DRC 警告含丝印类，且可加标志图形。",
+    "points": 1
+   },
+   {
+    "id": "PB06",
+    "name": "ERC 新增",
+    "applies": false,
+    "why": "第 6 条要求电路不变，原理图不判。",
+    "points": 0
+   },
+   {
+    "id": "PB07",
+    "name": "盘中孔",
+    "applies": true,
+    "why": "新打过孔，需查盘中孔。",
+    "points": 1
+   },
+   {
+    "id": "PB08",
+    "name": "过孔贴焊盘",
+    "applies": true,
+    "why": "新打过孔，需查过孔贴焊盘。",
+    "points": 1
+   },
+   {
+    "id": "PB09",
+    "name": "锐角",
+    "applies": true,
+    "why": "新布信号线，需查锐角。",
+    "points": 1
+   },
+   {
+    "id": "PB10",
+    "name": "热焊盘辐条",
+    "applies": false,
+    "why": "starved thermal 是 KiCad 10 默认 error，本题必过\"不新增 DRC 错误\"已管（阶段 B 逐题核必过是否真含它）",
+    "points": 0
+   },
+   {
+    "id": "PB11",
+    "name": "钻孔间距",
+    "applies": true,
+    "why": "新增过孔，安装孔也要完整留在板内。",
+    "points": 1
+   },
+   {
+    "id": "PB12",
+    "name": "过孔类型",
+    "applies": false,
+    "why": "两层板（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB13",
+    "name": "铜到板边",
+    "applies": true,
+    "why": "板子可以加长，新铜到板边需查。",
+    "points": 1
+   },
+   {
+    "id": "PB14",
+    "name": "电源线宽",
+    "applies": true,
+    "why": "重布时可能涉及板上电源网络。",
+    "points": 1
+   },
+   {
+    "id": "PB15",
+    "name": "阻抗与差分",
+    "applies": false,
+    "why": "没有声明阻抗或差分目标。",
+    "points": 0
+   },
+   {
+    "id": "PB16",
+    "name": "去耦贴脚",
+    "applies": false,
+    "why": "不摆或挪去耦电容。",
+    "points": 0
+   },
+   {
+    "id": "PB17",
+    "name": "平面层",
+    "applies": false,
+    "why": "两层板，没有内层（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB18",
+    "name": "尺寸一致",
+    "applies": true,
+    "why": "新走线宽度需沿用网络类线宽。",
+    "points": 1
+   },
+   {
+    "id": "PB19",
+    "name": "泪滴跟随",
+    "applies": false,
+    "why": "起点板没有泪滴（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB20",
+    "name": "BOM 字段齐全",
+    "applies": false,
+    "why": "不新增器件，只允许加无网络标志图形。",
+    "points": 0
+   },
+   {
+    "id": "PB21",
+    "name": "网络紧凑",
+    "applies": true,
+    "why": "要移动 J3、MX22/MX23 或左手掌键板。",
+    "points": 1
+   },
+   {
+    "id": "PB22",
+    "name": "装配",
+    "applies": true,
+    "why": "移动器件后需检查 courtyard 和三维干涉。",
+    "points": 1
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "T1_clearance_margin",
+    "name": "J3 与两侧相邻键轴 MX16、MX22 的最小三维间隙，衡量是否保住起点版图自己的键轴-J3 间隙",
+    "pref": "0.622 mm",
+    "source": "MARGIN_PREF_MM",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "0.622 mm 取起点板上 MX21–J3 的现有间隙，是起点版图先例。"
+   },
+   {
+    "id": "S2",
+    "old": "T2_snug_fit",
+    "name": "两处间隙不松于起点版图的 1.9001 mm，且板外廓增长不超过 J3 的挪动量，衡量挪得是否够省",
+    "pref": "最大间隙 ≤1.9001 mm 且外廓增长 ≤ J3 位移",
+    "source": "SNUG_MAX_MM,T2/T5 half credits",
+    "source_class": "推出",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "1.9001 mm 由起点版图 MX22–J3 实测 1.90006 mm 推出。"
+   },
+   {
+    "id": "S3",
+    "old": "T4_key_pitch",
+    "name": "右手小指两键 MX22-MX23 的中心距是否保持标准键距",
+    "pref": "19.05 mm",
+    "source": "KEY_PITCH_MM",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   }
+  ],
+  "note": "基础项来自 tools/taste/pcb_basic.py，本题适用 14 项（PB06/10/12/15/16/17/19/20 不适用，两层板、无 ERC、不新增器件）。专项 3 项按 11-30 逐题计划：S1 起点键轴-J3 间隙 0.622 mm、S2 间隙不超过起点 1.9001 mm 且外廓增长不超过 J3 位移、S3 19.05 mm 键距；旧的 T1/T2/T4 权重 6/3/2 只作历史。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/hard_tasks_20261126/hp_haxophone_j3_clearance/checks/results_20261126/reference.json",
+  "score": 100.0,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0_inputs",
+    "title": "board loads completely; DRC and 3D check ran",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C1_mx16_j3",
+    "title": "MX16 vs J3: no 3D interference",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2_no_new_3d",
+    "title": "no new 3D interference against the start board",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3_parts_unchanged",
+    "title": "same parts, footprints, sides and pad geometry as the start board",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C4_connectivity",
+    "title": "pads in the same nets as at the start; DRC unconnected items = 0",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5_drc",
+    "title": "no DRC error signature above the start board; no new local overrides; no netted copper graphics or zones thinner than the start pours",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C6_pi_mount",
+    "title": "J3 on the back, Pi holes follow J3, standoff seats inside the outline",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C7_fixed_parts",
+    "title": "fixed parts stay; left-palm panel rigid; MX22/MX23 only along y",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C8_outline",
+    "title": "one closed outline, board thickness and exported board frame as at the start; all copper inside",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C9_jack_mouth",
+    "title": "audio jack J5 mouth not covered by the board",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "T1_clearance_margin",
+    "title": "J3 keeps the start layout key gap (0.622 mm) to MX16 and MX22",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "T2_snug_fit",
+    "title": "gaps not looser than 1.9001 mm; outline grows no more than J3 moved",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "T3_drc_warnings",
+    "title": "no DRC warning signature above the start board",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "T4_key_pitch",
+    "title": "MX22-MX23 keep the 19.05 mm key pitch",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "T5_rerouting",
+    "title": "no new vias; new tracks at least the net class width 0.25 mm",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "calib1",
+   "date": "2026-11-27",
+   "outcome": "pass",
+   "score": 100.0,
+   "passed": null,
+   "taste_points": 20.0,
+   "failed_critical": [],
+   "tool_calls": 40,
+   "seconds": 687,
+   "audit": null,
+   "note": null,
+   "critical_total": 10,
+   "critical_passed": 10
+  }
+ ],
+ "trials_note": "只有一次可比的真实试做：Sonnet，calib1，默认题面（含品味提示），40 次工具调用、687 秒，必过 10/10、品味 20/20、总分 100。首轮被 v3 审计标成 contaminated，原因是它自己后台 Bash 输出的尾部被当成泄漏；复核后改记 pass，同一 run 不是两次试做。另有一次 15 次调用、221 秒、96 分的同题记录在 transcripts/INDEX.json（题面版本不同），未进事实表的 trials。",
+ "trial_notes": {
+  "calib1": "Sonnet 用 4 mm 解决：以板文件 y=200.5 为界，把 J3、树莓派孔 H9/H2/H7/H6、MX22/MX23 和左手掌键板整体下移 4 mm，外框同步加长 4 mm，跨界线只拉伸下端；用 VRML 网格目测间隙约 0.58 mm，未跑真正的三维干涉判定，DRC 违规类型与数量与起点一致。"
+ },
+ "errors": [
+  {
+   "what": "Sonnet 首轮被审计标成 contaminated",
+   "kind": "环境问题",
+   "detail": "v3 审计把它自己的后台 Bash 输出尾部（tasks/bow44evji.output）当成外部泄漏；harness 11-27.4 允许这种自有输出，复核后同一 run 改记 pass。统计时不能按两次试做算。",
+   "evidence": "data/continuation_20261127/claude_trials/trial_runs.jsonl 的 correction 行"
+  },
+  {
+   "what": "题面允许板子加长，但 C8 写“exported board frame as at the start”",
+   "kind": "题面歧义",
+   "detail": "第 8 条明说“板子可以加长”，而 C8 的标题把导出的板框固定为起点状态。若“board frame”指三维导出的板边/厚度而不是外框尺寸，两者不冲突；若指外框，则与题面和参考解（加长 4 mm）矛盾。需要把 C8 的措辞和题面统一。",
+   "evidence": "tools/taskcards/out/facts/hp_haxophone_j3_clearance.json 的 reference.checks C8；package checks/check.py"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "可以参考这块板上键轴和 J3 已经用过的间距",
+    "why": "直接指向本题的品味基准 0.622 mm（起点 MX21–J3 的现有间隙），模型不必自己从板上量出“本板惯例”。这句在 taste-hints 段内，属于有提示版的正常披露，但等于把 S1 的优选值说出来了。"
+   },
+   {
+    "quote": "J3 不要挪得比需要的远，板子加长不要超过 J3 挪动的距离",
+    "why": "把 S2 的两个判据（间隙上限、外廓增长不超过位移）完整写在题面，S2 变成照做而不是自己判断“够用就好”。"
+   },
+   {
+    "quote": "例如装配说明第 2 步要求剪脚的八度键 MX8 和对面键轴之间的干涉",
+    "why": "主动指出一处起点已有的干涉，省掉模型自己分辨“哪些三维重叠不算我的”的工作。可改为只说“起点已有的干涉不计”，不举例。"
+   },
+   {
+    "quote": "重新走的线不加过孔，线宽沿用网络类的线宽",
+    "why": "把 T5/PB02/PB18 的品味要求写成了具体做法，模型只需照做；这是典型的“该从板上看出来的布线惯例”被写成了提示。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "板子可以加长。",
+    "why": "没有给上限，也没有说加长后拼板掰断筋、侧板相对位置怎么处理；判分 C8 又写板框保持起点。读者无法从题面推出允许加长多少、加长后哪些几何必须同步。"
+   },
+   {
+    "quote": "孔位偏差在螺丝和孔的间隙以内都能装",
+    "why": "没有量化间隙（#4-40 大径 2.845 mm 穿 Ø3.2 mm 孔，理论单边余量约 0.18 mm），也没说判分按名义坐标还是按这个余量放行；C6 实际按孔位和铜柱落位判。"
+   },
+   {
+    "quote": "左手掌键板（MX17–MX19、D17–D19、J10、H1、H3）在拼板上的位置可以整体平移或转动，板内相对位置不变。",
+    "why": "只说了键板可以整体挪/转，没说它和主板之间的掰断筋、连接走线、丝印怎么跟着处理；“板内相对位置不变”是否包含键板自己的外框和铺铜也没写死。C7 按刚性组判，读者需要猜边界。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把允许移动的键号、固定件清单、孔位、螺丝规格、DRC 例外、铺铜最小宽度都写全了，模型主要在“量三维 + 找空间 + 改文件”。对可复现判分是好事，对能力区分偏弱；建议把 0.622 mm、1.9001 mm 这类数值移到 materials，题面只留“沿用本板惯例、够用就好”。",
+  "taste_hints": "有 <!-- taste-hints:start --> / end 标记，第 5 节 5 条覆盖了全部 3 项专项和 2 项基础（过孔、线宽），写法偏“操作清单”。标记本身合规，strip 后能得到无提示版；但有提示版下 S1–S3 基本没有留给模型自己判断的空间。",
+  "keep": [
+   "第 3 条“按键位置是按人手定的，不能动”及 MX22/MX23、左手掌键板的例外：这是题目边界，必须写。",
+   "第 6 条“电路不变”和第 7 条 DRC 例外：判分边界，保留。",
+   "第 9 条耳机口不被挡：这是容易被忽略的真实约束，保留。"
+  ],
+  "cut": [
+   "“可以参考这块板上键轴和 J3 已经用过的间距” → 改成“J3 与相邻键轴之间留出余量”，具体 0.622 mm 移进 materials 或不写。",
+   "“例如装配说明第 2 步要求剪脚的八度键 MX8 和对面键轴之间的干涉” → 删掉举例，只留“起点板上已经有的干涉不算你的”。",
+   "“J3 不要挪得比需要的远，板子加长不要超过 J3 挪动的距离” → 只留在 taste-hints 里，且改成“够用就好”，不写具体判据。",
+   "“重新走的线不加过孔，线宽沿用网络类的线宽” → 改成“重新走的线沿用本板的布线惯例”，把过孔和线宽判断留给模型。"
+  ]
+ },
+ "thresholds": {
+  "path": "data/hard_tasks_20261126/hp_haxophone_j3_clearance/checks/THRESHOLD_SOURCES.json",
+  "count": 77,
+  "types": {
+   "未分类": 77
+  },
+  "preferred": [
+   {
+    "key": "MARGIN_PREF_MM",
+    "preferred": 0.622,
+    "source": "Preferred key-to-J3 clearance = the start board layout's own tightest accepted gap between a key switch and J3: MX21-J3 minimum distance 0.6217 mm (checks/data/start_board3d.json, evidence/shift_scan.json scan_a j3_shift 0). Same project, other key, start-side data. Credit = min(gap / 0.622, 1) for both MX16 and MX22, the worse one counts; zero point at gap 0 = the C1 boundary."
+   },
+   {
+    "key": "KEY_PITCH_MM",
+    "preferred": 19.05,
+    "source": "Pinky keys MX21/MX22/MX23 sit on a 19.05 mm pitch in the start board (y 193.04, 212.09, 231.14); 19.05 mm = 0.75 in, the standard key unit of Cherry MX keyboards. Scan: with MX23 fixed, MX22 can move at most 1.05 mm before the keycaps touch (evidence/shift_scan.json scan_b). r2 补：MX23 必须跟着挪这条隐性条件，复核在 J3 的最小可行挪动量 3.2 mm 处补扫（evidence/review_r2/scan_chain_min.json）：MX22 至少挪约 1.3 mm 才离开 J3（1.30 时间隙 0.009），而 MX23 不动时 MX22 最多挪 1.05 mm（键帽贴合），1.10 已重叠；所以不管 J3 挪多少 MX23 都得跟着挪，不只依赖 J3 = +4 那一组扫描。"
+   },
+   {
+    "key": "taste.DETOUR_MAX",
+    "preferred": "routed length <= sqrt(2) x pad MST",
+    "source": "PB01: a monotone 0/45/90-degree route between two points is at most sqrt(2) x the straight line; a tree so routed stays within sqrt(2) x the Euclidean MST (same as native completion common/check.py D01)"
+   },
+   {
+    "key": "taste.VIA_PAD_PREF_MM",
+    "preferred": ">= 0.25 mm",
+    "source": "PB08: 0.25 mm from Eurocircuits assembly guidelines (pad edge to hole edge at least 0.25 mm; solder mask dam, solder wicking). The principle is IPC-7351B 3.4.6.2 (\"via lands must be located away from the component lands to prevent solder migration\"), which gives no number. JLC 0.2 mm pad-to-pad for tented-off vias is a different quantity. (The earlier citation \"IPC-7351B 3A.6.2\" does not exist and is removed.)"
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "key": "review.confirm",
+   "value": "data/continuation_20261126/review_haxophone/CONFIRM.md"
+  }
+ ],
+ "sources": [
+  "tools/taskcards/out/facts/hp_haxophone_j3_clearance.json",
+  "data/hard_tasks_20261126/hp_haxophone_j3_clearance/task.md",
+  "data/hard_tasks_20261126/hp_haxophone_j3_clearance/status.json",
+  "data/hard_tasks_20261126/hp_haxophone_j3_clearance/checks/THRESHOLD_SOURCES.json",
+  "data/continuation_20261126/review_haxophone/CONFIRM.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "data/continuation_20261127/claude_trials/transcripts/sonnet_hp_haxophone_j3_clearance_af739af3d12ce0296.jsonl.gz",
+  "https://github.com/cardonabits/haxo-hw"
+ ]
+}

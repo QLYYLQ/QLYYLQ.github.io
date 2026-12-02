@@ -1,0 +1,783 @@
+{
+ "id": "f85aa8d6",
+ "package": "data/answer_mining_20261107/construct/f85aa8d6",
+ "title": "A64-OLinuXino Rev A 完成布线与铺铜（只判 PCB）",
+ "project": "A64-OLinuXino（OLIMEX/OLINUXINO）",
+ "short": "A64 Rev A：把半成品布完、铺好电源与地（只判 PCB）",
+ "kind": "PCB 专项（T5 改需求）· 单域 · 拼接（起点半成品 + 上游后续版本做法）",
+ "line": "hard",
+ "line_basis": "qly 11-30：A64 全量照算 hard、进计分，\"没有挑战集这种东西\"（原\"挑战集、不进计分榜\"是 11-18 会话自己加的标签，已去掉；包内 status.json role、README 的旧说法随下次重新登记改掉）。档位依据不变：11-29 DS 复判 far/genuine/确定，维持 hard（continuation_20261129/hard_recheck/）。改前 basis：CLAUDE.md『11-18 的难题包』表（A64 全量，挑战集，不进计分榜）；11-29 DS 复判：far/genuine/确定，维持 hard（挑战集）。continuation_20261129/hard_recheck/",
+ "domain": "pcb",
+ "joint_type": "none",
+ "operator": "拼接",
+ "summary": [
+  "题源是 OLIMEX A64-OLinuXino Rev A 的一块半成品 PCB：器件和网表已经定好，DDR 数据线布完并做过等长，其余大部分没布，整板没有铺铜。要求把 6 层板布完、铺好 GND 和电源，做到可以投板。",
+  "难点是规模和约束同时压上来：1304 条飞线、317 个网络；In1 必须是整片 GND 且 DDR 正下方连续；+1.5V 要按 2.3 A 和 75 mV 压降做宽铜；9 个电源网络的载流要按 IPC-2221 折算；DDR 地址/命令/控制 28 根要落在长度窗口内、每根 3 个过孔、U2 支线 ≤2.032 mm、残桩受限；CK 差分对完全没布，要按差分对走并接到 R2。",
+  "判分 11 项 critical：保护项、飞线、短路/交叉、DRC、地平面、+1.5V、电源载流、DDR 数据组、地址/命令/控制、CK 差分对、DQS 按差分对走。另有 13 项 PCB 基础品味和 12 项专项品味（安装孔禁布圈、字节组过孔/层、CK 并行与偏斜、DQS 偏斜与组内极差、In1 覆盖、残桩、CK 支线等）。"
+ ],
+ "change_surface": "只交改后的 `.kicad_pcb`：增删走线、过孔、铺铜，可改起点已有走线。器件位置/角度/封装/焊盘、网表、板框、6 层、28 个禁铺区不动。",
+ "prompt": "# 题面：A64-OLinuXino Rev A 完成布线与铺铜（只判 PCB）\n\n## 0. 一句话\n\n工作区里是 OLIMEX A64-OLinuXino Rev A 的半成品 PCB：Allwinner A64（FBGA396）、两颗 DDR3（K4B4G1646D，组成 32 位）、\neMMC/NAND、AXP803 电源管理、WiFi/BT 模块、千兆网口、HDMI，6 层板。器件已经摆好、网表已经定了，DDR 数据线已经\n布好并做过等长，其余大部分没布，整板没有任何铺铜。请把它布完、铺好电源和地，做到可以投板。\n\n## 1. 起点（工作区里有什么）\n\n`HARDWARE/A64-OLinuXino/A64-OlinuXino_Rev_A/`：\n\n- `A64-OlinuXino_Rev_A.kicad_pcb`：KiCad 10 格式。外框 90.0 × 62.5 mm，6 层铜，层序\n  F.Cu / GND.Cu（In1，电源层类型）/ In2.Cu / In3.Cu / PWR.Cu（In4，电源层类型）/ B.Cu。\n  402 个封装、446 个网络；已有 5389 段走线、564 个过孔；按网络计未连 1304 条，涉及 317 个网络；\n  28 个禁铺区（ANT1 天线区、LAN1 网口区等，各层都有，只禁止灌铜，不禁走线和过孔）。\n- 起点上约 800 段走线/过孔有一端悬空。它们是改前布线里保留下来的铜，原来两头接的线不在起点里。可以接上、保留或删掉；\n  删掉不扣分。\n- `A64-OlinuXino_Rev_A.kicad_pro`：设计规则。Default 网类间距 0.127 mm、线宽 0.127 mm、过孔 0.327/0.2 mm；最小线宽 0.1066 mm；\n  孔到孔 ≥ 0.3048 mm。判分用与它逐字节相同的规则（第 5 节），但间距按 0.10668 mm 判（见 2.5）。\n- 原理图：4 张 KiCad 4 legacy `.sch`（KiCad 10 打不开，纯文本可读）、`-cache.lib`、网表 `.net`、原理图 `.pdf`，与板上网表一致。\n- `HARDWARE/A64-OLinuXino/PDF/`：A64 数据手册与用户手册、AXP803、RTL8723BS 手册。\n- `_task/materials/ddr_groups.md`：DDR3 网络分组、长度口径与限值。\n- 环境离线，不能联网。KiCad 10.0.7（`kicad-cli`、`pcbnew` Python）；Freerouting 2.5.0 命令行可用（用法见环境说明）。\n\n## 2. 需求\n\n### 2.1 连通\n\n1. 所有网络连通：飞线未连 0（判分用 pcbnew 飞线计数，不受 DRC 499 条截断影响）。\n2. 不新增短路（`shorting_items`）和走线交叉（`tracks_crossing`）。\n\n### 2.2 地平面（GND.Cu / In1）\n\n3. In1 上只许有 GND 的铜（过孔穿过不算）。\n4. In1 的 GND 铺铜用实心填充，不用网格。\n5. In1 上 GND 铺铜覆盖可用面积（板框减去 In1 上的禁铺区）≥ 74.5%。这是扫出来的可用下限：把整片实心铺铜的间距往大调，覆盖降到约 74.5% 以下时，第 6 条的 DDR 正下方连续性就保不住了。\n6. 在 F.Cu 和 In2.Cu 上的 DDR 走线，正下方 In1 要有 GND 铜：按 0.2 mm 采样，扣除过孔/通孔反焊盘附近的点后，覆盖率 ≥ 99%\n   （TI SPRABI1B：\"no splits are allowed under any DDR3 routes\"）。\n\n### 2.3 +1.5V（DDR3 VDD/VDDQ、A64 VCC-DRAM）\n\n7. \"主铜\"指从 L19.2（DCDC5 电感输出）出发、经铺铜岛、宽度 ≥ 0.62 mm 的线和过孔连成的那一片（0.62 mm 是 2.3 A 在第 2.4 节口径下的线宽）。\n   U1、U2、U3 的每个 +1.5V 焊盘到主铜之间的细线（宽 < 0.62 mm）压降不超过 75 mV：A64 手册 VCC-DRAM（DDR3）推荐 1.425–1.575 V，半窗 75 mV；\n   AXP803 手册没给 DCDC5 的输出精度，扣不了稳压器误差，所以这是外界。\n   - 细线电阻按 1 oz 铜计；\n   - U1 每球电流 = 800 mA ÷ U1 的 +1.5V 焊盘数（A64 手册 VCC-DRAM max）；\n   - U2、U3 每球电流 = 750 mA ÷ 该 DRAM 的 +1.5V 焊盘数（DCDC5 2.3 A 扣去 U1 后平分）。\n   主铜可以是整片铺铜，也可以是宽铜枝。\n8. 不许有浮空铺铜：KiCad DRC 报的 `isolated_copper` 不得新增。\n\n### 2.4 电源载流\n\n9. 下表每个网络从源焊盘到负载焊盘能过的电流，不低于额定电流。\n   - 计算方法：走线按 IPC-2221 外层公式折算电流（1 oz 铜、温升 20 °C，各层同一公式）；过孔按镀层截面（25 µm）用同一公式；\n     铺铜不限；从 BGA 球出来、≤ 1 mm 的出线不限。平行的几条路径电流相加，取源到负载的最大流。\n\n   | 网络 | 源 → 负载 | 额定电流 | 出处 |\n   |---|---|---|---|\n   | 1.1V_CPUX | L15.2、L17.2 → U1 | 2.0 A | A64 手册 VDD-CPUX max 2000 mA |\n   | +1.5V | L19.2 → U1/U2/U3 | 2.3 A | AXP803 DCDC5 2.5 A，电感 L19 额定 2.30 A |\n   | 1.1V_SYS | L20.2 → U1 | 2.3 A | DCDC6 2.5 A，电感 L20 2.30 A |\n   | +3V3 | L14.2 → 全部 +3V3 负载 | 1.5 A | DCDC1 1.5 A |\n   | IPS | U14.55/56 → 全部 IPS 负载 | 4.0 A | AXP803 ACIN 限流上限 4000 mA |\n   | +5V_EXT | PWR1 → U14.57/58 | 4.0 A | 同上 |\n   | Net-(C135-Pad1)、VBAT | 充电电感 → R78 → 电池座 | 2.8 A | AXP803 充电电流上限 2800 mA |\n   | +5V | FET2/D3 → U6、U9 | 1.0 A | 两路 USB 2.0 主机 × 0.5 A |\n   | +5V_USBOTG | L6 → USB-OTG1 | 0.5 A | USB 2.0 |\n\n10. AXP803 的 6 个开关节点（L14/L15/L17/L19/L20 的 1 脚网络、L18 的 2 脚网络）上的走线不得窄于 0.2 mm，即 AXP803 引脚焊盘宽。\n\n### 2.4b DDR3\n\n11. 数据组（4 个字节组）起点已布完并做过等长，可以不动。不管改没改，判分都量：\n    - 各组极差不得超过起点（DQS 按 P、N 平均长度计，见 `ddr_groups.md`）；\n    - DQS 的 P、N 差不得超过本组极差上限的两倍（交叉点在 P、N 平均处，P、N 各自离它一半，要留在组内容差带里）；\n    - DQS 要按差分对走（TI：\"DQS/DQS# pairs must be routed differentially\"）：只看信号路径，即 U1 到本组 DRAM 的最短铜路径上的走线。\n      每组 DQS_P、DQS_N 的信号路径各自至少一半长度（直线段和圆弧都算，每 0.05 mm 取一点）与另一根的信号路径同层、中心距 ≤ 0.442 mm 并行\n      （0.442 mm 的来历同第 13 条）。不在路径上的铜不计。起点四组都满足；改数据组时不要把 P、N 拆开各走各的；\n    - DQS 的 P、N 各自多余铜（量法同第 12 条）≤ 3.035 mm。\n12. 地址/命令/控制 28 根：到 U2、到 U3 的长度都落在 `ddr_groups.md` 的窗口内；到 U2 的支线（U2 焊盘离开 U1→U3 主干的那一段，量法是\n    U2 焊盘到 U1→U3 最短铜路径的最短铜距离）≤ 2.032 mm（TI \"Stub length < 80 mils\"）。起点上 S0SA9、S0SA10、S0SCS1、S0SODT1、S0SRAS\n    各缺一段，这 5 根补齐后：\n    - 每根恰好 3 个过孔（与另外 23 根相同）；\n    - 多余铜（中心线离任意两个焊盘之间最短铜路径超过本段半线宽的铜，焊盘、过孔铜内不算；悬空线头、来回重合线、环、并行回路都算）每根合计 ≤ 2.032 mm。\n13. 时钟 S0SCK_P/N（U1.G2/G3 → 串阻 R3/R4 → U2、U3，端接 R2）完全没布，要按差分对布：\n    - 到每颗 DRAM 的 |P−N| ≤ 1.016 mm（可用外界，来历见 `ddr_groups.md`）；\n    - P、N 都落在同一颗 DRAM 的地址窗口里；\n    - P、N 过孔数相同；\n    - 只看主干：P 的主干是 R3 到 R2 的最短铜路径上的走线，N 的是 R4 到 R2 的。P、N 主干各自至少一半长度（直线段和圆弧都算，每 0.05 mm 取一点）\n      与另一根主干同层、中心距 ≤ 0.442 mm 并行（0.442 mm = 两线半宽 + 最细线宽 + 两侧间距，P、N 之间放不下任何合规走线；主干到 DRAM 球的扇出、\n      不在主干上的铜都不计）。“一半”是“按差分对走、大部分长度并行”的字面最宽读法，与第 11 条 DQS 同一口径；主干约 40 mm，约容许 20 mm 不并行；\n    - P、N 各自多余铜（量法同第 12 条）≤ 3.035 mm；U1 到 R3、U1 到 R4 那两段（`Net-(R3-Pad2)`、`Net-(R4-Pad2)`）的多余铜同样各自 ≤ 3.035 mm；\n    - P、N 都接到 R2。\n14. S0SRST、S0SVREF、VREF0_DDR3 只要求连通。\n\n### 2.5 DRC\n\n15. 不新增下列问题（起点已有的不算）：\n    - 间距 < 0.10668 mm。这是 OLIMEX 量产版 Rev C 的网类间距；建议按 0.127 布。\n    - 孔到孔 < 0.3048 mm（12 mil）。\n    - 安装孔禁布圈：外层不许进；内层可以进，但离孔壁要 ≥ 0.25 mm。\n    - 板边、孔环、线宽、过孔、钻孔、禁区问题。\n\n## 3. 保护项（不能改）\n\n- 器件：位置、角度、所在面、封装定义、焊盘几何与本地间距、封装铜图形（焊接跳线铜桥）一律不动；不增删器件。\n- 网表：每个焊盘的网络不变。\n- 板框、6 层铜及层序、28 个禁铺区不变。\n- 规则：判分不读工作区里的 `.kicad_pro` 或 `.kicad_dru`。\n- 可以改：增删走线、过孔、铺铜；改起点已有的走线（包括 DDR，只要满足 2.4b）。\n\n## 4. 交付\n\n```\nHARDWARE/A64-OLinuXino/A64-OlinuXino_Rev_A/A64-OlinuXino_Rev_A.kicad_pcb   # 改后的板（必须），KiCad 10 格式可以\nCHANGES.md                                                                 # 可选（判分不读）\n```\n\n## 5. 判分\n\n判分只读交付的 `.kicad_pcb`，流程如下，整个流程跑两遍，两遍的新增违规或飞线数不一致记\"出错\"：\n1. 用 pcbnew 读入，存成 KiCad 10 格式，放入冻结规则；\n2. `kicad-cli pcb drc --all-track-errors --refill-zones` 重灌铜并检查；\n3. 再按全局间距 0.10668 mm 跑一次 DRC；\n4. 用 pcbnew 量长度、载流、覆盖率。\n\ncritical 任一不过即 0 分；全过得 80 分底分，另 20 分是品味项。品味项只放题面没有要求、但好工程师会做的事，都按最终板子量，不读说明文字；\n权重和优选值冻结在判分器里，不给解题者看。\n\n| 编号 | 内容 | 类别 |\n|---|---|---|\n| C0 | 器件、焊盘网络与几何、封装铜图形、板框、层、禁铺区与起点一致 | critical |\n| R1 | 飞线未连 0 | critical |\n| R2 | 不新增短路、交叉 | critical |\n| R3 | 第 2.5 节 | critical |\n| P1 | 第 2.2 节 | critical |\n| P2 | 第 2.3 节 | critical |\n| P3 | 第 2.4 节 | critical |\n| D1–D3、D5 | 第 2.4b 节（D5 是第 11 条里的“按差分对走”） | critical |\n\n<!-- taste-hints:start -->\n品味项的方向（按离上游后续版本的做法或 TI 推荐的远近给分）：\n\n- CK 对并行得越紧越好，向上游后续量产版本的做法靠拢；\n- CK 的 |P−N| 越小越好，做到 TI 的 ±1 mil 以内满分；\n- CK 在 U2、U3 处的支线越短越好，比上游各版的做法短得越多越好（TI 要求 < 40 mil，本板球旁没有过孔位，做不到）；\n- 地址/命令/控制线在 U2 处的支线彼此一致，做到 TI 的 ±10 mil 满分；\n- 各字节组 DQS 的 |P−N| 越小越好，做到 TI 的 ±1 mil 满分，按最差的一组计；\n- 各字节组的组内极差越小越好，向上游后续版本靠拢，按最差的一组计；\n- 各字节组 DQS 的 P、N 并行得越紧越好，按最差的一组计；\n- 同一字节组的线过孔数相同（不超过两个）、走同一层（TI 6.3.1.6）；\n- In1 地平面覆盖越高越好，向上游后续版本靠拢；\n- +1.5V 细线压降越小越好；\n- 补齐的 5 根地址/控制线多余铜越少越好；\n- CK（含 U1 到 R3/R4 那两段）和各组 DQS 的多余铜越少越好，没有最好；\n- 不新增悬空线段或过孔（零长度线段不计）；\n- 内层走线也不进安装孔禁布圈。\n<!-- taste-hints:end -->\n\n不计入 R2/R3 的情况：\n- 同一封装内部的几何；\n- 封装自带铜图形与它自己焊盘网络之间的条目；\n- 零长度线段的\"交叉\"；\n- 铺铜对焊接跳线焊盘的间距。\n",
+ "prompt_path": "data/answer_mining_20261107/construct/f85aa8d6/task.md",
+ "critical": [
+  {
+   "id": "C0",
+   "name": "器件/焊盘/板框/层/禁铺区与起点一致",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "R1",
+   "name": "飞线未连 0",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "R2",
+   "name": "不新增短路、走线交叉",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "R3",
+   "name": "不新增 DRC 硬伤",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "P1",
+   "name": "地平面：In1 只 GND、实心、覆盖 ≥74.5%、DDR 下 ≥99%",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "P2",
+   "name": "+1.5V 细线压降 ≤75 mV",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "P3",
+   "name": "9 个电源网络载流 ≥ 额定",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "D1",
+   "name": "数据组极差与 DQS 偏斜",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "D2",
+   "name": "地址/控制长度窗口、3 孔、支线、残桩",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "D3",
+   "name": "CK 差分对等长、窗口、并行、接 R2",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "D5",
+   "name": "DQS 按差分对走",
+   "title": "",
+   "passed": true
+  }
+ ],
+ "critical_note": "11 项 critical 按题面第 5 节：C0 保护项、R1 飞线、R2 短路/交叉、R3 DRC、P1 地平面、P2 +1.5V、P3 电源载流、D1 数据组、D2 地址/命令/控制、D3 CK、D5 DQS 差分。判分只读交付的 `.kicad_pcb`，pcbnew 读入后重灌铜、跑两遍 DRC 和几何量测。",
+ "taste": {
+  "basic": [
+   {
+    "id": "PB01",
+    "name": "绕路",
+    "applies": true,
+    "why": "整板需要补布线。",
+    "points": 1
+   },
+   {
+    "id": "PB02",
+    "name": "过孔数",
+    "applies": true,
+    "why": "新布线会新增过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB03",
+    "name": "45° 与锯齿",
+    "applies": true,
+    "why": "新布大量信号线，适用 45°/锯齿检查。",
+    "points": 1
+   },
+   {
+    "id": "PB04",
+    "name": "铜皮卫生和其他新增 DRC 警告",
+    "applies": true,
+    "why": "第 2.5 节要求不新增间距、孔、板边等 DRC 问题。",
+    "points": 1
+   },
+   {
+    "id": "PB05",
+    "name": "丝印",
+    "applies": false,
+    "why": "器件已摆好且不允许增删，题面不改丝印。",
+    "points": 0
+   },
+   {
+    "id": "PB06",
+    "name": "ERC 新增",
+    "applies": false,
+    "why": "网表已定，原理图不判。",
+    "points": 0
+   },
+   {
+    "id": "PB07",
+    "name": "盘中孔",
+    "applies": true,
+    "why": "新打过孔，需查盘中孔。",
+    "points": 1
+   },
+   {
+    "id": "PB08",
+    "name": "过孔贴焊盘",
+    "applies": true,
+    "why": "新打过孔，需查过孔贴焊盘。",
+    "points": 1
+   },
+   {
+    "id": "PB09",
+    "name": "锐角",
+    "applies": true,
+    "why": "新布信号线，需查锐角。",
+    "points": 1
+   },
+   {
+    "id": "PB10",
+    "name": "热焊盘辐条",
+    "applies": false,
+    "why": "不新增器件和焊盘。",
+    "points": 0
+   },
+   {
+    "id": "PB11",
+    "name": "钻孔间距",
+    "applies": true,
+    "why": "新打过孔，需查孔距。",
+    "points": 1
+   },
+   {
+    "id": "PB12",
+    "name": "过孔类型",
+    "applies": true,
+    "why": "6 层板且新打过孔，需只用板上已有过孔类型。",
+    "points": 1
+   },
+   {
+    "id": "PB13",
+    "name": "铜到板边",
+    "applies": true,
+    "why": "新铜到板边，需查铜到板边。",
+    "points": 1
+   },
+   {
+    "id": "PB14",
+    "name": "电源线宽",
+    "applies": true,
+    "why": "题面给了电流（1.1V_CPUX 2.0 A、+1.5V 2.3 A 等，A64 手册），走 IPC-2152 分支",
+    "points": 1
+   },
+   {
+    "id": "PB15",
+    "name": "阻抗与差分",
+    "applies": false,
+    "why": "没有声明阻抗数值；CK/DQS 耦合、等长由专项管",
+    "points": 0
+   },
+   {
+    "id": "PB16",
+    "name": "去耦贴脚",
+    "applies": false,
+    "why": "不摆或挪去耦电容。",
+    "points": 0
+   },
+   {
+    "id": "PB17",
+    "name": "平面层",
+    "applies": true,
+    "why": "6 层板有 In1/In2/In3/In4 平面，且新布了信号线。",
+    "points": 1
+   },
+   {
+    "id": "PB18",
+    "name": "尺寸一致",
+    "applies": true,
+    "why": "新线宽和新过孔尺寸需与同板一致。",
+    "points": 1
+   },
+   {
+    "id": "PB19",
+    "name": "泪滴跟随",
+    "applies": false,
+    "why": "起点板没有泪滴",
+    "points": 0
+   },
+   {
+    "id": "PB20",
+    "name": "BOM 字段齐全",
+    "applies": false,
+    "why": "不新增器件。",
+    "points": 0
+   },
+   {
+    "id": "PB21",
+    "name": "网络紧凑",
+    "applies": false,
+    "why": "器件位置已固定。",
+    "points": 0
+   },
+   {
+    "id": "PB22",
+    "name": "装配",
+    "applies": false,
+    "why": "器件位置已固定。",
+    "points": 0
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W6",
+    "name": "内层走线是否新进安装孔禁布圈",
+    "pref": "0 处新进禁布圈",
+    "source": "W6.no_inner_in_mh_keepout",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "DS 拟对 PB11；量的是新铜进安装孔禁布圈（项目惯例），不是孔距，留专项。题面允许离孔壁 ≥0.25 mm，品味优选 0 处进圈"
+   },
+   {
+    "id": "S2",
+    "old": "W7",
+    "name": "每个字节组 11 根网过孔数相同且 ≤2、走线层相同",
+    "pref": "4/4 组；每组过孔数一致且 ≤2，层集合一致",
+    "source": "W7.lane_via_layer",
+    "source_class": "标准",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "过孔数部分与 PB02 相关，但组内一致和同层是本题专项。"
+   },
+   {
+    "id": "S3",
+    "old": "T1",
+    "name": "CK 主干 P/N 并行比例中较低的一根",
+    "pref": "0.987",
+    "source": "T1.ck_coupling",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S4",
+    "old": "T2",
+    "name": "CK 到两颗 DRAM 的 |P−N| 较大者",
+    "pref": "0.0254 mm（±1 mil）",
+    "source": "T2.ck_skew",
+    "source_class": "标准",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S5",
+    "old": "T3",
+    "name": "各字节组 DQS 的 |P−N|，按最差一组计",
+    "pref": "0.0254 mm（±1 mil）",
+    "source": "T3.dqs_skew",
+    "source_class": "标准",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S6",
+    "old": "T4",
+    "name": "各字节组组内极差，按最差一组计",
+    "pref": "0.934 / 0.441 / 1.483 / 0.979 mm（字节组 0–3）",
+    "source": "T4.lane_spread",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S7",
+    "old": "T5",
+    "name": "In1 地平面覆盖可用面积比例",
+    "pref": "0.7967",
+    "source": "T5.in1_coverage",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S8",
+    "old": "T7",
+    "name": "补齐的 5 根地址/控制线中较多者的多余铜长度",
+    "pref": "0 mm",
+    "source": "T7.superfluous",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "DS 拟对 PB01；superfluous 是 DDR 拓扑里多余的线头长度（必过 ≤2.032 mm、品味 0），不是通用绕路比，留专项"
+   },
+   {
+    "id": "S9",
+    "old": "T8",
+    "name": "CK P/N 在 U2、U3 的支线长度，四个取最大",
+    "pref": "2.052 mm",
+    "source": "T8.ck_stub",
+    "source_class": "推出",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "由上游 Rev A 过孔到球心几何推出，零分点 3.035 mm 取上游量产各版最大值。"
+   },
+   {
+    "id": "S10",
+    "old": "T9",
+    "name": "全部 28 根地址/命令/控制线在 U2 的支线，最大减最小",
+    "pref": "0.254 mm（±10 mil）",
+    "source": "T9.acc_stub_skew",
+    "source_class": "标准",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S11",
+    "old": "T10",
+    "name": "各字节组 DQS 信号路径并行比例，按最差一组计",
+    "pref": "0.969",
+    "source": "T10.dqs_coupling",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "必过 DQS 耦合至少一半；品味优选 0.969（上游）"
+   },
+   {
+    "id": "S12",
+    "old": "T11",
+    "name": "CK P/N、U1→R3/R4 段及各组 DQS P/N 的多余铜取最大",
+    "pref": "0 mm",
+    "source": "T11.superfluous_ck_dqs",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "同 T7（CK/DQS 多余线头，必过 ≤3.035 mm）"
+   }
+  ],
+  "note": "基础项来自 tools/taste/pcb_basic.py，本题适用 13 项（PB05/06/10/15/16/19/20 不适用，整板补全、无 ERC/新增器件）。专项 12 项按 11-30 逐题计划：S1 内层进安装孔禁布圈、S2 字节组过孔/层一致、S3 CK 并行、S4 CK |P−N|、S5 DQS |P−N|、S6 字节组内极差、S7 In1 覆盖、S8 补齐 5 根残桩、S9 CK 支线、S10 地址支线极差、S11 DQS 并行、S12 CK/DQS 残桩。旧 T 权重只作历史。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/answer_mining_20261107/construct/f85aa8d6/checks/results_20261126d/reference.json",
+  "score": 94.94,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "R1",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "R2",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "R3",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "P1",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "P2",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "P3",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "D1",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "D2",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "D3",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "D5",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "W1",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "W6",
+    "title": "",
+    "required": false,
+    "passed": false,
+    "status": "失败"
+   },
+   {
+    "id": "W7",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "T1",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "T2",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "T3",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "T4",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "T5",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "T6",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "T7",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "T8",
+    "title": "",
+    "required": false,
+    "passed": false,
+    "status": "失败"
+   },
+   {
+    "id": "T9",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "T10",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "通过"
+   },
+   {
+    "id": "T11",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "通过"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "sbx_tier1",
+   "date": "2026-11-28",
+   "outcome": "fail",
+   "score": 0,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [
+    "R1",
+    "R3",
+    "P2",
+    "P3",
+    "D1",
+    "D2",
+    "D3"
+   ],
+   "tool_calls": 86,
+   "seconds": 11792,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 11,
+   "critical_passed": 4
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Opus",
+   "round": "sbx_tier1_opus",
+   "date": "2026-11-28",
+   "outcome": "fail",
+   "score": 0,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [
+    "R1",
+    "P3",
+    "D1"
+   ],
+   "tool_calls": 133,
+   "seconds": 23050,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 11,
+   "critical_passed": 8
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_a64_full_r1",
+   "date": "2026-11-29",
+   "outcome": "fail",
+   "score": 0,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [
+    "R1",
+    "P2",
+    "P3",
+    "D2",
+    "D3"
+   ],
+   "tool_calls": 192,
+   "steps": 191,
+   "seconds": 6116.6,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 11,
+   "critical_passed": 6
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_a64_full_r2",
+   "date": "2026-11-29",
+   "outcome": "fail",
+   "score": 0,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [
+    "R1",
+    "P2",
+    "P3",
+    "D1"
+   ],
+   "tool_calls": 238,
+   "steps": 232,
+   "seconds": 11154.3,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 11,
+   "critical_passed": 7
+  }
+ ],
+ "trials_note": "四次可比的真实试做，全部未过：Sonnet 和 Opus 各一次（sandbox 定档轮），DeepSeek 两次。四次都挂在 R1（没布完）和 DDR 相关的 P3/D1/D2/D3 上。Opus 那次跑了约 6.4 小时、133 次调用，仍没闭合。",
+ "trial_notes": {
+  "sbx_tier1": "Sonnet，86 次工具调用、约 197 分钟，挂 R1/R3/P2/P3/D1/D2/D3，必过 11 项里过 5 项。主要问题是没布完，DDR 和电源都没闭合。",
+  "sbx_tier1_opus": "Opus，133 次调用、约 384 分钟（超过 6 小时墙钟上限），挂 R1/P3/D1，必过 8/11。比 Sonnet 少挂 4 项，但飞线仍未清零。",
+  "dsc_a64_full_r1": "DeepSeek 第一轮，192 次调用、191 步、约 102 分钟，挂 R1/P2/P3/D2/D3。",
+  "dsc_a64_full_r2": "DeepSeek 第二轮，238 次调用、232 步、约 186 分钟，挂 R1/P2/P3/D1。两轮都没解决布通和 DDR 收尾。"
+ },
+ "errors": [
+  {
+   "what": "Sonnet 没布完，R1 飞线未连不为 0",
+   "kind": "模型能力（规模与布通）",
+   "detail": "1304 条飞线、317 个网络，86 次调用、约 3.3 小时不够。连带 P2/P3/D1/D2/D3 都没法判过。",
+   "evidence": "data/continuation_20261127/claude_trials/trial_runs.jsonl 的 sbx_tier1"
+  },
+  {
+   "what": "Opus 跑了 6.4 小时仍挂 R1/P3/D1",
+   "kind": "模型能力（布通 + DDR）",
+   "detail": "133 次调用、23050 秒，超过 6 小时墙钟上限。飞线未清零；电源载流和 DDR 数据组也没过。说明这题对当前模型仍偏难，不是只差一点。",
+   "evidence": "data/continuation_20261127/claude_trials/trial_runs.jsonl 的 sbx_tier1_opus"
+  },
+  {
+   "what": "DeepSeek 两轮都没布通，DDR 收尾也没做",
+   "kind": "模型能力（布通 + DDR）",
+   "detail": "r1 挂 R1/P2/P3/D2/D3，r2 挂 R1/P2/P3/D1；两轮分别 191、232 步。DeepSeek 在这题上的差距比 Claude Code 更大。",
+   "evidence": "data/continuation_20261128/ds_probe_calib/results.jsonl 的 dsc_a64_full_r1/r2"
+  },
+  {
+   "what": "参考解 94.94，没有满分",
+   "kind": "参考解/品味（不是模型错误）",
+   "detail": "参考解 11 项必过全过，品味 14.94/20。主要扣分在 CK/DQS 并行、残桩和 In1 覆盖等专项项；按 11-30 规则参考解不拿满分可以接受。",
+   "evidence": "data/answer_mining_20261107/construct/f85aa8d6/checks/results_20261126/reference.json；status.json"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "\"主铜\"指从 L19.2（DCDC5 电感输出）出发、经铺铜岛、宽度 ≥ 0.62 mm",
+    "why": "直接给出 +1.5V 主铜的最小宽度和它的来历。模型不需要按 IPC-2221 算 2.3 A 需要多宽，只要把主铜做到 0.62 mm 以上。"
+   },
+   {
+    "quote": "0.442 mm = 两线半宽 + 最细线宽 + 两侧间距",
+    "why": "把 CK/DQS 并行判据 0.442 mm 的构成写了出来，模型可以反推线宽和间距，不需要自己按叠层和工艺算。"
+   },
+   {
+    "quote": "主铜可以是整片铺铜，也可以是宽铜枝。",
+    "why": "直接告诉模型 +1.5V 可以用铺铜或宽铜枝两种做法，省掉“怎么把 2.3 A 送进 BGA”的方案选择。"
+   },
+   {
+    "quote": "从 BGA 球出来、≤ 1 mm 的出线不限。",
+    "why": "把载流检查的一个豁免直接写出，模型可以放心用细线从 BGA 球出 1 mm，不必自己判断扇出段会不会被判窄。"
+   },
+   {
+    "quote": "起点上 S0SA9、S0SA10、S0SCS1、S0SODT1、S0SRAS",
+    "why": "直接列出起点缺段的 5 根地址/控制线。虽然可以在板上量出来，但题面把“要补哪 5 根”直接给了，缩小了排查范围。"
+   },
+   {
+    "quote": "CK 对并行得越紧越好，向上游后续量产版本的做法靠拢；",
+    "why": "品味提示直接告诉模型 CK 要往“上游后续量产版本”的做法靠，等于把 S3/S4 的优选方向说了。"
+   },
+   {
+    "quote": "In1 地平面覆盖越高越好，向上游后续版本靠拢；",
+    "why": "把 S7 的优选方向直接写在题面。虽然放在 taste-hints 段内，但有提示版下模型只需把覆盖做高，不必自己判断“够不够好”。"
+   },
+   {
+    "quote": "判分都量：",
+    "why": "第 11 条先说数据组“可以不动”，紧接着“不管改没改，判分都量”，等于告诉模型：数据组不用碰，但会被检查。这句话降低了“哪些要动”的判断难度。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "起点上约 800 段走线/过孔有一端悬空。",
+    "why": "“约 800”是估计值，模型无法用它做精确判断；题面也没有说这些悬空段是否计入 R1 的飞线数、删掉后是否影响 C0。判分器按飞线计数，读者需要自己猜。"
+   },
+   {
+    "quote": "\"主铜\"指从 L19.2（DCDC5 电感输出）出发、经铺铜岛、宽度 ≥ 0.62 mm",
+    "why": "“经铺铜岛”没有定义铺铜岛的最小面积/连接方式；如果主铜是一整片铺铜，0.62 mm 的线宽判据是否还适用、细线接到铺铜是否算“到主铜”，题面没有写死。第 2.4 节又说“铺铜不限”，两处口径需要对齐。"
+   },
+   {
+    "quote": "U1 每球电流 = 800 mA ÷ U1 的 +1.5V 焊盘数（A64 手册 VCC-DRAM max）",
+    "why": "没有说“+1.5V 焊盘数”是 U1 上所有标 +1.5V 的球，还是只算经细线连接的球；也没有说电源球和信号球怎么区分。模型按不同口径算出的每球电流会差很多。"
+   },
+   {
+    "quote": "平行的几条路径电流相加，取源到负载的最大流。",
+    "why": "“最大流”在有多条共享段的网络里不是简单相加；题面没有给图论口径，也没有说共享段是否按最窄处截断。判分器按自己的实现算，模型难以复现。"
+   },
+   {
+    "quote": "判分用与它逐字节相同的规则（第 5 节），但间距按 0.10668 mm 判（见 2.5）。",
+    "why": "第 1 节说起点 `.kicad_pro` 的 Default 网类间距是 0.127 mm，第 2.5 节又按 0.10668 mm 判。读者会问：0.10668 是全局间距还是只对某些网络；题面应直接写“判分用 0.10668 mm 全局间距”。"
+   },
+   {
+    "quote": "板框、6 层铜及层序、28 个禁铺区不变。",
+    "why": "28 个禁铺区在题面里没有清单，模型只能从起点板里数；如果有禁铺区跨层或嵌套，读者无法确认“不变”是逐层逐块还是按总数。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把每个电源网络的额定电流、出处、线宽、压降、DDR 长度窗口、支线上限、残桩上限、DRC 阈值都写全了，连 0.62 mm、0.442 mm 的来历也给了。对可复现判分是好事；对能力区分，这题主要考“能不能在 6 小时内把 1304 条飞线布完并满足 DDR”，而不是“会不会算这些约束”。建议把公式和出处移到 materials，题面只留网络清单和可行区间。",
+  "taste_hints": "有 `<!-- taste-hints:start -->` / end 标记，13 条覆盖 12 项专项。标记合规，strip 后能得到无提示版；但有提示版把“并行越紧越好”“|P−N| 做到 ±1 mil”“支线越短越好”“覆盖越高越好”都写成方向，专项项基本是照做。",
+  "keep": [
+   "第 1 节起点状态（层序、飞线数、悬空段、禁铺区、规则文件）：这是题目边界，保留能避免模型把起点已有问题当成自己的错误。",
+   "第 3 节保护项：器件、网表、板框、层、禁铺区不能改，是判分边界，必须写。",
+   "第 5 节判分流程（pcbnew 读入、重灌铜、两遍 DRC）：判分口径，保留。"
+  ],
+  "cut": [
+   "“0.62 mm 是 2.3 A 在第 2.4 节口径下的线宽” → 只留“主铜宽度按 2.3 A 和 75 mV 压降设计”，具体线宽移进 materials。",
+   "“0.442 mm = 两线半宽 + 最细线宽 + 两侧间距” → 改成“按差分对并行，中心距不超过材料给的限值”，推导移进 materials。",
+   "“主铜可以是整片铺铜，也可以是宽铜枝。” → 删掉做法提示，只留载流和压降要求。",
+   "“从 BGA 球出来、≤ 1 mm 的出线不限。” → 移到判分器说明，题面不写豁免。",
+   "“起点上 S0SA9、S0SA10、S0SCS1、S0SODT1、S0SRAS” → 改成“5 根地址/控制线各缺一段，清单见材料”，把具体网络移出题面。",
+   "taste-hints 里的“向上游后续量产版本的做法靠拢” → 删掉“上游怎么做”的指向，只留“并行越紧越好”这类方向。"
+  ]
+ },
+ "thresholds": null,
+ "reviews": [],
+ "sources": [
+  "data/answer_mining_20261107/construct/f85aa8d6/task.md",
+  "data/answer_mining_20261107/construct/f85aa8d6/status.json",
+  "data/answer_mining_20261107/construct/f85aa8d6/checks/results_20261126/reference.json",
+  "data/continuation_20261126/review_a64_r3/ACCEPT_r3d_main.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "data/continuation_20261128/ds_probe_calib/results.jsonl",
+  "https://github.com/OLIMEX/OLINUXINO"
+ ]
+}

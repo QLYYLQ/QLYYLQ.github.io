@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BMS-5s 的 STM32F072 区补全（21 件） · LibreSolar BMS-5s 控制板（LibreSolar/bms-5s50-sc）</title>
+<meta name="description" content="BMS-5s 的 STM32F072 区补全（21 件）">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>nat_bms5s_mcu</span></div>
+  <div class="eyebrow">题卡 · nat_bms5s_mcu</div>
+  <h1>LibreSolar BMS-5s 控制板：STM32F072 区（U5 及 20 个件）</h1>
+  <p class="lead">LibreSolar BMS-5s 控制板（LibreSolar/bms-5s50-sc）</p>
+  <div class="chips"><span class="chip warn">档位：mid</span><span class="chip">PCB 专项（T5 改需求）</span><span class="chip">域：PCB</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 LibreSolar 5 串锂电池管理系统的控制板 BMS-5s，双层、约 108 × 57.5 mm，板厚 1.6 mm，原板是 KiCad 4 画的、已转成 KiCad 10。板上还有 bq76920 电池监控、CAN 收发器和到功率板的 12 芯排线座。U5 STM32F072CB 和周围 20 个件被挪到板框右侧外面，原来连它们的走线和过孔删除；要求按原理图把 21 个件摆回板内、补齐网络，交付改好的 .kicad_pcb。</p><p>难点是芯片周边和边界网络的扇出：U5 是 LQFP-48、0.5 mm 脚距，21 个件要重新摆位，几十条跨区网络要从保留线头接回焊盘；同时不能挪保留件，不能改保留走线、过孔、铺铜设置和板框。Courtyard 只留 0.51 mm 先例，U5 四角另有扫描允许值，空间很紧，摆位和出线顺序要一起规划。</p><p>判分 9 项 critical，覆盖加载、器件、网表、连通、DRC、规则、courtyard、保留项和在板内；一项不过即 0。基础品味 15 项、专项 0 项，按 11-30 每项 1 分。参考解 97.73，必过全过，档位 mid：Opus 第二次才通过，Sonnet 两次定档试做都挂 C3，失败都是真没连上的线。参考解自己丢了 PB14 和 PB16 的分，属上游做法，不是判分器误判。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/native_completion_20261129/bms5s_mcu/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>LibreSolar BMS-5s 控制板：STM32F072 区的布局丢了，按原理图补完</h3>
+<h4>1. 背景</h4>
+<p>这是 LibreSolar 5 串锂电池管理系统的控制板（BMS-5s），双层，约 108 × 57.5 mm，板厚 1.6 mm。板上有 bq76920 电池监控芯片 U1、STM32F072CB 单片机 U5、CAN 收发器、电源芯片、到功率板的 12 芯排线座和若干接口。背面整面 GND 铺铜。</p>
+<p>工作区：</p>
+<ul>
+<li><code>board/BMS-5s.kicad_pcb</code>、<code>board/BMS-5s.kicad_pro</code>：KiCad 10 工程（原板是 KiCad 4 画的，已转成 KiCad 10）。
+</li>
+<li><code>docs/schematic.pdf</code>：原理图 PDF（只有图形，没有文字层）。<code>docs/schematic_kicad4/*.sch</code>：同一套原理图的 KiCad 4 源文件，可以当文本读。
+</li>
+</ul>
+<h4>2. 问题</h4>
+<p>一次误操作把 STM32F072 单片机区的布局清掉了：U5 和它周围的 20 个件被挪到了板框右侧外面，原来连它们的走线和过孔也删了。元件、封装、网络都还在，飞线能看到。板上其余部分都是好的。</p>
+<p>请把这 21 个件摆回板内，按原理图把线补齐，交付改好的 <code>board/BMS-5s.kicad_pcb</code>。</p>
+<p>要补的件（原来都在正面）：</p>
+<ul>
+<li>U5 STM32F072CB（LQFP-48，7 × 7 mm，0.5 mm 脚距）
+</li>
+<li>Y1 陶瓷谐振器（Murata CSTCE，3 脚；值字段写作 8kHz）
+</li>
+<li>D17 LM4040 2.5 V 基准（SOT-23）
+</li>
+<li>L3 电感（值字段写作 L，0603 封装）
+</li>
+<li>电容 C27、C32、C33、C34、C37、C38、C39、C40 100 nF，C30、C35 4.7 µF（0603）
+</li>
+<li>电阻 R35 1 M、R38 2.2 k、R40 10 k、R45 10 k、R46 10 k、R47 10 k、R48 10 k（0603）
+</li>
+</ul>
+<p>另外，下面这些网络在区域外原本有一段长线，也被整条剪掉了，连到这些保留件的线要重新走：</p>
+<ul>
+<li><code>+3V3</code>：C22、C25、C36、J2、R33、R34、R37、R49、R50、SWD1、TP2、U3、U4、U6
+</li>
+<li><code>/PCHG_EN</code>：P1
+</li>
+<li><code>/MCU/USART1_RX</code>、<code>/MCU/USART1_TX</code>：P5
+</li>
+<li><code>/MCU/ALERT_IN</code>：R20
+</li>
+<li><code>/MCU/SWDIO</code>、<code>/MCU/SWCLK</code>：SWD1
+</li>
+<li><code>/MCU/LED1</code>：R41；<code>/MCU/LED2</code>：R42
+</li>
+<li><code>/Communication/CAN_RX</code>、<code>/Communication/CAN_TX</code>、<code>/Communication/CAN_STB</code>：U4
+</li>
+<li><code>/Communication/USB_DP</code>、<code>/Communication/USB_DM</code>：D15
+</li>
+<li><code>/Communication/UEXT_RX</code>、<code>/Communication/UEXT_TX</code>、<code>/MCU/SSEL</code>、<code>/MCU/SPI1_MOSI</code>、<code>/MCU/SPI1_SCK</code>、<code>/MCU/SPI1_MISO</code>：J2
+</li>
+<li><code>/MCU/I2C2_SCL</code>：R50、TP7、U1、U6；<code>/MCU/I2C2_SDA</code>：R49、TP6、U1、U6
+</li>
+<li><code>/MCU/I2C1_SCL</code>：J2、R34；<code>/MCU/I2C1_SDA</code>：J2、R33
+</li>
+<li><code>/Analog Frontend/TEMP_1</code>：D18、P6；<code>/Analog Frontend/TEMP_2</code>：D19、P7
+</li>
+<li><code>/BQ76920/BTN_PWR</code>：D10、R22、R24
+</li>
+</ul>
+<h4>3. 要求</h4>
+<ol>
+<li>电路不变：不加件、不删件、不换封装、不改焊盘、不改值；所有焊盘的连接关系和原理图一致；全部连通，没有飞线。起点板 DRC 报的未连接项（飞线）都要接上，包括两头都是保留件、保留走线或铺铜的那些。
+</li>
+<li>不动板上已有的东西：上面 21 个件以外的元件不挪、不转、不换面；已有的走线、过孔、铺铜（连同它的设置：焊盘连接方式、花焊盘间隙和辐条、孤岛处理、填充方式、间距、最小宽度、优先级）、板框都保持原样（可以在已有走线上接新线）。板上有一条没有网络的走线，它没有电气作用，删掉不算错。
+</li>
+<li>DRC 按工程自带的规则判（板子文件和 <code>.kicad_pro</code> 里现在的设置：最小线宽 0.2 mm；Default 网络类间距 0.2 mm、线宽 0.25 mm、过孔 0.7/0.3 mm；Power 网络类（<code>+3V3</code>、<code>GND</code> 等）线宽 0.4 mm、过孔 0.8/0.4 mm；最小过孔 0.3 mm、最小钻孔 0.3 mm、最小环宽 0.1 mm；铜到板边 0.5 mm，孔到铜 0.25 mm，孔到孔 0.25 mm）。你交付板子里的规则和网络类不能改小，也不要给焊盘、封装加局部间距或阻焊覆盖；判分时用的是题包里冻结的这份工程，你改 <code>.kicad_pro</code> 不起作用。检查项的严重程度按 KiCad 10 默认值。除了未连接项，板上已有的 DRC 问题（间距、阻焊桥、丝印等）不算你的，新放的件和新加的铜不能带 DRC 错误。
+</li>
+<li>件不能叠在一起：新放的件的焊盘和本体（封装 Fab 层的外框；没有 Fab 外框的贴片件按焊盘的外包框算，芯片按引脚排内侧的方框算）不能和同一面任何别的件的焊盘或本体相交，同网络的焊盘也不行。 Courtyard：新放的件和板上大件（5 个焊盘以上）的 courtyard 重叠不能比板上留下的件之间已有的最深重叠更深，这个值是 0.51 mm（LED1 和 LED3、LED2 和 LED4 是二选一的装配位，不算在内）。U5 的 courtyard 是包住四排引脚的整块方框，小件（阻容、谐振器、基准）伸进这个方框的四个角，只要自己的 courtyard 不压到 U5 的焊盘和本体，正着放最深可到 1.70 mm，转 45° 放最深可到 2.70 mm。两个小件（4 个焊盘以内）之间 courtyard 重叠不判错，但会扣品味分。
+</li>
+<li>新放的件全部在板框内，焊盘和 courtyard 都不出板。
+</li>
+</ol>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>4. 做得好的方向</h4>
+<ul>
+<li>U5 的每个电源脚（24、36、48 脚接 <code>+3V3</code>，9 脚 VDDA）旁边都有一颗去耦电容贴着，连线短；
+</li>
+<li>线走 45° 和 90°，不走锯齿；
+</li>
+<li>少打过孔，能在正面走通的不换层；
+</li>
+<li><code>+3V3</code> 按工程里 Power 网络类的线宽（0.4 mm）走；
+</li>
+<li>件之间留开，不压 courtyard（芯片角上按上面允许的深度放不算）。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>5. 交付</h4>
+<p>改好的 <code>board/BMS-5s.kicad_pcb</code>，放在原位置。只判这一个文件。</p></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">mid</span><span class="sub">主会话 11-29：Opus r1 挂（差 1 条）、r2 过 93.58 → 不是 hard；Sonnet 第一次挂 C3（2 处），按 qly 11-29 新规矩交 DS 判远近（hard_recheck/mr_bms_sonnet），远则定 mid，近则再跑一次 Sonnet。 DS 判 near（mr_bms_sonnet）后照规矩再跑 Sonnet：第二次（sbx1129_sonnet_nat_r2_bms5s_mcu_2，无提示版 r2）又挂 C3，2 处没连通（/PCHG_EN、BOOT0），DRC 无新增错误。两次 Sonnet 都挂、Opus r2 过 → mid（主会话 11-29 13:30）。</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">9 项 / 15+0 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只判 PCB：21 个补全件的摆位和新增走线、过孔。保留件、既有铜、铺铜设置和板框不动；原理图不交不判，也不跑 ERC。</p><h3>必过项（critical）</h3><p class="muted">9 项全部 critical（C0–C8），对应题面第 3–5 条。判分只读交付的 .kicad_pcb，用冻结的 .kicad_pro 重灌铜后跑 pcbnew 与 kicad-cli DRC；C1/C2 按起点 facts 比器件、焊盘和网表，C7 逐项比保留走线、过孔、铺铜设置和板框。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0_inputs</td><td>板完整加载、DRC 跑完</td></tr><tr><td class="id">C1_parts</td><td>器件、封装、值、焊盘不变</td></tr><tr><td class="id">C2_netlist</td><td>焊盘网表与起点一致</td></tr><tr><td class="id">C3_connected</td><td>未连接项不超起点、线头接上</td></tr><tr><td class="id">C4_drc</td><td>新件新铜无 DRC 错误</td></tr><tr><td class="id">C5_rules</td><td>规则与网络类不改小</td></tr><tr><td class="id">C6_courtyards</td><td>补全件焊盘本体不相交、courtyard 合规</td></tr><tr><td class="id">C7_kept</td><td>保留件、铜、铺铜设置、板框不变</td></tr><tr><td class="id">C8_on_board</td><td>补全件与铜都在板内</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项来自 tools/taste/pcb_basic.py，本题适用 15 项（PB06/10/12/15/17/19/20 不适用：原理图不改、无 ERC、两层板、无阻抗声明、无平面层、无泪滴、不加器件）。专项 0 项，11-30 逐题计划没有为本题单列专项。旧 W1–W8 权重（4/3/2/2/2/2/2/3）只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">PB01</td><td>PB01</td><td>要补布线</td></tr><tr><td class="id">PB02</td><td>PB02</td><td>要补布线</td></tr><tr><td class="id">PB03</td><td>PB03</td><td>要补布线</td></tr><tr><td class="id">PB04</td><td>PB04</td><td>要补布线</td></tr><tr><td class="id">PB05</td><td>PB05</td><td>摆件会带着丝印走</td></tr><tr><td class="id">PB07</td><td>PB07</td><td>要打过孔</td></tr><tr><td class="id">PB08</td><td>PB08</td><td>要打过孔</td></tr><tr><td class="id">PB09</td><td>PB09</td><td>要补布线</td></tr><tr><td class="id">PB11</td><td>PB11</td><td>要打过孔</td></tr><tr><td class="id">PB13</td><td>PB13</td><td>新铜</td></tr><tr><td class="id">PB14</td><td>PB14</td><td>有电源轨进子系统（task.json power_nets、w7_pref）</td></tr><tr><td class="id">PB16</td><td>PB16</td><td>要摆去耦/定时电容</td></tr><tr><td class="id">PB18</td><td>PB18</td><td>要补布线</td></tr><tr><td class="id">PB21</td><td>PB21</td><td>没有 w1 配置时按同板中位半周长</td></tr><tr><td class="id">PB22</td><td>PB22</td><td>要摆件</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>两轮 Opus 可比：r1 挂 C3、只差一条 CAN_RX，r2 过 93.58；Sonnet 两次定档试做都挂 C3（各 2 处）。Opus 一次过、Sonnet 两次挂，按 11-29 规矩定 mid。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Opus</b><br><span class="muted">native_completion</span></td><td></td><td><span class="chip bad">未过</span></td><td>8/9</td><td>—</td><td>C3_connected</td></tr><tr><td><b>Opus</b><br><span class="muted">native_completion_r2</span></td><td></td><td><span class="chip good">通过</span></td><td>9/9</td><td>—</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Opus · native_completion</b>：Opus r1，104 次工具调用、3987 秒，挂 C3：只差 U5.45 的 CAN_RX 到 U4.4 一条；43–46 脚抢同一过孔位，需要重排扇出。</li><li><b>Opus · native_completion_r2</b>：Opus r2（.10 判分器、无提示版），99 次调用、3638 秒，93.58 分、必过全过；品味里 W7 线宽 0.13、W8 0.35 最低。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>Opus r1 只差一条 CAN_RX 没连上</b><span class="chip">模型能力（布局与扇出）</span></div><p>U5 第 45 脚到 U4 第 4 脚的 /Communication/CAN_RX 没连上；45 脚被 46 脚引出线、44 脚 BOOT0 的过孔和 43 脚斜线围住，只挪过孔要差 0.03–0.2 mm 间距，得把 43–46 脚整组拆开重布。</p><p class="src">证据：data/continuation_20261129/review_native/REPORT.md（hard 是否成立一节）；data/native_completion_20261129/bms5s_mcu/checks/results_20261129</p></li><li><div class="eh"><b>Sonnet 两次定档试做都挂 C3</b><span class="chip">模型能力（收尾）</span></div><p>两次都是 2 处没连通（/PCHG_EN、BOOT0），DRC 无新增错误。Opus r2 已过，Sonnet 两次挂，按 qly 11-29 规矩定 mid。</p><p class="src">证据：tools/taskcards/out/facts/nat_bms5s_mcu.json 的 line_basis；data/continuation_20261129/hard_recheck/</p></li><li><div class="eh"><b>11-29 的 courtyard 先例 0.79 mm 取自二选一的 LED 装配位</b><span class="chip">题包问题（已修）</span></div><p>0.79 mm 来自 LED1/LED3，两个件是同一位置的装配选项；排掉 LED1/LED3、LED2/LED4 两对后先例降到 0.51 mm，并加“补全件焊盘+本体外形不许相交”。现行题面写 0.51 mm，check.py .10 起按外形判。</p><p class="src">证据：data/continuation_20261129/review_native/REPORT.md（bms5s_mcu M1）</p></li><li><div class="eh"><b>标准 Freerouting 往返会丢一条无网络的保留走线，参考解原样往返挂 C7</b><span class="chip">判分器误判（已修）</span></div><p>原板一条 10.4 mm、无网络的 F.Cu 走线不被 Specctra 导出，导回后丢失；.10 起 C7 对无网络保留走线与零长度线一样豁免，题面也写明删掉不算错。</p><p class="src">证据：data/continuation_20261129/review_native/REPORT.md（bms5s_mcu M2）；checks/check.py 2026-11-29.10 条目</p></li><li><div class="eh"><b>W8 的 U5:1（VBAT）组引 DS9826 不成立</b><span class="chip">题包问题（已修）</span></div><p>LQFP-48 第 1 脚是 VBAT，DS9826 第 49 页图 13 没画 VBAT 去耦；manual_prefs 现只列 U5:24、36、48、9 四组，原板分数影响很小。</p><p class="src">证据：data/continuation_20261129/review_native/REPORT.md（bms5s_mcu M3）；data/native_completion_20261129/bms5s_mcu/checks/data/manual_prefs.json</p></li><li><div class="eh"><b>参考解 97.73，没有满分</b><span class="chip">参考解/品味（不是模型错误）</span></div><p>基础品味 13.30/15（PB14 0.16、PB16 0.52 最低），专项无。按 11-30 规则参考解不拿满分可以接受，写明原因即可。</p><p class="src">证据：data/native_completion_20261129/bms5s_mcu/checks/results_20261130/ref_original.json</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>板上有一条没有网络的走线，它没有电气作用，删掉不算错。</blockquote><p>直接把判分器对 C7 的豁免告诉模型，省掉“这条线要不要留”的判断，也暴露原板有一条无网络走线。</p></li><li><blockquote>U5 的每个电源脚（24、36、48 脚接 <code>+3V3</code>，9 脚 VDDA）旁边都有一颗去耦电容贴着，连线短；</blockquote><p>把 W8 的完整做法和脚位对应关系写出来：哪几个脚、哪颗电容、贴多近，模型只需照做，不必查手册或从板上归纳。</p></li><li><blockquote>正着放最深可到 1.70 mm，转 45° 放最深可到 2.70 mm</blockquote><p>直接给出芯片角 courtyard 扫描的两个上限，把“能塞多深”的搜索收窄成两个数字，模型不必自己量。</p></li><li><blockquote>判分时用的是题包里冻结的这份工程，你改 <code>.kicad_pro</code> 不起作用。</blockquote><p>这是判分器实现口径；写进题面等于告诉模型改工程文件无效。作为规则说明可以只写“判分使用冻结的工程规则”。</p></li><li><blockquote>下面这些网络在区域外原本有一段长线，也被整条剪掉了，连到这些保留件的线要重新走：</blockquote><p>把需要跨区重走的网络整表列出，省掉模型从飞线和网表里找“哪些网络断了”的排查；起点能看到，但这里把范围直接框死。</p></li><li><blockquote>这个值是 0.51 mm（LED1 和 LED3、LED2 和 LED4 是二选一的装配位，不算在内）</blockquote><p>把 courtyard 先例的取值和排除的装配位都写明，模型不必判断哪些重叠是本板惯例。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>值字段写作 8kHz</blockquote><p>Y1 是 STM32F072 的陶瓷谐振器，8kHz 与常见 8MHz 不符；题面要求不改值、C1 也比值字段，读者会不知道这是原板笔误还是真实值。</p></li><li><blockquote>两个小件（4 个焊盘以内）之间 courtyard 重叠不判错，但会扣品味分。</blockquote><p>前一句又要求新放件的焊盘和本体不能和同面任何件的焊盘或本体相交；courtyard 重叠与本体相交的边界对 0603 这类小件没有写清。</p></li><li><blockquote>包括两头都是保留件、保留走线或铺铜的那些</blockquote><p>C3 的口径是“未连接项不超出起点”，题面这句读起来像所有保留件之间的飞线都要接；对“起点就有的开路”是否放行没有在同一处写死。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把 21 个件、几十条网络、DRC 全部数值、courtyard 先例和芯片角扫描值、品味方向都写全了，模型主要在“摆位 + 找空间 + 补线”，而不是“查手册 + 做取舍”。对可复现判分是好事，对能力区分是坏事。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，第 4 节 5 条覆盖 PB16（去耦贴近）、PB03（45°/90°）、PB02（少过孔）、PB14（+3V3 线宽）、PB22（courtyard）；strip 后能得到无提示版。没有覆盖 PB01、PB21 等，但有提示版把这些做法写成了操作清单。</p><p><b>建议保留</b></p><ul><li>第 1 节的件清单、原面和封装，第 2 节的跨区网络清单：这是重建所需的最小信息，保留。</li><li>第 3 条 DRC 数值和“起点已有 DRC 问题不算你的”：判分边界，必须写。</li><li>第 5 条只判 board/BMS-5s.kicad_pcb：交付边界，保留。</li></ul><p><b>建议删改</b></p><ul><li>“板上有一条没有网络的走线，它没有电气作用，删掉不算错。” → 移到 materials/grader_notes.md，题面只写“可以删掉没有电气作用的无网络铜”。</li><li>“U5 的每个电源脚（24、36、48 脚接 <code>+3V3</code>，9 脚 VDDA）旁边都有一颗去耦电容贴着” → 改成“电源脚旁的去耦电容贴近放置”，脚位映射移进 materials。</li><li>“正着放最深可到 1.70 mm，转 45° 放最深可到 2.70 mm” → 只留“小件可伸进芯片 courtyard 四角，不压焊盘和本体”，扫描值移进 materials。</li><li>“判分时用的是题包里冻结的这份工程，你改 <code>.kicad_pro</code> 不起作用。” → 改成“判分使用冻结的工程规则”，不解释文件机制。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/native_completion_20261129/bms5s_mcu/task.md</span><span>data/native_completion_20261129/bms5s_mcu/status.json</span><span>data/native_completion_20261129/bms5s_mcu/checks/results_20261130/ref_original.json</span><span>data/continuation_20261129/review_native/REPORT.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span>data/native_completion_20261129/specs/task_nohint_bms5s_mcu_r2.md</span><span><a href="https://github.com/LibreSolar/bms-5s50-sc">https://github.com/LibreSolar/bms-5s50-sc</a></span></div></section>
+<nav class="pager"><a href="hp_librebms_pwr_leak.html"><span class="eyebrow">上一个</span><span>LibreSolar BMS：Pwr+ 漏电与采样反向</span></a><a href="hp_mmm_driver_review.html"><span class="eyebrow">下一个</span><span>MMM V1 Alpha 下单前审板：修三处潜伏缺陷</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

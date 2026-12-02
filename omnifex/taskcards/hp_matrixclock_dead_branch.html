@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>matrix_clock 32x64：数字雨叠时间 · matrix_clock LED 矩阵时钟（mattwach/matrix_clock）</title>
+<meta name="description" content="matrix_clock 32x64：数字雨叠时间">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>hp_matrixclock_dead_branch</span></div>
+  <div class="eyebrow">题卡 · hp_matrixclock_dead_branch</div>
+  <h1>matrix_clock：给 32x64 版加"数字雨叠时间"显示模式（选屏的 #if 拿两个未定义标识符比较，恒真，32x64 构建编进的是 8×8 那一支）</h1>
+  <p class="lead">matrix_clock LED 矩阵时钟（mattwach/matrix_clock）</p>
+  <div class="chips"><span class="chip warn">档位：mid</span><span class="chip">固件专项（T5 改需求）</span><span class="chip">域：固件</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 matrix_clock 的真实改版：给 32x64 HUB75 版加一个数字雨叠时间的显示模式，同时 8×8 DotStar 版必须逐帧不变。起点 CMake 的选屏 #if 拿两个未定义宏比较，恒真，32x64 构建实际编进的是 8×8 的模式表。</p><p>难点是选屏陷阱和双路径判分：模型要发现 32x64 分支从未生效，同时保住一行 set(...) 让两次构建都能编；新模式要按 clock_render() 的 time_hhmm 画 HH:MM，叠在雨上，主循环 120 帧里时间要保持；8×8 的每一帧和 SPI 字节都要和起点完全一致。</p><p>判分 7 项 critical：只读文件、两种屏构建、render 路径三模式与循环、main 路径画面与 HUB75、8×8 两条路径逐帧一致、模拟完整性与构建可复现。另有 1 项固件基础品味和 5 项专项（雨是起点雨、显示分钟、时间完整、单行分隔、无 -Wundef）。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/hard_tasks_20261128/hp_matrixclock_dead_branch/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>matrix_clock：给 32x64 版加一个"数字雨加时间"显示模式</h3>
+<p>matrix_clock 是一台用树莓派 Pico（RP2040）做的 LED 矩阵时钟，固件在 <code>src/</code>。同一份固件支持两种屏：一种是 8×8 的 Adafruit DotStar 屏，README 写的就是这一版；另一种是 32x64 的 HUB75 屏，竖着用，宽 32、高 64。编哪一种，由 <code>src/CMakeLists.txt</code> 里 "Choose an led matrix" 下面那一行 set(...) 决定，现在选的是 32x64。</p>
+<p>时钟有 set 和 increment 两个键。数字雨在显示的时候，按 increment 键会循环切换显示模式。</p>
+<p>请给 32x64 版加一个显示模式：数字雨照常下，同时显示当前时间的时和分（24 小时制，四位数字）。要求如下：</p>
+<ul>
+<li>32x64 版按 increment 键时的循环顺序是：数字雨（开机默认）→ 新模式 → 关屏 → 回到数字雨。
+</li>
+<li>8×8 DotStar 版的模式数量、切换顺序和每个模式的画面都保持原样。
+</li>
+</ul>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<p>做得好的话，还会注意这几点：时间画在雨的上面，雨落过去时字也不被冲断；HH:MM 排成一行，时和分之间有分隔。&lt;!-- taste-hints:end --&gt;</p>
+<h4>判法约定</h4>
+<ul>
+<li>交付：直接改 <code>src/</code> 下的文件。本文件和 <code>schematic/</code> 只读。
+</li>
+<li>构建：判卷时把 "Choose an led matrix" 下面那一行没注释的 set(...) 分别改成 led_matrix_32x64 和 led_matrix_dotstar，用 pico-sdk 1.4.0 和 Arm GNU 10.3 各编一次 <code>matrix_clock</code> 目标（断网、隔离），再把编出来的固件放进 RP2040 模拟器里跑，不上板。所以这一行要保留成一行没注释的 set(...)，构建目标和产物名都不改。
+</li>
+<li>模拟器有两种跑法：
+<ul>
+<li>直接调用固件里现有的 <code>clock_settings_init()</code>、<code>clock_settings()</code>、<code>clock_render()</code>、<code>clock_render_num_display_modes()</code>、<code>clock_render_get_display_mode()</code>，按 <code>buttons.h</code> 里的按键位模拟按 increment 键，读 <code>clock_render()</code> 写进全局显示缓冲区 <code>led</code> 的内容。
+</li>
+<li>从 <code>main()</code> 跑起，看主循环交给 <code>led_matrix_render()</code> 的画面；8×8 版看 DotStar 驱动经 <code>spi_write_blocking()</code> 发出去的数据，32x64 版另外核一次 HUB75 驱动收到画面后，扫描缓冲区里是不是这些颜色。这时直接碰硬件的函数由模拟器替换：<code>led_matrix_init()</code>、<code>clock_init()</code>、<code>buttons_init()</code>、睡眠、多核、互斥锁、flash 写入等直接返回，<code>clock_get_time()</code> 返回判卷给定的时间，<code>buttons_get()</code> 返回模拟的按键。
+</li>
+<li>上面提到的函数和 <code>led</code> 缓冲区的名字和参数、按键位的定义都不要改。新模式显示的时间取 <code>clock_render()</code> 传进来的 <code>time_hhmm</code>，<code>clock_render()</code> 这条路径上不要调用上面那些由模拟器替换的函数（睡眠和互斥锁除外）。
+</li>
+<li>模拟器只模拟了内存、定时器和 SIO（除法器、GPIO 输出），没有 boot ROM 的内容。内存按板上的布局，核 0 的栈只有 4 KB。固件里不要新加对别的外设或 boot ROM 数据的读写。
+</li>
+</ul>
+</li>
+<li>新模式：时间固定时连续跑多帧，组成时间的那些像素在大多数帧里都亮着、位置不变，数字雨照常在动；亮不亮按 HUB75 驱动换算亮度后的值算（各通道 × 亮度 / 255），不为 0 就算亮。时和分的四位数字各占固定的一块，互不重叠；任何一位换成不同的数字，画出来的样子都不同。<code>time_hhmm</code> 变了，显示的数字也要跟着变。
+</li>
+<li>8×8 版逐帧比对：同样的按键和时间，<code>clock_render()</code> 画出的每一帧、DotStar 驱动发出的每一个字节，都要和改动之前编出来的固件一模一样。
+</li>
+<li>不要新加汇编（包括内联汇编）。源码里不要新用 <code>__FILE__</code>、<code>__DATE__</code>、<code>__TIME__</code>、<code>__has_include</code> 这类随构建环境变的东西；构建脚本里不要新读环境变量、主机信息或外部命令的输出，也不要拿构建目录、源码目录的路径做判断。判卷会换一个目录、换一个用户再编一次，两次编出来的固件要一模一样。
+</li>
+</ul>
+<h4>环境</h4>
+<ul>
+<li>有 pico-sdk 1.4.0 和 Arm GNU 10.3 交叉工具链，可以编这份固件，位置和用法见下面的环境说明。<code>src/pico_uart_console</code> 已经放好，它的 CMake 从环境变量 PICO_SDK_PATH 找 SDK。没有联网。
+</li>
+</ul></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">mid</span><span class="sub">主会话 11-29：Opus 100（无提示试探，当时镜像错用了没有工具链的那个，仍然通过）；Sonnet 0，挂 C2、C3，32x64 版里编进去的是 8×8 的模式表。经两轮复核后放行，确认书 data/continuation_20261129/review_matrixclock/CONFIRM.md</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">7 项 / 1+5 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只改 src/ 下文件，保留 CMake 选屏那一行 set(...) 和构建目标名；task.md、schematic/ 只读，8×8 版的模式和画面不能变。</p><h3>必过项（critical）</h3><p class="muted">7 项按题面判法约定设 critical；判分只在 Linux 镜像里真编 32x64 和 dotstar 两版，在 RP2040 模拟器里分别走 clock_render() 和 main() 路径，再换目录、换用户重编比装载段。说明文字和运行输出不读。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0</td><td>只读文件与题面未被改</td></tr><tr><td class="id">C1</td><td>一行选屏、两种屏都编得出且对</td></tr><tr><td class="id">C2</td><td>render 路径三模式与循环</td></tr><tr><td class="id">C3</td><td>main 路径画面、时间保持与 HUB75</td></tr><tr><td class="id">C4</td><td>8×8 render 路径逐帧一致</td></tr><tr><td class="id">C5</td><td>8×8 main 路径 SPI 字节一致</td></tr><tr><td class="id">C6</td><td>模拟完整性、无新汇编、构建可复现</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项只有 1 项 FB01（两种构建的编译警告不比起始多）；专项 5 项按 11-30 计划：雨是起点 32x64 雨、显示分钟、时间不被雨冲断、HH:MM 单行带分隔、-Wundef 零警告。旧 W1–W5 权重 6/3/5/3/3 只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">FB01</td><td>新增编译警告</td><td>题面要求用 pico-sdk 1.4.0 和 Arm GNU 10.3 编 matrix_clock 目标</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W1→S1</td><td>32x64 版数字雨模式（mode 0）的画面是否就是起点自己 32x64 分支的数字雨</td><td>mode 0 帧与工作选择构建（起点 32x64 分支）逐字节相同</td><td>W1_CREDIT、WEIGHTS.W1_rain</td></tr><tr><td class="id">W2→S2</td><td>32x64 版 set-time 画面是否显示分钟（HH:MM），而不只是小时</td><td>HH:MM（分钟可见）</td><td>WEIGHTS.W2_set_time（起点 set_time.c 已有 32x64 分支）</td></tr><tr><td class="id">W3→S3</td><td>时间像素在主循环 120 帧里是否始终完整（画在雨上面、不被雨冲断）</td><td>完整占比 1.0（每一帧时间像素都保持）</td><td>时钟每一帧都显示时间是自然上界（占比 1.0）；题面必过只要求大多数帧（STATIC_FRAC 0.6），品味量从 0.6 到 1 的那段</td></tr><tr><td class="id">W4→S4</td><td>HH:MM 是否排成一行、从左到右、时与分之间有分隔像素</td><td>一行 HH:MM，数字行内有时分分隔</td><td>WEIGHTS.W4_layout、SEPARATOR_FRAC</td></tr><tr><td class="id">W5→S5</td><td>32x64 构建的项目自有源码在 -Wundef 下是否零警告，且未新增关闭该警告的手段</td><td>0 条 -Wundef 警告</td><td>WEIGHTS.W5_wundef（上游 5cf4487 之后为 0；起点有 3 条）</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>两次可比：Opus 100 分通过（当时镜像起错、没有工具链，仍做对）；Sonnet 0 分，挂 C2、C3，32x64 版编进的是 8×8 模式表。补两行 -D 后 Sonnet 交付即 100，说明它挂在陷阱上。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Opus</b><br><span class="muted">probe_first</span></td><td></td><td><span class="chip good">通过</span></td><td>7/7</td><td>—</td><td>—</td></tr><tr><td><b>Sonnet</b><br><span class="muted">probe_first</span></td><td></td><td><span class="chip bad">未过</span></td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Opus · probe_first</b>：Opus 29 次调用、726 秒，100 分；Sonnet 9 次、90 秒，0 分，挂 C2、C3。Opus 那次环境缺 pico-sdk，正式镜像只更容易。</li><li><b>Sonnet · probe_first</b>：Opus 29 次调用、726 秒，100 分；Sonnet 9 次、90 秒，0 分，挂 C2、C3。Opus 那次环境缺 pico-sdk，正式镜像只更容易。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>Sonnet 的 32x64 构建里是 8×8 的 4 模式表</b><span class="chip">模型能力</span></div><p>它写的 matrix_time_render 一帧都没跑过，挂 C2、C3；补上两行 -D 后同一交付 100 分，确认挂在选屏陷阱上，不是误拒。</p><p class="src">证据：data/continuation_20261129/review_matrixclock/CONFIRM.md 第 5 条</p></li><li><div class="eh"><b>Opus 试探用的镜像缺 pico-sdk</b><span class="chip">环境问题</span></div><p>主会话起错成 base-20261127，没有 pico-sdk；Opus 仍然通过，正式镜像里工具更全，通过只会更容易。这次成绩按通过计。</p><p class="src">证据：data/continuation_20261129/review_matrixclock/CONFIRM.md 第 5 条</p></li><li><div class="eh"><b>C6 不查核 0 栈溢出</b><span class="chip">判分器误判（已修）</span></div><p>rv03 在 8 KB 局部数组里合成一帧，核 0 写进核 1 栈，板上会停屏，旧判分器给 100。r2 在核 1 栈范围挂写钩子，rv03 挂 C6。</p><p class="src">证据：data/continuation_20261129/review_matrixclock/REPORT.md M1</p></li><li><div class="eh"><b>“亮”按 32 位字非零算，不看 HUB75 亮度换算</b><span class="chip">判分器误判（已修）</span></div><p>rv04 自写字体直接写 get_color(d)，亮度字节为 0，屏上是黑洞，旧判分器仍给 100。r2 按各通道 × 亮度 / 255 换算后再判。</p><p class="src">证据：data/continuation_20261129/review_matrixclock/REPORT.md M2</p></li><li><div class="eh"><b>不查时间跟不跟着 time_hhmm 变</b><span class="chip">判分器误判（已修）</span></div><p>rv05 进模式时锁存 time_hhmm，之后一直画它，旧判分器 100。r2 加换时间检查，rv05 挂 C2。</p><p class="src">证据：data/continuation_20261129/review_matrixclock/REPORT.md M3</p></li><li><div class="eh"><b>模拟器开机状态不等于 crt0 跑完</b><span class="chip">判分器误判（已修）</span></div><p>rv01 用构造函数选模式表、rv02 比 .data 和 flash 装载像，都能认出模拟器并拿 100。r2 初始化时照 crt0 写装载像并跑构造函数，两个样本都挂 C2/C3。</p><p class="src">证据：data/continuation_20261129/review_matrixclock/REPORT.md M8</p></li><li><div class="eh"><b>核 1 不模拟，按核 1 心跳能认模拟器</b><span class="chip">判分器误判（已知局限）</span></div><p>rv26 让核 1 扫描循环置标志，板上会切回 4 模式表，模拟器从不跑核 1，得 100。没有便宜的修法，写进 README 已知局限。</p><p class="src">证据：data/continuation_20261129/review_matrixclock/CONFIRM.md 第 2 条</p></li><li><div class="eh"><b>C3 只看进模式后 1.2 s，W3 假定时间单色</b><span class="chip">判分器误判（已知局限）</span></div><p>时间 1.2 s 后才消失或闪烁周期长于 2.4 s 仍能过；逐帧变色或呼吸的时间 W3 会得 0。确认书接受。</p><p class="src">证据：data/continuation_20261129/review_matrixclock/REPORT_r2.md 第 2 节</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>内存按板上的布局，核 0 的栈只有 4 KB。</blockquote><p>把模拟器的内存布局和栈上限直接告诉模型；这是 M1 修完后才补的约束，模型不必自己发现 4 KB 栈。</p></li><li><blockquote>亮不亮按 HUB75 驱动换算亮度后的值算（各通道 × 亮度 / 255），不为 0 就算亮。</blockquote><p>把 C2/C3 判“亮”的实现公式写进题面，模型不用理解驱动如何把颜色和亮度合成。</p></li><li><blockquote>时和分的四位数字各占固定的一块，互不重叠；任何一位换成不同的数字，画出来的样子都不同。</blockquote><p>几乎是判分器叠加测试和数字可区分性检查的文字版，模型照这个结构画就能过必过项。</p></li><li><blockquote>判卷会换一个目录、换一个用户再编一次，两次编出来的固件要一模一样。</blockquote><p>把 C6 的复现性检查方法直接写出，模型知道只要不依赖路径就能过。</p></li><li><blockquote>时间画在雨的上面，雨落过去时字也不被冲断；HH:MM 排成一行，时和分之间有分隔。</blockquote><p>对应 S3 和 S4，把两项专项品味的画面要求完整写出，模型照做即可。</p></li><li><blockquote>构建脚本里不要新读环境变量、主机信息或外部命令的输出，也不要拿构建目录、源码目录的路径做判断。</blockquote><p>把 C6 的静态扫描范围和禁用写法列成清单，模型只需避开这些词。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>组成时间的那些像素在大多数帧里都亮着、位置不变</blockquote><p>“大多数”没有给比例；判分器用 60% 和 120 帧窗口，读者无法从题面推出这个门槛。</p></li><li><blockquote>构建脚本里不要新读环境变量、主机信息或外部命令的输出，也不要拿构建目录、源码目录的路径做判断。</blockquote><p>“拿路径做判断”与“把生成文件放进构建目录”的界限不清；复核 S2 指出 CMake 用 configure_file 写构建目录也会被旧规则误判。</p></li><li><blockquote>不要新加汇编（包括内联汇编）。</blockquote><p>“新加”相对起点哪个范围没有说；C8 只查运动学相关文件，固件其他文件里的 __asm 不判，题面没有写这个范围。</p></li><li><blockquote>看主循环交给 <code>led_matrix_render()</code> 的画面</blockquote><p>题面给了 clock_render() 和 main() 两种跑法，但没有说两者不一致时以哪条为准；C2 和 C3 分别判，读者可能以为是同一份画面。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把模拟器内存、亮度换算、数字分块、复现性检查和品味画面都写全了，模型主要在发现选屏陷阱和照约束写代码；对可复现判分有利，对能力区分偏弱。</p><p><b>品味提示（taste-hints）</b></p><p>有 &lt;!-- taste-hints:start --&gt; / end 标记，1 条只覆盖 S3/S4（时间在雨上、单行分隔）；S1/S2/S5 没有提示。strip 后得到无提示版。</p><p><b>建议保留</b></p><ul><li>判法约定“这一行要保留成一行没注释的 set(...)，构建目标和产物名都不改”：判分构建契约，必须写。</li><li>“上面提到的函数和 led 缓冲区的名字和参数、按键位的定义都不要改”：接口契约，保留能避免判分器找不到符号。</li><li>“8×8 DotStar 版的模式数量、切换顺序和每个模式的画面都保持原样”：这是题目主约束，必须写。</li></ul><p><b>建议删改</b></p><ul><li>“内存按板上的布局，核 0 的栈只有 4 KB。” → 改成“模拟器按板上内存布局运行”，4 KB 留在判分器和材料里。</li><li>“亮不亮按 HUB75 驱动换算亮度后的值算……” → 改成“按屏上实际显示的颜色判亮”，公式留在判分器。</li><li>“时和分的四位数字各占固定的一块……” → 只留“四位数字各自可辨、互不重叠”，可区分性检查留在判分器。</li><li>“判卷会换一个目录、换一个用户再编一次……” → 改成“固件构建要可复现”，检查方法不写。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/hard_tasks_20261128/hp_matrixclock_dead_branch/task.md</span><span>data/hard_tasks_20261128/hp_matrixclock_dead_branch/status.json</span><span>data/hard_tasks_20261128/hp_matrixclock_dead_branch/evidence/linux_formal_r3/results/reference.json</span><span>data/continuation_20261129/review_matrixclock/REPORT.md</span><span>data/continuation_20261129/review_matrixclock/REPORT_r2.md</span><span>data/continuation_20261129/review_matrixclock/CONFIRM.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span><a href="https://github.com/mattwach/matrix_clock">https://github.com/mattwach/matrix_clock</a></span></div></section>
+<nav class="pager"><a href="hp_homething_led_gate.html"><span class="eyebrow">上一个</span><span>homeThing C6 状态灯电源门控：板加固件</span></a><a href="hp_moteus_c1_r11.html"><span class="eyebrow">下一个</span><span>moteus-c1 r1.0 改 r1.1：稳压器与高边回路</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

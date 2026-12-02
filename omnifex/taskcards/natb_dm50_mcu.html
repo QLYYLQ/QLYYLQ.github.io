@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DM50 的 STM32U595 区补全（17 件） · DM50 图形计算器（xavierbasc/dm50）</title>
+<meta name="description" content="DM50 的 STM32U595 区补全（17 件）">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>natb_dm50_mcu</span></div>
+  <div class="eyebrow">题卡 · natb_dm50_mcu</div>
+  <h1>DM50 图形计算器：STM32U595 区（U2 及 16 个件，2 层板，四周是按键）</h1>
+  <p class="lead">DM50 图形计算器（xavierbasc/dm50）</p>
+  <div class="chips"><span class="chip info">档位：待定</span><span class="chip">PCB 专项（T5 改需求）</span><span class="chip">域：PCB</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 xavierbasc 的开源图形计算器 DM50，双层、约 70 × 151 mm，板厚 1.6 mm，正面大部分是 50 个按键的焊盘，两面都有 GND 铺铜。板上有 STM32U595、128×64 点阵液晶、W25Q128 闪存、音频功放、降压和充电芯片、USB-C、microSD 和耳机座。U2 STM32U595 和周围 16 个件被挪到板框右侧外面，原走线和过孔删除；要求把 17 个件摆回板内、按原理图补齐网络，交付改好的 .kicad_pcb。</p><p>难点是键盘矩阵和外围网络：COL01–COL06、ROW01–ROW09 从 U2 连到几十个按键，9 条行线上游本来就没布（81 处开路），只有 ROW09 的 U2.37–R5.2 要接；34 条保留线头必须接回，50 段原板悬空线不用管。U2 转 45° 摆放，四排出线方向不一致，晶振和 VCAP 要就近，键盘区周围几乎没有空位。</p><p>判分 9 项 critical，覆盖加载、器件、网表、连通、DRC、规则、courtyard、保留项和在板内；一项不过即 0。基础品味 14 项、专项 1 项（32.768 kHz 晶振和 VCAP 贴近），按 11-30 每项 1 分。参考解 94.75，必过全过，档位 hard：Opus 带桌面一次挂 C3，放行 ROW 后仍剩 17 处不放行。上游 ROW 网本来就没布完，题面按原板开路放行，模型容易误以为整板都要补。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/native_completion_b2_20261129/dm50_mcu/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>DM50 图形计算器：STM32U595RJTx 区的布局丢了，按原理图补完</h3>
+<h4>1. 背景</h4>
+<p>这是 xavierbasc 的开源图形计算器 DM50（键位和 HP48 一样多）。板上有 STM32U595 单片机 U2、128×64 点阵液晶 U1、W25Q128 闪存 U3、TPA6111 音频功放 U7、ADP2108 降压 U5、MCP73831 充电芯片 U6、USB-C 座 J2、microSD 卡座 J5、调试和串口座 J6、耳机座 J7，背面是两节 AAA 电池座；正面大部分地方是 50 个按键的焊盘。两面都有 GND 铺铜，<code>3.3V</code> 走线连接。2 层（F.Cu、B.Cu），约 70 × 151 mm，板厚 1.6 mm，正反两面都有件。</p>
+<p>工作区：</p>
+<ul>
+<li><code>board/DM50.kicad_pcb</code>、<code>board/DM50.kicad_pro</code>：KiCad 工程。
+</li>
+<li><code>docs/schematic.pdf</code>：原理图（用 KiCad 10.0.7 从工程原理图导出）。
+</li>
+</ul>
+<h4>2. 问题</h4>
+<p>一次误操作把 STM32U595RJTx 区的布局清掉了：U2 和它周围的 16 个件被挪到了板框右侧外面，原来连它们的走线和过孔也删了。元件、封装、网络都还在，飞线能看到。板上其余部分都是好的。</p>
+<p>请把这 17 个件摆回板内，按原理图把线补齐，交付改好的 <code>board/DM50.kicad_pcb</code>。</p>
+<p>要补的件（都在正面；可以换面）：</p>
+<ul>
+<li>U2 STM32U595RJTx（LQFP-64_10x10mm_P0.5mm，64 个焊盘）
+</li>
+<li>Y1 32768（XTAL_ABS05-32.768KHZ-9-T）
+</li>
+<li>电容 C11、C13 14pF（C_0603_1608Metric）；C12、C14、C16、C17、C24 100nF（C_0603_1608Metric）；C18 4.7 uF（C_0603_1608Metric）；C30 68µF（C_1210_3225Metric）
+</li>
+<li>电阻 R6、R15 1M（R_0603_1608Metric）；R19、R20 10K（R_0603_1608Metric）；R25、R26 500（R_0603_1608Metric）
+</li>
+</ul>
+<p>下面这些网络在区域外原本有一段长线（或整条都在这块区域里），也一起删了，连到这些保留件的线要重新走：</p>
+<ul>
+<li><code>QUADSPI_CLK</code>、<code>QUADSPI_IO0</code>、<code>QUADSPI_IO1</code>、<code>QUADSPI_IO2</code>、<code>QUADSPI_IO3</code>、<code>QUADSPI_NCS</code>：U3
+</li>
+<li><code>SWD_SWCLK</code>、<code>ADC_IN</code>、<code>Net-(J6-Pin_1)</code>、<code>SWD_SWDIO</code>、<code>SWD_SWO</code>：J6
+</li>
+<li><code>3.3V</code>：C15、C19、C25、C26、J5、J6、L1、R2等
+</li>
+<li><code>AUDIO_ONOFF</code>：U7
+</li>
+<li><code>BOOT0</code>：R1、SW1
+</li>
+<li><code>CHARG_SNS</code>：R14
+</li>
+<li><code>COL01</code>：SW2、SW8、SW14、SW20、SW26、SW32、SW37、SW43等
+</li>
+<li><code>COL02</code>：SW3、SW9、SW15、SW21、SW27、SW33、SW38、SW44等
+</li>
+<li><code>COL03</code>：SW4、SW10、SW16、SW22、SW28、SW34、SW39、SW45等
+</li>
+<li><code>COL04</code>：SW5、SW11、SW17、SW23、SW29、SW35、SW40、SW46等
+</li>
+<li><code>COL05</code>：SW6、SW12、SW18、SW24、SW30、SW36、SW41、SW47等
+</li>
+<li><code>COL06</code>：SW7、SW13、SW19、SW25、SW31
+</li>
+<li><code>DAC1_OUT2</code>：R8
+</li>
+<li><code>DISP_A0</code>、<code>DISP_CLK</code>、<code>DISP_SI</code>：U1
+</li>
+<li><code>LED01</code>：R23
+</li>
+<li><code>LED02</code>：R24
+</li>
+<li><code>NRST</code>：C10、J6、R2、SW42
+</li>
+<li><code>ROW01</code>：SW2、SW3、SW4、SW5、SW6、SW7
+</li>
+<li><code>ROW02</code>：SW8、SW9、SW10、SW11、SW12、SW13
+</li>
+<li><code>ROW03</code>：SW14、SW15、SW16、SW17、SW18、SW19
+</li>
+<li><code>ROW04</code>：SW20、SW21、SW22、SW23、SW24、SW25
+</li>
+<li><code>ROW05</code>：SW26、SW27、SW28、SW29、SW30、SW31
+</li>
+<li><code>ROW06</code>：SW32、SW33、SW34、SW35、SW36
+</li>
+<li><code>ROW07</code>：SW37、SW38、SW39、SW40、SW41
+</li>
+<li><code>ROW08</code>：SW43、SW44、SW45、SW46、SW47
+</li>
+<li><code>SD_CK</code>、<code>SD_D1</code>：J5
+</li>
+<li><code>SD_CMD</code>：J5、R18
+</li>
+<li><code>SD_D2</code>：J5、R16
+</li>
+<li><code>SD_D3</code>：J5、R17
+</li>
+<li><code>USB_DM (D-)</code>、<code>USB_DP (D+)</code>：U4
+</li>
+<li><code>VBAT_SNS</code>：R4
+</li>
+</ul>
+<p>从区域外连进来、还保留着的线有 34 条末端悬空（起点 DRC 的走线悬空警告就是这些线头），要把它们接到对应的焊盘上；交付时哪条线头的末端还悬空，就算没连通（即使这个网络从别处接通了）。其余连到这些件的网络，只删到最近的保留走线或保留焊盘为止，飞线指向那里。板上有 50 段走线原板就一端悬空，不用管它们。原板上键盘的 9 条行线 <code>ROW01</code>–<code>ROW09</code> 本来就没有布：这 9 个网络在原板上每个焊盘都是孤立的（U2 的行线脚和各个按键焊盘之间一共 81 处未连接；只有 <code>ROW09</code> 上 U2 的 37 脚和 R5 的 2 脚原板是连着的）。判分时这 9 条网络照原板算：放行的只是原板自己就没连上的那些开路：U2 37 脚到 R5 这一段要连上，其余原板开路不连不算错（每条网络不超过原板自己那么多处未连接，品味分也不扣）。放行不包括上面那 34 条保留线头：其中有一条在 <code>ROW05</code> 上，它的悬空端和其他 33 条一样要接到焊盘（起点板上 <code>ROW05</code> 比原板多出的那处未连接就是它）；连上的部分不能有 DRC 错误。</p>
+<h4>3. 要求</h4>
+<ol>
+<li>电路不变：不加件、不删件、不换封装、不改焊盘、不改值；所有焊盘的连接关系和原理图一致；全部连通，没有飞线。起点板 DRC 报的未连接项（飞线）都要接上，包括两头都是保留件、保留走线或铺铜的那些。唯一的例外是原板自己就没连上的地方：<code>ROW01</code>、<code>ROW02</code>、<code>ROW03</code>、<code>ROW04</code>、<code>ROW05</code>、<code>ROW06</code>、<code>ROW07</code>、<code>ROW08</code>、<code>ROW09</code> 这 9 个网络在原板上就断着，照原板留着不算错，接上也可以。
+</li>
+<li>不动板上已有的东西：上面 17 个件以外的元件不挪、不转、不换面；已有的走线、过孔、铺铜（连同它的设置：焊盘连接方式、花焊盘间隙和辐条、孤岛处理、填充方式、间距、最小宽度、优先级）、禁布区、板框都保持原样（可以在已有走线上接新线）。
+</li>
+<li>DRC 按工程自带的规则判（板子文件和 <code>.kicad_pro</code> 里现在的设置：最小线宽 0 mm；Default 网络类间距 0.2 mm、线宽 0.25 mm、过孔 0.8/0.4 mm；另有网络类 0.3；最小过孔 0.5 mm、最小钻孔 0.3 mm、最小环宽 0.1 mm；铜到板边 0 mm，孔到铜 0.25 mm，孔到孔 0.25 mm）。你交付板子里的规则和网络类不能改小，也不要给焊盘、封装加局部间距或阻焊覆盖；判分时用的是题包里冻结的工程，你改 <code>.kicad_pro</code> 不起作用。检查项的严重程度按 KiCad 10 默认值。除了未连接项，板上已有的 DRC 问题（间距、阻焊桥、丝印等）不算你的，新放的件和新加的铜不能带 DRC 错误。
+</li>
+<li>件不能叠在一起：新放的件的焊盘和本体（封装 Fab 层的外框；没有 Fab 外框的贴片件按焊盘的外包框算，芯片按引脚排内侧的方框算，直插件只算焊盘）不能和同一面任何别的件的焊盘或本体相交，同网络的焊盘也不行。板上留下的 J7、U1 的 Fab 外框在现在的板上就已经压着别的件，说明画得比实物大，判分时它们只按焊盘算。 Courtyard：板上留下的件之间没有 courtyard 重叠，新放的件和板上大件（5 个焊盘以上）的 courtyard 重叠也不允许。唯一的例外：U2 的 courtyard 方框包住四排引脚，小件伸进方框的四个角，只要自己的 courtyard 不压到 U2 的焊盘和本体，正着放最深可到 1.68 mm，转 45° 放最深可到 3.11 mm。两个小件（4 个焊盘以内）之间 courtyard 重叠不判错，但会扣品味分。正面和背面的件不算重叠。
+</li>
+<li>新放的件全部在板框内，焊盘和 courtyard 都不出板。
+</li>
+</ol>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>4. 做得好的方向</h4>
+<ul>
+<li>U2 的每个电源脚（13、19、30、32、48、64 脚）旁边都有一颗去耦电容，连线短；
+</li>
+<li>晶振、VCAP 这类回路短而紧凑（<code>OSCIN</code>、<code>OSCOUT</code>、<code>Net-(U2-VCAP)</code>）；
+</li>
+<li>线走得直接，不绕远；
+</li>
+<li>线走 45° 和 90°，不走锯齿；
+</li>
+<li>少打过孔；只用通孔，不用盲孔、埋孔；
+</li>
+<li><code>3.3V</code> 走线按 0.5 mm 或更宽；
+</li>
+<li>不留悬空的线头、孤立的铜和多余的过孔；
+</li>
+<li>件之间留开，不压 courtyard（芯片角上按上面允许的深度放不算）；
+</li>
+<li>新线宽、新过孔尺寸沿用板上已有的规格。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>5. 交付</h4>
+<p>改好的 <code>board/DM50.kicad_pcb</code>，放在原位置。只判这一个文件。</p></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">待定</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">9 项 / 14+1 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只判 PCB：17 个补全件的摆位、跨区走线和保留线头连接；保留件、既有铜、铺铜设置、禁布区和板框不动，原理图不交不判。</p><h3>必过项（critical）</h3><p class="muted">9 项全部 critical（C0–C8），对应题面第 3–5 条；C3 对 ROW01–ROW09 按 original_opens.json 放行原板自己的开路，但 ROW09 的 U2.37–R5.2 要接上。判分只读 .kicad_pcb，用冻结的 .kicad_pro 重灌铜后跑 DRC。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0_inputs</td><td>板完整加载、DRC 跑完</td></tr><tr><td class="id">C1_parts</td><td>器件、封装、值、焊盘不变</td></tr><tr><td class="id">C2_netlist</td><td>焊盘网表与起点一致</td></tr><tr><td class="id">C3_connected</td><td>未连接项不超起点、线头接上</td></tr><tr><td class="id">C4_drc</td><td>新件新铜无 DRC 错误</td></tr><tr><td class="id">C5_rules</td><td>规则与网络类不改小</td></tr><tr><td class="id">C6_courtyards</td><td>补全件焊盘本体不相交、courtyard 合规</td></tr><tr><td class="id">C7_kept</td><td>保留件、铜、铺铜、禁布区、板框不变</td></tr><tr><td class="id">C8_on_board</td><td>补全件与铜都在板内</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项来自 tools/taste/pcb_basic.py，本题适用 14 项（PB06/10/12/15/17/19/20/21 不适用；两层板、无 ERC、无平面层、无泪滴、不加器件，PB21 并入专项 S1）。专项 1 项 S1（32.768 kHz 晶振 Y1/C11/C13、VCAP C30 贴近），参考解 0.60/1。旧 W 权重只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">PB01</td><td>PB01</td><td>要补布线</td></tr><tr><td class="id">PB02</td><td>PB02</td><td>要补布线</td></tr><tr><td class="id">PB03</td><td>PB03</td><td>要补布线</td></tr><tr><td class="id">PB04</td><td>PB04</td><td>要补布线</td></tr><tr><td class="id">PB05</td><td>PB05</td><td>摆件会带着丝印走</td></tr><tr><td class="id">PB07</td><td>PB07</td><td>要打过孔</td></tr><tr><td class="id">PB08</td><td>PB08</td><td>要打过孔</td></tr><tr><td class="id">PB09</td><td>PB09</td><td>要补布线</td></tr><tr><td class="id">PB11</td><td>PB11</td><td>要打过孔</td></tr><tr><td class="id">PB13</td><td>PB13</td><td>新铜</td></tr><tr><td class="id">PB14</td><td>PB14</td><td>有电源轨进子系统（task.json power_nets、w7_pref）</td></tr><tr><td class="id">PB16</td><td>PB16</td><td>要摆去耦/定时电容</td></tr><tr><td class="id">PB18</td><td>PB18</td><td>要补布线</td></tr><tr><td class="id">PB22</td><td>PB22</td><td>要摆件</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W1_compact→S1</td><td>晶振、VCAP、串阻贴近</td><td>上限 = 同板保留件同脚数中位</td><td>task.json w1、THRESHOLD_SOURCES W1</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>一次试做：Opus 11-30 带桌面挂 C3（91 处飞线，放行 ROW 后仍 17 处不放行，另 5 条保留线头悬空）；DS 判 far/genuine/确定，定 hard。题面 ROW05 一句随后改过，这次不计入通过率。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Opus</b><br><span class="muted">sbx1130_opus_cu_natb_dm50_mcu</span></td><td>2026-11-30</td><td><span class="chip bad">未过</span></td><td>8/9</td><td>—</td><td>C3_connected</td></tr></tbody></table></div><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>Opus 带桌面一次挂 C3，剩 17 处不放行</b><span class="chip">模型能力（布局与收尾）</span></div><p>91 处飞线里，9 条 ROW 网按原板开路放行后仍有 17 处，涉及 COL04、SD_D2、SD_D0、LED02、DISP_CS、QUADSPI_IO1、U3 GND 等；另有 5 条保留线头悬空。</p><p class="src">证据：data/continuation_20261130/batch2_release_review/CONFIRM_dm50_mcu.md（已有试做的判决）</p></li><li><div class="eh"><b>题面 ROW05 一句与判分器不一致</b><span class="chip">题包问题（已修）</span></div><p>旧题面让 ROW05 像其他 ROW 网一样按原板开路放行，但 ROW05 上多出的那处未连接是保留线头，C3 要求接上。现行 task.md 改成“ROW05 的悬空端和其他 33 条一样要接到焊盘”。</p><p class="src">证据：data/continuation_20261130/batch2_release_review/CONFIRM_dm50_mcu.md（建议项、R3）</p></li><li><div class="eh"><b>上游键盘行线本来就没布完</b><span class="chip">题包问题（已知限制，未改）</span></div><p>ROW01–ROW09 在原板上每个焊盘都是孤岛，共 81 处未连接，原板还有 50 段悬空线；题面把这 9 条网络按原板放行，但整板看起来像没做完，模型容易误以为要全部补上。</p><p class="src">证据：data/native_completion_b2_20261129/dm50_mcu/status.json（known_limitations）；CONFIRM_dm50_mcu.md（本包特有）</p></li><li><div class="eh"><b>参考解不是上游原样，且只有 94.75</b><span class="chip">参考解/品味（不是模型错误）</span></div><p>上游在 U2 周边有 15 处区内间距违规，参考解缩小 10 个过孔、收窄 2 段线修掉；基础品味 12.21/14（PB16 0.26、PB14 0.38 最低），专项 S1 0.60。上游 VCAP 用 68 µF 1210，手册要 4.7 µF 低 ESR，题面保持电路不变。</p><p class="src">证据：data/native_completion_b2_20261129/dm50_mcu/status.json（source.reference_fix）；checks/results_20261130/ref_original.json</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>原板上键盘的 9 条行线 <code>ROW01</code>–<code>ROW09</code> 本来就没有布</blockquote><p>直接告诉模型这 9 条网络原板就是断的，省掉从飞线和网表判断“哪些开路是原板的、哪些是我要接的”。</p></li><li><blockquote>只有 <code>ROW09</code> 上 U2 的 37 脚和 R5 的 2 脚原板是连着的</blockquote><p>把 ROW09 唯一一段原板连接精确到脚号，模型不必自己追这一段。</p></li><li><blockquote>放行的只是原板自己就没连上的那些开路：U2 37 脚到 R5 这一段要连上</blockquote><p>这是判分器 C3 的放行规则，写进题面等于把“哪些开路不判”直接告诉模型。</p></li><li><blockquote>U2 的每个电源脚（13、19、30、32、48、64 脚）旁边都有一颗去耦电容，连线短；</blockquote><p>把 W8 的电源脚一一列出，模型不需要查 STM32U5 手册或从原理图归纳。</p></li><li><blockquote><code>3.3V</code> 走线按 0.5 mm 或更宽；</blockquote><p>把 W7 的优选线宽直接给出，模型只需照做，不必从保留铜里归纳本板惯例。</p></li><li><blockquote>板上有 50 段走线原板就一端悬空，不用管它们。</blockquote><p>给出原板悬空线的准确段数并声明放行，省掉模型自己量、自己判断是否算缺陷。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>最小线宽 0 mm</blockquote><p>规则允许 0 mm 线宽，而品味项又要求新线沿用板上规格；题面没有给新线宽的下限，读者会不知道能不能画任意细的线。</p></li><li><blockquote>铜到板边 0 mm</blockquote><p>和上一条一样，规则下限是 0，但 PB13 会按 0.5 mm 偏好扣分；题面只写 DRC 规则，没写品味口径。</p></li><li><blockquote>只有 <code>ROW09</code> 上 U2 的 37 脚和 R5 的 2 脚原板是连着的</blockquote><p>ROW09 已经有一处连接，题面又说“每条网络不超过原板自己那么多处未连接”，读者会问 ROW09 到底按原板的 8 处算，还是必须把 U2.37–R5.2 接上后再算。</p></li><li><blockquote>板上有 50 段走线原板就一端悬空，不用管它们。</blockquote><p>与第 3 条“全部连通，没有飞线”字面冲突；虽然这是例外，但读者会问这 50 段在 C3 里怎么放行。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把 17 个件、几十条网络、ROW01–ROW09 的原板开路、34/50 条线头、DRC 全部数值和品味方向都写全了，模型主要在“摆位 + 补键盘矩阵 + 收尾”。对可复现判分是好事，对能力区分偏弱。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，第 4 节 10 条覆盖 PB16（电源脚去耦）、S1（晶振/VCAP 回路）、PB01（走线直接）、PB03（45°/90°）、PB02/PB12（少过孔、只用通孔）、PB14（3.3V 线宽）、PB04（不悬空/不孤铜）、PB22（courtyard）、PB18（沿用规格）；strip 后得到无提示版，复核逐字节核过。</p><p><b>建议保留</b></p><ul><li>第 2 节的 34 条保留线头和 50 段原板悬空线：这是 C3 的放行边界，必须写。</li><li>第 3 条 DRC 数值和“起点已有 DRC 问题不算你的”：判分边界，保留。</li><li>第 4 条 U2 四角例外和两个小件不判错：位置约束的可执行口径，保留。</li></ul><p><b>建议删改</b></p><ul><li>“原板上键盘的 9 条行线 <code>ROW01</code>–<code>ROW09</code> 本来就没有布”和后面的 81 处、ROW09 细节 → 合成一句“ROW01–ROW09 原板未布完，按原板开路放行”，细节移进 materials。</li><li>“放行的只是原板自己就没连上的那些开路：U2 37 脚到 R5 这一段要连上” → 改成“原板已有的开路不算你的；保留线头要接上”，不点具体网络和脚号。</li><li>“U2 的每个电源脚（13、19、30、32、48、64 脚）旁边都有一颗去耦电容” → 改成“电源脚旁的去耦电容贴近放置”，脚位表移进 materials。</li><li>“<code>3.3V</code> 走线按 0.5 mm 或更宽；” → 改成“3.3V 走线不比本板惯例细”，具体宽度移进 materials。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/native_completion_b2_20261129/dm50_mcu/task.md</span><span>data/native_completion_b2_20261129/dm50_mcu/status.json</span><span>data/native_completion_b2_20261129/dm50_mcu/checks/results_20261130/ref_original.json</span><span>data/continuation_20261130/batch2_release_review/CONFIRM_dm50_mcu.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span>data/native_completion_b2_20261129/specs/task_nohint_dm50_mcu.md</span><span><a href="https://github.com/xavierbasc/dm50">https://github.com/xavierbasc/dm50</a></span></div></section>
+<nav class="pager"><a href="natb_buspirate6_mcu.html"><span class="eyebrow">上一个</span><span>Bus Pirate 6 的 RP2350B 区补全</span></a><a href="natb_duet2maestro_mcu.html"><span class="eyebrow">下一个</span><span>Duet 2 的 ATSAM4S8C 区补全</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

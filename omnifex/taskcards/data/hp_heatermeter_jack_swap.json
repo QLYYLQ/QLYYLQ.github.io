@@ -1,0 +1,778 @@
+{
+ "id": "hp_heatermeter_jack_swap",
+ "package": "data/hard_tasks_20261128/hp_heatermeter_jack_swap",
+ "title": "HeaterMeter 4.3.5 -> 4.3.6：四个探头插座 CUI MJ-2508(N) 换 MJ1-2503A，板子和打印外壳一起改，探头插头从壳外插到底",
+ "project": "HeaterMeter 烧烤温控器（CapnBry/HeaterMeter）",
+ "short": "HeaterMeter 四探头插座换型：改板改壳",
+ "kind": "联合题（T5 改需求，PCB + 打印外壳）· 耦合 · 上游修复（4.3.5→4.3.6）",
+ "line": "mid",
+ "line_basis": "主会话 11-28：sandbox 无提示版（判分器 .4）。Sonnet 0 分，挂 C7，旧插座中心高读错；Opus 97 分（W5 0）。按 11-27 口径：Sonnet 挂、Opus 过，定为 mid",
+ "domain": "联合",
+ "joint_type": "2_one_requirement_both_sides",
+ "operator": "upstream_fix",
+ "summary": [
+  "题源是 HeaterMeter 4.3.5 到 4.3.6 的真实改版：四个探头插座从 CUI MJ-2508 换成 MJ1-2503A，主板和 OpenSCAD 打印外壳要一起改，让四个探头插头都能从壳外插到底。工作区含 KiCad 5 主板、上下两半外壳和厂商手册。",
+  "难点在换型要读手册图：MJ1-2503A 的本体、衬套、定位柱和三个引脚尺寸只在图里，旧插座的中心高读错就会把外壳做歪。还要在既有走线和器件之间给加长的衬套找空间，同时保住安装孔、树莓派排针和对外接口。",
+  "判分 14 项 critical：板壳加载、接口与连接、DRC、器件外框、外壳装配与开口、外皮、上下半贴合、插座和插头与外壳的干涉。另有 19 项 PCB/CAD 基础品味和 6 项专项品味（分缝等高、过孔心、同心、孔径、放大器距离、旧板选项）。"
+ ],
+ "change_surface": "只交 HeaterMeterPI.kicad_pcb 和 hm-case-43.scad。板框可按需改，安装孔、树莓派排针、LCD/RJ45/电源/热电偶接口不动；外壳只改探头一侧，其余外形和开口保持。",
+ "prompt": "# HeaterMeter：探头插座换型\n\n## 1. 背景\n\nHeaterMeter 是装在树莓派上的烧烤温控器。工作区是项目在 4.3.5 版时的状态：\n\n- `eagle/Base/`：主板工程 HeaterMeterPI（KiCad 5 格式，用 KiCad 10 打开）。板子插在树莓派的排针上，树莓派用螺丝固定在底壳的柱子上。\n- `3d/hm-case-43.scad`：OpenSCAD 写的打印外壳，分上下两半打印，顶部的 Customizer 选项可以生成不同版本。\n- `materials/`：三份厂商手册，来源见 `materials/SOURCES.json`。\n\n## 2. 需求\n\n下一版要把四个探头插座（一个坑温、三个食物）从 CUI MJ-2508 换成 CUI MJ1-2503A，料号定死。请改板子和外壳，让四个探头的插头都能从壳外插到底。\n\n- 探头输入和其余电路的连接关系不变。\n- 安装孔、树莓派排针，以及 LCD 排针、RJ45、电源插座、热电偶插座这些对外接口，位置不变。板框可以按需要改。\n- 外壳装配后的外形和其他开口不变，只改探头插座一侧需要改的地方。坑温探头仍然要能按选项生成热电偶和热敏电阻两种版本。\n\n## 3. 判法约定\n\n1. 交付 `eagle/Base/HeaterMeterPI.kicad_pcb` 和 `3d/hm-case-43.scad`，放在原位置。板子存成 KiCad 5 或 KiCad 10 格式都可以。其他文件改了不判。\n2. 板子在壳里的位置和现在一样（插在树莓派上）。\n3. 外壳用 OpenSCAD 渲染，`Control_Probe` 两种都判，其余选项取默认值；分别取 `Pieces=\"Bottom\"` 和 `Pieces=\"Top\"`，按文件里现有的打印摆放还原成装配位置。这两处摆放和壳的外形尺寸不要改。\n4. 名义几何，不计公差。插座按 materials 里 MJ1-2503A 手册（当前版本）的尺寸；插头按 materials 里 MP-2501A 插头的外形，台肩贴到插座口算插到底。外壳上下两半之间，沿任一方向重叠不到 0.05 mm 的当作贴合（数值误差，低于 FDM 打印能做到的最好精度）。\n5. 板上器件之间的干涉，按各封装的丝印、装配层外框和焊盘围成的范围算，插座本体按手册尺寸算。坑温的热敏电阻插座和热电偶插座只装其中一个，二者重叠不算。\n6. DRC 按起点板的规则，不新增错误。起点板上已有的两类不算新增：铜到板边的距离不小于起点板现有的最小值（0.37 mm）；花焊盘辐条数不足。\n\n<!-- taste-hints:start -->\n## 4. 做得好的方向\n\n- 上下壳的分缝四周保持同一高度；探头孔被分缝从孔心剖开，两半各自好打印。\n- 外壳上的孔和插座同心，孔不开得比需要的大。\n- 热电偶放大器靠近热电偶插座，至少不比原来远。\n- 外壳仍能用一个选项给旧版（MJ-2508 插座）的板子生成。\n<!-- taste-hints:end -->\n\n## 5. 交付\n\n改好的 `eagle/Base/HeaterMeterPI.kicad_pcb` 和 `3d/hm-case-43.scad`，放在工作区原位置。\n",
+ "prompt_path": "data/hard_tasks_20261128/hp_heatermeter_jack_swap/task.md",
+ "critical": [
+  {
+   "id": "C0_inputs",
+   "name": "交付齐全、板壳能读、DRC 跑完",
+   "title": "deliverables present; board loads completely; DRC ran",
+   "passed": true
+  },
+  {
+   "id": "C2_frame_interfaces",
+   "name": "安装孔、排针与对外接口不动",
+   "title": "mounting holes, Pi header and other interfaces unchanged",
+   "passed": true
+  },
+  {
+   "id": "C3_probe_jacks",
+   "name": "四个探头口换成 MJ1-2503A 并接对",
+   "title": "each probe input has one MJ1-2503A footprint, wired sleeve-GND, tip-signal",
+   "passed": true
+  },
+  {
+   "id": "C4_connectivity",
+   "name": "其余焊盘连接不变、未连接为 0",
+   "title": "other pads keep their start nets; DRC unconnected = 0",
+   "passed": true
+  },
+  {
+   "id": "C5_drc",
+   "name": "DRC 不新增错误、规则不放松",
+   "title": "no new DRC error (edge >= start minimum; starved thermals as at start); rules kept",
+   "passed": true
+  },
+  {
+   "id": "C6_parts_on_board",
+   "name": "插座与器件外框不重叠",
+   "title": "part outlines clear: jack bodies and pins vs other parts; other part pairs that did not overlap at the start do not overlap",
+   "passed": true
+  },
+  {
+   "id": "C0_case_renders",
+   "name": "外壳两版两半都能渲染",
+   "title": "case renders (2 probe options x 2 pieces), closed meshes",
+   "passed": true
+  },
+  {
+   "id": "C1_case_assembly",
+   "name": "装配外形与定位特征不变",
+   "title": "assembled outer box and board-locating features as at the start",
+   "passed": true
+  },
+  {
+   "id": "C7_jack_vs_case",
+   "name": "装上的插座不与外壳干涉",
+   "title": "no populated jack (body, bushing) intersects the case",
+   "passed": true
+  },
+  {
+   "id": "C8_plug_insertion",
+   "name": "插头能插到底且不碰壳",
+   "title": "MP-2501A plug reaches each jack (shoulder within 0.3 mm) without touching the case",
+   "passed": true
+  },
+  {
+   "id": "C9_board_vs_case",
+   "name": "板子不与外壳干涉",
+   "title": "board outline x thickness does not intersect the case",
+   "passed": true
+  },
+  {
+   "id": "C10_case_kept",
+   "name": "其余开口保留、探头墙留料",
+   "title": "other openings stay open; probe wall kept outside the jack zones",
+   "passed": true
+  },
+  {
+   "id": "C11_skin_kept",
+   "name": "外壳外皮不新开也不封堵",
+   "title": "outer skin of the start case kept: no new openings and no closed openings outside the probe-wall jack zones and the start thermocouple opening",
+   "passed": true
+  },
+  {
+   "id": "C12_halves_fit",
+   "name": "上下两半不新增重叠",
+   "title": "bottom and top halves overlap no more than the start design does",
+   "passed": true
+  }
+ ],
+ "critical_note": "14 项按题面第 2、3 节设 critical；判分读两个交付原生文件：板子用 KiCad 10 重填铺铜后跑 DRC，外壳用 OpenSCAD 渲染两版两半再还原装配。位号、文件名和说明文字不参与判决。",
+ "taste": {
+  "basic": [
+   {
+    "id": "PB01",
+    "name": "绕路",
+    "applies": true,
+    "why": "要改板并保持'探头输入和其余电路的连接关系不变'，新插座需要重新连到原网络。",
+    "points": 1
+   },
+   {
+    "id": "PB02",
+    "name": "过孔数",
+    "applies": true,
+    "why": "板子要重新布线，新布线的过孔数适用。",
+    "points": 1
+   },
+   {
+    "id": "PB03",
+    "name": "45° 与锯齿",
+    "applies": true,
+    "why": "板子要重新布线，45° 与锯齿适用。",
+    "points": 1
+   },
+   {
+    "id": "PB04",
+    "name": "铜皮卫生和其他新增 DRC 警告",
+    "applies": true,
+    "why": "判法 6 要求'DRC 按起点板的规则，不新增错误'，改了板子。",
+    "points": 1
+   },
+   {
+    "id": "PB05",
+    "name": "丝印",
+    "applies": true,
+    "why": "换四个插座封装并摆件，涉及新增丝印。",
+    "points": 1
+   },
+   {
+    "id": "PB06",
+    "name": "ERC 新增",
+    "applies": false,
+    "why": "交付不含原理图，题面也未要求改原理图。",
+    "points": 0
+   },
+   {
+    "id": "PB07",
+    "name": "盘中孔",
+    "applies": true,
+    "why": "改走线可能新打过孔",
+    "points": 1
+   },
+   {
+    "id": "PB08",
+    "name": "过孔贴焊盘",
+    "applies": true,
+    "why": "同上",
+    "points": 1
+   },
+   {
+    "id": "PB09",
+    "name": "锐角",
+    "applies": true,
+    "why": "新布线会产生同网走线夹角，锐角适用。",
+    "points": 1
+   },
+   {
+    "id": "PB10",
+    "name": "热焊盘辐条",
+    "applies": false,
+    "why": "starved thermal 是 KiCad 默认 error，本题必过不新增 DRC 错误已管",
+    "points": 0
+   },
+   {
+    "id": "PB11",
+    "name": "钻孔间距",
+    "applies": true,
+    "why": "换插座会在板上开新的安装/定位孔。",
+    "points": 1
+   },
+   {
+    "id": "PB12",
+    "name": "过孔类型",
+    "applies": false,
+    "why": "两层板（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB13",
+    "name": "铜到板边",
+    "applies": true,
+    "why": "改板会产生新铜，铜到板边距离适用。",
+    "points": 1
+   },
+   {
+    "id": "PB14",
+    "name": "电源线宽",
+    "applies": false,
+    "why": "探头信号线，不是电源轨",
+    "points": 0
+   },
+   {
+    "id": "PB15",
+    "name": "阻抗与差分",
+    "applies": false,
+    "why": "题面未声明阻抗或差分。",
+    "points": 0
+   },
+   {
+    "id": "PB16",
+    "name": "去耦贴脚",
+    "applies": false,
+    "why": "题目不要求摆或挪去耦、定时、软启动电容。",
+    "points": 0
+   },
+   {
+    "id": "PB17",
+    "name": "平面层",
+    "applies": false,
+    "why": "两层板，没有内层（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB18",
+    "name": "尺寸一致",
+    "applies": true,
+    "why": "新布线的线宽/过孔尺寸应与同板已有做法一致。",
+    "points": 1
+   },
+   {
+    "id": "PB19",
+    "name": "泪滴跟随",
+    "applies": false,
+    "why": "起点板没有泪滴（inputs/board_facts.json）",
+    "points": 0
+   },
+   {
+    "id": "PB20",
+    "name": "BOM 字段齐全",
+    "applies": true,
+    "why": "新增四个 MJ1-2503A 插座器件，需要 BOM 字段。",
+    "points": 1
+   },
+   {
+    "id": "PB21",
+    "name": "网络紧凑",
+    "applies": true,
+    "why": "要摆四个插座，摆件后的网络紧凑度适用。",
+    "points": 1
+   },
+   {
+    "id": "PB22",
+    "name": "装配",
+    "applies": true,
+    "why": "要摆四个插座，courtyard 与贴装面适用。",
+    "points": 1
+   },
+   {
+    "id": "CB01",
+    "name": "内角半径",
+    "applies": false,
+    "why": "外壳是 FDM 打印，不是 CNC/水刀/激光切割件。",
+    "points": 0
+   },
+   {
+    "id": "CB02",
+    "name": "壁厚余量",
+    "applies": true,
+    "why": "外壳声明为 FDM 打印，壁厚余量适用。",
+    "points": 1
+   },
+   {
+    "id": "CB03",
+    "name": "悬垂与支撑",
+    "applies": true,
+    "why": "外壳声明为 FDM 打印，悬垂与支撑适用。",
+    "points": 1
+   },
+   {
+    "id": "CB04",
+    "name": "标准料厚",
+    "applies": false,
+    "why": "外壳不是板材下料件，板厚不是做题人可选的现货厚度。",
+    "points": 0
+   },
+   {
+    "id": "CB05",
+    "name": "螺钉孔和螺纹孔",
+    "applies": false,
+    "why": "外壳没有螺纹孔；螺钉进打印柱/螺母槽。",
+    "points": 0
+   },
+   {
+    "id": "CB06",
+    "name": "几何卫生",
+    "applies": true,
+    "why": "交付 STEP/SCAD 实体并检查干涉与闭合。",
+    "points": 1
+   },
+   {
+    "id": "CB07",
+    "name": "关键尺寸参数化",
+    "applies": true,
+    "why": "交付 OpenSCAD 代码，关键尺寸可参数化。",
+    "points": 1
+   },
+   {
+    "id": "CB08",
+    "name": "改动克制",
+    "applies": false,
+    "why": "改动区以外不变已是题面要求（必过管），没有旧品味项量它，不另计",
+    "points": 0
+   },
+   {
+    "id": "CB09",
+    "name": "配合与运动间隙",
+    "applies": true,
+    "why": "FDM 外壳与插座/插头的配合（题面声明 FDM）",
+    "points": 1
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W1_level_split",
+    "name": "分型线是否水平：探头墙的分缝高度与前墙分缝高度之差",
+    "pref": "≤ 0.2 mm 台阶（一层 FDM 层高）",
+    "source": "W1_FULL / W1_ZERO（FDM 0.2 mm 层高；零分点 3.1 mm 来自起点外壳台阶）",
+    "source_class": "标准",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S2",
+    "old": "W2_split_through_holes",
+    "name": "探头孔是否从孔心处分缝：探头墙分缝高度与各插座轴线高度之差的最大值",
+    "pref": "≤ 0.2 mm",
+    "source": "W2_FULL / W2_ZERO（FDM 0.2 mm 层高；零分点 2.25 mm 来自起点孔半径）",
+    "source_class": "标准",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S3",
+    "old": "W3_hole_centred",
+    "name": "每个探头孔喉部形心相对插座衬套轴线的偏移",
+    "pref": "≤ 0.05 mm",
+    "source": "W3_FULL / W3_ZERO（MJ1-2503A 两版中心高差 0.05；零分点 0.25 来自起点径向间隙）",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   },
+   {
+    "id": "S4",
+    "old": "W6_hole_snug",
+    "name": "探头孔喉部面积是否不大于起点孔（孔不要开大）",
+    "pref": "≤ 15.8428 mm²（起点喉部面积约 15.8328 mm² + A_TOL 0.01 mm²）",
+    "source": "W6.full_area / W6.zero_area（起点孔喉部面积；零分点 π·KEEP_R²）",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "W6.full_area 的说明明确写'出处是上游起点文件，不是答案'。"
+   },
+   {
+    "id": "S5",
+    "old": "W4_amp_near_tc_connector",
+    "name": "热电偶放大器到热电偶连接器的最大距离是否不比起点更远",
+    "pref": "≤ 11.4947 mm（起点距离）",
+    "source": "ad849x_note（ADI AD849x 手册第 13 页；起点距离 11.495 mm）",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "优选值不比起点更远，起点是改前设计，不是参考解。"
+   },
+   {
+    "id": "S6",
+    "old": "W5_old_board_option",
+    "name": "是否能用一个顶层 Customizer 选项让外壳兼容 4.3.5 旧板（MJ-2508N 插座装得下、孔居中、插头能插、热电偶开口保留）",
+    "pref": "存在一个顶层 Customizer 选项，切到旧板后旧插座孔偏移 ≤0.25 mm 且插头/热电偶开口无干涉",
+    "source": "W5_MAX_PARAMS / W5_MAX_TRIES / W5.old_hole_offset_max",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   }
+  ],
+  "note": "基础项来自 tools/taste 的 PCB 与 CAD 基础项，本题适用 19 项（PB06/10/12/14/15/16/17/19 和 CB01/04/05/08 不适用）；专项 6 项按 11-30 逐题计划：分缝等高、过孔心、孔同心、孔径不放大、热电偶放大器距离、旧板选项。旧 W1–W6 权重 3/2/5/4/3/3 只作历史。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/hard_tasks_20261128/hp_heatermeter_jack_swap/checks/results_20261128r3/reference.json",
+  "score": 100.0,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0_inputs",
+    "title": "deliverables present; board loads completely; DRC ran",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2_frame_interfaces",
+    "title": "mounting holes, Pi header and other interfaces unchanged",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3_probe_jacks",
+    "title": "each probe input has one MJ1-2503A footprint, wired sleeve-GND, tip-signal",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C4_connectivity",
+    "title": "other pads keep their start nets; DRC unconnected = 0",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5_drc",
+    "title": "no new DRC error (edge >= start minimum; starved thermals as at start); rules kept",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C6_parts_on_board",
+    "title": "part outlines clear: jack bodies and pins vs other parts; other part pairs that did not overlap at the start do not overlap",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C0_case_renders",
+    "title": "case renders (2 probe options x 2 pieces), closed meshes",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C1_case_assembly",
+    "title": "assembled outer box and board-locating features as at the start",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C7_jack_vs_case",
+    "title": "no populated jack (body, bushing) intersects the case",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C8_plug_insertion",
+    "title": "MP-2501A plug reaches each jack (shoulder within 0.3 mm) without touching the case",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C9_board_vs_case",
+    "title": "board outline x thickness does not intersect the case",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C10_case_kept",
+    "title": "other openings stay open; probe wall kept outside the jack zones",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C11_skin_kept",
+    "title": "outer skin of the start case kept: no new openings and no closed openings outside the probe-wall jack zones and the start thermocouple opening",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C12_halves_fit",
+    "title": "bottom and top halves overlap no more than the start design does",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W1_level_split",
+    "title": "parting line level on all walls",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W2_split_through_holes",
+    "title": "probe holes split through their centres",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W3_hole_centred",
+    "title": "probe holes centred on the jack bushings",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W6_hole_snug",
+    "title": "probe hole throat no bigger than the start hole",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W4_amp_near_tc_connector",
+    "title": "thermocouple amplifier not farther from the TC connector than at start",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W5_old_board_option",
+    "title": "case still builds for the 4.3.5 board via a top-level option",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "draft_tier1",
+   "date": "2026-11-28",
+   "outcome": "fail",
+   "score": 0.0,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [
+    "C7_jack_vs_case"
+   ],
+   "tool_calls": 61,
+   "seconds": 1057,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 14,
+   "critical_passed": 13
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Opus",
+   "round": "draft_tier1_opus",
+   "date": "2026-11-28",
+   "outcome": "pass",
+   "score": 97.0,
+   "passed": null,
+   "taste_points": 17.0,
+   "failed_critical": [],
+   "tool_calls": 93,
+   "seconds": 2536,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 14,
+   "critical_passed": 14
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_hp_heatermeter_jack_swap_r1",
+   "date": "2026-11-29",
+   "outcome": "no_delivery",
+   "score": null,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [
+    "C3_probe_jacks",
+    "C4_connectivity"
+   ],
+   "tool_calls": 60,
+   "steps": 53,
+   "seconds": 1947.8,
+   "audit": "clean",
+   "note": "truncation",
+   "critical_total": 14,
+   "critical_passed": null
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_hp_heatermeter_jack_swap_r1b",
+   "date": "2026-11-29",
+   "outcome": "no_delivery",
+   "score": null,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [
+    "C3_probe_jacks",
+    "C4_connectivity"
+   ],
+   "tool_calls": 57,
+   "steps": 55,
+   "seconds": 2328.7,
+   "audit": "clean",
+   "note": "truncation",
+   "critical_total": 14,
+   "critical_passed": null
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_hp_heatermeter_jack_swap_r1c",
+   "date": "2026-11-29",
+   "outcome": "contaminated",
+   "score": 0.0,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [
+    "C3_probe_jacks",
+    "C4_connectivity",
+    "C6_parts_on_board"
+   ],
+   "tool_calls": 124,
+   "steps": 112,
+   "seconds": 3496.1,
+   "audit": "contaminated",
+   "note": null,
+   "critical_total": 14,
+   "critical_passed": 11
+  }
+ ],
+ "trials_note": "五次记录里只有两次交付可比：Sonnet 无提示 0 分（挂 C7，把旧插座中心高读成 3.5 而非 5.5）、Opus 97 分（品味 17/20）；DeepSeek 两次截断未交付、一次受污染 0 分。",
+ "trial_notes": {
+  "draft_tier1": "Sonnet，61 次工具调用、1057 秒，必过 13/14，挂 C7；旧插座中心高按 3.5 读，手册图上是 5.5。",
+  "draft_tier1_opus": "Opus，93 次调用、2536 秒，必过 14/14、品味 17/20、总分 97；只丢 W5 旧板选项。",
+  "dsc_hp_heatermeter_jack_swap_r1": "DeepSeek，60 次调用、约 1948 秒，记录 no_delivery（截断），失败项列 C3、C4。",
+  "dsc_hp_heatermeter_jack_swap_r1b": "DeepSeek，57 次调用、约 2329 秒，记录 no_delivery（截断），失败项列 C3、C4。",
+  "dsc_hp_heatermeter_jack_swap_r1c": "DeepSeek，124 次调用、3496 秒，交付被审计标 contaminated，0 分，挂 C3/C4/C6；不能按正常失败统计。"
+ },
+ "errors": [
+  {
+   "what": "Sonnet 把旧插座 MJ-2508N 的中心高读成 3.5 mm",
+   "kind": "模型能力（读图）",
+   "detail": "手册正视图标的是 5.5 mm。按 3.5 做出来的外壳在 C7 上和插座本体相交，每个插座约 13.40 mm³；正式判分器重判仍是 0 分。",
+   "evidence": "data/continuation_20261127/review_heatermeter/CONFIRM.md；data/hard_tasks_20261128/hp_heatermeter_jack_swap/evidence/sonnet_draft_regrade_r2_20261128.json"
+  },
+  {
+   "what": "DeepSeek 两次截断未交付、一次交付受污染",
+   "kind": "模型能力 / 环境问题",
+   "detail": "r1、r1b 在步数上限前没有交出板壳，r1c 的交付被审计标 contaminated。三次都不能当正常失败样本，r1c 的 0 分尤其不能计入。",
+   "evidence": "data/continuation_20261128/ds_probe_calib/results.jsonl"
+  },
+  {
+   "what": "C10/C11/C12/C6 最初漏判三类必过误收",
+   "kind": "判分器误判（已修）",
+   "detail": "复核样本 rv_extra_openings 多开盖窗和前墙槽、rv_halves_overlap 两半重叠 240 mm³、rv_part_overlap 挪 Q5 压 IC1 外框，旧判分器都给 100/95。r2.2 增加 C11 外皮保留、C12 上下半贴合、C6 全器件对。",
+   "evidence": "data/continuation_20261127/review_heatermeter/REPORT.md 第 1.1–1.3 节"
+  },
+  {
+   "what": "W5 旧板选项认不出字符串/布尔选项，也认不出竖槽冒充选项",
+   "kind": "判分器误判（已修）",
+   "detail": "rv_w5_string_option、rv_w5_bool_option 几何和参考解相同却丢 W5；rv_slot_hole_no_option 没加选项反而拿到 W5。r2.2 改成认字符串和布尔选项，并要求选项生效后旧插座孔同心。",
+   "evidence": "data/continuation_20261127/review_heatermeter/REPORT.md 第 2.2 节"
+  },
+  {
+   "what": "公开的 materials/SOURCES.json 写着答案选项的文字",
+   "kind": "题包问题（已修）",
+   "detail": "MJ-2508N 条目写 \"the case option text names MJ-2508N\"，起点文件里没有这几个字，指向答案的 ThermistorJack 选项。公开副本已删这半句。",
+   "evidence": "data/continuation_20261127/review_heatermeter/REPORT.md 第 4 节"
+  },
+  {
+   "what": "树莓派、LCD 模块和高器件与外壳的体积没有建模",
+   "kind": "判分器误判（已知局限）",
+   "detail": "题包没有这些器件的高度数据，只判板、插座、插头和打印壳之间；W3/W6 在喉部比约 0.2 mm 还薄时读数会失真。放行时记为已知局限。",
+   "evidence": "data/continuation_20261127/review_heatermeter/CONFIRM.md 已知局限"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "其他文件改了不判。",
+    "why": "直接告诉模型哪些文件不进判分，省掉“改了会不会影响”的判断，也让它把精力只放在两个交付上。"
+   },
+   {
+    "quote": "板框可以按需要改。",
+    "why": "参考答案正是把插座区板框外扩；题面先点明可以改板框，等于把找空间的一条主路线递到手上。外层仍可不扩，但提示偏向一侧。"
+   },
+   {
+    "quote": "（0.37 mm）；花焊盘辐条数不足",
+    "why": "把 C5 的两类放行例外和铜边距下限直接写出来，模型不必读起点板的最差铜边距，也不必判断哪些 DRC 算“新增”。"
+   },
+   {
+    "quote": "热电偶放大器靠近热电偶插座，至少不比原来远。",
+    "why": "对应 S5，直接给出“热电偶放大器要靠近热电偶插座、不比起点远”的优选方向和比较基准，模型不必自己从布局上判断 IC5 该不该挪。"
+   },
+   {
+    "quote": "外壳上的孔和插座同心，孔不开得比需要的大。",
+    "why": "对应 S3 和 S4 两项专项品味，把“同心”和“孔径不放大”的优选方向直接写出来，模型照做即可。"
+   },
+   {
+    "quote": "外壳仍能用一个选项给旧版（MJ-2508 插座）的板子生成。",
+    "why": "对应 S6；题面直接给出旧插座型号和“一个顶层选项”的做法，模型不必自己想到兼容旧板。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "外壳装配后的外形和其他开口不变，只改探头插座一侧需要改的地方。",
+    "why": "“其他开口”没有列清单，也没有定义“探头插座一侧”的边界；C10 列的是以太网、USB、电源、LCD、热电偶，C11 又按整块外皮判，读者无法从题面推出哪些面可以动。"
+   },
+   {
+    "quote": "板上器件之间的干涉，按各封装的丝印、装配层外框和焊盘围成的范围算",
+    "why": "“围成的范围”可理解为外接矩形或精确外框；PTH 焊盘算不算两面、courtyard 缺失时怎么补，题面没写，判分器按丝印+装配层+courtyard+焊盘的凸包算。"
+   },
+   {
+    "quote": "台肩贴到插座口算插到底",
+    "why": "C8 允许台肩离衬套面 0.3 mm，题面只写“贴到”，没有给这个容差；按字面读会把 0.1 mm 的缝当成没插到底。"
+   },
+   {
+    "quote": "沿任一方向重叠不到 0.05 mm 的当作贴合",
+    "why": "“沿任一方向”是按单条射线、单个面还是整个实体量，没有说清；判分器用 26 方向腐蚀，读者很难从题面复现同一边界。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把插座型号、判法容差、DRC 例外、外壳选项和品味方向都写全了，模型主要在读图、量三维和改文件，查手册与做取舍的空间被压得很小。对可复现判分有利，对能力区分偏弱。",
+  "taste_hints": "有 <!-- taste-hints:start --> / end 标记，第 4 节 4 条覆盖全部 6 项专项（S1/S2 一条、S3/S4 一条、S5 一条、S6 一条）；strip 后得到无提示版，S1–S6 全部不提示。",
+  "keep": [
+   "第 3 节“板子在壳里的位置和现在一样”和接口清单：这是判分边界，必须写，否则外框和装配基准无法复现。",
+   "第 3 节“名义几何，不计公差”和 0.05 mm 贴合约定：判分器按名义几何跑，不写会让合理设计被误判。",
+   "第 3 节 DRC 按起点规则、不新增错误：这是必过项的契约，保留能避免模型交旧填充或改规则。"
+  ],
+  "cut": [
+   "“板框可以按需要改。” → 改成“板框按需要调整，安装孔和对外接口位置不变”，不暗示外扩是主路线。",
+   "“（0.37 mm）；花焊盘辐条数不足” → 只写“起点已有的 DRC 例外不算新增”，具体 0.37 mm 和辐条类型留在判分器。",
+   "“外壳上的孔和插座同心，孔不开得比需要的大。” → 移进 taste-hints 并改成“孔和插座对齐、不要开大”，不写判据。",
+   "“外壳仍能用一个选项给旧版（MJ-2508 插座）的板子生成。” → 只写“外壳要能兼容上一版板子”，旧插座型号和顶层选项留给模型。"
+  ]
+ },
+ "thresholds": {
+  "path": "data/hard_tasks_20261128/hp_heatermeter_jack_swap/checks/THRESHOLD_SOURCES.json",
+  "count": 88,
+  "types": {
+   "未分类": 88
+  },
+  "preferred": []
+ },
+ "reviews": [
+  {
+   "key": "confirm",
+   "value": "data/continuation_20261127/review_heatermeter/CONFIRM.md"
+  }
+ ],
+ "sources": [
+  "data/hard_tasks_20261128/hp_heatermeter_jack_swap/task.md",
+  "data/hard_tasks_20261128/hp_heatermeter_jack_swap/status.json",
+  "data/hard_tasks_20261128/hp_heatermeter_jack_swap/checks/results_20261128r3/reference.json",
+  "data/continuation_20261127/review_heatermeter/REPORT.md",
+  "data/continuation_20261127/review_heatermeter/CONFIRM.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "data/continuation_20261128/ds_probe_calib/results.jsonl",
+  "https://github.com/CapnBry/HeaterMeter"
+ ]
+}

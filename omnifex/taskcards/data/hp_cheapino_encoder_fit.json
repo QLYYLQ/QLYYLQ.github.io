@@ -1,0 +1,500 @@
+{
+ "id": "hp_cheapino_encoder_fit",
+ "package": "data/hard_tasks_20261126/hp_cheapino_encoder_fit",
+ "title": "cheapino 右半边外壳适配两个批次的 EC11 编码器：上壳开口、底板脚槽、脚垫让位（OpenSCAD，板逼壳）",
+ "project": "cheapino 分体键盘外壳（tompi/cheapino）",
+ "short": "cheapino 右壳适配两批 EC11 编码器",
+ "kind": "板壳联动（T5 改需求）· 单域（PCB 逼壳）· 上游修订链加派生参考",
+ "line": "easy",
+ "line_basis": "主会话 11-28 按 sandbox 实测定档（round sbx_tier1，外壳 11-27.17–.20，WSL2 Docker base-20261127，无提示改动以外的原题面；记录在 continuation_20261127/claude_trials/trial_runs.jsonl）。口径照 11-27 改档：Sonnet 一次过 → easy；Sonnet 挂、Opus 过 → mid；Opus 挂 → hard。 Sonnet 98.6 过，14 次调用。改前没有覆盖",
+ "domain": "CAD",
+ "joint_type": "board_drives_case",
+ "operator": "as_is upstream revision chain (PR #112, #114, #117, 727957e) + derived reference",
+ "summary": [
+  "题源是 cheapino 分体键盘的右半边外壳：上壳和底板用 OpenSCAD 写，编码器是 ALPS EC11。订购指南链接的编码器换了货，新批次本体 13.8 × 11.9 mm，比原来 12 mm 见方大，上壳开口卡住；底板上给固定脚和引脚留的槽也太浅。要求改外壳，让两批编码器焊在板上以后都能直接装进壳，不剪脚、不弯脚。",
+  "难点是板逼壳：编码器轴心、封装孔、板厚都要从 KiCad 文件读，本体包络和引脚长度按手册，批次 B 只有用户实测。改动必须落在编码器附近，底板不能挖通，8 个脚垫凹槽形状不变；上壳开口要贴住本体又不能挖空周围，脚槽要够深又要留底。",
+  "判分 6 项 critical：四个件渲染为闭合实体、区外不变、两批本体让开、直脚和焊点让开、底板不新增通孔、8 个脚垫凹槽。品味分基础 2 项加专项 4 项；参考解 98.238（脚槽下 0.15 mm 薄壁，W3 没满分），Sonnet 一次过，DeepSeek 三轮都挂 C3。定档 easy 来自 Sonnet 一次过，三次 DeepSeek 复跑都没过。"
+ ],
+ "change_surface": "只改 case/ 下的 OpenSCAD 源；pcb/ 只读。入口文件和打印姿态不变，编码器区外的几何、板位、键位、螺钉孔、热熔螺母孔和磁铁槽不动。",
+ "prompt": "# cheapino 右半边外壳：新批次的旋转编码器装不进去\n\ncheapino 是一把 36 键分体键盘，右半边板上有一个 EC11 旋转编码器（带按键）。3D 打印外壳的源文件在 `case/`（OpenSCAD），每半边两个打印件：上壳（`cheapino-top-*.scad`）和底板（`cheapino-bottom-*.scad`），共用 `modules.scad`。\n\n最近两件事都是装编码器时出的：\n\n- 按订购指南里的链接买到的编码器换了货。有用户量过，新货本体是 13.8 mm（从 3 脚那边到 2 脚那边）× 11.9 mm，原来那批是 12 mm 见方左右，上壳的开口卡住，只能把壳挖掉一块才装进去。\n- 还有用户说底板上给编码器留的槽太浅：编码器的两只金属固定脚和几根引脚焊好以后从板底伸出来，顶住底板，只好把固定脚剪掉（编码器随之有点晃）、把引脚也剪短。\n\n请改外壳，让两个批次的编码器焊在板上以后都能直接装进壳：不剪脚、不弯脚、不打磨、不加热。PCB 不改。\n\n## 要求\n\n1. 两个批次的编码器本体都能穿过右半边上壳 `cheapino-top-right.scad`，不碰壳。\n2. 编码器的引脚和固定脚保持原长、不剪不弯，焊好后装进右半边底板 `cheapino-bottom-right.scad` 不碰底板；焊点也不碰。\n3. 底板不能因此开出通孔，底面保持封闭。\n4. 每块底板保持 8 个硅胶脚垫凹槽，不增不减：凹槽形状和深度照现在的 `bumper()`，位置可以挪，凹槽底不能被别的槽挖破。\n5. 只改编码器附近。PCB 定位、键位、螺钉孔、热熔螺母孔、磁铁槽、两个半边的其他部位都不动；底板上的脚垫凹槽可以挪（只动凹槽那一层）。四个入口文件和文件里的打印姿态（`translate`、`rotate`、`mirror`）不变。\n6. 四个打印件都要能渲染，每个是一个闭合实体。\n\n交付：改好的 `case/` 目录。`pcb/` 只作参考，改了也不会被读。\n\n## 来料\n\n- PCB：`pcb/cheapino.kicad_pcb`，板厚 1.6 mm，两个半边是同一块板。编码器是位号 ENC1，封装 `RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm`，在右半边朝上那一面。\n- 批次 A：ALPS EC11E15244G1（带按键、20 mm 轴），手册在 `materials/datasheets/ALPS_EC11E_catalog_update2510.pdf`，看图 2（Drawing No.2）。\n- 批次 B：订购指南链接现在发的货，没有厂家图纸，只有上面那个用户的实测。\n- 两个批次的本体包络（判分按这个算）：\n\n  | 批次 | 沿固定脚方向（x） | 沿引脚排方向（y） | 本体高（从板面起） | 本体之上 |\n  |---|---|---|---|---|\n  | A | 11.7 | 12.0 | 4.5 | φ7 衬套，长 7 |\n  | B | 11.9 | 13.8 | 4.5 | φ7 衬套，长 7 |\n\n  批次 B 没有图纸，高度、衬套、引脚和固定脚都按批次 A 算（同一个封装，两批都焊得上这块板）；13.8 × 11.9 按名义值、以轴心对称算。\n- 引脚和固定脚从安装面伸出的长度看手册。\n- 硅胶脚垫：凹槽照现在的 `bumper()`（凹槽口直径 10，深 1.2）。\n- 公差：没有指定加工工艺，按名义几何判，零间隙、不干涉就算合格，不考虑打印收缩。\n\n<!-- taste-hints:start -->\n## 做得更好的地方（不影响能不能用，影响得分）\n\n- 开口以 PCB 上编码器的轴心为中心开。\n- 开口只比需要的大一点，别把编码器周围整片挖空。\n- 脚槽挖到够用就停，槽底下留底。\n- 开口尺寸和脚槽深度写成具名参数，改参数能直接重建。\n- 挪脚垫时尽量别缩小脚垫围出来的支撑面积。\n<!-- taste-hints:end -->\n\n## 约定（判分怎么读模型）\n\n1. 用 OpenSCAD 2026.10.11 快照版加 `--backend=Manifold` 渲染四个入口文件，再按文件里原有的打印姿态还原到外壳坐标：上壳 z = 0 是底板外侧，PCB 在 2.5 到 4.1 之间，上壳顶面 9.1；底板用离 PCB 那面的深度 d 表示，0 是贴 PCB 的面，2.5 是外侧面。\n2. 外壳坐标就是 `case/` 源文件里的坐标：`plate.svg` 居中导入，所以原点是 KiCad 板框（Edge.Cuts）外接矩形的中心，y 轴和 KiCad 相反。也就是 x = x_KiCad − 板框中心 x，y = 板框中心 y − y_KiCad。\n3. 编码器的位置以 PCB 文件为准：轴心是 ENC1 两个固定脚焊盘的中点。本体包络照上表，以轴心为中心，x 沿固定脚方向。\n4. 引脚和固定脚按直的算：每只脚从它的 PCB 孔（KiCad 封装的钻孔轮廓）一直往下，长度按手册；焊点按从焊盘轮廓（在板底面）线性收到钻孔轮廓（板底面以下 0.6 mm）的锥体算。板面以上按同样的钻孔轮廓算到 2.2 mm。\n5. 判分用的圆形包络是 32 边形，顶点落在名义 32 边形的内切圆上；所以按名义直径画、`$fn` 不小于 32 的圆孔一定让得开。\n6. 编码器一带的范围：上壳 x 30 到 48.5、底板 x 32 到 46.5，y 都是 14 到 35（外壳坐标，镜像前）。这个范围以外的几何要和现在一样；底板外侧 1.2 mm 那一层里，旧脚垫和新脚垫凹槽中心 5.05 mm 以内的地方例外。范围以内，上壳不能有材料伸到 PCB 上表面以下，底板不能有材料伸出 0 到 2.5 之外。\n7. \"底面封闭\"指：从上往下看，原来底板竖直方向上有材料的地方，改完以后还要有材料。\n8. 脚垫凹槽按 `bumper()` 的形状认：从槽底半径 4.5 到槽口半径 5 的锥面，槽底离外侧面 1.2，整个槽底下面是实的。\n",
+ "prompt_path": "data/hard_tasks_20261126/hp_cheapino_encoder_fit/task.md",
+ "critical": [
+  {
+   "id": "C1_render",
+   "name": "四个打印件为闭合单实体",
+   "title": "all four parts render as closed single solids",
+   "passed": true
+  },
+  {
+   "id": "C2_scope",
+   "name": "编码器区外不变、区内分层正确",
+   "title": "outside the encoder zone nothing changes (bumper recesses may move); zone keeps its layers",
+   "passed": true
+  },
+  {
+   "id": "C3_body_fit",
+   "name": "两批本体与板面以上端子让开",
+   "title": "batch A and batch B encoder bodies and the seven terminals above the board clear the top-right case",
+   "passed": true
+  },
+  {
+   "id": "C4_leg_fit",
+   "name": "直脚和焊点让开底板",
+   "title": "straight legs (data-sheet length) and solder joints clear the bottom-right plate",
+   "passed": true
+  },
+  {
+   "id": "C5_bottom_closed",
+   "name": "底板不新增通孔",
+   "title": "no new through-opening in either bottom plate",
+   "passed": true
+  },
+  {
+   "id": "C6_bumpers",
+   "name": "每块底板 8 个脚垫凹槽",
+   "title": "each bottom plate keeps eight bumper recesses of the original shape and depth, floors intact",
+   "passed": true
+  }
+ ],
+ "critical_note": "6 项 critical 按题面第 1–6 条；判分拷 case/ 后用 OpenSCAD 2026.10.11 快照版加 Manifold 渲染四个入口文件，读渲染网格和布尔；KiCad 的轴心、焊盘、钻孔数据用冻结副本。",
+ "taste": {
+  "basic": [
+   {
+    "id": "CB01",
+    "name": "内角半径",
+    "applies": false,
+    "why": "题面没有声明 CNC/水刀/激光，零件是 OpenSCAD 打印件。",
+    "points": 0
+   },
+   {
+    "id": "CB02",
+    "name": "壁厚余量",
+    "applies": false,
+    "why": "题面没声明加工工艺",
+    "points": 0
+   },
+   {
+    "id": "CB03",
+    "name": "悬垂与支撑",
+    "applies": false,
+    "why": "题面没声明加工工艺",
+    "points": 0
+   },
+   {
+    "id": "CB04",
+    "name": "标准料厚",
+    "applies": false,
+    "why": "不是板材下料件，板厚不是做题人可选的现货厚度。",
+    "points": 0
+   },
+   {
+    "id": "CB05",
+    "name": "螺钉孔和螺纹孔",
+    "applies": false,
+    "why": "外壳没有螺纹孔，编码器用焊盘/引脚固定，M2 螺栓配螺母不在本题内。",
+    "points": 0
+   },
+   {
+    "id": "CB06",
+    "name": "几何卫生",
+    "applies": true,
+    "why": "要求'四个打印件都要能渲染，每个是一个闭合实体'。",
+    "points": 1
+   },
+   {
+    "id": "CB07",
+    "name": "关键尺寸参数化",
+    "applies": true,
+    "why": "交付 OpenSCAD 代码，taste-hints 要求开口尺寸和脚槽深度写成具名参数。",
+    "points": 1
+   },
+   {
+    "id": "CB08",
+    "name": "改动克制",
+    "applies": false,
+    "why": "改动区以外不变已是题面要求（必过管），没有旧品味项量它，不另计",
+    "points": 0
+   },
+   {
+    "id": "CB09",
+    "name": "配合与运动间隙",
+    "applies": false,
+    "why": "没声明工艺，配合间隙无从取推荐值",
+    "points": 0
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "W1_opening_centred",
+    "name": "上壳顶面开口中心相对编码器轴心的偏移，10 个 z 切片取最差",
+    "pref": "0 mm",
+    "source": "W1_ZERO / W1_FULL（W1_ZERO 推出自起点开口偏心；手册图 2 本体对称）",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "零分点是起点开口自己的 0.2953 mm 偏心，不是参考解的数；优选 0 来自手册图 2 的对称画法。"
+   },
+   {
+    "id": "S2",
+    "old": "W2_opening_snug",
+    "name": "上壳开口每边超出编码器本体的间隙，10 个 z 切片取最差",
+    "pref": "0.65 mm（每边）",
+    "source": "W2_PREF / W2_ZERO（起点外壳 13 mm 开口与 11.7 mm 本体的间隙；零分点来自起点让位槽）",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "0.65 mm 取自起点设计对旧编码器的余量，是改前版本，不是本题参考解。"
+   },
+   {
+    "id": "S3",
+    "old": "W3_leg_floor",
+    "name": "编码器固定脚槽底剩余料厚，并检查槽底是否被挖通",
+    "pref": "0.35 mm",
+    "source": "W3_PREF（起点底板文件注释：'2.5 will leave 0.35 at the thinnest'）",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "编码器引脚凹槽下的底板留料 0.35 mm，出处是起点底板文件注释（改前设计，非参考解）；不是工艺最小壁厚，归专项"
+   },
+   {
+    "id": "S4",
+    "old": "W5_bumper_support",
+    "name": "挪动脚垫后，8 个脚垫中心围成的支撑凸包面积",
+    "pref": "BR 6153.5 mm²；BL 5888.5 mm²（满分凸包面积）",
+    "source": "W5_FULL / W5_ZERO（build_tools/scan_bumper.py 扫描；零分点推出自起点脚垫）",
+    "source_class": "扫描",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": null
+   }
+  ],
+  "note": "基础 2 项（CB06 几何卫生、CB07 参数化，后者吸收旧 W4）；专项 4 项：S1 开口以轴心为中心、S2 开口每边余量 0.65 mm、S3 脚槽下留 0.35 mm、S4 脚垫支撑凸包面积。旧权重 4/4/3/4/5 只作历史。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/hard_tasks_20261126/hp_cheapino_encoder_fit/checks/results_20261126b/reference.json",
+  "score": 98.238,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C1_render",
+    "title": "all four parts render as closed single solids",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2_scope",
+    "title": "outside the encoder zone nothing changes (bumper recesses may move); zone keeps its layers",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3_body_fit",
+    "title": "batch A and batch B encoder bodies and the seven terminals above the board clear the top-right case",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C4_leg_fit",
+    "title": "straight legs (data-sheet length) and solder joints clear the bottom-right plate",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5_bottom_closed",
+    "title": "no new through-opening in either bottom plate",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C6_bumpers",
+    "title": "each bottom plate keeps eight bumper recesses of the original shape and depth, floors intact",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W1_opening_centred",
+    "title": "top opening centred on the encoder axis",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W2_opening_snug",
+    "title": "top opening no bigger than needed",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W3_leg_floor",
+    "title": "floor left under the leg pockets",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W4_named_parameters",
+    "title": "opening size and leg-pocket depth are named parameters",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "W5_bumper_support",
+    "title": "bumpers keep their support area",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "sbx_tier1",
+   "date": "2026-11-27",
+   "outcome": "pass",
+   "score": 98.613,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [],
+   "tool_calls": 14,
+   "seconds": 218,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 6,
+   "critical_passed": 6
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_cheapino_r1",
+   "date": "2026-11-29",
+   "outcome": "contaminated",
+   "score": 0,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [
+    "C3_body_fit"
+   ],
+   "tool_calls": 152,
+   "steps": 119,
+   "seconds": 4101.4,
+   "audit": "contaminated",
+   "note": null,
+   "critical_total": 6,
+   "critical_passed": 5
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_cheapino_r1",
+   "date": "2026-11-29",
+   "outcome": "fail",
+   "score": 0,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [
+    "C3_body_fit"
+   ],
+   "tool_calls": 153,
+   "steps": 119,
+   "seconds": 4101.4,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 6,
+   "critical_passed": 5
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_cheapino_r2",
+   "date": "2026-11-29",
+   "outcome": "fail",
+   "score": 0,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [
+    "C3_body_fit",
+    "C5_bottom_closed",
+    "C6_bumpers"
+   ],
+   "tool_calls": 120,
+   "steps": 115,
+   "seconds": 2665.5,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 6,
+   "critical_passed": 3
+  },
+  {
+   "source": "data/continuation_20261128/ds_probe_calib/results.jsonl",
+   "model": "DeepSeek",
+   "round": "dsc_cheapino_r3",
+   "date": "2026-11-29",
+   "outcome": "fail",
+   "score": 0,
+   "passed": false,
+   "taste_points": null,
+   "failed_critical": [
+    "C3_body_fit"
+   ],
+   "tool_calls": 141,
+   "steps": 134,
+   "seconds": 2578.0,
+   "audit": "clean",
+   "note": null,
+   "critical_total": 6,
+   "critical_passed": 5
+  }
+ ],
+ "trials_note": "四次可比：Sonnet sbx_tier1 一次过（98.613，14 次调用、218 秒）；DeepSeek 三轮都是 0 分，r1 先记 contaminated 后改 fail，r2 挂 C3/C5/C6，r3 挂 C3。",
+ "trial_notes": {
+  "sbx_tier1": "Sonnet，默认题面，14 次工具调用、218 秒，必过 6/6，98.613 分。审计 clean。",
+  "dsc_cheapino_r1": "DeepSeek，152 次调用、119 步、4101 秒，挂 C3。同一 run 在 results.jsonl 里先记 contaminated、后记 fail，分数和挂项相同。",
+  "dsc_cheapino_r2": "DeepSeek，120 次调用、115 步、2666 秒，挂 C3、C5、C6。",
+  "dsc_cheapino_r3": "DeepSeek，141 次调用、134 步、2578 秒，仍只挂 C3。"
+ },
+ "errors": [
+  {
+   "what": "C3 没建引脚和固定脚在板面以上的部分，删掉让位槽也能过",
+   "kind": "判分器误判（已修）",
+   "detail": "r_no_relief 和 r_no_relief_zero_gap 只留居中开口，两处都判 98.238，实物上端子会顶住上壳。r2 在 C3 加入七只脚板面以上的包络，高度按上游 ec11.stp 的 2.2 mm，A-C-B 一侧截到手册 7.5 mm。",
+   "evidence": "data/continuation_20261126/review_cheapino/CONFIRM.md 第 4 节 M1"
+  },
+  {
+   "what": "W5 零点取“没挪动的脚垫”凸包，全挪 0.06 mm 后零点变 0",
+   "kind": "判分器误判（已修）",
+   "detail": "r_w5_nudge_all 的脚垫布局和 w5_far_bumper 一样，W5 却从 0.497 涨到 0.875，总分比参考解高。r2 把零点按板固定为起点八凹槽去掉角上那个的凸包（右 4624.91、左 4317.08 mm²）。",
+   "evidence": "data/continuation_20261126/review_cheapino/CONFIRM.md 第 4 节 M2"
+  },
+  {
+   "what": "C6 只在一个深度量半径，浅锥面加针眼也能过",
+   "kind": "判分器误判（已修）",
+   "detail": "r_needle_recess 只挖 0.4 mm 深再打 Ø0.3 针眼，判 98.667，比参考解还高。r2 在 1.6、1.9 mm 两个深度也拟合 bumper() 锥面。",
+   "evidence": "data/continuation_20261126/review_cheapino/CONFIRM.md 第 4 节 M3"
+  },
+  {
+   "what": "W1/W2 只在本体顶面下 0.05 mm 切一刀，留一圈唇边就能刷满",
+   "kind": "判分器误判（已修）",
+   "detail": "r_lip_at_slice 把允许区挖空、只在 z 8.45–8.65 留 0.2 mm 唇边，W1、W2 都满分。r2 在 z 7.2–8.55 每 0.15 mm 切一刀取最差。",
+   "evidence": "data/continuation_20261126/review_cheapino/CONFIRM.md 第 4 节 M4"
+  },
+  {
+   "what": "题面没写脚垫数量不增不减，多加第 9 个凹槽被判 0",
+   "kind": "题面歧义（已修）",
+   "detail": "装配指南写 “be generous with the bumpers”，r_ninth_bumper 保留 8 个又合法加一个，挂 C6。判分维持“正好 8 个”是对的，改了题面要求 4。",
+   "evidence": "data/continuation_20261126/review_cheapino/CONFIRM.md 第 4 节 M5"
+  },
+  {
+   "what": "DeepSeek 三轮都挂在 C3 本体让位",
+   "kind": "模型能力",
+   "detail": "三轮分别 152/120/141 次调用、约 68/44/43 分钟，r2 还多挂 C5、C6，r3 仍只挂 C3。它没有把批次 B 的 13.8 × 11.9 本体和板面以上端子一起让开。",
+   "evidence": "data/continuation_20261128/ds_probe_calib/results.jsonl"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "上壳的开口卡住，只能把壳挖掉一块才装进去。",
+    "why": "把起点的失败模式和用户的做法直接说了。作为背景可以只说“新批次装不进去”，不必告诉模型“挖掉一块”这个现成做法。"
+   },
+   {
+    "quote": "开口以 PCB 上编码器的轴心为中心开。",
+    "why": "S1 的答案。模型不必从 PCB 焊盘和手册对称画法推出开口要居中，照着开就能拿满。"
+   },
+   {
+    "quote": "开口只比需要的大一点，别把编码器周围整片挖空。",
+    "why": "S2 的方向和错误做法一起给出。题面必过只要求不碰，这句把“别挖太多”的品味判断也说了。"
+   },
+   {
+    "quote": "脚槽挖到够用就停，槽底下留底。",
+    "why": "S3 的完整方向：槽深够用、槽底留料。必过只要求不挖通，这一句把 0.35 mm 留底的偏好说破。"
+   },
+   {
+    "quote": "挪脚垫时尽量别缩小脚垫围出来的支撑面积。",
+    "why": "S4 的答案：保持脚垫中心围成的支撑凸包。模型不必理解“脚垫少了键盘会晃”这个上游理由。"
+   },
+   {
+    "quote": "判分用的圆形包络是 32 边形",
+    "why": "把判分器的离散化方式写进题面。它解释“按名义直径画一定让得开”，属于实现披露；读者可以据此卡 32 边形内切圆。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "原来底板竖直方向上有材料的地方，改完以后还要有材料。",
+    "why": "这是投影定义：两个分别从两面挖的盲槽加一个侧窗也能让空气穿过而判过（复核 S1 已记）。题面说“底面保持封闭”，读者会理解成不能透气，与判法不一致。"
+   },
+   {
+    "quote": "这个范围以外的几何要和现在一样",
+    "why": "“一样”没给容差。判分按网格比对，读者不知道 0.01 mm 的移动算不算改了，也不知道重建后的三角化差异怎么算。"
+   },
+   {
+    "quote": "底板外侧 1.2 mm 那一层里，旧脚垫和新脚垫凹槽中心 5.05 mm 以内的地方例外。",
+    "why": "1.2 mm 和 5.05 mm 都没写出处；例外是只允许凹槽轮廓变，还是这一层里的所有几何都可以变，读不出来。"
+   },
+   {
+    "quote": "只动凹槽那一层",
+    "why": "“凹槽那一层”没有厚度定义。凹槽深 1.2 mm 是锥面，改槽口或改槽底都算在层里吗，题面没说，判分按 5.05 mm 半径和 1.2 mm 深度判。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把两批包络、板厚、脚槽深度、脚垫尺寸、判分坐标和五个品味方向都写全了，连“别挖空”“留底”这种取舍也给了。对可复现判分是好事；对能力区分，模型主要在照尺寸改 OpenSCAD，而不是自己从来料和起点设计里定让位策略。",
+  "taste_hints": "有 `<!-- taste-hints:start -->` / end 标记，5 条覆盖 4 项专项和 CB07，W4 与 CB07 同一件事。标记合规，strip 后是无提示版；有提示版下专项基本照做。",
+  "keep": [
+   "批次 B 的 13.8 × 11.9 名义、轴心对称声明：这是来料条件，不写无法判。",
+   "约定 1–5 的坐标和判分读法：判分契约，必须写。",
+   "要求 3 底板不通孔、要求 4 八个凹槽：题目边界，保留。"
+  ],
+  "cut": [
+   "“上壳的开口卡住，只能把壳挖掉一块才装进去。” → 改成“新批次装不进上壳”，删掉用户的挖壳做法。",
+   "“开口以 PCB 上编码器的轴心为中心开。” → 只在 strip 版外保留，或无提示版删掉。",
+   "“开口只比需要的大一点，别把编码器周围整片挖空。” → 改成“开口尽量贴合本体”，不写“别挖空”。",
+   "“脚槽挖到够用就停，槽底下留底。” → 改成“脚槽要够深，底板仍要完整”，不点留底厚度。",
+   "“判分用的圆形包络是 32 边形” → 移到判分器说明，题面只说“按名义几何判”。"
+  ]
+ },
+ "thresholds": {
+  "path": "data/hard_tasks_20261126/hp_cheapino_encoder_fit/checks/THRESHOLD_SOURCES.json",
+  "count": 71,
+  "types": {
+   "未分类": 71
+  },
+  "preferred": [
+   {
+    "key": "W2_PREF",
+    "preferred": 0.65,
+    "source": "Largest per-side gap that still earns full credit = the start design's own clearance around the encoder it was drawn for: 13 mm cut around the 11.7 mm ALPS body, (13 - 11.7) / 2 = 0.65. (Issue #109: \"The encoder the case is designed for is 11.9/12mm\"; with 12 the start gap is 0.5.)"
+   },
+   {
+    "key": "W3_PREF",
+    "preferred": 0.35,
+    "source": "Thinnest floor the upstream designer accepts in this plate, comment in both bottom files: \"2.5 will leave 0.35 at the thinnest(between hotswap and magsafe)\". Full credit at a floor of 0.35 or more under every leg, zero at no floor."
+   },
+   {
+    "key": "W5_FULL",
+    "preferred": "scan best hull",
+    "source": "Support hull (mm^2) of the eight bumper centres when the corner bumper sits at the best legal spot once the legs are accommodated with drill-sized pockets: scan of every centre on a 0.5 mm grid, refined to 0.05 mm, with an exact disc test just above every pocket bottom (build_tools/scan_bumper.py). Best spot (39.6, 25.55) on both plates. Zero point is fixed in W5_ZERO. Rationale: build guide v2 \"be generous with the bumpers, sprinkle them all around, or typing will be wobbly\". The start hull (BR 6333.82) cannot be kept by any legal design."
+   }
+  ]
+ },
+ "reviews": [],
+ "sources": [
+  "data/hard_tasks_20261126/hp_cheapino_encoder_fit/task.md",
+  "data/hard_tasks_20261126/hp_cheapino_encoder_fit/status.json",
+  "data/hard_tasks_20261126/hp_cheapino_encoder_fit/checks/results_20261126b/reference.json",
+  "data/continuation_20261126/review_cheapino/CONFIRM.md",
+  "data/continuation_20261126/review_cheapino/ACCEPT_r2_main.md",
+  "data/continuation_20261128/ds_probe_calib/results.jsonl",
+  "https://github.com/tompi/cheapino"
+ ]
+}

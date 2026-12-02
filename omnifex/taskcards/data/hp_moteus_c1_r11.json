@@ -1,0 +1,716 @@
+{
+ "id": "hp_moteus_c1_r11",
+ "package": "data/hard_tasks_20261120/hp_moteus_c1_r11",
+ "title": "moteus-c1 改版：r1.0 样板回来了，请出 r1.1",
+ "project": "moteus-c1 板（mjbots/moteus）",
+ "short": "moteus-c1 r1.0 改 r1.1：稳压器与高边回路",
+ "kind": "PCB 专项（T5 改需求）· 单域（同一工程的原理图 + PCB）· 上游修复（r1.0 → r1.1）",
+ "line": "mid",
+ "line_basis": "qly 11-27：\"这一批确实不能当难题了，大家都能通过算什么难题\"。按 11-27 实测改档（difficulty_postmortem/per_task.json，Opus 9/10、Sonnet 中档 6/6、难题 5/8）。改前：hard",
+ "domain": "pcb",
+ "joint_type": "none",
+ "operator": [
+  "upstream_fix",
+  "merge"
+ ],
+ "summary": [
+  "题源是 moteus 开源无刷电机控制器的 c1 小尺寸板。r1.0 样板回来后发现五处问题：3.3 V 稳压器 U2 建不起压、板版本识别读数不定、C7 挡住 AUX 排针焊接、CAN 终端电阻焊盘离 XT30 太近、高边 MOSFET 源极回线细且不与栅极线成对；设计笔记里还有两条待定项。要求出 r1.1，原理图和 PCB 一起改并重新布线。",
+  "难点在多个约束互相牵制：换低热阻封装又要保持 TLV702 系列和引脚表，EN 要确定拉高又不能经 +5V 过流，版本分压要把 PA4 压到最低档，高边回路要在不换层、线宽不缩的前提下把面积和成对指标都做到比 r1.0 好。DRC 和 ERC 按 r1.0 冻结规则判。",
+  "判分 16 项 critical：输入、板图一致、DRC/ERC、原有元件保护、稳压器使能与封装与焊盘、TVS、栅极直连、PA4、两处间距、高边回路、丝印版本、设计笔记。品味 11-30 起是基础 19 项加专项 4 项（回路成对、不换层、NC 接地、100 kΩ 下拉）；参考解 11-30 重跑 95.14 分，基础 14.35/17、专项 2.68/4。与复核一致。"
+ ],
+ "change_surface": "改 `hw/c1/` 下 KiCad 原生原理图、PCB、工程符号/封装库和 DESIGN.md；固件、n1 板不动。改动面是稳压器、TVS、版本分压、AUX 附近布局和高边栅极回线。",
+ "prompt": "# moteus-c1 改版：r1.0 样板回来了，请出 r1.1\n\n## 背景\n\n工作区是开源无刷电机控制器项目 moteus（mjbots/moteus）在 moteus-c1 r1.0 定稿时的整库快照，没有 git 历史，不能联网。\n\n- `hw/c1/`：moteus-c1 的 KiCad 原生工程（KiCad 7 格式，KiCad 10 可以直接打开）。顶层 `moteus_c1.kicad_sch` 下分多张子图，三相半桥共用一张 `h_bridge.kicad_sch`；4 层板 `moteus_c1.kicad_pcb`。工程自带符号库 `moteus.kicad_sym` 和封装库 `moteus.pretty/`。`hw/c1/r1.0/` 是 r1.0 发板时存的快照，`hw/c1/DESIGN.md` 是设计笔记。\n- `fw/`：跑在 STM32G474 上的 moteus 固件；`hw/n1/`：同系列的 moteus-n1（Eagle）；仓库根 `README.md` 有各型号规格。\n\nmoteus-c1 是 moteus-n1 的小尺寸、低功率版本。r1.0 定稿时作者写下的规格：\n\n| 项目 | 规格 |\n|---|---|\n| 外形 | 38 × 38 × 9 mm |\n| 输入电压 | 10–51 V |\n| 相电流 | 连续 5 A / 15 A，峰值 20 A |\n| 峰值功率 | 100 W |\n| 板载连接器 | 电源 XT30、CAN（JST PH3）、AUX2 |\n\n## r1.0 样板测试和评审发现的问题\n\n1. 3.3 V 稳压器 U2 不能正常工作，3.3 V 轨建立不起来。另外 U2 的散热余量偏小，r1.1 要换成同一系列（TI TLV702）里结到环境热阻更低的封装。\n2. 固件上电读板版本（`fw/` 里读 PA4 的那段）时，读数在不同板子、不同次上电之间不确定。r1.1 要让 c1 稳定读成固件判读里最低的那一档。\n3. 焊 AUX1、AUX2H1 两个通孔排针时，背面的 C7 挡手：勉强能焊，余量不够。\n4. CAN 终端电阻 R16（不装，只留焊盘）的焊盘离 XT30 的电源脚太近。\n5. 高边 MOSFET 源极回到驱动器 SHx 脚的那根线比栅极线细很多，也没有和栅极线并排成对走。\n\n另外，`hw/c1/DESIGN.md` 里记了两条 \"r1.1 MAYBE\"，评审结论是两条都做。其中说的 protection diodes 指和栅极电阻并在一起的那几颗；低边栅极对功率地的钳位二极管保留（mjbots 后来的 moteus-x1、moteus-r5 都保留了这颗钳位管）。输入电压规格 10–51 V 不变。\n\n## 要求\n\n出 moteus-c1 r1.1：解决上面的问题，完成那两条待定项，原理图和 PCB 都改，PCB 重新布好线。\n\n- 原有元件的连接、值、装配状态、封装不变（为解决上面问题而必须改的那些除外）；新增不装（DNP）的元件不扣分；新增的装配元件（电容除外）不得把改前两个不同的网络接通，直接跨接或经其他新增元件串接都不行（为解决上面问题而必须加的电阻除外），沿用被删元件位号的元件也按新增算。位号沿用（被删掉的元件除外），不要重新编号。\n- 改动后 +5V、+3V 两条电源轨上的静态负载不得超过供电稳压器手册给的额定输出电流（+5V 由 U1 MAX15062 供电，+3V 由 U2 供电，手册见 `materials/`）。\n- 稳压器仍用 TLV702 系列 3.3 V 固定输出的型号；TVS 用 `materials/` 里 Vishay 手册参数表里的型号。料号写在元件的 `MPN` 字段（没有就写在 Value）。不装的元件用 KiCad 的 DNP 属性标出。\n- C7 的焊盘到 AUX1、AUX2H1 任一通孔焊盘的边到边距离不小于 0.525 mm（参照 mjbots 后来的 moteus-r5：背面 1206 电容挨着通孔排针，最近 0.525 mm）。\n- XT30（J1）两个电源脚焊盘周围，其他网络的贴片焊盘边到边距离不小于 0.681 mm（同样参照 moteus-r5 上 XT30 电源脚旁最近的异网贴片焊盘）。\n- 高边栅极回路按驱动器手册布线：每一相，从驱动器 SHx 脚回到高边管源极（或与源极焊盘连成一片的相网铺铜）的走线不比 GHx 到栅极的走线细，两根线并排成对走，回路（GHx → 栅极 → 源极 → SHx）围成的面积要比 r1.0 同相小。回路面积按两条路径的平面投影算；不在栅极线主层上的路径段（走线，以及经铺铜、焊盘铜连过去的那段），另按“段长 × 该层到栅极主层的层间距”（层间距取工程叠层）计入。路径可以经走线、过孔、同网铺铜和焊盘铜（含通孔焊盘）；经铺铜的段，线宽按这段铺铜连同压在它上面的同网走线、焊盘能通过的最大线宽算（和走线一起取最窄），几何按其中的最短路算。“成对”按并排比量：回路面积 ÷（栅极线长 ×（两线最窄线宽之和的一半 + 最小间距规则 0.127 mm）），每一相都要小于 r1.0 里并得最紧的那一相。\n- 丝印版本号改成 r1.1；按这个仓库的习惯，在 `hw/c1/DESIGN.md` 里记下本版改了什么。\n- PCB 设计规则沿用工程里现有的设置。改完以后 DRC 不能有未连接项，也不能出现 r1.0 没有的 DRC、ERC 错误类别。r1.0 本身有几类已知报错（Kelvin 接法的 net-tie 处报短路和阻焊桥、两个排针 courtyard 重叠、电源脚没加 PWR_FLAG 等），不要求清掉。\n- 原理图和 PCB 要一致（相当于做过一次“从原理图更新 PCB”）。\n- 没有制定加工方案，按名义几何判，不额外加公差。\n\n<!-- taste-hints:start -->\n好的做法（不做也不算错，做了加分）：\n\n- U2 的 NC 脚可以接地帮助散热（见 TLV702 手册引脚说明）。\n- 高边栅极线和源极回线的主体线宽可以沿用工程里 Gate 网络类的线宽，出脚处按需要收窄。\n- 栅极线和源极回线尽量贴着最小间距并排走，回路越小越好；不换层、不打过孔。\n- U2 的输入、输出电容尽量贴近芯片引脚。\n- 版本识别下拉的阻值可以参照同系列板子的做法。\n<!-- taste-hints:end -->\n\n## 材料（`materials/`，来源和许可见 `materials/SOURCES.json`）\n\n- `tlv702.pdf`：TI TLV702 稳压器数据手册（引脚表、电气特性、热参数、订货型号）。\n- `drv8323.pdf`：TI DRV832x 栅极驱动器数据手册（Smart Gate Drive、布局指南）。\n- `vishay_smbj5d_87606.pdf`：Vishay SMBJ..D 系列 TVS 数据手册（r1.0 用的就是这个系列）。\n- `max15062.pdf`：Maxim MAX15062 降压稳压器数据手册（U1，+5V 轨的电源）。\n\n## 交付和判分\n\n直接修改 `hw/c1/` 下的 KiCad 原生文件（`.kicad_sch`、`.kicad_pcb`、`DESIGN.md`；需要的话也可以改工程符号库和封装库），保证 KiCad 10 的 kicad-cli 能打开。\n\n判分时把 `hw/c1/` 拷出去，换回 r1.0 工程文件里的规则和严重度设置（不读你改过的规则、`.kicad_dru` 和排除项），从你最终的文件重新导出网表、跑 ERC、读板、重灌铜后跑 DRC。器件参数按 `materials/` 里的手册核对，引脚按手册引脚表核对到 PCB 焊盘；间距和高边栅极回路从板上量。\n",
+ "prompt_path": "data/hard_tasks_20261120/hp_moteus_c1_r11/task.md",
+ "critical": [
+  {
+   "id": "C0_inputs",
+   "name": "网表可导、板可读、ERC/DRC 可跑",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C1_parity",
+   "name": "PCB 与原理图一致（位号/封装/连通）",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C2_drc",
+   "name": "未连接 0、错误签名不超出改前",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C3_erc",
+   "name": "ERC 错误签名不超出改前",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C4_protect",
+   "name": "原有元件连接/值/装配/封装不变",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C5_ldo_enable",
+   "name": "U2 的 EN 确定拉高且电流合规",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C6_ldo_package",
+   "name": "U2 换低热阻封装、料号一致",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C7_ldo_pinout",
+   "name": "U2 焊盘功能与手册引脚表一致",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C8_tvs",
+   "name": "V+ TVS 型号、方向与电压区间",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C9_gate_direct",
+   "name": "六路栅极直连驱动器",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C10_board_rev_pa4",
+   "name": "PA4 版本分压落在最低档",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C11_c7_tht_gap",
+   "name": "C7 与 AUX 排针焊盘 ≥0.525 mm",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C12_xt30_gap",
+   "name": "XT30 电源脚与异网焊盘 ≥0.681 mm",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C13_hs_gate_loop",
+   "name": "高边回路更细、更小、更成对",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C14_silk_rev",
+   "name": "丝印版本号 r1.1、无 r1.0",
+   "title": "",
+   "passed": true
+  },
+  {
+   "id": "C15_design_md",
+   "name": "DESIGN.md 有新增内容",
+   "title": "",
+   "passed": true
+  }
+ ],
+ "critical_note": "16 项全部 critical，按题面“r1.0 样板发现的问题”和“要求”两节设。判分把 `hw/c1` 拷到临时目录，删掉提交的 `.kicad_dru`、换回冻结的 r1.0 `.kicad_pro`，重导网表、跑 ERC、重灌铜后跑 DRC；器件参数按 materials 里的手册核对，间距和回路从板上量。",
+ "taste": {
+  "basic": [
+   {
+    "id": "PB01",
+    "name": "绕路",
+    "applies": true,
+    "why": "题面要求 PCB 重新布好线。",
+    "points": 1
+   },
+   {
+    "id": "PB02",
+    "name": "过孔数",
+    "applies": true,
+    "why": "新布线会新增过孔。",
+    "points": 1
+   },
+   {
+    "id": "PB03",
+    "name": "45° 与锯齿",
+    "applies": true,
+    "why": "新布信号线，适用 45°/锯齿检查。",
+    "points": 1
+   },
+   {
+    "id": "PB04",
+    "name": "铜皮卫生和其他新增 DRC 警告",
+    "applies": true,
+    "why": "题面要求 DRC 不出现 r1.0 没有的错误类别。",
+    "points": 1
+   },
+   {
+    "id": "PB05",
+    "name": "丝印",
+    "applies": true,
+    "why": "丝印版本号要改成 r1.1。",
+    "points": 1
+   },
+   {
+    "id": "PB06",
+    "name": "ERC 新增",
+    "applies": true,
+    "why": "原理图和 PCB 都改，ERC 和起点比不新增错误类别。",
+    "points": 1
+   },
+   {
+    "id": "PB07",
+    "name": "盘中孔",
+    "applies": true,
+    "why": "新打过孔，需查盘中孔。",
+    "points": 1
+   },
+   {
+    "id": "PB08",
+    "name": "过孔贴焊盘",
+    "applies": true,
+    "why": "新打过孔，需查过孔贴焊盘。",
+    "points": 1
+   },
+   {
+    "id": "PB09",
+    "name": "锐角",
+    "applies": true,
+    "why": "新布信号线，需查锐角。",
+    "points": 1
+   },
+   {
+    "id": "PB10",
+    "name": "热焊盘辐条",
+    "applies": false,
+    "why": "starved thermal 是 KiCad 10 默认 error，本题必过\"不新增 DRC 错误\"已管（阶段 B 逐题核必过是否真含它）",
+    "points": 0
+   },
+   {
+    "id": "PB11",
+    "name": "钻孔间距",
+    "applies": true,
+    "why": "新打过孔，需查孔距。",
+    "points": 1
+   },
+   {
+    "id": "PB12",
+    "name": "过孔类型",
+    "applies": true,
+    "why": "4 层板且新打过孔，需只用板上已有过孔类型。",
+    "points": 1
+   },
+   {
+    "id": "PB13",
+    "name": "铜到板边",
+    "applies": true,
+    "why": "新铜到板边，需查铜到板边。",
+    "points": 1
+   },
+   {
+    "id": "PB14",
+    "name": "电源线宽",
+    "applies": true,
+    "why": "题面给了相电流（连续 5/15 A、峰值 20 A），动到相/电源网时走 IPC-2152 分支",
+    "points": 1
+   },
+   {
+    "id": "PB15",
+    "name": "阻抗与差分",
+    "applies": false,
+    "why": "没有声明走线阻抗或差分目标。",
+    "points": 0
+   },
+   {
+    "id": "PB16",
+    "name": "去耦贴脚",
+    "applies": true,
+    "why": "U2 的输入/输出电容要贴近引脚。",
+    "points": 1
+   },
+   {
+    "id": "PB17",
+    "name": "平面层",
+    "applies": true,
+    "why": "4 层，In1 GNDPWR、In2 V+ 铺铜约 0.50（外框口径，贴着阈值；阶段 B 用填充口径复核）（inputs/board_facts.json）",
+    "points": 1
+   },
+   {
+    "id": "PB18",
+    "name": "尺寸一致",
+    "applies": true,
+    "why": "Gate 网络类线宽和过孔尺寸需一致。",
+    "points": 1
+   },
+   {
+    "id": "PB19",
+    "name": "泪滴跟随",
+    "applies": false,
+    "why": "起点板没有泪滴",
+    "points": 0
+   },
+   {
+    "id": "PB20",
+    "name": "BOM 字段齐全",
+    "applies": true,
+    "why": "新增元件要在 MPN 或 Value 写料号。",
+    "points": 1
+   },
+   {
+    "id": "PB21",
+    "name": "网络紧凑",
+    "applies": true,
+    "why": "要挪 C7、R16 并摆新增件。",
+    "points": 1
+   },
+   {
+    "id": "PB22",
+    "name": "装配",
+    "applies": true,
+    "why": "要摆件并检查 courtyard。",
+    "points": 1
+   }
+  ],
+  "special": [
+   {
+    "id": "S1",
+    "old": "P1_hs_pairing",
+    "name": "高边栅极回路的成对程度：回路面积 /（栅极线长×两线中心距），三相平均",
+    "pref": "1.0（紧贴最小间距并排）",
+    "source": "T25_pair_ratio_ideal,T14_pair_ratio_start_best,T81_weight_split",
+    "source_class": "推出",
+    "points": 1,
+    "stated_outside_hints": "partial",
+    "note": "必过小于 r1.0 最紧一相；品味满分点 1.0 由定义推出"
+   },
+   {
+    "id": "S2",
+    "old": "P3_no_vias",
+    "name": "高边栅极与源极回路是否不换层、不打过孔",
+    "pref": "0 个过孔",
+    "source": "T18_no_vias_gate_path,T81_weight_split",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "DS 拟对 PB02；量的是栅极回路不打过孔（回路电感），是本题意图，留专项"
+   },
+   {
+    "id": "S3",
+    "old": "P5_nc_to_gnd",
+    "name": "U2 的 NC 脚是否接地以帮助散热",
+    "pref": "NC 焊盘接 GND 或 GNDPWR",
+    "source": "T09_tlv702_pinout,T81_weight_split",
+    "source_class": "手册",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "TLV702 NC 脚接地帮散热（手册）"
+   },
+   {
+    "id": "S4",
+    "old": "P6_rev_pulldown_100k",
+    "name": "版本识别 PA4 的下拉电阻是否为 100 kΩ",
+    "pref": "100000 Ω",
+    "source": "T26_rev_pulldown_pref_ohm,T81_weight_split",
+    "source_class": "上游",
+    "points": 1,
+    "stated_outside_hints": "no",
+    "note": "必过只要求读成最低档；品味 100 kΩ 照同系列板（上游）"
+   }
+  ],
+  "note": "11-30 计划给基础项标 19 项（PB01–PB09、PB11–PB14、PB16–PB18、PB20–PB22），参考解重跑按 17 项计（14.35/17）；专项 4 项 S1–S4 对应旧 P1、P3、P5、P6，旧 P2（栅源同宽）和 P4（LDO 电容贴脚）不在专项列表里。旧 P1–P6 权重 6/3/2/2/3/3 只作历史。",
+  "scheme": "11-30 起：基础项 + 专项项，各 1 分；两项百分比平均为品味分。旧权重只在历史里。"
+ },
+ "reference": {
+  "path": "data/hard_tasks_20261120/hp_moteus_c1_r11/checks/results_20261126_lp/reference.json",
+  "score": 90.59,
+  "passed": true,
+  "checks": [
+   {
+    "id": "C0_inputs",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C1_parity",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C2_drc",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C3_erc",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C4_protect",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C5_ldo_enable",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C6_ldo_package",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C7_ldo_pinout",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C8_tvs",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C9_gate_direct",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C10_board_rev_pa4",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C11_c7_tht_gap",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C12_xt30_gap",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C13_hs_gate_loop",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C14_silk_rev",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "C15_design_md",
+    "title": "",
+    "required": true,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "P1_hs_pairing",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "P2_gate_src_body_width",
+    "title": "",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "P3_no_vias",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "P4_ldo_caps_close",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   },
+   {
+    "id": "P5_nc_to_gnd",
+    "title": "",
+    "required": false,
+    "passed": false,
+    "status": "fail"
+   },
+   {
+    "id": "P6_rev_pulldown_100k",
+    "title": "",
+    "required": false,
+    "passed": true,
+    "status": "pass"
+   }
+  ]
+ },
+ "trials": [
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Sonnet",
+   "round": "calib2",
+   "date": "2026-11-27",
+   "outcome": "fail",
+   "score": 0.0,
+   "passed": null,
+   "taste_points": null,
+   "failed_critical": [
+    "C2_drc"
+   ],
+   "tool_calls": 165,
+   "seconds": 3682,
+   "audit": null,
+   "note": null,
+   "critical_total": 16,
+   "critical_passed": 15
+  },
+  {
+   "source": "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+   "model": "Opus",
+   "round": "opus1",
+   "date": "2026-11-27",
+   "outcome": "pass",
+   "score": 96.87,
+   "passed": null,
+   "taste_points": 16.87,
+   "failed_critical": [],
+   "tool_calls": 120,
+   "seconds": 3104,
+   "audit": null,
+   "note": null,
+   "critical_total": 16,
+   "critical_passed": 16
+  }
+ ],
+ "trials_note": "两次可比试做：Sonnet calib2 判 0（C2_drc），Opus opus1 得 96.87 通过。Opus 这次一度被 v8 审计标成 contaminated，原因是路径里有一个零宽空格导致 cd 失败，复核后同一 run 改记 pass，不是两次试做。",
+ "trial_notes": {
+  "calib2": "Sonnet，165 次调用、3682 秒。DRC 挂了：改完的板在冻结规则下出现改前没有的错误签名，C2 不过，0 分；其余检查在 C2 之后按流程记没跑完。",
+  "opus1": "Opus，120 次调用、3104 秒。必过 16/16、总分 96.87（按当时判分器与旧品味权重）。审计先标 contaminated（cd 到不存在的 `w<零宽空格>ork`），harness 把这种 cd 失败当警告，复核改记 pass。"
+ },
+ "errors": [
+  {
+   "what": "公开材料 SOURCES.json 直接写出两个隐性条件",
+   "kind": "题包问题（已修）",
+   "detail": "材料里写了 U2 的 EN 怎么接、DBV 与 DSE 封装的引脚号，等于把 C5 和 C6/C7 的答案交出去。复核 M1 要求去掉解读，只留出处和哈希。",
+   "evidence": "data/continuation_20261120/review_hp_moteus_c1_r11/REPORT.md 第 1 节 M1"
+  },
+  {
+   "what": "品味池不能区分“凑巧可用”和“有意为之”",
+   "kind": "题包问题（已修）",
+   "detail": "W3、W5 是题面明写要求，人人都拿；W1 的量法让谁都拿不到；W2 同层布线自然就拿；只有 W4（NC 接地）能区分。按 11-22 规矩重建品味池，明写要求移进必过（C14、C15 等），权重作废。",
+   "evidence": "review REPORT.md 结论与第 7 节"
+  },
+  {
+   "what": "C13 把上游自己的铺铜扇出判成出错，换层的 SH 回线面积几乎算成 0",
+   "kind": "判分器误判（已修）",
+   "detail": "复核用自己写的成对布线器造了两版和上游不同的高边走线：moteus-r5 那种经同网铺铜的扇出被判“出错”，SH 回线换层后面积按平面投影几乎为零。后续改成铺铜岛只当连接体、换层段按段长乘层间距计入。",
+   "evidence": "review REPORT.md 结论；CONFIRM.md F1/F2"
+  },
+  {
+   "what": "C13 误收：诱饵铺铜岛当回线终点、0.2 mm 窄铺铜按 0.3 mm 算",
+   "kind": "判分器误判（已修）",
+   "detail": "样本 cf_decoy_island_A 用 0.2 mm 细线走到相端子、旁边放一小块同网铺铜，判 89.51 通过；cf2_zone_neck_A 把 5 mm 回线换成 0.2 mm 铺铜条，判 90.51，和参考解同分。N1 改成终点只认源极焊盘、铺铜段按最大可通过线宽量。",
+   "evidence": "CONFIRM.md F1；CONFIRM2.md N1"
+  },
+  {
+   "what": "C13 误拒：铺铜比走线窄但走线完整时判挂",
+   "kind": "判分器误判（已修）",
+   "detail": "cf3_pour_sliver_A 的回线是完整 0.3 mm 走线，旁边铺铜被夹成 0.27 mm；判分器选了铺铜段量线宽，判 0.266 < 0.300 挂 C13。CONFIRM3 要求把与铺铜相交的同层同网走线并进线宽，改后判过 0.300。",
+   "evidence": "CONFIRM3.md M1；CONFIRM4.md 第 1 节"
+  },
+  {
+   "what": "C4 新增件规则只看单个元件，可经串接绕过",
+   "kind": "判分器误判（已修）",
+   "detail": "原规则是“新增装配非电容件的引脚落在两个及以上改前已有网就挂”，用两颗串接的电阻可以逐颗避开。N2 改成按连通组判：经新增件连成一组里不能有两个及以上改前已有的网。",
+   "evidence": "CONFIRM2.md N2"
+  },
+  {
+   "what": "C7 对 U2 的 NC 脚要求比手册严",
+   "kind": "判分器误判（已修）",
+   "detail": "原判分要求 NC 脚接特定网络，TLV702 手册只说 NC 可悬空或接地。已放宽为 NC 接什么都行，S3（NC 接地帮助散热）留在品味项。",
+   "evidence": "review REPORT.md 结论第 4 条"
+  },
+  {
+   "what": "Opus 试做被审计误标 contaminated",
+   "kind": "环境问题",
+   "detail": "运行记录是 `cd` 到带零宽空格的 `w<U+200B>ork`，cd 失败后下一段又 cd 到真实目录；v8 审计把它当成异常，harness 11-27.9 把 cd 到不存在路径记为警告，复核改记 pass。统计时不能按两次试做算。",
+   "evidence": "data/continuation_20261127/claude_trials/trial_runs.jsonl（opus1 的 correction 行）"
+  }
+ ],
+ "review": {
+  "leaks": [
+   {
+    "quote": "r1.1 要换成同一系列（TI TLV702）里结到环境热阻更低的封装。",
+    "why": "C6 的关键判断（同系列里挑 RθJA 更低的封装）直接给出，模型不用读热参数表做取舍。"
+   },
+   {
+    "quote": "“成对”按并排比量",
+    "why": "C13 的成对指标本来是最难自己想清楚的一条，题面后面还给出完整公式；模型只需按公式凑数。"
+   },
+   {
+    "quote": "U2 的 NC 脚可以接地帮助散热（见 TLV702 手册引脚说明）。",
+    "why": "专项 S3 的答案连手册位置一起给出，省掉“NC 脚怎么处理”的工程判断。"
+   },
+   {
+    "quote": "版本识别下拉的阻值可以参照同系列板子的做法。",
+    "why": "S4 的 100 kΩ 优选值被指向同系列板，模型不必自己定值或找先例。"
+   },
+   {
+    "quote": "C7 的焊盘到 AUX1、AUX2H1 任一通孔焊盘的边到边距离不小于 0.525 mm",
+    "why": "C11 的阈值和量法写死，还注明参照 r5；这道“样板反馈问题”的判据变成照抄数值。"
+   },
+   {
+    "quote": "r1.0 本身有几类已知报错",
+    "why": "把判分器不追的 DRC/ERC 类别列出来，等于告诉模型哪些错误可以不管，降低了“看懂起点板”的门槛。"
+   }
+  ],
+  "ambiguities": [
+   {
+    "quote": "新增不装（DNP）的元件不扣分",
+    "why": "紧接着又限制新增装配元件不能接通改前的两个网，“为解决上面问题而必须加的电阻除外”；哪些电阻算“必须加”、DNP 件是否也受连通组约束，边界没写死。"
+   },
+   {
+    "quote": "两条电源轨上的静态负载不得超过",
+    "why": "静态负载在什么工况下算（标称输入、最大输入、各路负载开满？）没写；C5/C10 的电流判据有具体工况，题面读者推不出来。"
+   },
+   {
+    "quote": "回路面积按两条路径的平面投影算",
+    "why": "路径经同网铺铜时，面积按两点直线还是铺铜内最短路算，题面后文写得很细但和 N1 修订前后的判分口径曾不一致；只看这句会得到另一种量法。"
+   },
+   {
+    "quote": "在 `hw/c1/DESIGN.md` 里记下本版改了什么",
+    "why": "C15 只查相对起点有新增的非空行，不读内容；“记下改了什么”没有可判标准，读者会以为要写完整变更说明。"
+   }
+  ],
+  "info": "偏多",
+  "info_note": "题面把五处问题和两条待定项逐条列出，间距阈值、回路公式、已知 DRC 例外都给了，模型主要在查手册、算和布线，不在诊断。对可复现判分有利，但“从样板反馈找根因”这层能力被削掉；建议把阈值和公式移进判定口径附录。",
+  "taste_hints": "有 `<!-- taste-hints:start -->` / end 标记，五条覆盖 4 项专项（回路、不换层、NC 接地、下拉）和 1 项基础（去耦贴脚）；strip 后整段消失，判分器两版通用。",
+  "keep": [
+   "r1.0 样板测试发现的问题清单：题目需求来源，必须写。",
+   "原有元件保护与“DNP 不扣分”的边界：判分口径，保留。",
+   "DRC 已知报错不要求清掉：否则模型会去修不该修的 net tie 短路。"
+  ],
+  "cut": [
+   "“r1.1 要换成同一系列（TI TLV702）里结到环境热阻更低的封装” → 改成“U2 的散热余量不够，换同系列里热性能更好的封装”，不点 RθJA。",
+   "““成对”按并排比量：回路面积 ÷（栅极线长 × …）” → 移到判定口径或 materials，题面只写“两根线并排成对，回路比 r1.0 小”。",
+   "taste-hints 的“NC 脚可以接地帮助散热”“下拉阻值参照同系列板” → 改成“U2 空脚按手册处理”“版本分压按本系列惯例”，不写做法。",
+   "“C7 的焊盘……不小于 0.525 mm（参照……r5）” → 保留需求“C7 不要挡住 AUX 排针焊接”，数值移进判定口径。"
+  ]
+ },
+ "thresholds": {
+  "path": "data/hard_tasks_20261120/hp_moteus_c1_r11/checks/THRESHOLD_SOURCES.json",
+  "count": 82,
+  "types": {
+   "upstream": 14,
+   "datasheet": 13,
+   "derived": 8,
+   "discretionary": 2,
+   "sanity": 10,
+   "sweep": 1,
+   "未分类": 34
+  },
+  "preferred": [
+   {
+    "key": "T17_gate_pref_width_mm",
+    "preferred": 0.384,
+    "source": "起点工程 Gate 网络类线宽 0.384；mjbots 后续 x1、r5 的 GHx 与 SHx 主体走线都是 0.384（precedent_scan.json gate_source_widths）。品味项优选值"
+   },
+   {
+    "key": "T25_pair_ratio_ideal",
+    "preferred": 1.0,
+    "source": "并排比的定义：两线按最小间距紧贴并排、两端不分叉时回路面积 = 栅极线长 × 中心距，比值为 1。DRV8323 11.1 要求回路尽量小"
+   },
+   {
+    "key": "T26_rev_pulldown_pref_ohm",
+    "preferred": 100000.0,
+    "source": "工作区 hw/n1/moteus_n1.sch 的版本分压注释 “r1.1/r1.2 - open / 100k”；mjbots 后续 x1 的 R11 为 100k 1%、r5 的 R4 为 100k；固件注释 “high impedance voltage divider”"
+   },
+   {
+    "key": "T29_ldo_cap_gap_start_mm",
+    "preferred": {
+     "IN": 1.0303,
+     "OUT": 0.415
+    },
+    "source": "起点 r1.0：U2 的 IN 焊盘到最近 +5V 电容焊盘（C3.1）边距 1.030 mm，OUT 焊盘到最近 +3V 电容焊盘（C4.1）0.415 mm。优选“不比起点远”；依据是上游做法和 TLV702 10.1 “Input and output capacitors should be placed as close to the device pins as possible”"
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "key": "review.report",
+   "value": "data/continuation_20261120/review_hp_moteus_c1_r11/REPORT.md"
+  },
+  {
+   "key": "review.confirm_report",
+   "value": "data/continuation_20261120/review_hp_moteus_c1_r11/CONFIRM.md"
+  },
+  {
+   "key": "review.confirm2_report",
+   "value": "data/continuation_20261120/review_hp_moteus_c1_r11/CONFIRM2.md"
+  },
+  {
+   "key": "review.confirm3_report",
+   "value": "data/continuation_20261120/review_hp_moteus_c1_r11/CONFIRM3.md"
+  },
+  {
+   "key": "review.confirm4.report",
+   "value": "data/continuation_20261120/review_hp_moteus_c1_r11/CONFIRM4.md"
+  }
+ ],
+ "sources": [
+  "data/hard_tasks_20261120/hp_moteus_c1_r11/task.md",
+  "data/hard_tasks_20261120/hp_moteus_c1_r11/status.json",
+  "data/hard_tasks_20261120/hp_moteus_c1_r11/checks/check.py",
+  "data/hard_tasks_20261120/hp_moteus_c1_r11/checks/results_20261126_lp/reference.json",
+  "data/continuation_20261120/review_hp_moteus_c1_r11/REPORT.md",
+  "data/continuation_20261120/review_hp_moteus_c1_r11/CONFIRM.md",
+  "data/continuation_20261120/review_hp_moteus_c1_r11/CONFIRM2.md",
+  "data/continuation_20261120/review_hp_moteus_c1_r11/CONFIRM3.md",
+  "data/continuation_20261120/review_hp_moteus_c1_r11/CONFIRM4.md",
+  "data/continuation_20261127/claude_trials/trial_runs.jsonl",
+  "https://github.com/mjbots/moteus"
+ ]
+}

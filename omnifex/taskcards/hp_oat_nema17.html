@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OAT DEC 轴换 NEMA17：电机座、皮带和固件 · OpenAstroTracker 开源赤道仪（OpenAstroTech/OpenAstroTracker）</title>
+<meta name="description" content="OAT DEC 轴换 NEMA17：电机座、皮带和固件">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>hp_oat_nema17</span></div>
+  <div class="eyebrow">题卡 · hp_oat_nema17</div>
+  <h1>OpenAstroTracker DEC axis 28BYJ-48 -&gt; NEMA17 0.9 deg: new DEC motor mount (+ optional idlers) and firmware (TMC2209 UART, steps/degree), with full-revolution motion checks</h1>
+  <p class="lead">OpenAstroTracker 开源赤道仪（OpenAstroTech/OpenAstroTracker）</p>
+  <div class="chips"><span class="chip good">档位：easy</span><span class="chip">联合题（T5 改需求）</span><span class="chip">域：联合</span><span class="chip">耦合：cad_firmware_motion</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 OpenAstroTracker 开源赤道仪的 DEC 轴：现在用 28BYJ-48 加 ULN2003，要换成 0.9° 的 NEMA17 加 TMC2209（UART）。要求重做 DEC 电机座，把电机、GT2 20 齿皮带轮和可选惰轮摆到 RA 环上，皮带绕在 DEC 驱动盘半径 90 的皮带面上；同时改固件，让 DEC 走 step/dir、每度步数对上传动、RMS 电流不超额定，RA 轴一点不动。</p><p>难点是机械和固件一起判：电机座要贴住 RA 环法兰、三颗 M3 全用上；6 mm 皮带要同时落在驱动盘、小轮和惰轮上，轴平行度 0.25°；DEC 组转一整圈、RA 环转一整圈都不能碰。固件要在主机桩里跑 Meade GoTo，还要为 ATmega2560 真编译，主机和 AVR 的 int 宽度、可用头文件都不同。</p><p>判分 16 项 critical：交付与摆放、固件构建运行、电机落座、静态不干涉、环固定、皮带轮、皮带共面、皮带路径、DEC 整圈、RA 整圈、连成一体、DEC step/dir、每度步数、RMS 电流、RA 不变、AVR 编译。品味分基础 6 项加专项 4 项；参考解 93.058，Sonnet 93.1、DeepSeek 90.216 都过必过项，差别在品味。F4 已改成判 RA 的实际行为。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/hard_tasks_20261126/hp_oat_nema17/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>赤道仪 DEC 轴从 28BYJ-48 换成 NEMA17：电机座、皮带传动和固件一起改</h3>
+<h4>背景</h4>
+<p>OpenAstroTracker（OAT）是开源的 3D 打印赤道仪（CAD 许可 CC BY-NC 4.0）。<code>input/oat_mk1_env.step</code> 是上游 MK1 整机装配（50° 纬度、2020 型材底座、万用相机座），已经去掉 DEC 电机座和 DEC 电机，其余零件都在，坐标是装配坐标（单位 mm）。</p>
+<p>DEC 轴现在用 28BYJ-48 加 ULN2003。电机座是上游 11 号件的 v8_low，见 <code>input/dec_motor_mount_v8_low.step</code>，坐标是这个零件自己的坐标系，到装配坐标的变换见下面的 <code>M_MOUNT</code>。座子用三颗 M3 固定在 RA 环（<code>11a_splitring_v6</code>）的法兰上：螺钉从环那一侧穿过，拧进座子上的底孔。电机轴上的皮带轮带动 GT2 皮带。皮带两端夹在 DEC 驱动盘（<code>u3_drivedisc_DEC_unimount_v3TI</code>）的缺口里，绕在盘上半径 90 的皮带面上。DEC 驱动盘、轴承座 <code>u2</code>、四个 L 形支架 <code>u1</code>、相机导轨（<code>2020_profil_300mm__3</code>）和两只 6001 轴承一起绕 DEC 轴转。环、杆（pole）和 DEC 电机座一起绕 RA 轴转，其余零件是底座。装配里 RA 侧的 NEMA 电机座（<code>22_RAmotor_mount_NEMA_down_v3</code>）和那台 NEMA 17 只当环境几何；固件里 RA 仍按 28BYJ-48 加 ULN2003 配置，不要改。</p>
+<p>固件在 <code>firmware/OpenAstroTracker/</code>，是上游 V1.8.18a（Arduino Mega 2560）。现在 RA、DEC 都配成 28BYJ-48 加 ULN2003。</p>
+<h4>要做的事</h4>
+<p>把 DEC 轴换成 0.9° 的 NEMA17，用 TMC2209 驱动（UART 模式）。RA 轴保持 28BYJ-48 加 ULN2003，不要动。</p>
+<ul>
+<li>机械：重新设计 DEC 电机座，可以另加支架。把电机、皮带轮、惰轮（可以不用）摆好。
+</li>
+<li>固件：改到 DEC 能用这台 NEMA17 正确工作。
+</li>
+</ul>
+<h4>外部条件（都是定的，不要改）</h4>
+<p>外购件的参数见 <code>docs/purchased_parts.txt</code>，电机图纸见 <code>docs/</code>。</p>
+<ul>
+<li>电机：LDO-42STH48-2504MAC。步距角 0.9°，额定电流 2.5 A/相。外形以 <code>input/nema17_0p9.step</code> 为准：前端面 z = 0，轴朝 +z，轴从端面伸出 22 mm。模型只许刚体摆放，不许改。
+</li>
+<li>驱动：TMC2209，UART 模式，接线按固件 <code>Configuration_pins.hpp</code> 里 Mega 2560 一节：DEC_STEP_PIN 23、DEC_DIR_PIN 25、DEC_EN_PIN 27，UART 接 Serial3，地址 0b01，检流电阻 0.11 Ω。接线不能改。
+</li>
+<li>皮带轮：必须用上游的 GT2 20 齿打印皮带轮 <code>input/gt2_20t_pulley.step</code>，孔 Ø5，装在电机轴上。z 0–7 是 Ø20 的法兰兼轮毂，齿段在 z 8.1–20，紧定螺钉孔在 z 2.52–5.48。
+</li>
+<li>皮带：GT2，节距 2 mm，宽 6 mm，总厚 1.52 mm（齿高 0.76 mm）。传动比按上游的模型算：DEC 轮周长 565.5 mm（2π×90），GT2 节距 2 mm。
+</li>
+<li>惰轮（可选，最多 4 个）：两只 F625ZZ 背靠背，即 <code>input/idler_2xF625ZZ.step</code>。外圈 Ø16、宽 8，两端法兰 Ø18×1，孔 Ø5。光面惰轮只压在皮带背面。惰轮的轴有两种做法：打印的销穿过惰轮孔（实心或空心都行，空心可以穿钢棒）；或者用 M5 螺钉当轴（螺钉不建模），螺钉穿过惰轮孔和打印件上的通孔，打印件在惰轮端面外 3 mm 以内要有螺钉落座的支承面。
+</li>
+<li>紧固件：M3 内六角（ISO 4762，头 Ø5.5、高 3.0），垫圈 ISO 7089（Ø7）；惰轮轴用的 M5 内六角（ISO 4762，头 Ø8.5）。环上三颗螺钉是 M3×12（上游装配说明），从环那一侧穿过 6.0 mm 厚的法兰，伸进座子 6.0 mm。
+</li>
+<li>公差：判名义几何，零间隙不干涉算合格，不加加工公差。
+</li>
+</ul>
+<h4>要求</h4>
+<ol>
+<li>电机落座：电机前端面贴在打印件上，至少 2 颗 M3 穿过打印件拧进电机的螺孔。孔要让螺钉穿得过去，螺钉头那一侧要有落座的地方和放头的空间。
+</li>
+<li>不干涉：电机、皮带轮、惰轮之间，以及它们和打印件之间互不干涉；所有新件和装配里的任何零件也不干涉。打印件之间可以重叠（按合并打印算）。
+</li>
+<li>固定在环上：环上的三个 M3 孔都要用上。座子要贴住环的法兰，每个孔对着座子上的底孔，底孔直径不小于 2.5、不大于 3.0，深度不小于螺钉的伸入量 6.0 mm。
+</li>
+<li>皮带轮在电机轴上：和轴同轴，紧定螺钉那一段落在轴上。
+</li>
+<li>皮带对齐：电机轴和惰轮轴都与 DEC 轴平行，偏差不超过 0.25°。6 mm 宽的皮带要能同时落在驱动盘的皮带面、皮带轮的齿段和每个惰轮的外圈上。
+</li>
+<li>皮带路径：皮带要包住皮带轮。皮带的直线段不能碰到任何零件。
+</li>
+<li>DEC 全行程：固件 GoTo 时 DEC 会在 ±180° 内转（RA 过 6 小时就做中天翻转，DEC 反向）。转动的 DEC 组转一整圈，都不能碰到新的电机座、电机、皮带轮和惰轮。
+</li>
+<li>RA 转动：RA 环转一整圈，新装的这些零件都不能碰到底座侧的零件。
+</li>
+<li>打印件要连成一体固定在环上，每个惰轮都装在轴上：打印的销，或者穿过打印件的 M5 螺钉（见外部条件）。
+</li>
+<li>固件能编译运行，也能为 Arduino Mega 2560 编译（见交付一节）。DEC 走 step/dir 接口，TMC2209 按上面的接线用 UART 设置好。
+</li>
+<li>固件里 DEC 每度的步数要和传动一致：按驱动实际用的细分算，误差不超过每度 1 微步。
+</li>
+<li>固件给 DEC 设了 RMS 电流，而且不超过电机的额定电流。
+</li>
+<li>RA 轴不变：电机、驱动、接线、皮带轮齿数和每度步数都和现在的固件一样，也不要给 RA 加 TMC 驱动。
+</li>
+</ol>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>做得更好的地方（不影响合格，影响加分）</h4>
+<ul>
+<li>小皮带轮上啮合的齿数越多越好。同步带的额定能力按至少 6 齿啮合给出，可以考虑用惰轮加大包角。
+</li>
+<li>皮带要能张紧：电机的中心距最好能调（滑槽或绕一颗螺钉摆动的弧槽），调节范围几毫米。
+</li>
+<li>固件里 DEC 每度步数最好不要因为取整丢精度。
+</li>
+<li>环螺钉的底孔最好比螺钉伸入量留些余量。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>交付</h4>
+<p>只改 <code>build.py</code>（可以另加自己的 .py 文件，<code>stepio.py</code> 是读写 STEP 的小工具，可以用），以及 <code>firmware/OpenAstroTracker/</code> 下的固件文件。</p>
+<p>判分时在沙箱里运行下面的命令。沙箱只能读工作区，不能联网，600 秒内要跑完。判分用 <code>python -I</code>，自己的模块要像现在的 <code>build.py</code> 那样把本目录加进 <code>sys.path</code>。</p>
+<pre class="md-code"><code>python build.py --outdir OUT</code></pre>
+<p>它要写出：</p>
+<div class="tablebox md-table"><table><thead><tr><th>文件</th><th>内容</th></tr></thead><tbody><tr><td><code>dec_parts.step</code></td><td>固定在 RA 环上的打印件（DEC 电机座和支架、打印的惰轮销等），实体，装配坐标</td></tr><tr><td><code>placement.json</code></td><td><code>{"motor": 4×4, "pulley": 4×4, "idlers": [4×4, ...]}</code>：行优先的刚体变换（mm），把 <code>input/nema17_0p9.step</code>、<code>input/gt2_20t_pulley.step</code>、<code>input/idler_2xF625ZZ.step</code> 从各自的坐标变到装配坐标；不用惰轮就给空表</td></tr></tbody></table></div>
+<p>固件判分时整个目录会在主机上编译运行（Arduino Mega 2560 的定义；<code>TimerInterrupt.*</code> 和 <code>ESP8266*</code> 这几个第三方文件由判分环境替换，不算交付）。判分通过 Meade 串口命令（<code>:Sd</code>、<code>:Sr</code>、<code>:MS</code> 等）下 GoTo，这套命令接口不要改。</p>
+<p>固件还要为板子编译一遍（只编译，不链接）：avr-gcc 7.3.0，ATmega2560，framework-arduino-avr 5.2.0，库用 AccelStepper 1.61.0、TMCStepper 0.7.3、LiquidCrystal 1.0.7 和框架自带的 SPI、EEPROM、Wire、SoftwareSerial；编译参数和 PlatformIO 的 <code>megaatmega2560</code> 一样，另加 <code>-Werror=overflow</code>，常量表达式的整数溢出算编译错误。板子上 int 是 16 位，long、double 是 32 位，没有 C++ 标准库（<code>&lt;cmath&gt;</code>、<code>&lt;vector&gt;</code> 这类头文件用不了），主机编译也按这个来。</p>
+<p>现在的 <code>build.py</code> 原样导出旧座，把 NEMA17 放在原来 28BYJ-48 的轴位上，只是演示输出格式，不合格。</p>
+<h4>坐标</h4>
+<ul>
+<li><code>M_MOUNT</code>：旧电机座零件坐标到装配坐标的变换（行优先），<code>build.py</code> 里有。零件坐标的 z 轴就是 DEC 轴方向，指向座子外侧。
+</li>
+<li>DEC 轴：过点 (106.198151, −107.991822, 248.237662)，方向 (0.905630567, 0.324854581, 0.272585359)。沿这个方向的坐标记为 t，t = 0 在驱动盘皮带面的外缘。皮带面在 t ∈ [−6.596, 0]，半径 90。在旧座的零件坐标里，DEC 轴在 (x, y) = (90.0, −6.0)，t = z + 3.0。
+</li>
+<li>RA 轴：过点 (0.239375, −142.143082, 211.748908)，方向 (0, −0.64278761, 0.766044443)。
+</li>
+<li>环上三个 M3 孔在法兰面上的中心（装配坐标）：(154.578, −176.544, 198.548)、(148.989, −167.400, 206.221)、(143.399, −158.256, 213.893)。孔轴朝座子的方向是 (0, −0.64278761, 0.766044443)，即零件坐标的 +y，三个孔在零件坐标 x = −7.0、6.18、19.36，z = 5。
+</li>
+</ul></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">easy</span><span class="sub">主会话 11-28 按 sandbox 实测定档（round sbx_tier1，外壳 11-27.17–.20，WSL2 Docker base-20261127，无提示改动以外的原题面；记录在 continuation_20261127/claude_trials/trial_runs.jsonl）。口径照 11-27 改档：Sonnet 一次过 → easy；Sonnet 挂、Opus 过 → mid；Opus 挂 → hard。 Sonnet 93.1 过，35 次调用（解题环境缺 PLATFORMIO_CORE_DIR，外壳 11-27.19 已修，Sonnet 照样过）。改前没有覆盖</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">16 项 / 6+4 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只改 build.py 和 firmware/OpenAstroTracker/；交付 dec_parts.step 与 placement.json 摆放电机、皮带轮、惰轮，RA 侧器件和固件配置保持原样。</p><h3>必过项（critical）</h3><p class="muted">16 项 critical：C0–C9 判交付和机械几何（试探、布尔、DEC/RA 整圈扫掠），F0–F5 判固件（主机桩下跑 Meade GoTo，avr-gcc 7.3.0 只为 ATmega2560 编译）。任一确定失败即 0 分。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0</td><td>交付 STEP 与摆放合法</td></tr><tr><td class="id">F0</td><td>固件主机可构建运行</td></tr><tr><td class="id">F1</td><td>DEC 走 step/dir、TMC2209 UART</td></tr><tr><td class="id">F2</td><td>DEC 每度步数对传动</td></tr><tr><td class="id">F3</td><td>DEC RMS 电流不超额定</td></tr><tr><td class="id">F4</td><td>RA 轴完全不变</td></tr><tr><td class="id">F5</td><td>ATmega2560 编译通过</td></tr><tr><td class="id">C1</td><td>电机落座且至少 2 颗 M3</td></tr><tr><td class="id">C2</td><td>静态不干涉</td></tr><tr><td class="id">C3</td><td>环上三孔全部固定</td></tr><tr><td class="id">C4</td><td>皮带轮在电机轴上</td></tr><tr><td class="id">C5</td><td>皮带共面且轴平行</td></tr><tr><td class="id">C6</td><td>皮带包住小轮、直线段不碰</td></tr><tr><td class="id">C9</td><td>打印件连成一体、惰轮有轴</td></tr><tr><td class="id">C7</td><td>DEC 整圈不碰</td></tr><tr><td class="id">C8</td><td>RA 整圈不碰</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础 6 项（CB02、CB03、CB06、CB07、CB09、FB01）；专项 4 项：S1 小轮啮合齿数 ≥6、S2 中心距可调 5.3 mm、S3 每度步数取整误差 0、S4 环螺钉底孔余量 8.0 mm。旧权重 5/4/3/2 只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">CB02</td><td>壁厚余量</td><td>OAT 是 3D 打印赤道仪，新件按 FDM 推荐壁厚</td></tr><tr><td class="id">CB03</td><td>悬垂与支撑</td><td>同上，按 FDM 判悬垂</td></tr><tr><td class="id">CB06</td><td>几何卫生</td><td>交付 dec_parts.step 实体，适用几何卫生。</td></tr><tr><td class="id">CB07</td><td>关键尺寸参数化</td><td>由 build.py 代码生成 STEP，属于代码 CAD。</td></tr><tr><td class="id">CB09</td><td>配合与运动间隙</td><td>打印件上有皮带轮/轴承/螺钉等配合件，且声明了 3D 打印工艺。</td></tr><tr><td class="id">FB01</td><td>新增编译警告</td><td>固件在主机和 ATmega2560（avr-gcc 7.3.0）各编一次</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">T1→S1</td><td>电机小皮带轮上的整齿啮合齿数，按 Gates 额定能力系数计分</td><td>≥6 个整齿（系数 1.0）</td><td>TEETH_FACTOR（Gates Light Power and Precision Drive Design Manual）</td></tr><tr><td class="id">T2→S2</td><td>电机中心距可调范围（滑槽或绕螺钉摆动），衡量皮带能否张紧</td><td>5.3 mm</td><td>ADJ_PREF（上游 v11 电机座的可调范围）；ADJ_STEP</td></tr><tr><td class="id">T3→S3</td><td>固件 DEC 每度步数的取整误差（微步/度）</td><td>0 微步/度（浮点，不取整）</td><td>SPD_PREF（上游 V1.8.64 改为浮点步数）；SPD_TOL</td></tr><tr><td class="id">T4→S4</td><td>环上三颗 M3 螺钉的底孔深度超出螺钉伸入量 6.0 mm 的余量</td><td>8.0 mm</td><td>RING_DEPTH_PREF（上游各版 DEC 座底孔均为 8.0）；RING_ENGAGE</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>两次可比：Sonnet sbx_tier1 过 93.1（35 次调用、1460 秒），跑时解题环境缺 PLATFORMIO_CORE_DIR，外壳 11-27.19 已修；DeepSeek dsc_oat_r1 过 90.216（106 次调用、5710 秒）。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Sonnet</b><br><span class="muted">sbx_tier1</span></td><td>2026-11-27</td><td><span class="chip good">通过</span></td><td>16/16</td><td>13.10/20</td><td>—</td></tr><tr><td><b>DeepSeek</b><br><span class="muted">dsc_oat_r1</span></td><td>2026-11-29</td><td><span class="chip good">通过</span></td><td>16/16</td><td>—</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Sonnet · sbx_tier1</b>：Sonnet，默认题面，35 次工具调用、1460 秒，必过 16/16、品味 13.1/20。环境缺 PLATFORMIO_CORE_DIR 时 Sonnet 照样过；外壳修好后重跑口径不变。</li><li><b>DeepSeek · dsc_oat_r1</b>：DeepSeek，106 次调用、93 步、5710 秒，必过 16/16，90.216 分。审计 clean。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>C9 惰轮支撑判法把对错弄反</b><span class="chip">判分器误判（已修）</span></div><p>旧版只看轴线延长 3 mm 内有没有打印件：孔里什么都没有、上方 0.6 mm 有块板的设计判过 94.24；空心打印销（上游 v11 的做法）和 M5 螺钉当轴（purchased_parts 明文允许）判 C9 挂 0 分。改成判惰轮孔里有没有轴或同轴螺钉座。</p><p class="src">证据：data/continuation_20261126/review_oat/CONFIRM.md 第 1 节 M1</p></li><li><div class="eh"><b>F4 只看 RA 步进器的接口号和引脚，RA 行为可以绕过去</b><span class="chip">判分器误判（已修）</span></div><p>把 RA 皮带轮齿数从 16 改成 20（每度步数变 25%），或把 RA_DRIVER_TYPE 改成 TMC2209_UART（每度步数乘 8），两种都过 F4、得 92.824。改成判 RA 每度步数和跟踪签名。</p><p class="src">证据：data/continuation_20261126/review_oat/CONFIRM.md 第 1 节 M2</p></li><li><div class="eh"><b>主机编译和 AVR 实际行为不一致，两个方向都错</b><span class="chip">环境问题（已修）</span></div><p>#include &lt;cmath&gt; 主机判过、avr-gcc 编不过；400 × 128 在 AVR 16 位 int 上溢出成 −14336，主机判过；板上合法的 EEPROM.put 在主机上挂 F0。补了 AVR 真编译门和接口面约束。</p><p class="src">证据：data/continuation_20261126/review_oat/CONFIRM.md 第 1 节 M4</p></li><li><div class="eh"><b>stdout/stderr 严格 UTF-8 解码，非 UTF-8 字节把“失败”变成“出错”</b><span class="chip">环境问题（已修）</span></div><p>build.py 或固件输出两个非 UTF-8 字节，整份结果记 error、不进分数。改成宽松解码，未预料异常记判分环境错误。</p><p class="src">证据：data/continuation_20261126/review_oat/CONFIRM.md 第 1 节 M3</p></li><li><div class="eh"><b>RING_ENGAGE 8.0 是裁量值，压在误拒参考解边上</b><span class="chip">判分器误判（已修）</span></div><p>环螺钉底孔深度改成可行区间 ≥6.0 mm，8.0 只当品味优选值，出处是上游各版 DEC 座的底孔深度。</p><p class="src">证据：data/continuation_20261126/review_oat/CONFIRM.md 第 1 节 M5</p></li><li><div class="eh"><b>T2 的 1 mm 步长太粗，上游 v11 自己都拿不满</b><span class="chip">判分器误判（已修）</span></div><p>中心距可调范围按 1 mm 网格量，上游 v11 的 5.3 mm 落在网格上拿不满；改细步长后上游先例能拿满。</p><p class="src">证据：data/continuation_20261126/review_oat/CONFIRM.md 第 1 节 M6</p></li><li><div class="eh"><b>Sonnet 试做时解题环境缺 PLATFORMIO_CORE_DIR</b><span class="chip">环境问题（已修）</span></div><p>外壳 11-27.19 修好，Sonnet 在该环境下仍过 93.1；这次成绩按已修环境的口径报。</p><p class="src">证据：data/hard_tasks_20261126/hp_oat_nema17/task.md 的 line_basis；data/continuation_20261127/claude_trials/trial_runs.jsonl</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>小皮带轮上啮合的齿数越多越好。同步带的额定能力按至少 6 齿啮合给出</blockquote><p>S1 的方向和 6 齿这个数一起给出。模型不用查 Gates 手册就能把目标定在 6 齿。</p></li><li><blockquote>皮带要能张紧：电机的中心距最好能调（滑槽或绕一颗螺钉摆动的弧槽），调节范围几毫米。</blockquote><p>S2 的做法（滑槽或绕螺钉摆动）和量级（几毫米）都写了，模型照做即可。</p></li><li><blockquote>固件里 DEC 每度步数最好不要因为取整丢精度。</blockquote><p>S3 的答案：用浮点。必过只要求 1 微步/度，这一句把满分做法点出来。</p></li><li><blockquote>环螺钉的底孔最好比螺钉伸入量留些余量。</blockquote><p>S4 的方向，配 upstream 8.0 mm 的优选值；模型不需要自己从装配余量判断。</p></li><li><blockquote>传动比按上游的模型算：DEC 轮周长 565.5 mm（2π×90），GT2 节距 2 mm。</blockquote><p>把 F2 的传动比公式和两个输入都写出来，模型只需代 0.9°、细分和小轮齿数，省掉从模型量轮径的一步。</p></li><li><blockquote>判分通过 Meade 串口命令（<code>:Sd</code>、<code>:Sr</code>、<code>:MS</code> 等）下 GoTo</blockquote><p>把固件判分的驱动方式和命令集写进题面。它降低了接口歧义，但也告诉模型判分只看这几个命令下的行为。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>转动的 DEC 组转一整圈</blockquote><p>第 7 条前半句说“固件 GoTo 时 DEC 会在 ±180° 内转”，后半句又要求转一整圈。实际要不要覆盖 ±180 以外的角度，两种口径并存。</p></li><li><blockquote>皮带路径：皮带要包住皮带轮。</blockquote><p>“包住”没定义是包角、啮合齿数还是皮带中线覆盖齿段。C6 量包角和啮合齿数，题面读者推不出边界。</p></li><li><blockquote>按驱动实际用的细分算，误差不超过每度 1 微步。</blockquote><p>固件可以在 GoTo 和跟踪时用不同细分，F2 只取两个 GoTo 目标同一细分下的值。以哪个模式为准、切换细分算不算错，题面没说。</p></li><li><blockquote>电机前端面贴在打印件上</blockquote><p>“贴”按零间隙算合格，但没说允许多大间隙或多少重叠仍算贴合；判分按名义几何和接触容差，读者只能猜。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把传动比、DEC 轴几何、环孔坐标、舵机接线、固件接口、编译参数和四条品味方向都写全了。对可复现判分是好事；对能力区分，模型主要在布置皮带和改固件，而不是自己从上游模型和手册推传动与张紧。建议把 565.5/2 mm、6 齿和 5.3 mm 移到 materials。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，4 条覆盖全部 4 项专项。标记合规，strip 后是无提示版；有提示版下 S1–S4 基本照做。</p><p><b>建议保留</b></p><ul><li>外部条件里的电机、皮带轮、惰轮、紧固件和公差：判分按这些名义值，必须写。</li><li>第 13 条 RA 不动和第 10 条固件编译：题目边界，保留。</li><li>第 7、8 条整圈扫掠：容易被忽略的真实约束，保留。</li></ul><p><b>建议删改</b></p><ul><li>“小皮带轮上啮合的齿数越多越好。同步带的额定能力按至少 6 齿啮合给出” → 只在 strip 版外保留，题面写“尽量加大包角”。</li><li>“皮带要能张紧：电机的中心距最好能调（滑槽或绕一颗螺钉摆动的弧槽），调节范围几毫米。” → 改成“皮带要能张紧”，不写做法和量级。</li><li>“固件里 DEC 每度步数最好不要因为取整丢精度。” → 改成“每度步数要和传动一致”，必过已写 1 微步。</li><li>“环螺钉的底孔最好比螺钉伸入量留些余量。” → 只在 strip 版外保留。</li><li>“传动比按上游的模型算：DEC 轮周长 565.5 mm（2π×90），GT2 节距 2 mm。” → 移到 materials，题面只说“传动比按驱动盘和皮带轮算”。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/hard_tasks_20261126/hp_oat_nema17/task.md</span><span>data/hard_tasks_20261126/hp_oat_nema17/status.json</span><span>data/hard_tasks_20261126/hp_oat_nema17/checks/results_20261127/reference.json</span><span>data/continuation_20261126/review_oat/CONFIRM.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span>data/continuation_20261128/ds_probe_calib/results.jsonl</span><span><a href="https://github.com/OpenAstroTech/OpenAstroTracker">https://github.com/OpenAstroTech/OpenAstroTracker</a></span></div></section>
+<nav class="pager"><a href="hp_oas_devkit_fit.html"><span class="eyebrow">上一个</span><span>OAS v0.51 整机装配：模块插到底、不互顶</span></a><a href="hp_openhand_v3.html"><span class="eyebrow">下一个</span><span>OpenHand v3 定稿后把 CubeMX 工程跟上</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

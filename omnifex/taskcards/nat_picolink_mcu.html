@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>pico-link 的 RP2350B 区补全（25 件） · pico-link 主板（coroiu/pico-link-hw）</title>
+<meta name="description" content="pico-link 的 RP2350B 区补全（25 件）">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>nat_picolink_mcu</span></div>
+  <div class="eyebrow">题卡 · nat_picolink_mcu</div>
+  <h1>pico-link 主板：RP2350B 区（U101 及 24 个件）</h1>
+  <p class="lead">pico-link 主板（coroiu/pico-link-hw）</p>
+  <div class="chips"><span class="chip bad">档位：hard</span><span class="chip">PCB 专项（T5 改需求）</span><span class="chip">域：PCB</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 pico-link 掌机主板，双层、约 122.5 × 50 mm，板厚 1.6 mm，正反两面都有件，工程自带 5 条自定义 DRC 规则。板上有 RP2350B、QSPI 闪存、PSRAM、ESP32 模块、USB-C 座、显示屏接口和背光升压。U101 RP2350B 和周围 24 个件被挪到板框右侧外面，原走线、过孔和区内禁布区删除；要求把 25 个件摆回板内、按原理图补齐网络，交付改好的 .kicad_pcb。</p><p>难点是 QFN-80、0.4 mm 脚距的扇出和边界线头：区域外保留线头在离空区 3 mm 处截断，每条线头必须接回对应焊盘，末端悬空就算没连通；U101 下排出线顺序、晶振组和 +3V3 主干互相挤，Opus 两次都在收尾时差几处，说明摆位和扇出要一起规划。</p><p>判分 9 项 critical，覆盖加载、器件、网表、连通、DRC、规则、courtyard、保留项和在板内；一项不过即 0。基础品味 14 项、专项 1 项（晶振、VCAP、串阻贴近），按 11-30 每项 1 分。参考解 99.13，必过全过，档位 hard：两次 Opus 试做都挂 C3，DS 复判 r1 属收尾型，第二次补跑仍差 7 处。参考解的基础分扣在 PB05 丝印，专项没有可评内容。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/native_completion_20261129/picolink_mcu/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>pico-link 主板：RP2350B 区的布局丢了，按原理图补完</h3>
+<h4>1. 背景</h4>
+<p>这是 pico-link 掌机的主板，双层，约 122.5 × 50 mm，板厚 1.6 mm，正反两面都有件。板上有 RP2350B 单片机 U101、16 MB QSPI 闪存 U102、8 MB PSRAM U103、ESP32 蓝牙模块 U201、USB-C 座 J401、显示屏接口 J501、背光升压 U501、一组按键和稳压电路。正反两面都有 GND 铺铜。</p>
+<p>工作区：</p>
+<ul>
+<li><code>board/pico-link-hw.kicad_pcb</code>、<code>board/pico-link-hw.kicad_pro</code>：KiCad 10 工程。
+</li>
+<li><code>board/pico-link-hw.kicad_dru</code>：工程自带的自定义 DRC 规则（5 条，原文件里的注释行已去掉）。
+</li>
+<li><code>docs/schematic.pdf</code>：原理图（7 页，用 KiCad 10.0.7 从工程原理图导出）。
+</li>
+</ul>
+<h4>2. 问题</h4>
+<p>一次误操作把 RP2350B 单片机区的布局清掉了：U101 和它周围的 24 个件被挪到了板框右侧外面，原来连它们的走线、过孔，以及这块区域里为这些件画的禁布区（keep-out）也删了。元件、封装、网络都还在，飞线能看到。板上其余部分都是好的。</p>
+<p>请把这 25 个件摆回板内，按原理图把线补齐，交付改好的 <code>board/pico-link-hw.kicad_pcb</code>。</p>
+<p>要补的件（括号里是它们原来所在的面；可以换面）：</p>
+<ul>
+<li>U101 RP2350B（QFN-80，10 × 10 mm，0.4 mm 脚距，3.4 mm 散热焊盘带散热过孔；正面）
+</li>
+<li>L101 3.3 µH 电感（片上稳压器的 VREG_LX 电感；正面）
+</li>
+<li>Y101 12 MHz 晶振 ABM8-272-T3（3.2 × 2.5 mm；正面）
+</li>
+<li>电容 C106、C107、C108、C109、C110、C111、C112、C113、C114、C115、C116、C117 100 nF，C103、C104、C105、C118 4.7 µF，C101、C102 15 pF（0402，正面）
+</li>
+<li>电阻 R101 1 k、R104 33 Ω（0402，正面），R106、R107 27 Ω（0402，背面）
+</li>
+</ul>
+<p>从区域外连进来的线，完全落在空出来的区域 3 mm 以外的线段都还保留着，末端悬空（起点 DRC 的 25 条走线悬空警告就是这些线头）；要把它们接到对应的焊盘上。交付时哪条线头的末端还悬空，就算没连通（即使这个网络从别处接通了）。跨进这 3 mm 范围的那一整段，以及区域里只为这些件服务的走线（包括 U101 下面的 <code>+3V3</code> 走线）都删了。下面这些网络删掉的线较长，连到这些保留件的线要重新走：</p>
+<ul>
+<li><code>ESP32_FLASH_TXD0</code>：TP203、U201；<code>ESP32_FLASH_RXD0</code>：TP204、U201；<code>ESP32_EN</code>：C203、R201、TP205、U201
+</li>
+<li><code>ESP32_HCI_RTS</code>、<code>ESP32_HCI_RXD</code>、<code>ESP32_HCI_TXD</code>、<code>ESP32_HCI_CTS</code>：U201
+</li>
+<li><code>GPIO24</code>：R305、SW305；<code>GPIO25</code>：R306、SW306；<code>GPIO26</code>：R307、SW307；<code>GPIO27</code>：R308、SW308；<code>GPIO41_ADC1</code>：R404
+</li>
+<li><code>GPIO34</code>：U501；<code>GPIO29</code>–<code>GPIO33</code>：J501
+</li>
+<li><code>SWCLK</code>、<code>SWD</code>：J101
+</li>
+<li><code>USB_DP</code>、<code>USB_DM</code>：J401、U401
+</li>
+<li><code>/RP2350B + Memory/PSRAM_CS</code>：R105、U103；<code>/RP2350B + Memory/QSPI_SS</code>：R102、U102；<code>/RP2350B + Memory/QSPI_SD2</code>：U102、U103；<code>/RP2350B + Memory/RUN</code>：R103
+</li>
+<li><code>+3V3</code>：区域外多处（C119、C120、C121、R105、U102、U103、U201、J501 等）；R105 的 <code>+3V3</code> 脚现在孤立，原来经过这块区域接到主干，要接回去
+</li>
+</ul>
+<h4>3. 要求</h4>
+<ol>
+<li>电路不变：不加件、不删件、不换封装、不改焊盘、不改值；所有焊盘的连接关系和原理图一致；全部连通，没有飞线。起点板 DRC 报的未连接项（飞线）都要接上，包括两头都是保留件、保留走线或铺铜的那些。
+</li>
+<li>不动板上已有的东西：上面 25 个件以外的元件不挪、不转、不换面；已有的走线、过孔、铺铜（连同它的设置：焊盘连接方式、花焊盘间隙和辐条、孤岛处理、填充方式、间距、最小宽度、优先级）、禁布区、板框都保持原样（可以在已有走线上接新线）。区域里删掉的禁布区可以自己重画，判分不看新画的禁布区。
+</li>
+<li>DRC 按工程自带的规则判（板子文件和 <code>.kicad_pro</code> 里现在的设置：最小线宽 0.127 mm、最小间距 0.127 mm；Default 网络类间距 0.15 mm、线宽 0.2 mm、过孔 0.6/0.3 mm；Supply 网络类（<code>+5V</code>）线宽 0.8 mm；最小过孔 0.45 mm、最小钻孔 0.2 mm、最小环宽 0.1 mm；铜到板边 0.3 mm，孔到铜 0.2 mm，孔到孔 0.25 mm；另加 <code>.kicad_dru</code> 里的 5 条自定义规则）。你交付板子里的规则和网络类不能改小，也不要给焊盘、封装加局部间距或阻焊覆盖；判分时用的是题包里冻结的工程和规则文件，你改 <code>.kicad_pro</code>、<code>.kicad_dru</code> 不起作用。检查项的严重程度按 KiCad 10 默认值。除了未连接项，板上已有的 DRC 问题（间距、阻焊桥、丝印等）不算你的，新放的件和新加的铜不能带 DRC 错误。
+</li>
+<li>件不能叠在一起：新放的件的焊盘和本体（封装 Fab 层的外框；没有 Fab 外框的贴片件按焊盘的外包框算）不能和同一面任何别的件的焊盘或本体相交，同网络的焊盘也不行。 Courtyard：板上留下的件之间没有 courtyard 重叠，新放的件和板上大件（5 个焊盘以上）也不能重叠。唯一的例外：U101 的 courtyard 方框包住四排引脚，小件伸进方框的四个角，只要自己的 courtyard 不压到 U101 的焊盘和本体，正着放最深可到 0.52 mm，转 45° 放最深可到 1.04 mm。两个小件（4 个焊盘以内）之间 courtyard 重叠不判错，但会扣品味分。
+</li>
+<li>新放的件全部在板框内，焊盘和 courtyard 都不出板。
+</li>
+</ol>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>4. 做得好的方向</h4>
+<ul>
+<li>U101 的每个电源脚（<code>+3V3</code> 的 IOVDD 等脚、<code>+1V1</code> 的 DVDD 脚、VREG_AVDD）旁边都有一颗去耦电容贴着，连线短；VREG_VIN（64 脚）的 4.7 µF 输入电容贴着脚放；
+</li>
+<li>线走 45° 和 90°，不走锯齿；
+</li>
+<li>少打过孔；
+</li>
+<li><code>+3V3</code>、<code>+1V1</code> 这样的电源线不比板上已有的同一条线细；
+</li>
+<li>件之间留开，不压 courtyard。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>5. 交付</h4>
+<p>改好的 <code>board/pico-link-hw.kicad_pcb</code>，放在原位置。只判这一个文件。</p></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">hard</span><span class="sub">主会话 11-29：原生板补全 r2（判分器 .10，无提示版）。Opus 两次都挂 C3（r1 差 4 处、r2 差 7 处，都是 U101 下排出线顺序收不了尾），DS 复判 r1 near/genuine/收尾型，r2 补跑仍挂 → 按 PROBE_FIRST 11-29 定 hard。r2 短复核 continuation_20261129/review_native_r2/</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">9 项 / 14+1 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只判 PCB：25 个补全件的摆位、跨区走线和保留线头连接；保留件、既有铜、铺铜设置、禁布区和板框不动，原理图不交不判。</p><h3>必过项（critical）</h3><p class="muted">9 项全部 critical（C0–C8），对应题面第 3–5 条；C3 还查起点悬空的保留线头在交付时是否仍悬空。判分只读 .kicad_pcb，用冻结的 .kicad_pro 和 .kicad_dru 重灌铜后跑 pcbnew 与 kicad-cli DRC。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0_inputs</td><td>板完整加载、DRC 跑完</td></tr><tr><td class="id">C1_parts</td><td>器件、封装、值、焊盘不变</td></tr><tr><td class="id">C2_netlist</td><td>焊盘网表与起点一致</td></tr><tr><td class="id">C3_connected</td><td>未连接项不超起点、线头不悬空</td></tr><tr><td class="id">C4_drc</td><td>新件新铜无 DRC 错误</td></tr><tr><td class="id">C5_rules</td><td>规则、网络类、禁布区不改小</td></tr><tr><td class="id">C6_courtyards</td><td>补全件焊盘本体不相交、courtyard 合规</td></tr><tr><td class="id">C7_kept</td><td>保留件、铜、铺铜、禁布区、板框不变</td></tr><tr><td class="id">C8_on_board</td><td>补全件与铜都在板内</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项来自 tools/taste/pcb_basic.py，本题适用 14 项（PB06/10/12/15/17/19/20/21 不适用；两层板、无 ERC、无平面层、无泪滴、不加器件，PB21 并入专项 S1）。专项 1 项 S1（晶振、VCAP、串阻贴近），判手册要求贴近的网半周长。旧 W 权重只作历史；参考解报告里专项显示“无可评内容”，计划仍列 1 项。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">PB01</td><td>PB01</td><td>要补布线</td></tr><tr><td class="id">PB02</td><td>PB02</td><td>要补布线</td></tr><tr><td class="id">PB03</td><td>PB03</td><td>要补布线</td></tr><tr><td class="id">PB04</td><td>PB04</td><td>要补布线</td></tr><tr><td class="id">PB05</td><td>PB05</td><td>摆件会带着丝印走</td></tr><tr><td class="id">PB07</td><td>PB07</td><td>要打过孔</td></tr><tr><td class="id">PB08</td><td>PB08</td><td>要打过孔</td></tr><tr><td class="id">PB09</td><td>PB09</td><td>要补布线</td></tr><tr><td class="id">PB11</td><td>PB11</td><td>要打过孔</td></tr><tr><td class="id">PB13</td><td>PB13</td><td>新铜</td></tr><tr><td class="id">PB14</td><td>PB14</td><td>有电源轨进子系统（task.json power_nets、w7_pref）</td></tr><tr><td class="id">PB16</td><td>PB16</td><td>要摆去耦/定时电容</td></tr><tr><td class="id">PB18</td><td>PB18</td><td>要补布线</td></tr><tr><td class="id">PB22</td><td>PB22</td><td>要摆件</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W1_compact→S1</td><td>晶振、VCAP、串阻贴近</td><td>上限 = 同板保留件同脚数中位</td><td>task.json w1、THRESHOLD_SOURCES W1</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>两次可比的 Opus 试做：r1 差 4 处、r2 差 7 处，都挂 C3。DS 复判 r1 near/genuine/收尾型，r2 补跑仍挂，按 PROBE_FIRST 11-29 定 hard。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Opus</b><br><span class="muted">native_completion</span></td><td></td><td><span class="chip bad">未过</span></td><td>—</td><td>—</td><td>—</td></tr><tr><td><b>Opus</b><br><span class="muted">native_completion_r2</span></td><td></td><td><span class="chip bad">未过</span></td><td>8/9</td><td>—</td><td>C3_connected</td></tr></tbody></table></div><ul class="notes"><li><b>Opus · native_completion</b>：Opus r1，111 次工具调用、约 4.0 小时，交卷剩 4 处未连；底边 33–36 脚扇出太挤，晶振组挡住通道。</li><li><b>Opus · native_completion_r2</b>：Opus r2（.10 判分器、无提示版），118 次调用、9531 秒，剩 7 处未连（+3V3 两组、GPIO27/SWCLK/SWD 线头、GPIO33 过孔、GPIO28），自报与判分一致。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>Opus 两次都挂 C3，卡在 U101 下排出线顺序</b><span class="chip">模型能力（收尾与扇出）</span></div><p>r1 交卷剩 4 处，r2 剩 7 处；r2 是 +3V3 两组、GPIO27/SWCLK/SWD 线头悬空、GPIO33 过孔、GPIO28，都是布局和出线顺序没有一起规划。</p><p class="src">证据：data/continuation_20261127/claude_trials/trial_runs.jsonl；data/continuation_20261129/review_native/REPORT.md（picolink_mcu）</p></li><li><div class="eh"><b>5 段 +3V3 保留线端点落在 U101 的原焊盘上</b><span class="chip">题包问题（已修）</span></div><p>这 5 段是 R105:1 通到 +3V3 主体的唯一铜，端点是 U101 第 76、5 脚和 C114、C106 第 1 脚的原焊盘中心；它们固定了 U101 原位和朝向，还挡住挪位。现行起点删掉这 5 段，题面把 R105 的 +3V3 脚列为要接回。</p><p class="src">证据：data/continuation_20261129/review_native/REPORT.md（picolink_mcu M1）</p></li><li><div class="eh"><b>题面要求把保留线头接到焊盘，判分器原来不查</b><span class="chip">判分器误判（已修）</span></div><p>C3 原来只看焊盘连通：线头悬空、网络从别处接通就不报。.10 起起点悬空、交付仍悬空的保留线头记 C3 挂，题面补了“悬空就算没连通”，两边对齐。</p><p class="src">证据：data/continuation_20261129/review_native/REPORT.md（picolink_mcu M2）；checks/check.py 2026-11-29.10 条目</p></li><li><div class="eh"><b>W1 在这块板上测不出差别</b><span class="chip">判分器误判（记录）</span></div><p>保留部分只有 9 条多焊盘网络、没有 2 焊盘网络，2 焊盘上限 37.035 mm 是这 9 条的混合中位数；零件停在板外时起点也过，Opus 与参考解都是 1.0。</p><p class="src">证据：data/continuation_20261129/review_native/REPORT.md（picolink_mcu S1）</p></li><li><div class="eh"><b>自定义规则名 rule_4 点名 VREG_LX、C103/C104</b><span class="chip">题包问题（泄露，未改）</span></div><p>注释已去掉，规则名仍在；它说明 LX 可以从这两颗电容的焊盘之间以 0.12 mm 通过，等于提示原板这一段的摆法。status.json 的已知限制也记了这一条。</p><p class="src">证据：data/native_completion_20261129/picolink_mcu/status.json（known_limitations）；review_native REPORT（picolink_mcu S3）</p></li><li><div class="eh"><b>参考解 99.13，没有满分</b><span class="chip">参考解/品味（不是模型错误）</span></div><p>基础品味 13.39/14（PB05 丝印 0.42 最低），专项无可评内容。按 11-30 规则参考解不拿满分可以接受。</p><p class="src">证据：data/native_completion_20261129/picolink_mcu/checks/results_20261130/ref_original.json</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>交付时哪条线头的末端还悬空，就算没连通（即使这个网络从别处接通了）。</blockquote><p>把 C3 的判定口径直接写出来：不只看网络通不通，还看线头。作为需求可以写“线头必须接到焊盘”，不必解释“从别处接通也算没连通”。</p></li><li><blockquote>区域里只为这些件服务的走线（包括 U101 下面的 <code>+3V3</code> 走线）都删了。</blockquote><p>点名 U101 下面原来有 +3V3 走线，等于告诉模型原板在这个位置有一条主干；修完 M1 后这句仍保留。</p></li><li><blockquote>正着放最深可到 0.52 mm，转 45° 放最深可到 1.04 mm。</blockquote><p>给出 U101 芯片角 courtyard 扫描上限，模型不必自己量能伸多深。</p></li><li><blockquote>U101 的每个电源脚（<code>+3V3</code> 的 IOVDD 等脚、<code>+1V1</code> 的 DVDD 脚</blockquote><p>把 W8/S1 的做法和 +3V3、+1V1 两个电源域写出来；虽然没列具体脚号，仍省掉“哪些脚要就近去耦”的归纳。</p></li><li><blockquote>下面这些网络删掉的线较长，连到这些保留件的线要重新走：</blockquote><p>把需要跨区重走的网络整表列出，省掉从飞线里找断点的排查。</p></li><li><blockquote>R105 的 <code>+3V3</code> 脚现在孤立，原来经过这块区域接到主干，要接回去</blockquote><p>把 M1 修完后的一处关键连接直接点名，模型不必追 R105 的 +3V3 脚为什么孤立。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote><code>+3V3</code>、<code>+1V1</code> 这样的电源线不比板上已有的同一条线细；</blockquote><p>“已有的同一条线”没有指定取哪一段、按最小还是中位；W7 用网络类/保留线宽算，读者无法从题面复现同一边界。</p></li><li><blockquote>区域里只为这些件服务的走线（包括 U101 下面的 <code>+3V3</code> 走线）都删了。</blockquote><p>既然 +3V3 走线删了，R105 的 +3V3 脚又“现在孤立”，读者会问这块区域里到底还留了哪些 +3V3 铜；题面没有列出保留线头的具体位置。</p></li><li><blockquote>板上留下的件之间没有 courtyard 重叠，新放的件和板上大件（5 个焊盘以上）也不能重叠。</blockquote><p>接着又给 U101 四角例外，且“两个小件之间重叠不判错”；U101 算大件还是小件、四角伸入算不算重叠，要读完例外才能确定。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把 25 个件、几十条网络、3 mm 截断规则、DRC 全部数值、courtyard 例外和品味方向都写全了，模型主要在“摆位 + 收尾 + 补线”。对可复现判分是好事，对能力区分偏弱。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，第 4 节 5 条覆盖 PB16（电源脚去耦）、PB03（45°/90°）、PB02（少过孔）、PB14（电源线宽）、PB22（courtyard）；strip 后能得到无提示版，11-29 短复核用它做过定档复跑。</p><p><b>建议保留</b></p><ul><li>第 2 节的 3 mm 截断和“保留线头必须接回”：这是本题的核心约束，保留。</li><li>第 3 条 DRC 数值和“起点已有 DRC 问题不算你的”：判分边界，必须写。</li><li>第 4 条 U101 四角例外和两个小件不判错：这是位置约束的可执行口径，保留。</li></ul><p><b>建议删改</b></p><ul><li>“交付时哪条线头的末端还悬空，就算没连通（即使这个网络从别处接通了）。” → 改成“保留线头必须接到对应焊盘”，判定细节移进判分器说明。</li><li>“区域里只为这些件服务的走线（包括 U101 下面的 <code>+3V3</code> 走线）都删了。” → 删掉括号里的位置，只写“区域里为这些件服务的走线已删”。</li><li>“正着放最深可到 0.52 mm，转 45° 放最深可到 1.04 mm。” → 只留“小件可伸进 U101 courtyard 四角，不压焊盘和本体”。</li><li>“R105 的 <code>+3V3</code> 脚现在孤立，原来经过这块区域接到主干，要接回去” → 改成“R105 的 +3V3 要接回主干”，不解释原来怎么走。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/native_completion_20261129/picolink_mcu/task.md</span><span>data/native_completion_20261129/picolink_mcu/status.json</span><span>data/native_completion_20261129/picolink_mcu/checks/results_20261130/ref_original.json</span><span>data/continuation_20261129/review_native/REPORT.md</span><span>data/continuation_20261129/review_native_r2/REPORT.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span>data/native_completion_20261129/specs/task_nohint_picolink_mcu_r2.md</span><span><a href="https://github.com/coroiu/pico-link-hw">https://github.com/coroiu/pico-link-hw</a></span></div></section>
+<nav class="pager"><a href="hp_oddball_dual_sensor.html"><span class="eyebrow">上一个</span><span>oddball 拇指轨迹球：ADNS 与 PMW3360</span></a><a href="cp_alkaid_ra_gearbox_mount.html"><span class="eyebrow">下一个</span><span>AlkaidMount RA 箱：重做谐波减速器固定板</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

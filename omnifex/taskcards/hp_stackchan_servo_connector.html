@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>stack-chan 底板适配 XL330 新外壳 · stack-chan 桌面机器人舵机底板（stack-chan/stack-chan）</title>
+<meta name="description" content="stack-chan 底板适配 XL330 新外壳">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>hp_stackchan_servo_connector</span></div>
+  <div class="eyebrow">题卡 · hp_stackchan_servo_connector</div>
+  <h1>stack-chan 舵机底板适配新外壳（XL330 版）：舵机插座换 JST EH 挪到板边避开支架、电源开关对准 shell 开关孔、重新布线</h1>
+  <p class="lead">stack-chan 桌面机器人舵机底板（stack-chan/stack-chan）</p>
+  <div class="chips"><span class="chip warn">档位：mid</span><span class="chip">板壳联动（T5 改需求）</span><span class="chip">域：联合</span><span class="chip">耦合：case_forces_board</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 stack-chan 桌面机器人的 m5-pantilt 舵机底板：板经 J1 插在 M5Stack 主机底部，两个舵机插座 J2、J3 朝上。新外壳只配 ROBOTIS XL330，舵机用支架夹住后从 shell 后面滑入，底板用四颗 M2 自攻螺丝拧在 shell 的螺柱上。现在插座会撞支架，电源开关也够不着 shell 侧壁的开关孔，要求改板装进新外壳。</p><p>难点是壳逼板：J2/J3 要换成 JST B3B-EH-A 立式并挪到板边，插头要能沿竖直方向插入拔出、两个同时插着；SW1 拨杆整个行程都要伸进开关孔；板上任何元件在装配姿态和 −20° 到 +7° 点头时都不能碰支架、horn 和 shell。板框、四个安装孔和 J1 不能动，J4 可删可留，DRC 不能比起点差。</p><p>判分 11 项 critical：交付加载、机械接口、器件范围、带线插座在 F 面、电路、DRC、支架与壳、插拔扫掠、开关孔、器件本体、俯仰扫掠，一项不过即 0。品味分基础 15 项加专项 3 项；参考解 100。Sonnet 首轮挂四项，Opus 两次都过，r2 补了 C9–C11。题面 r2 明确带线插座必须在 F 面。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/hard_tasks_20261126/hp_stackchan_servo_connector/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>stack-chan 底板适配新外壳（XL330 舵机版）</h3>
+<p>stack-chan 是一个桌面机器人：M5Stack 主机当脸，下面两个舵机负责摇头和点头。工作区里是两样东西：</p>
+<ul>
+<li><code>schematics/m5-pantilt/</code>：现在的舵机底板（KiCad 5 格式的工程，用 KiCad 10 打开即可）。底板通过 J1 插在 M5Stack 主机底部，B 面朝主机，F 面朝舵机。
+</li>
+<li><code>case/v2/</code>：正在做的新外壳，STEP 格式。这一版只配 ROBOTIS XL330（DYNAMIXEL 串口舵机）。装法见 <code>materials/case_assembly_ja.txt</code>（上游的组装说明，日文）：两个舵机用 <code>bracket_XL330_f</code>、<code>bracket_XL330_b</code> 夹在一起，<code>horn</code> 从后面滑进 <code>shell</code>，底板用 4 颗 M2×4 自攻螺丝穿过板上的 M2 孔拧进 shell 的四个螺柱。
+</li>
+</ul>
+<p>现在的问题：把这块板装进新外壳，舵机插座会撞到舵机支架，电源开关也够不着 shell 侧壁上的开关孔。请改板，让它装得进新外壳、能用。</p>
+<h4>要求</h4>
+<ol>
+<li>板框、四个安装孔（Hole1 到 Hole4）和 M5Stack 总线插座 J1 不动：外壳是按安装孔装的，主机是经 J1 插上的。
+</li>
+<li>两个舵机插座 J2、J3 换成 JST B3B-EH-A 立式（KiCad 10 标准库 <code>Connector_JST:JST_EH_B3B-EH-A_1x03_P2.50mm_Vertical</code>），能直接插 XL330 自带的 EHR-03 线。引脚按 XL330 手册（<code>materials/XL330_connector.txt</code>）：1 脚 GND，2 脚 +5V（舵机电源），3 脚信号。J2 的信号脚接原 J2 的信号网络，J3 接原 J3 的。位号仍用 J2、J3。所有接线的插座（J2、J3、J5、J6、J7，保留 J4 时也算）都装在 F 面：B 面贴着 M5Stack 主机（CoreS3 文档 https://docs.m5stack.com/en/core/CoreS3 ："Main unit (CoreS3): 54.0 × 54.0 × 15.5mm"，主机盖住整块板），插头没有空间。
+</li>
+<li>在装配姿态下（头部水平、舵机在中位，即支架竖直、与 shell 正对），板上任何元件都不碰支架、horn 和 shell；只有一个例外：顶边的两个横插座 J4、J6 原本就伸进了 shell 顶壁，这次可以不处理，但重叠不能比现在多。 头部点头时也不能碰：在固件 tilt 角 −20° 到 +7° 之间（固件 <code>dynamixel-driver.ts</code> 的限位是 −30° 到 +10°，这里只要求这一段），转动的 <code>bracket_XL330_f</code> 不碰新加或挪动过的器件、不碰板子，也不碰插着的 EHR-03 插头（插合后高 8.1 mm）；位置、角度、面都和现在一样的器件不在此列。转轴是 horn 的毂轴，平行于板的 x 轴，在 F 面上方 16.2 mm、KiCad 坐标 y = 70.45 mm 处；正角时支架靠板下边（y 大的一侧）的部分朝板靠近，负角时转轴另一侧朝板靠近。 板上元件之间的本体也不能重叠：按 KiCad 10 标准库的 3D 模型判，改小 courtyard 不算数；起点板上本来就有的重叠不追究，但不能更多。
+</li>
+<li>舵机插头要能插拔：EHR-03 插头沿竖直方向插入、拔出的整段行程不能碰外壳任何零件和板上其他元件（尺寸按 <code>materials/JST_EH_catalog_eEH.pdf</code>：插头外形用 EHR-3 的尺寸，插合后高 8.1 mm，再往上拔到 Type A 插针（3.3 mm）全部脱开为止），两个插头要能同时插着。
+</li>
+<li>电源开关 SW1 要从 shell 侧壁的开关孔拨得到：拨杆在整个拨动行程内都要伸进开关孔，且不碰外壳。
+</li>
+<li>电路功能不变。除 J2、J3 换型外，所有元件保留，封装和值不变，连接关系不变（网络名可以改）。J4（PortC，UART 口）和串口舵机总线共用 TXD2/RXD2，新外壳只配串口舵机，J4 可以删掉，也可以留着。不要新增其他带焊盘的器件。
+</li>
+<li>走线要重新连好。DRC 以起点板在 KiCad 10 里重新灌铜后的结果为基准（起点 J2、J3 上的错误不算在基准里，这两个插座要换掉）：不新增 error 级违规，未连接为 0。不要用本地间距覆盖、改规则或排除项来放行。交付前重新灌铜。
+</li>
+</ol>
+<h4>外部条件</h4>
+<ul>
+<li>按名义几何判断，不计加工和装配误差；零间隙、贴面不重叠算不干涉。
+</li>
+<li>元件外形按 KiCad 10 标准库的 3D 模型；SW1（C&amp;K OS102011MA1QN1，KiCad 10 里改名为 <code>Button_Switch_THT:SW_Slide_SPDT_Angled_CK_OS102011MA1Q</code>，两个名字都可以用）是拨两档的单刀双掷开关。
+</li>
+<li>声明的器件范围：起点板上的全部元件（J4 可删），加上两个 B3B-EH-A 立式插座。范围外的器件一律不认。
+</li>
+</ul>
+<h4>交付</h4>
+<p>修改后的 <code>schematics/m5-pantilt/m5-pantilt.kicad_pcb</code>（用 KiCad 10 保存）。原理图不判，可以不改。</p>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>做得更好的地方（不影响及格）</h4>
+<ul>
+<li>舵机电源的 100 µF 大电容（C1 到 C4）跟着插座走，离插座 +5V 脚不要比原来远。
+</li>
+<li>板上标注插座、开关的丝印文字跟着它们走；删了 J4 的话，它的丝印标注一起删。
+</li>
+<li>+5V 走线不要比原来最细的 +5V 线还细。
+</li>
+<li>两个舵机插座同向、排成一列。
+</li>
+<li>开关拨杆一直伸到 shell 的外表面，手指能直接拨到。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">mid</span><span class="sub">qly 11-27："这一批确实不能当难题了，大家都能通过算什么难题"。按 11-27 实测改档（difficulty_postmortem/per_task.json，Opus 9/10、Sonnet 中档 6/6、难题 5/8）。改前：（无覆盖，自动推断）</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">11 项 / 15+3 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只交 m5-pantilt.kicad_pcb；J2/J3 换 B3B-EH-A 立式并挪位、SW1 对准开关孔、重新走线灌铜；板框、四孔、J1 和外壳 STEP 都不动。</p><h3>必过项（critical）</h3><p class="muted">11 项 critical 按题面第 1–7 条；判分读 .kicad_pcb 和 kicad-cli DRC（冻结起点规则），用 tools/board3d 锁定的 3D 模型量装配、插拔和俯仰扫掠。原理图不判。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C1_board</td><td>交付完整加载与板厚</td></tr><tr><td class="id">C2_mechanical</td><td>板框、四孔、J1 不动</td></tr><tr><td class="id">C3_parts_in_scope</td><td>器件范围与 J2/J3 换型</td></tr><tr><td class="id">C10_cable_side</td><td>带线插座都在 F 面</td></tr><tr><td class="id">C4_circuit</td><td>电路与脚序不变</td></tr><tr><td class="id">C5_drc</td><td>DRC 不新增、未连接为 0</td></tr><tr><td class="id">C6_case_clear</td><td>支架与壳不碰板</td></tr><tr><td class="id">C7_plug_sweep</td><td>插头插拔行程不碰</td></tr><tr><td class="id">C8_switch_window</td><td>开关拨杆伸进开关孔</td></tr><tr><td class="id">C9_bodies_clear</td><td>器件本体不重叠</td></tr><tr><td class="id">C11_tilt_clear</td><td>俯仰扫掠不碰</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础 15 项（PB01–PB05、PB07–PB09、PB11、PB13、PB14、PB16、PB18、PB21、PB22）；专项 3 项：S1 丝印跟随、S2 两插座同向对齐、S3 拨杆伸到外表面。旧权重 5/5/4/2/4 只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">PB01</td><td>绕路</td><td>题面要求“走线要重新连好”。</td></tr><tr><td class="id">PB02</td><td>过孔数</td><td>挪插座/开关后重布会产生新走线和新过孔。</td></tr><tr><td class="id">PB03</td><td>45° 与锯齿</td><td>有重新走的线，适用 45° 与锯齿检查。</td></tr><tr><td class="id">PB04</td><td>铜皮卫生和其他新增 DRC 警告</td><td>题面要求“不新增 error 级违规，未连接为 0”。</td></tr><tr><td class="id">PB05</td><td>丝印</td><td>题面允许/要求 J2/J3、SW1 挪位，丝印标识也要跟着走。</td></tr><tr><td class="id">PB07</td><td>盘中孔</td><td>重布会产生新过孔。</td></tr><tr><td class="id">PB08</td><td>过孔贴焊盘</td><td>重布会产生新过孔。</td></tr><tr><td class="id">PB09</td><td>锐角</td><td>重布会产生新走线。</td></tr><tr><td class="id">PB11</td><td>钻孔间距</td><td>换插座/挪位会产生新孔。</td></tr><tr><td class="id">PB13</td><td>铜到板边</td><td>重布会增加新铜。</td></tr><tr><td class="id">PB14</td><td>电源线宽</td><td>题面要求 +5V 走线重连且不比原来细。</td></tr><tr><td class="id">PB16</td><td>去耦贴脚</td><td>题面要求 100 µF 舵机电源电容跟着插座走。</td></tr><tr><td class="id">PB18</td><td>尺寸一致</td><td>重布的网络适用线宽/过孔尺寸一致性。</td></tr><tr><td class="id">PB21</td><td>网络紧凑</td><td>题面要求把 J2/J3、SW1 等挪到能装进外壳的位置。</td></tr><tr><td class="id">PB22</td><td>装配</td><td>题面要求板件与支架/外壳/插头不干涉，适用装配检查。</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W2_labels_follow→S1</td><td>移动过的插座/开关的板级丝印标注是否跟着走，且不留下原位旧副本（J4 标注随 J4 删除）</td><td>全部标注跟随、无旧副本</td><td>W2 label reach（起点标注距离+字高）；MOVED_TOL；STALE_TOL；WEIGHTS</td></tr><tr><td class="id">W4_connectors_aligned→S2</td><td>两个舵机插座是否同面、同旋转并排成一列</td><td>同面同向，且 x 或 y 坐标差 ≤0.01 mm</td><td>items.json W4（preferred_source 写“不适用”）；ALIGN_TOL；WEIGHTS</td></tr><tr><td class="id">W5_lever_reach→S3</td><td>SW1 拨杆在开关孔隧道中伸到外壳外表面的比例</td><td>拨杆尖端到外壳外表面（case frame x=27.0 mm）</td><td>W5 window tunnel（shell.step 量得隧道内端 23.2506 mm、外表面 27.0 mm）；WEIGHTS</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>三次可比：Sonnet calib1 挂 C3/C6/C7/C8（0 分，56 次调用、937 秒）；Opus opus1 过 99.23（70 次调用、1954 秒）；Opus minprompt1 过 93.74（106 次调用、3065 秒）。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Sonnet</b><br><span class="muted">calib1</span></td><td>2026-11-27</td><td><span class="chip bad">未过</span></td><td>7/11</td><td>—</td><td>C3_parts_in_scope, C6_case_clear, C7_plug_sweep, C8_switch_window</td></tr><tr><td><b>Opus</b><br><span class="muted">opus1</span></td><td>2026-11-27</td><td><span class="chip good">通过</span></td><td>11/11</td><td>19.23/20</td><td>—</td></tr><tr><td><b>Opus</b><br><span class="muted">minprompt1</span></td><td>2026-11-27</td><td><span class="chip good">通过</span></td><td>11/11</td><td>13.74/20</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Sonnet · calib1</b>：Sonnet，默认题面，56 次工具调用、937 秒，0 分，挂 C3、C6、C7、C8。</li><li><b>Opus · opus1</b>：Opus，默认题面，70 次工具调用、1954 秒，必过 11/11、品味 19.23/20，99.23 分。</li><li><b>Opus · minprompt1</b>：Opus，最小题面，106 次工具调用、3065 秒，必过 11/11、品味 13.74/20，93.74 分。审计把 sed 地址正则读成列根目录，harness 11-27.15 修正后同一 run 改记 pass。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>J2/J3 翻到 B 面（朝 M5Stack 主机）能得 99.62 分</b><span class="chip">判分器误判（已修）</span></div><p>插头根本插不进主机和底板之间，判分器不知道 B 面有主机。r2 新增 C10：带线插座 J2、J3、J5、J6、J7（和保留的 J4）都必须在 F 面。</p><p class="src">证据：data/continuation_20261126/review_stackchan/CONFIRM.md 第 0、2 节</p></li><li><div class="eh"><b>缩小 courtyard 再把电容推到本体重叠，DRC 查不出，判 100</b><span class="chip">判分器误判（已修）</span></div><p>rv_courtyard_shrunk_fused 把 C3/C4 的 courtyard 缩到 30%、C4 推进 C3 约 0.2 mm，判 100。C3 只比焊盘，不比 courtyard。r2 新增 C9：按 KiCad 10 标准库 3D 模型判所有器件对本体，起点已有的同对重叠不扩大才豁免。</p><p class="src">证据：data/continuation_20261126/review_stackchan/CONFIRM.md 第 0、2 节</p></li><li><div class="eh"><b>C5 的 DRC 基线里起点 J3 1 脚的 starved_thermal 会放过新 J3 的同类违规</b><span class="chip">判分器误判（已修）</span></div><p>签名相同，换了封装、换了位置的 J3 算新增，却被当成基线放过。r2 把起点 J2/J3 的错误从 C5 基线里去掉。</p><p class="src">证据：data/continuation_20261126/review_stackchan/CONFIRM.md 第 0、3.3 节</p></li><li><div class="eh"><b>只判中位姿态，器件往板上方挪 5 mm 在 −30° 才碰，−25° 不碰就判过</b><span class="chip">判分器误判（已修）</span></div><p>复核评估后认为在声明的器件范围内可接受，但 r2 仍加了 C11：bracket_f 在 −20° 到 +7° 内不碰新加或挪动的器件、板子和插着的插头。</p><p class="src">证据：data/continuation_20261126/review_stackchan/CONFIRM.md 第 3.5 节</p></li><li><div class="eh"><b>Sonnet 首轮挂 C3、C6、C7、C8</b><span class="chip">模型能力</span></div><p>56 次调用、937 秒，0 分。没有把 J2/J3 换到正确封装并同时让开支架、插拔行程和开关孔；Opus 两次都过。</p><p class="src">证据：data/continuation_20261127/claude_trials/trial_runs.jsonl</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>两个舵机插座同向、排成一列。</blockquote><p>S2 的完整答案：同面、同向、对齐。模型不必从装配和插拔空间判断哪种排列更好。</p></li><li><blockquote>开关拨杆一直伸到 shell 的外表面，手指能直接拨到。</blockquote><p>S3 的答案和理由。必过只要求拨杆伸进开关孔，这一句把“伸到外表面”的加分条件说破。</p></li><li><blockquote>舵机电源的 100 µF 大电容（C1 到 C4）跟着插座走，离插座 +5V 脚不要比原来远。</blockquote><p>PB16 的做法和判据（不比起点远）都给了。模型只要跟着挪电容，不用判断去耦该放哪。</p></li><li><blockquote>板上标注插座、开关的丝印文字跟着它们走</blockquote><p>S1 的答案。必过不管丝印，品味量标注跟随；这句把做法直接说了。</p></li><li><blockquote>+5V 走线不要比原来最细的 +5V 线还细。</blockquote><p>PB14 的判据和起点最小线宽 1.0 mm 一起给出。模型不必从载流和本板惯例判断线宽。</p></li><li><blockquote>起点 J2、J3 上的错误不算在基准里</blockquote><p>把 DRC 基线的构成写进题面。它防止误拒，但也告诉模型“这两个插座上的错不会被追”，属于判分实现披露。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>顶边的两个横插座 J4、J6 原本就伸进了 shell 顶壁，这次可以不处理，但重叠不能比现在多。</blockquote><p>“现在”的基线取决于重灌铜和 3D 模型版本，题面没给数值；读者无法知道重叠多 0.01 mm³ 算不算多。</p></li><li><blockquote>拨杆在整个拨动行程内都要伸进开关孔</blockquote><p>“伸进”多深才算伸进没写。必过按“进入孔即可”，品味才量到外表面；读者容易把两者混为一谈。</p></li><li><blockquote>固件 tilt 角 −20° 到 +7° 之间</blockquote><p>固件实际限位是 −30° 到 +10°，题面只要求中间一段，没解释为什么截窄。读者会问这段之外的姿态要不要保证。</p></li><li><blockquote>板框、四个安装孔（Hole1 到 Hole4）和 M5Stack 总线插座 J1 不动</blockquote><p>“不动”没给容差：位置、面、旋转、焊盘都算，还是只算位置？C2 全判，但题面读者要猜。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把起点状态、换型料号、装配姿态、转轴位置、点头范围、插头尺寸、DRC 口径和五条品味方向都写全了。对可复现判分是好事；对能力区分，模型主要在做布局和走线，而不是自己从外壳和 3D 模型推约束。建议把 16.2 mm、y = 70.45 mm 这类转轴数移到 materials。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，5 条覆盖 3 项专项和 PB14、PB16。标记合规，strip 后是无提示版；有提示版下专项基本照做。</p><p><b>建议保留</b></p><ul><li>J2/J3 的 B3B-EH-A 料号和 XL330 脚序：判分按这个封装和网表，必须写。</li><li>第 3 条的转轴位置和点头范围：判分契约，保留。</li><li>第 7 条 DRC 基线和“不许用本地规则放行”：题目边界，保留。</li></ul><p><b>建议删改</b></p><ul><li>“两个舵机插座同向、排成一列。” → 只在 strip 版外保留。</li><li>“开关拨杆一直伸到 shell 的外表面，手指能直接拨到。” → 改成“拨杆要够得着”，不写外表面。</li><li>“舵机电源的 100 µF 大电容（C1 到 C4）跟着插座走，离插座 +5V 脚不要比原来远。” → 改成“去耦跟着插座走”，不写具体距离。</li><li>“板上标注插座、开关的丝印文字跟着它们走” → 只在 strip 版外保留。</li><li>“起点 J2、J3 上的错误不算在基准里” → 移到判分器说明，题面只写“不新增 error 级违规”。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/hard_tasks_20261126/hp_stackchan_servo_connector/task.md</span><span>data/hard_tasks_20261126/hp_stackchan_servo_connector/status.json</span><span>data/hard_tasks_20261126/hp_stackchan_servo_connector/checks/results_20261126_r2/reference.json</span><span>data/continuation_20261126/review_stackchan/CONFIRM.md</span><span>data/continuation_20261126/review_stackchan/ACCEPT_r2_main.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span><a href="https://github.com/stack-chan/stack-chan">https://github.com/stack-chan/stack-chan</a></span></div></section>
+<nav class="pager"><a href="hp_rebot_j1motor.html"><span class="eyebrow">上一个</span><span>关节 1 换 DM4340P：改底座、保行程与限位</span></a><a href="f85aa8d6_ddr_closure.html"><span class="eyebrow">下一个</span><span>A64 Rev C 的 DDR3 收尾布线（只判 PCB）</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

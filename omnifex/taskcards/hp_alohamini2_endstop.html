@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AlohaMini2 升降轴加两端端挡 · AlohaMini2 双臂移动机器人（liyiteng/AlohaMini）</title>
+<meta name="description" content="AlohaMini2 升降轴加两端端挡">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>hp_alohamini2_endstop</span></div>
+  <div class="eyebrow">题卡 · hp_alohamini2_endstop</div>
+  <h1>AlohaMini2 升降轴：给肩部滑台加物理端挡，保住 ±300 mm 全行程</h1>
+  <p class="lead">AlohaMini2 双臂移动机器人（liyiteng/AlohaMini）</p>
+  <div class="chips"><span class="chip good">档位：easy</span><span class="chip">CAD 专项（T5 改需求）</span><span class="chip">域：CAD</span><span class="chip">耦合：3_assembly_motion</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 AlohaMini2 双臂机器人的升降轴：滑台沿塔柱两条 V 形导轨上下，靠舵机齿轮和塔柱齿条驱动，但行程两端都没有专用端挡。往上会撞顶部相机座，往下落到 Post4 法兰。题目要求在保住 ±300 mm 全行程的前提下，改 Post1 和 T 形中段或另加打印端挡件，让两端都有确定的停止位置。</p><p>难点在三处：塔柱是 B 样条面，改动要避开套接段、导轨和电缆通道；上端可以用硬限位，也可以把齿条铣短让齿轮到头，但到头必须按齿顶圆判，不能只看节点；端挡还要在 0 位装得上、被结构件受力、能打印，齿轮和轴承不能当撞块。</p><p>判分 9 项 critical：交付构建、Post1 接口、±300 mm 行程无干涉、啮合段齿条不变、上端挡、下端挡、0 位装配、电缆通道、P2S 打印空间，一项不过即 0。品味分基础 4 项加专项 3 项（越程余量、受力居中、末齿完整）；参考解是上游铣齿下移两个齿距的派生件，100 分。两次试做 Sonnet 和 DeepSeek 都过必过项，差别只在品味。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/hard_tasks_20261126/hp_alohamini2_endstop/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>AlohaMini2 升降轴：给肩部滑台加物理端挡，保住 ±300 mm 全行程</h3>
+<h4>背景</h4>
+<p>AlohaMini2 是一台双臂移动机器人（开源硬件，Apache-2.0）。两条手臂挂在肩部的 T 形支架上，T 形支架中段是一个滑块（<code>OB_T_Connector_Middle</code>，下称 T 形中段），里面装着：</p>
+<ul>
+<li>8 个 4×13×5 轨道轴承，压在塔柱正面两条 V 形导轨上；
+</li>
+<li>一台 ST-3095 舵机，驱动一个模数 1.5、26 齿的齿轮，齿轮和塔柱正面的齿条啮合；
+</li>
+<li>12×25 销轴、横梁（20×40 型材或打印替代件）、胸前相机座。
+</li>
+</ul>
+<p>塔柱从下到上是 Post4、Post3、Post2、Post1 四段，粘成一根，顶上套着顶部相机座 <code>OB_Top_Camera_Mount</code>。仿真模型 <code>docs/alohamini2.urdf</code> 里升降关节 <code>vertical_move</code> 的行程是 −0.3 到 +0.3 m，<code>input/</code> 里的滑台就在这个关节的 0 位。</p>
+<p>现在升降轴没有专门的端挡。往上，齿条一直做到 Post1 顶端，舵机能一直把滑台往上推，直到 T 形中段撞上顶部相机座。顶部相机座只是套在塔柱顶上、上面装着相机，不该拿来挡滑台。往下，T 形中段落在 Post4 的法兰上停住。</p>
+<p>请给升降轴加上物理端挡：两端都要有确定的停止位置，而且不能把 ±300 mm 的行程吃掉。</p>
+<h4>能改什么</h4>
+<ul>
+<li>可以改 Post1（<code>input/OB_Main_Assembly_Post1.step</code>）和 T 形中段（<code>input/OB_T_Connector_Middle.step</code>）。
+</li>
+<li>可以另加打印的端挡件：固定在塔柱上的放 <code>stops_static.step</code>，固定在滑台上的放 <code>stops_moving.step</code>，每个文件里可以有多个实体。
+</li>
+<li>其余零件都不动：Post2、Post3、Post4、底座、顶部相机座和它的后盖、齿轮、销轴、胸前相机座、横梁，以及舵机和轨道轴承（这两样上游没有模型，<code>input/</code> 里给的是按尺寸做的包络，见“材料”）。
+</li>
+</ul>
+<h4>要求</h4>
+<ol>
+<li><b>Post1 的接口不能坏</b>：和 Post2 套接的那段（z ≤ 679.08）、顶部相机座套上去的那段（z ≥ 864.08）原有的料不能去掉；两条 V 形导轨在轴承能走到的高度以内不能去料（轴承能走到哪，取决于你的滑台往上最远能到哪）。
+</li>
+<li><b>±300 mm 全行程不碰</b>：滑台从 0 位往上、往下各走 300 mm，滑台上的所有东西（T 形中段、滑台上的端挡件、齿轮、销轴、胸前相机座、横梁、舵机包络、轴承包络）都不碰任何固定件。齿轮和原有齿条的啮合、轴承在原有导轨上的滚动不算碰撞；齿轮和轴承碰到别的东西（你加的料、Post4 法兰顶面 z 63.09 以下的部分、顶部相机座、底座）都算。
+</li>
+<li><b>齿条在行程内要完整</b>：齿条在 z ≤ 754.31 的部分不能改。这个高度是滑台在 +300 mm 时齿轮节点的高度（450.19 + 300），加上 ISO 53 基本齿条（压力角 20°，齿顶高 1 个模数）在节点前方的啮合长度 4.12 mm。
+</li>
+<li><b>上端挡</b>：滑台往上越过 +300 mm 之后，在碰到顶部相机座（或它的后盖）之前，必须满足下面两种之一：
+<ul>
+<li>被硬限位挡住：往上第一次接触发生在 T 形中段或滑台上的端挡件，和 Post1 到 Post4、底座或塔柱上的端挡件之间，同一位置没有别的零件同时接触；
+</li>
+<li>齿条已经到头：舵机怎么转都推不动滑台了。判法以齿轮的齿顶圆为准（齿轮模型是 <code>input/OB_Z_Axis_Servo_Gear.step</code>，跟滑台一起走）：滑台升到某个行程以后，齿顶圆里再也没有塔柱或塔柱上端挡件的材料，就算到头。到头的位置不能晚于滑台第一次接触任何东西的位置。
+</li>
+</ul>
+</li>
+<li><b>下端挡</b>：滑台往下越过 −300 mm 之后的第一次接触，必须是第 4 条那样的硬限位，而且这时齿轮还在齿条上：节点不低于齿条最下面一个齿在节线上的底面。节线是 x = 60.33（齿轮轴线 x 79.83 减去节圆半径 19.5），齿轮节点的高度是 450.19 加上行程。
+</li>
+<li><b>端挡由结构件受力</b>：齿轮、轴承、舵机、销轴、胸前相机座、横梁都不能当撞块；在滑台停住之前，齿轮和轴承除了齿条、导轨以外什么都不能碰。
+</li>
+<li><b>0 位装配</b>：零件之间没有新的干涉（零间隙贴合可以）；另加的端挡件和别的零件只能贴合、不能互相压入；塔柱上的端挡件要靠接触连到 Post1 到 Post4 或底座上（可以经过另一个端挡件），滑台上的端挡件要连到 T 形中段上。T 形中段现在贴着胸前相机座、舵机包络和 8 个轴承包络，改完以后也要贴着。
+</li>
+<li><b>电缆通道不能堵</b>：Post1 的电缆通道里不能加料，另加的端挡件也不能放进去。电缆通道是中间的走线孔、侧壁上的电缆口和背面的走线槽。判法：沿 x 方向的每一条线上，原 Post1 前后两段材料之间的空隙，如果前面那段材料从侧壁正面（x 35.63）以内（x 更小）开始，这个空隙就是电缆通道，里面不能多出料。导轨脊后面的 V 形槽，前面那段材料是导轨脊（x 44 以外），不算电缆通道。装配指南要求手臂和相机的线从塔柱里的电缆口走。
+</li>
+<li><b>能打印</b>：交付的每个打印件都能放进 Bambu Lab P2S 的打印空间 256 × 256 × 256 mm（打印指南写明零件按 P2S 设计）。
+</li>
+<li><b>判的是名义几何</b>：零间隙算合格，不加公差，不考虑螺纹，不建模紧固件；沿任一方向重叠不到 0.05 mm 的当作贴合（数值误差，低于 FDM 打印能做到的最好精度），间隙不到 0.02 mm 的当作接触；在平面上宽度不到 0.05 mm 的接触或重叠不算；交付的每个实体体积至少 1 mm³；线缆和手臂不建模、不判；强度和重量不判。交付的实体要能通过 OCC 的 <code>BRepCheck_Analyzer</code>。这些塔柱零件大多是 B 样条面，布尔运算的结果有时不合法，用 <code>ShapeFix_Shape</code> 修一下，或者用带模糊容差的布尔运算，一般就能过。
+</li>
+</ol>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>做得更好的地方（不影响合格，影响加分）</h4>
+<ul>
+<li>两端都留出余量，不要正好停在 ±300 mm 上。现在的下端挡停在 −300 mm 之外大约 17 mm 处。
+</li>
+<li>硬限位的受力点放在两条导轨中间，不要偏在一侧，免得把滑台别歪。
+</li>
+<li>如果上端靠齿条到头，切口最好落在齿与齿之间，留下的最后一个齿是完整的齿：到头以后滑台落回、重新啮合时，齿轮会反复落在这个齿上。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>交付</h4>
+<p>只改 <code>build.py</code>（可以另加你自己的 .py 文件；<code>cadio.py</code> 是读写 STEP 的小工具，可以用）。判分时在沙箱里运行</p>
+<pre class="md-code"><code>python build.py --outdir OUT</code></pre>
+<p>只能读工作区，不能联网，300 秒内跑完。判分用 <code>python -I</code>，自己的模块要像现在的 <code>build.py</code> 那样把本目录加进 <code>sys.path</code>。它要写出：</p>
+<div class="tablebox md-table"><table><thead><tr><th>文件</th><th>内容</th></tr></thead><tbody><tr><td><code>post1.step</code></td><td>改过的 Post1，一个实体，必交</td></tr><tr><td><code>t_middle.step</code></td><td>T 形中段，一个实体（不改也要原样交），必交</td></tr><tr><td><code>stops_static.step</code></td><td>固定在塔柱上的端挡件，可选</td></tr><tr><td><code>stops_moving.step</code></td><td>固定在滑台上的端挡件，可选</td></tr></tbody></table></div>
+<p>坐标用 <code>input/</code> 的装配坐标系：z 向上，单位 mm，+x 是塔柱带齿条的那一面（机器人前方）。滑台在升降关节 0 位。所有零件都按这个坐标系交付，接口不能挪位置。</p>
+<p>现在的 <code>build.py</code> 原样导出 Post1 和 T 形中段，按上面的要求是不合格的，只演示输出格式。建议把关键尺寸写成文件开头的具名参数（不判分）。</p>
+<h4>材料</h4>
+<ul>
+<li><code>input/</code>：装配坐标系里的全部相关零件。塔柱 <code>OB_Main_Assembly_Post1/2/3.step</code>、<code>O_Main_Assembly_Post4.step</code>、底座 <code>O_POST4_Connector_Base.step</code>、顶部相机座 <code>OB_Top_Camera_Mount.step</code> 和后盖 <code>OB_Top_Camera_Back_Cover.step</code>；滑台 <code>OB_T_Connector_Middle.step</code>、齿轮 <code>OB_Z_Axis_Servo_Gear.step</code>、销轴 <code>O_T_Connector_Dowel_Pin_12_25.step</code>、胸前相机座 <code>OB_T_Camera_Mount.step</code>、横梁 <code>O_T_Connector_Cross_Bar.step</code>；包络 <code>servo_ST3095_envelope.step</code>（舵机本体 30 × 48 × 65，按飞特尺寸放在 T 形中段的舵机腔里）、<code>track_bearings_envelope.step</code>（8 个 Ø13 × 5 轴承，在 T 形中段的轴承座上）。
+</li>
+<li><code>docs/parts.md</code>：每个零件的来源和摆放方法。
+</li>
+<li><code>docs/assembly_guide_lift.md</code>、<code>docs/BOM_mobile_base.md</code>、<code>docs/print_guide.md</code>：上游装配指南、物料清单、打印指南的相关部分。
+</li>
+<li><code>docs/alohamini2.urdf</code>：上游仿真模型（升降关节行程）。
+</li>
+<li><code>docs/servo_ST3095.md</code>：ST-3095 舵机规格摘录。
+</li>
+<li><code>docs/printer_P2S.md</code>：Bambu Lab P2S 打印空间。
+</li>
+<li><code>docs/LICENSE_AlohaMini_Apache-2.0</code>：上游许可。
+</li>
+</ul></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">easy</span><span class="sub">主会话 11-28 按 sandbox 实测定档（round sbx_tier1，外壳 11-27.17–.20，WSL2 Docker base-20261127，无提示改动以外的原题面；记录在 continuation_20261127/claude_trials/trial_runs.jsonl）。口径照 11-27 改档：Sonnet 一次过 → easy；Sonnet 挂、Opus 过 → mid；Opus 挂 → hard。 Sonnet 100 过，25 次调用（齿条到头模式，C4 明文允许）。改前没有覆盖</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">9 项 / 4+3 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只交 build.py 生成的 post1.step、t_middle.step 和可选 stops_static.step、stops_moving.step；Post2–4、底座、顶部相机座、齿轮、销轴、相机座、横梁和舵机/轴承包络都不动。</p><h3>必过项（critical）</h3><p class="muted">9 项全部 critical，按题面第 1–10 条；判分在沙箱里跑 build.py 后读四个 STEP，用射线网格加精确 B 样条布尔量行程、首次接触和通道，读的是名义几何。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0</td><td>交付构建与文件合法</td></tr><tr><td class="id">C1</td><td>Post1 接口与导轨保留</td></tr><tr><td class="id">C2</td><td>±300 mm 行程无干涉</td></tr><tr><td class="id">C3</td><td>啮合段齿条不变</td></tr><tr><td class="id">C4</td><td>上端挡：结构挡或齿条到头</td></tr><tr><td class="id">C5</td><td>下端挡：硬限位且齿轮在齿条上</td></tr><tr><td class="id">C6</td><td>0 位装配与附着</td></tr><tr><td class="id">C7</td><td>电缆通道不加料</td></tr><tr><td class="id">C8</td><td>P2S 打印空间</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项 4 项（CB02 壁厚、CB03 悬垂、CB06 几何卫生、CB07 参数化），专项 3 项：S1 两端越程余量 ≥16.82 mm、S2 硬限位受力居中、S3 齿条到头末齿完整。旧 W1/W2/W3 权重 2/1/1 只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">CB02</td><td>壁厚余量</td><td>另加打印端挡件，题面提到 FDM 打印精度和 P2S 打印空间。</td></tr><tr><td class="id">CB03</td><td>悬垂与支撑</td><td>交付的端挡件是 FDM 打印件，适用悬垂/支撑基础项。</td></tr><tr><td class="id">CB06</td><td>几何卫生</td><td>交付实体要求通过 OCC BRepCheck，每个实体体积至少 1 mm³。</td></tr><tr><td class="id">CB07</td><td>关键尺寸参数化</td><td>交付 build.py（build123d/OCP），题面建议把关键尺寸写成具名参数（不判分）。</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W1→S1</td><td>升降轴上下两端在 ±300 mm 行程之外的越程余量（两端取较小值）</td><td>≥ 16.82 mm（可达 316.8211 − 300，改前下端挡的余量）</td><td>THRESHOLD_SOURCES.json: W1 preferred margin (scans.json start_bottom_stop - TRAVEL)；constants TRAVEL, WEIGHTS['W1']</td></tr><tr><td class="id">W2→S2</td><td>新增硬限位的接触斑块中心相对两条导轨中心线的偏移，衡量受力是否居中</td><td>0 mm（接触斑块中心正对两导轨中线）</td><td>THRESHOLD_SOURCES.json: constants W2 zero point guide_half_span (28.581), WEIGHTS['W2']</td></tr><tr><td class="id">W3→S3</td><td>上端用齿条到头（rack runout）时，切口留下的最后一个齿是否完整（沿节线的齿长 / 原齿条整齿长）</td><td>2.381 mm（原齿条在节线上一个整齿的长度）</td><td>THRESHOLD_SOURCES.json: W3 preferred (whole last tooth), FULL_TOOTH_RAYS, WEIGHTS['W3']</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>两次可比试做：Sonnet sbx_tier1 一次过（100 分，25 次调用、443 秒），DeepSeek dsc_hp_alohamini2_endstop_r1 也过（99.408，95 次调用、5245 秒）。按 11-27 口径 Sonnet 一次过定 easy。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Sonnet</b><br><span class="muted">sbx_tier1</span></td><td>2026-11-27</td><td><span class="chip good">通过</span></td><td>9/9</td><td>20.00/20</td><td>—</td></tr><tr><td><b>DeepSeek</b><br><span class="muted">dsc_hp_alohamini2_endstop_r1</span></td><td>2026-11-29</td><td><span class="chip good">通过</span></td><td>9/9</td><td>—</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Sonnet · sbx_tier1</b>：Sonnet，默认题面，25 次工具调用、443 秒，必过 9/9、品味 20/20，走齿条到头模式（题面第 4 条明文允许）。审计 clean。</li><li><b>DeepSeek · dsc_hp_alohamini2_endstop_r1</b>：DeepSeek，95 次调用、72 步、5245 秒，必过 9/9，99.408 分。审计 clean。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>上端“齿条到头”按节点越过最后一齿判，上游原样被误收</b><span class="chip">判分器误判（已修）</span></div><p>节点越过最后一齿后，齿轮齿顶还会沿上齿面把滑台继续往上推。上游原样会被推到约 +347，而 T 形中段 +340.57 已撞顶部相机座。复核用二维准静态仿真和齿顶圆包络对照，C4 改为“齿顶圆里再也没有塔柱材料”，参考解改成把铣齿下移两个齿距的派生件，上游原样挂 C4。</p><p class="src">证据：data/continuation_20261127/review_alohamini/REPORT.md 第 3 节</p></li><li><div class="eh"><b>C7 把导轨脊后面的 V 形槽也算成电缆通道</b><span class="chip">判分器误判（已修）</span></div><p>包住导轨脊的卡扣挡块和与 Post1 做成一体的凸耳都被判挂。r2 把通道定义为“前面那段材料从侧壁正面 x 35.63 以内开始”的空隙，扫描 78962 个 x 向空隙定出分界区间 31.63–44.09。</p><p class="src">证据：data/continuation_20261127/review_alohamini/REPORT.md 第 2 节</p></li><li><div class="eh"><b>斜面挡块的棱边接触读到晚 0.21 mm，挡块伸进行程 0.2 mm 被放过</b><span class="chip">判分器误判（已修）</span></div><p>r1 的射线在首次接触附近分辨率不够。r2 加子网格细化，45° 时残差降到 0.053 mm；仍接受“平面宽度不到 0.25 mm 的特征可能漏掉”这一局限。</p><p class="src">证据：data/continuation_20261127/review_alohamini/REPORT.md 第 4 节；AUDIT.md</p></li><li><div class="eh"><b>题面没写判分器实际在用的三个容差</b><span class="chip">题面歧义（已补）</span></div><p>0.02 mm 接触容差、平面宽度不到 0.05 mm 不算、每实体至少 1 mm³ 体积，r1 只在判分器里。r2 把它们写进题面第 10 条。</p><p class="src">证据：data/continuation_20261127/review_alohamini/REPORT.md 第 7 节</p></li><li><div class="eh"><b>原参考解直接用上游原样，在 r2 判据下挂 C4</b><span class="chip">参考解</span></div><p>上游原样 99.534 分但不满足“碰到相机座之前停住”。参考解改为派生件（起铣高度 788.4 → 778.876），到头 +337.68，100 分。</p><p class="src">证据：data/continuation_20261127/review_alohamini/REPORT.md 第 3、10 节</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>现在的下端挡停在 −300 mm 之外大约 17 mm 处。</blockquote><p>这是 S1 的优选值（16.82 mm）和它的出处，直接写在品味提示里。模型不必自己量“本板既有下端挡留了多少余量”，照着抄就能拿满。</p></li><li><blockquote>判法以齿轮的齿顶圆为准</blockquote><p>把 C4 的判分实现直接告诉模型。到头的物理判据本来是“舵机推不动”，题面等于把判分器用的几何构造和半径指向也交代了。</p></li><li><blockquote>齿顶圆里再也没有塔柱或塔柱上端挡件的材料，就算到头</blockquote><p>完整的到头判据连判分对象一起给出，模型不需要自己从齿轮和齿条几何推出“什么时候算推不动”。</p></li><li><blockquote>加上 ISO 53 基本齿条（压力角 20°，齿顶高 1 个模数）</blockquote><p>C3 的 754.31 mm 由 450.19 + 300 加 4.12 mm 啮合长度推出，题面把公式、压力角和齿顶高全给了，只差没有直接写 754.31。</p></li><li><blockquote>切口最好落在齿与齿之间，留下的最后一个齿是完整的齿</blockquote><p>S3 的答案：末齿完整、切口在齿间。模型只要照做，不需要理解“滑台落回时反复落在最后一齿”这个理由。</p></li><li><blockquote>电缆通道是中间的走线孔、侧壁上的电缆口和背面的走线槽。</blockquote><p>把 C7 的通道范围说完，省掉模型自己分辨“哪些 x 向空隙算通道、V 形槽算不算”的工作。复核正是因为这条边界被写窄才出现误拒。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>沿任一方向重叠不到 0.05 mm 的当作贴合</blockquote><p>同一段里还有“间隙不到 0.02 mm 的当作接触”。重叠、间隙、贴合、接触四个词两套容差，零件相差 0.03 mm 时算贴合还是算需要间隙，读者要自己推。</p></li><li><blockquote>硬限位的受力点放在两条导轨中间，不要偏在一侧，免得把滑台别歪。</blockquote><p>“两条导轨中间”没定义是中点、两导轨之间的任意位置，还是两条导轨各自的中线之间。S2 按导轨半间距 28.581 mm 量零分点，题面读者推不出来。</p></li><li><blockquote>原 Post1 前后两段材料之间的空隙</blockquote><p>“前后”以哪边为前、两段材料之间的空隙到哪里算合拢都没写死；复核把分界改成侧壁正面 x 35.63 才可执行。</p></li><li><blockquote>建议把关键尺寸写成文件开头的具名参数（不判分）。</blockquote><p>题面明说不判分，但 11-30 品味计划把 CB07 关键尺寸参数化列为适用项并给 1 分。同一件事两种口径，模型无法知道到底会不会被量。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把行程窗口、齿条高度、齿顶圆判据、通道分界、接触容差和打印尺寸都写全了，连“约 17 mm”这个品味基准也给了。对可复现判分是好事；对能力区分，模型主要在找空间和改 build.py，而不是自己定端挡策略。建议把 17 mm、齿顶圆构造和 ISO 53 推导移到 materials，题面只留“两端要有确定停止位置、不吃行程”。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，3 条覆盖全部 3 项专项（余量、受力居中、末齿完整）。标记合规，strip 后能得到无提示版；但有提示版下 S1–S3 基本是照做。</p><p><b>建议保留</b></p><ul><li>第 2 条“齿轮和齿条的啮合、轴承在导轨上的滚动不算碰撞”：这是行程判定的豁免边界，不写会误拒所有合格解。</li><li>第 3 条齿条 754.31 mm 的保护范围：这是 C3 的边界，必须写清楚。</li><li>第 10 条名义几何和三个容差：复核补进来的判分口径，保留能避免误拒。</li></ul><p><b>建议删改</b></p><ul><li>“现在的下端挡停在 −300 mm 之外大约 17 mm 处。” → 改成“两端都留出余量，参照本板既有下端挡的做法”，具体数值移进 materials。</li><li>“判法以齿轮的齿顶圆为准” → 只说“舵机怎么转都推不动滑台”，不写判分器用哪个圆。</li><li>“加上 ISO 53 基本齿条（压力角 20°，齿顶高 1 个模数）” → 移到 materials 的齿条说明，题面只写“齿条在行程内要完整”。</li><li>“切口最好落在齿与齿之间，留下的最后一个齿是完整的齿” → 改成“切口的位置要让落回时最后一级啮合可靠”，不直说末齿。</li><li>“电缆通道是中间的走线孔、侧壁上的电缆口和背面的走线槽。” → 改成“电缆通道的截面不能比起点小”，具体范围见 materials。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/hard_tasks_20261126/hp_alohamini2_endstop/task.md</span><span>data/hard_tasks_20261126/hp_alohamini2_endstop/status.json</span><span>data/hard_tasks_20261126/hp_alohamini2_endstop/checks/results_20261127r/reference.json</span><span>data/continuation_20261127/review_alohamini/REPORT.md</span><span>data/continuation_20261127/review_alohamini/AUDIT.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span><a href="https://github.com/liyiteng/AlohaMini">https://github.com/liyiteng/AlohaMini</a></span></div></section>
+<nav class="pager"><a href="f85aa8d6_ddr_closure.html"><span class="eyebrow">上一个</span><span>A64 Rev C 的 DDR3 收尾布线（只判 PCB）</span></a><a href="hp_haxophone_j3_clearance.html"><span class="eyebrow">下一个</span><span>Haxophone 键轴与 J3 干涉：挪 J3、改布局</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

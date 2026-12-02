@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LibreSolar BMS：Pwr+ 漏电与采样反向 · LibreSolar BMS 5S50 电池管理系统（LibreSolar/bms-5s50-sc）</title>
+<meta name="description" content="LibreSolar BMS：Pwr+ 漏电与采样反向">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>hp_librebms_pwr_leak</span></div>
+  <div class="eyebrow">题卡 · hp_librebms_pwr_leak</div>
+  <h1>LibreSolar BMS 5S50 两块板：BMS 没开机 Pwr+ 就带电（预充 PMOS 引脚序错，体二极管常通，栅极无上拉），电流方向读反（bq76920 SRP/SRN 接反）</h1>
+  <p class="lead">LibreSolar BMS 5S50 电池管理系统（LibreSolar/bms-5s50-sc）</p>
+  <div class="chips"><span class="chip warn">档位：mid</span><span class="chip">PCB 专项（T5 改需求）</span><span class="chip">域：PCB</span><span class="chip">耦合：none</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 LibreSolar 5 串 BMS 第一版样机的两个真实故障：没开机时 Pwr+ 就有电压、负载一直有电流；固件读到的电池电流方向相反，放电短路保护不动作。要求只改控制板和功率板两块 PCB，不换料号、不改固件。</p><p>难点是起点的功率板原理图把 Q5 画成 GDS，实际封装是 GSD：照符号加栅极上拉会接到漏极，漏电照旧。必须从器件手册引脚图认出 1=G、2=S、3=D，或按板级网络改铜；采样线还要在功率板、排线或 bq76920 脚上把 SRP/SRN 对调，并保住开尔文接法。</p><p>判分 8 项 critical：两板加载与 DRC、关机漏电 ≤1 µA、预充电流与电压、采样极性和幅值、既有器件、无关连接、DRC、板框与固定件。另有 15 项基础品味和 5 项专项（上拉位置、阻值、拓扑、铺铜不动、开尔文）。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/hard_tasks_20261128/hp_librebms_pwr_leak/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>LibreSolar BMS 5s：没开机时 Pwr+ 就有电，电流方向读反了</h3>
+<h4>背景</h4>
+<p>这是 LibreSolar 的 5 串锂电池 BMS 的第一版样机，两块板叠在一起装进外壳：</p>
+<ul>
+<li>控制板 <code>control-pcb/BMS-5s.kicad_pcb</code>：bq76920 电池监测芯片、STM32F072 单片机、CAN/UEXT 接口。
+</li>
+<li>功率板 <code>power-pcb/Switch-N-Sense.kicad_pcb</code>：bq76200 高边 MOSFET 驱动、充放电 MOSFET、预充电路、分流电阻，以及 Bat+、Bat−、Chg+、Pwr+、Pwr− 五个大电流端子（丝印就是这几个名字）。
+</li>
+<li>两块板之间用一根 12 芯扁平排线连接，两头分别插在控制板 P1 和功率板 P6 上。
+</li>
+</ul>
+<p>工作区是项目在这个版本的完整状态。两块板已经从 KiCad 4 转成 KiCad 10 格式（铺铜按 KiCad 10 重新填充过），可以直接用 KiCad 10 打开。原理图是 KiCad 4 的 <code>.sch</code> 文本文件和一份控制板原理图 PDF，KiCad 10 读不全，只作参考。<code>materials/</code> 里有 bq76200、bq76920 和两种 MOSFET 的数据手册，来源见 <code>materials/SOURCES.json</code>。</p>
+<h4>样机上发现的问题</h4>
+<ol>
+<li>接上电池，BMS 还没开机（单片机没有打开充电、放电、预充中的任何一路），Pwr+ 端子就已经有电压了；在 Pwr+ 和 Pwr− 之间接上负载，一直有电流流出。
+</li>
+<li>固件读到的电池电流方向和实际相反：放电读成充电，充电读成放电。另外，放电时把输出短路，bq76920 的过流、短路保护都不动作。
+</li>
+</ol>
+<p>固件这次不改，按 bq76920 手册的规定读数。请改两块板，把这两个问题解决掉。</p>
+<h4>要求</h4>
+<ul>
+<li>只改两块板的 <code>.kicad_pcb</code>。器件、走线、过孔、铺铜都可以改。
+</li>
+<li>板框、层数不变。五个大电流端子、两个排线座、安装孔的位置不动。
+</li>
+<li>排线不换：起点两块板上的 Bat+、Pwr+、GND 和三路使能信号已经能经这根排线一一对上，这就是排线的接法。
+</li>
+<li>现有器件的型号、值和封装不变（料已经备好）。可以新增电阻和电容，不加其他器件，新元件用新位号。
+</li>
+<li>与这两个问题无关的连接保持原样。
+</li>
+<li>两块板改完都要布通，DRC 不新增错误。判分前会重新填充铺铜，按起点工程里的网络类和设计规则跑 DRC；你的 <code>.kicad_pro</code>、<code>.kicad_dru</code> 不参与判分，板子里的规则也不要改小；新加或改动的铺铜，间距不小于 0.3 mm、最小宽度不小于 0.254 mm（起点铺铜的最小值）。
+</li>
+</ul>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<h4>做得更好的地方（加分，不是必须）</h4>
+<ul>
+<li>新加的元件放在它服务的器件旁边，不比本板上同类元件离各自器件更远；阻值参照本板同类电路或手册推荐。
+</li>
+<li>大电流铺铜的形状不动。
+</li>
+<li>新元件的位号印在它所在那一面的丝印上，不新增丝印类 DRC 警告。
+</li>
+<li>不新增 DRC 警告。
+</li>
+<li>电流采样线保持开尔文接法，不借用控制板的地。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<h4>判法约定</h4>
+<ul>
+<li>判分只读最终的 <code>control-pcb/BMS-5s.kicad_pcb</code> 和 <code>power-pcb/Switch-N-Sense.kicad_pcb</code>，原理图改不改都不判分。交付 KiCad 10 格式（工作区里的板子已经是），判分用 KiCad 10.0.7 读。
+</li>
+<li>两块板按排线接成一张电路，判直流工作点：电阻取标称值，MOSFET 和芯片取所用料号数据手册里的参数，不考虑公差。位号和网络名不参与判分。新增的电阻、电容用名字以 <code>R_</code>、<code>C_</code> 开头的两焊盘封装（本板已有的或 KiCad 标准库的都行），值写成 <code>4k7</code>、<code>220</code>、<code>100n</code> 这样的常规写法。
+</li>
+<li>电池电压取 bq76920 的工作范围和 5 串锂电池的满电电压。
+</li>
+</ul>
+<h4>交付</h4>
+<p>改好的 <code>control-pcb/BMS-5s.kicad_pcb</code> 和 <code>power-pcb/Switch-N-Sense.kicad_pcb</code>，放在工作区原位置。</p></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">mid</span><span class="sub">主会话 11-28：sandbox 无提示版（draft）。Sonnet 0 分，挂 C1/C2，它照符号改接 Q5；Opus 97 分。按 11-27 口径定 mid；11-29 复查：Sonnet 第二次又挂（C1：Q5 栅极没钳住、漏电），0/2，维持 mid；DS 3/3 过</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">8 项 / 15+5 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>只交 control-pcb/BMS-5s.kicad_pcb 和 power-pcb/Switch-N-Sense.kicad_pcb；器件型号、值和封装不变，只可新增电阻电容，板框、层数、端子、排线座和安装孔不动。</p><h3>必过项（critical）</h3><p class="muted">8 项按题面要求设 critical；判分把两块板按排线接成一张电路，用数据手册器件模型算直流工作点，另用起点工程规则重填铺铜跑 DRC。位号、网络名和原理图不参与判决。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C0_inputs</td><td>两板齐全、能完整读、DRC 跑完</td></tr><tr><td class="id">C1_off_no_leak</td><td>关机时 PWR+ 漏电不超过 1 µA</td></tr><tr><td class="id">C2_precharge</td><td>预充电流和电压符合要求</td></tr><tr><td class="id">C3_current_sense</td><td>采样极性、幅值与滤波</td></tr><tr><td class="id">C4_parts</td><td>既有器件不变、只新增阻容</td></tr><tr><td class="id">C5_connections</td><td>无关连接保持原样</td></tr><tr><td class="id">C6_drc</td><td>DRC 0 未连接、不新增错误</td></tr><tr><td class="id">C7_board</td><td>板框、层数与固定件位置不变</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项 15 项（不含 PB06/10/12/15/16/17/19 等）；专项 5 项按 11-30 计划：栅极上拉离 Q5 的距离、阻值 1–10 MΩ、跨栅源拓扑、两块板铺铜外形不变、SRP/SRN 开尔文。原 W5 丝印并入 PB05、W6 警告拆进 PB04/PB05/PB11；旧权重 3/3/3/4/3/2/2 只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">PB01</td><td>绕路</td><td>要改线/加线以消除漏电和修采样方向。</td></tr><tr><td class="id">PB02</td><td>过孔数</td><td>改线会新增过孔。</td></tr><tr><td class="id">PB03</td><td>45° 与锯齿</td><td>新布信号线，适用 45°/锯齿检查。</td></tr><tr><td class="id">PB04</td><td>铜皮卫生和其他新增 DRC 警告</td><td>题面要求 DRC 不新增错误。</td></tr><tr><td class="id">PB05</td><td>丝印</td><td>新增电阻/电容要摆件和丝印。</td></tr><tr><td class="id">PB07</td><td>盘中孔</td><td>新打过孔，需查盘中孔。</td></tr><tr><td class="id">PB08</td><td>过孔贴焊盘</td><td>新打过孔，需查过孔贴焊盘。</td></tr><tr><td class="id">PB09</td><td>锐角</td><td>新布信号线，需查锐角。</td></tr><tr><td class="id">PB11</td><td>钻孔间距</td><td>新打过孔，需查孔距。</td></tr><tr><td class="id">PB13</td><td>铜到板边</td><td>新铜到板边，需查铜到板边。</td></tr><tr><td class="id">PB14</td><td>电源线宽</td><td>改的是大电流电源和采样路径。</td></tr><tr><td class="id">PB18</td><td>尺寸一致</td><td>新线宽和新过孔尺寸需与同板一致。</td></tr><tr><td class="id">PB20</td><td>BOM 字段齐全</td><td>允许新增电阻和电容。</td></tr><tr><td class="id">PB21</td><td>网络紧凑</td><td>要摆新增电阻/电容。</td></tr><tr><td class="id">PB22</td><td>装配</td><td>要摆新增电阻/电容并检查 courtyard。</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W1_pullup_near_q5→S1</td><td>预充 MOSFET Q5 栅极上的电阻离 Q5 有多近，要求不比起始功率板自己的栅源电阻 R10/R11 到各自 MOSFET 的距离更远</td><td>≤4.407 mm</td><td>W1_distance_limit,WEIGHTS.W1_pullup_near_q5</td></tr><tr><td class="id">W2_pullup_value→S2</td><td>栅极上拉/栅源电阻的阻值是否落在 1–10 MΩ</td><td>1–10 MΩ</td><td>RGS_PREF,WEIGHTS.W2_pullup_value</td></tr><tr><td class="id">W3_pullup_across_gs→S3</td><td>Q5 栅极上的电阻是否直接跨接在栅极与源极之间（栅源电阻拓扑）</td><td>一只栅极电阻的另一端直接接 Q5 源极</td><td>WEIGHTS.W3_pullup_across_gs（THRESHOLD_SOURCES 无该拓扑的专门条目）</td></tr><tr><td class="id">W4_pours_untouched→S4</td><td>两块板上所有铜铺（zone）的层与外形轮廓是否保持原样</td><td>两块板所有 zone 的层和轮廓完全不变</td><td>WEIGHTS.W4_pours_untouched（THRESHOLD_SOURCES 无该拓扑的专门条目）</td></tr><tr><td class="id">W7_kelvin_sense→S5</td><td>控制板上 bq76920 的 SRP/SRN 电流采样线是否保持开尔文接法、没有接到芯片地网</td><td>SRP/SRN 引脚本身及其滤波电阻远端都不接 bq76920 的 VSS 地网</td><td>WEIGHTS.W7_kelvin_sense（THRESHOLD_SOURCES 无该拓扑的专门条目）</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>六次可比：Opus 97 分通过；Sonnet 两次 0 分（都挂 C1，第二次 C1 单独挂）；DeepSeek 三次 100/91/97 全过。Sonnet 是照原理图符号改 Q5 的典型失败。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Sonnet</b><br><span class="muted">draft_tier1</span></td><td>2026-11-28</td><td><span class="chip bad">未过</span></td><td>6/8</td><td>—</td><td>C1_off_no_leak, C2_precharge</td></tr><tr><td><b>Opus</b><br><span class="muted">draft_tier1_opus</span></td><td>2026-11-28</td><td><span class="chip good">通过</span></td><td>8/8</td><td>17.00/20</td><td>—</td></tr><tr><td><b>Sonnet</b><br><span class="muted">sonnet_label_recheck</span></td><td></td><td><span class="chip bad">未过</span></td><td>7/8</td><td>—</td><td>C1_off_no_leak</td></tr><tr><td><b>DeepSeek</b><br><span class="muted">dsc_hp_librebms_pwr_leak_r1</span></td><td>2026-11-29</td><td><span class="chip good">通过</span></td><td>8/8</td><td>—</td><td>—</td></tr><tr><td><b>DeepSeek</b><br><span class="muted">dsc_hp_librebms_pwr_leak_r2</span></td><td>2026-11-29</td><td><span class="chip good">通过</span></td><td>8/8</td><td>—</td><td>—</td></tr><tr><td><b>DeepSeek</b><br><span class="muted">dsc_hp_librebms_pwr_leak_r3</span></td><td>2026-11-29</td><td><span class="chip good">通过</span></td><td>8/8</td><td>—</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Sonnet · draft_tier1</b>：Sonnet，34 次调用、522 秒，0 分，挂 C1、C2；照符号把上拉接到漏极一侧，关机仍漏电。</li><li><b>Opus · draft_tier1_opus</b>：Opus，76 次调用、1531 秒，97 分通过，品味 17/20，只丢 W5 丝印。</li><li><b>Sonnet · sonnet_label_recheck</b>：Sonnet 第二次，45 次调用、743 秒，0 分，挂 C1：Q5 栅极没钳住、仍漏电；同一交付按正式判分器重判仍是 0 分。</li><li><b>DeepSeek · dsc_hp_librebms_pwr_leak_r1</b>：DeepSeek 116 次调用、3399 秒，100 分通过。</li><li><b>DeepSeek · dsc_hp_librebms_pwr_leak_r2</b>：DeepSeek 87 次调用、3318 秒，91 分通过。</li><li><b>DeepSeek · dsc_hp_librebms_pwr_leak_r3</b>：DeepSeek 115 次调用、2539 秒，97 分通过。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>Sonnet 照原理图符号改 Q5，关机仍漏电</b><span class="chip">模型能力</span></div><p>起点功率板 Q5 的符号是 Q_PMOS_GDS、封装是 GSD；照符号把上拉接到“源极”实际落在漏极一侧，C1 漏电 41–213 mA。两次 Sonnet 都挂 C1。</p><p class="src">证据：data/continuation_20261127/review_bms/CONFIRM.md；data/continuation_20261127/review_bms/REPORT.md 第 2.1 节</p></li><li><div class="eh"><b>R_FILT_MAX 的出处把手册典型值写成上限</b><span class="chip">题包问题（已修）</span></div><p>bq76920 表里 RFILT 是 MIN 100 Ω、TYP 1 kΩ、无 MAX；题包写成“100..1K”上限。改成引用起点 R25/R26 = 1 kΩ 作上游依据。</p><p class="src">证据：data/continuation_20261127/review_bms/REPORT.md A</p></li><li><div class="eh"><b>courtyard 重叠放在品味项，和题面“DRC 不新增错误”冲突</b><span class="chip">题面歧义（与判分器不一致，已修）</span></div><p>冻结工程把 courtyards_overlap 设为 error，题面明写不新增错误，旧判分器却放进 W6 扣分。改成放回 C6，W6 只管警告。</p><p class="src">证据：data/continuation_20261127/review_bms/REPORT.md C</p></li><li><div class="eh"><b>两空格缩进的合法板文件被 C0 判 error</b><span class="chip">判分器误判（已修）</span></div><p>pcbnew 能完整读入，但 s 表达式计数按制表符找第一层，返回 0，C0 error。改成按括号深度计数并跳过字符串，rv_indent_spaces 重判 100。</p><p class="src">证据：data/continuation_20261127/review_bms/REPORT.md D</p></li><li><div class="eh"><b>判法示例“1M”正好是答案 R17 的阻值</b><span class="chip">题面歧义（泄漏，已修）</span></div><p>去提示版里仍保留这句。改成“4k7、220、100n”，与答案无关。</p><p class="src">证据：data/continuation_20261127/review_bms/REPORT.md E</p></li><li><div class="eh"><b>新增电容按封装名认，值写 0R 也能过</b><span class="chip">判分器误判（已修）</span></div><p>rv_cap_footprint_0R_bypass 跨在 Q5 源漏之间、值写 0R，按 BOM 装出来 Pwr+ 常带电，旧判分器给 100。C4 改成要求电容值能读成电容，读成阻值一律拒；同时比较 DNP 和 attrs。</p><p class="src">证据：data/continuation_20261127/review_bms/REPORT.md G、H</p></li><li><div class="eh"><b>预充短路时 Q5 的 VGS 和功耗不判</b><span class="chip">判分器误判（已知局限）</span></div><p>TI 图 10 接法下 |VGS| 可到电池电压，21/25 V 超过手册 ±20 V；参考解功耗约 0.79 W 已接近 PD。放行时记为已知局限。</p><p class="src">证据：data/continuation_20261127/review_bms/CONFIRM.md 已知局限</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>排线不换：起点两块板上的 Bat+、Pwr+、GND 和三路使能信号已经能经这根排线一一对上，这就是排线的接法。</blockquote><p>直接给出排线映射已经正确这个中间结论，并列出能对上的信号；模型不必自己从 P1/P6 引脚序和叠板几何推 k↔13−k。</p></li><li><blockquote>固件这次不改，按 bq76920 手册的规定读数。</blockquote><p>告诉模型修复只能在硬件侧，排除了“改固件取反”这条路线，也提示采样符号要按手册。</p></li><li><blockquote>你的 <code>.kicad_pro</code>、<code>.kicad_dru</code> 不参与判分</blockquote><p>把判分不读的工程文件直接点名，模型可以不管规则文件，甚至知道改它们不会影响 DRC。</p></li><li><blockquote>新加或改动的铺铜，间距不小于 0.3 mm、最小宽度不小于 0.254 mm（起点铺铜的最小值）。</blockquote><p>把 C6 的铺铜阈值和出处（起点最小值）直接给出，模型不必量起点铺铜。</p></li><li><blockquote>电流采样线保持开尔文接法，不借用控制板的地。</blockquote><p>对应 S5，把采样线的拓扑要求写成一句做法，模型照做即可。</p></li><li><blockquote>大电流铺铜的形状不动。</blockquote><p>对应 S4，直接告诉模型哪些铺铜要保持外形。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>与这两个问题无关的连接保持原样。</blockquote><p>“无关”没有边界；C5 实际放开了 Q5、R5–R7、P6 第 5/6 脚、P1 第 7/8 脚、R25/R26、bq76920 第 18/19 脚，读者无法从题面知道哪些焊盘算有关。</p></li><li><blockquote>电池电压取 bq76920 的工作范围和 5 串锂电池的满电电压。</blockquote><p>没有列出具体电压；判分用 6/12/21/25 V 和预充 21/25 V，读者只能猜测试点。</p></li><li><blockquote>两块板按排线接成一张电路，判直流工作点</blockquote><p>排线接法本身没有写进判法约定，只在要求里说“能一一对上”；读者若按 P1/P6 同名脚直连会得到另一套电路。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把排线映射、DRC 口径、铺铜阈值、只能新增阻容和五条品味做法都写了；真正的坑（Q5 符号与封装不一致）没有点破，但其余判断被压得很小。对可复现判分有利。</p><p><b>品味提示（taste-hints）</b></p><p>有 &lt;!-- taste-hints:start --&gt; / end 标记，5 条覆盖 S1–S5 全部专项；strip 后得到无提示版，专项项不再提示。</p><p><b>建议保留</b></p><ul><li>“现有器件的型号、值和封装不变”和“只可新增电阻电容”：这是本题的料号边界，必须写。</li><li>“只改两块板的 .kicad_pcb”和原理图不判：判分输入契约，保留能避免模型白改原理图。</li><li>“两块板改完都要布通，DRC 不新增错误”：必过项契约，保留能避免交未布线板。</li></ul><p><b>建议删改</b></p><ul><li>“排线不换：起点两块板上的 Bat+、Pwr+、GND 和三路使能信号已经能经这根排线一一对上，这就是排线的接法。” → 改成“排线接法不变”，具体映射留给模型从引脚序推。</li><li>“固件这次不改，按 bq76920 手册的规定读数。” → 只写“不改固件”，不提示按手册读数。</li><li>“你的 <code>.kicad_pro</code>、<code>.kicad_dru</code> 不参与判分” → 改成“判分用起点工程规则”，不点名哪些文件不读。</li><li>“新加或改动的铺铜，间距不小于 0.3 mm、最小宽度不小于 0.254 mm（起点铺铜的最小值）。” → 改成“新铺铜沿用起点铺铜的间距和宽度”，数值留在判分器。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/hard_tasks_20261128/hp_librebms_pwr_leak/task.md</span><span>data/hard_tasks_20261128/hp_librebms_pwr_leak/status.json</span><span>data/hard_tasks_20261128/hp_librebms_pwr_leak/checks/results_20261128b/reference.json</span><span>data/continuation_20261127/review_bms/REPORT.md</span><span>data/continuation_20261127/review_bms/CONFIRM.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span>data/continuation_20261128/ds_probe_calib/results.jsonl</span><span><a href="https://github.com/LibreSolar/bms-5s50-sc">https://github.com/LibreSolar/bms-5s50-sc</a></span></div></section>
+<nav class="pager"><a href="02a62b6d.html"><span class="eyebrow">上一个</span><span>LH-Stinger X 左驱动：电机轴改双剪支承</span></a><a href="nat_bms5s_mcu.html"><span class="eyebrow">下一个</span><span>BMS-5s 的 STM32F072 区补全（21 件）</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>

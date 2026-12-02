@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>cynthion 4 层改 6 层：重做供电、去耦与 ULPI 串阻 · Cynthion（greatscottgadgets/cynthion）</title>
+<meta name="description" content="cynthion 4 层改 6 层：重做供电、去耦与 ULPI 串阻">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="taskcards.css">
+</head>
+<body>
+<div class="wrap"><header class="top">
+  <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><a href="./">题卡</a><span>/</span><span>4a0f97f7</span></div>
+  <div class="eyebrow">题卡 · 4a0f97f7</div>
+  <h1>cynthion 4 层改 6 层，为新叠层重做供电与去耦</h1>
+  <p class="lead">Cynthion（greatscottgadgets/cynthion）</p>
+  <div class="chips"><span class="chip warn">档位：mid</span><span class="chip">PCB 专项（T5 改需求）</span><span class="chip">域：pcb</span><span class="chip">耦合：none</span></div>
+  <div class="text" style="display:grid;gap:10px"><p>题源是 Cynthion（iCE40 ECP5 + 三颗 USB334x PHY 的 USB 分析工具）从 r1.1.1 到 r1.2.0 的真实改版：4 层改 6 层，为 FPGA 的三路供电和新叠层重做平面、去耦和 USB 信号完整性，并给 36 条 ULPI 信号加串联电阻。要求交付完整 KiCad 工程，原理图改对、PCB 布完。</p><p>难点在叠层迁移的连锁约束：把 +1V1/+2V5/VCCRAM 平面从 B.Cu 搬到 In3，同时保住 In1/In4 的整板 GND 和 In2 的 +3V3；在 BGA 球阵里补 ≤0.15 mm 的小孔让平面穿过去；AUX 的 ULPI 走线要整组移到 F.Cu，还允许在该 bank 内换球；36 条 ULPI 串阻要按拓扑逐条接对，不能动 TARGET/CONTROL 的球号。</p><p>判分 18 项 critical：叠层与平面、B.Cu 残留、去耦距离、伪电源/伪地、小孔、AUX 换层、USB 差分线宽、ULPI 串阻、三处电路小改、板框/器件/连接器/网络保护、courtyard 和 DRC/网表一致。另有 20 项 PCB 基础品味和 4 项专项品味（串阻阻值、B.Cu 残留面积、小孔比例、AUX 换层彻底程度）。</p></div>
+</header>
+<nav class="toc"><a href="#prompt">01 题面</a><a href="#intent">02 出题意图</a><a href="#trials">03 模型解法</a><a href="#errors">04 错在哪</a><a href="#review">05 题面评审</a></nav>
+<section id="prompt"><h2><span class="no">01</span>题面（完整中文版）</h2><p class="muted">原文逐字保留，未做摘要或删节。来源：<code>data/answer_mining_20261107/construct/4a0f97f7/task.md</code>。HTML 注释标记（如 taste-hints）按原样显示。文中路径相对题包工作区。</p><div class="promptbox md"><h3>任务：cynthion 4 层改 6 层，为新叠层重做供电与去耦</h3>
+<p>起点是 cynthion r1.1.1 的完整 KiCad 工程（上游提交 <code>f65a4faf41707cd1da3ebd685e65e4054444e2f1</code>）。</p>
+<p>改前板子的客观状态（都可以在你手上的工程里复现）：</p>
+<ul>
+<li>铜层 <b>4</b>（F.Cu / In1.Cu / In2.Cu / B.Cu），板框 <b>56.000 × 56.000 mm</b>，318 个器件
+</li>
+<li>In1.Cu 是整板 GND 平面；In2.Cu 是 +3V3 / +5V 电源平面，另有一块 SHIELD zone；FPGA 的 +1V1、+2V5、VCCRAM 平面铺在 B.Cu
+</li>
+<li>网表 367 个网络块，其中 86 个是 <code>unconnected-*</code> 占位；FPGA（IC1）有 65 个球悬空
+</li>
+<li>全部布完：<code>unconnected_items</code> = 0
+</li>
+<li>DRC（KiCad 10.0.7，<code>--severity-all</code>，不重填 zone）：229 条，其中 error 27 / warning 202；其中 21 条 <code>clearance</code> 在 KiCad 10 里重填 zone 后为 0
+</li>
+<li>过孔 594 个，最小钻孔 0.2032 mm；zone 56 个（可按铜层归类的 53 个：F 18 / In1 1 / In2 3 / B 31）
+</li>
+</ul>
+<h4>1. 要做什么</h4>
+<p>把这块 4 层板改成 6 层，并为新叠层重做供电与去耦。<b>只判 PCB 与网表</b>，不判原理图的画法；但电气改动必须在原理图里做对，因为判分从你交的原理图重新导出网表，再和 PCB 逐焊盘交叉核对。</p>
+<p><b>交付前必须在 KiCad 10 里重新填充全部 zone 再存盘。</b> 判分器会在副本上重填一次：平面面积按重填后的填充算；你存盘的填充和重填结果按网络、按层比，每一处相差都不能超过 max(1 mm², 0.5%)（在 KiCad 10 里重填过的板，这个差是 0）；存盘的铜皮本身也要过 DRC——不许有硬伤，也不许有未连接（交付的 Gerber 就是存盘的铜皮）。改前工程里的 zone 填充是旧版 KiCad 填的，原样交回会不过这一条。</p>
+<h5>1.1 叠层与平面</h5>
+<ol>
+<li>铜层从 4 层改为 <b>6 层</b>，叠层按 <code>materials/stackup.md</code>：物理顺序 <code>F.Cu / In1.Cu / In2.Cu / In3.Cu / In4.Cu / B.Cu</code>，两个外层走信号，各自紧贴一个 GND 参考平面（F.Cu 对 In1.Cu，B.Cu 对 In4.Cu）；中间两层是电源平面，<code>In2.Cu</code> 保持 +3V3 / +5V，<code>In3.Cu</code> 是新的 FPGA 供电平面。板子 <code>setup</code> 里的叠层定义也要改成这 6 层，只改层表不算。介质厚度与 εr 按材料填，判分不核数值，但第 12 条的线宽由这个叠层算出。
+</li>
+<li>FPGA 的三路供电平面（<code>+1V1</code>、<code>+2V5</code>、<code>VCCRAM</code>）从 <code>B.Cu</code> 移到 <code>In3.Cu</code>：每一路在 In3 上重填后的填充面积，不小于它改前在 B.Cu 上（同样重填后）的填充面积——平面搬了家，不能变小。<code>B.Cu</code> 上不再保留这三路的成片铺铜，只允许在 IC1 正下方留局部小块（例如连过孔用），zone 外框合计要小于 81 mm²（改前 B.Cu 上最小的一块供电平面 <code>+2V5</code> 外框是 81 mm²，留下的比它小才说明没有整块平面留在 B.Cu）； &lt;!-- taste-hints:start --&gt; 留得越少越好（品味项，见 §5）。 &lt;!-- taste-hints:end --&gt; B.Cu 上的扇出走线不限。
+</li>
+<li>屏蔽 zone（<code>SHIELD</code>）从 <code>In2.Cu</code> 移到 <code>In3.Cu</code>：In3 上 SHIELD 的填充面积不小于改前 In2 上的填充面积，In2 上不再有 SHIELD zone。B.Cu 上原有的 SHIELD 铺铜不在本条范围内。
+</li>
+<li><code>In1.Cu</code> 继续作整板 GND 平面，新加的 <code>In4.Cu</code> 也作整板 GND 平面（两层可以共用一个多层 zone）。“整板”的标准是不比改前的 In1 GND 平面差：重填后的 GND 填充占板框面积 78% 以上（改前 In1 重填后是 78.7%）；In2 的 +3V3 平面同样不比改前差，48% 以上（改前 48.5%）。
+</li>
+</ol>
+<h5>1.2 去耦与电源完整性</h5>
+<ol>
+<li>给 FPGA 的伪 VCCIO / 伪 GND 引脚补<b>就近去耦</b>：新加至少 3 个跨 <code>+3V3</code>–<code>GND</code>、至少 2 个跨 <code>VCCRAM</code>–<code>GND</code> 的电容，每个不小于 100 nF。每个电容两个焊盘的中心到 IC1 球心包围盒（256 个球心的外接矩形）的距离都不超过 3.4 mm——放在 B.Cu 的球阵下面，或者顶层紧挨着 IC1 本体都行（0402 贴着 IC1 courtyard 放，平行于边最远 2.46 mm、垂直于边远端焊盘 3.39 mm）。位号自定。
+</li>
+<li>把 FPGA 上用不到的通用 I/O 球接成<b>伪电源 / 伪地</b>：伪 VCCIO 接该球所在 bank 的 VCCIO 网络（bank 7 是 <code>VCCRAM</code>，其余 bank 是 <code>+3V3</code>），伪 GND 接 <code>GND</code>。做法是在原理图里给这些 FPGA 引脚连线。计数口径是全部伪电源球，包括 AUX 换球（第 13 条）后腾出来、再接成伪电源的球：
+<ul>
+<li>必过：改前有悬空通用 I/O 球的<b>每个 bank 至少 1 个</b>，并且没有任何 I/O 球接到不是本 bank VCCIO 的电源轨上。个数不另计分。 改前悬空的球，除了接成伪电源和第 13 条允许的 AUX 换球，不许接到别的网络。 注意：这是 <code>unconnected-*</code> 占位网络消失（改前 86 个），真实网络一条没少，不是“删了网络”。
+</li>
+</ul>
+</li>
+<li>重摆 PHY、FPGA、以及 U3（<code>+3V3</code> 稳压器）的去耦电容位置。（不计分，见 §4）
+</li>
+<li>在 FPGA 过孔之间补 zone 通道，改善内层平面连续性。（不计分，见 §4）
+</li>
+<li>把 IC1 球阵内部的过孔缩到 <b>0.15 mm 钻孔</b>（改前最小 0.2032 mm），让内层平面能从相邻过孔之间穿过。必过：IC1 球心包围盒内<b>新加或改动</b>的过孔（改前没有同位置、同孔径的）钻孔都 ≤ 0.15 mm，且包围盒内至少有一个 ≤ 0.15 mm 的过孔。原样留下的改前过孔不计。 &lt;!-- taste-hints:start --&gt; 缩得越彻底越好（品味项，见 §5）。 &lt;!-- taste-hints:end --&gt;
+</li>
+<li>扩大 <code>CONTROL_VBUS_IN</code> 的 zone。（不计分，见 §4）
+</li>
+</ol>
+<h5>1.3 信号完整性</h5>
+<ol>
+<li>AUX 端口的 ULPI 信号移到 <code>F.Cu</code>。判分看 AUX 的 12 条 ULPI 信号（PHY 到串联电阻、串联电阻到 FPGA 两段）的走线：必过要求<b>新画或改动</b>的走线都在 F.Cu 上，且这些网不在 F.Cu 上的走线总长比改前少。原样留下的改前走线不计。 &lt;!-- taste-hints:start --&gt; 移得越彻底越好（品味项，见 §5）。 &lt;!-- taste-hints:end --&gt;
+</li>
+<li>12 条 USB <code>D+</code>/<code>D-</code> 网络（名字以 <code>D+</code> / <code>D-</code> 结尾的那些）的走线线宽按新叠层重算：按 <code>materials/stackup.md</code> 的叠层和 USB 2.0 约 90 Ω 的差分阻抗目标，外层差分线宽 0.146 mm、线距 0.127 mm（冻结规则里 Default 网络类的差分对设置就是这两个值，材料里有粗算）。判分逐条网络看（必过）：线宽小于 0.2 mm 的走线里，<b>新画或改动</b>的段都是 0.146 mm，且每条网至少有一段 0.146 mm。原样留下的改前段不计。 &lt;!-- taste-hints:start --&gt; 改得越彻底越好（品味项，见 §5）。 &lt;!-- taste-hints:end --&gt;
+</li>
+<li>给 <b>36 条 ULPI 信号</b>各串一个<b>串联电阻</b>。36 条 = 3 个端口（AUX / TARGET / CONTROL）× 12 条（<code>DATA0</code>–<code>DATA7</code>、<code>CLK</code>、<code>DIR</code>、<code>NXT</code>、<code>STP</code>）。端口与 PHY 的对应见 <code>materials/ulpi_ports.csv</code>。
+</li>
+</ol>
+<p>电阻可以是排阻的一路，也可以是分立电阻，数量与位号不限；阻值大于 0、不超过 340 Ω，不能是 0 Ω 跳线或别的元件；&lt;!-- taste-hints:start --&gt;阻值越小时序余量越大（品味项，见 §5）。&lt;!-- taste-hints:end --&gt;上限按 60 MHz ULPI 时序算出：PHY 输出时钟、FPGA 发数据时，时钟和数据都要穿过这只电阻，USB334x 要求数据在时钟沿前 5 ns 建立。340 Ω 取自 IC1（ECP5 -6 速度等级）时钟经 PLL 的一档（时钟到输出最多 4.1 ns）；不经 PLL 时（最多 6.8 ns）上限只有约 200 Ω。固件是否给 ULPI 时钟走 PLL 没有核实，取经 PLL 一档是为了不把上游实际用过的阻值判错。这个上限对走线长度、负载电容、驱动强度敏感，合理参数范围内在约 260–430 Ω 之间摆动，选值请留余量。判分按拓扑认，对每一条信号：</p>
+<ul>
+<li>改前接这条信号的那个 PHY 引脚，现在所在的网络上只有它和一只串联电阻的一端，<b>不再有 IC1 的引脚</b>；
+</li>
+<li>电阻<b>同一路</b>的另一端和一个 IC1 球单独组成一个两节点网络。排阻的“同一路”按符号引脚名 <code>Rk.1</code> / <code>Rk.2</code> 配对（KiCad <code>R_Pack</code> 系列的写法），分立电阻就是它的两个脚；
+</li>
+<li>原来的信号网络名（例如 <code>/CONTROL Port/CONTROL.CLK</code>）要保留，放在电阻的 PHY 一侧或 FPGA 一侧都行；
+</li>
+<li><b>TARGET、CONTROL 端口</b>：这个 IC1 球必须是改前接这条信号的那个球，FPGA 引脚分配不变；
+</li>
+<li><b>AUX 端口</b>：为了把 AUX 走线移到 F.Cu，允许在 AUX 原来所在的那个 IC1 bank 内重新分配球，只能用该 bank 的通用 I/O 球。AUX 的其它控制信号（<code>SCL</code>、<code>SDA</code>、<code>SBU1S</code>、<code>SBU2S</code>、<code>~{RESET}</code>、<code>~{INT}</code>、<code>~{FAULT}</code>）也可以在这个 bank 内一起换。换了球要在改动清单里列出新旧球号对照，供 gateware 同步；
+</li>
+<li>36 条信号接到的 IC1 球两两不同。
+</li>
+</ul>
+<p>注意：另有 16 条「IC1 ↔ <code>RN1</code>–<code>RN4</code>」的两节点网络改前就存在，<b>不属于</b>本题要求，不要动它。</p>
+<h5>1.4 电路小改</h5>
+<ol>
+<li>晶振加串联电阻，<code>R108</code> = <b>330 Ω</b>（改前是 0）。
+</li>
+<li>去掉 TARGET <code>D+</code>/<code>D-</code> 的全速监视去耦 <code>C72</code>；<code>C23</code> 从 0.1 µF 改 <b>1 µF</b>。
+</li>
+<li>版本检测跳线的分压电阻 <code>R52</code> 从 18.7 kΩ ±1% 改 <b>23.7 kΩ ±1%</b>。
+</li>
+</ol>
+<p>值按数值判（<code>330</code>、<code>330R</code>、<code>330Ω</code> 等价；<code>1uF</code>、<code>1µF</code>、<code>1u0</code> 等价；值字段后面写的电压、介质不影响），相对误差 0.5% 以内算对；<code>R52</code> 如果写了精度，不能大于 1%。</p>
+<h4>2. 不能动的（改了就判不通过）</h4>
+<div class="tablebox md-table"><table><thead><tr><th>项</th><th>判据</th></tr></thead><tbody><tr><td>板框</td><td>Edge.Cuts 包围盒 = <b>56.000 × 56.000 mm</b>，而且 Edge.Cuts 图元与改前相同：不许改形状、不许加线（整体平移不计）</td></tr><tr><td>铜层</td><td>恰好 6 层，叠层与平面见 §1.1</td></tr><tr><td>器件在位</td><td>改前 318 个位号不允许消失，唯一例外是 <code>C72</code>（本题明确要求删除）</td></tr><tr><td>新增件</td><td>只能是两种：36 路 ULPI 串联电阻（排阻用到的每一路都必须是这 36 路之一，没用的路两端都空）和跨在一条电源轨与 GND 之间的电容。加别的件（上拉、跨接、信号线对地电容等）判不通过</td></tr><tr><td>电源轨</td><td>本题说的“电源轨”就是下面这些网（GND 单列）：上游原理图里用电源符号的 <code>+1V1</code>、<code>+2V5</code>、<code>+3V3</code>、<code>+5V</code>、<code>VCCRAM</code>；三颗 USB3343 的内部稳压输出——VDD18 脚所在的 <code>*_PHY_1V8</code> 和 VDD33 脚所在的网（USB334x 数据手册要求这两个脚各接 1 µF 旁路电容）；USB 供电路径 <code>*_VBUS</code>、<code>*_VBUS_IN</code>、<code>*_VCONN</code>。<code>*_VBUS_EN</code>（使能信号）、<code>*_VBUS_CLAMPED</code> 与 PHY 的 VBUS 检测网（经电阻接 PHY 的 VBUS 脚）、<code>SHIELD</code> 不算。第 6 条的“接错电源轨”、新增电容的“电源轨对 GND”都按这张清单</td></tr><tr><td>连接器</td><td><code>J1</code>/<code>J2</code>/<code>J4</code> = <code>USB_C_Receptacle_HRO_TYPE-C-31-M-12</code>；<code>J3</code> = <code>USB_A_Kycon_KUSBXHT-SB-AS1N-B30-NF_Horizontal</code>；<code>J5</code> = <code>Amphenol_10132798-03</code>；<code>J6</code> = <code>SWD_CONNECTOR_LARGE_BOX</code>；<code>J7</code>/<code>J8</code> = <code>PinSocket_2x06_P2.54mm_PMOD</code></td></tr><tr><td>FPGA</td><td><code>IC1</code> = <code>lattice_cabga256</code>，仍然在位。引脚分配除 §1.3 第 13 条允许的 AUX bank 内换球、§1.2 第 6 条的伪电源以外一律不变</td></tr><tr><td>既有网络</td><td><b>不得改名</b>；端点也不许改：除本题列出的改动（36 条串联拆分、伪电源、AUX bank 内换球、新加去耦电容、删除 <code>C72</code>）以外，改前每个网络连接的器件引脚保持不变</td></tr><tr><td>封装与值</td><td>不换封装（改前改后封装变更数 = 0）；PCB 上每个封装的库 ID 和值都要与原理图一致</td></tr><tr><td>器件摆放</td><td>同一面上两个器件的 courtyard 不能重叠得比原板更深。改前板上只有 <code>SW1</code>/<code>H2</code>、<code>SW2</code>/<code>H3</code> 两处（直角按键压着安装孔），其余器件的 courtyard 两两不重叠；新放或挪动的器件也要做到这一点，贴边、零间隙可以</td></tr><tr><td>电气一致</td><td>重填 zone 后和存盘的铜皮上，<code>unconnected_items</code> 都 = 0，DRC 都不得出现间距（<code>clearance</code>）、短路、走线交叉、悬空走线或过孔、孤立铜、孔到铜 / 孔到孔 / 孔环 / 钻孔 / 线宽 / 过孔外径 / 铜到板边 / 阻焊桥 / 板框无效这类硬伤（存盘铜皮上比要求少不到 0.001 mm 的间距不算）；存盘填充与重填结果每个（网络, 层）相差不超过 max(1 mm², 0.5%)；原理图导出的网表与 PCB 逐焊盘一致（器件数、位号、每个焊盘的网络），原理图里悬空的脚在 PCB 上也不许接进别的网</td></tr></tbody></table></div>
+<h4>3. 交付物</h4>
+<ol>
+<li>改后的完整 KiCad 工程：<code>cynthion.kicad_pro</code> + 全部 <code>.kicad_sch</code> + <code>cynthion.kicad_pcb</code> + 改动过的库文件，能在 KiCad 10 打开，zone 已全部重新填充。
+</li>
+<li>叠层说明：6 层的层序、每层用途、厚度与阻抗目标。
+</li>
+<li>改动清单：每个面改了哪些位号、为什么这样选值（尤其 <code>R108</code>=330、<code>R52</code>=23.7k、串联电阻阻值的依据）；AUX 如果换了球，列出新旧球号对照。
+</li>
+</ol>
+<p><b>不用交</b>网表和 DRC 报告——判分器自己从原生文件导。交了也不看。</p>
+<h4>4. 不计分</h4>
+<ul>
+<li>版本号、3D 模型路径、符号库图形同步、钢网开孔微调、merge 标记。做了不扣分，只是不加分。题包不给 3D 模型（<code>libraries/cynthion.3dshapes/</code> 已去掉）。
+</li>
+<li>§1.2 第 7 条（去耦电容重摆）和第 8 条（过孔之间的 zone 通道）：“摆得更好”“平面更连续”没有不依赖参考答案的可靠自动判据，本题不判，只要求不破坏 §2 的保护项。
+</li>
+<li>§1.2 第 10 条（扩大 <code>CONTROL_VBUS_IN</code>）：没有公开的目标值；zone 外框能画大却填不出铜，填充面积又会因为第 2 条把供电平面搬离 B.Cu 而自己变大，两种量法都量不准这一条，所以不判。
+</li>
+<li>叠层的介质厚度与 εr 数值、AUX 的 <code>CLK</code> 是否落在时钟专用球上：不判。
+</li>
+</ul>
+<h4>5. 判分口径</h4>
+<p>18 项 critical（第 6、9、11、12 条按上面写的必过读法判，§2 的器件摆放是其中一项），任何一项不过就是 0 分；全过得 80 分底分，另 20 分是品味加权项，按离同板先例、上游做法或题面完全做到的远近线性给分。</p>
+<p class="md-marker">&lt;!-- taste-hints:start --&gt;</p>
+<p>品味项的方向：</p>
+<ul>
+<li>第 9、11、12 条在必过下限之上做得越彻底越好，完全做到满分；
+</li>
+<li>第 13 条的串联电阻：阻值越小、时序余量越大越好；
+</li>
+<li>第 5 条的新增去耦：越靠近 BGA 球阵越好（放在 B.Cu 球阵下面最好），容值偏大（到 µF 级）更好；
+</li>
+<li>第 2 条 B.Cu 上留下的供电铜：越少越好。 &lt;!-- taste-hints:end --&gt;
+</li>
+</ul>
+<p>权重冻结在题包的判分器里，不给解题者看。</p>
+<ul>
+<li>新增器件<b>不限数量</b>：只要求 36 条 ULPI 逐条符合第 13 条、去耦符合第 5 条、每个新增件的引脚都接上（排阻按路算：用到的一路两端都接，没用的一路两端都空），并且新增件只担 §2 允许的两种角色。
+</li>
+<li>加权项达到满分点后不再加分，也不扣分。
+</li>
+<li>检查读的是<b>最终原生文件</b>：从你的 <code>.kicad_sch</code> 重新导网表，在副本上重填 zone 后跑 DRC，再读两份 PCB 文本（存盘版、重填版）取层、过孔、线宽、zone 外框与填充、板框和每个焊盘的网络。你本地报告里的数字不参与判分。
+</li>
+<li>DRC 规则、严重级别、排除项和网络类设置由判分器统一给定（题包冻结规则，数值见 <code>materials/toolchain.md</code>），工程 <code>.kicad_pro</code> 里这些设置改了也不影响判分；工程里不许放 <code>.kicad_dru</code>。
+</li>
+</ul>
+<h4>6. 已知空缺</h4>
+<ul>
+<li>第 7、8 条不判（§4）。
+</li>
+<li>叠层只判铜层顺序与各层平面用途，不判厚度与阻抗。
+</li>
+<li><code>R108</code>=330、<code>R52</code>=23.7k 的设计依据没有找到公开说明，题面只要求这两个终值。
+</li>
+</ul></div></section>
+<section id="intent"><h2><span class="no">02</span>出题意图与考察点</h2><div class="facts"><div class="st"><span class="k">档位</span><span class="v">mid</span><span class="sub">qly 11-27："这一批确实不能当难题了，大家都能通过算什么难题"。按 11-27 实测改档（difficulty_postmortem/per_task.json，Opus 9/10、Sonnet 中档 6/6、难题 5/8）。改前：hard</span></div><div class="st"><span class="k">必过 / 品味</span><span class="v">18 项 / 20+4 项</span><span class="sub">基础 + 专项，各 1 分</span></div></div><p>完整 KiCad 工程：原理图 + PCB + 库。4 层改 6 层，搬三路 FPGA 平面和 SHIELD，补去耦与伪电源，AUX ULPI 移 F.Cu，36 条 ULPI 加串阻，另有三处阻容小改。板框、318 个位号、连接器、既有网络名和端点不动。</p><h3>必过项（critical）</h3><p class="muted">18 项 critical 按题面第 6、9、11、12 条的必过读法与第 2 节保护项设；判分从交付的原生 .kicad_sch 重新导网表，在副本上重填 zone 后跑 DRC，再读存盘版与重填版两份 PCB。题面与判分器的对应关系在 11-18 两轮复核时逐条核过。 任一不过即 0 分，不进分数统计。</p><div class="tablebox"><table class="crit"><thead><tr><th>必过项</th><th>判什么</th></tr></thead><tbody><tr><td class="id">C1</td><td>铜层表与 setup 叠层都是 6 层</td></tr><tr><td class="id">C2</td><td>板框 56 × 56 mm、Edge.Cuts 不变</td></tr><tr><td class="id">C3b</td><td>36 条 ULPI 串阻拓扑、阻值上限与球号</td></tr><tr><td class="id">C3c</td><td>新增件每个引脚都接上（排阻按路）</td></tr><tr><td class="id">C3d</td><td>新增去耦的数量、容值与到球阵距离</td></tr><tr><td class="id">C4</td><td>只删 C72，C23 改 1 µF</td></tr><tr><td class="id">C5</td><td>R108 = 330 Ω、R52 = 23.7 kΩ</td></tr><tr><td class="id">C6</td><td>封装不变、318 个位号在位</td></tr><tr><td class="id">C7</td><td>重填与存盘 DRC 无硬伤、未连接 0</td></tr><tr><td class="id">C8</td><td>原理图网表与 PCB 逐焊盘一致</td></tr><tr><td class="id">C9</td><td>In3 三路供电与 SHIELD、B.Cu 残留</td></tr><tr><td class="id">C10</td><td>伪电源/伪地球 ≥ 33 个且不接错 bank</td></tr><tr><td class="id">C11</td><td>非 ULPI 既有网络与端点不变</td></tr><tr><td class="id">C12</td><td>新增件只允许 ULPI 串阻或电源去耦</td></tr><tr><td class="id">C13</td><td>球阵内新加/改动过孔 ≤ 0.15 mm</td></tr><tr><td class="id">C14</td><td>USB D+/D− 新画段 0.146 mm</td></tr><tr><td class="id">C15</td><td>AUX ULPI 新画走线都在 F.Cu</td></tr><tr><td class="id">M3</td><td>器件 courtyard 重叠不比原板更深</td></tr></tbody></table></div><h3>品味项（taste，基础 + 专项）</h3><p class="muted">基础项来自 tools/taste/pcb_basic.py，本题适用 20 项（PB10/19 不适用，整板重做、无 ERC）。专项 4 项按 11-30 逐题计划：S1 36 路 ULPI 串阻阻值（33 Ω 满分，340 Ω 降到 0）、S2 B.Cu 残留供电 zone 外框合计（≤5.4 mm² 满分）、S3 IC1 球阵内 ≤0.15 mm 过孔占比、S4 AUX 不在 F.Cu 的走线长度减少比例。旧 W 权重只作历史。</p><div class="tablebox"><table><thead><tr><th>基础项</th><th>名称</th><th>为什么适用</th></tr></thead><tbody><tr><td class="id">PB01</td><td>绕路</td><td>AUX 改走 F.Cu、串联拆分和去耦连接都要新布线。</td></tr><tr><td class="id">PB02</td><td>过孔数</td><td>换叠层、搬平面和补去耦会新增过孔。</td></tr><tr><td class="id">PB03</td><td>45° 与锯齿</td><td>新布信号线，适用 45°/锯齿检查。</td></tr><tr><td class="id">PB04</td><td>铜皮卫生和其他新增 DRC 警告</td><td>题面要求存盘铜皮和重填后 DRC 不出现硬伤。</td></tr><tr><td class="id">PB05</td><td>丝印</td><td>新增 36 路串阻和去耦电容，要摆件与丝印。</td></tr><tr><td class="id">PB06</td><td>ERC 新增</td><td>题面明确'电气改动必须在原理图里做对'。</td></tr><tr><td class="id">PB07</td><td>盘中孔</td><td>新打过孔，需查盘中孔。</td></tr><tr><td class="id">PB08</td><td>过孔贴焊盘</td><td>新打过孔，需查过孔贴焊盘。</td></tr><tr><td class="id">PB09</td><td>锐角</td><td>新布信号线，需查锐角。</td></tr><tr><td class="id">PB11</td><td>钻孔间距</td><td>新打过孔，需查孔距。</td></tr><tr><td class="id">PB12</td><td>过孔类型</td><td>6 层板且新打过孔，需只用板上已有过孔类型。</td></tr><tr><td class="id">PB13</td><td>铜到板边</td><td>新铜和平面，需查铜到板边。</td></tr><tr><td class="id">PB14</td><td>电源线宽</td><td>搬电源平面并新增去耦连接，涉及 +3V3/+5V/VCCRAM 电源网。</td></tr><tr><td class="id">PB15</td><td>阻抗与差分</td><td>题面声明 USB 2.0 约 90 Ω 差分目标并给出 0.146/0.127 mm。</td></tr><tr><td class="id">PB16</td><td>去耦贴脚</td><td>新增 FPGA 去耦电容。</td></tr><tr><td class="id">PB17</td><td>平面层</td><td>In1–In4 是平面层，且新布了信号线。</td></tr><tr><td class="id">PB18</td><td>尺寸一致</td><td>新线宽 0.146 mm 和新过孔需与同网类一致。</td></tr><tr><td class="id">PB20</td><td>BOM 字段齐全</td><td>新增 36 路串阻和去耦电容。</td></tr><tr><td class="id">PB21</td><td>网络紧凑</td><td>要摆新增串阻和去耦电容。</td></tr><tr><td class="id">PB22</td><td>装配</td><td>要摆新增器件并检查 courtyard。</td></tr></tbody></table></div><div class="tablebox"><table><thead><tr><th>专项项</th><th>判什么</th><th>优选值</th><th>出处</th></tr></thead><tbody><tr><td class="id">W7→S1</td><td>36 条 ULPI 信号上各路串联电阻阻值的逐路平均得分，阻值越小越好</td><td>33 Ω 满分，到 340 Ω 线性降到 0</td><td>W7_series_shape,Y08_c3b_series_min_ohm,Y09_c3b_series_max_ohm</td></tr><tr><td class="id">W9→S2</td><td>B.Cu 上残留的 FPGA 供电（+1V1/+2V5/VCCRAM）zone 外框面积合计，越小越说明平面搬走了</td><td>≤5.4 mm² 满分，到 81 mm² 线性降到 0</td><td>W9_bcu_residual_shape,Y26_c9_bcu_supply_max_mm2</td></tr><tr><td class="id">W13→S3</td><td>IC1 球心包围盒内钻孔 ≤ 0.15 mm 的过孔占全部过孔的比例（题面第 9 条做到多彻底）</td><td>1.0（包围盒内过孔全部 ≤0.15 mm）</td><td>W13_via_extent,Y31_w2_via_small_mm</td></tr><tr><td class="id">W15→S4</td><td>AUX ULPI 网不在 F.Cu 的走线长度相对改前 89.637 mm 的减少比例（题面第 11 条做到多彻底）</td><td>1.0（不在 F.Cu 的长度降为 0）</td><td>W15_aux_fcu_extent,Y56_c15_aux_fcu_rule</td></tr></tbody></table></div></section>
+<section id="trials"><h2><span class="no">03</span>模型实际解法</h2><p>一次可比的真实试做：Opus，opus1，默认题面，229 次工具调用、约 126 分钟，必过 18/18、品味 16.199/20、总分 96.199。审计先标 contaminated，复核后改记 pass；同一条 run 不是两次试做。</p><div class="tablebox"><table><thead><tr><th>模型 / 轮次</th><th>日期</th><th>结果</th><th>必过</th><th>品味</th><th>没过的必过项</th></tr></thead><tbody><tr><td><b>Opus</b><br><span class="muted">opus1</span></td><td>2026-11-27</td><td><span class="chip good">通过</span></td><td>18/18</td><td>16.20/20</td><td>—</td></tr></tbody></table></div><ul class="notes"><li><b>Opus · opus1</b>：Opus 默认题面跑通全部 18 项必过，分数 96.199。品味主要丢在 B.Cu 残留和串阻阻值上，没有丢 critical。记录在 continuation_20261127/claude_trials/trial_runs.jsonl。</li></ul><p class="muted">分数是各次试做记录里的原值；必过 x/y 由该次记录的 failed_critical 与本题 critical 总数还原，记分口径不完全相同，不能横向比较。没有记录“用什么思路”的轮次只列结果，不补写过程。</p></section>
+<section id="errors"><h2><span class="no">04</span>错在哪</h2><p>逐条列出失败或扣分项，并区分模型能力、题面歧义、判分器误判、环境问题。有复核记录的按复核结论写。</p><ul class="errs"><li><div class="eh"><b>Opus 的 opus1 被审计标成 contaminated</b><span class="chip">环境问题</span></div><p>审计把同一次 run 的自有输出当成外部泄漏；复核确认后同一 run 改记 pass。统计时不能按两次试做算，分数也不重复计。</p><p class="src">证据：data/continuation_20261127/claude_trials/trial_runs.jsonl 的 correction 行</p></li><li><div class="eh"><b>判分器把存盘与重填的填充差放宽到 5% 会误收</b><span class="chip">判分器误判（已修）</span></div><p>11-18 第二轮复核构造 Z1/Z1b：在 In1、In4 参考地平面下挖洞（最多约 96 mm²、3.7%），存盘 DRC 仍干净，旧容差照样 100 分。修法是容差收到每个（网络, 层）≤ max(1 mm², 0.5%)，存盘 DRC 也套硬伤和未连接检查。</p><p class="src">证据：data/continuation_20261118/cynthion_s1_review/round2/REPORT.md 第 2.1 节</p></li><li><div class="eh"><b>题面第 10 条（扩大 CONTROL_VBUS_IN）只按外框计分，可以空刷</b><span class="chip">判分器误判（已修）</span></div><p>Z3b 在高优先级 GND zone 下面藏一块填不出铜的 CONTROL_VBUS_IN zone，外框改回改前、DRC 干净，旧 W3 仍给满分。复核建议改成不计分；现行判分器已把这一项移出品味项。</p><p class="src">证据：data/continuation_20261118/cynthion_s1_review/round2/REPORT.md 第 2.3 节</p></li><li><div class="eh"><b>电源轨清单漏了 PHY 的 1V8 输出，误拒一颗手册要求的去耦电容</b><span class="chip">判分器误判（已修）</span></div><p>NF7 在 TARGET_PHY_1V8 与 GND 之间加 1 µF，旧 C12 判失败；USB3343 数据手册要求 VDD18 接 1 µF。现行题面第 2 节“电源轨”已把 <code>*_PHY_1V8</code> 和 VDD33 所在的网列入。</p><p class="src">证据：data/continuation_20261118/cynthion_s1_review/round2/REPORT.md 第 2.4 节</p></li><li><div class="eh"><b>参考解只拿 96.061，没有满分</b><span class="chip">参考解/品味（不是模型错误）</span></div><p>参考解 18 项必过全过，品味 16.061/20；按 11-30 规则参考解不拿满分可以接受。题面第 7、8、10 条明确不计分，参考解在这些项上的做法不参与评分。</p><p class="src">证据：checks/results_release_20261126/reference.json；status.json</p></li></ul></section>
+<section id="review"><h2><span class="no">05</span>Prompt 设计评审</h2><p><b>泄漏答案或过多次优做法</b></p><ul class="quotes"><li><blockquote>放在 B.Cu 的球阵下面，或者顶层紧挨着 IC1 本体都行（0402 贴着 IC1 courtyard 放，平行于边最远 2.46 mm、垂直于边远端焊盘 3.39 mm）</blockquote><p>第 5 条只要求“离球心包围盒 ≤3.4 mm”，这句把可用的摆放位置和 0402 在两个方向上的极限距离都算好了。模型不需要自己量 courtyard 或找位置，照抄坐标即可。</p></li><li><blockquote>340 Ω 取自 IC1（ECP5 -6 速度等级）时钟经 PLL 的一档（时钟到输出最多 4.1 ns）；不经 PLL 时（最多 6.8 ns）上限只有约 200 Ω。</blockquote><p>把串联电阻上限的推导、两个候选值和“为什么取 340 而不是 200”都写了出来。虽然这是为了不误判上游用过的阻值，但等于把答案区间和取舍理由交给了模型。</p></li><li><blockquote>只允许在 IC1 正下方留局部小块（例如连过孔用），zone 外框合计要小于 81 mm²</blockquote><p>直接给出“B.Cu 上怎么留才算没留平面”的做法和 81 mm² 的判据。需求本可以只说“三路平面不得在 B.Cu 上成片”，不必教模型用“连过孔的小块”绕过。</p></li><li><blockquote>原样留下的改前走线不计。</blockquote><p>第 11、12 条都写了这句。它告诉模型：只要不动旧走线，旧线就不进入“新画或改动”的分子；这既是判分口径，也是让模型少干活的提示。</p></li><li><blockquote>§1.2 第 7 条（去耦电容重摆）和第 8 条（过孔之间的 zone 通道）：“摆得更好”“平面更连续”没有不依赖参考答案的可靠自动判据，本题不判</blockquote><p>把“哪些事做了也不判”直接列出，模型可以跳过第 7、8 条。对可复现判分是诚实说明，但降低了题目要求的表面积。</p></li><li><blockquote>排阻的“同一路”按符号引脚名 <code>Rk.1</code> / <code>Rk.2</code> 配对（KiCad <code>R_Pack</code> 系列的写法）</blockquote><p>把判分器识别排阻的实现细节写进题面。模型不需要理解排阻的电气配对，只要按符号命名就能过。</p></li><li><blockquote>为了把 AUX 走线移到 F.Cu，允许在 AUX 原来所在的那个 IC1 bank 内重新分配球，只能用该 bank 的通用 I/O 球。</blockquote><p>这是第 11 条的核心自由度，题面直接点明“可以换球、只能在原 bank”。作为需求可以写“AUX 的 ULPI 必须整体移到 F.Cu”，换球这条本应留给模型自己发现或由材料给出。</p></li></ul><p><b>要求是否自洽 / 歧义</b></p><ul class="quotes"><li><blockquote>18 项 critical（第 6、9、11、12 条按上面写的必过读法判，§2 的器件摆放是其中一项）</blockquote><p>题面说 18 项，但 §2 的保护项表里还有板框、铜层、器件在位、新增件、电源轨、连接器、FPGA、既有网络、封装与值、电气一致等十余条，读者无法从这句话知道哪些保护项单独算一项、哪些并进 C0。判分器的 C1–C15、M3 与题面小节也不是一一对应。</p></li><li><blockquote>必过：IC1 球心包围盒内<b>新加或改动</b>的过孔（改前没有同位置、同孔径的）钻孔都 ≤ 0.15 mm，且包围盒内至少有一个 ≤ 0.15 mm 的过孔。</blockquote><p>“改动”的判定写成“改前没有同位置、同孔径”，那么把原过孔原地改小孔径算不算“改动”？按字面算新孔，但读者可能理解成“所有被改过的孔”。另外“至少一个”与“所有新加或改动的”之间的数量关系没有说清。</p></li><li><blockquote>每个电容两个焊盘的中心到 IC1 球心包围盒（256 个球心的外接矩形）的距离都不超过 3.4 mm</blockquote><p>“到包围盒的距离”没有定义是到矩形边界的最近距离，还是到某个球心的距离；后文又说 0402 放顶层时远端焊盘 3.39 mm，读者会怀疑 3.4 是到球心还是到边界。判分器按到矩形距离算，题面需要写死。</p></li><li><blockquote>36 条信号接到的 IC1 球两两不同。</blockquote><p>AUX 允许在原 bank 内换球，但“两两不同”是否包括 AUX 与 TARGET/CONTROL 之间的球、换球后原球是否必须空出，没有写死；如果某个 bank 的通用 I/O 球不够 12 个，这条与“只能用该 bank 的通用 I/O 球”会冲突。</p></li><li><blockquote>本题说的“电源轨”就是下面这些网（GND 单列）</blockquote><p>清单里同时列了电源符号网、PHY 内部稳压输出和 VBUS 路径，但没有说明“跨在电源轨与 GND 之间的电容”是否允许跨两条电源轨、是否允许一串多颗。新增件的角色判据依赖读者对“跨”的理解。</p></li></ul><p><b>信息量</b>　偏多</p><p>题面把叠层、平面面积下限、去耦距离、串阻上限、线宽线距、B.Cu 残留上限、器件白名单和三处小改的终值都写全了。对可复现判分是好事，对能力区分偏弱：模型主要在“照单执行 + 在 BGA 里找空间”，查手册和做取舍的部分被提前做完了。建议把 2.46/3.39、340 Ω 推导、81 mm² 这类数值和推导移到 materials，题面只留需求与可行区间。</p><p><b>品味提示（taste-hints）</b></p><p>有 <code>&lt;!-- taste-hints:start --&gt;</code> / end 标记，第 5 节 5 条覆盖 4 项专项。标记合规，strip 后能得到无提示版；但有提示版把“越彻底越好”“阻值越小越好”“越靠近球阵越好”都写成了方向，专项项基本没有留给模型自己判断的空间。</p><p><b>建议保留</b></p><ul><li>第 1 节“交付前必须在 KiCad 10 里重新填充全部 zone 再存盘”：这是判分口径的硬要求，保留能避免模型交了旧填充还以为能过。</li><li>第 2 节板框、器件在位、连接器、既有网络名和端点的保护项：这是判分边界，必须写。</li><li>第 3 节交付物清单和“不用交网表/DRC 报告”：判分器自己从原生文件导，写明能避免模型白做。</li></ul><p><b>建议删改</b></p><ul><li>“放在 B.Cu 的球阵下面，或者顶层紧挨着 IC1 本体都行（0402 贴着 IC1 courtyard 放，平行于边最远 2.46 mm、垂直于边远端焊盘 3.39 mm）” → 只留“每个电容焊盘到球心包围盒 ≤3.4 mm”，具体摆放位置移进 materials。</li><li>“340 Ω 取自 IC1……不经 PLL 时（最多 6.8 ns）上限只有约 200 Ω。” → 题面只写“阻值大于 0、不超过 340 Ω”，推导和两档上限移进 materials/grader_notes。</li><li>“只允许在 IC1 正下方留局部小块（例如连过孔用），zone 外框合计要小于 81 mm²” → 改成“三路供电平面不得在 B.Cu 上成片保留”，81 mm² 留在判分器。</li><li>“原样留下的改前走线不计。” → 改成“只判新画或改动的走线”，不解释旧线为什么不计。</li><li>第 4 节“不计分”整节 → 移到 materials；题面只保留交付要求，避免模型按“不判”来裁剪工作。</li></ul></section>
+<section><h3>出处</h3><div class="srcs"><span>data/answer_mining_20261107/construct/4a0f97f7/task.md</span><span>data/answer_mining_20261107/construct/4a0f97f7/status.json</span><span>data/answer_mining_20261107/construct/4a0f97f7/checks/results_release_20261126/reference.json</span><span>data/continuation_20261118/cynthion_s1_review/REPORT.md</span><span>data/continuation_20261118/cynthion_s1_review/round2/REPORT.md</span><span>data/continuation_20261127/claude_trials/trial_runs.jsonl</span><span><a href="https://github.com/greatscottgadgets/cynthion">https://github.com/greatscottgadgets/cynthion</a></span></div></section>
+<nav class="pager"><a href="hp_buspirate_vout_protect.html"><span class="eyebrow">上一个</span><span>Bus Pirate 7 VOUT 保护整合：只改原理图</span></a><a href="678b8972.html"><span class="eyebrow">下一个</span><span>Glasgow revC0 四子项改版：TVS、SYNC 电平转换、INA233、布线不退化</span></a></nav>
+<footer class="site"><a href="./">全部题卡</a><a href="../">Omnifex</a><a href="../../">QLYYLQ</a></footer></div>
+</body>
+</html>
