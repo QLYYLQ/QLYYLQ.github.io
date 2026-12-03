@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opus 布线对照</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<style>
+/* 单栏说明页：结论在前，三块板各一张并排图加几行实测数 */
+:root{--bg:#f7f8f7;--fg:#1c2420;--mute:#5b6861;--line:#d5dcd8;--accent:#9a3b2e;--paper:#fff;--head:"Space Grotesk","PingFang SC",sans-serif;--body:Inter,"PingFang SC","Microsoft YaHei",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a17;--fg:#e4eae6;--mute:#9aa8a0;--line:#2f3a34;--accent:#e58f7f;--paper:#1b2320;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a17;--fg:#e4eae6;--mute:#9aa8a0;--line:#2f3a34;--accent:#e58f7f;--paper:#1b2320;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.7 var(--body)}
+main{max-width:1120px;margin:0 auto;padding-block:36px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:40px}
+h1,h2{font-family:var(--head);text-wrap:balance;line-height:1.25;margin:0}
+h1{font-size:30px}h2{font-size:21px}
+p,ul{max-width:68ch;margin:0}ul{padding-left:1.2em}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+.fig{overflow-x:auto;border:1px solid var(--line);background:#eee}
+.fig img{display:block;width:100%;min-width:820px;max-width:none}
+.tbl{overflow-x:auto}table{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 18px 6px 0;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mute);font-weight:600}
+a{color:var(--accent)}body{margin:0}.key{color:var(--accent);font-weight:600}.note{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<p class="note"><a href="../">← Omnifex</a></p>
+<section>
+<h1>Opus 布线对照</h1>
+<p>三块板的必过项都通过了：全部连通、没有短路、没有新的设计规则错误。下面把 Opus 用脚本画的线和上游工程师画的放在一起看。</p>
+<ul>
+<li><span class="key">高速调长线画得好</span>，长度和过孔数都和上游一样。</li>
+<li><span class="key">密集的整板能用，但不整齐</span>：Bus Pirate 上信号过孔多、器件摆放乱、部分电源线比上游细；Corne 有一版锐角和碎线很多。</li>
+<li>现在的必过项不查这些，它们归品味分，而这三道题的品味分还没接上。</li>
+</ul>
+</section>
+<section>
+<h2>ThunderScope：20 根高速线调长</h2>
+<div class="fig"><img src="ts.png" alt="ThunderScope 调长区域，左边上游，右边 Opus"></div>
+<p>Opus 的蛇形线成对走，间距均匀。走线总长两边都是 574 mm，过孔都是 20 个。上游的转角是圆弧，Opus 用 45° 折线。</p>
+</section>
+<section>
+<h2>Bus Pirate 7：缩进 60 mm 外壳</h2>
+<div class="fig"><img src="bp7.png" alt="Bus Pirate 7 正面铜层，左边上游，右边 Opus"></div>
+<div class="tbl"><table>
+<tr><th></th><th>上游</th><th>Opus</th></tr>
+<tr><td>过孔</td><td>465</td><td>673</td></tr>
+<tr><td>其中不接地的</td><td>297</td><td>518</td></tr>
+<tr><td>信号线绕路（1 为最短）</td><td>1.27</td><td>1.20</td></tr>
+<tr><td>VREF_VOUT 走线里 0.5 mm 以上的占比</td><td>50%</td><td>25%</td></tr>
+<tr><td>芯片内核供电 +1V1</td><td>铺铜加 1.0 mm 线</td><td>0.15–0.3 mm 线</td></tr>
+<tr><td>内层地平面</td><td>完整一块</td><td>完整一块</td></tr>
+</table></div>
+<p>上游把同类器件排成整列，电源用大块铜；Opus 的器件见缝插针，电源更多靠细线。0.3 mm 线按 IPC-2221 的经验式粗算能过约 1 A（温升 10 °C），这一路的最大输出电流没有核对。</p>
+</section>
+<section>
+<h2>Corne 键盘：v3 升 v4</h2>
+<div class="fig"><img src="corne.png" alt="Corne 背面左半铜层，左起上游、Opus 旧题面、Opus 新题面"></div>
+<div class="tbl"><table>
+<tr><th></th><th>上游</th><th>Opus 旧题面</th><th>Opus 新题面</th></tr>
+<tr><td>过孔</td><td>424</td><td>1146</td><td>909</td></tr>
+<tr><td>其中不接地的</td><td>284</td><td>333</td><td>237</td></tr>
+<tr><td>信号线绕路（1 为最短）</td><td>1.44</td><td>1.13</td><td>1.14</td></tr>
+<tr><td>锐角拐弯</td><td>20</td><td>0</td><td>344</td></tr>
+<tr><td>短于 0.15 mm 的碎线</td><td>390</td><td>221</td><td>897</td></tr>
+</table></div>
+<p>走线更短。多出来的过孔几乎都是接地孔，不接地的过孔和上游差不多。同一个模型两次画出来的整洁程度差很多：新题面那版有 344 处锐角和 897 段碎线。</p>
+</section>
+<p class="note">数字由脚本从交付的 KiCad 板文件量出，铺铜重新填充后统计。每块板 Opus 只做了 1 到 2 次，锐角和碎线的量法还没有校准。图为铜层原图，没有修过。上游的 Bus Pirate 外层几乎不铺地，Corne 只在正面铺地，所以图里看不到大片地铜。</p>
+</main>
+</body>
+</html>
