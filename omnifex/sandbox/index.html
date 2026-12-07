@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Omnifex 评测沙箱申请需求</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<style>
+/* 单栏需求说明：结论在前，接口和要求用表格，架构一张图 */
+:root{--bg:#f7f8f7;--fg:#1c2420;--mute:#5b6861;--line:#c9d1cc;--accent:#9a3b2e;--tint:rgba(154,59,46,.08);--paper:#fff;--head:"Space Grotesk","PingFang SC",sans-serif;--body:Inter,"PingFang SC","Microsoft YaHei",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a17;--fg:#e4eae6;--mute:#9aa8a0;--line:#3a4640;--accent:#e58f7f;--tint:rgba(229,143,127,.12);--paper:#1b2320;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a17;--fg:#e4eae6;--mute:#9aa8a0;--line:#3a4640;--accent:#e58f7f;--tint:rgba(229,143,127,.12);--paper:#1b2320;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 var(--body)}
+main{max-width:1000px;margin:0 auto;padding-block:36px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:40px}
+h1,h2{font-family:var(--head);text-wrap:balance;line-height:1.25;margin:0}
+h1{font-size:30px}h2{font-size:21px}
+p,ul,ol{max-width:72ch;margin:0}ul,ol{padding-left:1.3em}li+li{margin-top:4px}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+.tbl{overflow-x:auto}table{border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums;min-width:640px}
+th,td{text-align:left;vertical-align:top;padding:7px 16px 7px 0;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600;white-space:nowrap}
+td:first-child,td code{white-space:nowrap}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em}
+a{color:var(--accent)}.note{color:var(--mute);font-size:14px}.key{color:var(--accent);font-weight:600}
+.fig{overflow-x:auto}.fig svg{display:block;width:100%;min-width:700px;height:auto}
+.dg text{fill:var(--fg);font-family:var(--body)}.dg .q{fill:var(--mute)}.dg .nm{font-weight:600}
+.dg .bx{fill:none;stroke:var(--line);stroke-width:1.25}.dg .main{fill:var(--tint);stroke:var(--accent);stroke-width:2}
+.dg .ct{fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:4 4}.dg .ln{fill:none;stroke:var(--mute);stroke-width:1.25}.dg .ah{fill:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<p class="note"><a href="../">← Omnifex</a> · 2026-12-07 · 申请用需求说明</p>
+
+<section>
+<h1>Omnifex 评测沙箱申请需求</h1>
+<p>申请一个托管的 Linux 容器沙箱服务，通过 API 使用。用途有两个：给 AI 模型做电路板和机械设计题提供隔离的做题环境，以及在断网容器里给交付判分。</p>
+<p>Omnifex 是一个 PCB 到 CAD 的 agent 基准。一次“试做”就是一个模型做一道题：在一个装好 KiCad 10.0.7、FreeCAD 1.1.4、OpenSCAD、build123d、Freerouting、ngspice、CalculiX、Arm GCC 等工具的容器里，用命令行和虚拟桌面（1920×1080，截图加键鼠）完成设计。交付文件之后，再在另一个断网容器里判分。</p>
+<p>现在这些容器跑在一台 Windows 工作站的 WSL2 Docker 里（20 核、24 GB 内存），<span class="key">同时只能跑 2 个带桌面的试做</span>，这是现在最大的瓶颈。控制端在一台 Mac 上，12-06 这台 Mac 重启，正在跑的 2 次试做的状态丢了，只能作废重跑。</p>
+</section>
+
+<section>
+<h2>两种用法</h2>
+<p>模型本身不跑在沙箱里。沙箱只负责执行命令、存文件、提供桌面和判分，接入层由我们自己写，把沙箱 API 包成模型能调用的工具。</p>
+<ol>
+<li><b>做题沙箱（交互式）。</b>模型跑在我们这边的 Claude Code 里，它的每次工具调用（执行命令、读写文件、截图、点击）都经我们的接入层转成一次沙箱 API 调用。一个沙箱对应一次试做，存活几十分钟到几小时，期间调用几十到几百次，结束时我们把交付文件拉回来，再删掉沙箱。</li>
+<li><b>判分作业（批处理）。</b>题包只读挂进去，交付文件放进去，跑一条判分命令，取回结果目录。每个作业几分钟到一小时，没有交互，可以排队。</li>
+<li><b>可选：模型的外壳也放进沙箱。</b>比如 Claude Code 或 opencode 直接装在容器里跑，这时沙箱要能按白名单访问一个模型网关地址，别的网络一律不通。这个模式现在不是必需的。</li>
+</ol>
+<div class="fig">
+<svg class="dg" viewBox="0 0 760 344" role="img" aria-label="模型留在我们这边，命令、文件、桌面和判分都进沙箱" font-size="13">
+<defs><marker id="sbx-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text class="nm" x="24" y="32" font-size="15">模型留在我们这边，命令、文件、桌面和判分都进沙箱</text>
+<rect class="ct" x="24" y="56" width="276" height="264" rx="8"/><text class="nm" x="40" y="78">我们这边（公司内网的 Mac）</text>
+<rect class="ct" x="460" y="56" width="276" height="264" rx="8"/><text class="nm" x="476" y="78">沙箱平台（申请的部分）</text>
+<path class="ln" d="M162 144V176" marker-end="url(#sbx-arrow)"/>
+<path class="ln" d="M284 204H380V132H476" marker-end="url(#sbx-arrow)"/>
+<path class="ln" d="M284 276H400V252H476" marker-end="url(#sbx-arrow)"/>
+<rect class="bx" x="40" y="88" width="244" height="56" rx="8"/><text class="nm" x="52" y="112">Claude Code</text><text class="q" x="52" y="128" font-size="11.5">模型和对话都在这边</text>
+<rect class="bx" x="40" y="176" width="244" height="56" rx="8"/><text class="nm" x="52" y="200">接入层 sandbox_mcp</text><text class="q" x="52" y="216" font-size="11.5">把工具调用转成沙箱 API</text>
+<rect class="bx" x="40" y="248" width="244" height="56" rx="8"/><text class="nm" x="52" y="272">判分脚本 tools/judge</text><text class="q" x="52" y="288" font-size="11.5">提交作业、取回结果</text>
+<rect class="bx main" x="476" y="88" width="244" height="88" rx="8"/><text class="nm" x="488" y="112">做题沙箱（每次试做一个）</text><text x="488" y="128" font-size="11.5">cua 镜像，完全断网</text><text x="488" y="144" font-size="11.5">4 vCPU、10 GiB、只读根</text><text x="488" y="160" font-size="11.5">桌面：Xvfb、KiCad、FreeCAD</text>
+<rect class="bx" x="476" y="208" width="244" height="88" rx="8"/><text class="nm" x="488" y="232">判分作业（批处理）</text><text class="q" x="488" y="248" font-size="11.5">judge 镜像，完全断网</text><text class="q" x="488" y="264" font-size="11.5">题包只读挂入，交付在 /job</text><text class="q" x="488" y="280" font-size="11.5">结果目录 /out 取回</text>
+<text class="q" x="172" y="164" font-size="11.5">工具调用</text>
+<text class="q" x="380" y="222" font-size="11.5" text-anchor="middle">exec、文件、桌面</text>
+<text class="q" x="380" y="294" font-size="11.5" text-anchor="middle">提交、取结果</text>
+</svg>
+</div>
+<p>做题沙箱是交互式的，模型每调用一次工具就是一次 API 调用；判分作业是批处理，提交一次、取一次结果。现在的接入层是 <code>tools/sandbox_mcp</code>（MCP 服务）和 <code>tools/judge</code>（判分），它们经 SSH 调 WSL 里的 docker。换成沙箱服务后，只需要把 docker 调用改成调 API，题包、镜像和判分器都不用改。</p>
+</section>
+
+<section>
+<h2>必须暴露的接口</h2>
+<p>下面 12 个接口覆盖了做题沙箱的全部需要；判分作业可以复用同一套（建沙箱、传文件、执行、取结果、删除），也可以另给一个作业接口（见“判分作业”一节）。路径只是示意，叫法按平台的习惯来。所有接口都要鉴权（令牌），我们从公司内网的 Mac 调用。</p>
+<div class="tbl"><table>
+<tr><th>类别</th><th>接口（示意）</th><th>做什么</th><th>关键参数</th><th>返回</th></tr>
+<tr><td>镜像</td><td><code>POST /images</code></td><td>导入或登记我们的镜像</td><td>镜像 tar 或私有仓库地址；按摘要（digest）锁定</td><td>镜像 id、digest、大小</td></tr>
+<tr><td>镜像</td><td><code>GET /images</code></td><td>列出已登记的镜像</td><td>—</td><td>id、digest、大小、导入时间</td></tr>
+<tr><td>生命周期</td><td><code>POST /sandboxes</code></td><td>从镜像新建一个沙箱</td><td>镜像 digest；CPU、内存、swap、进程数、/work 卷大小；网络策略；运行用户；只读根和 tmpfs 挂载；环境变量；标签；存活时长；只读输入文件；临时机密文件</td><td>沙箱 id、状态</td></tr>
+<tr><td>生命周期</td><td><code>GET /sandboxes/{id}</code></td><td>查状态</td><td>—</td><td>状态、创建时间、剩余时长、资源用量</td></tr>
+<tr><td>生命周期</td><td><code>GET /sandboxes?label=</code></td><td>按标签列出</td><td>标签</td><td>沙箱列表（用来清理遗留）</td></tr>
+<tr><td>生命周期</td><td><code>POST /sandboxes/{id}/extend</code></td><td>延长存活时长</td><td>小时数</td><td>新的到期时间</td></tr>
+<tr><td>生命周期</td><td><code>DELETE /sandboxes/{id}</code></td><td>删除沙箱连同卷</td><td>—</td><td>是否删净</td></tr>
+<tr><td>执行</td><td><code>POST /sandboxes/{id}/exec</code></td><td>在沙箱里跑一条命令，等它结束</td><td>argv 或 shell 字符串；工作目录；环境变量；运行用户（普通用户 1001 或 root）；stdin；超时秒数</td><td>退出码、stdout、stderr（各自的字节数，截断时说明）、是否超时、耗时</td></tr>
+<tr><td>执行</td><td><code>POST /sandboxes/{id}/kill</code></td><td>杀掉某个用户的全部进程，文件留着</td><td>用户</td><td>杀掉的进程数</td></tr>
+<tr><td>文件</td><td><code>PUT /sandboxes/{id}/archive</code></td><td>上传 tar 并解到指定目录</td><td>目标路径；保留权限和属主</td><td>写入的文件数、字节数</td></tr>
+<tr><td>文件</td><td><code>GET /sandboxes/{id}/archive</code></td><td>把指定目录打成 tar 下载</td><td>路径；排除规则</td><td>tar 流</td></tr>
+<tr><td>审计</td><td><code>GET /sandboxes/{id}/audit</code></td><td>导出服务端记录的调用日志和用量</td><td>—</td><td>每次调用的时间、接口、参数摘要、退出码、耗时；CPU 秒数、内存峰值、墙钟、网络字节数</td></tr>
+</table></div>
+<p>exec 有三条硬要求：</p>
+<ul>
+<li>超时要杀掉整棵进程树，不能留下后台进程继续跑。</li>
+<li>二进制安全：stdout、stderr 和 stdin 可以是任意字节。</li>
+<li>一次调用最长支持 1200 秒（模型的单次命令上限）；建沙箱时的初始化和判分要支持到 2 小时，最好有异步版（提交后查状态，可以取消）。</li>
+</ul>
+<p>单个文件的读写（GET/PUT 一个路径）有的话更好，可以省掉打包；没有也能用 archive 和 exec 代替。</p>
+</section>
+
+<section>
+<h2>图形桌面</h2>
+<p>平台只要提供上面的 exec，桌面就能跑起来，不需要专门的桌面接口；前提是 exec 够快。桌面全在镜像里：Xvfb 虚拟屏、Xfce、xdotool，截图和键鼠由我们放进容器的辅助程序完成。模型每点一下、截一次图，就是一次 exec。</p>
+<p>对平台的要求：</p>
+<ul>
+<li>延迟：一条小命令的 exec 往返，中位数不超过 0.3 秒，95 分位不超过 1 秒。一次试做有几十到几百个桌面动作，太慢会把一次试做拖长几倍。</li>
+<li>截图传输：截图在容器里先缩到最长边 1568 像素、不超过 115 万像素，再经 exec 的 stdout 或文件接口取回，要支持这种几百 KB 到几 MB 的二进制输出。</li>
+<li>不需要 GPU：KiCad 和 FreeCAD 在现有容器里用软件渲染。</li>
+<li>允许容器里常驻后台进程：Xvfb 和桌面会话要在整个沙箱存活期间一直运行，不能每次 exec 结束就被回收。</li>
+</ul>
+<p>下面两样有更好，不是必需：</p>
+<div class="tbl"><table>
+<tr><th>接口（示意）</th><th>做什么</th><th>为什么有用</th></tr>
+<tr><td><code>GET /sandboxes/{id}/desktop/screenshot</code></td><td>直接取屏幕 PNG（可选区域、最长边）</td><td>省掉一次 exec，截图更快</td></tr>
+<tr><td>只读的 VNC 或网页查看入口</td><td>人在旁边看模型怎么操作</td><td>调试、录演示、核查审计</td></tr>
+</table></div>
+<p>如果平台自己提供点击、拖拽、按键这类输入接口，我们也能接，但要能关掉平台自带的任何自动操作，所有动作都由我们发出并记录。</p>
+</section>
+
+<section>
+<h2>判分作业</h2>
+<p>判分是没有交互的批处理，可以排队。现在每个作业是一个一次性容器，参数照搬现有的 <code>tools/judge</code>：</p>
+<div class="tbl"><table>
+<tr><th>项</th><th>要求</th></tr>
+<tr><td>镜像</td><td>omnifex-judge，按 digest 锁定</td></tr>
+<tr><td>输入</td><td>题包只读挂到 <code>/srv/omx/data/pkg</code>；交付文件和作业说明放到 <code>/job</code>（可写）</td></tr>
+<tr><td>输出</td><td><code>/out</code> 目录，作业结束后整个取回（tar）</td></tr>
+<tr><td>命令</td><td>一条，由我们给出</td></tr>
+<tr><td>资源</td><td>4 vCPU；内存默认 6 GiB，个别题 16 GiB；swap 不超过内存；进程数上限 8192</td></tr>
+<tr><td>时限</td><td>默认 3600 秒，可按作业设；超时整组杀掉并标记</td></tr>
+<tr><td>网络</td><td>完全断开</td></tr>
+<tr><td>返回</td><td>状态、退出码、CPU 秒数、内存峰值、容器日志</td></tr>
+</table></div>
+<p>平台可以单独给一个作业接口（提交、查状态、取输出、取日志、取消），也可以让我们用做题沙箱那套接口自己拼：建沙箱、上传、exec、下载、删除。两种都行，前一种更省事。</p>
+<p>批量大的时候一次会提交几百个作业。例：一次判分器升级要把 29 个题包各 17–22 个样本重判一遍，约 500 个作业，单个从 1 分钟到 55 分钟不等。上一次在一台 Mac 上 4 路并行跑了 2 小时 10 分。</p>
+</section>
+
+<section>
+<h2>隔离和资源</h2>
+<p>这是评测，每次试做的环境必须一样、可复现，模型也不能碰到答案和外网。下表是现在每个试做容器的实际设置，平台要能做到同等程度。</p>
+<div class="tbl"><table>
+<tr><th>项</th><th>要求</th><th>原因</th></tr>
+<tr><td>网络</td><td>默认完全断开（等同 docker --network none），内网、元数据服务、公网都不通；可选按白名单放行一个模型网关地址</td><td>模型不能上网查答案、下载上游文件</td></tr>
+<tr><td>根文件系统</td><td>只读；可写的只有 /work 卷和几个 tmpfs（/tmp、/home/agent、/var/tmp、/omx）</td><td>环境不被改动，每次一样</td></tr>
+<tr><td>用户</td><td>模型的命令用普通用户（uid 1001）跑；建沙箱时的初始化（解包、把材料设成只读、启动虚拟屏）要 root</td><td>模型改不了只读材料和辅助程序</td></tr>
+<tr><td>内核能力</td><td>去掉全部，只留 CHOWN、DAC_OVERRIDE、FOWNER、KILL；no-new-privileges</td><td>最小权限</td></tr>
+<tr><td>用户命名空间</td><td>判分容器里要能跑 bwrap（bubblewrap），即允许非特权用户命名空间</td><td>现有 72 道题里有 25 道的判分器用 bwrap 隔离运行交付里的代码（12-06 Harbor 验证记录）。公司现有的一个批处理算力平台不支持这一点，这类题在那里只能记“不适用”</td></tr>
+<tr><td>CPU</td><td>每个沙箱固定 4 vCPU，不超卖</td><td>算力是环境的一部分，防止靠堆算力硬解布线和仿真；分数要可比</td></tr>
+<tr><td>内存</td><td>不带桌面 6 GiB，带桌面 10 GiB，个别判分 16 GiB；swap 不超过内存上限</td><td>同上</td></tr>
+<tr><td>进程数</td><td>有上限</td><td>防止进程炸弹</td></tr>
+<tr><td>磁盘</td><td>/work 卷 20 GiB</td><td>多数题不到 1 GiB，大装配和仿真会大一些</td></tr>
+<tr><td>一次一用</td><td>每次从镜像全新起，用完连卷一起删；沙箱之间互相看不见</td><td>试做之间不串线，判分器和参考解不进做题沙箱</td></tr>
+<tr><td>存活时长</td><td>单个沙箱至少 8 小时，可续期</td><td>每题墙钟上限 6 小时，再加收卷余量</td></tr>
+<tr><td>断线不影响</td><td>控制端断开、重启之后沙箱照跑，按 id 能重新接上</td><td>12-06 Mac 重启作废了 2 次试做</td></tr>
+<tr><td>临时机密文件</td><td>建沙箱时可以挂入一个只读文件，只有这个沙箱看得见，删沙箱即清除，不进镜像和日志</td><td>嘉立创 EDA 专业版离线使用要一个激活文件</td></tr>
+<tr><td>架构</td><td>x86_64，不要 GPU</td><td>镜像都是 amd64</td></tr>
+</table></div>
+</section>
+
+<section>
+<h2>镜像</h2>
+<p>常用的镜像有 4 个，都是 x86_64，每个 12–19 GB，合计约 60 GB（大小取自 12-07 WSL Docker 的 docker images）。底座是 Docker Hub 上按摘要锁定的 kicad/kicad:10.0.7-full，构建文件和下载件的 sha256 都在我们仓库里。</p>
+<div class="tbl"><table>
+<tr><th>镜像</th><th>大小</th><th>用途</th></tr>
+<tr><td>omnifex-env:cua-20261130</td><td>18.6 GB</td><td>带桌面试做：KiCad 10.0.7、FreeCAD 1.1.4、嘉立创 EDA 专业版、Xvfb/Xfce/xdotool、Freerouting、build123d、OpenSCAD、ngspice、CalculiX、Arm GCC、PlatformIO AVR</td></tr>
+<tr><td>omnifex-judge:20261204</td><td>15.5 GB</td><td>判分：同一套工具加三套锁定版本的 Python 环境</td></tr>
+<tr><td>omnifex/harbor-base:20261205</td><td>14.2 GB</td><td>公开数据集（Harbor 格式）的做题环境</td></tr>
+<tr><td>omnifex-env:base-20261127</td><td>11.7 GB</td><td>不带桌面试做</td></tr>
+</table></div>
+<p>对平台的要求：</p>
+<ul>
+<li>按 digest 锁定，平台不自动更新、不重建。</li>
+<li>我们能自己推送新版本，经私有镜像仓库或上传 tar 都可以。每次环境升级大概推一个新 tag，旧 tag 要留着，已发布的分数要能在原镜像上复现。</li>
+<li>节点本地缓存镜像，新建沙箱不要每次重新拉 15 GB。建一个带桌面沙箱到可用，最好在 1 分钟以内。</li>
+</ul>
+</section>
+
+<section>
+<h2>规模估算</h2>
+<p>我们希望同时跑 16 个带桌面的做题沙箱和 8 个判分作业，峰值约 96 vCPU、208 GiB 内存。按这个并发，一轮正式评测要 3.5–18 天。下表除了标了“实测”的，都是估算。</p>
+<div class="tbl"><table>
+<tr><th>项</th><th>数字</th><th>怎么来的</th></tr>
+<tr><td>现在的并发</td><td>带桌面试做 2 个</td><td>实测：WSL 24 GB 内存的上限</td></tr>
+<tr><td>希望的并发</td><td>做题沙箱 16 个（64 vCPU、160 GiB）；判分作业 8 个（32 vCPU、按 6 GiB 算 48 GiB）</td><td>按每个 4 vCPU、10 GiB / 6 GiB 乘出来</td></tr>
+<tr><td>单次试做时长</td><td>常见 0.5–2 小时，上限 6 小时</td><td>实测例子：12-06 三道 CAD 题 Opus 43–59 分钟；上限是规则</td></tr>
+<tr><td>一轮正式评测</td><td>900–4500 次试做，约 1300–6800 沙箱小时</td><td>73 道题（目标 150 道）× 每题 3–5 次 × 4–6 个模型，按平均 1.5 小时</td></tr>
+<tr><td>判分</td><td>每次试做 1 个作业，单个 1–60 分钟；判分器升级时一批约 500 个</td><td>实测：12-05 的重判批次</td></tr>
+<tr><td>存储</td><td>镜像约 60 GB；每个沙箱 /work 不超过 20 GiB，用完即删</td><td>证据文件我们拉回自己存</td></tr>
+</table></div>
+<p>开发期用量小得多，每天几次到几十次试做。先给 4–8 个并发就能解决现在的瓶颈，正式评测前再扩。</p>
+</section>
+
+<section>
+<h2>不需要的和验收</h2>
+<p>不需要：GPU、公网访问、Windows 或 macOS 桌面、跨沙箱共享存储，也不需要平台帮我们跑模型。沙箱只在一次试做期间保存数据，删了就不要了。</p>
+<p>开通后我们按下面 6 条验收：</p>
+<ol>
+<li>用 cua 镜像建一个沙箱，在桌面上打开 KiCad 和 FreeCAD，截图、点击、拖拽都正常，小命令 exec 往返延迟达到上面的要求。</li>
+<li>断网核验：在沙箱里访问公网、内网和元数据地址全部失败。</li>
+<li>判分一致：现有 72 道公开题的参考解在沙箱里判出来的分数和现在 WSL 里的结果逐题相同，空交付全部判 0 分。</li>
+<li>bwrap 能在判分容器里启动，那 25 道题照常判。</li>
+<li>断线恢复：控制端断开 10 分钟再按 id 接回，沙箱里的进程和文件都还在。</li>
+<li>审计日志和用量（CPU 秒数、内存峰值、墙钟）能导出，和我们自己的调用记录对得上。</li>
+</ol>
+</section>
+</main>
+</body>
+</html>
