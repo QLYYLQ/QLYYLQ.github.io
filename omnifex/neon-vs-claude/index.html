@@ -312,12 +312,12 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
               <code>nat_picolink_mcu</code><br>
               <span class="chip mute">PCB · 双层 QFN-80</span>
             </td>
-            <td>Claude Opus 5.5 · r1<br><span class="mono" style="color:var(--mute)">11-29 · 判分器 .9/.10</span></td>
+            <td>Claude Opus 5.5 · r1<br><span class="mono" style="color:var(--mute)">11-29 · 现行12-06重判</span></td>
             <td><span class="chip bad">挂（真失败）</span></td>
-            <td class="num">8/9 (88.89)</td>
+            <td class="num">10/11 (90.91)</td>
             <td class="mono">C3_connected (剩4处)</td>
-            <td class="num">基础 12.50/14 (89.3%)<br><span style="color:var(--mute)">专项 无可评内容</span></td>
-            <td class="num">92.7%<sup>*</sup><br><span style="color:var(--mute)">(同5项)</span></td>
+            <td class="num">基础 15.60/18 (86.7%)<br><span style="color:var(--mute)">专项 无可评内容</span></td>
+            <td class="num"><b>83.19%</b><br><span style="color:var(--mute)">同5项 92.7%</span></td>
             <td class="num">242.1m · 111次<br><span style="color:var(--mute)">CUA 0</span></td>
           </tr>
           <tr>
@@ -410,7 +410,7 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
       </table>
     </div>
     <p class="viz-cap">
-      <sup>*</sup> <b>为什么 Opus 原报告没有官方「布线分」字段</b>：独立的 <code>taste.route</code>（7 项均值：<code>PB01/02/03/09/14/23/24</code>）及 <code>PB23</code>（阶梯/锯齿）、<code>PB24</code>（并排线束）是 2026-12-03 才加进判分器的；Opus 归档报告判于 11-29 / 11-30（<code>taste_hook 2026-11-30.2/.3</code>），JSON 里 <code>route=None</code>。上表从 Opus 原 JSON 中已有的 5 个同口径布线子项（<code>PB01, PB02, PB03, PB09, PB14</code>）直接算了 5 项均分，并在 Neon 同行注明「同 5 项均分」：即便去掉 <code>PB23</code>，Opus 在走线规整度（尤其 <code>PB02</code> 过孔率 0.95–1.00 vs Neon 0.58–0.70）上仍领先 8–12 个百分点；同时 12-06 现行判分器必过门槛更严（<code>nat_picolink_mcu</code> 9→11 项，<code>corne_trs</code> 19→20 项）。<br>
+      <sup>*</sup> <b>为什么 Opus 原报告没有官方「布线分」字段（及现行判分器直跑补测）</b>：独立的 <code>taste.route</code>（7 项均值：<code>PB01/02/03/09/14/23/24</code>）及 <code>PB23</code>（阶梯/锯齿）、<code>PB24</code>（并排线束）是 2026-12-03 才加进判分器的；Opus 归档报告判于 11-29 / 11-30（<code>taste_hook 2026-11-30.2/.3</code>），JSON 里 <code>route=None</code>。其中 <code>nat_picolink_mcu</code> 的 <b>Opus r1 原交付板</b>仍在只读归档盘 <code>/Volumes/Omnifex2/omnifex_archive_20261129</code>，已用今日同版 <code>12-06.21</code> 判分器直跑补测：必过 <code>10/11</code>（仅挂 <code>C3</code>）、基础 <code>15.60/18 (86.67%)</code>、官方 7 项布线分 <b><code>83.19%</code></b>（注意 Opus r1 自己的 <code>PB23</code> 也只有 <code>0.188</code>，与 Neon 的 <code>0.136</code> 相近，真正拉出差距的是过孔率 <code>PB02</code>：Opus <code>1.000</code> vs Neon <code>0.583</code>）。其余 3 次（picolink r2、corne r1/r2）因原始交付件不在本机盘，仅从原 JSON 中已有的 5 个同口径布线子项（<code>PB01, PB02, PB03, PB09, PB14</code>）算出同 5 项均分并排对比。<br>
       <sup>†</sup> <code>hp_pwrman_bus_sag</code> 上表中 Neon 展示的是修复 <code>sdk_headers.txt</code> 劫持 <code>&lt;stdatomic.h&gt;</code> 后的干净复判结果（零 <code>error</code>）；修复前首判因 6 项 cosim 假 <code>error</code> 记为必过 <code>2/3</code>、专项 <code>0.0/1</code>，详见第 02 节。<br>
       <sup>‡</sup> <code>corne_trs</code> 现行判分器比 11-30 时新增了第 20 项必过 <code>MF_openings</code> 与 3 项 PCB 基础项（基础分母 21→24）；Neon 20/20 全过且旧合成分 <code>97.62</code> 超过上游参考解 <code>94.23</code>。
     </p>
