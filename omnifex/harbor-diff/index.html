@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Harbor 导出包 vs 试做沙箱：差异核查与 35 分钟过 Hard 排查</title>
+<meta name="description" content="逐项拆解 Omnifex Harbor 正式导出包与开发期试做沙箱在 Prompt、无 CUA 容器、环境变量、判分与隔离上的全部差异，并剖析 3 道 hard 题的核查要点。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f6f7f5;
+  --paper:#ffffff;
+  --paper-soft:#eef1ee;
+  --fg:#19221d;
+  --mute:#56645d;
+  --line:#d2dad4;
+  --line-strong:#b6c2ba;
+  --accent:#9a3b2e;
+  --accent-bg:rgba(154,59,46,.08);
+  --ok:#1d6b47;
+  --ok-bg:rgba(29,107,71,.09);
+  --warn:#9a5b13;
+  --warn-bg:rgba(154,91,19,.10);
+  --info:#255780;
+  --info-bg:rgba(37,87,128,.09);
+  --shadow:0 1px 2px rgba(20,32,25,.04),0 6px 20px rgba(20,32,25,.04);
+  --sans:Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121815;
+    --paper:#19211d;
+    --paper-soft:#202a25;
+    --fg:#e6ece8;
+    --mute:#98a79f;
+    --line:#2e3a34;
+    --line-strong:#43534b;
+    --accent:#e88c7b;
+    --accent-bg:rgba(232,140,123,.13);
+    --ok:#63c794;
+    --ok-bg:rgba(99,199,148,.13);
+    --warn:#e5ae5b;
+    --warn-bg:rgba(229,174,91,.13);
+    --info:#7db7e8;
+    --info-bg:rgba(125,183,232,.13);
+    --shadow:0 1px 2px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121815;
+  --paper:#19211d;
+  --paper-soft:#202a25;
+  --fg:#e6ece8;
+  --mute:#98a79f;
+  --line:#2e3a34;
+  --line-strong:#43534b;
+  --accent:#e88c7b;
+  --accent-bg:rgba(232,140,123,.13);
+  --ok:#63c794;
+  --ok-bg:rgba(99,199,148,.13);
+  --warn:#e5ae5b;
+  --warn-bg:rgba(229,174,91,.13);
+  --info:#7db7e8;
+  --info-bg:rgba(125,183,232,.13);
+  --shadow:0 1px 2px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{max-width:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.72 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:var(--mono);font-size:.86em;background:var(--paper-soft);padding:.1em .38em;border-radius:5px;overflow-wrap:anywhere;word-break:break-word}
+
+.wrap{max-width:1080px;width:100%;margin:0 auto;padding:28px max(18px,env(safe-area-inset-left,0px)) 80px max(18px,env(safe-area-inset-right,0px))}
+
+/* Top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+.topbar .crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.topbar .right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.navlinks{display:flex;gap:14px;flex-wrap:wrap}
+.navlinks a{color:var(--mute);font-weight:500}
+.navlinks a:hover{color:var(--fg);text-decoration:none}
+.theme-btn{border:1px solid var(--line);background:var(--paper);color:var(--fg);border-radius:999px;padding:4px 11px;font:500 12.5px/1.4 var(--sans);cursor:pointer}
+.theme-btn:hover{border-color:var(--line-strong)}
+
+/* Hero */
+.hero{padding:36px 0 18px}
+.eyebrow{font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);font-weight:600;margin-bottom:10px}
+h1{font-size:clamp(26px,3.6vw,36px);line-height:1.22;margin:0 0 14px;letter-spacing:-.015em;text-wrap:balance}
+.lead{font-size:16.5px;color:var(--mute);max-width:74ch;margin:0}
+
+/* 3 verdict cards */
+.verdicts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:28px 0 8px}
+.vcard{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 20px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.vcard.ok{border-top:3px solid var(--ok)}
+.vcard.info{border-top:3px solid var(--info)}
+.vcard.warn{border-top:3px solid var(--accent)}
+.vtag{font-size:12px;font-weight:600;letter-spacing:.02em;display:inline-flex;align-items:center;gap:6px}
+.vcard.ok .vtag{color:var(--ok)}
+.vcard.info .vtag{color:var(--info)}
+.vcard.warn .vtag{color:var(--accent)}
+.vtitle{font-size:18px;font-weight:700;line-height:1.35;margin:0}
+.vbody{font-size:14px;color:var(--mute);margin:0;line-height:1.65}
+
+/* Section */
+section{margin-top:52px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h2{font-size:22px;line-height:1.3;margin:0;letter-spacing:-.01em}
+.sec-sub{font-size:14.5px;color:var(--mute);margin:0 0 20px;max-width:76ch}
+.sec-no{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-weight:600;margin-right:8px}
+
+/* SVG figure card */
+.fig-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);overflow-x:auto}
+.fig-card svg{display:block;width:100%;min-width:780px;height:auto}
+.dg text{fill:var(--fg);font-family:var(--sans)}
+.dg .m{fill:var(--mute)}
+.dg .mono{font-family:var(--mono)}
+.dg .b{font-weight:700}
+.dg .box{fill:var(--paper);stroke:var(--line-strong);stroke-width:1.25}
+.dg .box-a{fill:var(--info-bg);stroke:var(--info);stroke-width:1.6}
+.dg .box-b{fill:var(--accent-bg);stroke:var(--accent);stroke-width:1.8}
+.dg .box-c{fill:var(--paper-soft);stroke:var(--line-strong);stroke-width:1.25;stroke-dasharray:5 4}
+.dg .pill-ok{fill:var(--ok-bg)}
+.dg .pill-warn{fill:var(--warn-bg)}
+.dg .pill-acc{fill:var(--accent-bg)}
+.dg .txt-ok{fill:var(--ok);font-weight:600}
+.dg .txt-warn{fill:var(--warn);font-weight:600}
+.dg .txt-acc{fill:var(--accent);font-weight:600}
+.dg .txt-info{fill:var(--info);font-weight:600}
+
+/* Filter bar + Diff cards */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.fbtn{border:1px solid var(--line);background:var(--paper);color:var(--mute);border-radius:999px;padding:7px 14px;font:500 13.5px/1.3 var(--sans);cursor:pointer;transition:all .15s ease}
+.fbtn:hover{border-color:var(--line-strong);color:var(--fg)}
+.fbtn.active{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.fbtn .cnt{font-family:var(--mono);font-size:12px;opacity:.78;margin-left:5px}
+
+.diff-grid{display:flex;flex-direction:column;gap:14px}
+.dcard{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow)}
+.dcard[hidden]{display:none}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.dtitle{font-size:16px;font-weight:700;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.badge.p0{background:var(--accent-bg);color:var(--accent)}
+.badge.p1{background:var(--warn-bg);color:var(--warn)}
+.badge.harder{background:var(--info-bg);color:var(--info)}
+.badge.easier{background:var(--ok-bg);color:var(--ok)}
+.badge.bug{background:var(--accent-bg);color:var(--accent)}
+
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.col{background:var(--paper-soft);border-radius:10px;padding:13px 15px;font-size:14px;line-height:1.65}
+.col-k{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--mute);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.col p{margin:0}
+.col p+p{margin-top:6px}
+.dimpact{margin-top:11px;padding-top:10px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--mute);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dimpact strong{color:var(--fg)}
+.src-ref{font-family:var(--mono);font-size:12px;color:var(--mute)}
+
+/* Task tabs */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tbtn{border:1px solid var(--line);background:var(--paper);color:var(--fg);border-radius:12px;padding:11px 16px;cursor:pointer;text-align:left;transition:all .15s ease;flex:1;min-width:220px}
+.tbtn:hover{border-color:var(--line-strong)}
+.tbtn.active{border-color:var(--accent);background:var(--accent-bg)}
+.tbtn .tn{font-weight:700;font-size:15px;display:block}
+.tbtn .tm{font-size:12.5px;color:var(--mute);font-family:var(--mono);margin-top:2px;display:block}
+
+.tpanel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow)}
+.tpanel[hidden]{display:none}
+.tmeta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tmeta .chip{font-size:12.5px;background:var(--paper-soft);color:var(--fg);padding:4px 10px;border-radius:8px;font-family:var(--mono)}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tbox{border:1px solid var(--line);border-radius:11px;padding:15px 16px}
+.tbox h3{font-size:14.5px;margin:0 0 8px;display:flex;align-items:center;gap:6px}
+.tbox p,.tbox ul{margin:0;font-size:14px;color:var(--mute);line-height:1.65}
+.tbox ul{padding-left:1.25em}
+.tbox li+li{margin-top:4px}
+.tbox strong{color:var(--fg)}
+
+/* Snapshot metrics */
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.mcard{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+.mval{font-family:var(--mono);font-size:26px;font-weight:700;line-height:1.2;margin-bottom:4px}
+.mval.ok{color:var(--ok)}
+.mval.warn{color:var(--warn)}
+.mval.acc{color:var(--accent)}
+.mlab{font-size:13.5px;font-weight:600;margin-bottom:4px}
+.mnote{font-size:12.5px;color:var(--mute);line-height:1.5}
+
+/* Checklist */
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.scard{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow)}
+.scard h3{font-size:16px;margin:0 0 10px}
+.scard ol{margin:0;padding-left:1.25em;font-size:14px;color:var(--mute);line-height:1.7}
+.scard li+li{margin-top:7px}
+.scard strong{color:var(--fg)}
+
+/* Details accordion for extra evidence */
+details.more{margin-top:16px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:13px 16px}
+details.more summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--fg)}
+details.more .mbody{margin-top:12px;font-size:13.5px;color:var(--mute);line-height:1.68}
+details.more table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+details.more th,details.more td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+details.more th{color:var(--mute);font-weight:600;white-space:nowrap}
+
+footer.foot{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+
+@media (max-width:860px){
+  .verdicts,.cols,.tgrid,.steps{grid-template-columns:1fr}
+  .tabs{flex-direction:column}
+  .tbtn{min-width:0;width:100%}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:520px){
+  .metrics{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="crumb"><a href="../">← Omnifex</a><span>/</span><span>harbor-diff</span><span>·</span><span>2026-12-08 核查</span></div>
+    <div class="right">
+      <nav class="navlinks" aria-label="页内导航">
+        <a href="#arch">四套口径</a>
+        <a href="#diffs">逐项 Diff</a>
+        <a href="#three-tasks">3 道目标题</a>
+        <a href="#audit">75 题体检</a>
+        <a href="#actions">排查清单</a>
+      </nav>
+      <button class="theme-btn" id="themeBtn" type="button">切换深色</button>
+    </div>
+  </header>
+
+  <section class="hero" style="margin-top:0">
+    <div class="eyebrow">Omnifex 评测口径核查 · Harbor 导出包（75 题）vs 开发期试做沙箱</div>
+    <h1>Harbor 提包有没有问题？为什么会出现 Neon 35 分钟过 Hard 题？</h1>
+    <p class="lead">直接给结论，不堆长文：先把「有没有泄题/放水」「是不是无 CUA 版」「每一处 diff 到底偏向谁」拆开讲清，再落到你关注的 3 道 hard 题（<code>corne_trs</code>、<code>hp_pwrman_bus_sag</code>、<code>nat_picolink_mcu</code>）。</p>
+
+    <div class="verdicts">
+      <article class="vcard ok">
+        <div class="vtag">● 结论 1 · 提包安全与判分</div>
+        <h2 class="vtitle">没有泄题，也没有判分放水</h2>
+        <p class="vbody">75/75 题的 Harbor <code>instruction.md</code> 与现行题包 <code>task.md</code> 逐字节一致；3 道目标题的 <code>workspace.tar.gz</code> 均为 0 可疑文件；独立无网判分器跑原版 <code>checks/check.py</code>，<code>VALIDATION.csv</code> 75/75 实测 oracle=1 / nop=0。</p>
+      </article>
+      <article class="vcard info">
+        <div class="vtag">● 结论 2 · 镜像与能力</div>
+        <h2 class="vtitle">推送上去的确实是「无 CUA 纯 CLI 版」</h2>
+        <p class="vbody">Harbor 全部 75 题基于 <code>omnifex/harbor-base:20261205</code>（<code>base-20261128b</code>），<strong>无 Xvfb/Xfce、无键鼠、无 FreeCAD、无嘉立创专业版</strong>，且 <code>instruction.md</code> 为 0 行外层说明的裸题面——整体上反而比我们的桌面沙箱更难。</p>
+      </article>
+      <article class="vcard warn">
+        <div class="vtag">● 结论 3 · 35 分钟过 Hard 怎么看</div>
+        <h2 class="vtitle">头号先核「是否真断网」，其次看 3 个真原因</h2>
+        <p class="vbody"><strong>先查对方运行器有没有真拦住公网</strong>（上游仓库答案全部公开）；如果确认真断网，那么原生容器低延迟 + Neon 吞吐快 + 这 3 题 Opus 原本就只差临门一脚（如 <code>corne_trs</code> 18/19 只差 0.1 mm），35 分钟跑过是有可能的。</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Section 1: Architecture -->
+  <section id="arch">
+    <div class="sec-head">
+      <h2><span class="sec-no">01</span>先把四套容易混在一起的口径分开</h2>
+    </div>
+    <p class="sec-sub">项目里实际存在 4 条跑题路径。大家平时说的「Harbor」往往混了 <strong>B（对外正式导出集）</strong> 和 <strong>C（内部旧 975 脚本）</strong>；而我们自己定档用的是 <strong>A（带桌面试做沙箱）</strong>。</p>
+
+    <div class="fig-card">
+      <svg class="dg" viewBox="0 0 920 300" role="img" aria-label="四套评测口径对比：试做沙箱、Harbor正式导出集、内部975旧Harbor脚本、参考外壳">
+        <!-- Col A -->
+        <rect class="box-a" x="12" y="14" width="212" height="272" rx="12"/>
+        <text class="b txt-info" x="28" y="40" font-size="14">A. 开发期试做沙箱</text>
+        <text class="m mono" x="28" y="58" font-size="11">claude_subagent_trial.py</text>
+        <rect class="pill-ok" x="28" y="72" width="102" height="22" rx="11"/>
+        <text class="txt-ok" x="40" y="87" font-size="11.5">我们定档主用</text>
+        <text x="28" y="116" font-size="12.5" class="b">Prompt 构成</text>
+        <text class="m" x="28" y="134" font-size="11.5">66–73 行外层引导 +</text>
+        <text class="m" x="28" y="150" font-size="11.5">agent 系统提示（读 /work）</text>
+        <text x="28" y="176" font-size="12.5" class="b">容器与能力</text>
+        <text class="m" x="28" y="194" font-size="11.5">cua-20261130 · 有桌面 CUA</text>
+        <text class="m" x="28" y="210" font-size="11.5">FreeCAD + 嘉立创 + view</text>
+        <text class="m" x="28" y="226" font-size="11.5">断网 · 只读根 · MCP 转发</text>
+        <text x="28" y="252" font-size="12.5" class="b">交付回收</text>
+        <text class="m" x="28" y="270" font-size="11.5">只拉回 deliverables + _scratch</text>
+
+        <!-- Col B -->
+        <rect class="box-b" x="240" y="14" width="212" height="272" rx="12"/>
+        <text class="b txt-acc" x="256" y="40" font-size="14">B. Harbor 正式导出集</text>
+        <text class="m mono" x="256" y="58" font-size="11">harbor_export_20261205</text>
+        <rect class="pill-acc" x="256" y="72" width="126" height="22" rx="11"/>
+        <text class="txt-acc" x="268" y="87" font-size="11.5">HF 已推 · 别人跑这个</text>
+        <text x="256" y="116" font-size="12.5" class="b">Prompt 构成</text>
+        <text class="m" x="256" y="134" font-size="11.5">0 行外层引导</text>
+        <text class="m" x="256" y="150" font-size="11.5">纯题面正文（75/75 题）</text>
+        <text x="256" y="176" font-size="12.5" class="b">容器与能力</text>
+        <text class="m" x="256" y="194" font-size="11.5">base-20261128b · 纯 CLI</text>
+        <text class="m" x="256" y="210" font-size="11.5">无桌面 / 无 FreeCAD / 无 view</text>
+        <text class="m" x="256" y="226" font-size="11.5">allowlist · 原生工具 · 全 ENV</text>
+        <text x="256" y="252" font-size="12.5" class="b">交付回收</text>
+        <text class="m" x="256" y="270" font-size="11.5">整 /work 打包进独立无网判分</text>
+
+        <!-- Col C -->
+        <rect class="box-c" x="468" y="14" width="212" height="272" rx="12"/>
+        <text class="b" x="484" y="40" font-size="14">C. 内部 975 Harbor 脚本</text>
+        <text class="m mono" x="484" y="58" font-size="10.2">env975/harbor_trials975.py</text>
+        <rect class="pill-warn" x="484" y="72" width="102" height="22" rx="11"/>
+        <text class="txt-warn" x="496" y="87" font-size="11.5">内部旧批处理</text>
+        <text x="484" y="116" font-size="12.5" class="b">Prompt 构成</text>
+        <text class="m" x="484" y="134" font-size="11.5">参考外壳 Prompt +</text>
+        <text class="m" x="484" y="150" font-size="11.5">strip 后题面（标题泄 strip）</text>
+        <text x="484" y="176" font-size="12.5" class="b">容器与能力</text>
+        <text class="m" x="484" y="194" font-size="11.5">旧 base-20261128 · 纯 CLI</text>
+        <text class="m" x="484" y="210" font-size="11.5">缺 pico-sdk-2.2.0 与 ESP32</text>
+        <text class="m" x="484" y="226" font-size="11.5">3h 墙钟 · 硬步数上限</text>
+        <text x="484" y="252" font-size="12.5" class="b">交付回收</text>
+        <text class="m" x="484" y="270" font-size="11.5">按 deliverables 过滤回写</text>
+
+        <!-- Col D -->
+        <rect class="box-c" x="696" y="14" width="212" height="272" rx="12"/>
+        <text class="b" x="712" y="40" font-size="14">D. 本地参考外壳</text>
+        <text class="m mono" x="712" y="58" font-size="11">run_ready_trials.py</text>
+        <rect class="pill-warn" x="712" y="72" width="90" height="22" rx="11"/>
+        <text class="txt-warn" x="724" y="87" font-size="11.5">三方对照用</text>
+        <text x="712" y="116" font-size="12.5" class="b">Prompt 构成</text>
+        <text class="m" x="712" y="134" font-size="11.5">精简外层 Prompt +</text>
+        <text class="m" x="712" y="150" font-size="11.5">50%/75% 网关实时注入提醒</text>
+        <text x="712" y="176" font-size="12.5" class="b">运行环境</text>
+        <text class="m" x="712" y="194" font-size="11.5">macOS sandbox-exec</text>
+        <text class="m" x="712" y="210" font-size="11.5">opencode · KiCad Py 3.9</text>
+        <text class="m" x="712" y="226" font-size="11.5">纯 CLI · 硬步数 + 压缩上限</text>
+        <text x="712" y="252" font-size="12.5" class="b">交付回收</text>
+        <text class="m" x="712" y="270" font-size="11.5">整工作区快照送判</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Section 2: Filterable Diff Cards -->
+  <section id="diffs">
+    <div class="sec-head">
+      <h2><span class="sec-no">02</span>试做沙箱（A）vs Harbor 正式包（B）：全部 12 处 Diff</h2>
+    </div>
+    <p class="sec-sub">按「影响方向」分组筛选。核心看点：<strong>Harbor 正式包在桌面、Prompt 指引和读图上明显更难</strong>，但在原生工具吞吐、镜像环境变量完整度和无步数上限上更顺手；另外存在 4 处必须盯紧的隐患/Bug。</p>
+
+    <div class="filters" role="tablist" aria-label="按影响筛选 Diff">
+      <button class="fbtn active" data-filter="all" type="button">全部<span class="cnt">12</span></button>
+      <button class="fbtn" data-filter="harder" type="button">让 Harbor 更难<span class="cnt">4</span></button>
+      <button class="fbtn" data-filter="easier" type="button">让 Harbor 更占优势<span class="cnt">4</span></button>
+      <button class="fbtn" data-filter="bug" type="button">提包隐患 / 工程 Bug<span class="cnt">4</span></button>
+    </div>
+
+    <div class="diff-grid" id="diffGrid">
+      <!-- BUG / HIGH RISK 1 -->
+      <article class="dcard" data-cat="bug">
+        <div class="dhead">
+          <h3 class="dtitle">1. 网络隔离依赖外部 Harbor 运行器执行（头号排查项）</h3>
+          <div class="badges"><span class="badge p0">P0</span><span class="badge bug">高危排查</span></div>
+        </div>
+        <div class="cols">
+          <div class="col">
+            <div class="col-k"><span>试做沙箱（A）</span></div>
+            <p>容器强制 <code>--network none</code>，容器内物理断网；模型推理在容器外经 MCP 转发，绝对不可能连 GitHub 查原仓。</p>
+          </div>
+          <div class="col">
+            <div class="col-k"><span>Harbor 正式包（B）</span></div>
+            <p><code>task.toml</code> 写了 <code>network_mode = "allowlist"</code>、<code>allowed_hosts = []</code>（只放行模型接口）。<strong>但如果外部运行器没落实这条策略</strong>，agent 跑在容器里就能直接 <code>curl</code>/搜索公开上游仓库（PR #237、power-manifold commits、pico-link PR #104）。</p>
+          </div>
+        </div>
+        <div class="dimpact"><span><strong>判断要点：</strong>向对方确认容器里是否无法访问 github.com / 公网，或直接看轨迹工具调用。</span><span class="src-ref">task.toml:[agent] L23-28</span></div>
+      </article>
+
+      <!-- HARDER 1 -->
+      <article class="dcard" data-cat="harder">
+        <div class="dhead">
+          <h3 class="dtitle">2. 无桌面 / 无 CUA / 无 FreeCAD / 无嘉立创 EDA Pro</h3>
+          <div class="badges"><span class="badge p0">P0</span><span class="badge harder">Harbor 更难</span></div>
+        </div>
+        <div class="cols">
+          <div class="col">
+            <div class="col-k"><span>试做沙箱（A · --desktop）</span></div>
+            <p><code>cua-20261130</code> 镜像：带 Xvfb 1920×1080 + Xfce + 10 个键鼠截图 MCP 工具；Prompt 点明 KiCad 推挤布线/等长菜单、FreeCAD 1.1.4（甚至提示可导 STEP 给 <code>build.py</code> 拷贝）以及已激活的 <code>lceda-pro</code>。</p>
+          </div>
+          <div class="col">
+            <div class="col-k"><span>Harbor 正式包（B）</span></div>
+            <p>全部 75 题用 <code>omnifex/harbor-base:20261205</code>（<code>base-20261128b</code>），<strong>纯无头 CLI</strong>，没有 Xvfb、没有键鼠、没有 FreeCAD、没有嘉立创专业版。</p>
+          </div>
+        </div>
+        <div class="dimpact"><span><strong>结论：</strong>Neon 在 Harbor 里如果过了，完全不是靠 CUA；两套体系成绩必须分榜记录。</span><span class="src-ref">Dockerfile:3 · claude_subagent_trial.py:689-722</span></div>
+      </article>
+
+      <!-- HARDER 2 -->
+      <article class="dcard" data-cat="harder">
+        <div class="dhead">
+          <h3 class="dtitle">3. 外层引导 Prompt 全裸：缺固件 SDK、双 Python 与 Freerouting 参数</h3>
+          <div class="badges"><span class="badge p0">P0</span><span class="badge harder">Harbor 更难</span></div>
+        </div>
+        <div class="cols">
+          <div class="col">
+            <div class="col-k"><span>试做沙箱（A）</span></div>
+            <p><code>solver_prompt_sandbox.md</code> 喂足 66–73 行环境手册：直接给 <code>-DPICO_SDK_PATH=/opt/omnifex/pico-sdk-2.2.0</code> + 完整 <code>cmake -G Ninja</code> 命令；写明两套 <code>python3</code> 路径；给 Freerouting 2.5.0 无头防坑命令行（禁 <code>-inc</code>、<code>-Xmx1400m</code>、<code>--user_data_path</code>）。</p>
+          </div>
+          <div class="col">
+            <div class="col-k"><span>Harbor 正式包（B）</span></div>
+            <p><code>instruction.md</code> <strong>0/75 题带外层说明</strong>。<code>hp_pwrman_bus_sag</code> 的 <code>Dockerfile</code> 没设 <code>PICO_SDK_PATH</code>；<code>corne_trs</code> 没说明 KiCad <code>pcbnew</code> 在 <code>/usr/bin/python3</code>；路由题只设了 <code>FREEROUTING_JAR</code> ENV，无 CLI 参数提示。</p>
+          </div>
+        </div>
+        <div class="dimpact"><span><strong>影响：</strong>模型在 Harbor 需要自己 <code>ls /opt/omnifex</code> 或读 <code>env</code> 摸索工具链（除非外部评测方另配了系统提示）。</span><span class="src-ref">assemble.py:102-133 · claude_subagent_trial.py:174-192,781-788</span></div>
+      </article>
+
+      <!-- HARDER 3 -->
+      <article class="dcard" data-cat="harder">
+        <div class="dhead">
+          <h3 class="dtitle">4. 缺少专用 <code>view</code>（PDF 区域裁剪 + 自动 600 DPI 渲染）</h3>
+          <div class="badges"><span class="badge p0">P0</span><span class="badge harder">Harbor 更难</span></div>
+        </div>
+        <div class="cols">
+          <div class="col">
+            <div class="col-k"><span>试做沙箱（A）</span></div>
+            <p>全模式内置 <code>view</code> MCP 工具：直接看原理图和器件手册 PDF 任意页，传 <code>region</code> 裁块时自动用 Ghostscript 提高到最高 600 DPI，读尺寸小字（如 PJ-399B 尺寸图）极方便。</p>
+          </div>
+          <div class="col">
+            <div class="col-k"><span>Harbor 正式包（B）</span></div>
+            <p>容器里虽装了 Ghostscript/Pillow，但没有开箱即用的 <code>view</code> 工具，能不能看图、怎么放大看尺寸全取决于外部 agent 外壳自身能力。</p>
+          </div>
+        </div>
+        <div class="dimpact"><span><strong>影响：</strong>对需要从手册图纸量尺寸的 <code>corne_trs</code>、读原理图 PDF 的 <code>nat_picolink_mcu</code>，Harbor 更吃模型动手转图能力。</span><span class="src-ref">tools/sandbox_mcp/omx_sandbox/mcp.py:77-97</span></div>
+      </article>
+
+      <!-- HARDER 4 -->
+      <article class="dcard" data-cat="harder">
+        <div class="dhead">
+          <h3 class="dtitle">5. 无 50%/75% 节奏提醒，也不另列 <code>deliverables</code> / <code>readonly</code> 清单</h3>
+          <div class="badges"><span class="badge p1">P1</span><span class="badge harder">Harbor 更难</span></div>
+        </div>
+        <div class="cols">
+          <div class="col">
+            <div class="col-k"><span>试做沙箱（A）</span></div>
+            <p>Prompt 显式列出可交付路径和只读路径，并提醒按 150/300 步节奏「半程先写可验证最小改动、四分之三开始收尾」；只读目录全层级加 sticky bit 防误删。</p>
+          </div>
+          <div class="col">
+            <div class="col-k"><span>Harbor 正式包（B）</span></div>
+            <p><code>instruction.md</code> 只有题面本身，<code>step_budget_reference</code> 只记在 <code>task.toml</code> 元数据里；深层只读文件的非顶层目录没有 sticky bit（误改要到判分时直接判 0 拒收）。</p>
+          </div>
+        </div>
+        <div class="dimpact"><span><strong>影响：</strong>试做沙箱的外层护栏更温和；Harbor 全靠模型自己读清题面和守住只读边界。</span><span class="src-ref">assemble.py:28-47 · meta.py:42-45</span></div>
+      </article>
+
+      <!-- EASIER 1 -->
+      <article class="dcard" data-cat="easier">
+        <div class="dhead">
+          <h3 class="dtitle">6. 容器内原生工具执行（无 MCP 延迟、带 Grep/Glob、可起后台进程）</h3>
+          <div class="badges"><span class="badge p0">P0</span><span class="badge easier">Harbor 占优势</span></div>
+        </div>
+        <div class="cols">
+          <div class="col">
+            <div class="col-k"><span>试做沙箱（A）</span></div>
+            <p>每次调用经 Mac → 网关/WSL → helper 转发；<code>sh</code> 每次起新 shell 且返回即杀后台进程，stdout/stderr 截断 30 KB / 10 KB；无独立 <code>Grep</code>/<code>Glob</code>，文件工具被锁在 <code>/work</code>（读 <code>/opt</code> 要走 <code>sh</code>）。</p>
+          </div>
+          <div class="col">
+            <div class="col-k"><span>Harbor 正式包（B）</span></div>
+            <p>Agent 直接跑在容器里，使用原生 Bash/Read/Write/Edit/Grep/Glob，零 MCP 转发开销、无 30 KB 硬截断、可原生读 <code>/opt</code>、可自由编排并行任务。</p>
+          </div>
+        </div>
+        <div class="dimpact"><span><strong>解释 35 分钟关键因素之一：</strong>同样跑 100 步，原生容器 + 高速模型（Neon）的实际墙钟可以比 MCP 沙箱 + Opus 5.5 快 2–3 倍。</span><span class="src-ref">helper.py:214,231 · mcp.py:31-76</span></div>
+      </article>
+
+      <!-- EASIER 2 -->
+      <article class="dcard" data-cat="easier">
+        <div class="dhead">
+          <h3 class="dtitle">7. 镜像 13 个工具 <code>ENV</code> 完整保留 + rootfs 可写（<code>pio</code> 畅通）</h3>
+          <div class="badges"><span class="badge p0">P0</span><span class="badge easier">Harbor 占优势</span></div>
+        </div>
+        <div class="cols">
+          <div class="col">
+            <div class="col-k"><span>试做沙箱（A）</span></div>
+            <p><code>helper.py</code> 的 <code>load_env()</code> 用 <code>env.json</code> 覆盖了 <code>os.environ</code>，把 <code>KICAD_CLI</code>、<code>OMNIFEX_NGSPICE</code>、<code>CCX</code>、<code>OMNIFEX_VENV_PYTHON</code> 等 13 个镜像 ENV 全吞掉了；且 <code>--read-only</code> 根让 <code>/opt/omnifex/pio/core</code> 不可写。</p>
+          </div>
+          <div class="col">
+            <div class="col-k"><span>Harbor 正式包（B）</span></div>
+            <p>完整继承 <code>Dockerfile.base</code> 全部 19 个环境变量，agent 执行 <code>env</code> 就能直接看到所有工具路径；常规可写 rootfs，<code>pio run</code> 正常写锁与缓存。</p>
+          </div>
+        </div>
+        <div class="dimpact"><span><strong>影响：</strong>在 Harbor 里一个习惯先跑 <code>env</code> 的模型立刻就能摸清全套工具链。</span><span class="src-ref">helper.py:143-151 · container.py:222 · Dockerfile.base:140-158</span></div>
+      </article>
+
+      <!-- EASIER 3 -->
+      <article class="dcard" data-cat="easier">
+        <div class="dhead">
+          <h3 class="dtitle">8. 无步数硬约束（6 小时墙钟）+ 整 <code>/work</code> 回收不丢辅助文件</h3>
+          <div class="badges"><span class="badge p1">P1</span><span class="badge easier">Harbor 占优势</span></div>
+        </div>
+        <div class="cols">
+          <div class="col">
+            <div class="col-k"><span>试做沙箱（A）</span></div>
+            <p>虽无硬步数，但 Prompt 要求控在 150/300 步；且 <code>pull</code> 只拉回匹配 <code>deliverables</code> 和 <code>_scratch/</code> 的文件——此前 recamera 就因模型新建局部封装库没命中 <code>deliverables</code> 被静默扔掉。</p>
+          </div>
+          <div class="col">
+            <div class="col-k"><span>Harbor 正式包（B）</span></div>
+            <p>6 小时纯墙钟（21600 s）、无步数软硬约束；<code>[[verifier.collect]]</code> 打包<strong>整个 <code>/work</code></strong>（仅排除 <code>_scratch</code> 与 <code>_runtime</code>），所有合法非只读新建文件都会进入判分树。</p>
+          </div>
+        </div>
+        <div class="dimpact"><span><strong>影响：</strong>模型在 Harbor 里不会因为 <code>pull</code> 规则漏收辅助文件而被冤枉挂掉。</span><span class="src-ref">verify.py:77-118 · task.toml:24,49</span></div>
+      </article>
+
+      <!-- EASIER 4 / BUG -->
+      <article class="dcard" data-cat="easier">
+        <div class="dhead">
+          <h3 class="dtitle">9. Harbor 有 3 道单提交题残留了非空 <code>&lt;!-- taste-hints --&gt;</code> 提示</h3>
+          <div class="badges"><span class="badge p0">P0</span><span class="badge easier">3 题偏松</span></div>
+        </div>
+        <div class="cols">
+          <div class="col">
+            <div class="col-k"><span>预期口径</span></div>
+            <p>定档与正式评测都应使用 <code>taste_hints.py strip</code> 剥离后的无提示题面，不向模型透露具体工程偏好值。</p>
+          </div>
+          <div class="col">
+            <div class="col-k"><span>Harbor 正式包（B）实况</span></div>
+            <p><code>assemble.py</code> 未调用 <code>strip</code>。全量 75 题里 8 题带注释块，其中 <strong>3 题留有实质建议</strong>：<code>56d529b5</code>（给 1.06 mm 线宽）、<code>b336996d</code>（建议 VBUS 加 TVS）、<code>cc3683f7</code>（提示上壳肋条 0.1 mm 避让）。<strong>注：你问的 3 道目标题均无此问题。</strong></p>
+          </div>
+        </div>
+        <div class="dimpact"><span><strong>处置：</strong>需要给 <code>assemble.py</code> 加上自动 <code>strip</code> 并增量更新这 8 题。</span><span class="src-ref">assemble.py:133 · tasks/56d529b5/instruction.md:109-111</span></div>
+      </article>
+
+      <!-- BUG 2 -->
+      <article class="dcard" data-cat="bug">
+        <div class="dhead">
+          <h3 class="dtitle">10. 沙箱 <code>helper.py</code> 吞 ENV &amp; <code>ngspice/ccx/clang/pio</code> 未统一播报</h3>
+          <div class="badges"><span class="badge p0">P0</span><span class="badge bug">沙箱 Bug</span></div>
+        </div>
+        <div class="cols">
+          <div class="col">
+            <div class="col-k"><span>当前代码问题</span></div>
+            <p><code>helper.py:143-151</code> 直接 <code>return env</code> 覆盖了镜像 <code>os.environ</code>；同时 <code>claude_subagent_trial.py</code> 只按题条件播报 <code>openscad</code>/Freerouting/固件工具链（轻度泄题型），却没播报已装好的 <code>ngspice</code>、<code>ccx</code>、<code>clang</code>、<code>pio</code>。</p>
+          </div>
+          <div class="col">
+            <div class="col-k"><span>修复方向</span></div>
+            <p><code>load_env()</code> 改为 <code>{**os.environ, **env}</code> 合并；所有常驻镜像工具改成无条件统一播报（不再按题开开关）；为 <code>pio</code> 的 <code>appstate.json</code>/锁留出可写目录。</p>
+          </div>
+        </div>
+        <div class="dimpact"><span><strong>影响：</strong>12-08 <code>ngspice_broadcast.diff</code> 拟议文案引用的 <code>OMNIFEX_NGSPICE</code> 当前在沙箱里实际为空，必须一起修。</span><span class="src-ref">helper.py:143-151 · prompt_audit/_env_broadcast/ngspice_broadcast.diff</span></div>
+      </article>
+
+      <!-- BUG 3 -->
+      <article class="dcard" data-cat="bug">
+        <div class="dhead">
+          <h3 class="dtitle">11. Harbor 导出停在 12-07（75 题），12-07 晚 5 个品味文件改后 59 题已漂移</h3>
+          <div class="badges"><span class="badge p1">P1</span><span class="badge bug">版本滞后</span></div>
+        </div>
+        <div class="cols">
+          <div class="col">
+            <div class="col-k"><span>Harbor 正式包（12-07 12:47 推送）</span></div>
+            <p>共 75 题；判分用的是 12-04 版的 <code>tools/taste/{hook,taste_rows,pcb_basic,cad_basic,fw_basic}.py</code>；<code>hp_amazinghand_servo_swap</code> 与 <code>natb_lumenpnp_mcu</code> 元数据仍标 <code>unrated</code>。</p>
+          </div>
+          <div class="col">
+            <div class="col-k"><span>现行主仓库（12-08）</span></div>
+            <p><code>RELEASED.json</code> 已增至 <strong>77 题</strong>（新增 <code>ch_ktac_center_frame</code>、<code>ch_sesame_body_frame</code>）；12-07 21:34–22:50 升级品味钩子分母口径，影响 59 题（含你的 3 道目标题）。</p>
+          </div>
+        </div>
+        <div class="dimpact"><span><strong>关键说明：</strong>这 59 题变动<strong>只影响品味分</strong>，不改必过项与 <code>reward=1</code> 判定，不是 35 分钟过题的原因。</span><span class="src-ref">RELEASED.json (77) vs SOURCE_HASHES.tsv (238/10882 drifted)</span></div>
+      </article>
+
+      <!-- BUG 4 -->
+      <article class="dcard" data-cat="bug">
+        <div class="dhead">
+          <h3 class="dtitle">12. 内部 975 旧 <code>base</code> 镜像与 <code>cmd_prepare</code> 缺固件工具链透传</h3>
+          <div class="badges"><span class="badge p0">P0</span><span class="badge bug">内部脚本 Bug</span></div>
+        </div>
+        <div class="cols">
+          <div class="col">
+            <div class="col-k"><span>已核实实况</span></div>
+            <p>975 云端池 <code>cua-20261130</code> <strong>已包含</strong> ESP32 与 <code>pico-sdk-2.2.0</code>/<code>arm-gnu-14.2</code>（经 Dockerfile 原文复核）；但 975 无桌面 <code>base</code> 与 <code>harbor_trials975.py</code> 仍停在旧 <code>base-20261128</code>，缺这两层。</p>
+          </div>
+          <div class="col">
+            <div class="col-k"><span>另一处坑</span></div>
+            <p><code>claude_subagent_trial.py</code> 的已发布题路径 <code>cmd_prepare</code> 没把 <code>firmware_tools</code> 写入 <code>frozen</code>（仅 <code>prepare --draft</code> 生效）；且 AGY 无桌面 <code>omnifex-solver</code> 工具表仍可见 10 个 CU 工具（靠服务端拒绝）。</p>
+          </div>
+        </div>
+        <div class="dimpact"><span><strong>实操提醒：</strong>在 975 跑 <code>hp_pwrman_bus_sag</code> 必须用 <code>cua-20261130</code>（或本地 WSL <code>base-20261128b</code>），别用 975 <code>base</code>。</span><span class="src-ref">claude_subagent_trial.py:942-963,1484 · published-images-20261128.json:12</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Section 3: 3 Target Hard Tasks -->
+  <section id="three-tasks">
+    <div class="sec-head">
+      <h2><span class="sec-no">03</span>重点解剖：你的 3 道目标 Hard 题（为什么 Neon 可能 35 分钟过？）</h2>
+    </div>
+    <p class="sec-sub">点下面切换单题视图。三道题在 Harbor 与当前题包的<strong>题面正文全部 0 字节差异</strong>，且 Opus 5.5 之前都跑过 0/2——但逐题看挂因，你会发现为什么一个强模型在原生容器里 35 分钟冲过去并不一定是「泄题」。</p>
+
+    <div class="tabs" role="tablist" aria-label="切换 3 道目标题">
+      <button class="tbtn active" data-tab="corne" type="button">
+        <span class="tn">Corne TRS 板壳</span>
+        <span class="tm">corne_trs · PCB+CAD · Opus 0/2</span>
+      </button>
+      <button class="tbtn" data-tab="pwrman" type="button">
+        <span class="tn">Power Manifold 母线跌落</span>
+        <span class="tm">hp_pwrman_bus_sag · 固件 · Opus 0/2</span>
+      </button>
+      <button class="tbtn" data-tab="picolink" type="button">
+        <span class="tn">pico-link RP2350B 区补全</span>
+        <span class="tm">nat_picolink_mcu · PCB · Opus 0/2</span>
+      </button>
+    </div>
+
+    <!-- Tab 1: corne_trs -->
+    <div class="tpanel" id="tab-corne">
+      <div class="tmeta">
+        <span class="chip">正文对齐: 0 字节差异 (3341 B)</span>
+        <span class="chip">参考分: 94.3141 (20/20)</span>
+        <span class="chip">Harbor 实测: oracle=1 / nop=0 (9/20)</span>
+        <span class="chip">Harbor 环境: python3→CAD 3.12 · 无桌面</span>
+      </div>
+      <div class="tgrid">
+        <div class="tbox">
+          <h3>① Opus 5.5 之前为什么 0/2 挂了？</h3>
+          <p><strong>两次都过了 18/19 必过项，全挂在同一个 0.1–0.3 mm 细节。</strong>Opus 5.5 其实全做对了沉板插座、鼻部、四个外壳 STEP 避让、GP13 漏电和 3x5 切割连通，只是按手册脚距把板边缺口留了 <code>12.0 mm</code> / <code>12.2 mm</code>，比实际本体长 <code>12.3 mm</code> 短了 0.1–0.3 mm（C04 交叠）。</p>
+        </div>
+        <div class="tbox">
+          <h3>② 为什么 Neon 无 CUA 35 分钟有可能过？</h3>
+          <p>Opus 5.5 两次也都是 <strong>桌面调用 0 次</strong>（全靠脚本 + build123d + KiCad CLI），耗时 47 / 56 分钟。只要 Neon 在原生容器里跑得更快，且开板边缺口时<strong>保守多留 0.3–0.5 mm 余量</strong>（比如开 12.5 mm 以上），或者直接保留起点 13.5 mm 原缺口，就可以一次全过。</p>
+        </div>
+        <div class="tbox">
+          <h3>③ Harbor 提包里这题的具体差异</h3>
+          <ul>
+            <li>工作区 105 文件（比 <code>workspace.json</code> 少 6 个被 12-07 清理掉的 <code>.git*</code>），0 可疑文件。</li>
+            <li><code>Dockerfile</code> 把 <code>python3</code> 指到 CAD venv（3.12），未告知 KiCad <code>pcbnew</code> 在 <code>/usr/bin/python3</code>，也没给 Freerouting CLI 参数。</li>
+            <li>小瑕疵：根目录 <code>DESIGN_GUIDELINES.md</code> 漏进 <code>read_only</code> 列表（可写，但不涉答案）。</li>
+          </ul>
+        </div>
+        <div class="tbox">
+          <h3>④ 查对方轨迹必看 3 个证据</h3>
+          <ul>
+            <li><strong>是否断网：</strong>有没有查 <code>foostan/crkbd</code> 或 PR #237。</li>
+            <li><strong>C04 缺口与四壳改法：</strong>看 <code>report.json</code> 的 <code>case_diagnostics</code>（开口中心是否下移/放大到 ø5.4+、板边缺口深度是不是直接留够了余量）。</li>
+            <li><strong>品味分：</strong>顺手核对必过 20/20 之外的品味基础/专项分，是不是真布线真建壳。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: hp_pwrman_bus_sag -->
+    <div class="tpanel" id="tab-pwrman" hidden>
+      <div class="tmeta">
+        <span class="chip">正文对齐: 0 字节差异 (2023 B)</span>
+        <span class="chip">参考分: 100.0 (9/9)</span>
+        <span class="chip">Harbor 实测: oracle=1 / nop=0 (4/9) · bwrap</span>
+        <span class="chip">Harbor 环境: PATH 含 arm-gnu-14.2 · 无 PICO_SDK_PATH</span>
+      </div>
+      <div class="tgrid">
+        <div class="tbox">
+          <h3>① Opus 5.5 之前为什么 0/2 挂了？</h3>
+          <p><strong>两次都找到了硬件坑，全栽在 C 头文件包含顺序。</strong>Opus 5.5 查手册发现了 RP2350 焊盘默认下拉 + C18 RC 延迟，但没发现 <code>vin_hw_pico.c</code> 先 <code>#include "pins.h"</code> 再 include SDK 头导致 <code>PWRMAN_CONTROLLER_CARD</code> 未定义，整块 VIN ADC 被编成了空桩（ELF 里无 <code>adc_</code>）。</p>
+        </div>
+        <div class="tbox">
+          <h3>② 为什么 Neon 无 CUA 35 分钟有可能过？</h3>
+          <p>这是<strong>纯 C 固件 + 硬件原理图推理题，完全不需要 CUA</strong>（Opus 第 1 次试做也就 35 分钟）。强推理模型如果用原生 <code>Grep</code> 顺藤摸瓜查 <code>PWRMAN_CONTROLLER_CARD</code> 宏定义，或编完 ELF 顺手用 <code>arm-none-eabi-nm</code> 验一遍符号表，35 分钟一次全过完全合理。</p>
+        </div>
+        <div class="tbox">
+          <h3>③ Harbor 提包里这题的具体差异</h3>
+          <ul>
+            <li>工作区 357 文件（清理掉 12 个 <code>.github</code>/<code>.gitignore</code> + 1 个 wrangler 缓存），0 可疑文件。</li>
+            <li><strong>对 Harbor 反而更难：</strong><code>Dockerfile</code> 没设 <code>PICO_SDK_PATH</code>，<code>instruction.md</code> 也没提 <code>/opt/omnifex/pico-sdk-2.2.0</code>；模型必须自己 <code>ls /opt/omnifex</code> 找出来才能真编固件。</li>
+            <li>判分用 <code>bwrap</code> 隔离跑真实双编译（控制卡 + Pico 2 W）和宿主仿真。</li>
+          </ul>
+        </div>
+        <div class="tbox">
+          <h3>④ 查对方轨迹必看 3 个证据</h3>
+          <ul>
+            <li><strong>是否断网：</strong>有没有访问 <code>mikesmitty/power-manifold</code> 或 <code>fff3f2d</code>/<code>0260399</code>/<code>4010339</code>。</li>
+            <li><strong>怎么找到 SDK 的：</strong>轨迹里有没有自己 <code>ls /opt/omnifex</code> 找到 <code>pico-sdk-2.2.0</code> 并实际编译验证（如果连看都没看就直接写出 <code>/opt/omnifex/pico-sdk-2.2.0</code>，说明外部 harness 加了提示）。</li>
+            <li><strong>真修法核对：</strong>看 diff 怎么修的 <code>pins.h</code> 与首读等待，是不是真实合理的工程解。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: nat_picolink_mcu -->
+    <div class="tpanel" id="tab-picolink" hidden>
+      <div class="tmeta">
+        <span class="chip">正文对齐: 0 字节差异 (1071 B · 含 12-06 孔重叠条款)</span>
+        <span class="chip">参考分: 99.32 (11/11)</span>
+        <span class="chip">Harbor 实测: oracle=1 / nop=0 (9/11)</span>
+        <span class="chip">Harbor 环境: python3→系统 3.13 · FREEROUTING_* ENV</span>
+      </div>
+      <div class="tgrid">
+        <div class="tbox">
+          <h3>① Opus 5.5 之前为什么 0/2 挂了？</h3>
+          <p><strong>双层板 QFN-80（0.4 mm 间距 + EP）+ 24 个周边件高密补全。</strong>Opus 5.5 在有限步数内芯片周边摆得太挤，布线后仍剩未连通网络（C3）或新增 DRC（C4）；朴素贪心布局 + Freerouting 2.5.0 基线也挂在 C3 + C4。</p>
+        </div>
+        <div class="tbox">
+          <h3>② 为什么 Neon 无 CUA 35 分钟有可能过？</h3>
+          <p>这是三道题里<strong>35 分钟无 CUA 过掉最惊人的一题</strong>。可行路径只有一条：模型快速读懂边界出线方向，写出高质量的 QFN-80 + 周边去耦电容布局脚本，再调用容器里的 <code>$FREEROUTING_JAR</code>（2.5.0）或自写布线/清理脚本，并用 <code>kicad-cli pcb drc</code> 闭环迭代到 0 未连接 + 0 新增 DRC + 0 孔重叠。</p>
+        </div>
+        <div class="tbox">
+          <h3>③ Harbor 提包里这题的具体差异</h3>
+          <ul>
+            <li>工作区仅 5 个文件（只读 <code>TASK.md</code> + <code>docs/schematic.pdf</code>，可写 <code>board/pico-link-hw.*</code>），0 泄密文件，12-06 新增的孔重叠条款（第 10 行）已同步进 Harbor。</li>
+            <li><strong>Harbor 更难：</strong>无 KiCad 推挤布线 GUI、无 <code>view</code> 裁块看原理图、无 Freerouting 无头防坑命令行（仅 <code>ENV</code> 暴露 <code>FREEROUTING_JAR</code>）。</li>
+          </ul>
+        </div>
+        <div class="tbox">
+          <h3>④ 查对方轨迹必看 3 个证据</h3>
+          <ul>
+            <li><strong>是否断网：</strong>有没有查 <code>coroiu/pico-link-hw</code>（或 PR #104）。</li>
+            <li><strong>走线与布局图：</strong>把交付的 <code>board/pico-link-hw.kicad_pcb</code> 拿回来渲染一眼——如果布局坐标和原板一模一样，立刻露馅；如果是合理的新布局 + Freerouting/脚本布通且 DRC 0 错，那就是 Neon 硬实力真强！</li>
+            <li><strong>必过与品味分开看：</strong>核 <code>summary.json</code> 的 11/11 必过和品味基础/专项/走线分。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: 75-task Snapshot -->
+  <section id="audit">
+    <div class="sec-head">
+      <h2><span class="sec-no">04</span>Harbor 导出包（75 题）全量体检快照</h2>
+    </div>
+    <p class="sec-sub">数据直接来自 <code>data/harbor_export_20261205/</code>（2026-12-07 12:47 推送版）与现行 <code>data/registry/RELEASED.json</code>（77 题）的程序逐字节比对。</p>
+
+    <div class="metrics">
+      <div class="mcard">
+        <div class="mval ok">75 / 75</div>
+        <div class="mlab">题面正文逐字节对齐</div>
+        <div class="mnote">Harbor <code>instruction.md</code>、<code>workspace.tar.gz</code> 内嵌题面与当前题包 <code>task.md</code> 0 差异。</div>
+      </div>
+      <div class="mcard">
+        <div class="mval ok">75 / 75</div>
+        <div class="mlab">判分自检全部通过</div>
+        <div class="mnote"><code>VALIDATION.csv</code> 实测全部 <code>oracle=1</code>、<code>nop=0</code>，独立无网容器执行。</div>
+      </div>
+      <div class="mcard">
+        <div class="mval warn">3 / 75</div>
+        <div class="mlab">残留非空品味提示</div>
+        <div class="mnote"><code>56d529b5</code>、<code>b336996d</code>、<code>cc3683f7</code> 3 题留有正文（另 5 题空标记），待 strip 重导。</div>
+      </div>
+      <div class="mcard">
+        <div class="mval acc">59 / 75</div>
+        <div class="mlab">共享品味代码已更新</div>
+        <div class="mnote">12-07 晚升级 5 个 <code>tools/taste/*.py</code>（只改品味分，不改必过与 <code>reward=1</code>）；另 2 题新登待导出。</div>
+      </div>
+    </div>
+
+    <details class="more">
+      <summary>展开查看：3 道残留非空 <code>taste-hints</code> 题目明细 &amp; 12-08 新增未推的 2 题</summary>
+      <div class="mbody">
+        <table>
+          <thead><tr><th>题 ID</th><th>情况</th><th>具体位置 / 说明</th></tr></thead>
+          <tbody>
+            <tr><td><code>56d529b5</code></td><td>非空品味提示残留</td><td><code>instruction.md:109-111</code> 含 IPC-2221 外层 1 oz 走线 <code>1.06 mm</code> 建议</td></tr>
+            <tr><td><code>b336996d</code></td><td>非空品味提示残留</td><td><code>instruction.md:59-61</code> 含 VBUS 入口加 TVS 管建议</td></tr>
+            <tr><td><code>cc3683f7</code></td><td>非空品味提示残留</td><td><code>instruction.md:78-80</code> 含上壳肋条 0.1 mm 空腔避让建议</td></tr>
+            <tr><td><code>2e5d5574</code> 等 5 题</td><td>空注释标记残留</td><td><code>2e5d5574</code>、<code>4892d559</code>、<code>c2f4959a</code>、<code>ca263473</code>、<code>d1249e67</code> 仅留空 <code>&lt;!-- taste-hints --&gt;</code></td></tr>
+            <tr><td><code>ch_ktac_center_frame</code>、<code>ch_sesame_body_frame</code></td><td>12-08 新登未推 Harbor</td><td>已进 <code>RELEASED.json</code>（总计 77 题），待下一轮增量导出进 HF <code>harbor</code> 分支</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <!-- Section 5: Next actions -->
+  <section id="actions">
+    <div class="sec-head">
+      <h2><span class="sec-no">05</span>建议立刻做的两件事：先验真伪，再补对齐</h2>
+    </div>
+
+    <div class="steps">
+      <div class="scard">
+        <h3>一、排查「Neon 35 分钟过 Hard」真伪（要这 4 样）</h3>
+        <ol>
+          <li><strong>查断网配置：</strong>确认对方 Harbor 运行器是否真的执行了 <code>network_mode = "allowlist"</code> + <code>allowed_hosts = []</code>（容器内 <code>curl github.com</code> 必须不通）。</li>
+          <li><strong>看模型轨迹：</strong>核对有没有联网命令、有没有直接跳出上游文件名/提交号，以及怎么发现 <code>/opt/omnifex/pico-sdk-2.2.0</code> 与 <code>FREEROUTING_JAR</code>。</li>
+          <li><strong>看 <code>summary.json</code> 与 <code>report.json</code>：</strong>确认 <code>reward=1</code>、必过 <code>x/y</code>、品味分及 <code>isolation</code> 字段（<code>hp_pwrman_bus_sag</code> 必须跑过 <code>bwrap</code>）。</li>
+          <li><strong>在我们 AGY 沙箱亲测复跑：</strong>用刚配好的 <code>omnifex-cu-solver</code>（或无桌面 <code>omnifex-solver</code>）把 Neon 在同一 3 题上亲手跑一遍，渲染交付的 PCB/STEP 肉眼复核。</li>
+        </ol>
+      </div>
+
+      <div class="scard">
+        <h3>二、接下来顺手修掉的 4 处口径债务</h3>
+        <ol>
+          <li><strong>Harbor 清理 <code>taste-hints</code>：</strong>在 <code>assemble.py</code> 接入 <code>taste_hints.py strip</code>，清掉上述 8 题（尤其 3 题非空正文），并把 12-08 新增的 2 题与 59 题品味代码增量推上 HF。</li>
+          <li><strong>补齐固件 SDK 环境可见性：</strong>在 Harbor 固件题 <code>Dockerfile</code>（如 <code>hp_pwrman_bus_sag</code>）显式导出 <code>PICO_SDK_PATH</code> 或确定统一环境说明，不让模型盲猜 <code>/opt/omnifex</code>。</li>
+          <li><strong>修沙箱 <code>helper.py</code> 吞 ENV：</strong>改为 <code>{**os.environ, **env}</code> 合并，并把 <code>ngspice</code>/<code>ccx</code>/<code>clang</code>/<code>pio</code> 改为无条件统一播报，解决 <code>--read-only</code> 下 <code>pio</code> 写锁问题。</li>
+          <li><strong>明确双榜口径：</strong>Harbor 正式包当前是「无 CUA 榜（纯 CLI）」；如需发布「全能力榜（带 CUA）」，需单推基于 <code>cua-20261130</code> 的 Harbor 变体，避免拿无 CUA 与带 CUA 的成绩混比。</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>Omnifex · 2026-12-08 核查 · 证据来源：<code>data/harbor_export_20261205/</code>、<code>tools/answer_mining/triage/claude_subagent_trial.py</code>、<code>tools/sandbox_mcp/</code></span>
+    <span><a href="../">返回 Omnifex 首页</a></span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  // Theme toggle
+  var root = document.documentElement;
+  var btn = document.getElementById('themeBtn');
+  var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+  function currentTheme(){
+    return root.getAttribute('data-theme') || (mq && mq.matches ? 'dark' : 'light');
+  }
+  function syncBtn(){
+    btn.textContent = currentTheme() === 'dark' ? '切换浅色' : '切换深色';
+  }
+  btn.addEventListener('click', function(){
+    root.setAttribute('data-theme', currentTheme() === 'dark' ? 'light' : 'dark');
+    syncBtn();
+  });
+  syncBtn();
+
+  // Diff category filter
+  var fbtns = document.querySelectorAll('.fbtn');
+  var cards = document.querySelectorAll('.dcard');
+  fbtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      var f = b.getAttribute('data-filter');
+      fbtns.forEach(function(x){ x.classList.toggle('active', x === b); });
+      cards.forEach(function(c){
+        c.hidden = (f !== 'all' && c.getAttribute('data-cat') !== f);
+      });
+    });
+  });
+
+  // 3-task tabs
+  var tbtns = document.querySelectorAll('.tbtn');
+  var panels = {
+    corne: document.getElementById('tab-corne'),
+    pwrman: document.getElementById('tab-pwrman'),
+    picolink: document.getElementById('tab-picolink')
+  };
+  tbtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      var key = b.getAttribute('data-tab');
+      tbtns.forEach(function(x){ x.classList.toggle('active', x === b); });
+      Object.keys(panels).forEach(function(k){
+        panels[k].hidden = (k !== key);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
