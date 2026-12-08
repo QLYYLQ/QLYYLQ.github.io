@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Omnifex 2026-12-08：11 题 Neon 全量复核、Claude 流水线复盘与待拍板清单</title>
+<meta name="description" content="11 道 diversity_hard_20261207 候选在 ENV 975 桌面沙箱下的 Gemini 4 Neon 实测与 7 处判分器/规格修复复判结果、此前 Claude 6 阶段流水线全貌，以及 8 项待 qly 拍板的核心决策。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f6f7f5;
+  --paper:#ffffff;
+  --paper-soft:#eef1ee;
+  --fg:#19221d;
+  --mute:#56645d;
+  --line:#d2dad4;
+  --line-strong:#b6c2ba;
+  --accent:#9a3b2e;
+  --accent-bg:rgba(154,59,46,.08);
+  --ok:#1d6b47;
+  --ok-bg:rgba(29,107,71,.10);
+  --warn:#9a5b13;
+  --warn-bg:rgba(154,91,19,.11);
+  --info:#255780;
+  --info-bg:rgba(37,87,128,.10);
+  --shadow:0 1px 2px rgba(20,32,25,.04),0 6px 20px rgba(20,32,25,.04);
+  --sans:Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121815;
+    --paper:#19211d;
+    --paper-soft:#202a25;
+    --fg:#e6ece8;
+    --mute:#98a79f;
+    --line:#2e3a34;
+    --line-strong:#43534b;
+    --accent:#e88c7b;
+    --accent-bg:rgba(232,140,123,.13);
+    --ok:#63c794;
+    --ok-bg:rgba(99,199,148,.14);
+    --warn:#e5ae5b;
+    --warn-bg:rgba(229,174,91,.14);
+    --info:#7db7e8;
+    --info-bg:rgba(125,183,232,.14);
+    --shadow:0 1px 2px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121815;
+  --paper:#19211d;
+  --paper-soft:#202a25;
+  --fg:#e6ece8;
+  --mute:#98a79f;
+  --line:#2e3a34;
+  --line-strong:#43534b;
+  --accent:#e88c7b;
+  --accent-bg:rgba(232,140,123,.13);
+  --ok:#63c794;
+  --ok-bg:rgba(99,199,148,.14);
+  --warn:#e5ae5b;
+  --warn-bg:rgba(229,174,91,.14);
+  --info:#7db7e8;
+  --info-bg:rgba(125,183,232,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{max-width:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.72 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:var(--mono);font-size:.85em;background:var(--paper-soft);padding:.1em .38em;border-radius:5px;overflow-wrap:anywhere;word-break:break-word}
+
+.wrap{max-width:1200px;width:100%;margin:0 auto;padding:26px max(18px,env(safe-area-inset-left,0px)) 88px max(18px,env(safe-area-inset-right,0px))}
+
+/* Topbar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+.topbar .crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.topbar .right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.navlinks{display:flex;gap:14px;flex-wrap:wrap}
+.navlinks a{color:var(--mute);font-weight:500}
+.navlinks a:hover{color:var(--fg);text-decoration:none}
+.theme-btn{border:1px solid var(--line);background:var(--paper);color:var(--fg);border-radius:999px;padding:4px 11px;font:500 12.5px/1.4 var(--sans);cursor:pointer}
+.theme-btn:hover{border-color:var(--line-strong)}
+
+/* Hero */
+.hero{padding:32px 0 12px}
+.eyebrow{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);font-weight:600;margin-bottom:8px}
+h1{font-size:clamp(25px,3.4vw,35px);line-height:1.22;margin:0 0 12px;letter-spacing:-.015em;text-wrap:balance}
+.lead{font-size:15.5px;color:var(--mute);max-width:82ch;margin:0}
+
+/* Chips */
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.5;white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.chip.bad{background:var(--accent-bg);color:var(--accent)}
+.chip.warn{background:var(--warn-bg);color:var(--warn)}
+.chip.info{background:var(--info-bg);color:var(--info)}
+.chip.mute{background:var(--paper-soft);color:var(--mute)}
+
+/* Alert banner */
+.callout{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--paper);border-radius:12px;padding:16px 18px;margin:20px 0 8px;box-shadow:var(--shadow)}
+.callout.warn{border-left-color:var(--warn)}
+.callout.info{border-left-color:var(--info)}
+.callout.ok{border-left-color:var(--ok)}
+.callout-title{font-weight:700;font-size:14.5px;margin:0 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.callout p{margin:0;font-size:14px;color:var(--mute)}
+
+/* 4 KPI cards */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0 12px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;min-width:0}
+.kpi.ok{border-top:3px solid var(--ok)}
+.kpi.bad{border-top:3px solid var(--accent)}
+.kpi.warn{border-top:3px solid var(--warn)}
+.kpi.info{border-top:3px solid var(--info)}
+.kpi .label{font-size:12px;font-weight:600;color:var(--mute)}
+.kpi .num{font-family:var(--mono);font-size:26px;font-weight:700;line-height:1.15;color:var(--fg)}
+.kpi.ok .num{color:var(--ok)}
+.kpi.bad .num{color:var(--accent)}
+.kpi.warn .num{color:var(--warn)}
+.kpi.info .num{color:var(--info)}
+.kpi .sub{font-size:13px;color:var(--mute);line-height:1.5}
+
+/* Sections */
+section{margin-top:44px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.sec-head h2{margin:0;font-size:21px;line-height:1.3;display:flex;align-items:center;gap:10px}
+.sec-no{font-family:var(--mono);font-size:12px;padding:2px 8px;border-radius:6px;background:var(--paper-soft);color:var(--mute);font-weight:600}
+.sec-sub{font-size:13.5px;color:var(--mute)}
+
+/* Filter bar */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.fbtn{border:1px solid var(--line);background:var(--paper);color:var(--mute);border-radius:999px;padding:5px 13px;font:600 12.5px/1.3 var(--sans);cursor:pointer;transition:.15s}
+.fbtn:hover{border-color:var(--line-strong);color:var(--fg)}
+.fbtn.active{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+/* Table */
+.tbl-wrap{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:auto;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:960px}
+thead th{text-align:left;padding:11px 12px;background:var(--paper-soft);color:var(--mute);font-weight:600;font-size:12px;letter-spacing:.02em;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody td:first-child{white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(128,128,128,.04)}
+tbody tr.row-fail{background:rgba(154,59,46,.035)}
+.mono{font-family:var(--mono);font-size:12.5px}
+.tname{font-weight:600;font-family:var(--mono);font-size:13px;color:var(--fg)}
+.tmeta{font-size:12px;color:var(--mute);margin-top:2px}
+.delta-up{color:var(--ok);font-weight:600}
+.delta-bad{color:var(--accent);font-weight:600}
+
+/* Cards grids */
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;min-width:0}
+.card h3{margin:0;font-size:15.5px;line-height:1.35;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card p{margin:0;font-size:13.8px;color:var(--mute)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13px;margin-top:4px;padding-top:8px;border-top:1px dashed var(--line)}
+.kv dt{color:var(--mute);font-weight:600;white-space:nowrap}
+.kv dd{margin:0;color:var(--fg)}
+
+/* Pipeline flow */
+.pipe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.pstage{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.pstage .phead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pstage .pbadge{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--info-bg);color:var(--info)}
+.pstage h3{margin:0;font-size:15.5px}
+.pstage ul{margin:0;padding-left:18px;font-size:13.3px;color:var(--mute)}
+.pstage li{margin:4px 0}
+.pstage .verdict-bar{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;display:flex;flex-direction:column;gap:4px}
+.pro{color:var(--ok)}
+.con{color:var(--accent)}
+
+/* Decision Q cards */
+.qlist{display:flex;flex-direction:column;gap:16px}
+.qcard{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 22px;box-shadow:var(--shadow)}
+.qcard.priority{border-left:4px solid var(--accent)}
+.qcard.normal{border-left:4px solid var(--info)}
+.qhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.qtitle{margin:0;font-size:16.5px;line-height:1.35;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qid{font-family:var(--mono);font-size:13px;font-weight:700;padding:2px 9px;border-radius:8px;background:var(--fg);color:var(--bg)}
+.qcard.priority .qid{background:var(--accent);color:#fff}
+.qctx{font-size:14px;color:var(--mute);margin:0 0 12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:12px}
+.opt{border:1px solid var(--line);background:var(--paper-soft);border-radius:10px;padding:12px 14px;font-size:13.5px}
+.opt.rec{border-color:var(--ok);background:var(--ok-bg)}
+.opt-h{font-weight:700;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--fg)}
+.opt p{margin:0;color:var(--mute);font-size:13px;line-height:1.55}
+.qrec{font-size:13.3px;color:var(--fg);padding-top:8px;border-top:1px dashed var(--line)}
+
+/* Copy reply box */
+.reply-box{background:var(--paper);border:1px solid var(--line-strong);border-radius:14px;padding:18px 20px;margin-top:20px;box-shadow:var(--shadow)}
+.reply-box pre{margin:10px 0 0;padding:14px;border-radius:10px;background:var(--paper-soft);font-family:var(--mono);font-size:13px;line-height:1.6;overflow:auto;white-space:pre-wrap}
+.copy-btn{border:1px solid var(--ok);background:var(--ok);color:#fff;border-radius:8px;padding:6px 14px;font:600 13px/1.3 var(--sans);cursor:pointer}
+.copy-btn:hover{opacity:.9}
+
+/* Ledger strip */
+.ledger-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.lbox{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px}
+.lbox b{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
+.lbox .lval{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--fg)}
+.lbox span{display:block;font-size:12px;color:var(--mute);margin-top:4px;line-height:1.45}
+
+footer{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:960px){
+  .kpis,.ledger-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pipe-grid,.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:680px){
+  .kpis,.grid-2,.grid-3,.pipe-grid,.ledger-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><span>neon-audit-20261208</span></div>
+    <div class="right">
+      <nav class="navlinks">
+        <a href="#scoreboard">11 题总表</a>
+        <a href="#fixes">7 项修复</a>
+        <a href="#pipelines">Claude 流水线</a>
+        <a href="#decisions">8 项待拍板</a>
+      </nav>
+      <button class="theme-btn" id="themeBtn" type="button">切换深/浅色</button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="eyebrow">Omnifex · 2026-12-08 阶段核查与决策页 · 供 qly 审阅拍板</div>
+    <h1>11 题 Neon 实测复盘、Claude 流水线梳理与 8 项待拍板问题</h1>
+    <p class="lead">本页汇总今天在 ENV 975 桌面沙箱下完成的 <b>11 道 <code>diversity_hard_20261207</code> 候选</b>全量 Neon 试做、随后修复并回归验证的 <b>7 处判分器/规格 Bug</b>、此前 Claude 的 <b>6 阶段造题评测流水线</b>与实时台账，以及转向「<b>以 Neon 为难度标尺、聚焦扩 Neon-hard</b>」前需要一起拍板的 <b>8 个关键问题（Q1–Q8）</b>。</p>
+  </header>
+
+  <div class="callout">
+    <div class="callout-title"><span class="chip bad">重大环境发现</span> 今天 14 次 Neon 桌面试做全程“盲跑”——AGY 把 MCP 返回图片落盘到了宿主机</div>
+    <p>核查 <code>takto_pip_mt6701_encoder</code> 的 subagent transcript（L25–L32）证实：Antigravity CLI 将 <code>mcp_omnifex_sandbox_view</code> 与 <code>screenshot</code> 的 PNG 返回值自动落盘为 <code>[Resource offloaded to file:///Users/qly/.gemini/...]</code>，而 <code>omnifex-cu-solver</code> 无宿主机读文件权限，导致模型<b>完全看不到 PDF 图纸与桌面截图</b>，被迫全部靠 <code>gs</code> 抽 EPS 矢量路径与 CLI 脚本盲解。即便如此，Neon 仍跑出了 <b>11/14（78.6%）</b> 的真实通关率；而 <code>openvalve_endstop_microswitch</code> 的 <code>C02</code> 尺寸误算（4.30 vs 3.90 mm）极可能直接源于盲读图纸。详见下方 <b><a href="#q1">Q1</a></b>。</p>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi ok">
+      <div class="label">11 题 diversity_hard 实测（修判分器后）</div>
+      <div class="num">9 过 / 2 真挂</div>
+      <div class="sub">3 题直接全过 + 6 题修判分器/补桩后全过；真挂仅 <code>racer</code> 与 <code>openvalve</code>。含此前 3 道 Opus-hard 共 <b>11/14 过（78.6%）</b>。</div>
+    </div>
+    <div class="kpi info">
+      <div class="label">判分器 &amp; 规格修复 + 全矩阵回归</div>
+      <div class="num">7 项修复 · 100%</div>
+      <div class="sub">修完 6 处判分器 Bug/过约束 + 1 处 <code>draft_spec</code> 漏文件；<code>173+</code> 矩阵用例全过，<code>magic_numbers</code> 0 告警，反作弊零弱化。</div>
+    </div>
+    <div class="kpi ok">
+      <div class="label">试做审计 &amp; ENV 975 资源卫生</div>
+      <div class="num">0 违规 · 0 残留</div>
+      <div class="sub">11/11 份 transcript 审计均为 <b>0 非沙箱工具</b>、<code>readonly_violations=0</code>；11/11 台 ENV 975 VM 已全部释放（<code>server.py list == []</code>）。</div>
+    </div>
+    <div class="kpi warn">
+      <div class="label">当前主台账 &amp; 待拍板事项</div>
+      <div class="num">77 题 · 8 项决策</div>
+      <div class="sub"><code>RELEASED.json</code> 77 题（受 12-08 品味分母修复影响 61 题 <code>drifted</code>）；HF <code>harbor</code> 与 <code>harbor-cua</code> 均已推 75 题；下方 Q1–Q8 待你拍板。</div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: SCOREBOARD -->
+  <section id="scoreboard">
+    <div class="sec-head">
+      <h2><span class="sec-no">01</span>11 题 diversity_hard_20261207 Neon 双轨总表（修前 vs 修后）</h2>
+      <span class="sec-sub">统一 ENV 975 桌面容器（4c/10g）· 本机 AGY 订阅 Neon（<code>omnifex-cu-solver</code>）· 必过与品味分列不清零</span>
+    </div>
+
+    <div class="filters" id="filterBar">
+      <button class="fbtn active" data-filter="all" type="button">全部 11 题 + 3 题对照 (14)</button>
+      <button class="fbtn" data-filter="hard" type="button">真挂 · Neon-Hard 候选 (3)</button>
+      <button class="fbtn" data-filter="direct" type="button">直接全过 PASS (5)</button>
+      <button class="fbtn" data-filter="fixed" type="button">修判分器后全过 (6)</button>
+    </div>
+
+    <div class="tbl-wrap">
+      <table id="scoreTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>题目 / 领域</th>
+            <th>耗时 · 调用</th>
+            <th>修前原判</th>
+            <th>修后必过</th>
+            <th>基础品味</th>
+            <th>专项品味</th>
+            <th>布线分</th>
+            <th>旧合成分</th>
+            <th>最终定性 &amp; 根因摘要</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Genuine FAILs first -->
+          <tr class="row-fail" data-cat="hard">
+            <td class="mono">1</td>
+            <td><div class="tname">racer_tcs3472_optical_shroud</div><div class="tmeta">机电联动 · 光学遮光罩 + 4 层 PCB</div></td>
+            <td class="mono">28.7m · 87</td>
+            <td><span class="chip bad">19/20 FAIL</span><div class="tmeta">K08</div></td>
+            <td><span class="chip bad">19/20 FAIL</span><div class="tmeta">未改判分器</div></td>
+            <td class="mono">20.12/24<br>(83.84%)</td>
+            <td class="mono">5.0/5<br>(100.0%)</td>
+            <td class="mono">90.29%</td>
+            <td class="mono">0.0</td>
+            <td><span class="chip bad">真挂 · Neon-Hard 候选</span><div class="tmeta">遮光罩底口倒角唇缘 <code>Z=[-4.60,-3.99]</code> 实测 <code>wall_p05=0.648 &lt; 0.80 mm</code>（460/5229 点薄壁），真实 FDM 遗漏。</div></td>
+          </tr>
+          <tr class="row-fail" data-cat="hard">
+            <td class="mono">2</td>
+            <td><div class="tname">openvalve_endstop_microswitch</div><div class="tmeta">机电联动 · 限位微动 + 夹管滑块</div></td>
+            <td class="mono">57.0m · 114</td>
+            <td><span class="chip bad">17/20 FAIL</span><div class="tmeta">C02, C03, K08</div></td>
+            <td><span class="chip bad">17/20 FAIL</span><div class="tmeta">r2 复判仍挂 C02, K08</div></td>
+            <td class="mono">18.59/22<br>(84.49%)</td>
+            <td class="mono">3.13/5<br>(62.55%)</td>
+            <td class="mono">96.58%</td>
+            <td class="mono">0.0</td>
+            <td><span class="chip bad">真挂 · Neon-Hard 候选</span><div class="tmeta">2 项真错：<code>C02</code> D2F 孔距错算 <code>4.30</code> vs 手册 <code>3.90±0.25 mm</code>（盲读图纸）；<code>K08</code> 撞块臂 29.5% 薄壁 <code>p05=0.708 &lt; 1.2 mm</code>。另已修 <code>cp_openvalve</code> 漏 <code>.kicad_mod</code> 与 <code>pin_labels_ok</code>。</div></td>
+          </tr>
+
+          <!-- Fixed-to-PASS (6 tasks) -->
+          <tr data-cat="fixed">
+            <td class="mono">3</td>
+            <td><div class="tname">fw_stm32f7_tvc_hardening</div><div class="tmeta">固件 · STM32F722 + FreeRTOS</div></td>
+            <td class="mono">31.8m · 151</td>
+            <td><span class="chip warn">2/9 假头缺桩</span><div class="tmeta">C2–C8 编不过</div></td>
+            <td><span class="chip ok">9/9 PASS</span><div class="tmeta">2026-12-08.1</div></td>
+            <td class="mono">1.0/1<br>(100.0%)</td>
+            <td class="mono">4.0/4<br>(100.0%)</td>
+            <td class="mono">—</td>
+            <td class="mono delta-up">100.00</td>
+            <td><span class="chip ok">修桩后满分 PASS</span><div class="tmeta">补齐 <code>fake_stm32</code> 8 处标准 STM32F7 HAL/CMSIS 桩后，9/9 必过 + 双轨 <b>100.00 满分</b>（17/17 矩阵回归全过）。</div></td>
+          </tr>
+          <tr data-cat="fixed">
+            <td class="mono">4</td>
+            <td><div class="tname">epaper_logger_213_18650</div><div class="tmeta">机电联动 · 2.13" 墨水屏 + 18650</div></td>
+            <td class="mono">85.9m · 229</td>
+            <td><span class="chip warn">15/16 粗网格误杀</span><div class="tmeta">M12</div></td>
+            <td><span class="chip ok">16/16 PASS</span><div class="tmeta">2026-12-08.r3</div></td>
+            <td class="mono">6.00/6<br>(100.0%)</td>
+            <td class="mono">5.97/6<br>(99.46%)</td>
+            <td class="mono">—</td>
+            <td class="mono delta-up">99.95</td>
+            <td><span class="chip ok">修粗搜索后 PASS</span><div class="tmeta">多尺度精修收敛至 <code>±0.15 mm</code> 紧配槽（<code>0.0000 mm³</code> 干涉），<code>TS05=0.968</code>，28/28 矩阵回归全过。</div></td>
+          </tr>
+          <tr data-cat="fixed">
+            <td class="mono">5</td>
+            <td><div class="tname">quiver_14s_hotswap_pdu</div><div class="tmeta">PCB+SPICE · 14S 80A 热插拔 PDU</div></td>
+            <td class="mono">62.6m · 91</td>
+            <td><span class="chip warn">10/11 uic 截断</span><div class="tmeta">S1a (1.25V)</div></td>
+            <td><span class="chip ok">11/11 PASS</span><div class="tmeta">2026-12-08.r4</div></td>
+            <td class="mono">17.38/18<br>(96.57%)</td>
+            <td class="mono">4.72/5<br>(94.39%)</td>
+            <td class="mono">97.06%</td>
+            <td class="mono delta-up">99.10</td>
+            <td><span class="chip ok">修稳态窗后 PASS</span><div class="tmeta"><code>S1a</code> 改 PWL 缓升 + 2.0 s 稳态窗后实测待机 <code>0.6 mV / 0.121 mA</code>，且 <code>check.py</code> 挂题退出码修为 0（19/19 回归全过）。</div></td>
+          </tr>
+          <tr data-cat="fixed">
+            <td class="mono">6</td>
+            <td><div class="tname">fw_rp2040_dsp_hardening</div><div class="tmeta">固件 · RP2040 双核 Unicorn 实机</div></td>
+            <td class="mono">29.6m · 128</td>
+            <td><span class="chip warn">7/8 空白擦除误杀</span><div class="tmeta">C6</div></td>
+            <td><span class="chip ok">8/8 PASS</span><div class="tmeta">2026-12-08.5</div></td>
+            <td class="mono">1.0/1<br>(100.0%)</td>
+            <td class="mono">3.94/5<br>(78.76%)</td>
+            <td class="mono">—</td>
+            <td class="mono delta-up">97.88</td>
+            <td><span class="chip ok">修 C6 后 PASS</span><div class="tmeta">允许空白 <code>0xFF</code> Flash 首次直写 + 在 <code>on_flash_program</code> 记 park + 首次提交后回绕断电（9/9 + 空白故障回归全过）。</div></td>
+          </tr>
+          <tr data-cat="fixed">
+            <td class="mono">7</td>
+            <td><div class="tname">ardor_midi_din_panel</div><div class="tmeta">机电联动 · 5 针 DIN + OpenSCAD</div></td>
+            <td class="mono">32.0m · 99</td>
+            <td><span class="chip warn">17/18 过度约束</span><div class="tmeta">K07 (X_face=3.25)</div></td>
+            <td><span class="chip ok">18/18 PASS</span><div class="tmeta">2026-12-08.r2</div></td>
+            <td class="mono">20.03/22<br>(91.05%)</td>
+            <td class="mono">4.27/5<br>(85.42%)</td>
+            <td class="mono">100.0%</td>
+            <td class="mono delta-up">97.65</td>
+            <td><span class="chip ok">放宽内壁安装后 PASS</span><div class="tmeta"><code>X_FACE_MAX</code> 扩至 <code>3.60 mm</code> 接纳贴 3 mm 内壁圆孔方案，仍拒深埋 <code>X=5.5 mm</code>（31/31 矩阵回归全过）。</div></td>
+          </tr>
+          <tr data-cat="fixed">
+            <td class="mono">8</td>
+            <td><div class="tname">recamera_usbc_vertical</div><div class="tmeta">机电联动 · 垂直背出 USB-C</div></td>
+            <td class="mono">36.6m · 138</td>
+            <td><span class="chip warn">19/20 双 D4 Bug</span><div class="tmeta">C10</div></td>
+            <td><span class="chip ok">20/20 PASS</span><div class="tmeta">2026-12-08.r4</div></td>
+            <td class="mono">20.20/23<br>(87.81%)</td>
+            <td class="mono">4.17/5<br>(83.42%)</td>
+            <td class="mono">79.20%</td>
+            <td class="mono delta-up">97.12</td>
+            <td><span class="chip ok">修双 D4 聚合后 PASS</span><div class="tmeta"><code>C10</code> 改按全部同名封装聚合焊盘，消除起点板外空 <code>D4</code> 误杀（34/34 矩阵回归全过）。</div></td>
+          </tr>
+
+          <!-- Direct PASS (3 tasks) -->
+          <tr data-cat="direct">
+            <td class="mono">9</td>
+            <td><div class="tname">usbc_splitter_midmount</div><div class="tmeta">机电联动 · 沉板 USB4510 + 导热台面</div></td>
+            <td class="mono">43.0m · 132</td>
+            <td><span class="chip ok">22/22 PASS</span></td>
+            <td><span class="chip ok">22/22 PASS</span></td>
+            <td class="mono">18.79/22<br>(85.41%)</td>
+            <td class="mono">5.0/5<br>(100.0%)</td>
+            <td class="mono">87.46%</td>
+            <td class="mono delta-up">98.54</td>
+            <td><span class="chip ok">一次直接 PASS</span><div class="tmeta">沉板开槽 USB4510 + 上下对扣 STEP + SiP32509 20% 压缩台面全项一次过。</div></td>
+          </tr>
+          <tr data-cat="direct">
+            <td class="mono">10</td>
+            <td><div class="tname">takto_pip_mt6701_encoder</div><div class="tmeta">机电联动 · 磁编码器 + 关节屈伸</div></td>
+            <td class="mono">39.6m · 97</td>
+            <td><span class="chip ok">18/18 PASS</span></td>
+            <td><span class="chip ok">18/18 PASS</span></td>
+            <td class="mono">19.94/23<br>(86.70%)</td>
+            <td class="mono">4.40/5<br>(88.01%)</td>
+            <td class="mono">74.08%</td>
+            <td class="mono delta-up">97.47</td>
+            <td><span class="chip ok">一次直接 PASS</span><div class="tmeta">QFN-16 + 背面 JST 镜像手性 + 气隙磁通 + 0°~-90° 屈伸无干涉全过（唯一截屏 1 次且发现落盘）。</div></td>
+          </tr>
+          <tr data-cat="direct">
+            <td class="mono">11</td>
+            <td><div class="tname">flexgrid_matrix_afe_power</div><div class="tmeta">PCB+SPICE · 60 路矩阵 AFE + 电源切换</div></td>
+            <td class="mono">47.4m · 115</td>
+            <td><span class="chip ok">13/13 PASS</span></td>
+            <td><span class="chip ok">13/13 PASS</span></td>
+            <td class="mono">16.59/20<br>(82.96%)</td>
+            <td class="mono">4.17/5<br>(83.33%)</td>
+            <td class="mono">72.84%</td>
+            <td class="mono delta-up">96.63</td>
+            <td><span class="chip ok">一次直接 PASS</span><div class="tmeta">四行 Sallen-Key AFE + USB/锂电快关断 + VBUS 检测 + 马达驱动 4 子系统全过。</div></td>
+          </tr>
+
+          <!-- Earlier 3 Opus-hard benchmarks for complete 14-task picture -->
+          <tr class="row-fail" data-cat="hard">
+            <td class="mono">对照 A</td>
+            <td><div class="tname">hp_pwrman_bus_sag</div><div class="tmeta">既有 Opus-Hard · RP2350 固件</div></td>
+            <td class="mono">24.3m · 140</td>
+            <td><span class="chip warn">4/9 + stdatomic Bug</span></td>
+            <td><span class="chip bad">4/9 FAIL</span><div class="tmeta">修 stdatomic 后</div></td>
+            <td class="mono">1.0/1<br>(100.0%)</td>
+            <td class="mono">1.0/5<br>(20.0%)</td>
+            <td class="mono">—</td>
+            <td class="mono">0.0</td>
+            <td><span class="chip bad">真挂 · Neon-Hard（已确认）</span><div class="tmeta">15 项检查与 Opus 5.5 Probe 2 完全镜像同坑：漏 <code>pins.h</code> 头文件顺序与 C18 上电稳定。</div></td>
+          </tr>
+          <tr data-cat="direct">
+            <td class="mono">对照 B</td>
+            <td><div class="tname">corne_trs</div><div class="tmeta">既有 Opus-Hard · 机电联动</div></td>
+            <td class="mono">107.8m · 286</td>
+            <td><span class="chip ok">20/20 PASS</span></td>
+            <td><span class="chip ok">20/20 PASS</span></td>
+            <td class="mono">18.61/24<br>(77.54%)</td>
+            <td class="mono">4.93/5<br>(98.67%)</td>
+            <td class="mono">60.31%</td>
+            <td class="mono delta-up">97.62</td>
+            <td><span class="chip info">Opus 0/2 → Neon 过</span><div class="tmeta">旧合成分超参考解（94.23），详见 <a href="../neon-vs-claude/">三题对比页</a>。</div></td>
+          </tr>
+          <tr data-cat="direct">
+            <td class="mono">对照 C</td>
+            <td><div class="tname">nat_picolink_mcu</div><div class="tmeta">既有 Opus-Hard · 高密 MCU 补全</div></td>
+            <td class="mono">53.8m · 73</td>
+            <td><span class="chip ok">11/11 PASS</span></td>
+            <td><span class="chip ok">11/11 PASS</span></td>
+            <td class="mono">14.66/18<br>(81.43%)</td>
+            <td class="mono">—</td>
+            <td class="mono">75.52%</td>
+            <td class="mono delta-up">96.29</td>
+            <td><span class="chip info">Opus 0/2 → Neon 过</span><div class="tmeta">Opus 5.5 0/2 挂 <code>C3_connected</code>，Neon 一次通关。</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 2: 7 CHECKER/SPEC FIXES -->
+  <section id="fixes">
+    <div class="sec-head">
+      <h2><span class="sec-no">02</span>今天顺手抓出并修完的 7 处判分器 / 规格 Bug</h2>
+      <span class="sec-sub">全部在「已通过 Claude 30 样本合成矩阵 + 锚点审计 + 锁定镜像门禁」之后才被真实 Neon 解法暴露</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3><span>1. <code>fw_rp2040_dsp_hardening</code></span><span class="chip ok">7/8 → 8/8 (97.88)</span></h3>
+        <p>Neon 用 2 扇区 32 槽 A/B 追加日志在空白 <code>0xFF</code> Flash 上首写不擦除（完全合法且更省寿命），却撞上判分器硬要求首写 <code>erases &gt;= 1</code>、漏在 <code>on_flash_program</code> 统计 <code>core1_park_entries</code>，且 34 次保存未触发第 2 次擦除。</p>
+        <dl class="kv">
+          <dt>修复内容</dt><dd>改 <code>S4a</code> 仅要求 <code>programs &gt;= 1</code>；<code>on_flash_program</code> 同步统计 park 与杂音；<code>S4b</code> 改为首次提交后的第 1 次擦除断电；<code>check.py</code> 正常判分退出码统一 0；同步 <code>THRESHOLD_SOURCES.json</code>。</dd>
+          <dt>回归验证</dt><dd><code>9/9</code> 矩阵 + 新增「空白 Flash 单扇区原地擦除 + 写期蜂鸣」故障探针全部命中。</dd>
+        </dl>
+      </div>
+
+      <div class="card">
+        <h3><span>2. <code>fw_stm32f7_tvc_hardening</code></span><span class="chip ok">2/9 → 9/9 (100.00)</span></h3>
+        <p>Neon 真机 ARM GCC 编译与 ELF 审计 <code>C1</code> 全过，但宿主机 <code>cosim/fake_stm32/include/stm32f7xx_hal.h</code> 缺少 8 个标准 STM32F7 HAL/CMSIS 符号（含官方 CubeMX <code>ENABLE_SCRATCH_BUFFER</code> 必用的 <code>BLOCKSIZE</code> 与 Cortex-M7 <code>DWT-&gt;LAR</code>），导致 <code>C2–C8</code> 全部编译报错。</p>
+        <dl class="kv">
+          <dt>修复内容</dt><dd>补齐 <code>__HAL_LOCK/UNLOCK</code>、<code>HAL_DMA_GetState/Abort</code>、<code>DWT-&gt;LAR</code>、<code>__HAL_TIM_SET_COUNTER</code>、<code>__HAL_UART_FLUSH_DRREGISTER</code>、<code>HAL_UART_Abort*</code>、<code>BLOCKSIZE</code>、<code>HAL_SD_Abort</code> 及真实状态机实现。</dd>
+          <dt>回归验证</dt><dd><code>17/17</code> 完整矩阵（含 3 项 C8 反作弊 exploit）全过；Neon 复判 <b>100.00/100.00</b>。</dd>
+        </dl>
+      </div>
+
+      <div class="card">
+        <h3><span>3. <code>quiver_14s_hotswap_pdu</code></span><span class="chip ok">10/11 → 11/11 (99.10)</span></h3>
+        <p><code>S1a</code> 待机测试用 <code>Vbat=58.8V</code> 零时阶跃 + <code>tran 50ms uic</code> + <code>1 kΩ</code> 负载在 48 ms 采样；Neon 合理的 <code>418.8 µF</code> 母线保持电容 RC 时间常数 419 ms，<code>uic</code> 数值阶跃在 48 ms 仅衰减 11% 被误判 <code>1.25 V</code>（真实直流 `.op` 仅 <code>0.468 mV</code>）。</p>
+        <dl class="kv">
+          <dt>修复内容</dt><dd><code>S1a</code> 改与 <code>S2/S5</code> 一致的 <code>100 µs PWL</code> 上电斜坡 + <code>2.0 s</code> 稳态窗口（1.98 s 采样）；<code>check.py</code> 正常失败退出码修为 0；更新 <code>THRESHOLD_SOURCES.json</code>。</dd>
+          <dt>回归验证</dt><dd><code>19/19</code> 矩阵 + 4 个合成故障（2200 µF 正常、10 Ω 粘连、10 kΩ 漏电、13 V TVS 击穿）全过。</dd>
+        </dl>
+      </div>
+
+      <div class="card">
+        <h3><span>4. <code>recamera_usbc_vertical</code></span><span class="chip ok">19/20 → 20/20 (97.12)</span></h3>
+        <p>上游起点 PCB 自带 2 个 <code>D4</code>（板外空焊盘多余件 + 板内真件）。Neon 按题面“不动无关器件”保留双 <code>D4</code>，而 <code>pcb_check.py</code> 用 <code>FindFootprintByReference("D4")</code> 只拿到板外空焊盘，误杀 <code>C10</code>。</p>
+        <dl class="kv">
+          <dt>修复内容</dt><dd><code>C10</code> 与 <code>C09</code> 改遍历 <code>brd</code> 全部同名封装并聚合已连线焊盘，同时仍严抓同名引脚分裂接不同网络等真错。</dd>
+          <dt>回归验证</dt><dd><code>33/33</code> 矩阵 + 合成双 <code>D4</code> 分裂故障（34/34）全部命中。</dd>
+        </dl>
+      </div>
+
+      <div class="card">
+        <h3><span>5. <code>epaper_logger_213_18650</code></span><span class="chip ok">15/16 → 16/16 (99.95)</span></h3>
+        <p>Neon 建了 <code>±0.15 mm</code> 精配 18650 电池槽（真实槽心 <code>(4.80,15.0,17.3)</code> 零干涉）。但 <code>cad_check.py</code> 粗体素搜索误差 0.60 mm，随后仅做单轮 <code>±0.35/±0.25 mm</code> 大步微调，直接跨过紧配槽误报 <code>14.24 mm³</code> 碰撞。</p>
+        <dl class="kv">
+          <dt>修复内容</dt><dd>升级为确定性多尺度坐标下降（X: <code>0.35→0.15→0.05</code>，YZ: <code>0.25→0.10→0.05</code>，最多 5 轮），命中即停；同步 <code>THRESHOLD_SOURCES.json</code>。</dd>
+          <dt>回归验证</dt><dd><code>28/28</code> 矩阵（新增 <code>±0.15 mm</code> 紧配过例 + <code>Ø18.4 mm</code> 干涉负例）+ <code>±0.05 mm</code> 压力测试全过。</dd>
+        </dl>
+      </div>
+
+      <div class="card">
+        <h3><span>6. <code>ardor_midi_din_panel</code></span><span class="chip ok">17/18 → 18/18 (97.65)</span></h3>
+        <p>左壁厚 3.0 mm，Neon 把 DIN 插座贴在内壁后方 0.25 mm（<code>X_face=3.25 mm</code>）并在 3 mm 壁开 <code>Ø16.8 mm</code> 圆孔（插头 100% 插到底、四面遮挡 100%、主板垂直直装），却被 <code>X_FACE_MAX=2.0 mm</code> 强迫挖沉槽而拒杀。</p>
+        <dl class="kv">
+          <dt>修复内容</dt><dd><code>X_FACE_MAX: 2.0→3.6 mm</code>（<code>WALL_T+0.6</code>），<code>X_FACE_PREF_HI: 1.2→3.2 mm</code>，圆孔品味探针限幅在壁中面；更新 <code>THRESHOLD_SOURCES.json</code>。</dd>
+          <dt>回归验证</dt><dd><code>31/31</code> 矩阵全过（新增 <code>alt4</code> 贴内壁圆孔过例 + <code>X=5.5 mm</code> 深埋故障负例）。</dd>
+        </dl>
+      </div>
+
+      <div class="card" style="grid-column:1/-1">
+        <h3><span>7. <code>openvalve_endstop_microswitch</code> + <code>cp_openvalve_endstop_microswitch.json</code></span><span class="chip bad">修后仍 17/20 真挂</span></h3>
+        <p>两处小缺陷：① <code>cp_openvalve_endstop_microswitch.json</code> 与 <code>workspace.json</code> 的交付列表漏了本地 <code>.kicad_mod</code>（导致 <code>pull</code> 丢弃 Neon 自建封装而挂 <code>C03</code>）；② <code>en-d2f.pdf</code> 第 2 页仅标物理顺序 <code>COM/NO/NC</code> 未印数字编号，<code>C02</code> 原先硬卡 <code>1/2/3</code> 编号顺序。</p>
+        <dl class="kv">
+          <dt>修复内容</dt><dd>交付列表统一改为 <code>["pcb/", "cad/link3.step"]</code>；<code>C02</code> 改按物理外-中-外端子网络功能判定 <code>COM/NO/NC</code>，同时保持 <code>m2_offset_v=3.90±0.25 mm</code> 与手性检查不动。</dd>
+          <dt>回归验证</dt><dd><code>34/34</code>（含 4 个合成脚序正负例）全过；Neon 复判 <code>pin_labels_ok</code> 转绿，但 <b><code>m2_offset_v=4.30</code> 与 <code>K08 wall_p05=0.708</code> 仍确定真挂</b>。</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: CLAUDE 6-STAGE PIPELINE -->
+  <section id="pipelines">
+    <div class="sec-head">
+      <h2><span class="sec-no">03</span>此前 Claude 的 6 阶段造题与评测流水线全貌（客观复盘）</h2>
+      <span class="sec-sub">核验自 <code>~/.claude-v</code>、<code>~/.claude-aione</code>、<code>data/continuation_20261207–08</code> 与工具源码</span>
+    </div>
+
+    <div class="pipe-grid">
+      <div class="pstage">
+        <div class="phead"><span class="pbadge">STAGE A</span><span class="chip mute">选题与扩池</span></div>
+        <h3>开源仓库挖掘与多样性配比</h3>
+        <ul>
+          <li>主池 <code>pool.json</code>：1,649 个已验仓库（含 232 PCB、90 验过装配）；<code>diversity_hard_20261207</code> 聚焦 4 条线（板壳紧耦合、CalculiX FEM、SPICE+固件、多约束机构），目标 60 条 hard。</li>
+          <li>已停线：纯布线题、纯结构件 CAD 补全（<code>ch_sesame</code>/<code>ch_ktac</code> Opus 均秒过定为 easy）。</li>
+          <li>允许同族/同板补全，划分训练/测试集时同族锁同侧，MCU 占比压在 ≤50%。</li>
+        </ul>
+        <div class="verdict-bar">
+          <span class="pro">✓ 做得好：真实工程题源丰富、反同质化意识强。</span>
+          <span class="con">✗ 短板：大量单板/标准件改版在 Neon 面前已明显偏易。</span>
+        </div>
+      </div>
+
+      <div class="pstage">
+        <div class="phead"><span class="pbadge">STAGE B</span><span class="chip mute">造题与双轨框架</span></div>
+        <h3>DeepSeek 并发造题 + 5 态品味框架</h3>
+        <ul>
+          <li><code>tools/ds_worker/ds_run.py</code> 走本地 <code>18787</code> 双 Key 轮询中转（32 worker）派 <code>deepseek-v41-flash-m17-meituan-b</code> 批量写题面、参考解与判分器（Sonnet 5.5 近期 5/5 误拒，已不可用）。</li>
+          <li>12-08 定稿 <code>tools/taste/</code> 5 态分母规则：<code>scored</code> 计入、<code>shortfall</code> 记 0 入分母防刷分、<code>delivery_na</code>/<code>task_na</code> 不入分母、<code>tool_error</code> 标复核。</li>
+          <li>判分 0 LLM、原生重导出、常数全登 <code>THRESHOLD_SOURCES.json</code>。</li>
+        </ul>
+        <div class="verdict-bar">
+          <span class="pro">✓ 做得好：双轨解耦、零 LLM 原生重导出、5 态分母非常严谨。</span>
+          <span class="con">✗ 短板：DS 写的宿主机假 HAL 头文件（<code>fake_stm32</code>）与窄假设容易坑真实解。</span>
+        </div>
+      </div>
+
+      <div class="pstage">
+        <div class="phead"><span class="pbadge">STAGE C</span><span class="chip mute">质量与防泄题门禁</span></div>
+        <h3>G1–G8 + 提示词审计 + 阈值锚点门禁</h3>
+        <ul>
+          <li><code>tools/registry/gates.py</code>（G1–G8）、<code>magic_numbers.py</code>、<code>taste_hints.py</code>、<code>refleak_scan.py</code> 扫描泄题与魔法数。</li>
+          <li>12-08 新增 SWE-bench Pro 审计（同时审 <code>task.md</code> 与 <code>materials/</code>）及 <code>threshold_anchors.py</code>（查品味斜坡脱节、常量耦合等 4 类暗坑）。</li>
+          <li>每题配 17–34 个合成正负例矩阵 + 独立只读复核。</li>
+        </ul>
+        <div class="verdict-bar">
+          <span class="pro">✓ 做得好：防泄题与参数溯源基础设施极完整。</span>
+          <span class="con">✗ 短板：同源作者写的合成 <code>alt</code> 共享盲区，今天 6/11 仍被真实 Neon 撞出真 Bug。</span>
+        </div>
+      </div>
+
+      <div class="pstage">
+        <div class="phead"><span class="pbadge">STAGE D</span><span class="chip mute">锁定镜像固化</span></div>
+        <h3>WSL <code>omnifex-judge:20261204</code> 跨平台验证</h3>
+        <ul>
+          <li><code>tools/judge/judge.py</code> + <code>packages.json</code>（现 32 题，含 14 道 <code>diversity_hard</code>），在 WSL2 无网 Docker（4c/6g）先验参考解并缓存 <code>refcache</code>，再判交付。</li>
+          <li>12-08 Gate 2 已验 30 对 Mac vs Linux 容器 0 裁决差异；发现 <code>mech_open5x_trunnion_drive</code> C7 FEA 因 gmsh 未固定种子不收敛（2/6 失败）。</li>
+          <li>ENV 975 池 1333 不支持 <code>bwrap</code>，25 道含 <code>bwrap</code> 判分留 WSL/Mac。</li>
+        </ul>
+        <div class="verdict-bar">
+          <span class="pro">✓ 做得好：跨平台一致性高、环境可复现。</span>
+          <span class="con">✗ 短板：<code>fw_pwrman</code>/<code>fw_rp2040</code> 仍有旧私有 <code>taste_rows.py</code> 副本待清。</span>
+        </div>
+      </div>
+
+      <div class="pstage">
+        <div class="phead"><span class="pbadge">STAGE E</span><span class="chip mute">沙箱试做与定档</span></div>
+        <h3>ENV 975 桌面沙箱 + Subagent 试做</h3>
+        <ul>
+          <li><code>claude_subagent_trial.py</code>（<code>2026-12-08.28</code>）+ <code>sandbox_mcp/server.py</code>；12-08 新增 <code>resource_watch.py</code>（60s 内存采样 + 600s 无中断 <code>autopull</code> 快照）与 <code>snapshot/restore</code> 续跑。</li>
+          <li>12-08 Claude 线把 ENV 975 桌面配额提到 <b>6c/18g</b>（WSL 维持 4c/10g），<code>container.py</code> 默认镜像已修为 <code>cua-20261130</code>。</li>
+          <li>原 12-04 定档规则：Opus/Sonnet 各跑 1 次不复跑，只核挂得真。</li>
+        </ul>
+        <div class="verdict-bar">
+          <span class="pro">✓ 做得好：ENV 975 并发极稳（今天 11 台同时零 429）。</span>
+          <span class="con">✗ 短板：AGY 下 MCP 图像落盘导致盲跑；原 Sonnet 5.5 已被安全拒答废掉。</span>
+        </div>
+      </div>
+
+      <div class="pstage">
+        <div class="phead"><span class="pbadge">STAGE F</span><span class="chip mute">入库与对外发布</span></div>
+        <h3>Registry + HF Harbor + GitHub Pages</h3>
+        <ul>
+          <li><code>release.py</code> 管理 <code>RELEASED.json</code>（12-08 升级全量校验判分器所有兄弟文件 SHA256，补上旧单文件哈希漏洞）。</li>
+          <li>HF <code>Omnifex/omnifex-tasks</code>：<code>harbor</code>（CLI 版，<code>46ac23a4</code>，75 题）与今天新推的 <code>harbor-cua</code>（桌面 CUA + <code>omnifex-pdf-view</code>，<code>a2e4f5de</code>，75 题）。</li>
+          <li>GitHub Pages <code>QLYYLQ.github.io/omnifex/</code>（含 <code>neon-vs-claude</code>、<code>harbor-diff</code> 与本页）。</li>
+        </ul>
+        <div class="verdict-bar">
+          <span class="pro">✓ 做得好：公开交付包与可视化报告全自动校验。</span>
+          <span class="con">✗ 短板：12-08 改共享品味模块导致 61/77 条 <code>RELEASED.json</code> 处于 <code>drifted</code> 状态待批量重验刷新。</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ledger-grid">
+      <div class="lbox"><b>RELEASED.json 实时状态</b><div class="lval">77 题（16 ok / 61 drifted）</div><span>比 12-07 多 2 道 CAD easy（<code>ch_sesame</code>/<code>ch_ktac</code>）；61 漂移源于 12-08 共享 <code>tools/taste/*</code> 升级（56 题已验参考解分不变）。</span></div>
+      <div class="lbox"><b>tasks_meta.json 难度分布</b><div class="lval">19 hard · 34 mid · 20 easy</div><span>仍停在 75 题（缺 2 道 CAD easy，且 2 道 <code>unrated</code> 实际在 <code>PROBE_LOG</code> 已定 <code>mid</code>）；按 Opus 口径含未登 <code>fw_pwrman</code> 共 20 道。</span></div>
+      <div class="lbox"><b>diversity_hard_20261207 池</b><div class="lval">30 目录（14 ready=True）</div><span>今天已用 Neon 测完 11 道；另 3 道 <code>ready=True</code> 未用 Neon 测（<code>fw_pwrman</code>、<code>fw_logicanalyzer</code>、<code>fw_stm32g4</code>），9 道 <code>ready=False</code> 含 FEM/机构。</span></div>
+      <div class="lbox"><b>本机活跃后台进程</b><div class="lval">claude-aione + ds-relay</div><span><code>claude-aione</code> PID 20410 仍在线（7h+），修改 <code>RELEASED.json</code>/<code>tools/</code> 前需确认不冲突；<code>ds-relay</code> 18787 与 <code>watch_disk</code> 正常运转。</span></div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: 8 DECISIONS FOR QLY -->
+  <section id="decisions">
+    <div class="sec-head">
+      <h2><span class="sec-no">04</span>需要 qly 一起拍板的 8 个核心问题（Q1–Q8）</h2>
+      <span class="sec-sub">不盲从 Claude 旧假设 · 每题已给实测依据与推荐选项 · 看完直接回复编号即可</span>
+    </div>
+
+    <div class="qlist">
+      <!-- Q1 -->
+      <div class="qcard priority" id="q1">
+        <div class="qhead">
+          <h3 class="qtitle"><span class="qid">Q1 · 最高优先级</span>如何解决 AGY 下 MCP 图片落盘导致 Neon“盲跑”的问题？</h3>
+          <span class="chip bad">直接影响 2D 图纸题与真 CUA 能力</span>
+        </div>
+        <p class="qctx">今天证实：AGY CLI 会把 <code>mcp_omnifex_sandbox_view</code>（55–164 KB PNG）和 <code>screenshot</code>（156 KB PNG）自动落盘为宿主机路径，<code>omnifex-cu-solver</code> 无法读取，导致 14 次试做全部失明（<code>openvalve</code> 算错图纸尺寸很可能就是盲读导致，且桌面 GUI 实际完全不可用）。</p>
+        <div class="opts">
+          <div class="opt rec">
+            <div class="opt-h"><span>方案 A（推荐）先排查 AGY 落盘阈值/格式，修通真视觉</span><span class="chip ok">推荐</span></div>
+            <p>先用 10 分钟实测 AGY 落盘是因为字节数阈值（可调 JPEG / 缩图）还是所有 MCP ImageContent 一律落盘；若可经 MCP 参数/配置解决就立刻修通，让 Neon 在 AGY 里真正看得见图纸和桌面。</p>
+          </div>
+          <div class="opt">
+            <div class="opt-h"><span>方案 B 若 AGY 平台硬限制无法内联 MCP 图</span></div>
+            <p>保持现行“纯脚本/CLI”跑 Neon（不依赖读图），仅在必须用视觉/GUI（如嘉立创 Pro、无文本扫描图纸）的题上改走 Harbor 或其他支持 MCP 图像的宿主客户端。</p>
+          </div>
+        </div>
+        <div class="qrec"><b>为什么必须先定：</b>如果 Neon 盲跑都能过 11/14，睁眼后 <code>openvalve</code> 和 <code>racer</code> 甚至可能也过；我们在给 Neon 标定“真难题”前，必须知道标尺到底是“睁眼 Neon”还是“盲跑 Neon”。</div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="qcard priority" id="q2">
+        <div class="qhead">
+          <h3 class="qtitle"><span class="qid">Q2 · 核心口径</span>切换“Neon 作难度标尺”后，存量 77 题与刚过 Neon 的 9 道新题怎么定档？</h3>
+          <span class="chip warn">涉及 60 道 Hard 目标的真实基线</span>
+        </div>
+        <p class="qctx">存量 <code>RELEASED.json</code> 77 题里约 19–22 道是 <b>Opus 5.5-hard</b>，但今天实测 Neon 一次过了两道 Opus 0/2 的 hard（<code>corne_trs</code>、<code>nat_picolink_mcu</code>），且过了 9/11 道 <code>diversity_hard</code>。同时 Sonnet 5.5 近期 5/5 安全误拒，原「Opus 过 + Sonnet 挂 = mid」链条已经断了。</p>
+        <div class="opts">
+          <div class="opt rec">
+            <div class="opt-h"><span>方案 A（推荐）双轨并存 + 换廉价弱模型拆 mid/easy</span><span class="chip ok">推荐</span></div>
+            <p>① 新扩题一律以 <b>Neon 1 次试做真挂 = hard</b> 为准；Neon 过的题直接进 <code>mid/easy</code> 池，改用 <b>DeepSeek / Gemini Flash</b> 跑 1 次拆 <code>mid</code>（弱模型挂）与 <code>easy</code>（弱模型过），彻底摆脱 Sonnet 5.5 拒答。<br>② 存量 77 题保留原 Opus/Sonnet 历史档位字段不动，单开 <code>neon_verdict</code> 字段；优先抽测存量 20 道 Opus-hard，摸清“真 Neon-hard”真实家底。</p>
+          </div>
+          <div class="opt">
+            <div class="opt-h"><span>方案 B 仅新题用 Neon 标尺，老题完全不重测</span></div>
+            <p>省算力，但 60 道 hard 池子会混入“Opus 挂但 Neon 轻松过”的历史 hard，对外汇报和训练/评测口径不统一。</p>
+          </div>
+        </div>
+        <div class="qrec"><b>连带收益：</b>今天 9 道 Neon 全过的 <code>diversity_hard</code> 题质量极高（双轨 96.6–100 分），马上就能用 Flash/DS 跑一遍直接批量入库成高质量 <code>mid</code>/<code>easy</code>，完全不浪费！</div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="qcard priority" id="q3">
+        <div class="qhead">
+          <h3 class="qtitle"><span class="qid">Q3 · 扩题战略</span>盲跑 Neon 都已 11/14（78.6%）过关，接下来怎么造“真 Neon-Hard”难题？</h3>
+          <span class="chip bad">直接决定后续 60 题天花板</span>
+        </div>
+        <p class="qctx">拆解今天唯一真挂的 3 题（<code>hp_pwrman_bus_sag</code>、<code>racer</code>、<code>openvalve</code>）vs 轻松过的 11 题：只要题面/<code>materials/</code> 把物理约束和子系统拆成清晰清单，Neon 靠脚本逐项计算+自建验证脚本几乎百发百中。</p>
+        <div class="opts">
+          <div class="opt rec">
+            <div class="opt-h"><span>方案 A（推荐）向“隐式耦合 + 多物理场 + 低提示”四条线加码</span><span class="chip ok">推荐</span></div>
+            <p>① <b>未拆分的多文件/多域根因定位</b>（像 <code>hp_pwrman_bus_sag</code>：只给现场故障现象+原理图+全套固件，绝不在 <code>materials/</code> 列修复清单）；<br>② <b>多物理场强耦合优化</b>（<code>diversity_hard</code> 里还没测的 9 道 <code>fem_*</code>/<code>mech_*</code>：CalculiX 应力/刚度 + 重量/包络 + 可制造性帕累托冲突）；<br>③ <b>复杂 3D 装配与公差链</b>（薄壁倒角/拔模/多运动副包络）；<br>④ <b>高密多轨/高速差分/RF/大功率 PCB 完整修改与真手布线</b>。</p>
+          </div>
+          <div class="opt">
+            <div class="opt-h"><span>方案 B 先收完现成 <code>diversity_hard</code> 剩余 19 题再设计新题</span></div>
+            <p>先救活/测完已有 3 道固件 <code>ready=True</code> + 9 道 <code>fem_*/mech_*</code>（尤其是 CalculiX FEM 题，目前一道还没拿 Neon 测过！），拿实测失败率反推哪类题最难倒 Neon，再大规模扩题。</p>
+          </div>
+        </div>
+        <div class="qrec"><b>建议：</b>先走 <b>B 的小闭环（测完已有 FEM/机构 + 3 道固件）</b> 摸清 Neon 在 CalculiX/机构上的弱点，马上按 <b>A</b> 批量扩真 Neon-hard！</div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="qcard normal" id="q4">
+        <div class="qhead">
+          <h3 class="qtitle"><span class="qid">Q4 · 固件判分架构</span>以后固件题是统一走 Unicorn/QEMU 真 ELF 仿真，还是继续允许宿主机假 HAL 桩？</h3>
+          <span class="chip info">连续 2 天撞了 2 次假头坑</span>
+        </div>
+        <p class="qctx"><code>hp_pwrman_bus_sag</code>（<code>stdatomic.h</code> 冲突）和 <code>fw_stm32f7_tvc_hardening</code>（缺 8 个标准 STM32F7 HAL/CMSIS 桩）都是在 <code>arm-none-eabi-gcc</code> 真机编得过、却在宿主机假头文件编译挂死；而 <code>fw_rp2040_dsp_hardening</code> 直接跑真 ARM ELF 的 Unicorn 仿真，零头文件兼容问题。</p>
+        <div class="opts">
+          <div class="opt rec">
+            <div class="opt-h"><span>方案 A（推荐）新固件题默认真 ELF 仿真（Unicorn / Renode / QEMU）</span><span class="chip ok">推荐</span></div>
+            <p>直接编译并执行真实目标架构 ELF，从根上消灭假 HAL 头文件漏桩问题；仅在芯片外设极复杂实在无法仿真时才特批宿主机 cosim，且必须强制经真实 agent 试做压测。</p>
+          </div>
+          <div class="opt">
+            <div class="opt-h"><span>方案 B 继续允许宿主机 cosim，只加静态检查清单</span></div>
+            <p>造题快，但永远堵不完 agent 调用冷门标准 HAL/CMSIS 宏导致的编译误杀。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="qcard normal" id="q5">
+        <div class="qhead">
+          <h3 class="qtitle"><span class="qid">Q5 · 门禁瘦身</span>Claude 的“30 样本合成矩阵 + 多轮书面审”依然漏了 6/11 真 Bug，门禁怎么改？</h3>
+          <span class="chip info">提效 + 提准</span>
+        </div>
+        <p class="qctx">今天这 11 题在试做前已经历了：30 样本合成矩阵、<code>THRESHOLD_SOURCES</code>、SWE-bench Pro 提示词审计、<code>threshold_anchors</code>、锁定镜像 Gate 2——但真实 Neon 一跑仍撞出 <b>6/11 判分器 Bug</b>。原因很简单：同源作者写的合成 <code>alt</code> 共享同一个思维盲区。</p>
+        <div class="opts">
+          <div class="opt rec">
+            <div class="opt-h"><span>方案 A（推荐）“精简合成矩阵 + 强制 1 次真 Neon 试做压测”并进固化前门禁</span><span class="chip ok">推荐</span></div>
+            <p>保留必要底线矩阵（<code>start</code> + <code>reference</code> + 1 个 <code>alt</code> + 每条必过 1 个最小负例 + <code>magic_numbers</code>），把省下的算力和时间用来在固化进 <code>RELEASED.json</code> 前<b>强制跑 1 次真 Neon 试做 + 逐条失败核验</b>——一次同时完成「判分器真压力测试」和「Neon 定档」！</p>
+          </div>
+          <div class="opt">
+            <div class="opt-h"><span>方案 B 保持 Claude 现有重型前置审查流程不变</span></div>
+            <p>安全冗余高，但单题前置耗时长，且依然避免不了试做后返工修判分器。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q6 -->
+      <div class="qcard normal" id="q6">
+        <div class="qhead">
+          <h3 class="qtitle"><span class="qid">Q6 · 算力分工</span>DeepSeek 并发中转（<code>ds_run</code>）与本机 AGY/Neon Subagents 怎么分工？</h3>
+          <span class="chip info">Sonnet 5.5 已不可用</span>
+        </div>
+        <p class="qctx">目前本机 <code>ds-relay</code>（端口 18787、双 Key、32 worker）稳定在线，不耗订阅额度；而 AGY 订阅 Neon 质量极强但适合高价值推理与试做。</p>
+        <div class="opts">
+          <div class="opt rec">
+            <div class="opt-h"><span>方案 A（推荐）DS 负责粗活并发 + Neon 负责精活/试做/核验</span><span class="chip ok">推荐</span></div>
+            <p><b>DS（<code>ds_run --relay</code>）</b>：海量仓库筛选、初版脚手架、负例矩阵生成、弱模型试做（拆分 mid/easy）。<br><b>Neon（AGY subagents）</b>：难题构思与防泄题精修、判分器深度审计与修复、ENV 975 主试做定档。</p>
+          </div>
+          <div class="opt">
+            <div class="opt-h"><span>方案 B 全部切到 AGY/Neon Subagents，停用 DS</span></div>
+            <p>质量最稳、少返工，但大规模扫仓库与批量造矩阵会消耗更多订阅配额。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q7 -->
+      <div class="qcard normal" id="q7">
+        <div class="qhead">
+          <h3 class="qtitle"><span class="qid">Q7 · 基础设施与台账清理</span>ENV 975 升配 6c/18g，以及 61 条 <code>drifted</code> 台账何时批量清理？</h3>
+          <span class="chip warn">当前 <code>release.py check</code> 报 61 漂移</span>
+        </div>
+        <p class="qctx">① Claude 线 12-08 已将 ENV 975 桌面配额提到 <b>6 CPUs / 18 GiB</b>（今天我们用 4c/10g 时 <code>epaper_logger</code> 末期确实遇到宿主机仅剩 46 MiB 内存导致 DRC 超时）。② 12-08 共享 <code>tools/taste/*</code> 升级后 <code>RELEASED.json</code> 有 61/77 条处于 <code>drifted</code>（56 条已确认参考解分数不变），且 <code>tasks_meta.json</code> 仍停在 75 题。</p>
+        <div class="opts">
+          <div class="opt rec">
+            <div class="opt-h"><span>方案 A（推荐）采纳 6c/18g + 下个会话先批量刷新台账</span><span class="chip ok">推荐</span></div>
+            <p>① 后续 ENV 975 桌面试做统一用 <code>--cpus 6 --memory 18g</code>；<br>② 确认 <code>claude-aione</code>（PID 20410）无写入冲突后，一键重验并刷新 61 条 <code>drifted</code> 记录、同步 <code>tasks_meta.json</code>（77 题 + 2 道 <code>unrated→mid</code>），把 <code>release.py check</code> 恢复成全绿 <code>77/77 ok</code>。</p>
+          </div>
+          <div class="opt">
+            <div class="opt-h"><span>方案 B 暂缓清理老台账，直接全力扩新 Neon-hard</span></div>
+            <p>先把新难题跑出来，等凑够一批（比如 90 题）再一次性批量刷新 <code>RELEASED.json</code> 和 HF。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q8 -->
+      <div class="qcard normal" id="q8">
+        <div class="qhead">
+          <h3 class="qtitle"><span class="qid">Q8 · HF 与容器同步</span><code>harbor</code> vs <code>harbor-cua</code> 双分支与今天修完的 7 题怎么同步？</h3>
+          <span class="chip info">两分支目前均在 75 题</span>
+        </div>
+        <p class="qctx">HF <code>Omnifex/omnifex-tasks</code> 现同时维护 <code>harbor</code>（CLI 版，<code>46ac23a4</code>）与 <code>harbor-cua</code>（带 Xvfb+Xfce+FreeCAD+<code>omnifex-cua-mcp</code>+<code>omnifex-pdf-view</code>，<code>a2e4f5de</code>）。今天修完的 7 个 <code>diversity_hard</code> 判分器尚未同步进 <code>tools/judge/packages.json</code> 的 <code>refcache</code> 复验或注册入库。</p>
+        <div class="opts">
+          <div class="opt rec">
+            <div class="opt-h"><span>方案 A（推荐）按里程碑批量双推，先跑锁定镜像复验这 7 处修复</span><span class="chip ok">推荐</span></div>
+            <p>先在 <code>omnifex-judge:20261204</code> 复验今天修改的 6 个判分器（保证 Mac/Linux 100% 一致），把本批 11 题按新标尺定档入库到 <code>RELEASED.json</code>（冲到 ~88 题）后，再一次性同步推送 HF <code>harbor</code> 与 <code>harbor-cua</code>。</p>
+          </div>
+          <div class="opt">
+            <div class="opt-h"><span>方案 B 以后只维护 <code>harbor-cua</code>，停更纯 CLI <code>harbor</code></span></div>
+            <p>减少维护两套构建器的负担，但纯 CLI 评测用户需要下载更大的桌面镜像层。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reply-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <div>
+          <b>快捷拍板模板（重开 AGY 后直接复制改几个字母发我就行）</b>
+          <div style="font-size:12.5px;color:var(--mute)">全部已默认填入推荐项，按需改动即可</div>
+        </div>
+        <button class="copy-btn" id="copyBtn" type="button">复制模板</button>
+      </div>
+      <pre id="replyTpl">Q1: A（先排查并修通 AGY MCP 图像内联，不要盲跑）
+Q2: A（Neon 作新标尺 + Flash/DS 拆 mid/easy + 抽测存量 20 道 Opus-hard）
+Q3: 先 B 后 A（先测已有 FEM/机构 + 3 道固件，再按隐式耦合/多物理场扩真 Neon-hard）
+Q4: A（新固件题默认 Unicorn/QEMU 真 ELF 仿真）
+Q5: A（精简合成矩阵 + 固化前强制 1 次真 Neon 试做压测）
+Q6: A（DS 扫库/初稿/负例/弱模型定档 + Neon 精修/审计/主试做）
+Q7: A（975 改 6c/18g + 确认无冲突后批量清 61 条 drifted）
+Q8: A（锁定镜像复验今天 7 处修复，等本批入库后再双推 HF）</pre>
+    </div>
+  </section>
+
+  <footer>
+    <div>Omnifex · 2026-12-08 核验页 · 数据来源：11 份 <code>/private/tmp/omnifex_claude_trials/sbx1208_neon_cu_*</code> + <code>/private/tmp/regrade_1208_*.json</code> + 仓库实时台账</div>
+    <div><a href="../">返回 Omnifex 首页</a> · <a href="../neon-vs-claude/">三题对比页</a> · <a href="../harbor-diff/">Harbor 差异页</a></div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  // Theme toggle
+  const root = document.documentElement;
+  const saved = localStorage.getItem('omx-theme');
+  if (saved) root.setAttribute('data-theme', saved);
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    const cur = root.getAttribute('data-theme');
+    const darkMedia = window.matchMedia('(prefers-color-scheme:dark)').matches;
+    const isDark = cur ? cur === 'dark' : darkMedia;
+    const next = isDark ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('omx-theme', next);
+  });
+
+  // Table filter
+  const btns = document.querySelectorAll('#filterBar .fbtn');
+  const rows = document.querySelectorAll('#scoreTable tbody tr');
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      btns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      rows.forEach(r => {
+        r.style.display = (f === 'all' || r.dataset.cat === f) ? '' : 'none';
+      });
+    });
+  });
+
+  // Copy reply template
+  const copyBtn = document.getElementById('copyBtn');
+  copyBtn.addEventListener('click', async () => {
+    const txt = document.getElementById('replyTpl').textContent;
+    try {
+      await navigator.clipboard.writeText(txt);
+      copyBtn.textContent = '已复制 ✓';
+      setTimeout(() => copyBtn.textContent = '复制模板', 1800);
+    } catch {
+      copyBtn.textContent = '请手动框选复制';
+    }
+  });
+})();
+</script>
+</body>
+</html>
