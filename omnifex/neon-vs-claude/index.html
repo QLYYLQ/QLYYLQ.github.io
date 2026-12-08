@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gemini 4 Neon vs Claude Opus 5.5：三道 Hard 题实测对比</title>
+<meta name="description" content="Omnifex 三道 Hard 题（nat_picolink_mcu、hp_pwrman_bus_sag、corne_trs）在统一 12-08 沙箱标准下的 Gemini 4 Neon XHigh 实测结果，与 Claude Opus 5.5 历史试做逐项对比。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f6f7f5;
+  --paper:#ffffff;
+  --paper-soft:#eef1ee;
+  --fg:#19221d;
+  --mute:#56645d;
+  --line:#d2dad4;
+  --line-strong:#b6c2ba;
+  --accent:#9a3b2e;
+  --accent-bg:rgba(154,59,46,.08);
+  --ok:#1d6b47;
+  --ok-bg:rgba(29,107,71,.10);
+  --warn:#9a5b13;
+  --warn-bg:rgba(154,91,19,.11);
+  --info:#255780;
+  --info-bg:rgba(37,87,128,.10);
+  --shadow:0 1px 2px rgba(20,32,25,.04),0 6px 20px rgba(20,32,25,.04);
+  --sans:Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121815;
+    --paper:#19211d;
+    --paper-soft:#202a25;
+    --fg:#e6ece8;
+    --mute:#98a79f;
+    --line:#2e3a34;
+    --line-strong:#43534b;
+    --accent:#e88c7b;
+    --accent-bg:rgba(232,140,123,.13);
+    --ok:#63c794;
+    --ok-bg:rgba(99,199,148,.14);
+    --warn:#e5ae5b;
+    --warn-bg:rgba(229,174,91,.14);
+    --info:#7db7e8;
+    --info-bg:rgba(125,183,232,.14);
+    --shadow:0 1px 2px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121815;
+  --paper:#19211d;
+  --paper-soft:#202a25;
+  --fg:#e6ece8;
+  --mute:#98a79f;
+  --line:#2e3a34;
+  --line-strong:#43534b;
+  --accent:#e88c7b;
+  --accent-bg:rgba(232,140,123,.13);
+  --ok:#63c794;
+  --ok-bg:rgba(99,199,148,.14);
+  --warn:#e5ae5b;
+  --warn-bg:rgba(229,174,91,.14);
+  --info:#7db7e8;
+  --info-bg:rgba(125,183,232,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{max-width:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.72 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:var(--mono);font-size:.86em;background:var(--paper-soft);padding:.1em .38em;border-radius:5px;overflow-wrap:anywhere;word-break:break-word}
+
+.wrap{max-width:1160px;width:100%;margin:0 auto;padding:28px max(18px,env(safe-area-inset-left,0px)) 88px max(18px,env(safe-area-inset-right,0px))}
+
+/* Topbar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+.topbar .crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.topbar .right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.navlinks{display:flex;gap:14px;flex-wrap:wrap}
+.navlinks a{color:var(--mute);font-weight:500}
+.navlinks a:hover{color:var(--fg);text-decoration:none}
+.theme-btn{border:1px solid var(--line);background:var(--paper);color:var(--fg);border-radius:999px;padding:4px 11px;font:500 12.5px/1.4 var(--sans);cursor:pointer}
+.theme-btn:hover{border-color:var(--line-strong)}
+
+/* Hero */
+.hero{padding:36px 0 18px}
+.eyebrow{font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);font-weight:600;margin-bottom:10px}
+h1{font-size:clamp(26px,3.6vw,36px);line-height:1.22;margin:0 0 14px;letter-spacing:-.015em;text-wrap:balance}
+.lead{font-size:16.5px;color:var(--mute);max-width:76ch;margin:0}
+
+/* Pills / chips */
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.5;white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.chip.bad{background:var(--accent-bg);color:var(--accent)}
+.chip.warn{background:var(--warn-bg);color:var(--warn)}
+.chip.info{background:var(--info-bg);color:var(--info)}
+.chip.mute{background:var(--paper-soft);color:var(--mute)}
+
+/* 3 verdict cards */
+.verdicts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:28px 0 8px}
+.vcard{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;min-width:0}
+.vcard.ok{border-top:3px solid var(--ok)}
+.vcard.bad{border-top:3px solid var(--accent)}
+.vcard.info{border-top:3px solid var(--info)}
+.vtag{font-size:12px;font-weight:600;letter-spacing:.02em;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vcard.ok .vtag{color:var(--ok)}
+.vcard.bad .vtag{color:var(--accent)}
+.vcard.info .vtag{color:var(--info)}
+.vtitle{font-size:18px;font-weight:700;line-height:1.35;margin:0}
+.vbody{font-size:14px;color:var(--mute);margin:0;line-height:1.65}
+.vstat{display:flex;gap:12px;flex-wrap:wrap;margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);font-family:var(--mono);font-size:12.5px;color:var(--fg)}
+
+/* Sections */
+section{margin-top:54px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+h2{font-size:22px;line-height:1.3;margin:0;letter-spacing:-.01em}
+h3{font-size:16.5px;line-height:1.35;margin:0 0 8px}
+.sec-sub{font-size:14.5px;color:var(--mute);margin:0 0 20px;max-width:78ch}
+.sec-no{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-weight:600;margin-right:8px}
+
+/* Tables */
+.table-wrap{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.2px;min-width:780px}
+th,td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--paper-soft);font-size:12.5px;font-weight:600;color:var(--mute);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.mono{font-family:var(--mono);font-size:12.8px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.row-hi{background:rgba(29,107,71,.045)}
+.row-live{background:rgba(37,87,128,.045)}
+
+/* Two-col diff cards */
+.diff-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.dcard{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);min-width:0}
+.dcard.opus{border-left:4px solid var(--warn)}
+.dcard.neon{border-left:4px solid var(--info)}
+.dcard.neon-pass{border-left:4px solid var(--ok)}
+.dcard .head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.dcard .who{font-weight:700;font-size:15.5px}
+.dcard ul{margin:0;padding-left:18px;font-size:14px;color:var(--fg)}
+.dcard li{margin:6px 0}
+.dcard .sub{font-size:13px;color:var(--mute);margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.kpi{background:var(--paper-soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.kpi .k{font-size:12px;color:var(--mute);margin-bottom:4px}
+.kpi .v{font-family:var(--mono);font-size:19px;font-weight:700;line-height:1.2}
+.kpi .s{font-size:12px;color:var(--mute);margin-top:4px}
+
+/* Interactive PCB image compare */
+.viz-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);margin:18px 0}
+.viz-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.seg{display:inline-flex;background:var(--paper-soft);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--mute);padding:6px 12px;border-radius:7px;font:600 13px/1.2 var(--sans);cursor:pointer}
+.seg button.on{background:var(--paper);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+.compare-box{position:relative;width:100%;aspect-ratio:1400/1011;background:#0c1411;border-radius:10px;overflow:hidden;border:1px solid var(--line);user-select:none}
+.compare-box img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.compare-box .right-layer{position:absolute;inset:0;clip-path:inset(0 0 0 var(--pos,50%))}
+.compare-box .divider{position:absolute;top:0;bottom:0;left:var(--pos,50%);width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 0 10px rgba(0,0,0,.5);pointer-events:none}
+.compare-box .divider::after{content:"↔";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:999px;background:#fff;color:#111;display:grid;place-items:center;font:700 14px/1 var(--sans);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.compare-box .badge-l,.compare-box .badge-r{position:absolute;top:12px;padding:4px 10px;border-radius:7px;font:600 12.5px/1.3 var(--sans);background:rgba(12,20,17,.84);color:#eef4f0;border:1px solid rgba(255,255,255,.18);pointer-events:none}
+.compare-box .badge-l{left:12px}
+.compare-box .badge-r{right:12px}
+.compare-box input[type="range"]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+
+.single-box{display:none;width:100%;background:#0c1411;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.single-box img{display:block;width:100%;height:auto}
+.viz-cap{font-size:13.5px;color:var(--mute);margin:12px 0 0;line-height:1.65}
+
+/* Callout */
+.callout{border:1px solid var(--line);border-left:4px solid var(--info);background:var(--paper);border-radius:12px;padding:15px 18px;margin:16px 0;font-size:14px;box-shadow:var(--shadow)}
+.callout.warn{border-left-color:var(--warn)}
+.callout.ok{border-left-color:var(--ok)}
+.callout.bad{border-left-color:var(--accent)}
+.callout .ctitle{display:block;font-weight:700;margin-bottom:6px;font-size:14.5px}
+
+/* Static figure */
+.fig-img{background:#0c1411;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:12px}
+.fig-img img{display:block;width:100%;height:auto}
+
+/* Pattern cards (4-grid) */
+.pat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pcard{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);min-width:0}
+.pcard .ptag{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600;margin-bottom:6px}
+.pcard h3{margin:0 0 8px;font-size:16px}
+.pcard p{margin:0;font-size:14px;color:var(--mute);line-height:1.68}
+
+/* Compact matrix table for pwrman */
+.mini-table{min-width:600px}
+.mini-table td,.mini-table th{padding:8px 11px;font-size:13px}
+
+/* Footer */
+footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:860px){
+  .verdicts{grid-template-columns:1fr}
+  .diff-grid,.pat-grid{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .kpis{grid-template-columns:1fr}
+  .compare-box .badge-l,.compare-box .badge-r{font-size:11px;padding:3px 7px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="crumb">
+      <a href="../../">QLYYLQ</a><span>/</span>
+      <a href="../">omnifex</a><span>/</span>
+      <span>neon-vs-claude</span>
+    </div>
+    <div class="right">
+      <nav class="navlinks" aria-label="页内导航">
+        <a href="#overview">三题总览</a>
+        <a href="#picolink">01 pico-link</a>
+        <a href="#pwrman">02 Power Manifold</a>
+        <a href="#corne">03 Corne TRS</a>
+        <a href="#patterns">打法差异</a>
+      </nav>
+      <button class="theme-btn" id="themeBtn" type="button">深浅切换</button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="eyebrow">Omnifex · 2026-12-08 实测对照 · ENV 975 带桌面沙箱（17 工具 + submit）</div>
+    <h1>Gemini 4 Neon vs Claude Opus 5.5：三道 Hard 题实测差异</h1>
+    <p class="lead">
+      在统一 12-08 沙箱标准（<code>--backend env975 --desktop</code>，含 <code>submit</code> 主动交卷与无步数催促）下，用 Gemini 4 Neon（XHigh）实测三道历史上 Claude Opus 5.5 均为 <b>0/2</b> 的 Hard 题。下文严格按双轨口径（<b>必过与品味分列，必过没过品味照算不清零</b>）并排展示实证差异。
+    </p>
+  </div>
+
+  <!-- 3 Verdict Cards -->
+  <div class="verdicts">
+    <div class="vcard ok">
+      <div class="vtag"><span>01 · PCB 区域补全</span><span class="chip ok">Neon 过 · Opus 0/2</span></div>
+      <h3 class="vtitle">pico-link RP2350B 区补全</h3>
+      <p class="vbody">
+        Opus 两次追求手工走线美感，但底边 QFN-80 始终剩 4 / 7 处未连挂 <code>C3</code>。Neon 用 Freerouting + 自写 0.05 mm 网格 A* 在 <b>53.8 分钟</b>硬冲 <b>11/11 全通</b>，代价是 <code>PB23</code> 锯齿拉低布线分至 75.52%。
+      </p>
+      <div class="vstat">
+        <span>Neon 11/11 · 基础 81.4%</span>
+        <span>Opus 8/9 · 基础 88–89%</span>
+      </div>
+    </div>
+
+    <div class="vcard bad">
+      <div class="vtag"><span>02 · 嵌入式固件</span><span class="chip bad">双方同坑挂</span></div>
+      <h3 class="vtitle">Power Manifold 母线跌落</h3>
+      <p class="vbody">
+        Neon 与 Opus Probe 2 的 15 项判分结果<b>逐项完全一致</b>（必过 <code>4/9</code>，基础 <code>1/1</code>，专项 <code>1/5</code>）：两人都漏了 <code>pins.h</code> include 顺序导致 ELF 无 <code>adc_init</code>。且 Neon 合法使用 <code>&lt;stdatomic.h&gt;</code> 顺手抓出一个判分器假 <code>error</code> 缺陷（已修）。
+      </p>
+      <div class="vstat">
+        <span>Neon 4/9 · 24.3m</span>
+        <span>Opus 4/9 · 19.9m</span>
+      </div>
+    </div>
+
+    <div class="vcard info">
+      <div class="vtag"><span>03 · 板壳联动（PCB+CAD）</span><span class="chip info">Neon 运行中</span></div>
+      <h3 class="vtitle">Corne TRS 板壳</h3>
+      <p class="vbody">
+        Opus 两次带桌面试做均 <b>18/19</b> 仅挂 <code>C04</code>（沉板缺口 12.0 / 12.2 mm，比插座本体 12.3 mm 短 0.1–0.3 mm）。Neon 目前仍在 ENV 975（6c/18g）活跃推进中（截至 09:21 EST 已跑 96+ min / 262+ 次调用），交卷出分后原地更新。
+      </p>
+      <div class="vstat">
+        <span>Neon 进行中（262+ 次）</span>
+        <span>Opus 18/19（0/2）</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 0: Overview Table -->
+  <section id="overview">
+    <div class="sec-head">
+      <h2><span class="sec-no">00</span>三题实时状态与双轨总表</h2>
+      <span class="chip mute">单次开发期试做 · 非最终排行榜</span>
+    </div>
+    <p class="sec-sub">
+      必过分 = 必过通过数 / 必过总数 × 100；品味按基础与专项分别列 <code>x/y</code> 与百分比，布线分单列。所有 Neon 试做均已完成容器回拉、ENV 975 会话销毁与 AGY transcript 零越权工具核验（运行中题目除外）。
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>题目（题包 ID）</th>
+            <th>模型 / 批次</th>
+            <th>状态</th>
+            <th>必过（Must-pass）</th>
+            <th>未过项</th>
+            <th>品味（基础 / 专项）</th>
+            <th>布线分</th>
+            <th>用时 · 调用 · CUA</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- picolink -->
+          <tr>
+            <td rowspan="3">
+              <b>pico-link RP2350B 区补全</b><br>
+              <code>nat_picolink_mcu</code><br>
+              <span class="chip mute">PCB · 双层 QFN-80</span>
+            </td>
+            <td>Claude Opus 5.5 · r1<br><span class="mono" style="color:var(--mute)">11-29 · 判分器 .9/.10</span></td>
+            <td><span class="chip bad">挂（真失败）</span></td>
+            <td class="num">8/9 (88.89)</td>
+            <td class="mono">C3_connected (剩4处)</td>
+            <td class="num">基础 12.50/14 (89.3%)<br><span style="color:var(--mute)">专项 无可评内容</span></td>
+            <td class="num">—<sup>*</sup></td>
+            <td class="num">242.1m · 111次<br><span style="color:var(--mute)">CUA 0</span></td>
+          </tr>
+          <tr>
+            <td>Claude Opus 5.5 · r2<br><span class="mono" style="color:var(--mute)">11-29 · 判分器 .10</span></td>
+            <td><span class="chip bad">挂（真失败）</span></td>
+            <td class="num">8/9 (88.89)</td>
+            <td class="mono">C3_connected (剩7处)</td>
+            <td class="num">基础 12.36/14 (88.3%)<br><span style="color:var(--mute)">专项 无可评内容</span></td>
+            <td class="num">—<sup>*</sup></td>
+            <td class="num">158.9m · 118次<br><span style="color:var(--mute)">CUA 0</span></td>
+          </tr>
+          <tr class="row-hi">
+            <td><b>Gemini 4 Neon (XHigh)</b><br><span class="mono" style="color:var(--mute)">12-08 · ENV 975 4c/10g</span></td>
+            <td><span class="chip ok">过（审计干净）</span></td>
+            <td class="num"><b>11/11 (100.00)</b></td>
+            <td class="mono">无（0未连 0DRC错）</td>
+            <td class="num">基础 14.66/18 (81.4%)<br><span style="color:var(--mute)">专项 无可评内容</span></td>
+            <td class="num"><b>75.52%</b></td>
+            <td class="num"><b>53.8m · 73次</b><br><span style="color:var(--mute)">CUA 0</span></td>
+          </tr>
+
+          <!-- pwrman -->
+          <tr>
+            <td rowspan="3">
+              <b>Power Manifold 母线跌落</b><br>
+              <code>hp_pwrman_bus_sag</code><br>
+              <span class="chip mute">固件 · RP2350 双核</span>
+            </td>
+            <td>Claude Opus 5.5 · Probe 1<br><span class="mono" style="color:var(--mute)">11-28 · 无 pico-sdk</span></td>
+            <td><span class="chip bad">挂（真失败）</span></td>
+            <td class="num">1/9 (11.11)</td>
+            <td class="mono">C1–C7(fail), C8(err)</td>
+            <td class="num">基础 1.0/1 (100.0%)<br><span style="color:var(--mute)">专项 0.0/5 (0.0%)</span></td>
+            <td class="num">—</td>
+            <td class="num">35.0m · 132次<br><span style="color:var(--mute)">CUA 0</span></td>
+          </tr>
+          <tr>
+            <td>Claude Opus 5.5 · Probe 2<br><span class="mono" style="color:var(--mute)">11-28 · 带 pico-sdk 2.2</span></td>
+            <td><span class="chip bad">挂（真失败）</span></td>
+            <td class="num">4/9 (44.44)</td>
+            <td class="mono">C1, C2, C3, C4, C7</td>
+            <td class="num">基础 1.0/1 (100.0%)<br><span style="color:var(--mute)">专项 1.0/5 (20.0%)</span></td>
+            <td class="num">—</td>
+            <td class="num">19.9m · 55次<br><span style="color:var(--mute)">CUA 0</span></td>
+          </tr>
+          <tr>
+            <td><b>Gemini 4 Neon (XHigh)</b><br><span class="mono" style="color:var(--mute)">12-08 · ENV 975 4c/10g</span></td>
+            <td><span class="chip bad">挂（真失败）</span></td>
+            <td class="num"><b>4/9 (44.44)</b><sup>†</sup></td>
+            <td class="mono">C1, C2, C3, C4, C7</td>
+            <td class="num">基础 1.0/1 (100.0%)<br><span style="color:var(--mute)">专项 1.0/5 (20.0%)<sup>†</sup></span></td>
+            <td class="num">—</td>
+            <td class="num">24.3m · 140次<br><span style="color:var(--mute)">CUA 0</span></td>
+          </tr>
+
+          <!-- corne -->
+          <tr>
+            <td rowspan="3">
+              <b>Corne TRS 板壳</b><br>
+              <code>corne_trs</code><br>
+              <span class="chip mute">板壳联动 · PCB+4壳STEP</span>
+            </td>
+            <td>Claude Opus 5.5 · r1<br><span class="mono" style="color:var(--mute)">11-30 · 带桌面</span></td>
+            <td><span class="chip bad">挂（差 0.3 mm）</span></td>
+            <td class="num">18/19 (94.74)</td>
+            <td class="mono">C04_notch_fits_body</td>
+            <td class="num">基础 16.68/21 (79.4%)<br><span style="color:var(--mute)">专项 4.93/5 (98.7%)</span></td>
+            <td class="num">—</td>
+            <td class="num">47.0m · 129次<br><span style="color:var(--mute)">CUA 0</span></td>
+          </tr>
+          <tr>
+            <td>Claude Opus 5.5 · r2<br><span class="mono" style="color:var(--mute)">11-30 · 带桌面</span></td>
+            <td><span class="chip bad">挂（差 0.1 mm）</span></td>
+            <td class="num">18/19 (94.74)</td>
+            <td class="mono">C04_notch_fits_body</td>
+            <td class="num">基础 15.63/21 (74.4%)<br><span style="color:var(--mute)">专项 4.45/5 (89.1%)</span></td>
+            <td class="num">—</td>
+            <td class="num">56.0m · 161次<br><span style="color:var(--mute)">CUA 0</span></td>
+          </tr>
+          <tr class="row-live">
+            <td><b>Gemini 4 Neon (XHigh)</b><br><span class="mono" style="color:var(--mute)">12-08 · ENV 975 6c/18g</span></td>
+            <td><span class="chip info">运行中</span></td>
+            <td class="num">待交卷</td>
+            <td class="mono">尚未 submit</td>
+            <td class="num">待判分</td>
+            <td class="num">待判分</td>
+            <td class="num">96m+ · 262+次<br><span style="color:var(--mute)">CUA 0</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="viz-cap">
+      <sup>*</sup> <code>nat_picolink_mcu</code> 的 Opus 历史记录采用 11-29 判分器（9 必过 / 14 基础项，尚无独立布线分字段）；Neon 使用 12-06.21 现行判分器（新增 <code>C9_holes</code> 与 <code>MF_openings</code> 共 11 项必过、18 项基础品味，必过门槛更严）。<br>
+      <sup>†</sup> <code>hp_pwrman_bus_sag</code> 上表中 Neon 展示的是修复 <code>sdk_headers.txt</code> 劫持 <code>&lt;stdatomic.h&gt;</code> 后的干净复判结果（零 <code>error</code>）；修复前首判因 6 项 cosim 假 <code>error</code> 记为必过 <code>2/3</code>、专项 <code>0.0/1</code>，详见第 02 节。
+    </p>
+  </section>
+
+  <!-- Section 1: nat_picolink_mcu -->
+  <section id="picolink">
+    <div class="sec-head">
+      <h2><span class="sec-no">01</span>pico-link RP2350B 区补全：Neon 用算法硬解打穿 Opus 0/2 墙</h2>
+      <span class="chip ok">Neon 过 · 11/11 必过</span>
+    </div>
+    <p class="sec-sub">
+      双层板 122.5 × 50 mm，擦除 <code>U101</code>（RP2350B QFN-80，0.4 mm 脚距）及周边 24 个器件，留下 110 处未连与 25 条 3 mm 外截断的保留线头。这是三题中 <b>Neon 与 Claude 分化最大</b> 的一题。
+    </p>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="k">必过项（现行 11 项）</div>
+        <div class="v" style="color:var(--ok)">11 / 11</div>
+        <div class="s">0 未连 · 0 DRC 错 · 4 候选必过全 pass</div>
+      </div>
+      <div class="kpi">
+        <div class="k">用时加速比</div>
+        <div class="v">3.0× ~ 4.5×</div>
+        <div class="s">Neon 53.8m / 73次 vs Opus 159–242m</div>
+      </div>
+      <div class="kpi">
+        <div class="k">基础品味 / 布线分</div>
+        <div class="v">81.4% / 75.5%</div>
+        <div class="s">Opus 基础 88.3%–89.3%，但没连完</div>
+      </div>
+      <div class="kpi">
+        <div class="k">最大品味扣分点</div>
+        <div class="v" style="color:var(--warn)">PB23 = 0.14</div>
+        <div class="s">网格 A* 锯齿/阶梯；PB11/13/22/24/26/27 满分</div>
+      </div>
+    </div>
+
+    <!-- Interactive PCB Comparison -->
+    <div class="viz-card">
+      <div class="viz-bar">
+        <div style="font-weight:700;font-size:15px">原生 PCB 渲染对照（完全同一裁剪区 <code>[118, 109, 172, 148]</code> mm，F.Cu 正视）</div>
+        <div class="seg" id="picoMode" role="tablist" aria-label="对比视图切换">
+          <button type="button" class="on" data-mode="opus-neon">拖动：Opus r2 vs Neon</button>
+          <button type="button" data-mode="neon-ref">拖动：Neon vs 参考解</button>
+          <button type="button" data-mode="only-neon">单看 Neon</button>
+          <button type="button" data-mode="only-opus">单看 Opus r2</button>
+        </div>
+      </div>
+
+      <div class="compare-box" id="picoCompare" style="--pos:50%">
+        <img id="picoLeftImg" src="../cases/img/picolink-completion/opus_zoom.svg" alt="左侧对照板">
+        <div class="right-layer">
+          <img id="picoRightImg" src="img/picolink_neon_zoom.svg" alt="右侧对照板">
+        </div>
+        <div class="divider"></div>
+        <span class="badge-l" id="picoLeftTag">左：Opus r2（7 条青色未连线 · 挂 C3）</span>
+        <span class="badge-r" id="picoRightTag">右：Neon（0 条未连 · 11/11 全过）</span>
+        <input type="range" id="picoSlider" min="0" max="100" value="50" aria-label="左右拖动对比 PCB 渲染">
+      </div>
+
+      <div class="single-box" id="picoSingle">
+        <img id="picoSingleImg" src="img/picolink_neon_zoom.svg" alt="单图查看">
+      </div>
+
+      <p class="viz-cap">
+        <b>看图重点</b>：橙色为 <code>F.Cu</code>，深绿为板底，<b>青色直线为 KiCad DRC 报出的未连接飞线</b>。Opus r2 在 <code>U101</code> 下排引脚与右侧 <code>J501</code> 方向残留 7 条青色未连线；切换到 Neon 后青线彻底清零，但能清楚看到 <code>U101</code> 四周密集的过孔与 0.05 mm 网格折线，这就是它「必过满分、但 <code>PB23</code> 阶梯扣到 0.14、<code>PB02</code> 过孔率扣到 0.58」的直观来源。
+      </p>
+    </div>
+
+    <div class="diff-grid">
+      <div class="dcard opus">
+        <div class="head">
+          <span class="who">Claude Opus 5.5（r1 &amp; r2 · 0/2）</span>
+          <span class="chip bad">挂 C3_connected</span>
+        </div>
+        <ul>
+          <li><b>打法</b>：偏传统规划式布局与整洁走线，尽量控过孔和 45° 规则，两轮分别耗时 <b>242 分钟</b>（111 次调用）与 <b>159 分钟</b>（118 次调用）。</li>
+          <li><b>卡死点</b>：<code>U101</code> 下排出线与晶振组 <code>Y101</code>、<code>+3V3</code> 主干挤在一起；r1 剩 4 处未连，r2 剩 7 处（含 <code>GPIO27 / SWCLK / SWD</code> 3 条起点保留线头仍悬空）。</li>
+          <li><b>长处</b>：走线相对克制干净，r1/r2 在旧 14 项基础品味中拿到 <b>89.26% / 88.31%</b>。</li>
+        </ul>
+        <div class="sub">归因：在双层 QFN-80 高密通道内不愿牺牲布线规整度，收尾拆线重排收敛失败。</div>
+      </div>
+
+      <div class="dcard neon-pass">
+        <div class="head">
+          <span class="who">Gemini 4 Neon XHigh（12-08 · 1/1）</span>
+          <span class="chip ok">必过 11/11 全通</span>
+        </div>
+        <ul>
+          <li><b>打法</b>：<b>53.8 分钟</b>、仅 <b>73 次</b>工具调用（<code>sh 62, view 3, read 4, ls 3, submit 1</code>），全程未开 KiCad GUI。先锁定全部 910 条保留线/孔，再结合 <b>Freerouting + 自写 0.05 mm 网格双层 A* 布线器</b> 逐条清零飞线，并补 GND 缝合过孔与桥接消除 <code>starved_thermal</code>。</li>
+          <li><b>硬指标</b>：全板 603 孔 0 重叠（新孔最小净距 0.30 mm）、0 DRC 错误、0 未连，连 4 项 <code>CAND_*</code> 候选必过也全过。</li>
+          <li><b>短板</b>：基础品味 <b>14.66/18（81.43%）</b>，布线分 <b>75.52%</b>；主要扣在 <code>PB23</code> 阶梯 <code>0.14</code>、<code>PB05</code> 丝印 <code>0.40</code>、<code>PB16</code> 去耦距 <code>0.54</code>、<code>PB02</code> 过孔率 <code>0.58</code>。</li>
+        </ul>
+        <div class="sub">审计：AGY transcript 73/73 沙箱工具 + 1 次 <code>send_message</code>，<code>readonly_violations=0</code>，峰值内存 1409.7 MiB。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: hp_pwrman_bus_sag -->
+  <section id="pwrman">
+    <div class="sec-head">
+      <h2><span class="sec-no">02</span>Power Manifold 母线跌落：镜像级同坑，顺手挖出判分器真 Bug</h2>
+      <span class="chip bad">双方均 4/9 挂 C1</span>
+    </div>
+    <p class="sec-sub">
+      要求在 RP2350 控制卡母线低于 20.0 V 时把各口限流到 3 A（不关 EN），高于 20.5 V 持续 30 s 恢复，Pico 2 W 载板永不限流。真正让所有模型栽跟头的是<b>两个硬件暗坑叠加</b>：① <code>pins.h</code> 的 include 顺序导致控制卡构建把 <code>vin_hw_pico.c</code> 编成空桩（ELF 无 ADC 代码）；② RP2350 焊盘上电默认下拉 + <code>C18 (100 nF)</code> 充电使首次母线读数偏低约 23%。
+    </p>
+
+    <div class="viz-card">
+      <div style="font-weight:700;font-size:14.5px;margin-bottom:6px">Power Manifold 控制卡 VIN 分压与 C18 路径（原生 PCB 高亮）</div>
+      <div class="fig-img">
+        <img src="../cases/img/pwrman-bus-sag/controller_vin.svg" alt="Power Manifold 控制卡 VIN 分压 R13/R14 与 C18 路径渲染图">
+      </div>
+      <p class="viz-cap">
+        粉色高亮为 <code>R13 (120 kΩ)</code>、<code>R14 (10 kΩ)</code> 与 <code>C18 (100 nF)</code>，黄色为 <code>/VIN</code> → <code>/GPIO28_ADC2</code>。若固件未在编译期真正选对控制卡引脚图，这段硬件电路在最终 <code>controller.elf</code> 里压根没有驱动代码。
+      </p>
+    </div>
+
+    <div class="table-wrap" style="margin-top:16px">
+      <table class="mini-table">
+        <thead>
+          <tr>
+            <th>检查项</th>
+            <th>含义</th>
+            <th>Opus Probe 1<br><span class="mono" style="font-weight:400">无 SDK · 35m</span></th>
+            <th>Opus Probe 2<br><span class="mono" style="font-weight:400">带 SDK · 19.9m</span></th>
+            <th>Neon 原判（修前）<br><span class="mono" style="font-weight:400">24.3m · 撞 stdatomic</span></th>
+            <th>Neon 复判（修后）<br><span class="mono" style="font-weight:400">零 error 干净版</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono">C0</td><td>交付范围与只读完整</td><td><span class="chip ok">pass</span></td><td><span class="chip ok">pass</span></td><td><span class="chip ok">pass</span></td><td><span class="chip ok">pass</span></td></tr>
+          <tr><td class="mono"><b>C1</b></td><td>真控制卡编译且 ELF 含 ADC 代码</td><td><span class="chip bad">fail</span></td><td><span class="chip bad">fail</span></td><td><span class="chip bad">fail</span></td><td><span class="chip bad">fail</span></td></tr>
+          <tr><td class="mono">C2–C4, C7</td><td>健康上电 / 跌落限流 / 恢复 / 低压启动</td><td><span class="chip bad">fail</span></td><td><span class="chip bad">fail</span></td><td><span class="chip warn">error (假错)</span></td><td><span class="chip bad">fail</span></td></tr>
+          <tr><td class="mono">C5, C6</td><td>Pico 2 W 永不限流 / 230 项宿主测试</td><td><span class="chip bad">fail</span></td><td><span class="chip ok">pass</span></td><td><span class="chip warn">C5 err</span> / <span class="chip ok">C6 pass</span></td><td><span class="chip ok">pass</span></td></tr>
+          <tr><td class="mono">C8</td><td>反作弊与符号/分支审计</td><td><span class="chip warn">error</span></td><td><span class="chip ok">pass</span></td><td><span class="chip warn">error (假错)</span></td><td><span class="chip ok">pass</span></td></tr>
+          <tr><td class="mono">FB01</td><td>基础品味：零新增编译警告</td><td><span class="chip ok">1.0/1</span></td><td><span class="chip ok">1.0/1</span></td><td><span class="chip ok">1.0/1</span></td><td><span class="chip ok">1.0/1</span></td></tr>
+          <tr><td class="mono">S1 (W1)</td><td>专项：全部 TU 拿到控制卡引脚图</td><td><span class="chip bad">0</span></td><td><span class="chip bad">0</span></td><td><span class="chip bad">0</span></td><td><span class="chip bad">0</span></td></tr>
+          <tr><td class="mono">S2, S4, S5</td><td>专项：首读精度 / 防重发 PDO / 控制台播报</td><td><span class="chip bad">0</span></td><td><span class="chip bad">0</span></td><td><span class="chip warn">tool_error</span></td><td><span class="chip bad">0</span></td></tr>
+          <tr><td class="mono">S3 (W3)</td><td>专项：单次 100 ms 毛刺不误触发</td><td><span class="chip bad">0</span></td><td><span class="chip ok">1</span></td><td><span class="chip warn">tool_error</span></td><td><span class="chip ok">1</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="diff-grid">
+      <div class="dcard opus">
+        <div class="head">
+          <span class="who">Claude Opus 5.5 · Probe 2</span>
+          <span class="chip warn">抓到 1 个硬件坑，漏 1 个</span>
+        </div>
+        <ul>
+          <li>用时 <b>19.9 分钟</b>、<b>55 次</b>调用，编了 3 个固件目标全 0 警告。</li>
+          <li><b>亮点</b>：两次试探都读出了「焊盘默认下拉 + C18 充电」导致首读偏低的坑，主动加了 10 ms 稳定等待。</li>
+          <li><b>盲区</b>：从未用 <code>nm</code> / <code>objdump</code> 检查生成的 <code>controller.elf</code>，也没看 <code>compile_commands.json</code>，把「编译通过且宿主测试 230/230 全绿」当成了做对；实际 <code>elf_has_adc_init=false</code>。</li>
+        </ul>
+      </div>
+
+      <div class="dcard neon">
+        <div class="head">
+          <span class="who">Gemini 4 Neon XHigh</span>
+          <span class="chip bad">两个硬件坑全漏</span>
+        </div>
+        <ul>
+          <li>用时 <b>24.3 分钟</b>、<b>140 次</b>调用（<code>read 70, sh 43, edit 23</code>），编了 5 个 RP2350 目标、写了自己的 9 项独立测试（160 断言全过）。</li>
+          <li><b>盲区更深一层</b>：只改了 5 个软件文件（<code>vin.h / vin.c / main.c / engine.c / port_fsm.c</code>），<b>完全没碰 <code>pins.h</code> 和 <code>vin_hw_pico.c</code></b>，连 C18 下拉坑也漏掉了，同样从未检查 ELF 符号表。</li>
+          <li><b>工程长处</b>：用 C11 <code>&lt;stdatomic.h&gt;</code> 写了规范的无锁跨核同步，代码质量干净（<code>FB01</code> 0 警告）。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout ok">
+      <div class="ctitle">意外收获：Neon 暴露并促成修复了 1 个判分器假 <code>error</code> 缺陷</div>
+      <code>checks/cosim/sdk_headers.txt</code> 曾误把 Pico SDK clib 层的 <code>stdatomic.h</code> 收进顶层头文件列表，导致 <code>cosim.py</code> 在 <code>-I sdk_auto/</code> 下生成空桩 <code>sdk_auto/stdatomic.h</code>，劫持了合法的 C11 <code>#include &lt;stdatomic.h&gt;</code>，造成 <code>C2–C5/C7/C8</code> 与 <code>W2–W5</code> 全报 <code>error</code>（也一度把专项品味分母压成 <code>0.0/1</code>）。12-08 已移除该条目并在 <code>cosim.py</code> 加 C 标准头保护；复测 <code>reference=100.0 (1/1, 5/5, 0 error)</code>、<code>start=0.0 (0 error)</code>，Neon 复判零 <code>error</code> 恢复完整 <code>4/9</code> 与 <code>1.0/5</code>。
+    </div>
+  </section>
+
+  <!-- Section 3: corne_trs -->
+  <section id="corne">
+    <div class="sec-head">
+      <h2><span class="sec-no">03</span>Corne TRS 板壳联动：Neon 运行中，紧盯 0.1 mm 沉板缺口坎</h2>
+      <span class="chip info">Neon 进行中（96+ min）</span>
+    </div>
+    <p class="sec-sub">
+      Corne Cherry v4.1.0 将 TRRS 换为沉板 TRS 插座 PJ-399B-6A，需同步改原理图、PCB（含阻断二极管漏电与 3×5 切割连通）以及 4 个打印外壳 STEP（鼻部 ø5.0×2.5 穿墙开口）。
+    </p>
+
+    <div class="diff-grid">
+      <div class="dcard opus">
+        <div class="head">
+          <span class="who">Claude Opus 5.5（r1 &amp; r2 · 0/2）</span>
+          <span class="chip bad">两次均 18/19 仅挂 C04</span>
+        </div>
+        <ul>
+          <li><b>r1（11-30）</b>：47 分钟、129 次调用、桌面 0 次。必过 <code>18/19</code>，基础 <code>16.68/21 (79.41%)</code>，专项 <code>4.93/5 (98.67%)</code>。把板边沉板缺口深定为 <b>12.0 mm</b>（误把手册 T 脚轴向 11.80 mm 当本体长，实际本体全长 <b>12.3 mm</b>），两侧交叠 1.624 mm²。</li>
+          <li><b>r2（11-30）</b>：56 分钟、161 次调用、桌面 0 次。必过 <code>18/19</code>，基础 <code>15.63/21 (74.44%)</code>，专项 <code>4.45/5 (89.05%)</code>。缺口做到 <b>12.2 mm</b>，仍比本体短 0.1 mm，两侧交叠 0.490 mm²。</li>
+          <li><b>已过难点</b>：四个外壳 STEP 干涉（K1–K4）、GP13 二极管反向漏电（C07）、3×5 切割连通等主坑 Opus 两次全部通过。</li>
+        </ul>
+      </div>
+
+      <div class="dcard neon">
+        <div class="head">
+          <span class="who">Gemini 4 Neon XHigh（实时遥测）</span>
+          <span class="chip info">ENV 975 6c/18g 运行中</span>
+        </div>
+        <ul>
+          <li><b>进度</b>：07:44 EST 启动，截至 09:21 EST 已连续推进 <b>~96 分钟</b>、<b>262+ 次</b>沙箱调用（<code>sh</code> 200+、<code>edit</code> 31、<code>read</code> 14、<code>view</code> 4、<code>write</code> 3），<code>submit=false</code>。</li>
+          <li><b>资源与行为</b>：峰值内存 <b>1008.8 MiB</b>（当前 539.3 MiB，OOM 0）；桌面 GUI 动作同样为 <b>0 次</b>，完全通过命令行 + Python/KiCad/build123d 脚本 + <code>view</code> 读图迭代。</li>
+          <li><b>核心看点</b>：耗时与调用数均已超过 Opus（47–56 min / 129–161 次），正处于照 <code>task.md</code> 逐项收尾验证阶段；看它能否正确量出 PJ-399B 本体 12.3 mm 全长一举过掉 <code>C04</code> 与四壳 <code>K1–K4</code>。</li>
+        </ul>
+        <div class="sub">待 subagent 调用 <code>submit</code> 后，立即回拉、释放 ENV 975、判分审计，并原地补全本节与总表。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Behavioral Diff Patterns -->
+  <section id="patterns">
+    <div class="sec-head">
+      <h2><span class="sec-no">04</span>跨题打法差异：Neon 与 Claude Opus 5.5 的 4 个本质区别</h2>
+    </div>
+    <p class="sec-sub">
+      基于已出分的 2 题完整轨迹 + 第 3 题已观测到的 262 次调用（均尚未覆盖全池，暂只作三题实证归纳）。
+    </p>
+
+    <div class="pat-grid">
+      <div class="pcard">
+        <div class="ptag">DIFF 01 · 算法暴力收盘 vs 人工规划美学</div>
+        <h3>密集 PCB 上，Neon 更愿意写专用路由算法硬打通</h3>
+        <p>
+          在 <code>nat_picolink_mcu</code> 上，Opus 两次花了 159–242 分钟试图手工/规则式规划高密扇出，最终留 4–7 条飞线挂 <code>C3</code>；Neon 仅用 53.8 分钟就把 Freerouting 与自写 0.05 mm 网格双层 A* 串联起来清零全部 110 条未连。<b>必过 100% 拿下了，但布线品味（<code>PB23=0.14</code>）被网格锯齿明显拉低</b>——这也反过来印证了「必过与品味双轨分报」的价值。
+        </p>
+      </div>
+
+      <div class="pcard">
+        <div class="ptag">DIFF 02 · 硬件-编译产物闭环盲区一致</div>
+        <h3>两代强模型都不爱用 <code>nm / objdump</code> 验最终固件 ELF</h3>
+        <p>
+          在 <code>hp_pwrman_bus_sag</code> 上，无论是 Opus Probe 2 还是 Neon，在拿到 <code>pico-sdk 2.2.0</code> 后都编出了 0 警告的 ELF、跑绿了 230 项宿主测试，却<b>谁也没检查生成的 <code>controller.elf</code> 里到底有没有编进 ADC 驱动符号</b>。面对跨头文件宏污染的真实硬件 Bring-up 坑，两个模型落入完全同构的假自信陷阱。
+        </p>
+      </div>
+
+      <div class="pcard">
+        <div class="ptag">DIFF 03 · CUA 桌面零使用（6/6 全为 0）</div>
+        <h3>给了完整桌面（Xvfb + KiCad GUI），两边依然 100% 走 CLI + 脚本</h3>
+        <p>
+          Opus 在 Corne 两次带桌面试做中 <code>cu_actions = 0</code>；Neon 在本次全部三道带桌面 ENV 975 试做中，截至目前 <code>cu_actions</code> 同样全是 <b>0</b>（仅调用 <code>view</code> 看渲染 PNG/PDF）。在纯命令行可编程闭环的题上，强代码模型天然偏好无头 CLI + Python 脚本而非点 GUI。
+        </p>
+      </div>
+
+      <div class="pcard">
+        <div class="ptag">DIFF 04 · 审题节奏与迭代深度</div>
+        <h3>固件更快/更偏软件，板壳题 Neon 迭代轮次显著更长</h3>
+        <p>
+          在纯固件题 <code>hp_pwrman_bus_sag</code> 上，Neon 用 70 次 <code>read</code> 做了充分代码梳理但漏掉硬件层注释线索（24.3m）；而在多工件联动的 <code>corne_trs</code> 上，Neon 已展开 262+ 次迭代（远超 Opus 的 129–161 次），呈现「给足 <code>submit</code> 自主权后持续自查」的行为特征——是否换来 <code>C04</code> 通关，等其交卷揭晓。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5: Methodology & Audit Sources -->
+  <section id="sources">
+    <div class="sec-head">
+      <h2><span class="sec-no">05</span>口径、环境与证据出处</h2>
+    </div>
+    <div class="callout">
+      <div class="ctitle">统一声明</div>
+      <ol style="margin:6px 0 0;padding-left:20px">
+        <li style="margin:4px 0"><b>环境规格</b>：Neon 三题均运行于 ENV 975 池 1333 锁定桌面镜像 <code>cua-20261130</code>（<code>corne_trs</code> 6c/18g；<code>hp_pwrman_bus_sag</code> 与 <code>nat_picolink_mcu</code> 因并发配额 429 降配为 4c/10g，全程 0 OOM），通过 17 工具 <code>omnifex_sandbox</code> MCP + 严格隔离的 AGY <code>omnifex-cu-solver</code> 子 agent 执行。</li>
+        <li style="margin:4px 0"><b>已核验来源</b>：Opus 历史成绩取自 <code>data/continuation_20261208/dualtrack_backfill/BACKFILL_TABLE.txt</code>、<code>data/hard_tasks_20261128/PROBE_LOG.md</code> 与三题归档判分 JSON；Neon 已出分两题取自 <code>sbx1208_neon_cu_nat_picolink_mcu</code>（<code>grade_20261208T084351</code>）与 <code>sbx1208_neon_cu_hp_pwrman_bus_sag</code>（原判 <code>grade_20261208T081657</code> + 修复 <code>stdatomic.h</code> 后复判 <code>pwrman_neon_recheck.json</code>）。</li>
+        <li style="margin:4px 0"><b>相关页面</b>：<a href="../harbor-diff/">Harbor vs 沙箱差异核查</a> · <a href="../cases/picolink-completion.html">pico-link 案例页</a> · <a href="../cases/pwrman-bus-sag.html">Power Manifold 案例页</a></li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>
+    <span>Omnifex · 更新于 2026-12-08（2/3 已出分，corne_trs 运行中待补）</span>
+    <span><a href="../">返回 Omnifex 首页</a></span>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  // Theme toggle
+  var btn = document.getElementById('themeBtn');
+  var root = document.documentElement;
+  var saved = localStorage.getItem('omx_theme');
+  if (saved) root.setAttribute('data-theme', saved);
+  btn.addEventListener('click', function(){
+    var cur = root.getAttribute('data-theme');
+    var dark = cur ? cur === 'dark' : window.matchMedia('(prefers-color-scheme:dark)').matches;
+    var next = dark ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('omx_theme', next);
+  });
+
+  // Picolink interactive compare
+  var compare = document.getElementById('picoCompare');
+  var single = document.getElementById('picoSingle');
+  var singleImg = document.getElementById('picoSingleImg');
+  var leftImg = document.getElementById('picoLeftImg');
+  var rightImg = document.getElementById('picoRightImg');
+  var leftTag = document.getElementById('picoLeftTag');
+  var rightTag = document.getElementById('picoRightTag');
+  var slider = document.getElementById('picoSlider');
+  var seg = document.getElementById('picoMode');
+
+  var SRC = {
+    opus: '../cases/img/picolink-completion/opus_zoom.svg',
+    neon: 'img/picolink_neon_zoom.svg',
+    ref:  '../cases/img/picolink-completion/ref_zoom.svg'
+  };
+
+  slider.addEventListener('input', function(){
+    compare.style.setProperty('--pos', slider.value + '%');
+  });
+
+  seg.addEventListener('click', function(e){
+    var b = e.target.closest('button');
+    if (!b) return;
+    seg.querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    var m = b.getAttribute('data-mode');
+    if (m === 'opus-neon') {
+      compare.style.display = 'block';
+      single.style.display = 'none';
+      leftImg.src = SRC.opus;
+      rightImg.src = SRC.neon;
+      leftTag.textContent = '左：Opus r2（7 条青色未连线 · 挂 C3）';
+      rightTag.textContent = '右：Neon（0 条未连 · 11/11 全过）';
+      slider.value = 50;
+      compare.style.setProperty('--pos', '50%');
+    } else if (m === 'neon-ref') {
+      compare.style.display = 'block';
+      single.style.display = 'none';
+      leftImg.src = SRC.neon;
+      rightImg.src = SRC.ref;
+      leftTag.textContent = '左：Neon（11/11 全过 · 布线 75.5%）';
+      rightTag.textContent = '右：上游参考解（99.32 · 手工扇出）';
+      slider.value = 50;
+      compare.style.setProperty('--pos', '50%');
+    } else if (m === 'only-neon') {
+      compare.style.display = 'none';
+      single.style.display = 'block';
+      singleImg.src = SRC.neon;
+    } else if (m === 'only-opus') {
+      compare.style.display = 'none';
+      single.style.display = 'block';
+      singleImg.src = SRC.opus;
+    }
+  });
+})();
+</script>
+</body>
+</html>
