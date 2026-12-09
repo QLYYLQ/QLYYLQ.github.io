@@ -59,7 +59,7 @@ code{font-family:var(--mono);font-size:.84em;background:var(--paper-soft);paddin
 header.hero{padding:26px 0 18px}
 .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:600}
 h1{font-size:clamp(24px,3.6vw,34px);line-height:1.22;margin:8px 0 10px;letter-spacing:-.015em}
-.lead{color:var(--mute);max-width:860px;margin:0}
+.lead{color:var(--mute);max-width:880px;margin:0}
 
 .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:22px 0 26px}
 .kpi{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
@@ -130,7 +130,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
       <strong>requirement_report</strong>
     </div>
     <div class="right">
-      <span>更新基准：<code>2026-12-09</code></span>
+      <span>更新基准：<code>2026-12-09 r2</code></span>
       <button class="btn" id="themeBtn" type="button">切换深/浅色</button>
     </div>
   </div>
@@ -138,24 +138,24 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   <header class="hero">
     <div class="eyebrow">Omnifex · 资料与标准需求活页（供 qly 定期查阅与人工下载）</div>
     <h1>缺失标准、工程手册与人工下载需求清单</h1>
-    <p class="lead">本页持续追踪 Omnifex 两条主线（历史题品味扩充 + 新题制造）确实缺失、无法靠自动抓取获得的原始标准、教材、厂商应用笔记与人工下载素材。全部条目已与本机 <code>~/.local/share/omnifex_refs/</code> 现存 24 份文件交叉核验去重，避免重复下载。</p>
+    <p class="lead">本页持续追踪 Omnifex 两条主线（历史题品味扩充 + 新题制造）确实缺失、无法靠自动抓取获得的原始标准、教材、厂商应用笔记与人工下载素材。全部条目已与本机 <code>~/.local/share/omnifex_refs/</code>（24 份）及外置 SSD <code>/Volumes/Omnifex2/mac_offload_20261201/Users/qly/Downloads/210份IPC标准合集/</code>（210 份，含 IPC-2152/2221B/7351B/A-610J/7093A/7095D 等）全盘核验去重，绝不重复要已有 IPC 标准。</p>
   </header>
 
   <div class="kpi-grid">
     <div class="kpi p0">
-      <div class="k">P0 急缺（解锁新品味 / 替换转抄）</div>
-      <div class="v">8</div>
-      <div class="s">IPC 5 项 · CAD/PDQ 2 项 · 固件标准 1 项</div>
+      <div class="k">P0 急缺（非 IPC：CAD / 固件标准）</div>
+      <div class="v">3</div>
+      <div class="s">VDA 4955 · ISO 13715/DIN 974 · MISRA/26262</div>
     </div>
     <div class="kpi p1">
-      <div class="k">P1 重要补强（扩充 SI/EMC/机械维度）</div>
+      <div class="k">P1 重要补强（SI/EMC/PD/机械/工艺）</div>
       <div class="v">7</div>
-      <div class="s">USB PD · 卡扣 · 紧固件 · EMC · 厂商工艺</div>
+      <div class="s">USB PD · Ott/Johnson · TI/ADI · 卡扣 · 紧固件 · 工艺</div>
     </div>
     <div class="kpi ok">
-      <div class="k">本机已入库（无需再下）</div>
-      <div class="v">24</div>
-      <div class="s">核验自 <code>~/.local/share/omnifex_refs/</code></div>
+      <div class="k">本机 + SSD 已入库（无需再下）</div>
+      <div class="v">234</div>
+      <div class="s"><code>omnifex_refs</code> 24 份 + SSD IPC 合集 210 份</div>
     </div>
     <div class="kpi info">
       <div class="k">待补品味的历史题基线</div>
@@ -170,8 +170,8 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
 
   <div class="controls">
     <div class="filters" role="group" aria-label="按领域筛选">
-      <button class="btn active" data-filter="all" type="button">全部待补（15）</button>
-      <button class="btn" data-filter="pcb" type="button">PCB / SI / EMC</button>
+      <button class="btn active" data-filter="all" type="button">全部待补（10）</button>
+      <button class="btn" data-filter="pcb" type="button">PCB / SI / EMC / PD</button>
       <button class="btn" data-filter="cad" type="button">CAD / 机械 / 公差</button>
       <button class="btn" data-filter="fw" type="button">固件 / 安全标准</button>
       <button class="btn" data-filter="joint" type="button">板壳 / 接插件 / 工艺</button>
@@ -180,7 +180,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   </div>
 
   <section id="p0">
-    <h2><span class="badge p0">P0 急缺</span>直接解锁新品味规则与一手标准原文（8 项）</h2>
+    <h2><span class="badge p0">P0 急缺</span>直接解锁 CAD 与固件新品味的一手标准（3 项，均非 IPC）</h2>
     <div class="table-wrap">
       <table>
         <thead>
@@ -195,73 +195,8 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
           </tr>
         </thead>
         <tbody>
-          <tr data-domain="pcb">
-            <td class="id-col">R01</td>
-            <td class="title-cell">
-              <strong>IPC-2152 (2009)</strong>
-              <span class="sub">Standard for Determining Current Carrying Capacity in Printed Board Design</span>
-              <button class="copy-btn" data-copy="IPC-2152 2009 Standard for Determining Current Carrying Capacity PDF" type="button">复制检索名</button>
-            </td>
-            <td><span class="badge info">PCB</span></td>
-            <td>Fig. 5-1 / 5-2（外层与内层 1 oz 电流–截面积–温升曲线）、A.2 内外层关系、A.3.1 设计温升说明</td>
-            <td>升级 <code>PB14</code>（替换过时的 IPC-2221A 经验式，修复内层线宽误判偏严）；新增电源通道真实温升连续斜坡</td>
-            <td>旧个人 Mac <code>~/Downloads/210份IPC标准合集</code> 未同步到当前公司 Mac；建议从公司标准库或原盘导出一份</td>
-            <td><code>ipc/</code></td>
-          </tr>
-          <tr data-domain="pcb">
-            <td class="id-col">R02</td>
-            <td class="title-cell">
-              <strong>IPC-2221B (2012) 或 IPC-2221C (2023)</strong>
-              <span class="sub">Generic Standard on Printed Board Design（英文原版）</span>
-              <button class="copy-btn" data-copy="IPC-2221B IPC-2221C Generic Standard on Printed Board Design PDF" type="button">复制检索名</button>
-            </td>
-            <td><span class="badge info">PCB</span></td>
-            <td>6.2 载流、Table 6-1 电气间隙、6.4.4 参考平面连续性、8.1.8 紧固件压区净空、9.1.3 热隔离、9.2.7 孔间残余基材、测试点 DFT 条款</td>
-            <td>核准 <code>PB10/PB11/PB13/PB17/PB19</code> 及 <code>JB01</code>；解锁新增共享项「参考平面跨分割检查」「DFT 测试点间距」</td>
-            <td>本机仅存旧 OCR 引文，无原版 PDF；需官方英文版复核条文</td>
-            <td><code>ipc/</code></td>
-          </tr>
-          <tr data-domain="pcb">
-            <td class="id-col">R03</td>
-            <td class="title-cell">
-              <strong>IPC-7351B (2010) 或 IPC-7351C 完整版</strong>
-              <span class="sub">Generic Requirements for Surface Mount Design and Land Pattern Standard</span>
-              <button class="copy-btn" data-copy="IPC-7351B IPC-7351C Surface Mount Design Land Pattern Standard PDF" type="button">复制检索名</button>
-            </td>
-            <td><span class="badge info">PCB</span></td>
-            <td>3.4.6.2 过孔离焊盘、3.4.6.4 盘中孔、两端小元件热对称防立碑条款、阻焊开窗与极性标识朝向规范</td>
-            <td>支撑 <code>PB07/PB08</code> 英文一手出处；解锁新增共享项「两脚件焊盘进线热对称」「阻焊桥/贴片极性一致性」</td>
-            <td>本机 <code>books/</code> 仅有 220 KB 的 Official Preview，缺正文核心章节</td>
-            <td><code>ipc/</code></td>
-          </tr>
-          <tr data-domain="pcb">
-            <td class="id-col">R04</td>
-            <td class="title-cell">
-              <strong>IPC-A-610G / H / J</strong>
-              <span class="sub">Acceptability of Electronic Assemblies（电子组件可接受性）</span>
-              <button class="copy-btn" data-copy="IPC-A-610H IPC-A-610J Acceptability of Electronic Assemblies PDF" type="button">复制检索名</button>
-            </td>
-            <td><span class="badge info">PCB</span></td>
-            <td>4.1.1 机械紧固件电气间隙缺陷、8.3 贴片元件定向/极性/共面与立碑验收准则</td>
-            <td>支撑 <code>JB01</code>（螺丝头压区净空）与新增贴片装配 DFM 品味项</td>
-            <td>本机仅有 <code>IPC-A-600M</code>（光板验收），缺 <code>IPC-A-610</code>（装联验收）</td>
-            <td><code>ipc/</code></td>
-          </tr>
-          <tr data-domain="pcb">
-            <td class="id-col">R05</td>
-            <td class="title-cell">
-              <strong>IPC-7093A (2020) &amp; IPC-7095D / E</strong>
-              <span class="sub">BTC (QFN/DFN) 与 BGA 设计及组装工艺规范</span>
-              <button class="copy-btn" data-copy="IPC-7093A IPC-7095D BGA BTC Design Assembly Process PDF" type="button">复制检索名</button>
-            </td>
-            <td><span class="badge info">PCB</span></td>
-            <td>7093A §6.10.3.1 散热过孔阵孔径/间距/塞孔；7095D BGA 扇出狗骨孔、盘中孔、阻焊定义与逃逸间距</td>
-            <td>支撑 <code>PB07</code> 散热焊盘放行、新增「QFN/功率器件散热过孔密度与分布」「BGA 扇出品味」专项/共享项</td>
-            <td>本机已有 TI SLUA271C 覆盖部分 QFN，缺两份 IPC 原文（尤其 BGA 7095）</td>
-            <td><code>ipc/</code></td>
-          </tr>
           <tr data-domain="cad">
-            <td class="id-col">R06</td>
+            <td class="id-col">R01</td>
             <td class="title-cell">
               <strong>VDA 4955 (v4.1+) 或 SASIG PDQ Guidelines v3.0</strong>
               <span class="sub">CAD 模型产品数据质量推荐阈值表</span>
@@ -270,11 +205,11 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
             <td><span class="badge ok">CAD</span></td>
             <td>G-ED-TI 微小边、G-FA-TI 小面、G-FA-NA 窄面、波浪面、碎面推荐检测门限</td>
             <td>给 <code>CB06</code>（几何卫生 0.02 mm）与待接入的 <code>CB10</code>（弧面干净）提供一手标准出处</td>
-            <td>本机仅存 <code>VDA 4950 v2.0</code>（附录 B 仅有示例值 0.1 mm），缺正式 VDA 4955 原文（VDA 官网付费）</td>
+            <td>本机与 SSD 均仅存 <code>VDA 4950 v2.0</code>（附录 B 仅有示例值 0.1 mm），缺正式 VDA 4955 原文（VDA 官网付费）</td>
             <td><code>standards/</code></td>
           </tr>
           <tr data-domain="cad">
-            <td class="id-col">R07</td>
+            <td class="id-col">R02</td>
             <td class="title-cell">
               <strong>ISO 13715 (2017) &amp; DIN 974-1 / ISO 4762</strong>
               <span class="sub">未注棱边（去毛刺/倒角）与圆柱头内六角螺钉沉头孔标准</span>
@@ -287,7 +222,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
             <td><code>standards/</code></td>
           </tr>
           <tr data-domain="fw">
-            <td class="id-col">R08</td>
+            <td class="id-col">R03</td>
             <td class="title-cell">
               <strong>MISRA C:2012 / 2023 &amp; ISO 26262-6 (或 IEC 61508-3)</strong>
               <span class="sub">嵌入式 C 安全规范与软件故障注入/测试充分性标准</span>
@@ -296,7 +231,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
             <td><span class="badge p0">固件</span></td>
             <td>MISRA Rule 2.1–2.7（死码/未用函数）、Rule 17.7（返回值检查）、Dir 4.7（错误状态核验）；ISO 26262-6 故障注入与单元/变异测试表</td>
             <td>支撑接入 <code>FB02–FB05</code> 及新增固件共享项「错误返回值吞没检测」「ISR 阻塞/共享变量并发保护」</td>
-            <td>本机已有 <code>BARR-C</code>，但 MISRA C 与 ISO 26262-6 为付费标准，当前仅用网络转抄</td>
+            <td>本机已有 <code>BARR-C</code>，但 MISRA C 与 ISO 26262-6 为付费标准，全盘确认缺失，当前仅用转抄</td>
             <td><code>standards/</code></td>
           </tr>
         </tbody>
@@ -321,7 +256,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
         </thead>
         <tbody>
           <tr data-domain="pcb">
-            <td class="id-col">R09</td>
+            <td class="id-col">R04</td>
             <td class="title-cell">
               <strong>USB Power Delivery Specification R3.2 / R3.3</strong>
               <span class="sub">USB-IF 官方规范 PDF（解压自 <code>USB_PD_R3.3_V1.0.zip</code>）</span>
@@ -334,7 +269,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
             <td><code>public_docs/</code></td>
           </tr>
           <tr data-domain="pcb">
-            <td class="id-col">R10</td>
+            <td class="id-col">R05</td>
             <td class="title-cell">
               <strong>Henry Ott《Electromagnetic Compatibility Engineering》/ Howard Johnson《High-Speed Digital Design》</strong>
               <span class="sub">经典 SI / EMC 工程教材（任意一本或两本电子版）</span>
@@ -343,11 +278,11 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
             <td><span class="badge info">PCB</span></td>
             <td>3W/5W 串扰间距、信号换层回流地过孔（return via）最大距离、跨平面分割回流绕行、开关电源热回路最小面积</td>
             <td>解锁 PCB 最有工程含金量的 4 项新品味：「换层回流地过孔贴近度」「高速/时钟线跨分割检查」「3W 防串扰」「功率热回路面积」</td>
-            <td>本机已有 Pozar 微波工程，但缺这两本板级 SI/EMC 核心教材</td>
+            <td>本机已有 Pozar 微波工程，缺这两本板级 SI/EMC 核心教材</td>
             <td><code>books/</code></td>
           </tr>
           <tr data-domain="pcb">
-            <td class="id-col">R11</td>
+            <td class="id-col">R06</td>
             <td class="title-cell">
               <strong>TI SZZA009 + ADI MT-101 / MT-031</strong>
               <span class="sub">PCB EMI 抑制指南、去耦电容与接地分区应用笔记</span>
@@ -360,7 +295,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
             <td><code>public_docs/</code></td>
           </tr>
           <tr data-domain="cad">
-            <td class="id-col">R12</td>
+            <td class="id-col">R07</td>
             <td class="title-cell">
               <strong>Covestro (原 Bayer)《Snap-Fit Joints for Plastics》设计手册</strong>
               <span class="sub">悬臂卡扣与塑料卡接工程设计指南原版 PDF</span>
@@ -373,7 +308,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
             <td><code>public_docs/</code></td>
           </tr>
           <tr data-domain="cad">
-            <td class="id-col">R13</td>
+            <td class="id-col">R08</td>
             <td class="title-cell">
               <strong>Bossard 螺纹啮合表 (f_040) &amp; 塑料自攻凸台表 (f-064)</strong>
               <span class="sub">紧固件工程设计原厂 PDF（含钢/铝/塑料旋入深度与 boss 壁厚）</span>
@@ -386,7 +321,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
             <td><code>public_docs/</code></td>
           </tr>
           <tr data-domain="joint">
-            <td class="id-col">R14</td>
+            <td class="id-col">R09</td>
             <td class="title-cell">
               <strong>嘉立创最新中文 PCB 工艺参数页 + 钣金 K 因子/折弯 R 表</strong>
               <span class="sub">含 0.8 mm 钣金内折弯 R、阻焊桥最小宽度、孔到线/板边最新能力</span>
@@ -399,7 +334,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
             <td><code>public_docs/</code></td>
           </tr>
           <tr data-domain="joint">
-            <td class="id-col">R15</td>
+            <td class="id-col">R10</td>
             <td class="title-cell">
               <strong>JST EN-127《Handling Precautions for Terminals and Connectors》</strong>
               <span class="sub">JST PH / XH / SH 系列线束与接插件安装操作原厂 PDF</span>
@@ -417,17 +352,17 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   </section>
 
   <section id="inventory">
-    <h2><span class="badge ok">已入库核验</span>本机已有 24 份资料（无需重复下载）</h2>
-    <details class="card">
+    <h2><span class="badge ok">已入库核验</span>本机 + 外置 SSD 已有 234 份资料（无需重复下载）</h2>
+    <details class="card" open>
       <summary>
-        <span>展开查看 <code>~/.local/share/omnifex_refs/</code> 现存全部 24 份文件（2026-12-09 盘上实核）</span>
-        <span class="badge ok">24 files</span>
+        <span>展开/收起：<code>~/.local/share/omnifex_refs/</code>（24 份）+ SSD <code>210份IPC标准合集</code>（210 份）核验总览</span>
+        <span class="badge ok">234 files</span>
       </summary>
       <div class="ref-grid">
-        <div class="ref-item"><div class="cat">ipc/ · 标准原文（4）</div><code>GB T 1800.2-2020.pdf</code>（配合公差 H7/g6）<br><code>STA-077 (IPC-2141A) en.pdf</code>（特性阻抗）<br><code>STA-079 (IPC-2222A) cn.pdf</code>（中文扫描版）<br><code>STA-321 IPC-A-600 M.pdf</code>（光板验收）</div>
-        <div class="ref-item"><div class="cat">books/ · 工程经典与标准预览（10）</div><code>Machinerys Handbook (31st Ed.).pdf</code><br><code>Product Design for Manufacture and Assembly.epub</code>（Boothroyd DFMA）<br><code>Design of Machinery (Norton).pdf</code><br><code>Microwave Engineering (Pozar).pdf</code><br><code>4950 Version 2.0 (VDA 4950).pdf</code><br><code>IPC-7351B-Official-English-Preview.pdf</code>（仅预览）<br><code>TI-SLUA271C-QFN-and-SON-PCB-Attachment.pdf</code><br><code>TI-SLYW038C-Analog-Engineers-Pocket-Reference.pdf</code><br><code>Allwinner_A64_User_Manual_V1.1.pdf</code><br><code>11781_PCB_Bench_Benchmarking_L.pdf</code></div>
-        <div class="ref-item"><div class="cat">public_docs/ · 公开规范与厂商手册（9）</div><code>USB-Type-C-Spec-R2.5-March-2026.pdf</code><br><code>SKF-Rolling-bearings-17000-1-EN.pdf</code><br><code>MIL-STD-1472H-2020.pdf</code><br><code>NASA-STD-8739.4-1998.pdf</code><br><code>Alps-TACT-Switch-SelectionGuide-250401-EN.pdf</code><br><code>ST-AN2834-Rev10.pdf</code><br><code>arm_an298/arm_an298.pdf</code><br><code>barr_c/barr_c.pdf</code><br><code>spirol_inserts/spirol_inserts.pdf</code></div>
-        <div class="ref-item"><div class="cat">datasheets/ · 器件手册（1）</div><code>Samsung_K4B4G1646D-BCK0_DDR3-1600_1.5V_Rev1.0.pdf</code></div>
+        <div class="ref-item"><div class="cat">外置 SSD · 210份IPC标准合集（210，已核实齐备）</div>路径：<code>/Volumes/Omnifex2/mac_offload_20261201/Users/qly/Downloads/210份IPC标准合集/</code><br>已核实包含核心原文：<code>IPC-2152 (2009 EN)</code>、<code>IPC-2221B (2012 EN)</code>、<code>IPC-7351B(L) (2010 EN/CN)</code>、<code>IPC-A-610G/H/HC/J (2017–2024)</code>、<code>IPC-7093A (2020 EN)</code>、<code>IPC-7095D WAM1 (2019 EN/CN)</code>、<code>IPC-4761 (2006 EN)</code>、<code>IPC-2615 (2000 EN)</code>、<code>IPC-6012E (2020 CN)</code>、<code>IPC-WHMA-A-620D (2020 CN)</code>、<code>IPC-SM-840E (2010 CN)</code></div>
+        <div class="ref-item"><div class="cat">本机 omnifex_refs/ipc/ · 补充标准（4）</div><code>GB T 1800.2-2020.pdf</code>（配合公差 H7/g6）<br><code>STA-077 (IPC-2141A) en.pdf</code>（特性阻抗）<br><code>STA-079 (IPC-2222A) cn.pdf</code>（刚性板分标准）<br><code>STA-321 IPC-A-600 M.pdf</code>（光板验收 M 版）</div>
+        <div class="ref-item"><div class="cat">本机 omnifex_refs/books/ · 工程经典（10）</div><code>Machinerys Handbook (31st Ed.).pdf</code><br><code>Product Design for Manufacture and Assembly.epub</code>（Boothroyd DFMA）<br><code>Design of Machinery (Norton).pdf</code><br><code>Microwave Engineering (Pozar).pdf</code><br><code>4950 Version 2.0 (VDA 4950).pdf</code><br><code>TI-SLUA271C-QFN-and-SON-PCB-Attachment.pdf</code><br><code>TI-SLYW038C-Analog-Engineers-Pocket-Reference.pdf</code><br><code>Allwinner_A64_User_Manual_V1.1.pdf</code> · <code>11781_PCB_Bench_Benchmarking_L.pdf</code> · <code>IPC-7351B-Preview</code></div>
+        <div class="ref-item"><div class="cat">本机 omnifex_refs/public_docs/ &amp; datasheets/（10）</div><code>USB-Type-C-Spec-R2.5-March-2026.pdf</code> · <code>SKF-Rolling-bearings-17000-1-EN.pdf</code> · <code>MIL-STD-1472H-2020.pdf</code> · <code>NASA-STD-8739.4-1998.pdf</code> · <code>Alps-TACT-Switch-SelectionGuide-250401-EN.pdf</code> · <code>ST-AN2834-Rev10.pdf</code> · <code>arm_an298.pdf</code> · <code>barr_c.pdf</code> · <code>spirol_inserts.pdf</code> · <code>Samsung_K4B4G1646D</code></div>
       </div>
     </details>
   </section>
@@ -435,7 +370,8 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   <section id="changelog">
     <h2><span class="badge mute">更新日志</span>增量记录</h2>
     <ul class="log-list">
-      <li><span class="dt">2026-12-09</span><strong>建页 v1.0</strong>：合并 11-30 <code>SOURCES_TODO_FOR_QLY</code>、12-04 三领域 <code>domain_rules</code> 缺口清单与本轮历史品味扩充需求，按当前公司 Mac <code>~/.local/share/omnifex_refs/</code> 实存 24 份文件逐项核销去重，整理首批 <strong>15 项（P0: 8 / P1: 7）</strong> 待下载资料。</li>
+      <li><span class="dt">2026-12-09 r2</span><strong>修正核销 5 项 IPC</strong>：按 qly 提醒复查外置 SSD <code>/Volumes/Omnifex2/mac_offload_20261201/Users/qly/Downloads/210份IPC标准合集/</code>，确认 <code>IPC-2152 / 2221B / 7351B / A-610G-J / 7093A / 7095D</code> 全部已在 SSD 只读可用，从 P0 移入「已入库核验（234 份）」；实际待下载净减至 <strong>10 项（P0: 3 / P1: 7）</strong>。</li>
+      <li><span class="dt">2026-12-09 r1</span><strong>建页 v1.0</strong>：合并 11-30 <code>SOURCES_TODO_FOR_QLY</code>、12-04 三领域 <code>domain_rules</code> 缺口清单与本轮历史品味扩充需求。</li>
     </ul>
   </section>
 
