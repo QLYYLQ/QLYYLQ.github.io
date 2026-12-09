@@ -1,8 +1,8 @@
 {
   "schema": "omnifex.pipeline_dashboard.v1",
-  "generated_at_utc": "2026-12-09 19:42:41 UTC",
-  "generated_at_cst": "2026-12-10 03:42:41 CST",
-  "generated_epoch": 1796845361,
+  "generated_at_utc": "2026-12-09 19:57:15 UTC",
+  "generated_at_cst": "2026-12-10 03:57:15 CST",
+  "generated_epoch": 1796846235,
   "judge_image": "omnifex-judge:20261204",
   "registry": {
     "released_count": 77,
@@ -26,7 +26,7 @@
       "pcb+mechanical": 1,
       "cad+firmware": 1
     },
-    "packages_count": 61,
+    "packages_count": 62,
     "hf_harbor_sha": "4124c8e4",
     "hf_cua_sha": "cdb34266",
     "confirmed_neon_hard_ids": [
@@ -79,8 +79,8 @@
       "key": "packages",
       "tone": "info",
       "label": "锁定镜像登记 packages",
-      "value": "61 包",
-      "sub": "omnifex-judge:20261204 · Wave3 9/9 + Wave4 10 + FEM/Mech 9/9"
+      "value": "62 包",
+      "sub": "omnifex-judge:20261204 · Wave3 9/9 + Wave4 12 + FEM/Mech 9/9"
     },
     {
       "key": "neon_hard",
@@ -100,7 +100,7 @@
       "key": "wave4",
       "tone": "warn",
       "label": "Wave 4 并发扩池",
-      "value": "落地 20 / Gate5 10",
+      "value": "落地 20 / Gate5 12",
       "sub": "DS 活跃 0 · 待审 8 题"
     },
     {
@@ -115,7 +115,7 @@
       "tone": "p0",
       "label": "Gate 4 独立红队拦截",
       "value": "149 项 P0",
-      "sub": "已审 21 题全闭环（修 19）· 审计中/待审 8 题"
+      "sub": "已审 21 题全闭环（修 21）· 审计中/待审 8 题"
     }
   ],
   "funnel": [
@@ -154,15 +154,15 @@
     {
       "step": "05",
       "name": "锁定镜像 Gate 5",
-      "metric": "61 题包",
-      "sub": "W3 9/9 · W4 10 · FEM 9/9",
+      "metric": "62 题包",
+      "sub": "W3 9/9 · W4 12 · FEM 9/9",
       "pct": 95,
       "tone": "ok"
     },
     {
       "step": "06",
       "name": "视觉 Neon 实测",
-      "metric": "26 完 / 11 跑",
+      "metric": "28 完 / 11 跑",
       "sub": "确认 13 道 Neon-Hard",
       "pct": 52,
       "tone": "p0"
@@ -185,40 +185,16 @@
       "type": "neon_slots",
       "slots": [
         {
-          "task_id": "fem_indx_kinematic_dock",
-          "wave": "Wave 4",
-          "track": "Type B FEM",
-          "state": "GRADING",
-          "state_label": "锁定镜像判分中",
-          "steps": 82,
-          "step_budget": 300,
-          "etime": "07:36",
-          "last_active": "12-10 03:19",
-          "last_age": "23m 前"
-        },
-        {
           "task_id": "fw_vcu_stm32_hvinterlock",
           "wave": "Wave 4",
           "track": "Type A FW",
-          "state": "RUNNING",
-          "state_label": "实测中",
-          "steps": 104,
-          "step_budget": 300,
-          "etime": "39:43",
-          "last_active": "12-10 03:42",
-          "last_age": "17s 前"
-        },
-        {
-          "task_id": "joint_mynd_acoustic_heatsink",
-          "wave": "Wave 4",
-          "track": "Type C Joint",
           "state": "GRADING",
           "state_label": "锁定镜像判分中",
-          "steps": 121,
+          "steps": 114,
           "step_budget": 300,
-          "etime": "09:10",
-          "last_active": "12-10 03:29",
-          "last_age": "13m 前"
+          "etime": "01:26",
+          "last_active": "12-10 03:54",
+          "last_age": "2m 前"
         },
         {
           "task_id": "joint_opengammakit_sipm_optothermal",
@@ -226,11 +202,35 @@
           "track": "Type C Joint",
           "state": "RUNNING",
           "state_label": "实测中",
-          "steps": 16,
+          "steps": 56,
           "step_budget": 300,
-          "etime": "14:29",
-          "last_active": "12-10 03:42",
-          "last_age": "39s 前"
+          "etime": "29:02",
+          "last_active": "12-10 03:57",
+          "last_age": "0s 前"
+        },
+        {
+          "task_id": "joint_satnogs_pc104_shield_thermal",
+          "wave": "Wave 4",
+          "track": "Type C Joint",
+          "state": "RUNNING",
+          "state_label": "实测中",
+          "steps": 0,
+          "step_budget": 300,
+          "etime": "00:37",
+          "last_active": "—",
+          "last_age": "—"
+        },
+        {
+          "task_id": "obi_shielded_multiboard_panel_respec",
+          "wave": "Wave 4",
+          "track": "Type C Joint",
+          "state": "RUNNING",
+          "state_label": "实测中",
+          "steps": 0,
+          "step_budget": 300,
+          "etime": "01:01",
+          "last_active": "—",
+          "last_age": "—"
         },
         {
           "task_id": "qzsi_350v_60a_9cap_creepage_shootthrough",
@@ -238,11 +238,11 @@
           "track": "Type D SPICE-PCB",
           "state": "RUNNING",
           "state_label": "实测中",
-          "steps": 66,
+          "steps": 82,
           "step_budget": 300,
-          "etime": "30:23",
-          "last_active": "12-10 03:42",
-          "last_age": "37s 前"
+          "etime": "44:56",
+          "last_active": "12-10 03:57",
+          "last_age": "3s 前"
         },
         {
           "task_id": "spice_fugu2_mppt_4sw",
@@ -252,9 +252,9 @@
           "state_label": "实测中",
           "steps": 250,
           "step_budget": 300,
-          "etime": "03:56",
+          "etime": "18:29",
           "last_active": "12-10 03:34",
-          "last_age": "7m 前"
+          "last_age": "22m 前"
         },
         {
           "task_id": "spice_gamma_sipm_bias_4x",
@@ -262,11 +262,11 @@
           "track": "Type D SPICE-PCB",
           "state": "RUNNING",
           "state_label": "实测中",
-          "steps": 18,
+          "steps": 59,
           "step_budget": 300,
-          "etime": "13:28",
-          "last_active": "12-10 03:42",
-          "last_age": "4s 前"
+          "etime": "28:01",
+          "last_active": "12-10 03:56",
+          "last_age": "49s 前"
         },
         {
           "task_id": "cad_hornet_knobs",
@@ -274,23 +274,23 @@
           "track": "Type B FEM",
           "state": "RUNNING",
           "state_label": "实测中",
-          "steps": 78,
+          "steps": 90,
           "step_budget": 300,
-          "etime": "01:01:06",
-          "last_active": "12-10 03:41",
-          "last_age": "46s 前"
+          "etime": "01:15:39",
+          "last_active": "12-10 03:53",
+          "last_age": "3m 前"
         },
         {
           "task_id": "hp_oddball_dual_sensor",
           "wave": "Released Visual",
           "track": "Type B FEM",
-          "state": "RUNNING",
-          "state_label": "实测中",
-          "steps": 118,
+          "state": "SUBMITTED_PENDING_GRADE",
+          "state_label": "已交卷待判分",
+          "steps": 125,
           "step_budget": 300,
-          "etime": "01:01:36",
-          "last_active": "12-10 03:41",
-          "last_age": "55s 前"
+          "etime": "",
+          "last_active": "12-10 03:52",
+          "last_age": "4m 前"
         },
         {
           "task_id": "pcb_pedal_stomp3",
@@ -298,11 +298,11 @@
           "track": "Type D SPICE-PCB",
           "state": "RUNNING",
           "state_label": "实测中",
-          "steps": 99,
+          "steps": 112,
           "step_budget": 300,
-          "etime": "29:31",
-          "last_active": "12-10 03:42",
-          "last_age": "30s 前"
+          "etime": "44:04",
+          "last_active": "12-10 03:56",
+          "last_age": "1m 前"
         },
         {
           "task_id": "peak_power_path",
@@ -310,11 +310,11 @@
           "track": "Type C Joint",
           "state": "RUNNING",
           "state_label": "实测中",
-          "steps": 91,
+          "steps": 105,
           "step_budget": 300,
-          "etime": "01:00:42",
-          "last_active": "12-10 03:41",
-          "last_age": "1m 前"
+          "etime": "01:15:15",
+          "last_active": "12-10 03:56",
+          "last_age": "24s 前"
         }
       ],
       "queued": [
@@ -330,7 +330,7 @@
       "type": "ds_workers",
       "relay_alive": true,
       "workers": [],
-      "note": "Wave 4 已落地 20 题（Gate 5 通过 10 题，Gate 4 审计中/待审 8 题）；Wave 4C 余 1 题收尾中。"
+      "note": "Wave 4 已落地 20 题（Gate 5 通过 12 题，Gate 4 审计中/待审 8 题）；Wave 4C 余 1 题收尾中。"
     },
     {
       "id": "gate4_redteam",
@@ -499,7 +499,7 @@
         "etime": "",
         "elapsed_min": 54.9,
         "last_active": "12-10 01:35",
-        "last_age": "2h07m 前",
+        "last_age": "2h21m 前",
         "must_pass": "6/6",
         "taste_pct": 79.6,
         "label": "6/6 PASS · 品味 79.6%"
@@ -539,7 +539,7 @@
         "etime": "",
         "elapsed_min": 90.6,
         "last_active": "12-10 02:09",
-        "last_age": "1h32m 前",
+        "last_age": "1h47m 前",
         "must_pass": "6/6",
         "taste_pct": 49.9,
         "label": "6/6 PASS · 品味 49.9%"
@@ -659,7 +659,7 @@
         "etime": "",
         "elapsed_min": 64.8,
         "last_active": "12-10 00:47",
-        "last_age": "2h55m 前",
+        "last_age": "3h10m 前",
         "must_pass": "5/5",
         "taste_pct": 69.2,
         "label": "5/5 PASS · 品味 69.2%"
@@ -695,11 +695,11 @@
       "neon": {
         "exists": true,
         "state": "NEON_HARD",
-        "steps": 197,
+        "steps": 0,
         "etime": "",
-        "elapsed_min": 120.2,
-        "last_active": "12-10 00:34",
-        "last_age": "3h07m 前",
+        "elapsed_min": null,
+        "last_active": "—",
+        "last_age": "—",
         "must_pass": "10/14",
         "taste_pct": 91.0,
         "label": "10/14 FAIL (C1c,C2,C4,C5) · 品味 91.0%"
@@ -735,11 +735,11 @@
       "neon": {
         "exists": true,
         "state": "NEON_PASS",
-        "steps": 141,
+        "steps": 0,
         "etime": "",
-        "elapsed_min": 99.6,
-        "last_active": "12-10 00:31",
-        "last_age": "3h11m 前",
+        "elapsed_min": null,
+        "last_active": "—",
+        "last_age": "—",
         "must_pass": "5/5",
         "taste_pct": 72.4,
         "label": "5/5 PASS · 品味 72.4%"
@@ -753,7 +753,7 @@
       "track": "Type B FEM",
       "title": "Redesign the 2020-extrusion kinematic tool-dock body (Bondtech INDX)",
       "repo": "BondtechAB/INDX",
-      "stage_key": "visual_running",
+      "stage_key": "neon_pass",
       "gate3": {
         "state": "ok",
         "text": "Gate 3 完成 · 12 样本矩阵",
@@ -774,17 +774,17 @@
       },
       "neon": {
         "exists": true,
-        "state": "GRADING",
+        "state": "NEON_PASS",
         "steps": 82,
-        "etime": "07:36",
+        "etime": "",
         "elapsed_min": 45.8,
         "last_active": "12-10 03:19",
-        "last_age": "23m 前",
-        "must_pass": null,
-        "taste_pct": null,
-        "label": "锁定镜像判分中 · 82 步 45.8m"
+        "last_age": "38m 前",
+        "must_pass": "6/6",
+        "taste_pct": 83.2,
+        "label": "6/6 PASS · 品味 83.2%"
       },
-      "next_step": "已交卷（82 步 / 45.8m），正在锁定镜像判分（07:36）"
+      "next_step": "视觉 Neon 已过，送弱模型（Flash/DS）1 次拆 mid/easy"
     },
     {
       "id": "fem_pincopen_distal_finger",
@@ -921,7 +921,7 @@
         "etime": "",
         "elapsed_min": 29.8,
         "last_active": "12-10 01:09",
-        "last_age": "2h33m 前",
+        "last_age": "2h48m 前",
         "must_pass": "6/6",
         "taste_pct": 68.8,
         "label": "6/6 PASS · 品味 68.8%"
@@ -957,11 +957,11 @@
       "neon": {
         "exists": true,
         "state": "NEON_PASS",
-        "steps": 162,
+        "steps": 0,
         "etime": "",
-        "elapsed_min": 58.0,
-        "last_active": "12-10 00:37",
-        "last_age": "3h05m 前",
+        "elapsed_min": null,
+        "last_active": "—",
+        "last_age": "—",
         "must_pass": "6/6",
         "taste_pct": 77.7,
         "label": "6/6 PASS · 品味 77.7%"
@@ -1035,7 +1035,7 @@
         "etime": "",
         "elapsed_min": 62.0,
         "last_active": "12-10 01:59",
-        "last_age": "1h43m 前",
+        "last_age": "1h57m 前",
         "must_pass": "6/6",
         "taste_pct": 75.2,
         "label": "6/6 PASS · 品味 75.2%"
@@ -1070,17 +1070,17 @@
       },
       "neon": {
         "exists": true,
-        "state": "RUNNING",
-        "steps": 104,
-        "etime": "39:43",
-        "elapsed_min": null,
-        "last_active": "12-10 03:42",
-        "last_age": "17s 前",
+        "state": "GRADING",
+        "steps": 114,
+        "etime": "01:26",
+        "elapsed_min": 52.1,
+        "last_active": "12-10 03:54",
+        "last_age": "2m 前",
         "must_pass": null,
         "taste_pct": null,
-        "label": "视觉实测中 · 104 步 (39:43)"
+        "label": "锁定镜像判分中 · 114 步 52.1m"
       },
-      "next_step": "视觉 Neon 运行中（104 步，最近活跃 17s 前），完成后立即进锁定镜像判分"
+      "next_step": "已交卷（114 步 / 52.1m），正在锁定镜像判分（01:26）"
     },
     {
       "id": "joint_laserproj_optomech_endstop",
@@ -1123,7 +1123,7 @@
       "track": "Type C Joint",
       "title": "MYND curved acoustic enclosure — woofer upgrade and Class-D heatsink",
       "repo": "teufelaudio/mynd-hardware",
-      "stage_key": "visual_running",
+      "stage_key": "neon_pass",
       "gate3": {
         "state": "ok",
         "text": "Gate 3 完成 · 12 样本矩阵",
@@ -1144,17 +1144,17 @@
       },
       "neon": {
         "exists": true,
-        "state": "GRADING",
+        "state": "NEON_PASS",
         "steps": 121,
-        "etime": "09:10",
+        "etime": "",
         "elapsed_min": 90.8,
         "last_active": "12-10 03:29",
-        "last_age": "13m 前",
-        "must_pass": null,
-        "taste_pct": null,
-        "label": "锁定镜像判分中 · 121 步 90.8m"
+        "last_age": "27m 前",
+        "must_pass": "5/5",
+        "taste_pct": 75.2,
+        "label": "5/5 PASS · 品味 75.2%"
       },
-      "next_step": "已交卷（121 步 / 90.8m），正在锁定镜像判分（09:10）"
+      "next_step": "视觉 Neon 已过，送弱模型（Flash/DS）1 次拆 mid/easy"
     },
     {
       "id": "joint_opengammakit_sipm_optothermal",
@@ -1185,16 +1185,16 @@
       "neon": {
         "exists": true,
         "state": "RUNNING",
-        "steps": 16,
-        "etime": "14:29",
+        "steps": 56,
+        "etime": "29:02",
         "elapsed_min": null,
-        "last_active": "12-10 03:42",
-        "last_age": "39s 前",
+        "last_active": "12-10 03:57",
+        "last_age": "0s 前",
         "must_pass": null,
         "taste_pct": null,
-        "label": "视觉实测中 · 16 步 (14:29)"
+        "label": "视觉实测中 · 56 步 (29:02)"
       },
-      "next_step": "视觉 Neon 运行中（16 步，最近活跃 39s 前），完成后立即进锁定镜像判分"
+      "next_step": "视觉 Neon 运行中（56 步，最近活跃 0s 前），完成后立即进锁定镜像判分"
     },
     {
       "id": "joint_satnogs_pc104_shield_thermal",
@@ -1203,32 +1203,38 @@
       "track": "Type C Joint",
       "title": "SatNOGS COMMS PC/104 — RF EMI Shield, Stack Bezel & Vacuum Thermal Integration",
       "repo": "librespacefoundation/satnogs-comms/satnogs-comms-hardware",
-      "stage_key": "building",
+      "stage_key": "visual_running",
       "gate3": {
         "state": "ok",
         "text": "Gate 3 完成 · 12 样本矩阵",
         "samples": 12
       },
       "gate4": {
-        "state": "warn",
-        "text": "已审 AUDITED · 拦 9 P0",
+        "state": "ok",
+        "text": "已审 · 拦 9 P0 已修",
         "audited": true,
         "p0_count": 9,
-        "patched": false
+        "patched": true
       },
       "gate5": {
         "state": "ok",
-        "text": "已登 packages · 锁定镜像就绪",
+        "text": "已登 packages · 锁定镜像 PASS",
         "in_packages": true,
-        "locked_pass": false
+        "locked_pass": true
       },
       "neon": {
-        "exists": false,
-        "state": "NOT_STARTED",
+        "exists": true,
+        "state": "RUNNING",
         "steps": 0,
-        "label": "未开测"
+        "etime": "00:37",
+        "elapsed_min": null,
+        "last_active": "—",
+        "last_age": "—",
+        "must_pass": null,
+        "taste_pct": null,
+        "label": "视觉实测中 · 0 步 (00:37)"
       },
-      "next_step": "当前目录已落地 15 项，待补齐矩阵回归、status.json 与清单自检"
+      "next_step": "视觉 Neon 运行中（0 步，最近活跃 —），完成后立即进锁定镜像判分"
     },
     {
       "id": "obi_shielded_multiboard_panel_respec",
@@ -1237,32 +1243,38 @@
       "track": "Type C Joint",
       "title": "OBI 双板屏蔽面板重新设计任务",
       "repo": "—",
-      "stage_key": "building",
+      "stage_key": "visual_running",
       "gate3": {
         "state": "ok",
         "text": "Gate 3 完成 · 13 样本矩阵",
         "samples": 13
       },
       "gate4": {
-        "state": "warn",
-        "text": "已审 AUDITED · 拦 16 P0",
+        "state": "ok",
+        "text": "已审 · 拦 16 P0 已修",
         "audited": true,
         "p0_count": 16,
-        "patched": false
+        "patched": true
       },
       "gate5": {
-        "state": "warn",
-        "text": "含登记片 · 待 Gate 4 后入池",
-        "in_packages": false,
-        "locked_pass": false
+        "state": "ok",
+        "text": "已登 packages · 锁定镜像 PASS",
+        "in_packages": true,
+        "locked_pass": true
       },
       "neon": {
-        "exists": false,
-        "state": "NOT_STARTED",
+        "exists": true,
+        "state": "RUNNING",
         "steps": 0,
-        "label": "未开测"
+        "etime": "01:01",
+        "elapsed_min": null,
+        "last_active": "—",
+        "last_age": "—",
+        "must_pass": null,
+        "taste_pct": null,
+        "label": "视觉实测中 · 0 步 (01:01)"
       },
-      "next_step": "当前目录已落地 16 项，待补齐矩阵回归、status.json 与清单自检"
+      "next_step": "视觉 Neon 运行中（0 步，最近活跃 —），完成后立即进锁定镜像判分"
     },
     {
       "id": "openframe_ll65_thermal_eccentric_lens_layer",
@@ -1327,16 +1339,16 @@
       "neon": {
         "exists": true,
         "state": "RUNNING",
-        "steps": 66,
-        "etime": "30:23",
+        "steps": 82,
+        "etime": "44:56",
         "elapsed_min": null,
-        "last_active": "12-10 03:42",
-        "last_age": "37s 前",
+        "last_active": "12-10 03:57",
+        "last_age": "3s 前",
         "must_pass": null,
         "taste_pct": null,
-        "label": "视觉实测中 · 66 步 (30:23)"
+        "label": "视觉实测中 · 82 步 (44:56)"
       },
-      "next_step": "视觉 Neon 运行中（66 步，最近活跃 37s 前），完成后立即进锁定镜像判分"
+      "next_step": "视觉 Neon 运行中（82 步，最近活跃 3s 前），完成后立即进锁定镜像判分"
     },
     {
       "id": "rf_hackrf_pro_24ghz_lna_vswr",
@@ -1436,15 +1448,15 @@
         "exists": true,
         "state": "RUNNING",
         "steps": 250,
-        "etime": "03:56",
+        "etime": "18:29",
         "elapsed_min": 120.1,
         "last_active": "12-10 03:34",
-        "last_age": "7m 前",
+        "last_age": "22m 前",
         "must_pass": null,
         "taste_pct": null,
-        "label": "视觉实测中 · 250 步 (03:56)"
+        "label": "视觉实测中 · 250 步 (18:29)"
       },
-      "next_step": "视觉 Neon 运行中（250 步，最近活跃 7m 前），完成后立即进锁定镜像判分"
+      "next_step": "视觉 Neon 运行中（250 步，最近活跃 22m 前），完成后立即进锁定镜像判分"
     },
     {
       "id": "spice_gamma_sipm_bias_4x",
@@ -1475,16 +1487,16 @@
       "neon": {
         "exists": true,
         "state": "RUNNING",
-        "steps": 18,
-        "etime": "13:28",
+        "steps": 59,
+        "etime": "28:01",
         "elapsed_min": null,
-        "last_active": "12-10 03:42",
-        "last_age": "4s 前",
+        "last_active": "12-10 03:56",
+        "last_age": "49s 前",
         "must_pass": null,
         "taste_pct": null,
-        "label": "视觉实测中 · 18 步 (13:28)"
+        "label": "视觉实测中 · 59 步 (28:01)"
       },
-      "next_step": "视觉 Neon 运行中（18 步，最近活跃 4s 前），完成后立即进锁定镜像判分"
+      "next_step": "视觉 Neon 运行中（59 步，最近活跃 49s 前），完成后立即进锁定镜像判分"
     },
     {
       "id": "ardor_midi_din_panel",
@@ -2347,7 +2359,7 @@
         "etime": "",
         "elapsed_min": 103.4,
         "last_active": "12-10 02:45",
-        "last_age": "57m 前",
+        "last_age": "1h12m 前",
         "must_pass": "15/15",
         "taste_pct": null,
         "label": "15/15 PASS",
@@ -2388,7 +2400,7 @@
         "etime": "",
         "elapsed_min": 150.1,
         "last_active": "12-10 03:07",
-        "last_age": "34m 前",
+        "last_age": "49m 前",
         "must_pass": "7/9",
         "taste_pct": null,
         "label": "7/9 FAIL (L4,case)",
@@ -2429,7 +2441,7 @@
         "etime": "",
         "elapsed_min": 120.2,
         "last_active": "12-10 03:30",
-        "last_age": "12m 前",
+        "last_age": "27m 前",
         "must_pass": "7/7",
         "taste_pct": null,
         "label": "7/7 PASS",
@@ -2470,7 +2482,7 @@
         "etime": "",
         "elapsed_min": 74.0,
         "last_active": "12-10 02:16",
-        "last_age": "1h26m 前",
+        "last_age": "1h41m 前",
         "must_pass": "9/9",
         "taste_pct": null,
         "label": "9/9 PASS",
@@ -2507,17 +2519,17 @@
       "neon": {
         "exists": true,
         "state": "RUNNING",
-        "steps": 78,
-        "etime": "01:01:06",
+        "steps": 90,
+        "etime": "01:15:39",
         "elapsed_min": null,
-        "last_active": "12-10 03:41",
-        "last_age": "46s 前",
+        "last_active": "12-10 03:53",
+        "last_age": "3m 前",
         "must_pass": null,
         "taste_pct": null,
-        "label": "视觉实测中 · 78 步 (01:01:06)",
+        "label": "视觉实测中 · 90 步 (01:15:39)",
         "mode": "visual"
       },
-      "next_step": "存量高难题睁眼视觉复验中（视觉实测中 · 78 步 (01:01:06)）"
+      "next_step": "存量高难题睁眼视觉复验中（视觉实测中 · 90 步 (01:15:39)）"
     },
     {
       "id": "cad_rx1_spread",
@@ -2593,7 +2605,7 @@
         "etime": "",
         "elapsed_min": 57.8,
         "last_active": "12-10 02:27",
-        "last_age": "1h15m 前",
+        "last_age": "1h30m 前",
         "must_pass": "9/10",
         "taste_pct": null,
         "label": "9/10 FAIL (T6)",
@@ -2629,18 +2641,18 @@
       },
       "neon": {
         "exists": true,
-        "state": "RUNNING",
-        "steps": 118,
-        "etime": "01:01:36",
-        "elapsed_min": null,
-        "last_active": "12-10 03:41",
-        "last_age": "55s 前",
+        "state": "SUBMITTED_PENDING_GRADE",
+        "steps": 125,
+        "etime": "",
+        "elapsed_min": 75.1,
+        "last_active": "12-10 03:52",
+        "last_age": "4m 前",
         "must_pass": null,
         "taste_pct": null,
-        "label": "视觉实测中 · 118 步 (01:01:36)",
+        "label": "已交卷待判分 · 125 步 75.1m",
         "mode": "visual"
       },
-      "next_step": "存量高难题睁眼视觉复验中（视觉实测中 · 118 步 (01:01:36)）"
+      "next_step": "存量高难题睁眼视觉复验中（已交卷待判分 · 125 步 75.1m）"
     },
     {
       "id": "pcb_pedal_stomp3",
@@ -2671,17 +2683,17 @@
       "neon": {
         "exists": true,
         "state": "RUNNING",
-        "steps": 99,
-        "etime": "29:31",
+        "steps": 112,
+        "etime": "44:04",
         "elapsed_min": null,
-        "last_active": "12-10 03:42",
-        "last_age": "30s 前",
+        "last_active": "12-10 03:56",
+        "last_age": "1m 前",
         "must_pass": null,
         "taste_pct": null,
-        "label": "视觉实测中 · 99 步 (29:31)",
+        "label": "视觉实测中 · 112 步 (44:04)",
         "mode": "visual"
       },
-      "next_step": "存量高难题睁眼视觉复验中（视觉实测中 · 99 步 (29:31)）"
+      "next_step": "存量高难题睁眼视觉复验中（视觉实测中 · 112 步 (44:04)）"
     },
     {
       "id": "peak_power_path",
@@ -2712,17 +2724,17 @@
       "neon": {
         "exists": true,
         "state": "RUNNING",
-        "steps": 91,
-        "etime": "01:00:42",
+        "steps": 105,
+        "etime": "01:15:15",
         "elapsed_min": null,
-        "last_active": "12-10 03:41",
-        "last_age": "1m 前",
+        "last_active": "12-10 03:56",
+        "last_age": "24s 前",
         "must_pass": null,
         "taste_pct": null,
-        "label": "视觉实测中 · 91 步 (01:00:42)",
+        "label": "视觉实测中 · 105 步 (01:15:15)",
         "mode": "visual"
       },
-      "next_step": "存量高难题睁眼视觉复验中（视觉实测中 · 91 步 (01:00:42)）"
+      "next_step": "存量高难题睁眼视觉复验中（视觉实测中 · 105 步 (01:15:15)）"
     },
     {
       "id": "relay_hackberry_layer2b",
@@ -2757,7 +2769,7 @@
         "etime": "",
         "elapsed_min": 150.1,
         "last_active": "12-10 03:04",
-        "last_age": "38m 前",
+        "last_age": "52m 前",
         "must_pass": "1/13",
         "taste_pct": null,
         "label": "1/13 FAIL (C2)",
@@ -2798,7 +2810,7 @@
         "etime": "",
         "elapsed_min": 150.1,
         "last_active": "12-09 18:22",
-        "last_age": "9h20m 前",
+        "last_age": "9h35m 前",
         "must_pass": null,
         "taste_pct": null,
         "label": "已跑 126 步（待核验）",
@@ -2839,7 +2851,7 @@
         "etime": "",
         "elapsed_min": 150.1,
         "last_active": "12-09 21:23",
-        "last_age": "6h19m 前",
+        "last_age": "6h34m 前",
         "must_pass": null,
         "taste_pct": null,
         "label": "已跑 157 步（待核验）",
