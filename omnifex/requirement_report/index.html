@@ -62,7 +62,7 @@ h1{font-size:clamp(24px,3.6vw,34px);line-height:1.22;margin:8px 0 10px;letter-sp
 .lead{color:var(--mute);max-width:900px;margin:0}
 
 .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:22px 0 26px}
-.kpi{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0;box-shadow:var(--shadow)}
 .kpi .k{font-size:12.5px;color:var(--mute);margin-bottom:4px}
 .kpi .v{font-size:26px;font-weight:700;line-height:1.15;font-family:var(--mono)}
 .kpi .s{font-size:12.5px;color:var(--mute);margin-top:6px}
@@ -86,7 +86,7 @@ h2{font-size:20px;line-height:1.3;margin:0 0 12px;display:flex;align-items:cente
 .badge.info{background:var(--info-bg);color:var(--info)}
 .badge.mute{background:var(--paper-soft);color:var(--mute)}
 
-.table-wrap{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-x:auto;box-shadow:var(--shadow)}
+.table-wrap{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-x:auto;max-width:100%;min-width:0;box-shadow:var(--shadow)}
 table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:860px}
 thead th{text-align:left;background:var(--paper-soft);color:var(--mute);font-weight:600;font-size:12.5px;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 tbody td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -97,10 +97,6 @@ tbody tr:hover{background:rgba(128,128,128,.03)}
 .title-cell .sub{display:block;font-size:12.5px;color:var(--mute)}
 .copy-btn{display:inline-block;margin-top:6px;border:1px solid var(--line);background:var(--paper-soft);color:var(--mute);border-radius:6px;padding:2px 8px;font:500 11.5px/1.4 var(--mono);cursor:pointer}
 .copy-btn:hover{border-color:var(--accent);color:var(--accent)}
-@media (max-width:640px){
-  .kpi-grid{grid-template-columns:1fr}
-  .ref-grid{grid-template-columns:1fr}
-}
 
 details.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
 details.card summary{cursor:pointer;font-weight:600;font-size:15px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -108,7 +104,7 @@ details.card summary::-webkit-details-marker{display:none}
 details.card[open] summary{margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 
 .ref-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
-.ref-item{background:var(--paper-soft);border-radius:8px;padding:10px 12px;font-size:13px}
+.ref-item{background:var(--paper-soft);border-radius:8px;padding:10px 12px;font-size:13px;min-width:0}
 .ref-item code{background:var(--paper);font-size:11.5px}
 .ref-item .cat{font-size:11.5px;font-family:var(--mono);color:var(--ok);font-weight:600;margin-bottom:2px}
 
@@ -119,6 +115,11 @@ details.card[open] summary{margin-bottom:14px;padding-bottom:10px;border-bottom:
 
 footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .hidden{display:none !important}
+@media (max-width:640px){
+  .kpi-grid{grid-template-columns:1fr}
+  .ref-grid{grid-template-columns:1fr}
+  .wrap{padding:18px 14px 64px}
+}
 </style>
 </head>
 <body>
@@ -130,7 +131,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
       <strong>requirement_report</strong>
     </div>
     <div class="right">
-      <span>更新基准：<code>2026-12-09 r3</code></span>
+      <span>更新基准：<code>2026-12-09 r4</code></span>
       <button class="btn" id="themeBtn" type="button">切换深/浅色</button>
     </div>
   </div>
@@ -138,7 +139,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   <header class="hero">
     <div class="eyebrow">Omnifex · 资料与标准需求活页（供 qly 定期查阅与人工下载）</div>
     <h1>缺失标准、工程手册与人工下载需求清单</h1>
-    <p class="lead">本页持续追踪 Omnifex 两条主线（历史题品味扩充 + 新题制造）确实缺失、无法靠自动抓取获得的原始标准、教材、厂商应用笔记与人工下载素材。全部条目已与三处本地库（<code>~/.local/share/omnifex_refs/</code> 24 份、外置 SSD <code>210份IPC标准合集</code> 210 份、<code>~/code/pcb_support/artifacts/</code> 含今日新入库的 Bossard 2025 与 JLC 最新工艺 5 份 PDF）全盘核销去重。</p>
+    <p class="lead">本页持续追踪 Omnifex 两条主线（历史题品味扩充 + 新题制造）确实缺失、无法靠自动抓取获得的原始标准、教材、厂商应用笔记与人工下载素材。全部条目已与三处本地库（<code>~/.local/share/omnifex_refs/</code> 80 份含今日 <code>p1_report</code> 5 份 PDF 与 <code>USB PD R3.3</code> 51 份、外置 SSD <code>210份IPC标准合集</code> 210 份、<code>~/code/pcb_support/artifacts/</code> 含今日 Bossard 2025 与 JLC 最新工艺 5 份 PDF）全盘核销去重。</p>
   </header>
 
   <div class="kpi-grid">
@@ -148,19 +149,19 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
       <div class="s">VDA 4955 · ISO 13715/DIN 974 · MISRA/26262 · ISO/ASTM 52910</div>
     </div>
     <div class="kpi p1">
-      <div class="k">P1 重要补强（SI/EMC · 新题规范 · 密封）</div>
-      <div class="v">10</div>
-      <div class="s">USB PD · Ott/Johnson · IEC 62368/62109 · DMX/I3C · Parker</div>
+      <div class="k">P1 重要补强（高压 · 公差 · 协议 · 密封）</div>
+      <div class="v">5</div>
+      <div class="s">IEC 62368/62109 · ISO 2768/7045 · DMX/I3C · ECSS · Parker</div>
     </div>
     <div class="kpi ok">
       <div class="k">全盘已入库核销（无需再下）</div>
-      <div class="v">255+</div>
-      <div class="s">本机 24 + SSD IPC 210 + <code>pcb_support</code> 21+（含今日 Bossard/JLC）</div>
+      <div class="v">310+</div>
+      <div class="s">本机 80 + SSD IPC 210 + <code>pcb_support</code> 21+（全部实测可读）</div>
     </div>
     <div class="kpi info">
-      <div class="k">已核销本次新到位</div>
-      <div class="v">+2 组</div>
-      <div class="s">今日 <code>R08-R09-20261209</code> 5 份 PDF 已核销入账</div>
+      <div class="k">今日累计核销到位</div>
+      <div class="v">7 组</div>
+      <div class="s">Bossard/JLC（5）+ <code>p1_report</code> &amp; USB PD R3.3（R05/06/07/09/14）</div>
     </div>
   </div>
 
@@ -170,7 +171,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
 
   <div class="controls">
     <div class="filters" role="group" aria-label="按领域筛选">
-      <button class="btn active" data-filter="all" type="button">全部待补（14）</button>
+      <button class="btn active" data-filter="all" type="button">全部待补（9）</button>
       <button class="btn" data-filter="pcb" type="button">PCB / SI / EMC / 高压</button>
       <button class="btn" data-filter="cad" type="button">CAD / 增材 / 公差</button>
       <button class="btn" data-filter="fw" type="button">固件 / 协议 / 安全</button>
@@ -253,7 +254,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   </section>
 
   <section id="p1">
-    <h2><span class="badge p1">P1 重要补强</span>支撑 SI/EMC、高压、Type A–D 首批新题规范与密封/公差（10 项）</h2>
+    <h2><span class="badge p1">P1 重要补强</span>支撑高压隔离、紧固件公差、协议固件与密封（5 项；原 R05/R06/R07/R09/R14 已核销）</h2>
     <div class="table-wrap">
       <table>
         <thead>
@@ -269,45 +270,6 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
         </thead>
         <tbody>
           <tr data-domain="pcb">
-            <td class="id-col">R05</td>
-            <td class="title-cell">
-              <strong>USB Power Delivery Specification R3.2 / R3.3</strong>
-              <span class="sub">USB-IF 官方规范 PDF（解压自 <code>USB_PD_R3.3_V1.0.zip</code>）</span>
-              <button class="copy-btn" data-copy="USB Power Delivery Specification R3.2 R3.3 USB-IF" type="button">复制检索名</button>
-            </td>
-            <td><span class="badge info">PCB</span></td>
-            <td>5 V 默认电流、VBUS 容差/过压上限（如 5.5 V）、vSafe0V/vSafe5V 泄放时序与 48 V EPR 边界</td>
-            <td>补齐 <code>hp_pwrman_charger_vbus_seq</code> 及新题 <code>A03 PDNode-600-Pro</code> / <code>D04 USB-C PD 240W</code> 原文出处</td>
-            <td>本机仅有 <code>USB-Type-C-Spec-R2.5</code>，缺 USB PD；官网免费但需浏览器点 Adopter Agreement 下 ZIP</td>
-            <td><code>public_docs/</code></td>
-          </tr>
-          <tr data-domain="pcb">
-            <td class="id-col">R06</td>
-            <td class="title-cell">
-              <strong>Henry Ott《EMC Engineering》/ Howard Johnson《High-Speed Digital Design》</strong>
-              <span class="sub">经典 SI / EMC 工程教材（任意一本或两本电子版）</span>
-              <button class="copy-btn" data-copy="Henry Ott Electromagnetic Compatibility Engineering Howard Johnson High-Speed Digital Design PDF" type="button">复制检索名</button>
-            </td>
-            <td><span class="badge info">PCB</span></td>
-            <td>3W/5W 串扰间距、信号换层回流地过孔（return via）最大距离、跨平面分割回流绕行、开关电源热回路最小面积</td>
-            <td>支撑已原型实测的 <code>PB28</code>（换层回流地过孔）、<code>PB29</code>（跨分割）、<code>SE03</code>（3W 差分/时钟）及 <code>D05 LibreVNA</code></td>
-            <td>本机已有 Pozar 微波工程，缺这两本板级 SI/EMC 核心教材</td>
-            <td><code>books/</code></td>
-          </tr>
-          <tr data-domain="pcb">
-            <td class="id-col">R07</td>
-            <td class="title-cell">
-              <strong>TI SZZA009 + ADI MT-101 / MT-031</strong>
-              <span class="sub">PCB EMI 抑制指南、去耦电容与接地分区应用笔记</span>
-              <button class="copy-btn" data-copy="TI SZZA009 PCB Design Guidelines For Reduced EMI ADI MT-101 MT-031 PDF" type="button">复制检索名</button>
-            </td>
-            <td><span class="badge info">PCB</span></td>
-            <td>SZZA009 §2.5.5/§2.6.1 面板屏蔽铜搭接间距（2 in/3:1）；MT-101/MT-031 去耦距离与模拟/数字分区</td>
-            <td>支撑 <code>JB06</code>（前面板接地铜）、<code>PB16</code> 去耦与 AFE 模拟/数字隔离品味</td>
-            <td>ti.com / analog.com 面向脚本抓取频繁 404/拦截，浏览器直接下载极快</td>
-            <td><code>public_docs/</code></td>
-          </tr>
-          <tr data-domain="pcb">
             <td class="id-col">R08</td>
             <td class="title-cell">
               <strong>IEC 62368-1 / IEC 62109-1 爬电与电气间隙表 + FSAE EV 规则</strong>
@@ -319,19 +281,6 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
             <td>支撑新题 <code>D02 owntech/micro-inverter</code>（400VA 隔离微逆）、<code>D01 Fugu2</code>（120V MPPT）与 <code>A07 Stm32-vcu</code></td>
             <td>FSAE 规则官网免费公开 PDF；IEC 62109/62368 爬电表需标准库或 TI/Infineon 公开隔离白皮书</td>
             <td><code>standards/</code></td>
-          </tr>
-          <tr data-domain="cad">
-            <td class="id-col">R09</td>
-            <td class="title-cell">
-              <strong>Covestro (原 Bayer)《Snap-Fit Joints for Plastics》设计手册</strong>
-              <span class="sub">悬臂卡扣与塑料卡接工程设计指南原版 PDF</span>
-              <button class="copy-btn" data-copy="Covestro Bayer Snap-Fit Joints for Plastics Design Guide PDF" type="button">复制检索名</button>
-            </td>
-            <td><span class="badge ok">CAD</span></td>
-            <td>PLA/PETG/ABS/PC 悬臂卡扣许用应变、根部圆角（≥0.5t）、变截面锥度与导入斜角</td>
-            <td>解锁 CAD 卡扣类外壳/机构品味及新题 <code>B05 INDX</code> / <code>C02 Tympan</code> 卡扣应变余量评分</td>
-            <td>旧官方直链已 302 失效，需手动从归档库或文档站下载完整 PDF</td>
-            <td><code>public_docs/</code></td>
           </tr>
           <tr data-domain="cad">
             <td class="id-col">R10</td>
@@ -385,32 +334,20 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
             <td>厂商官网免费 PDF，脚本抓取易遇 403，浏览器直接下载即可</td>
             <td><code>public_docs/</code></td>
           </tr>
-          <tr data-domain="joint">
-            <td class="id-col">R14</td>
-            <td class="title-cell">
-              <strong>JST EN-127《Handling Precautions for Terminals and Connectors》</strong>
-              <span class="sub">JST PH / XH / SH 系列线束与接插件安装操作原厂 PDF</span>
-              <button class="copy-btn" data-copy="JST EN-127 Handling Precautions for Terminals and Connectors PDF" type="button">复制检索名</button>
-            </td>
-            <td><span class="badge warn">板壳</span></td>
-            <td>插拔角度上限（15°）、线束出口直段与弯折余量、防误插/卡扣解锁手指可达空间</td>
-            <td>支撑板壳联合题 <code>JB03</code> 与多板线束提案 <code>P2</code>（<code>metrox-eth/moss</code>）</td>
-            <td><code>jst.at</code> 镜像 404，需从 jst-mfg.com 产品页 Technical Documents 手动下载</td>
-            <td><code>public_docs/</code></td>
-          </tr>
         </tbody>
       </table>
     </div>
   </section>
 
   <section id="inventory">
-    <h2><span class="badge ok">已入库核验</span>全盘已有 255+ 份资料（无需重复下载）</h2>
+    <h2><span class="badge ok">已入库核验</span>全盘已有 310+ 份资料（无需重复下载）</h2>
     <details class="card" open>
       <summary>
-        <span>展开/收起：本机 <code>omnifex_refs</code>（24）+ SSD <code>210份IPC合集</code>（210）+ <code>pcb_support/artifacts</code>（21+，含今日 Bossard/JLC 新入库）</span>
-        <span class="badge ok">255+ files</span>
+        <span>展开/收起：本机 <code>omnifex_refs</code>（80，含今日 <code>p1_report</code> + <code>USB PD R3.3</code>）+ SSD <code>210份IPC合集</code>（210）+ <code>pcb_support/artifacts</code>（21+）</span>
+        <span class="badge ok">310+ files</span>
       </summary>
       <div class="ref-grid">
+        <div class="ref-item"><div class="cat">今日新入库 · p1_report.zip &amp; USB PD R3.3（核销 R05/06/07/09/14）</div><code>books/Henry_Ott_Electromagnetic_Compatibility_Engineering.pdf</code>（~863 页）<br><code>public_docs/TI_SZZA009_PCB_Design_Guidelines_Reduced_EMI.pdf</code>（~23 页）<br><code>public_docs/ADI_MT-101_Decoupling_Techniques.pdf</code>（~14 页）<br><code>public_docs/Snap-Fit_Joints_for_Plastics.pdf</code>（~26 页）<br><code>public_docs/JST_Handling_Precautions_Terminals_Connectors.pdf</code>（~13 页）<br><code>public_docs/usb_pd_r33/</code>（USB PD R3.3 V1.0 官方包 51 文件）</div>
         <div class="ref-item"><div class="cat">今日新入库 · pcb_support/artifacts/R08-R09-20261209/（5，已核销）</div><code>Bossard-052-Length-of-engaged-thread-2025-01.pdf</code><br><code>Bossard-079-093-Construction-recommendations-2025-01.pdf</code><br><code>JLC-PCB-中文工艺参数.pdf</code><br><code>嘉立创FA-板材最小弯曲半径与K值表.pdf</code><br><code>JLCCNC-折弯外R表与K因子参考.pdf</code></div>
         <div class="ref-item"><div class="cat">pcb_support/artifacts/mechanical-references-20261130/（16+）</div><code>17-Kaiser-Aluminum-Sheet-and-Plate.pdf</code> · <code>17-Alro-aluminum.pdf</code> · <code>17-Aluminum-Association-Table-7.7</code><br><code>22-SKF-bearing-maintenance-handbook.pdf</code> · <code>22-Bossard-thread-engagement-CN.pdf</code> · <code>22-Bossard-ecosyn-plast.pdf</code><br><code>19-JLC-bending-CN.html</code> · <code>19-JLC-sheet-metal-guidelines.html</code> · <code>18-JLC-low-cost-CNC.html</code></div>
         <div class="ref-item"><div class="cat">外置 SSD · 210份IPC标准合集（210，已核实齐备）</div>路径：<code>/Volumes/Omnifex2/mac_offload_20261201/Users/qly/Downloads/210份IPC标准合集/</code><br>含 <code>IPC-2152 (2009 EN)</code>、<code>IPC-2221B (2012 EN)</code>、<code>IPC-7351B(L) (2010 EN/CN)</code>、<code>IPC-A-610G/H/HC/J</code>、<code>IPC-7093A (2020 EN)</code>、<code>IPC-7095D WAM1 (2019)</code>、<code>IPC-4761</code>、<code>IPC-2615</code>、<code>IPC-6012E</code>、<code>IPC-WHMA-A-620D</code>、<code>IPC-SM-840E</code></div>
@@ -422,6 +359,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   <section id="changelog">
     <h2><span class="badge mute">更新日志</span>增量记录</h2>
     <ul class="log-list">
+      <li><span class="dt">2026-12-09 r4</span><strong>核销 <code>p1_report.zip</code>（5 份 PDF）与 <code>USB_PD_R3.3_V1.0.zip</code>（51 文件）</strong>：已全部归档至 <code>~/.local/share/omnifex_refs/{books,public_docs}/</code> 并验明可读，一次性核销 <strong>5 项 P1</strong>（原 <code>R05</code> USB PD R3.3、<code>R06</code> Henry Ott EMC Engineering、<code>R07</code> TI SZZA009 + ADI MT-101、<code>R09</code> Snap-Fit Joints for Plastics、<code>R14</code> JST Handling Precautions）；保持原编号不变避免对照漂移，当前净待补降至 <strong>9 项（P0: 4 / P1: 5）</strong>，全盘核销资料升至 310+ 份。</li>
       <li><span class="dt">2026-12-09 r3</span><strong>核销今日新到位 Bossard &amp; 嘉立创 5 份 PDF + 合并 Wave 1 实测新缺口</strong>：核验 <code>~/code/pcb_support/artifacts/R08-R09-20261209/</code> 与 <code>mechanical-references-20261130/</code>，将原 R08（Bossard 螺纹/塑料凸台）与 R09（嘉立创最新 PCB/钣金工艺）核销入库；同时合入 Wave 1 五路实测新增的 6 项真实缺口（P0 新增 <code>ISO/ASTM 52910</code>；P1 新增 <code>IEC 62368/62109+FSAE</code>、<code>ISO 2768/7045</code>、<code>ANSI E1.11/MIPI I3C</code>、<code>ECSS-E-ST-40C</code>、<code>Parker O-Ring/Knowles AN24</code>），当前净待补 <strong>14 项（P0: 4 / P1: 10）</strong>。</li>
       <li><span class="dt">2026-12-09 r2</span><strong>修正核销 5 项 IPC</strong>：复查外置 SSD <code>210份IPC标准合集</code>，核销 <code>IPC-2152 / 2221B / 7351B / A-610G-J / 7093A / 7095D</code>。</li>
       <li><span class="dt">2026-12-09 r1</span><strong>建页 v1.0</strong>：合并 11-30 / 12-04 缺口清单与本轮历史品味扩充需求。</li>
