@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>资料与标准需求清单（Requirement Report）· Omnifex</title>
+<meta name="description" content="Omnifex 历史题品味扩充与新题制造所需缺失标准、手册、书籍与人工下载件的持续追踪清单。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f6f7f5; --paper:#ffffff; --paper-soft:#eef1ee;
+  --fg:#19221d; --mute:#56645d; --line:#d2dad4; --line-strong:#b6c2ba;
+  --accent:#9a3b2e; --accent-bg:rgba(154,59,46,.08);
+  --ok:#1d6b47; --ok-bg:rgba(29,107,71,.10);
+  --warn:#9a5b13; --warn-bg:rgba(154,91,19,.11);
+  --info:#255780; --info-bg:rgba(37,87,128,.10);
+  --shadow:0 1px 2px rgba(20,32,25,.04),0 6px 20px rgba(20,32,25,.04);
+  --sans:Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121815; --paper:#19211d; --paper-soft:#202a25;
+    --fg:#e6ece8; --mute:#98a79f; --line:#2e3a34; --line-strong:#43534b;
+    --accent:#e88c7b; --accent-bg:rgba(232,140,123,.13);
+    --ok:#63c794; --ok-bg:rgba(99,199,148,.14);
+    --warn:#e5ae5b; --warn-bg:rgba(229,174,91,.14);
+    --info:#7db7e8; --info-bg:rgba(125,183,232,.14);
+    --shadow:0 1px 2px rgba(0,0,0,.25); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121815; --paper:#19211d; --paper-soft:#202a25;
+  --fg:#e6ece8; --mute:#98a79f; --line:#2e3a34; --line-strong:#43534b;
+  --accent:#e88c7b; --accent-bg:rgba(232,140,123,.13);
+  --ok:#63c794; --ok-bg:rgba(99,199,148,.14);
+  --warn:#e5ae5b; --warn-bg:rgba(229,174,91,.14);
+  --info:#7db7e8; --info-bg:rgba(125,183,232,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.25); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{max-width:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:var(--mono);font-size:.84em;background:var(--paper-soft);padding:.1em .38em;border-radius:5px;overflow-wrap:anywhere;word-break:break-word}
+.wrap{max-width:1240px;width:100%;margin:0 auto;padding:26px max(18px,env(safe-area-inset-left,0px)) 88px max(18px,env(safe-area-inset-right,0px))}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+.topbar .crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.topbar .right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line-strong);background:var(--paper);color:var(--fg);border-radius:8px;padding:6px 12px;font:500 13px/1.2 var(--sans);cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+header.hero{padding:26px 0 18px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-size:clamp(24px,3.6vw,34px);line-height:1.22;margin:8px 0 10px;letter-spacing:-.015em}
+.lead{color:var(--mute);max-width:860px;margin:0}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:22px 0 26px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+.kpi .k{font-size:12.5px;color:var(--mute);margin-bottom:4px}
+.kpi .v{font-size:26px;font-weight:700;line-height:1.15;font-family:var(--mono)}
+.kpi .s{font-size:12.5px;color:var(--mute);margin-top:6px}
+.kpi.p0 .v{color:var(--accent)}
+.kpi.p1 .v{color:var(--warn)}
+.kpi.ok .v{color:var(--ok)}
+.kpi.info .v{color:var(--info)}
+
+.banner{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:10px;padding:14px 18px;margin:0 0 24px;box-shadow:var(--shadow);font-size:14px}
+.banner strong{color:var(--fg)}
+
+.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0 14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+
+section{margin-top:34px}
+h2{font-size:20px;line-height:1.3;margin:0 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;font-family:var(--mono);white-space:nowrap}
+.badge.p0{background:var(--accent-bg);color:var(--accent)}
+.badge.p1{background:var(--warn-bg);color:var(--warn)}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.info{background:var(--info-bg);color:var(--info)}
+.badge.mute{background:var(--paper-soft);color:var(--mute)}
+
+.table-wrap{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-x:auto;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:860px}
+thead th{text-align:left;background:var(--paper-soft);color:var(--mute);font-weight:600;font-size:12.5px;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(128,128,128,.03)}
+.id-col{font-family:var(--mono);font-weight:600;white-space:nowrap}
+.title-cell strong{display:block;font-size:14px;margin-bottom:3px}
+.title-cell .sub{display:block;font-size:12.5px;color:var(--mute)}
+.copy-btn{display:inline-block;margin-top:6px;border:1px solid var(--line);background:var(--paper-soft);color:var(--mute);border-radius:6px;padding:2px 8px;font:500 11.5px/1.4 var(--mono);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+@media (max-width:640px){
+  .kpi-grid{grid-template-columns:1fr}
+  .ref-grid{grid-template-columns:1fr}
+}
+
+details.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+details.card summary{cursor:pointer;font-weight:600;font-size:15px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
+details.card summary::-webkit-details-marker{display:none}
+details.card[open] summary{margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+
+.ref-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}
+.ref-item{background:var(--paper-soft);border-radius:8px;padding:10px 12px;font-size:13px}
+.ref-item code{background:var(--paper);font-size:11.5px}
+.ref-item .cat{font-size:11.5px;font-family:var(--mono);color:var(--ok);font-weight:600;margin-bottom:2px}
+
+.log-list{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 20px;box-shadow:var(--shadow);margin:0;list-style:none}
+.log-list li{padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.log-list li:last-child{border-bottom:none}
+.log-list .dt{font-family:var(--mono);color:var(--mute);margin-right:10px;font-size:12.5px}
+
+footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="crumb">
+      <a href="../../">QLYYLQ</a><span>/</span>
+      <a href="../">omnifex</a><span>/</span>
+      <strong>requirement_report</strong>
+    </div>
+    <div class="right">
+      <span>更新基准：<code>2026-12-09</code></span>
+      <button class="btn" id="themeBtn" type="button">切换深/浅色</button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="eyebrow">Omnifex · 资料与标准需求活页（供 qly 定期查阅与人工下载）</div>
+    <h1>缺失标准、工程手册与人工下载需求清单</h1>
+    <p class="lead">本页持续追踪 Omnifex 两条主线（历史题品味扩充 + 新题制造）确实缺失、无法靠自动抓取获得的原始标准、教材、厂商应用笔记与人工下载素材。全部条目已与本机 <code>~/.local/share/omnifex_refs/</code> 现存 24 份文件交叉核验去重，避免重复下载。</p>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi p0">
+      <div class="k">P0 急缺（解锁新品味 / 替换转抄）</div>
+      <div class="v">8</div>
+      <div class="s">IPC 5 项 · CAD/PDQ 2 项 · 固件标准 1 项</div>
+    </div>
+    <div class="kpi p1">
+      <div class="k">P1 重要补强（扩充 SI/EMC/机械维度）</div>
+      <div class="v">7</div>
+      <div class="s">USB PD · 卡扣 · 紧固件 · EMC · 厂商工艺</div>
+    </div>
+    <div class="kpi ok">
+      <div class="k">本机已入库（无需再下）</div>
+      <div class="v">24</div>
+      <div class="s">核验自 <code>~/.local/share/omnifex_refs/</code></div>
+    </div>
+    <div class="kpi info">
+      <div class="k">待补品味的历史题基线</div>
+      <div class="v">77 题</div>
+      <div class="s">16 题未接共享层 · 25 题专项 ≤2 · 3 组扩展模块待接入</div>
+    </div>
+  </div>
+
+  <div class="banner">
+    <strong>投放与版权红线：</strong>下载后的受版权保护标准/教材仅放入本机 <code>~/.local/share/omnifex_refs/</code> 对应子目录（<code>ipc/</code>、<code>books/</code>、<code>standards/</code>、<code>public_docs/</code>），<strong>绝不拷贝进项目仓库或 Hugging Face</strong>；判分器 <code>THRESHOLD_SOURCES.json</code> 仅记录标准号、版本、条款号、页码与短引文。oshwhub 工程严禁脚本抓取，若后续新增人工下载件将单列到本页专门分组。
+  </div>
+
+  <div class="controls">
+    <div class="filters" role="group" aria-label="按领域筛选">
+      <button class="btn active" data-filter="all" type="button">全部待补（15）</button>
+      <button class="btn" data-filter="pcb" type="button">PCB / SI / EMC</button>
+      <button class="btn" data-filter="cad" type="button">CAD / 机械 / 公差</button>
+      <button class="btn" data-filter="fw" type="button">固件 / 安全标准</button>
+      <button class="btn" data-filter="joint" type="button">板壳 / 接插件 / 工艺</button>
+    </div>
+    <div style="font-size:13px;color:var(--mute)">点击条目内的「复制检索名」可直接去标准库或官网搜索</div>
+  </div>
+
+  <section id="p0">
+    <h2><span class="badge p0">P0 急缺</span>直接解锁新品味规则与一手标准原文（8 项）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>编号</th>
+            <th>资料与版本</th>
+            <th>领域</th>
+            <th>所需条款与数值</th>
+            <th>支撑的品味项 / 升级点</th>
+            <th>当前缺口与获取建议</th>
+            <th>建议投放子目录</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-domain="pcb">
+            <td class="id-col">R01</td>
+            <td class="title-cell">
+              <strong>IPC-2152 (2009)</strong>
+              <span class="sub">Standard for Determining Current Carrying Capacity in Printed Board Design</span>
+              <button class="copy-btn" data-copy="IPC-2152 2009 Standard for Determining Current Carrying Capacity PDF" type="button">复制检索名</button>
+            </td>
+            <td><span class="badge info">PCB</span></td>
+            <td>Fig. 5-1 / 5-2（外层与内层 1 oz 电流–截面积–温升曲线）、A.2 内外层关系、A.3.1 设计温升说明</td>
+            <td>升级 <code>PB14</code>（替换过时的 IPC-2221A 经验式，修复内层线宽误判偏严）；新增电源通道真实温升连续斜坡</td>
+            <td>旧个人 Mac <code>~/Downloads/210份IPC标准合集</code> 未同步到当前公司 Mac；建议从公司标准库或原盘导出一份</td>
+            <td><code>ipc/</code></td>
+          </tr>
+          <tr data-domain="pcb">
+            <td class="id-col">R02</td>
+            <td class="title-cell">
+              <strong>IPC-2221B (2012) 或 IPC-2221C (2023)</strong>
+              <span class="sub">Generic Standard on Printed Board Design（英文原版）</span>
+              <button class="copy-btn" data-copy="IPC-2221B IPC-2221C Generic Standard on Printed Board Design PDF" type="button">复制检索名</button>
+            </td>
+            <td><span class="badge info">PCB</span></td>
+            <td>6.2 载流、Table 6-1 电气间隙、6.4.4 参考平面连续性、8.1.8 紧固件压区净空、9.1.3 热隔离、9.2.7 孔间残余基材、测试点 DFT 条款</td>
+            <td>核准 <code>PB10/PB11/PB13/PB17/PB19</code> 及 <code>JB01</code>；解锁新增共享项「参考平面跨分割检查」「DFT 测试点间距」</td>
+            <td>本机仅存旧 OCR 引文，无原版 PDF；需官方英文版复核条文</td>
+            <td><code>ipc/</code></td>
+          </tr>
+          <tr data-domain="pcb">
+            <td class="id-col">R03</td>
+            <td class="title-cell">
+              <strong>IPC-7351B (2010) 或 IPC-7351C 完整版</strong>
+              <span class="sub">Generic Requirements for Surface Mount Design and Land Pattern Standard</span>
+              <button class="copy-btn" data-copy="IPC-7351B IPC-7351C Surface Mount Design Land Pattern Standard PDF" type="button">复制检索名</button>
+            </td>
+            <td><span class="badge info">PCB</span></td>
+            <td>3.4.6.2 过孔离焊盘、3.4.6.4 盘中孔、两端小元件热对称防立碑条款、阻焊开窗与极性标识朝向规范</td>
+            <td>支撑 <code>PB07/PB08</code> 英文一手出处；解锁新增共享项「两脚件焊盘进线热对称」「阻焊桥/贴片极性一致性」</td>
+            <td>本机 <code>books/</code> 仅有 220 KB 的 Official Preview，缺正文核心章节</td>
+            <td><code>ipc/</code></td>
+          </tr>
+          <tr data-domain="pcb">
+            <td class="id-col">R04</td>
+            <td class="title-cell">
+              <strong>IPC-A-610G / H / J</strong>
+              <span class="sub">Acceptability of Electronic Assemblies（电子组件可接受性）</span>
+              <button class="copy-btn" data-copy="IPC-A-610H IPC-A-610J Acceptability of Electronic Assemblies PDF" type="button">复制检索名</button>
+            </td>
+            <td><span class="badge info">PCB</span></td>
+            <td>4.1.1 机械紧固件电气间隙缺陷、8.3 贴片元件定向/极性/共面与立碑验收准则</td>
+            <td>支撑 <code>JB01</code>（螺丝头压区净空）与新增贴片装配 DFM 品味项</td>
+            <td>本机仅有 <code>IPC-A-600M</code>（光板验收），缺 <code>IPC-A-610</code>（装联验收）</td>
+            <td><code>ipc/</code></td>
+          </tr>
+          <tr data-domain="pcb">
+            <td class="id-col">R05</td>
+            <td class="title-cell">
+              <strong>IPC-7093A (2020) &amp; IPC-7095D / E</strong>
+              <span class="sub">BTC (QFN/DFN) 与 BGA 设计及组装工艺规范</span>
+              <button class="copy-btn" data-copy="IPC-7093A IPC-7095D BGA BTC Design Assembly Process PDF" type="button">复制检索名</button>
+            </td>
+            <td><span class="badge info">PCB</span></td>
+            <td>7093A §6.10.3.1 散热过孔阵孔径/间距/塞孔；7095D BGA 扇出狗骨孔、盘中孔、阻焊定义与逃逸间距</td>
+            <td>支撑 <code>PB07</code> 散热焊盘放行、新增「QFN/功率器件散热过孔密度与分布」「BGA 扇出品味」专项/共享项</td>
+            <td>本机已有 TI SLUA271C 覆盖部分 QFN，缺两份 IPC 原文（尤其 BGA 7095）</td>
+            <td><code>ipc/</code></td>
+          </tr>
+          <tr data-domain="cad">
+            <td class="id-col">R06</td>
+            <td class="title-cell">
+              <strong>VDA 4955 (v4.1+) 或 SASIG PDQ Guidelines v3.0</strong>
+              <span class="sub">CAD 模型产品数据质量推荐阈值表</span>
+              <button class="copy-btn" data-copy="VDA 4955 SASIG PDQ Guidelines G-ED-TI G-FA-NA PDF" type="button">复制检索名</button>
+            </td>
+            <td><span class="badge ok">CAD</span></td>
+            <td>G-ED-TI 微小边、G-FA-TI 小面、G-FA-NA 窄面、波浪面、碎面推荐检测门限</td>
+            <td>给 <code>CB06</code>（几何卫生 0.02 mm）与待接入的 <code>CB10</code>（弧面干净）提供一手标准出处</td>
+            <td>本机仅存 <code>VDA 4950 v2.0</code>（附录 B 仅有示例值 0.1 mm），缺正式 VDA 4955 原文（VDA 官网付费）</td>
+            <td><code>standards/</code></td>
+          </tr>
+          <tr data-domain="cad">
+            <td class="id-col">R07</td>
+            <td class="title-cell">
+              <strong>ISO 13715 (2017) &amp; DIN 974-1 / ISO 4762</strong>
+              <span class="sub">未注棱边（去毛刺/倒角）与圆柱头内六角螺钉沉头孔标准</span>
+              <button class="copy-btn" data-copy="ISO 13715 2017 DIN 974-1 counterbore standard PDF" type="button">复制检索名</button>
+            </td>
+            <td><span class="badge ok">CAD</span></td>
+            <td>ISO 13715 默认棱边倒角/去毛刺区间；DIN 974-1 M2–M8 沉头孔径/深度/底面圆角与扳手间隙</td>
+            <td>支撑待接入的 <code>CB12</code>（外棱处理）、扩充 <code>CB05</code>（沉头孔/紧固件工具可达性品味）</td>
+            <td>目前 <code>CB12</code> 仅靠《Machinery's Handbook》单图注记与加工厂博客；ISO/DIN 标准需标准库下载</td>
+            <td><code>standards/</code></td>
+          </tr>
+          <tr data-domain="fw">
+            <td class="id-col">R08</td>
+            <td class="title-cell">
+              <strong>MISRA C:2012 / 2023 &amp; ISO 26262-6 (或 IEC 61508-3)</strong>
+              <span class="sub">嵌入式 C 安全规范与软件故障注入/测试充分性标准</span>
+              <button class="copy-btn" data-copy="MISRA C 2023 ISO 26262-6 IEC 61508-3 fault injection PDF" type="button">复制检索名</button>
+            </td>
+            <td><span class="badge p0">固件</span></td>
+            <td>MISRA Rule 2.1–2.7（死码/未用函数）、Rule 17.7（返回值检查）、Dir 4.7（错误状态核验）；ISO 26262-6 故障注入与单元/变异测试表</td>
+            <td>支撑接入 <code>FB02–FB05</code> 及新增固件共享项「错误返回值吞没检测」「ISR 阻塞/共享变量并发保护」</td>
+            <td>本机已有 <code>BARR-C</code>，但 MISRA C 与 ISO 26262-6 为付费标准，当前仅用网络转抄</td>
+            <td><code>standards/</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="p1">
+    <h2><span class="badge p1">P1 重要补强</span>解锁 SI/EMC、USB PD、卡扣/钣金与板壳新工程维度（7 项）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>编号</th>
+            <th>资料与版本</th>
+            <th>领域</th>
+            <th>所需条款与数值</th>
+            <th>支撑的品味项 / 升级点</th>
+            <th>当前缺口与获取建议</th>
+            <th>建议投放子目录</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-domain="pcb">
+            <td class="id-col">R09</td>
+            <td class="title-cell">
+              <strong>USB Power Delivery Specification R3.2 / R3.3</strong>
+              <span class="sub">USB-IF 官方规范 PDF（解压自 <code>USB_PD_R3.3_V1.0.zip</code>）</span>
+              <button class="copy-btn" data-copy="USB Power Delivery Specification R3.2 R3.3 USB-IF" type="button">复制检索名</button>
+            </td>
+            <td><span class="badge info">PCB</span></td>
+            <td>5 V 默认电流、VBUS 容差/过压上限（如 5.5 V）、vSafe0V/vSafe5V 泄放时序与 EPR 保护边界</td>
+            <td>补齐 <code>hp_pwrman_charger_vbus_seq</code> 等电源路径/USB-C PD 题的原文出处，支撑新 PD/电源难题品味</td>
+            <td>本机仅有 <code>USB-Type-C-Spec-R2.5</code>，缺 USB PD；官网免费但需浏览器点 Adopter Agreement 下载 ZIP</td>
+            <td><code>public_docs/</code></td>
+          </tr>
+          <tr data-domain="pcb">
+            <td class="id-col">R10</td>
+            <td class="title-cell">
+              <strong>Henry Ott《Electromagnetic Compatibility Engineering》/ Howard Johnson《High-Speed Digital Design》</strong>
+              <span class="sub">经典 SI / EMC 工程教材（任意一本或两本电子版）</span>
+              <button class="copy-btn" data-copy="Henry Ott Electromagnetic Compatibility Engineering Howard Johnson High-Speed Digital Design PDF" type="button">复制检索名</button>
+            </td>
+            <td><span class="badge info">PCB</span></td>
+            <td>3W/5W 串扰间距、信号换层回流地过孔（return via）最大距离、跨平面分割回流绕行、开关电源热回路最小面积</td>
+            <td>解锁 PCB 最有工程含金量的 4 项新品味：「换层回流地过孔贴近度」「高速/时钟线跨分割检查」「3W 防串扰」「功率热回路面积」</td>
+            <td>本机已有 Pozar 微波工程，但缺这两本板级 SI/EMC 核心教材</td>
+            <td><code>books/</code></td>
+          </tr>
+          <tr data-domain="pcb">
+            <td class="id-col">R11</td>
+            <td class="title-cell">
+              <strong>TI SZZA009 + ADI MT-101 / MT-031</strong>
+              <span class="sub">PCB EMI 抑制指南、去耦电容与接地分区应用笔记</span>
+              <button class="copy-btn" data-copy="TI SZZA009 PCB Design Guidelines For Reduced EMI ADI MT-101 MT-031 PDF" type="button">复制检索名</button>
+            </td>
+            <td><span class="badge info">PCB</span></td>
+            <td>SZZA009 §2.5.5/§2.6.1 面板屏蔽铜搭接间距（2 in/3:1）；MT-101/MT-031 去耦距离与模拟/数字分区</td>
+            <td>支撑 <code>JB06</code>（前面板接地铜）争议裁决、<code>PB16</code> 去耦与新增 AFE 模拟/数字隔离品味</td>
+            <td>ti.com / analog.com 面向脚本抓取频繁 404/拦截，浏览器直接下载极快</td>
+            <td><code>public_docs/</code></td>
+          </tr>
+          <tr data-domain="cad">
+            <td class="id-col">R12</td>
+            <td class="title-cell">
+              <strong>Covestro (原 Bayer)《Snap-Fit Joints for Plastics》设计手册</strong>
+              <span class="sub">悬臂卡扣与塑料卡接工程设计指南原版 PDF</span>
+              <button class="copy-btn" data-copy="Covestro Bayer Snap-Fit Joints for Plastics Design Guide PDF" type="button">复制检索名</button>
+            </td>
+            <td><span class="badge ok">CAD</span></td>
+            <td>PLA/PETG/ABS/PC 悬臂卡扣许用应变、根部圆角（≥0.5t）、变截面锥度与导入斜角</td>
+            <td>解锁 CAD 卡扣类外壳/机构题的共享品味与 FEM 应变余量评分</td>
+            <td>旧官方直链已 302 失效，需手动从归档库或文档站下载完整 PDF</td>
+            <td><code>public_docs/</code></td>
+          </tr>
+          <tr data-domain="cad">
+            <td class="id-col">R13</td>
+            <td class="title-cell">
+              <strong>Bossard 螺纹啮合表 (f_040) &amp; 塑料自攻凸台表 (f-064)</strong>
+              <span class="sub">紧固件工程设计原厂 PDF（含钢/铝/塑料旋入深度与 boss 壁厚）</span>
+              <button class="copy-btn" data-copy="Bossard thread engagement length f_040 plastic boss f-064 PDF" type="button">复制检索名</button>
+            </td>
+            <td><span class="badge ok">CAD</span></td>
+            <td>钢 1D / 铝 2D / 塑料 2.0–2.5D 旋入深度、自攻螺钉凸台外径与最小孔边距</td>
+            <td>消除 <code>CB05</code> 塑料旋入长度（2.0D vs 2.5D）冲突；与已入库的 SPIROL 热熔嵌件指南互补</td>
+            <td><code>media.bossard.com</code> 旧链 404，需浏览器访问 Bossard 技术库导出 PDF</td>
+            <td><code>public_docs/</code></td>
+          </tr>
+          <tr data-domain="joint">
+            <td class="id-col">R14</td>
+            <td class="title-cell">
+              <strong>嘉立创最新中文 PCB 工艺参数页 + 钣金 K 因子/折弯 R 表</strong>
+              <span class="sub">含 0.8 mm 钣金内折弯 R、阻焊桥最小宽度、孔到线/板边最新能力</span>
+              <button class="copy-btn" data-copy="嘉立创 PCB 工艺参数 阻焊桥 嘉立创钣金 K因子 折弯半径 0.8mm" type="button">复制检索名</button>
+            </td>
+            <td><span class="badge warn">工艺</span></td>
+            <td>绿油/彩油最小阻焊桥（0.10 / 0.075 mm）、最新锣边/V-cut 铜到板边距离、0.8–3.0 mm 钣金 K 因子与最小内 R</td>
+            <td>统一 <code>PB05/PB08/PB11/PB13</code> 及新增「阻焊桥 DFM」口径；补齐 <code>CB04</code> 钣金品味的 0.8 mm 缺失行</td>
+            <td>嘉立创官网防爬只返 JS 壳，建议浏览器直接「打印为 PDF」或保存表格截图</td>
+            <td><code>public_docs/</code></td>
+          </tr>
+          <tr data-domain="joint">
+            <td class="id-col">R15</td>
+            <td class="title-cell">
+              <strong>JST EN-127《Handling Precautions for Terminals and Connectors》</strong>
+              <span class="sub">JST PH / XH / SH 系列线束与接插件安装操作原厂 PDF</span>
+              <button class="copy-btn" data-copy="JST EN-127 Handling Precautions for Terminals and Connectors PDF" type="button">复制检索名</button>
+            </td>
+            <td><span class="badge warn">板壳</span></td>
+            <td>插拔角度上限（15°）、线束出口直段与弯折余量、防误插/卡扣解锁手指可达空间</td>
+            <td>支撑板壳联合题 <code>JB03</code>（插口与线束留空）及新增接插件可维护性品味</td>
+            <td><code>jst.at</code> 镜像 404，需从 jst-mfg.com 产品页 Technical Documents 手动下载</td>
+            <td><code>public_docs/</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="inventory">
+    <h2><span class="badge ok">已入库核验</span>本机已有 24 份资料（无需重复下载）</h2>
+    <details class="card">
+      <summary>
+        <span>展开查看 <code>~/.local/share/omnifex_refs/</code> 现存全部 24 份文件（2026-12-09 盘上实核）</span>
+        <span class="badge ok">24 files</span>
+      </summary>
+      <div class="ref-grid">
+        <div class="ref-item"><div class="cat">ipc/ · 标准原文（4）</div><code>GB T 1800.2-2020.pdf</code>（配合公差 H7/g6）<br><code>STA-077 (IPC-2141A) en.pdf</code>（特性阻抗）<br><code>STA-079 (IPC-2222A) cn.pdf</code>（中文扫描版）<br><code>STA-321 IPC-A-600 M.pdf</code>（光板验收）</div>
+        <div class="ref-item"><div class="cat">books/ · 工程经典与标准预览（10）</div><code>Machinerys Handbook (31st Ed.).pdf</code><br><code>Product Design for Manufacture and Assembly.epub</code>（Boothroyd DFMA）<br><code>Design of Machinery (Norton).pdf</code><br><code>Microwave Engineering (Pozar).pdf</code><br><code>4950 Version 2.0 (VDA 4950).pdf</code><br><code>IPC-7351B-Official-English-Preview.pdf</code>（仅预览）<br><code>TI-SLUA271C-QFN-and-SON-PCB-Attachment.pdf</code><br><code>TI-SLYW038C-Analog-Engineers-Pocket-Reference.pdf</code><br><code>Allwinner_A64_User_Manual_V1.1.pdf</code><br><code>11781_PCB_Bench_Benchmarking_L.pdf</code></div>
+        <div class="ref-item"><div class="cat">public_docs/ · 公开规范与厂商手册（9）</div><code>USB-Type-C-Spec-R2.5-March-2026.pdf</code><br><code>SKF-Rolling-bearings-17000-1-EN.pdf</code><br><code>MIL-STD-1472H-2020.pdf</code><br><code>NASA-STD-8739.4-1998.pdf</code><br><code>Alps-TACT-Switch-SelectionGuide-250401-EN.pdf</code><br><code>ST-AN2834-Rev10.pdf</code><br><code>arm_an298/arm_an298.pdf</code><br><code>barr_c/barr_c.pdf</code><br><code>spirol_inserts/spirol_inserts.pdf</code></div>
+        <div class="ref-item"><div class="cat">datasheets/ · 器件手册（1）</div><code>Samsung_K4B4G1646D-BCK0_DDR3-1600_1.5V_Rev1.0.pdf</code></div>
+      </div>
+    </details>
+  </section>
+
+  <section id="changelog">
+    <h2><span class="badge mute">更新日志</span>增量记录</h2>
+    <ul class="log-list">
+      <li><span class="dt">2026-12-09</span><strong>建页 v1.0</strong>：合并 11-30 <code>SOURCES_TODO_FOR_QLY</code>、12-04 三领域 <code>domain_rules</code> 缺口清单与本轮历史品味扩充需求，按当前公司 Mac <code>~/.local/share/omnifex_refs/</code> 实存 24 份文件逐项核销去重，整理首批 <strong>15 项（P0: 8 / P1: 7）</strong> 待下载资料。</li>
+    </ul>
+  </section>
+
+  <footer>
+    <div>Omnifex Requirement Report · 仓库副本 <code>docs/requirement_report_20261209.html</code></div>
+    <div><a href="../">返回 Omnifex 首页</a> · <a href="../neon-audit-20261208/">12-08 Neon 复盘看板</a></div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const root = document.documentElement;
+  const btn = document.getElementById('themeBtn');
+  btn.addEventListener('click', () => {
+    const cur = root.getAttribute('data-theme');
+    if (cur === 'dark') root.setAttribute('data-theme', 'light');
+    else if (cur === 'light') root.setAttribute('data-theme', 'dark');
+    else root.setAttribute('data-theme', matchMedia('(prefers-color-scheme:dark)').matches ? 'light' : 'dark');
+  });
+
+  const filterBtns = document.querySelectorAll('.filters .btn');
+  const rows = document.querySelectorAll('tbody tr[data-domain]');
+  filterBtns.forEach(b => b.addEventListener('click', () => {
+    filterBtns.forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    const f = b.getAttribute('data-filter');
+    rows.forEach(r => {
+      r.classList.toggle('hidden', f !== 'all' && r.getAttribute('data-domain') !== f);
+    });
+  }));
+
+  document.querySelectorAll('.copy-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      const txt = b.getAttribute('data-copy');
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(()=>{});
+      const old = b.textContent;
+      b.textContent = '已复制';
+      setTimeout(() => b.textContent = old, 1200);
+    });
+  });
+})();
+</script>
+</body>
+</html>
