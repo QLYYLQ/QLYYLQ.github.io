@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>资料与标准需求清单（Requirement Report）· Omnifex</title>
-<meta name="description" content="Omnifex 历史题品味扩充与新题制造所需缺失标准、手册、书籍与人工下载件的持续追踪清单。">
+<title>资料与标准需求清单（Requirement Report r5）· Omnifex</title>
+<meta name="description" content="Omnifex 历史题品味扩充与新题制造所需缺失标准、手册、书籍与人工下载件的持续追踪清单（r5：已核销 21 份标准与原厂文档，净剩 3 项）。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,7 +59,7 @@ code{font-family:var(--mono);font-size:.84em;background:var(--paper-soft);paddin
 header.hero{padding:26px 0 18px}
 .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:600}
 h1{font-size:clamp(24px,3.6vw,34px);line-height:1.22;margin:8px 0 10px;letter-spacing:-.015em}
-.lead{color:var(--mute);max-width:900px;margin:0}
+.lead{color:var(--mute);max-width:960px;margin:0}
 
 .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:22px 0 26px}
 .kpi{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0;box-shadow:var(--shadow)}
@@ -71,7 +71,8 @@ h1{font-size:clamp(24px,3.6vw,34px);line-height:1.22;margin:8px 0 10px;letter-sp
 .kpi.ok .v{color:var(--ok)}
 .kpi.info .v{color:var(--info)}
 
-.banner{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:10px;padding:14px 18px;margin:0 0 24px;box-shadow:var(--shadow);font-size:14px}
+.banner{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:10px;padding:14px 18px;margin:0 0 16px;box-shadow:var(--shadow);font-size:14px}
+.banner.note{border-left-color:var(--info)}
 .banner strong{color:var(--fg)}
 
 .controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0 14px}
@@ -97,16 +98,17 @@ tbody tr:hover{background:rgba(128,128,128,.03)}
 .title-cell .sub{display:block;font-size:12.5px;color:var(--mute)}
 .copy-btn{display:inline-block;margin-top:6px;border:1px solid var(--line);background:var(--paper-soft);color:var(--mute);border-radius:6px;padding:2px 8px;font:500 11.5px/1.4 var(--mono);cursor:pointer}
 .copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.caveat{display:block;margin-top:5px;font-size:12.5px;color:var(--warn)}
 
 details.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
-details.card summary{cursor:pointer;font-weight:600;font-size:15px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
+details.card summary{cursor:pointer;font-weight:600;font-size:15px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 details.card summary::-webkit-details-marker{display:none}
 details.card[open] summary{margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 
 .ref-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
 .ref-item{background:var(--paper-soft);border-radius:8px;padding:10px 12px;font-size:13px;min-width:0}
 .ref-item code{background:var(--paper);font-size:11.5px}
-.ref-item .cat{font-size:11.5px;font-family:var(--mono);color:var(--ok);font-weight:600;margin-bottom:2px}
+.ref-item .cat{font-size:11.5px;font-family:var(--mono);color:var(--ok);font-weight:600;margin-bottom:4px}
 
 .log-list{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 20px;box-shadow:var(--shadow);margin:0;list-style:none}
 .log-list li{padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
@@ -131,7 +133,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
       <strong>requirement_report</strong>
     </div>
     <div class="right">
-      <span>更新基准：<code>2026-12-09 r4</code></span>
+      <span>更新基准：<code>2026-12-09 r5</code></span>
       <button class="btn" id="themeBtn" type="button">切换深/浅色</button>
     </div>
   </div>
@@ -139,113 +141,77 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   <header class="hero">
     <div class="eyebrow">Omnifex · 资料与标准需求活页（供 qly 定期查阅与人工下载）</div>
     <h1>缺失标准、工程手册与人工下载需求清单</h1>
-    <p class="lead">本页持续追踪 Omnifex 两条主线（历史题品味扩充 + 新题制造）确实缺失、无法靠自动抓取获得的原始标准、教材、厂商应用笔记与人工下载素材。全部条目已与三处本地库（<code>~/.local/share/omnifex_refs/</code> 80 份含今日 <code>p1_report</code> 5 份 PDF 与 <code>USB PD R3.3</code> 51 份、外置 SSD <code>210份IPC标准合集</code> 210 份、<code>~/code/pcb_support/artifacts/</code> 含今日 Bossard 2025 与 JLC 最新工艺 5 份 PDF）全盘核销去重。</p>
+    <p class="lead">本页持续追踪 Omnifex 历史题品味扩充与新题制造确实缺失、无法靠自动抓取获得的原始标准、教材与原厂手册。<strong>r5 重磅核销</strong>：今日新到 <code>requirement.zip</code>（10 份国际标准/教材，575 页）与 <code>public_docs/</code>（11 份官方/原厂 PDF，1,285 页）共 <strong>21 份 / 1,860 页</strong> 全部完成无损验真、全量文本提取/Apple Vision OCR（0 错误）与核心工程数值表高清 PNG 视觉校准；一次性结项 <strong>R01、R04、R10、R11、R12、R13</strong> 共 6 项并大幅缩窄 <strong>R02、R03</strong>，当前全盘净待补已压降至 <strong>3 项（P0: 1 / P1: 2）</strong>！</p>
   </header>
 
   <div class="kpi-grid">
     <div class="kpi p0">
-      <div class="k">P0 急缺（解锁高价值新品味一手标准）</div>
-      <div class="v">4</div>
-      <div class="s">VDA 4955 · ISO 13715/DIN 974 · MISRA/26262 · ISO/ASTM 52910</div>
+      <div class="k">P0 急缺（仅剩 1 项部分未完）</div>
+      <div class="v">1</div>
+      <div class="s">R03：MISRA C:2023 正式全本 + ISO 26262-6</div>
     </div>
     <div class="kpi p1">
-      <div class="k">P1 重要补强（高压 · 公差 · 协议 · 密封）</div>
-      <div class="v">5</div>
-      <div class="s">IEC 62368/62109 · ISO 2768/7045 · DMX/I3C · ECSS · Parker</div>
+      <div class="k">P1 重要补强（尾项 + 高压）</div>
+      <div class="v">2</div>
+      <div class="s">R02 尾项（DIN 974-1）· R08（IEC 62368/62109 + FSAE）</div>
     </div>
     <div class="kpi ok">
-      <div class="k">全盘已入库核销（无需再下）</div>
-      <div class="v">310+</div>
-      <div class="s">本机 80 + SSD IPC 210 + <code>pcb_support</code> 21+（全部实测可读）</div>
+      <div class="k">全盘已入库核销（去重）</div>
+      <div class="v">325+</div>
+      <div class="s">本机 94（含镜像共 99）+ SSD IPC 210 + <code>pcb_support</code> 21+</div>
     </div>
     <div class="kpi info">
-      <div class="k">今日累计核销到位</div>
-      <div class="v">7 组</div>
-      <div class="s">Bossard/JLC（5）+ <code>p1_report</code> &amp; USB PD R3.3（R05/06/07/09/14）</div>
+      <div class="k">r5 本批 OCR 视觉校准</div>
+      <div class="v">21 份</div>
+      <div class="s">1,860 页全量文本/OCR（0 错误），6 项结项 + 2 项缩窄</div>
     </div>
   </div>
 
   <div class="banner">
-    <strong>投放与版权红线：</strong>下载后的受版权保护标准/教材仅放入本机 <code>~/.local/share/omnifex_refs/</code> 对应子目录（<code>ipc/</code>、<code>books/</code>、<code>standards/</code>、<code>public_docs/</code>）或 <code>~/code/pcb_support/artifacts/</code>，<strong>绝不拷贝进项目仓库或 Hugging Face</strong>；判分器 <code>THRESHOLD_SOURCES.json</code> 仅记录标准号、版本、条款号、页码与短引文。oshwhub 工程严禁脚本抓取。
+    <strong>投放与版权红线：</strong>下载后的受版权保护标准/教材仅放入本机 <code>~/.local/share/omnifex_refs/</code> 对应子目录（<code>standards/</code>、<code>ipc/</code>、<code>books/</code>、<code>public_docs/</code>）或 <code>~/code/pcb_support/artifacts/</code>，<strong>绝不拷贝进项目仓库或 Hugging Face</strong>；判分器 <code>THRESHOLD_SOURCES.json</code> 仅记录标准号、版本、条款号、页码与视觉校准后的短引文。oshwhub 工程严禁脚本抓取。
+  </div>
+
+  <div class="banner note">
+    <strong>编号对齐与诚实覆盖边界说明：</strong>沿用 <code>R01–R14</code> 稳定编号不漂移。注意历史 r2 同编号的 <code>R08</code>（Bossard 2025）与 <code>R09</code>（嘉立创工艺/折弯）已在 r3 核销并于本批同步镜像归档至 <code>public_docs/{R08,R09}/</code>，而现行 <strong>R08</strong> 指高压隔离 <code>IEC 62368-1/62109-1 + FSAE EV</code>（仍待补）。对 <code>MISRA C:2023</code>（MathWorks 规则清单）、<code>ASME Y14.5</code>（1995 版 Y14.5M-1994 教材）、<code>VDA 4955 v4.1</code>（无 SASIG Attachment C 数值表）、<code>ISO 4762</code>（扫描右裁 M8–M12）及嘉立创 <code>0.8 mm</code> 板厚折弯缺口均在下表如实披露，绝不虚报全本。
   </div>
 
   <div class="controls">
-    <div class="filters" role="group" aria-label="按领域筛选">
-      <button class="btn active" data-filter="all" type="button">全部待补（9）</button>
-      <button class="btn" data-filter="pcb" type="button">PCB / SI / EMC / 高压</button>
-      <button class="btn" data-filter="cad" type="button">CAD / 增材 / 公差</button>
-      <button class="btn" data-filter="fw" type="button">固件 / 协议 / 安全</button>
-      <button class="btn" data-filter="joint" type="button">板壳 / 密封 / 接插件</button>
+    <div class="filters" role="group" aria-label="按领域筛选剩余待补项">
+      <button class="btn active" data-filter="all" type="button">全部待补（3）</button>
+      <button class="btn" data-filter="fw" type="button">固件 / 安全（1）</button>
+      <button class="btn" data-filter="cad" type="button">CAD / 紧固件（1）</button>
+      <button class="btn" data-filter="pcb" type="button">高压 / PCB（1）</button>
     </div>
-    <div style="font-size:13px;color:var(--mute)">点击条目内的「复制检索名」可直接去标准库或官网搜索</div>
+    <div style="font-size:13px;color:var(--mute)">点击「复制检索名」可直接去标准库或官网检索剩余 3 项</div>
   </div>
 
   <section id="p0">
-    <h2><span class="badge p0">P0 急缺</span>直接解锁 CAD / 增材 / 固件新品味的一手标准（4 项，均非 IPC）</h2>
+    <h2><span class="badge p0">P0 急缺</span>剩余唯一 P0 项（1 项，已部分补入 MISRA C:2023 规则目录）</h2>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
             <th>编号</th>
-            <th>资料与版本</th>
+            <th>资料与版本（剩余缺口）</th>
             <th>领域</th>
             <th>所需条款与数值</th>
             <th>支撑的品味项 / 升级点</th>
-            <th>当前缺口与获取建议</th>
+            <th>当前进展与剩余缺口</th>
             <th>建议投放子目录</th>
           </tr>
         </thead>
         <tbody>
-          <tr data-domain="cad">
-            <td class="id-col">R01</td>
-            <td class="title-cell">
-              <strong>VDA 4955 (v4.1+) 或 SASIG PDQ Guidelines v3.0</strong>
-              <span class="sub">CAD 模型产品数据质量推荐阈值表</span>
-              <button class="copy-btn" data-copy="VDA 4955 SASIG PDQ Guidelines G-ED-TI G-FA-NA PDF" type="button">复制检索名</button>
-            </td>
-            <td><span class="badge ok">CAD</span></td>
-            <td>G-ED-TI 微小边、G-FA-TI 小面、G-FA-NA 窄面、波浪面、碎面推荐检测门限</td>
-            <td>给 <code>CB06</code>（几何卫生 0.02 mm）与正式并轨的 <code>CB10</code>（弧面干净）提供一手标准出处</td>
-            <td>全盘仅存 <code>VDA 4950 v2.0</code>（附录 B 仅示例值 0.1 mm），缺正式 VDA 4955 原文（VDA 官网付费）</td>
-            <td><code>standards/</code></td>
-          </tr>
-          <tr data-domain="cad">
-            <td class="id-col">R02</td>
-            <td class="title-cell">
-              <strong>ISO 13715 (2017) &amp; DIN 974-1 / ISO 4762</strong>
-              <span class="sub">未注棱边（去毛刺/倒角）与圆柱头内六角螺钉沉头孔标准</span>
-              <button class="copy-btn" data-copy="ISO 13715 2017 DIN 974-1 counterbore standard PDF" type="button">复制检索名</button>
-            </td>
-            <td><span class="badge ok">CAD</span></td>
-            <td>ISO 13715 默认棱边倒角/去毛刺区间；DIN 974-1 M2–M8 沉头孔径/深度/底面圆角与扳手间隙</td>
-            <td>支撑 <code>CB12</code>（外棱处理）、扩充 <code>CB05</code>（沉头孔/紧固件工具可达性品味）及 Type B 新题</td>
-            <td>目前 <code>CB12</code> 仅靠《Machinery's Handbook》单图注记与加工厂博客；ISO/DIN 标准需标准库下载</td>
-            <td><code>standards/</code></td>
-          </tr>
           <tr data-domain="fw">
-            <td class="id-col">R03</td>
+            <td class="id-col">R03<br><span class="badge p1">部分未完</span></td>
             <td class="title-cell">
-              <strong>MISRA C:2012 / 2023 &amp; ISO 26262-6 (或 IEC 61508-3)</strong>
-              <span class="sub">嵌入式 C 安全规范与软件故障注入/测试充分性标准</span>
-              <button class="copy-btn" data-copy="MISRA C 2023 ISO 26262-6 IEC 61508-3 fault injection PDF" type="button">复制检索名</button>
+              <strong>MISRA C:2023 官方完整正式版 &amp; ISO 26262-6（或 IEC 61508-3）</strong>
+              <span class="sub">嵌入式 C 安全规范完整条文（含 Advisory / AMD4 / Rationale）与软件故障注入测试标准</span>
+              <button class="copy-btn" data-copy="MISRA C 2023 Guidelines full PDF ISO 26262-6 2018 IEC 61508-3 fault injection" type="button">复制检索名</button>
             </td>
             <td><span class="badge p0">固件</span></td>
-            <td>MISRA Rule 2.1–2.7（死码/未用函数）、Rule 17.7（返回值检查）、Dir 4.7（错误状态核验）；ISO 26262-6 故障注入与单元/变异测试表</td>
-            <td>支撑 <code>FB02–FB05</code> 及已实测拉开 15–35 pp 分差的 <code>FB06/FB07</code>（ISR 非阻塞 + 返回值吞没）一手出处</td>
-            <td>本机已有 <code>BARR-C</code>，但 MISRA C 与 ISO 26262-6 为付费标准，全盘确认缺失，当前仅用转抄</td>
-            <td><code>standards/</code></td>
-          </tr>
-          <tr data-domain="cad">
-            <td class="id-col">R04</td>
-            <td class="title-cell">
-              <strong>ISO/ASTM 52910 (2018)</strong>
-              <span class="sub">Additive manufacturing — Design — Requirements, guidelines and recommendations</span>
-              <button class="copy-btn" data-copy="ISO ASTM 52910 2018 Additive manufacturing Design guidelines PDF" type="button">复制检索名</button>
-            </td>
-            <td><span class="badge ok">CAD</span></td>
-            <td>增材制造支撑结构最小化、自支撑悬垂角、支撑可达与去除性、最小壁厚设计准则</td>
-            <td>支撑刚实测高区分度的新共享项 <code>CB14</code>（FDM 支撑体积经济性，区分 <code>racer</code> 参考解 0.47 vs Neon 0.33）一手标准出处</td>
-            <td>Wave 1-B 新增缺口；当前暂用 Protolabs/Prusa 厂商指南，需国际标准原文替换</td>
+            <td>MISRA Advisory 规则 <code>2.3–2.7</code>（未用声明/参数）、AMD4 并发规则与 Rationale/Example 正文；ISO 26262-6 表 7–11 故障注入与单元/变异测试充分性表</td>
+            <td>完善 <code>FB02–FB09</code>（尤其是 <code>FB06/FB07</code> ISR 非阻塞 + 返回值吞没及死码/静态余量）的完整一手标准出处</td>
+            <td><strong>r5 已入库部分：</strong>MathWorks MATLAB &amp; Simulink R2026b <code>MISRA C:2023</code> 规则表（18 页，已校准 <code>11 Dir + 142 Required/Mandatory</code> 官方原文标题，覆盖 <code>Dir 4.7</code>、<code>Dir 4.12</code>、<code>Rule 2.1–2.2</code>、<code>Rule 17.7</code>）。<span class="caveat">仍缺：MISRA C:2023 官方完整正文（不含 Advisory 2.3–2.7 与 AMD4）及 ISO 26262-6 / IEC 61508-3。</span></td>
             <td><code>standards/</code></td>
           </tr>
         </tbody>
@@ -254,85 +220,138 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   </section>
 
   <section id="p1">
-    <h2><span class="badge p1">P1 重要补强</span>支撑高压隔离、紧固件公差、协议固件与密封（5 项；原 R05/R06/R07/R09/R14 已核销）</h2>
+    <h2><span class="badge p1">P1 重要补强</span>剩余 P1 缺口与尾项（2 项；R10/R11/R12/R13 已于 r5 全部核销）</h2>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
             <th>编号</th>
-            <th>资料与版本</th>
+            <th>资料与版本（剩余缺口）</th>
             <th>领域</th>
             <th>所需条款与数值</th>
             <th>支撑的品味项 / 新题蓝图</th>
-            <th>当前缺口与获取建议</th>
+            <th>当前进展与剩余缺口</th>
             <th>建议投放子目录</th>
           </tr>
         </thead>
         <tbody>
+          <tr data-domain="cad">
+            <td class="id-col">R02<br><span class="badge info">尾项降级</span></td>
+            <td class="title-cell">
+              <strong>DIN 974-1（内六角圆柱头螺钉沉头孔）&amp; 未裁边版 ISO 4762 M8–M12 页</strong>
+              <span class="sub">原 P0 核心项 ISO 13715:2017 已结项，仅剩沉头孔原表与 M8–M12 补页</span>
+              <button class="copy-btn" data-copy="DIN 974-1 counterbore dimensions ISO 4762 2004 M8 M10 M12 PDF" type="button">复制检索名</button>
+            </td>
+            <td><span class="badge ok">CAD</span></td>
+            <td>DIN 974-1 M2–M8 沉头孔径 <code>d2</code>、深度 <code>t</code>、底面圆角与内六角扳手间隙；ISO 4762 M8/M10/M12 表 1 列</td>
+            <td>扩充 <code>CB05</code>（沉头孔与紧固件工具可达性品味）及 Type B/C 机加工壳体新题</td>
+            <td><strong>r5 已闭环核心：</strong><code>ISO 13715:2017</code>（30 页全本 OCR 校准，<code>CB12</code> 已闭环）与 <code>DIN EN ISO 4762:2004</code>（M1.6–M6 及 M14–M42 已视觉校准）。<span class="caveat">尾项缺口：DIN 974-1 未到；ISO 4762 现有扫描件横向右裁丢失 M8/M10/M12 与 M48–M64 列。</span></td>
+            <td><code>standards/</code></td>
+          </tr>
           <tr data-domain="pcb">
             <td class="id-col">R08</td>
             <td class="title-cell">
-              <strong>IEC 62368-1 / IEC 62109-1 爬电与电气间隙表 + FSAE EV 规则</strong>
+              <strong>IEC 62368-1 / IEC 62109-1 爬电与电气间隙表 + Formula SAE EV 规则</strong>
               <span class="sub">高压逆变器/电源隔离安规间距与 EV APPS/BSE 联锁条款</span>
               <button class="copy-btn" data-copy="IEC 62109-1 IEC 62368-1 creepage clearance table Formula SAE EV rules APPS BSE PDF" type="button">复制检索名</button>
             </td>
             <td><span class="badge info">高压</span></td>
             <td>230 VAC / 120–400 VDC 基本与加强绝缘爬电/电气间隙；FSAE EV T.4.2 APPS/BSE 传感器失配 100 ms 切扭矩条款</td>
             <td>支撑新题 <code>D02 owntech/micro-inverter</code>（400VA 隔离微逆）、<code>D01 Fugu2</code>（120V MPPT）与 <code>A07 Stm32-vcu</code></td>
-            <td>FSAE 规则官网免费公开 PDF；IEC 62109/62368 爬电表需标准库或 TI/Infineon 公开隔离白皮书</td>
+            <td>FSAE 规则官网免费公开 PDF；IEC 62109/62368 爬电表需标准库或 TI/Infineon 公开隔离白皮书（注：<code>public_docs/R08/</code> 中为历史 r2 同编号的 Bossard 2025 原厂 PDF，本条高压安规尚未入库）。</td>
             <td><code>standards/</code></td>
           </tr>
-          <tr data-domain="cad">
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="r5-closed">
+    <h2><span class="badge ok">r5 本批核销</span>21 份新入库标准与原厂手册 · OCR 校准与覆盖边界总表</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>原编号</th>
+            <th>结论</th>
+            <th>入库文件与准确版本</th>
+            <th>页数 / 文本与 OCR 状态</th>
+            <th>视觉校准的核心数值表 / 条款</th>
+            <th>诚实覆盖边界与备注</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="id-col">R01</td>
+            <td><span class="badge ok">已结项</span></td>
+            <td class="title-cell"><strong>VDA Recommendation 4955 v4.1 (2006-12)</strong><span class="sub"><code>standards/VDA-4955-v4.1-2006-EN-MachineTranslated.pdf</code></span></td>
+            <td>93 页 · 原生文本（Google 机译 EN）</td>
+            <td>表 5 几何 PDQ 编码矩阵（<code>G-ED-TI</code>/<code>G-FA-NA</code>/<code>G-FA-TI</code>/<code>G-SU-FG</code>/<code>G-SU-WV</code>/<code>G-SH-LG</code>）+ 第 4 章 CAE 网格质量（表 6，<code>Taper Q&gt;0.5</code>）</td>
+            <td>机译标签误差（如 <code>SA→on</code>、<code>G-ED-TI→G-ED-YOU</code>）已在校准 JSON 修正；<strong>p.11 明示未含 SASIG Attachment C 推荐数值表</strong>，数值门限暂继续配对 <code>VDA 4950 v2.0</code> 附录 B（可选后续补 SASIG PDQ v3.0 英文原表）。</td>
+          </tr>
+          <tr>
+            <td class="id-col">R02</td>
+            <td><span class="badge info">核心闭环</span></td>
+            <td class="title-cell"><strong>ISO 13715:2017(E) &amp; DIN EN ISO 4762:2004</strong><span class="sub"><code>standards/ISO-13715-2017.pdf</code> · <code>ISO-4762-2004_DIN-EN-ISO-4762.pdf</code></span></td>
+            <td>30 页纯扫（220 DPI OCR 0.957）+ 14 页混合（p.5–14 扫描 OCR 0.999）</td>
+            <td>ISO 13715 表 1（<code>+/−/±</code> 棱边符号）、表 A.1、表 B.1 示例 B.1–B.10；ISO 4762 表 1 <code>M1.6–M6</code> 与 <code>M14–M42</code> 全尺寸</td>
+            <td>ISO 13715:2017 前言明示已删除 2000 版 Annex B 推荐尺寸表（改放表 B.1），且抓出官方 B.7 印刷勘误；ISO 4762 扫描件右裁缺失 M8–M12，且缺 <code>DIN 974-1</code>（已转 P1 尾项）。</td>
+          </tr>
+          <tr>
+            <td class="id-col">R03</td>
+            <td><span class="badge p1">部分入库</span></td>
+            <td class="title-cell"><strong>MISRA C:2023 Coding Directives &amp; Rules (MathWorks R2026b)</strong><span class="sub"><code>standards/MISRA-C-2023-MathWorks-Supported-Rules-R2026b.pdf</code></span></td>
+            <td>18 页 · 原生文本（视觉抽核 p.2/p.11）</td>
+            <td><code>11 条 Directive + 142 条 Required/Mandatory Rules</code> 官方原文标题（含 <code>Dir 4.7</code>、<code>Dir 4.12</code>、<code>Rule 2.1–2.2</code>、<code>Rule 17.7</code> 手写代码 Required 标注）</td>
+            <td><strong>非完整官方标准全文</strong>：不含 Advisory 规则（<code>2.3–2.7</code>）、AMD4、Rationale/Examples，亦不含 <code>ISO 26262-6</code>；继续保留在 P0 待补。</td>
+          </tr>
+          <tr>
+            <td class="id-col">R04</td>
+            <td><span class="badge ok">完全结项</span></td>
+            <td class="title-cell"><strong>ISO/ASTM 52910:2018(E)</strong><span class="sub"><code>standards/ISO-ASTM-52910-2018.pdf</code></span></td>
+            <td>15 页 · 原生文本 + p.3/4 图表 OCR（1.000）</td>
+            <td>§5.3.5–5.3.6、§6.6.4/6.6.9/6.6.10（最小壁厚/悬垂角/减支撑摆放）、§6.6.11 水密网格、§6.8.2.3 FDM 各向异性、§7.2–7.4 红旗警示</td>
+            <td>完整国际标准原文，直接支撑 <code>CB14/CB15</code>；§1.3 明示具体工艺数值（如 45°/0.80 mm）配合已有 Protolabs/Xometry/JLC3DP 工艺指南使用。</td>
+          </tr>
+          <tr>
             <td class="id-col">R10</td>
-            <td class="title-cell">
-              <strong>ISO 2768-1 / ASME Y14.5 &amp; ISO 7045 / 14583 / 10642</strong>
-              <span class="sub">一般线性公差与盘头/梅花/沉头螺钉标准头部尺寸表</span>
-              <button class="copy-btn" data-copy="ISO 2768-1 ISO 7045 ISO 14583 ISO 10642 pan head screw dimensions PDF" type="button">复制检索名</button>
-            </td>
-            <td><span class="badge ok">CAD</span></td>
-            <td>M2–M6 盘头/沉头螺钉最大头径（取代网抄表）；ISO 2768-m/c 一般公差带</td>
-            <td>支撑 <code>JB01</code>（螺丝头压区净空）与 Type B/C 机械公差链一手标准出处</td>
-            <td>本机仅有 GB/T 1800.2（轴孔配合）与 Machinery's Handbook，缺 ISO 紧固件头径原表</td>
-            <td><code>standards/</code></td>
+            <td><span class="badge ok">已结项</span></td>
+            <td class="title-cell"><strong>ISO 2768-1:1989 · ISO 7045:1994 · ISO 14583:2011 · EN ISO 10642:2019 · GD&amp;T Workbook (1995)</strong><span class="sub"><code>standards/</code> 5 份 PDF</span></td>
+            <td>12+9+10+19+345 = 395 页（4 份纯扫全量 Vision OCR 0.975–0.999，0 错误）</td>
+            <td>ISO 2768-1 表 1/2/3（<code>f/m/c/v</code> 线性/倒棱/角度）；ISO 7045 M1.6–M10；ISO 14583 M2–M10（T6–T50）；EN ISO 10642 M2–M20 表 1/2/3（450 DPI 复核修掉 15+ 处 OCR 误识）；GD&amp;T 14 符号与浮动/固定紧固件公式</td>
+            <td>4 份 ISO 正式原表 100% 满足 <code>JB01</code> 与公差链；<strong>ASME 文件实为 Al Neumann 1995 版基于 ASME Y14.5M-1994 的 345 页 GD&amp;T Workbook 教程</strong>（非官方 Y14.5-2018 原文，若后期需 2018 新修饰符可另补）。</td>
           </tr>
-          <tr data-domain="fw">
+          <tr>
             <td class="id-col">R11</td>
-            <td class="title-cell">
-              <strong>ANSI E1.11 (DMX512-A) &amp; E1.20 (RDM) + MIPI I3C Basic v1.1.1</strong>
-              <span class="sub">剧场灯光总线时序规范与高速 I3C 公开规范</span>
-              <button class="copy-btn" data-copy="ANSI E1.11 DMX512-A ANSI E1.20 RDM MIPI I3C Basic v1.1.1 PDF" type="button">复制检索名</button>
-            </td>
-            <td><span class="badge p0">固件</span></td>
-            <td>DMX512 Break/MAB/Slot 微秒级时序与 RDM 冲突退避；I3C DAA 动态寻址、IBI 与 HDR 切换时序</td>
-            <td>支撑 Type A 新题 <code>A02 rp2040-dmxsun</code> 与 <code>A04 I3CBlaster</code>（均可免费官网勾选协议下载）</td>
-            <td>ESTA TSP 与 MIPI Alliance 均免费公开，仅需浏览器登录/勾选协议下载</td>
-            <td><code>public_docs/</code></td>
+            <td><span class="badge ok">完全结项</span></td>
+            <td class="title-cell"><strong>ANSI E1.11-2024 (DMX512-A) · ANSI E1.20-2025 (RDM) · MIPI I3C Basic v1.1.1 (Errata 01)</strong><span class="sub"><code>public_docs/R11/</code> 3 份官方 PDF</span></td>
+            <td>50 + 176 + 446 = 672 页 · 全原生文本</td>
+            <td>DMX512 表 6/7（250 kbps、TX BREAK ≥92 µs / RX ≥88 µs、MAB ≥12/8 µs）；RDM 表 3-1～3-4（TX BREAK 176–352 µs、响应周转 176 µs–2.0/2.8 ms、驱动关断 ≤88 µs）；I3C 表 86/87（OD <code>tLOW_OD≥200 ns</code>、PP <code>fSCL</code> 12.5 MHz / <code>tLOW≥24 ns</code> / <code>Cb≤50 pF</code>）</td>
+            <td>三份官方现行版全本齐备，全部通过 SHA-256 与 PNG 视觉核表，彻底解锁 <code>A02 rp2040-dmxsun</code> 与 <code>A04 I3CBlaster</code>。</td>
           </tr>
-          <tr data-domain="fw">
+          <tr>
             <td class="id-col">R12</td>
-            <td class="title-cell">
-              <strong>ECSS-E-ST-40C（欧空局嵌入式软件工程标准）</strong>
-              <span class="sub">Space engineering — Software（免费公开标准 PDF）</span>
-              <button class="copy-btn" data-copy="ECSS-E-ST-40C Rev 1 Space engineering Software PDF" type="button">复制检索名</button>
-            </td>
-            <td><span class="badge p0">固件</span></td>
-            <td>中断服务程序确定性/禁用阻塞等待、静态内存/栈余量与防御性错误处理条款</td>
-            <td>补充 <code>FB06/FB08</code>（ISR 非阻塞与 Flash/RAM 静态余量）的免费权威工程标准出处</td>
-            <td>ECSS 官网免费提供 PDF，需浏览器填邮箱/点击下载</td>
-            <td><code>public_docs/</code></td>
+            <td><span class="badge ok">完全结项</span></td>
+            <td class="title-cell"><strong>ECSS-E-ST-40C Rev.1 (30 April 2025)</strong><span class="sub"><code>public_docs/R12/ECSS-E-ST-40C-Rev1-2025-04-30.pdf</code></span></td>
+            <td>253 页 · 全原生文本</td>
+            <td>§5.3.8.2 技术预算与内存余量公式 <code>margin_memory = free / total</code>、§5.5.2.5 实时动态设计/互斥/动态分配防护、§5.8.3.5 代码验证与运行时错误处理、§5.8.3.11 实时可调度性分析</td>
+            <td>欧空局 2025 最新 Rev.1 官方全本，直接支撑 <code>FB06/FB08/FB09</code> 免费权威标准出处。</td>
           </tr>
-          <tr data-domain="joint">
+          <tr>
             <td class="id-col">R13</td>
-            <td class="title-cell">
-              <strong>Parker O-Ring Handbook (ORD 5700) + Knowles AN24 MEMS 声学密封指南</strong>
-              <span class="sub">O 形圈沟槽压缩比手册与 MEMS 麦克风声学气密通道应用笔记</span>
-              <button class="copy-btn" data-copy="Parker O-Ring Handbook ORD 5700 Knowles AN24 MEMS microphone acoustic port PDF" type="button">复制检索名</button>
-            </td>
-            <td><span class="badge warn">密封</span></td>
-            <td>静密封 O 圈压缩率（15%–30%）与沟槽填充率（≤85%）；MEMS 声道孔径/腔体共振与密封垫压紧窗</td>
-            <td>支撑 Type C 3D 曲面密封/声学新题 <code>C01 mynd</code>、<code>C02 Tympan</code>、<code>C03 moss</code> 双边压缩判分</td>
-            <td>厂商官网免费 PDF，脚本抓取易遇 403，浏览器直接下载即可</td>
-            <td><code>public_docs/</code></td>
+            <td><span class="badge ok">完全结项</span></td>
+            <td class="title-cell"><strong>Parker O-Ring Handbook (ORD 5700) &amp; Knowles AN24 SiSonic Design Guide (Rev.1)</strong><span class="sub"><code>public_docs/R13/</code> 2 份原厂手册</span></td>
+            <td>292 + 35 = 327 页 · 全原生文本</td>
+            <td>Parker §3.6–3.7（静密封最大压缩 30%、最小 0.2 mm、填充率 60%–85% 最佳 75% 且 ≥10% 留空）+ 径向静密封表 4-2（15%–32%）+ 端面静密封表 4-3（19%–32%）；Knowles AN24 p.19–21（垫圈孔径 ≥ 麦克风孔径 +0.5 mm、底孔无铜防爬锡、双边压缩与防声学泄漏）</td>
+            <td>原厂完整手册与设计指南到位，直接解锁 <code>C01 mynd</code>、<code>C02 Tympan</code>、<code>C03 moss</code> 密封与声学判分。</td>
+          </tr>
+          <tr>
+            <td class="id-col">历史 R08/R09</td>
+            <td><span class="badge ok">镜像校准</span></td>
+            <td class="title-cell"><strong>Bossard 2025 (052 / 079-093) &amp; 嘉立创 PCB/FA/JLCCNC 工艺存档</strong><span class="sub"><code>public_docs/{R08,R09}/</code> 5 份原厂/官网 PDF</span></td>
+            <td>1+15+14+2+1 = 33 页 · 全原生文本</td>
+            <td>Bossard 052 钢/铸铁/铝/镁最小啮合长度（0.8d–2.5d）；Bossard 079 p.6/9 Delta PT/ecosyn-plast 24 种塑料凸台底孔/外径/啮合长；JLC 1oz/2oz 阻焊桥（0.10/0.13/0.20 mm）、锣边 0.2 mm、V 割 0.4 mm、内层孔到铜（0.2/0.3 mm 双源原文均保留）；JLCCNC 折弯外 R 与 K 因子起始窗</td>
+            <td>如实保留 <code>R08-R09-资料说明.txt</code> 备注：<strong>嘉立创公开折弯外 R 表从 0.5 mm 跳至 1.0 mm，未单列 0.8 mm 板厚最小内 R 与配套 K 值</strong>（不以手册推演工厂参数）。</td>
           </tr>
         </tbody>
       </table>
@@ -340,18 +359,19 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   </section>
 
   <section id="inventory">
-    <h2><span class="badge ok">已入库核验</span>全盘已有 310+ 份资料（无需重复下载）</h2>
-    <details class="card" open>
+    <h2><span class="badge ok">全盘已入库核验</span>325+ 份资料齐备（无需重复下载）</h2>
+    <details class="card">
       <summary>
-        <span>展开/收起：本机 <code>omnifex_refs</code>（80，含今日 <code>p1_report</code> + <code>USB PD R3.3</code>）+ SSD <code>210份IPC合集</code>（210）+ <code>pcb_support/artifacts</code>（21+）</span>
-        <span class="badge ok">310+ files</span>
+        <span>展开/收起：本机 <code>omnifex_refs</code>（去重 94 / 含镜像 99 + 21 份 1,860 页 OCR 文本 + 校准 JSON）+ 外置 SSD <code>210份IPC合集</code>（210）+ <code>pcb_support/artifacts</code>（21+）</span>
+        <span class="badge ok">325+ files</span>
       </summary>
       <div class="ref-grid">
-        <div class="ref-item"><div class="cat">今日新入库 · p1_report.zip &amp; USB PD R3.3（核销 R05/06/07/09/14）</div><code>books/Henry_Ott_Electromagnetic_Compatibility_Engineering.pdf</code>（~863 页）<br><code>public_docs/TI_SZZA009_PCB_Design_Guidelines_Reduced_EMI.pdf</code>（~23 页）<br><code>public_docs/ADI_MT-101_Decoupling_Techniques.pdf</code>（~14 页）<br><code>public_docs/Snap-Fit_Joints_for_Plastics.pdf</code>（~26 页）<br><code>public_docs/JST_Handling_Precautions_Terminals_Connectors.pdf</code>（~13 页）<br><code>public_docs/usb_pd_r33/</code>（USB PD R3.3 V1.0 官方包 51 文件）</div>
-        <div class="ref-item"><div class="cat">今日新入库 · pcb_support/artifacts/R08-R09-20261209/（5，已核销）</div><code>Bossard-052-Length-of-engaged-thread-2025-01.pdf</code><br><code>Bossard-079-093-Construction-recommendations-2025-01.pdf</code><br><code>JLC-PCB-中文工艺参数.pdf</code><br><code>嘉立创FA-板材最小弯曲半径与K值表.pdf</code><br><code>JLCCNC-折弯外R表与K因子参考.pdf</code></div>
-        <div class="ref-item"><div class="cat">pcb_support/artifacts/mechanical-references-20261130/（16+）</div><code>17-Kaiser-Aluminum-Sheet-and-Plate.pdf</code> · <code>17-Alro-aluminum.pdf</code> · <code>17-Aluminum-Association-Table-7.7</code><br><code>22-SKF-bearing-maintenance-handbook.pdf</code> · <code>22-Bossard-thread-engagement-CN.pdf</code> · <code>22-Bossard-ecosyn-plast.pdf</code><br><code>19-JLC-bending-CN.html</code> · <code>19-JLC-sheet-metal-guidelines.html</code> · <code>18-JLC-low-cost-CNC.html</code></div>
-        <div class="ref-item"><div class="cat">外置 SSD · 210份IPC标准合集（210，已核实齐备）</div>路径：<code>/Volumes/Omnifex2/mac_offload_20261201/Users/qly/Downloads/210份IPC标准合集/</code><br>含 <code>IPC-2152 (2009 EN)</code>、<code>IPC-2221B (2012 EN)</code>、<code>IPC-7351B(L) (2010 EN/CN)</code>、<code>IPC-A-610G/H/HC/J</code>、<code>IPC-7093A (2020 EN)</code>、<code>IPC-7095D WAM1 (2019)</code>、<code>IPC-4761</code>、<code>IPC-2615</code>、<code>IPC-6012E</code>、<code>IPC-WHMA-A-620D</code>、<code>IPC-SM-840E</code></div>
-        <div class="ref-item"><div class="cat">本机 omnifex_refs/（24：标准 4 + 教材 10 + 公开文档 9 + 手册 1）</div><code>GB/T 1800.2-2020</code> · <code>IPC-2141A</code> · <code>IPC-2222A CN</code> · <code>IPC-A-600M</code> · <code>Machinery's Handbook 31st</code> · <code>Boothroyd DFMA</code> · <code>Norton Design of Machinery</code> · <code>Pozar Microwave</code> · <code>VDA 4950 v2.0</code> · <code>TI SLUA271C/SLYW038C</code> · <code>USB-Type-C R2.5</code> · <code>SKF 17000/1</code> · <code>MIL-STD-1472H</code> · <code>NASA-STD-8739.4</code> · <code>Alps TACT</code> · <code>ST AN2834</code> · <code>ARM AN298</code> · <code>BARR-C</code> · <code>SPIROL</code></div>
+        <div class="ref-item"><div class="cat">r5 新入库 · standards/（10 份，575 页全量提取/OCR）</div><code>ISO-2768-1-1989_BS-EN-22768-1-1993.pdf</code> · <code>ISO-7045-1994_DIN-EN-ISO-7045.pdf</code><br><code>ISO-4762-2004_DIN-EN-ISO-4762.pdf</code> · <code>EN-ISO-10642-2019.pdf</code> · <code>ISO-14583-2011.pdf</code><br><code>ISO-13715-2017.pdf</code> · <code>ISO-ASTM-52910-2018.pdf</code> · <code>VDA-4955-v4.1-2006-EN-MachineTranslated.pdf</code><br><code>MISRA-C-2023-MathWorks-Supported-Rules-R2026b.pdf</code> · <code>ASME-Y14.5M-1994-GDT-Workbook-Al-Neumann-1995.pdf</code></div>
+        <div class="ref-item"><div class="cat">r5 新入库 · public_docs/{R08,R09,R11,R12,R13}/（11 份，1,285 页）</div><code>R11/ANSI-E1.11-2024-DMX512-A.pdf</code> · <code>R11/ANSI-E1.20-2025-RDM.pdf</code> · <code>R11/MIPI-I3C-Basic-v1.1.1-Public.pdf</code><br><code>R12/ECSS-E-ST-40C-Rev1-2025-04-30.pdf</code><br><code>R13/Parker-O-Ring-Handbook-ORD-5700.pdf</code> · <code>R13/Knowles-AN24-SiSonic-Design-Guide.pdf</code><br><code>R08/Bossard-052 &amp; 079-093 (2025)</code> · <code>R09/JLC-PCB &amp; FA &amp; JLCCNC</code></div>
+        <div class="ref-item"><div class="cat">r4 入库 · p1_report.zip &amp; USB PD R3.3（核销 R05/06/07/09/14）</div><code>books/Henry_Ott_Electromagnetic_Compatibility_Engineering.pdf</code>（~863 页）<br><code>public_docs/TI_SZZA009_PCB_Design_Guidelines_Reduced_EMI.pdf</code> · <code>ADI_MT-101_Decoupling_Techniques.pdf</code><br><code>public_docs/Snap-Fit_Joints_for_Plastics.pdf</code> · <code>JST_Handling_Precautions_Terminals_Connectors.pdf</code><br><code>public_docs/usb_pd_r33/</code>（USB PD R3.3 V1.0 官方包 51 文件）</div>
+        <div class="ref-item"><div class="cat">pcb_support/artifacts/（21+ 份机械/工艺资料）</div><code>R08-R09-20261209/</code>（Bossard 2025 &amp; JLC 5 份 PDF）<br><code>mechanical-references-20261130/</code>（Kaiser/Alro/AA Table 7.7、SKF 轴承维护手册、Bossard 中文/ecosyn-plast、JLC CNC/钣金指南 16+ 份）</div>
+        <div class="ref-item"><div class="cat">外置 SSD · 210份IPC标准合集（210，已核实齐备）</div>外置只读归档卷：<code>Omnifex2 / 210份IPC标准合集/</code><br>含 <code>IPC-2152 (2009 EN)</code>、<code>IPC-2221B (2012 EN)</code>、<code>IPC-7351B(L)</code>、<code>IPC-A-610G/H/HC/J</code>、<code>IPC-7093A (2020 EN)</code>、<code>IPC-7095D WAM1 (2019)</code>、<code>IPC-4761</code>、<code>IPC-2615</code>、<code>IPC-6012E</code>、<code>IPC-WHMA-A-620D</code>、<code>IPC-SM-840E</code></div>
+        <div class="ref-item"><div class="cat">本机历史基准 omnifex_refs/（24：标准 4 + 教材 10 + 公开文档 9 + 手册 1）</div><code>GB/T 1800.2-2020</code> · <code>IPC-2141A</code> · <code>IPC-2222A CN</code> · <code>IPC-A-600M</code> · <code>Machinery's Handbook 31st</code> · <code>Boothroyd DFMA</code> · <code>Norton Design of Machinery</code> · <code>Pozar Microwave</code> · <code>VDA 4950 v2.0</code> · <code>TI SLUA271C/SLYW038C</code> · <code>USB-Type-C R2.5</code> · <code>SKF 17000/1</code> · <code>MIL-STD-1472H</code> · <code>NASA-STD-8739.4</code> · <code>Alps TACT</code> · <code>ST AN2834</code> · <code>ARM AN298</code> · <code>BARR-C</code> · <code>SPIROL</code></div>
       </div>
     </details>
   </section>
@@ -359,16 +379,17 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   <section id="changelog">
     <h2><span class="badge mute">更新日志</span>增量记录</h2>
     <ul class="log-list">
-      <li><span class="dt">2026-12-09 r4</span><strong>核销 <code>p1_report.zip</code>（5 份 PDF）与 <code>USB_PD_R3.3_V1.0.zip</code>（51 文件）</strong>：已全部归档至 <code>~/.local/share/omnifex_refs/{books,public_docs}/</code> 并验明可读，一次性核销 <strong>5 项 P1</strong>（原 <code>R05</code> USB PD R3.3、<code>R06</code> Henry Ott EMC Engineering、<code>R07</code> TI SZZA009 + ADI MT-101、<code>R09</code> Snap-Fit Joints for Plastics、<code>R14</code> JST Handling Precautions）；保持原编号不变避免对照漂移，当前净待补降至 <strong>9 项（P0: 4 / P1: 5）</strong>，全盘核销资料升至 310+ 份。</li>
-      <li><span class="dt">2026-12-09 r3</span><strong>核销今日新到位 Bossard &amp; 嘉立创 5 份 PDF + 合并 Wave 1 实测新缺口</strong>：核验 <code>~/code/pcb_support/artifacts/R08-R09-20261209/</code> 与 <code>mechanical-references-20261130/</code>，将原 R08（Bossard 螺纹/塑料凸台）与 R09（嘉立创最新 PCB/钣金工艺）核销入库；同时合入 Wave 1 五路实测新增的 6 项真实缺口（P0 新增 <code>ISO/ASTM 52910</code>；P1 新增 <code>IEC 62368/62109+FSAE</code>、<code>ISO 2768/7045</code>、<code>ANSI E1.11/MIPI I3C</code>、<code>ECSS-E-ST-40C</code>、<code>Parker O-Ring/Knowles AN24</code>），当前净待补 <strong>14 项（P0: 4 / P1: 10）</strong>。</li>
+      <li><span class="dt">2026-12-09 r5</span><strong>全量入库并视觉校准 <code>requirement.zip</code>（10 份标准，575 页）+ <code>public_docs/</code>（11 份官方/原厂 PDF，1,285 页）</strong>：全部 21 份 PDF / 1,860 页完成无损验真、Apple Vision OCR / 矢量提取（0 错误）与核心工程表高清 PNG 逐格人工核对（修复 EN ISO 10642 15+ 处、ISO 7045/4762/14583 各 3–4 处 OCR 错漏），结构化入库 <code>verified_standards_tables_20261209.json</code>。一次性结项 <strong>6 项</strong>（<code>R01</code> VDA 4955 v4.1、<code>R04</code> ISO/ASTM 52910:2018、<code>R10</code> ISO 2768-1/7045/14583/10642 + Y14.5M-1994 教材、<code>R11</code> ANSI E1.11/E1.20 + MIPI I3C Basic v1.1.1、<code>R12</code> ECSS-E-ST-40C Rev.1、<code>R13</code> Parker ORD-5700 + Knowles AN24），并将 <code>R02</code> 降为 P1 尾项（<code>DIN 974-1</code>）、<code>R03</code> 标明已补 MathWorks 规则目录仍留 P0，当前净待补由 9 项压降至 <strong>3 项（P0: 1 / P1: 2）</strong>。</li>
+      <li><span class="dt">2026-12-09 r4</span><strong>核销 <code>p1_report.zip</code>（5 份 PDF）与 <code>USB_PD_R3.3_V1.0.zip</code>（51 文件）</strong>：归档至 <code>omnifex_refs/{books,public_docs}/</code>，一次性核销 5 项 P1（<code>R05/06/07/09/14</code>），净待补降至 9 项（P0: 4 / P1: 5）。</li>
+      <li><span class="dt">2026-12-09 r3</span><strong>核销 Bossard &amp; 嘉立创 5 份 PDF + 合并 Wave 1 实测新缺口</strong>：核销原 R08/R09 并合入 6 项新缺口，净待补 14 项（P0: 4 / P1: 10）。</li>
       <li><span class="dt">2026-12-09 r2</span><strong>修正核销 5 项 IPC</strong>：复查外置 SSD <code>210份IPC标准合集</code>，核销 <code>IPC-2152 / 2221B / 7351B / A-610G-J / 7093A / 7095D</code>。</li>
       <li><span class="dt">2026-12-09 r1</span><strong>建页 v1.0</strong>：合并 11-30 / 12-04 缺口清单与本轮历史品味扩充需求。</li>
     </ul>
   </section>
 
   <footer>
-    <div>Omnifex Requirement Report · 仓库副本 <code>docs/requirement_report_20261209.html</code></div>
-    <div><a href="../">返回 Omnifex 首页</a> · <a href="../neon-audit-20261208/">12-08 Neon 复盘看板</a></div>
+    <div>Omnifex Requirement Report r5 · 仓库副本 <code>docs/requirement_report_20261209.html</code></div>
+    <div><a href="../">返回 Omnifex 首页</a> · <a href="../neon-audit-20261208/">12-08 Neon 复盘看板</a> · <a href="../pipeline-dashboard-20261209/">12-09 流水线总控台</a></div>
   </footer>
 </div>
 
