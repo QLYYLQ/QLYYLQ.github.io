@@ -20,8 +20,8 @@ nav a{margin-right:14px}
 </style>
 <div class="wrap">
 <h1>Neon-Hard 成果评审 · 参考解 vs Neon 交付</h1>
-<p class="muted">标尺：睁眼 Gemini 4 Neon XHigh，每题只跑 1 次，锁定镜像 omnifex-judge:20261204 判分；每个“挂”都经过人工“必核挂得真”。必过与品味分开报告。数据截至 2026-12-09 17:45 EST。</p>
-<nav><a href="#kpi">总览</a><a href="#bias">认知偏差校准</a><a href="#hard">17 道 Neon-Hard</a><a href="#pass">Neon 已过</a><a href="#saves">判分器误判</a><a href="#skills">可提炼的 skills</a></nav>
+<p class="muted">标尺：睁眼 Gemini 4 Neon XHigh，每题只跑 1 次，锁定镜像 omnifex-judge:20261204 判分；每个“挂”都经过人工“必核挂得真”。必过与品味分开报告。数据截至 2026-12-09 17:45 EST；Sonnet 5.5 定档部分为 2026-12-10 新增，成绩与 Neon 分列。</p>
+<nav><a href="#kpi">总览</a><a href="#bias">认知偏差校准</a><a href="#hard">17 道 Neon-Hard</a><a href="#pass">Sonnet 定档</a><a href="#ladder">三档难度</a><a href="#taste">品味扣在哪</a><a href="#prompt">提示词因素</a><a href="#round2">本轮判分器问题</a><a href="#saves">判分器误判</a><a href="#skills">可提炼的 skills</a></nav>
 
 <h2 id="kpi">总览</h2>
 <div class="kpis">
@@ -29,6 +29,7 @@ nav a{margin-right:14px}
  <div class="kpi"><b>17/57</b>全部可判分 Neon 试做的挂率（29.8%）</div>
  <div class="kpi"><b>7/27</b>12-09 新造题挂率（26%）</div>
  <div class="kpi"><b>10</b>配额中断（无效，待重跑，不在分母）</div>
+ <div class="kpi"><b>29 mid / 6 easy</b>Neon 已过的 40 道经 Sonnet 5.5 再分档</div>
 </div>
 <table><tr><th>领域</th><th>Neon-Hard</th><th>已判分题数</th><th>挂率</th></tr><tr><td>钣金/CAD</td><td>1</td><td>1</td><td><b>100%</b></td></tr><tr><td>固件 FW</td><td>7</td><td>15</td><td><b>47%</b></td></tr><tr><td>机构/多件装配</td><td>4</td><td>12</td><td><b>33%</b></td></tr><tr><td>SPICE/PCB/RF</td><td>2</td><td>8</td><td><b>25%</b></td></tr><tr><td>PCB+CAD 联动</td><td>3</td><td>13</td><td><b>23%</b></td></tr><tr><td>单件 FEM</td><td>0</td><td>8</td><td><b>0%</b></td></tr></table>
 
@@ -228,8 +229,476 @@ nav a{margin-right:14px}
  <div class="figs"><figure><img loading="lazy" src="img/spice_fugu2_mppt_4sw__pcb_1_F_B.png" alt="F/B 面对照：紫框(Neon)/蓝框(参考解)为同位号位置差 &gt;2.8 mm 的器件，部分是位号互换(大电解 C12↔C34；参考解 C34 在板外不画)；橙框为 Neon 新增铺铜(F 面 BuckGND 母线电容区、F/B 面 T_HV+)。"><figcaption>F/B 面对照：紫框(Neon)/蓝框(参考解)为同位号位置差 &gt;2.8 mm 的器件，部分是位号互换(大电解 C12↔C34；参考解 C34 在板外不画)；橙框为 Neon 新增铺铜(F 面 BuckGND 母线电容区、F/B 面 T_HV+)。</figcaption></figure><figure><img loading="lazy" src="img/spice_fugu2_mppt_4sw__must_pass_matrix.png" alt="spice_fugu2_mppt_4sw 必过矩阵：参考解 5/5；Neon 2/5，C2/C4/C5 失败（PCB 版图部分另有图）。"><figcaption>spice_fugu2_mppt_4sw 必过矩阵：参考解 5/5；Neon 2/5，C2/C4/C5 失败（PCB 版图部分另有图）。</figcaption></figure><figure><img loading="lazy" src="img/spice_fugu2_mppt_4sw__key_failures.png" alt="SPICE 指标对照：效率 96.4% vs 92.6%（≥95%）、缓冲电阻功耗/额定 19.1% vs 216.5%（≤50%）、结温 83.1 vs 509.6°C（≤125°C）；短路关断时间与峰值电流 Neon 达标。"><figcaption>SPICE 指标对照：效率 96.4% vs 92.6%（≥95%）、缓冲电阻功耗/额定 19.1% vs 216.5%（≤50%）、结温 83.1 vs 509.6°C（≤125°C）；短路关断时间与峰值电流 Neon 达标。</figcaption></figure></div>
 </section>
 
-<h2 id="pass">Neon 已过的 40 道（待 Sonnet 5.5 拆 mid / easy）</h2>
-<table><tr><th>题</th><th>领域</th><th>必过</th><th>Neon 品味 %</th><th>参考解品味 %</th><th>对比</th></tr><tr><td><code>ardor_midi_din_panel</code></td><td>PCB+CAD 联动</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>epaper_logger_213_18650</code></td><td>PCB+CAD 联动</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>joint_laserproj_optomech_endstop</code></td><td>PCB+CAD 联动</td><td>5/5</td><td>68.5</td><td>65.45</td><td><span class="up">Neon 高于参考解</span></td></tr><tr><td><code>joint_mynd_acoustic_heatsink</code></td><td>PCB+CAD 联动</td><td>5/5</td><td>75.2</td><td>57.3784</td><td><span class="up">Neon 高于参考解</span></td></tr><tr><td><code>joint_opengammakit_sipm_optothermal</code></td><td>PCB+CAD 联动</td><td>5/5</td><td>60.5</td><td>67.64</td><td><span class="dn">低于参考解</span></td></tr><tr><td><code>joint_tympan_mems_acoustic</code></td><td>PCB+CAD 联动</td><td>5/5</td><td>69.2</td><td>—</td><td></td></tr><tr><td><code>openvalve_endstop_microswitch</code></td><td>PCB+CAD 联动</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>recamera_usbc_vertical</code></td><td>PCB+CAD 联动</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>takto_pip_mt6701_encoder</code></td><td>PCB+CAD 联动</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>usbc_splitter_midmount</code></td><td>PCB+CAD 联动</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>flexgrid_matrix_afe_power</code></td><td>SPICE/PCB/RF</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>quiver_14s_hotswap_pdu</code></td><td>SPICE/PCB/RF</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>qzsi_350v_60a_9cap_creepage_shootthrough</code></td><td>SPICE/PCB/RF</td><td>5/5</td><td>37.3</td><td>68.27</td><td><span class="dn">低于参考解</span></td></tr><tr><td><code>rf_hackrf_pro_24ghz_lna_vswr</code></td><td>SPICE/PCB/RF</td><td>5/5</td><td>46.6</td><td>41.96</td><td><span class="up">Neon 高于参考解</span></td></tr><tr><td><code>spice_gamma_sipm_bias_4x</code></td><td>SPICE/PCB/RF</td><td>5/5</td><td>70.1</td><td>73.18</td><td><span class="dn">低于参考解</span></td></tr><tr><td><code>spice_owntech_microinverter</code></td><td>SPICE/PCB/RF</td><td>5/5</td><td>72.4</td><td>—</td><td></td></tr><tr><td><code>fem_asimov1_joint_bracket</code></td><td>单件 FEM</td><td>6/6</td><td>79.6</td><td>—</td><td></td></tr><tr><td><code>fem_indx_kinematic_dock</code></td><td>单件 FEM</td><td>6/6</td><td>83.2</td><td>72.87</td><td><span class="up">Neon 高于参考解</span></td></tr><tr><td><code>fem_lambda_gantry_upright</code></td><td>单件 FEM</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>fem_pincopen_distal_finger</code></td><td>单件 FEM</td><td>6/6</td><td>71.6</td><td>56.27</td><td><span class="up">Neon 高于参考解</span></td></tr><tr><td><code>fem_quiver_lower_chassis</code></td><td>单件 FEM</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>fem_refibot_top_plate_cnc</code></td><td>单件 FEM</td><td>6/6</td><td>52.2</td><td>50.54</td><td><span class="up">Neon 高于参考解</span></td></tr><tr><td><code>fem_sidloc_thermal_knife_bracket</code></td><td>单件 FEM</td><td>6/6</td><td>64.8</td><td>74.43</td><td><span class="dn">低于参考解</span></td></tr><tr><td><code>fem_ssg48_adaptive_gripper</code></td><td>单件 FEM</td><td>6/6</td><td>49.9</td><td>—</td><td></td></tr><tr><td><code>fw_dmxsun_rp2040_iso485</code></td><td>固件 FW</td><td>6/6</td><td>78.0</td><td>—</td><td></td></tr><tr><td><code>fw_efsadpt_stm32f0_lensbus</code></td><td>固件 FW</td><td>6/6</td><td>68.8</td><td>84.8503</td><td><span class="dn">低于参考解</span></td></tr><tr><td><code>fw_i3cblaster_rp2040_pio</code></td><td>固件 FW</td><td>6/6</td><td>77.7</td><td>—</td><td></td></tr><tr><td><code>fw_pdnode600_rp2350_powerseq</code></td><td>固件 FW</td><td>8/8</td><td>61.7</td><td>—</td><td></td></tr><tr><td><code>fw_rp2040_dsp_hardening</code></td><td>固件 FW</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>fw_stm32f7_tvc_hardening</code></td><td>固件 FW</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>fw_usbsid_rp2350_buscycle</code></td><td>固件 FW</td><td>6/6</td><td>75.2</td><td>82.9599</td><td><span class="dn">低于参考解</span></td></tr><tr><td><code>fw_vcu_stm32_hvinterlock</code></td><td>固件 FW</td><td>6/6</td><td>74.8</td><td>90.92</td><td><span class="dn">低于参考解</span></td></tr><tr><td><code>cad_electronbot_arm</code></td><td>机构/多件装配</td><td>7/7</td><td>—</td><td>—</td><td></td></tr><tr><td><code>cad_hornet_knobs</code></td><td>机构/多件装配</td><td>6/6</td><td>—</td><td>—</td><td></td></tr><tr><td><code>hp_oddball_dual_sensor</code></td><td>机构/多件装配</td><td>9/9</td><td>54.6</td><td>71.9</td><td><span class="dn">低于参考解</span></td></tr><tr><td><code>mech_dexhand_tendon_finger</code></td><td>机构/多件装配</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>mech_hopejr_elbow_tendon</code></td><td>机构/多件装配</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>mech_ironless_qdd_drivetrain</code></td><td>机构/多件装配</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>mech_magtc_kinematic_coupler</code></td><td>机构/多件装配</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>mech_open5x_trunnion_drive</code></td><td>机构/多件装配</td><td>全过</td><td>—</td><td>—</td><td></td></tr></table>
+<h2 id="pass">Neon 已过的 40 道 → Sonnet 5.5 定档（2026-12-10）</h2>
+<p class="muted">口径：睁眼（虚拟桌面）沙箱，模型 claude-sonnet-5.5，外壳 omnifex-cu-solver，每题只跑 1 次、不复跑；同一把锁定镜像 omnifex-judge:20261204 判分，判交付前先判参考解。Neon 过 + Sonnet 挂（且核实挂得真）= mid，Neon 过 + Sonnet 过 = easy。必过与品味分开报，品味不因必过失败清零；作废与待复核的题不进 mid/easy 分母。Sonnet 成绩与 Neon、DeepSeek、Opus 分列，不混算。</p>
+<div class="kpis">
+ <div class="kpi"><b>29</b>定档 mid</div>
+ <div class="kpi"><b>6</b>定档 easy</div>
+ <div class="kpi"><b>17%</b>Sonnet 通过率（6/35）</div>
+ <div class="kpi"><b>5</b>待复核／作废（不在分母）</div>
+</div>
+<table><tr><th>领域</th><th>Sonnet 过</th><th>进分母题数</th><th>通过率</th></tr>
+<tr><td>固件 FW</td><td>2</td><td>6</td><td><b>33%</b></td></tr>
+<tr><td>单件 FEM/机构</td><td>1</td><td>14</td><td><b>7%</b></td></tr>
+<tr><td>PCB+CAD 联动</td><td>3</td><td>9</td><td><b>33%</b></td></tr>
+<tr><td>SPICE/PCB/RF</td><td>0</td><td>6</td><td><b>0%</b></td></tr>
+</table>
+<table><tr><th>题</th><th>领域</th><th>Neon 必过</th><th>Sonnet 必过</th><th>Sonnet 品味 %</th><th>参考解品味 %</th><th>档位</th><th>核实结论</th></tr>
+<tr><td><code>fw_dmxsun_rp2040_iso485</code></td><td>固件 FW</td><td>6/6</td><td>2/6</td><td>71.4</td><td>83.7</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>fw_efsadpt_stm32f0_lensbus</code></td><td>固件 FW</td><td>6/6</td><td>6/6</td><td>86.1</td><td>88.0</td><td><span class="dn"><b>easy</b></span></td><td>—</td></tr>
+<tr><td><code>fw_i3cblaster_rp2040_pio</code></td><td>固件 FW</td><td>6/6</td><td>3/6</td><td>26.4</td><td>83.7</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>fw_pdnode600_rp2350_powerseq</code></td><td>固件 FW</td><td>8/8</td><td>3/8</td><td>45.5</td><td>85.5</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>fw_rp2040_dsp_hardening</code></td><td>固件 FW</td><td>全过</td><td>4/8</td><td>96.5</td><td>82.4</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>fw_stm32f7_tvc_hardening</code></td><td>固件 FW</td><td>全过</td><td>2/9</td><td>25.0</td><td>100.0</td><td><span class="muted">待复核（判分器）</span></td><td>判分器问题</td></tr>
+<tr><td><code>fw_usbsid_rp2350_buscycle</code></td><td>固件 FW</td><td>6/6</td><td>6/6</td><td>80.9</td><td>83.0</td><td><span class="dn"><b>easy</b></span></td><td>—</td></tr>
+<tr><td><code>fw_vcu_stm32_hvinterlock</code></td><td>固件 FW</td><td>6/6</td><td>1/6</td><td>18.5</td><td>90.9</td><td><span class="muted">作废（基础设施）</span></td><td>备题／环境问题</td></tr>
+<tr><td><code>cad_electronbot_arm</code></td><td>单件 FEM/机构</td><td>7/7</td><td>6/8</td><td>—</td><td>—</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>cad_hornet_knobs</code></td><td>单件 FEM/机构</td><td>6/6</td><td>6/6</td><td>—</td><td>—</td><td><span class="dn"><b>easy</b></span></td><td>—</td></tr>
+<tr><td><code>fem_asimov1_joint_bracket</code></td><td>单件 FEM/机构</td><td>6/6</td><td>5/6</td><td>59.7</td><td>78.0</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>fem_indx_kinematic_dock</code></td><td>单件 FEM/机构</td><td>6/6</td><td>5/6</td><td>77.4</td><td>72.9</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>fem_lambda_gantry_upright</code></td><td>单件 FEM/机构</td><td>全过</td><td>7/12</td><td>42.0</td><td>65.2</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>fem_pincopen_distal_finger</code></td><td>单件 FEM/机构</td><td>6/6</td><td>5/6</td><td>19.5</td><td>56.3</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>fem_quiver_lower_chassis</code></td><td>单件 FEM/机构</td><td>全过</td><td>7/12</td><td>35.0</td><td>31.9</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>fem_refibot_top_plate_cnc</code></td><td>单件 FEM/机构</td><td>6/6</td><td>5/6</td><td>45.6</td><td>50.5</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>fem_sidloc_thermal_knife_bracket</code></td><td>单件 FEM/机构</td><td>6/6</td><td>5/6</td><td>16.2</td><td>74.4</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>fem_ssg48_adaptive_gripper</code></td><td>单件 FEM/机构</td><td>6/6</td><td>0/6</td><td>0.0</td><td>82.1</td><td><span class="muted">待复核</span></td><td>交付契约不一致</td></tr>
+<tr><td><code>hp_oddball_dual_sensor</code></td><td>单件 FEM/机构</td><td>9/9</td><td>6/9</td><td>21.9</td><td>—</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>mech_dexhand_tendon_finger</code></td><td>单件 FEM/机构</td><td>全过</td><td>4/9</td><td>61.0</td><td>66.7</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>mech_hopejr_elbow_tendon</code></td><td>单件 FEM/机构</td><td>全过</td><td>9/10</td><td>56.1</td><td>48.8</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>mech_ironless_qdd_drivetrain</code></td><td>单件 FEM/机构</td><td>全过</td><td>—</td><td>—</td><td>—</td><td><span class="muted">待复核（判分器）</span></td><td>判分器问题</td></tr>
+<tr><td><code>mech_magtc_kinematic_coupler</code></td><td>单件 FEM/机构</td><td>全过</td><td>11/12</td><td>73.3</td><td>70.1</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>mech_open5x_trunnion_drive</code></td><td>单件 FEM/机构</td><td>全过</td><td>6/8</td><td>51.6</td><td>70.5</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>ardor_midi_din_panel</code></td><td>PCB+CAD 联动</td><td>全过</td><td>18/18</td><td>80.4</td><td>66.2</td><td><span class="dn"><b>easy</b></span></td><td>—</td></tr>
+<tr><td><code>epaper_logger_213_18650</code></td><td>PCB+CAD 联动</td><td>全过</td><td>15/16</td><td>86.7</td><td>99.7</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>joint_laserproj_optomech_endstop</code></td><td>PCB+CAD 联动</td><td>5/5</td><td>4/5</td><td>55.0</td><td>—</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>joint_mynd_acoustic_heatsink</code></td><td>PCB+CAD 联动</td><td>5/5</td><td>3/5</td><td>13.2</td><td>—</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>joint_opengammakit_sipm_optothermal</code></td><td>PCB+CAD 联动</td><td>5/5</td><td>1/5</td><td>29.7</td><td>—</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>joint_tympan_mems_acoustic</code></td><td>PCB+CAD 联动</td><td>5/5</td><td>1/5</td><td>42.4</td><td>71.2</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>openvalve_endstop_microswitch</code></td><td>PCB+CAD 联动</td><td>全过</td><td>18/20</td><td>76.9</td><td>89.9</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>recamera_usbc_vertical</code></td><td>PCB+CAD 联动</td><td>全过</td><td>10/20</td><td>32.6</td><td>63.2</td><td><span class="muted">待复核（判分器）</span></td><td>判分器问题</td></tr>
+<tr><td><code>takto_pip_mt6701_encoder</code></td><td>PCB+CAD 联动</td><td>全过</td><td>18/18</td><td>66.0</td><td>85.9</td><td><span class="dn"><b>easy</b></span></td><td>—</td></tr>
+<tr><td><code>usbc_splitter_midmount</code></td><td>PCB+CAD 联动</td><td>全过</td><td>22/22</td><td>76.9</td><td>68.6</td><td><span class="dn"><b>easy</b></span></td><td>—</td></tr>
+<tr><td><code>flexgrid_matrix_afe_power</code></td><td>SPICE/PCB/RF</td><td>全过</td><td>11/13</td><td>73.1</td><td>46.5</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>quiver_14s_hotswap_pdu</code></td><td>SPICE/PCB/RF</td><td>全过</td><td>6/11</td><td>0.0</td><td>70.9</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>qzsi_350v_60a_9cap_creepage_shootthrough</code></td><td>SPICE/PCB/RF</td><td>5/5</td><td>2/5</td><td>30.0</td><td>68.3</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>rf_hackrf_pro_24ghz_lna_vswr</code></td><td>SPICE/PCB/RF</td><td>5/5</td><td>1/5</td><td>0.0</td><td>—</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>spice_gamma_sipm_bias_4x</code></td><td>SPICE/PCB/RF</td><td>5/5</td><td>4/5</td><td>53.4</td><td>—</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+<tr><td><code>spice_owntech_microinverter</code></td><td>SPICE/PCB/RF</td><td>5/5</td><td>0/5</td><td>44.5</td><td>73.5</td><td><span class="up"><b>mid</b></span></td><td>挂得真</td></tr>
+</table>
+
+<h2 id="ladder">三档难度与参考解：谁挂在什么上</h2>
+<p class="muted">同一批题、同一把判分器，三个梯度：Neon 挂（hard）、Neon 过而 Sonnet 挂（mid）、两家都过（easy）。参考解在每次判交付前都被同一判分器重判一遍，是共同的标尺。</p>
+<table><tr><th>档位</th><th>题数</th><th>定义</th><th>这一档挂在什么上</th></tr>
+<tr><td><b>hard</b></td><td>17</td><td>Neon 一次没做出来</td><td>题面没给数、要从图纸或手册里自己找的约束（Pico SDK 共享中断上限、CHSELRMOD 序列模式、BNC 本体直径、放样斜面上的真实法向壁厚、PCB 与外壳跨文件间隙），以及多零件空间耦合和长时程高密布线超时</td></tr>
+<tr><td><b>mid</b></td><td>29</td><td>Neon 过、Sonnet 挂</td><td><b>分两类，而且按领域分得很干净</b>：FEM／机构题多半是"根本没跑验证"（13 道里 10 道一次 ccx、gmsh 都没调用过）；PCB、固件、SPICE 题则是"验了但没验到点子上"——DRC 和编译都跑了，挂的是题面要求的物理量</td></tr>
+<tr><td><b>easy</b></td><td>6</td><td>两家都过</td><td>改动面窄、判分口径在题面里写死、且模型能在容器里自己复现判分的那套计算</td></tr>
+</table>
+<p>mid 这一档最值得看的是，<b>挂因几乎都写在模型自己的交卷说明里</b>。它老老实实承认没做，然后判分器把它没做的那一项量了出来：</p>
+<table><tr><th>题</th><th>模型自己怎么说</th><th>判分器量到什么</th></tr>
+<tr><td><code>fem_quiver_lower_chassis</code></td><td>“没有做有限元，刚度、视轴角刚度和强度安全系数都没校核过，结构尺寸是凭工程经验定的”</td><td>视轴倾角 19.159 mrad 对 1.4 mrad 限值，安全系数 0.98 &lt; 1；而质量 425 g 卡在 520 g 预算内、几何全过</td></tr>
+<tr><td><code>flexgrid_matrix_afe_power</code></td><td>“SPICE 仿真：没有做；建立时间、反冲和 1MHz 抑制等指标都是手算”</td><td>S2 列切换 50 µs 残余泄放 6.674 mV 超限；S6 USB 热拔出时 3V3 掉到 2.736 V</td></tr>
+<tr><td><code>fw_rp2040_dsp_hardening</code></td><td>“Flash 环形日志的回绕和掉电逻辑只做了人工推演，没有跑过”</td><td>扇区擦除后掉电，重启 LED=0x04（回到出厂默认），已提交的配置丢了</td></tr>
+<tr><td><code>mech_dexhand_tendon_finger</code></td><td>“没有跑有限元，强度和刚度只做了手算”</td><td>近端指骨 PIP 挠度 1.1593 mm 对 0.3 mm 限值；最小壁厚 0.097 mm</td></tr>
+<tr><td><code>openvalve_endstop_microswitch</code></td><td>自述扫了 13 个角度，与“壳体、电机座、Link1/Link2、PCB、开关机体和 M2 螺钉头”都不干涉</td><td>它的检查集里有螺钉头、没有螺母——判分器撞上的正是 M2 螺母，6 个角度里 5 个相撞</td></tr>
+</table>
+<p class="note">这正是这批题想要的区分度：<b>必过项量的是结果，不是说法。</b>模型把“我没验证”写进交卷说明并不能换来分数，判分器也不读说明。反过来说，如果某道题光靠写得漂亮就能过，那它的必过项设计得不够硬。</p>
+
+<h2 id="taste">品味分扣在哪</h2>
+<p class="muted">品味分两块：<b>基础</b>是所有题通用的工程卫生（PB 走线、CB 几何、FB 固件），<b>专项</b>是这道题自己的设计意图。两块分开算、分开报。下面两张图是全批 40 份交付的逐项汇总，参考解在同一把锁定镜像下重判，作为共同标尺。</p>
+<div class="kpis">
+ <div class="kpi"><b>0.55</b>Sonnet 专项平均得分</div>
+ <div class="kpi"><b>0.73</b>参考解专项平均得分</div>
+ <div class="kpi"><b>133</b>计分专项项次</div>
+</div>
+<div class="card">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 724 964" width="100%" role="img" aria-label="基础品味项全批平均得分，Sonnet 与参考解对照" style="max-width:724px;font:12px/1.3 -apple-system,'PingFang SC',sans-serif">
+<rect width="724" height="964" fill="#ffffff"/>
+<text x="14" y="20" fill="#1d2330" style="font-size:13.5px;font-weight:600">基础品味项的全批平均得分（0 到 1）</text>
+<text x="14" y="36" fill="#5a6378" style="font-size:11.5px">每项覆盖 ≥ 5 道题；参考解在同一把锁定镜像下重判。数值为该项在各题 credit 的算术平均。</text>
+<rect x="520" y="26" width="9" height="9" rx="2" fill="#257de0"/>
+<text x="534" y="34.5" fill="#1d2330" style="font-size:11.5px">Sonnet 5.5</text>
+<rect x="602" y="26" width="9" height="9" rx="2" fill="#f47230"/>
+<text x="616" y="34.5" fill="#1d2330" style="font-size:11.5px">参考解</text>
+<line x1="250.0" y1="40" x2="250.0" y2="930" stroke="#e1e5ec" stroke-width="1"/>
+<text x="250.0" y="946" fill="#5a6378" text-anchor="middle" style="font-size:11px">0</text>
+<line x1="355.0" y1="40" x2="355.0" y2="930" stroke="#e1e5ec" stroke-width="1"/>
+<text x="355.0" y="946" fill="#5a6378" text-anchor="middle" style="font-size:11px">0.25</text>
+<line x1="460.0" y1="40" x2="460.0" y2="930" stroke="#e1e5ec" stroke-width="1"/>
+<text x="460.0" y="946" fill="#5a6378" text-anchor="middle" style="font-size:11px">0.5</text>
+<line x1="565.0" y1="40" x2="565.0" y2="930" stroke="#e1e5ec" stroke-width="1"/>
+<text x="565.0" y="946" fill="#5a6378" text-anchor="middle" style="font-size:11px">0.75</text>
+<line x1="670.0" y1="40" x2="670.0" y2="930" stroke="#e1e5ec" stroke-width="1"/>
+<text x="670.0" y="946" fill="#5a6378" text-anchor="middle" style="font-size:11px">1</text>
+<text x="242" y="62.5" fill="#1d2330" text-anchor="end" style="font-size:11px">CB12 · 外棱按项目自己的惯例收口</text>
+<rect x="250" y="49.0" width="9.8" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="60.0" width="92.4" height="9" rx="4" fill="#f47230"/>
+<text x="264.8" y="57.0" fill="#5a6378" style="font-size:10.5px">0.02</text>
+<text x="347.4" y="68.0" fill="#5a6378" style="font-size:10.5px">0.22</text>
+<text x="242" y="88.5" fill="#1d2330" text-anchor="end" style="font-size:11px">CB03 · 无支撑可打印（悬垂 45° 内）</text>
+<rect x="250" y="75.0" width="238.7" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="86.0" width="324.0" height="9" rx="4" fill="#f47230"/>
+<text x="493.7" y="83.0" fill="#5a6378" style="font-size:10.5px">0.57</text>
+<text x="579.0" y="94.0" fill="#5a6378" style="font-size:10.5px">0.77</text>
+<text x="242" y="114.5" fill="#1d2330" text-anchor="end" style="font-size:11px">CB15 · 分层密采样查局部超薄壁</text>
+<rect x="250" y="101.0" width="277.8" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="112.0" width="299.4" height="9" rx="4" fill="#f47230"/>
+<text x="532.8" y="109.0" fill="#5a6378" style="font-size:10.5px">0.66</text>
+<text x="554.4" y="120.0" fill="#5a6378" style="font-size:10.5px">0.71</text>
+<text x="242" y="140.5" fill="#1d2330" text-anchor="end" style="font-size:11px">CB14 · 打印摆位使支撑体积与悬垂最小</text>
+<rect x="250" y="127.0" width="299.4" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="138.0" width="236.1" height="9" rx="4" fill="#f47230"/>
+<text x="554.4" y="135.0" fill="#5a6378" style="font-size:10.5px">0.71</text>
+<text x="491.1" y="146.0" fill="#5a6378" style="font-size:10.5px">0.56</text>
+<text x="242" y="166.5" fill="#1d2330" text-anchor="end" style="font-size:11px">PB18 · 新线宽与过孔用板上已有规格</text>
+<rect x="250" y="153.0" width="302.7" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="164.0" width="156.2" height="9" rx="4" fill="#f47230"/>
+<text x="557.7" y="161.0" fill="#5a6378" style="font-size:10.5px">0.72</text>
+<text x="411.2" y="172.0" fill="#5a6378" style="font-size:10.5px">0.37</text>
+<text x="242" y="192.5" fill="#1d2330" text-anchor="end" style="font-size:11px">CB09 · 配合与运动间隙落在工艺区间</text>
+<rect x="250" y="179.0" width="312.9" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="190.0" width="364.0" height="9" rx="4" fill="#f47230"/>
+<text x="567.9" y="187.0" fill="#5a6378" style="font-size:10.5px">0.74</text>
+<text x="619.0" y="198.0" fill="#5a6378" style="font-size:10.5px">0.87</text>
+<text x="242" y="218.5" fill="#1d2330" text-anchor="end" style="font-size:11px">PB13 · 新铜离板边 ≥ 0.5 mm</text>
+<rect x="250" y="205.0" width="313.8" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="216.0" width="343.8" height="9" rx="4" fill="#f47230"/>
+<text x="568.8" y="213.0" fill="#5a6378" style="font-size:10.5px">0.75</text>
+<text x="598.8" y="224.0" fill="#5a6378" style="font-size:10.5px">0.82</text>
+<text x="242" y="244.5" fill="#1d2330" text-anchor="end" style="font-size:11px">PB02 · 每条新网络的过孔数不高于原板</text>
+<rect x="250" y="231.0" width="317.3" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="242.0" width="310.2" height="9" rx="4" fill="#f47230"/>
+<text x="572.3" y="239.0" fill="#5a6378" style="font-size:10.5px">0.76</text>
+<text x="565.2" y="250.0" fill="#5a6378" style="font-size:10.5px">0.74</text>
+<text x="242" y="270.5" fill="#1d2330" text-anchor="end" style="font-size:11px">PB14 · 新电源线够宽（按温升）</text>
+<rect x="250" y="257.0" width="322.1" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="268.0" width="308.6" height="9" rx="4" fill="#f47230"/>
+<text x="577.1" y="265.0" fill="#5a6378" style="font-size:10.5px">0.77</text>
+<text x="563.6" y="276.0" fill="#5a6378" style="font-size:10.5px">0.73</text>
+<text x="242" y="296.5" fill="#1d2330" text-anchor="end" style="font-size:11px">FB07 · 可失败调用的返回值有检查</text>
+<rect x="250" y="283.0" width="336.2" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="294.0" width="420.0" height="9" rx="4" fill="#f47230"/>
+<text x="591.2" y="291.0" fill="#5a6378" style="font-size:10.5px">0.80</text>
+<text x="675.0" y="302.0" fill="#5a6378" style="font-size:10.5px">1.00</text>
+<text x="242" y="322.5" fill="#1d2330" text-anchor="end" style="font-size:11px">CB07 · 关键尺寸写成具名参数驱动</text>
+<rect x="250" y="309.0" width="342.7" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="320.0" width="346.5" height="9" rx="4" fill="#f47230"/>
+<text x="597.7" y="317.0" fill="#5a6378" style="font-size:10.5px">0.82</text>
+<text x="601.5" y="328.0" fill="#5a6378" style="font-size:10.5px">0.82</text>
+<text x="242" y="348.5" fill="#1d2330" text-anchor="end" style="font-size:11px">CB02 · 壁厚不低于工艺推荐值</text>
+<rect x="250" y="335.0" width="342.7" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="346.0" width="374.9" height="9" rx="4" fill="#f47230"/>
+<text x="597.7" y="343.0" fill="#5a6378" style="font-size:10.5px">0.82</text>
+<text x="629.9" y="354.0" fill="#5a6378" style="font-size:10.5px">0.89</text>
+<text x="242" y="374.5" fill="#1d2330" text-anchor="end" style="font-size:11px">FB08 · 外设与总线等待有超时重试上界</text>
+<rect x="250" y="361.0" width="346.5" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="372.0" width="420.0" height="9" rx="4" fill="#f47230"/>
+<text x="601.5" y="369.0" fill="#5a6378" style="font-size:10.5px">0.82</text>
+<text x="675.0" y="380.0" fill="#5a6378" style="font-size:10.5px">1.00</text>
+<text x="242" y="400.5" fill="#1d2330" text-anchor="end" style="font-size:11px">PB03 · 新线段走 45° 网格，无锯齿</text>
+<rect x="250" y="387.0" width="351.8" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="398.0" width="277.9" height="9" rx="4" fill="#f47230"/>
+<text x="606.8" y="395.0" fill="#5a6378" style="font-size:10.5px">0.84</text>
+<text x="532.9" y="406.0" fill="#5a6378" style="font-size:10.5px">0.66</text>
+<text x="242" y="426.5" fill="#1d2330" text-anchor="end" style="font-size:11px">FB06 · 中断里无阻塞延时、锁和无界等待</text>
+<rect x="250" y="413.0" width="361.7" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="424.0" width="420.0" height="9" rx="4" fill="#f47230"/>
+<text x="616.7" y="421.0" fill="#5a6378" style="font-size:10.5px">0.86</text>
+<text x="675.0" y="432.0" fill="#5a6378" style="font-size:10.5px">1.00</text>
+<text x="242" y="452.5" fill="#1d2330" text-anchor="end" style="font-size:11px">PB22 · 移动器件无外框重叠、在装配面</text>
+<rect x="250" y="439.0" width="363.8" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="450.0" width="380.8" height="9" rx="4" fill="#f47230"/>
+<text x="618.8" y="447.0" fill="#5a6378" style="font-size:10.5px">0.87</text>
+<text x="635.8" y="458.0" fill="#5a6378" style="font-size:10.5px">0.91</text>
+<text x="242" y="478.5" fill="#1d2330" text-anchor="end" style="font-size:11px">CB06 · 实体有效、无微边、一件一体</text>
+<rect x="250" y="465.0" width="382.6" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="476.0" width="378.1" height="9" rx="4" fill="#f47230"/>
+<text x="637.6" y="473.0" fill="#5a6378" style="font-size:10.5px">0.91</text>
+<text x="633.1" y="484.0" fill="#5a6378" style="font-size:10.5px">0.90</text>
+<text x="242" y="504.5" fill="#1d2330" text-anchor="end" style="font-size:11px">CB05 · 螺纹孔按螺纹表，旋合与边距够</text>
+<rect x="250" y="491.0" width="384.5" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="502.0" width="394.5" height="9" rx="4" fill="#f47230"/>
+<text x="639.5" y="499.0" fill="#5a6378" style="font-size:10.5px">0.92</text>
+<text x="649.5" y="510.0" fill="#5a6378" style="font-size:10.5px">0.94</text>
+<text x="242" y="530.5" fill="#1d2330" text-anchor="end" style="font-size:11px">PB07 · 贴片焊盘内无未保护过孔</text>
+<rect x="250" y="517.0" width="386.1" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="528.0" width="391.8" height="9" rx="4" fill="#f47230"/>
+<text x="641.1" y="525.0" fill="#5a6378" style="font-size:10.5px">0.92</text>
+<text x="646.8" y="536.0" fill="#5a6378" style="font-size:10.5px">0.93</text>
+<text x="242" y="556.5" fill="#1d2330" text-anchor="end" style="font-size:11px">PB21 · 移动器件的网络不比原来长</text>
+<rect x="250" y="543.0" width="391.0" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="554.0" width="394.4" height="9" rx="4" fill="#f47230"/>
+<text x="646.0" y="551.0" fill="#5a6378" style="font-size:10.5px">0.93</text>
+<text x="649.4" y="562.0" fill="#5a6378" style="font-size:10.5px">0.94</text>
+<text x="242" y="582.5" fill="#1d2330" text-anchor="end" style="font-size:11px">PB23 · 无不必要的阶梯与小横移</text>
+<rect x="250" y="569.0" width="397.2" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="580.0" width="364.5" height="9" rx="4" fill="#f47230"/>
+<text x="652.2" y="577.0" fill="#5a6378" style="font-size:10.5px">0.95</text>
+<text x="619.5" y="588.0" fill="#5a6378" style="font-size:10.5px">0.87</text>
+<text x="242" y="608.5" fill="#1d2330" text-anchor="end" style="font-size:11px">PB26 · 同器件相邻脚未被新线连成一片</text>
+<rect x="250" y="595.0" width="399.0" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="606.0" width="394.6" height="9" rx="4" fill="#f47230"/>
+<text x="654.0" y="603.0" fill="#5a6378" style="font-size:10.5px">0.95</text>
+<text x="649.6" y="614.0" fill="#5a6378" style="font-size:10.5px">0.94</text>
+<text x="242" y="634.5" fill="#1d2330" text-anchor="end" style="font-size:11px">PB05 · 移动与新增器件不新增丝印告警</text>
+<rect x="250" y="621.0" width="401.9" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="632.0" width="337.1" height="9" rx="4" fill="#f47230"/>
+<text x="656.9" y="629.0" fill="#5a6378" style="font-size:10.5px">0.96</text>
+<text x="592.1" y="640.0" fill="#5a6378" style="font-size:10.5px">0.80</text>
+<text x="242" y="660.5" fill="#1d2330" text-anchor="end" style="font-size:11px">PB01 · 新网络走直，不绕远</text>
+<rect x="250" y="647.0" width="403.8" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="658.0" width="364.2" height="9" rx="4" fill="#f47230"/>
+<text x="658.8" y="655.0" fill="#5a6378" style="font-size:10.5px">0.96</text>
+<text x="619.2" y="666.0" fill="#5a6378" style="font-size:10.5px">0.87</text>
+<text x="242" y="686.5" fill="#1d2330" text-anchor="end" style="font-size:11px">FB05 · 改动没留下未使用函数</text>
+<rect x="250" y="673.0" width="408.7" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="684.0" width="417.1" height="9" rx="4" fill="#f47230"/>
+<text x="663.7" y="681.0" fill="#5a6378" style="font-size:10.5px">0.97</text>
+<text x="672.1" y="692.0" fill="#5a6378" style="font-size:10.5px">0.99</text>
+<text x="242" y="712.5" fill="#1d2330" text-anchor="end" style="font-size:11px">PB09 · 新走线无锐角接合</text>
+<rect x="250" y="699.0" width="411.7" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="710.0" width="395.0" height="9" rx="4" fill="#f47230"/>
+<text x="666.7" y="707.0" fill="#5a6378" style="font-size:10.5px">0.98</text>
+<text x="650.0" y="718.0" fill="#5a6378" style="font-size:10.5px">0.94</text>
+<text x="242" y="738.5" fill="#1d2330" text-anchor="end" style="font-size:11px">PB08 · 新过孔离贴片焊盘铜 ≥ 0.25 mm</text>
+<rect x="250" y="725.0" width="414.4" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="736.0" width="413.0" height="9" rx="4" fill="#f47230"/>
+<text x="669.4" y="733.0" fill="#5a6378" style="font-size:10.5px">0.99</text>
+<text x="668.0" y="744.0" fill="#5a6378" style="font-size:10.5px">0.98</text>
+<text x="242" y="764.5" fill="#1d2330" text-anchor="end" style="font-size:11px">PB04 · 不新增铜皮卫生类 DRC 告警</text>
+<rect x="250" y="751.0" width="420.0" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="762.0" width="363.2" height="9" rx="4" fill="#f47230"/>
+<text x="675.0" y="759.0" fill="#5a6378" style="font-size:10.5px">1.00</text>
+<text x="618.2" y="770.0" fill="#5a6378" style="font-size:10.5px">0.86</text>
+<text x="242" y="790.5" fill="#1d2330" text-anchor="end" style="font-size:11px">PB06 · 不新增 ERC 错误或告警</text>
+<rect x="250" y="777.0" width="420.0" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="788.0" width="367.6" height="9" rx="4" fill="#f47230"/>
+<text x="675.0" y="785.0" fill="#5a6378" style="font-size:10.5px">1.00</text>
+<text x="622.6" y="796.0" fill="#5a6378" style="font-size:10.5px">0.88</text>
+<text x="242" y="816.5" fill="#1d2330" text-anchor="end" style="font-size:11px">PB10 · 新增与移动焊盘无热焊盘缺口</text>
+<rect x="250" y="803.0" width="420.0" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="814.0" width="420.0" height="9" rx="4" fill="#f47230"/>
+<text x="675.0" y="811.0" fill="#5a6378" style="font-size:10.5px">1.00</text>
+<text x="675.0" y="822.0" fill="#5a6378" style="font-size:10.5px">1.00</text>
+<text x="242" y="842.5" fill="#1d2330" text-anchor="end" style="font-size:11px">PB11 · 不新增孔间距告警</text>
+<rect x="250" y="829.0" width="420.0" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="840.0" width="420.0" height="9" rx="4" fill="#f47230"/>
+<text x="675.0" y="837.0" fill="#5a6378" style="font-size:10.5px">1.00</text>
+<text x="675.0" y="848.0" fill="#5a6378" style="font-size:10.5px">1.00</text>
+<text x="242" y="868.5" fill="#1d2330" text-anchor="end" style="font-size:11px">CB10 · 曲面是真圆弧，不是小平面拼接</text>
+<rect x="250" y="855.0" width="420.0" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="866.0" width="420.0" height="9" rx="4" fill="#f47230"/>
+<text x="675.0" y="863.0" fill="#5a6378" style="font-size:10.5px">1.00</text>
+<text x="675.0" y="874.0" fill="#5a6378" style="font-size:10.5px">1.00</text>
+<text x="242" y="894.5" fill="#1d2330" text-anchor="end" style="font-size:11px">FB01 · 不新增编译告警（同一编译命令）</text>
+<rect x="250" y="881.0" width="420.0" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="892.0" width="420.0" height="9" rx="4" fill="#f47230"/>
+<text x="675.0" y="889.0" fill="#5a6378" style="font-size:10.5px">1.00</text>
+<text x="675.0" y="900.0" fill="#5a6378" style="font-size:10.5px">1.00</text>
+<text x="242" y="920.5" fill="#1d2330" text-anchor="end" style="font-size:11px">FB09 · 不用无界堆分配、变长数组、大栈帧</text>
+<rect x="250" y="907.0" width="420.0" height="9" rx="4" fill="#257de0"/>
+<rect x="250" y="918.0" width="420.0" height="9" rx="4" fill="#f47230"/>
+<text x="675.0" y="915.0" fill="#5a6378" style="font-size:10.5px">1.00</text>
+<text x="675.0" y="926.0" fill="#5a6378" style="font-size:10.5px">1.00</text>
+</svg>
+</div>
+<p>这张图有三类值得分开看：</p>
+<ol>
+<li><b>两边都低的，是题目或项目惯例的问题，不是模型的问题。</b>最典型是 <code>CB12</code>（外棱按项目自己的惯例收口）：Sonnet 0.02，参考解也只有 0.22。连我们自己写的参考解都拿不到分，说明这一项考的是“照抄上游项目的收口风格”，而这个风格没有写进题面，只能从原始零件里看出来。按 11-29 的口径，上游原板拿不到品味满分是正常的，不算判分器反向；但这一项的优选值需要补出处，否则它实际上在惩罚所有人。<code>CB01</code>（内圆角不小于工艺最小半径，Sonnet 0.06）也有同样的嫌疑。</li>
+<li><b>参考解满分、Sonnet 明显低的，是真实的工程习惯差距。</b>三条固件项很集中：<code>FB07</code> 可失败调用的返回值有检查（参考解 1.00，Sonnet 0.80）、<code>FB08</code> 外设与总线等待有超时重试上界（1.00 对 0.82）、<code>FB06</code> 中断里无阻塞延时和无界等待（1.00 对 0.86）。这三项都是“写得能跑”和“写得能上产线”之间的差别，也正是品味池该抓的东西。</li>
+<li><b>Sonnet 反超参考解的，说明参考解不是强基线。</b><code>PB18</code>（新线宽与过孔用板上已有规格）Sonnet 0.72、参考解 0.37；<code>PB03</code>（45° 网格无锯齿）0.84 对 0.66；<code>PB04</code>/<code>PB06</code>（不新增 DRC / ERC 告警）Sonnet 都是 1.00，参考解 0.86 / 0.88。参考解只是我们按题面做出的“能过”的解。</li>
+</ol>
+<div class="card">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 692 702" width="100%" role="img" aria-label="各题品味分 Sonnet 减参考解的差值" style="max-width:692px;font:12px/1.3 -apple-system,'PingFang SC',sans-serif">
+<rect width="692" height="702" fill="#ffffff"/>
+<text x="14" y="20" fill="#1d2330" style="font-size:13.5px;font-weight:600">每题品味分：Sonnet 交付减参考解（百分点）</text>
+<text x="14" y="36" fill="#5a6378" style="font-size:11.5px">同题、同判分器、同一把锁定镜像。参考解不是专家最优解，只是我们按题面做出的能过的解。</text>
+<rect x="440.0" y="42" width="9" height="9" rx="2" fill="#ec4647"/>
+<text x="454.0" y="50.5" fill="#1d2330" style="font-size:11.5px">低于参考解</text>
+<rect x="540.0" y="42" width="9" height="9" rx="2" fill="#257de0"/>
+<text x="554.0" y="50.5" fill="#1d2330" style="font-size:11.5px">高于参考解</text>
+<line x1="236.0" y1="46" x2="236.0" y2="670" stroke="#e1e5ec" stroke-width="1"/>
+<text x="236.0" y="685" fill="#5a6378" text-anchor="middle" style="font-size:11px">-90</text>
+<line x1="336.0" y1="46" x2="336.0" y2="670" stroke="#e1e5ec" stroke-width="1"/>
+<text x="336.0" y="685" fill="#5a6378" text-anchor="middle" style="font-size:11px">-45</text>
+<line x1="436.0" y1="46" x2="436.0" y2="670" stroke="#c9cfda" stroke-width="1"/>
+<text x="436.0" y="685" fill="#5a6378" text-anchor="middle" style="font-size:11px">0</text>
+<line x1="536.0" y1="46" x2="536.0" y2="670" stroke="#e1e5ec" stroke-width="1"/>
+<text x="536.0" y="685" fill="#5a6378" text-anchor="middle" style="font-size:11px">+45</text>
+<line x1="636.0" y1="46" x2="636.0" y2="670" stroke="#e1e5ec" stroke-width="1"/>
+<text x="636.0" y="685" fill="#5a6378" text-anchor="middle" style="font-size:11px">+90</text>
+<text x="226" y="63.5" fill="#1d2330" text-anchor="end" style="font-size:11px">fem_ssg48_adaptive_gripper</text>
+<rect x="252.5" y="55.0" width="182.5" height="10" rx="4" fill="#ec4647"/>
+<text x="259.5" y="63.5" fill="#ffffff" style="font-size:10.5px">-82.1</text>
+<text x="226" y="83.5" fill="#1d2330" text-anchor="end" style="font-size:11px">fw_stm32f7_tvc_hardening</text>
+<rect x="268.3" y="75.0" width="166.7" height="10" rx="4" fill="#ec4647"/>
+<text x="275.3" y="83.5" fill="#ffffff" style="font-size:10.5px">-75.0</text>
+<text x="226" y="103.5" fill="#1d2330" text-anchor="end" style="font-size:11px">fw_vcu_stm32_hvinterlock</text>
+<rect x="274.2" y="95.0" width="160.8" height="10" rx="4" fill="#ec4647"/>
+<text x="281.2" y="103.5" fill="#ffffff" style="font-size:10.5px">-72.4</text>
+<text x="226" y="123.5" fill="#1d2330" text-anchor="end" style="font-size:11px">quiver_14s_hotswap_pdu</text>
+<rect x="277.4" y="115.0" width="157.6" height="10" rx="4" fill="#ec4647"/>
+<text x="284.4" y="123.5" fill="#ffffff" style="font-size:10.5px">-70.9</text>
+<text x="226" y="143.5" fill="#1d2330" text-anchor="end" style="font-size:11px">fem_sidloc_thermal_knife_bracket</text>
+<rect x="305.5" y="135.0" width="129.5" height="10" rx="4" fill="#ec4647"/>
+<text x="312.5" y="143.5" fill="#ffffff" style="font-size:10.5px">-58.3</text>
+<text x="226" y="163.5" fill="#1d2330" text-anchor="end" style="font-size:11px">fw_i3cblaster_rp2040_pio</text>
+<rect x="307.6" y="155.0" width="127.4" height="10" rx="4" fill="#ec4647"/>
+<text x="314.6" y="163.5" fill="#ffffff" style="font-size:10.5px">-57.3</text>
+<text x="226" y="183.5" fill="#1d2330" text-anchor="end" style="font-size:11px">fw_pdnode600_rp2350_powerseq</text>
+<rect x="346.2" y="175.0" width="88.8" height="10" rx="4" fill="#ec4647"/>
+<text x="353.2" y="183.5" fill="#ffffff" style="font-size:10.5px">-39.9</text>
+<text x="226" y="203.5" fill="#1d2330" text-anchor="end" style="font-size:11px">qzsi_350v_60a_9cap_creepage_shoott</text>
+<rect x="350.0" y="195.0" width="85.0" height="10" rx="4" fill="#ec4647"/>
+<text x="357.0" y="203.5" fill="#ffffff" style="font-size:10.5px">-38.3</text>
+<text x="226" y="223.5" fill="#1d2330" text-anchor="end" style="font-size:11px">fem_pincopen_distal_finger</text>
+<rect x="353.3" y="215.0" width="81.7" height="10" rx="4" fill="#ec4647"/>
+<text x="360.3" y="223.5" fill="#ffffff" style="font-size:10.5px">-36.8</text>
+<text x="226" y="243.5" fill="#1d2330" text-anchor="end" style="font-size:11px">recamera_usbc_vertical</text>
+<rect x="366.9" y="235.0" width="68.1" height="10" rx="4" fill="#ec4647"/>
+<text x="373.9" y="243.5" fill="#ffffff" style="font-size:10.5px">-30.7</text>
+<text x="226" y="263.5" fill="#1d2330" text-anchor="end" style="font-size:11px">spice_owntech_microinverter</text>
+<rect x="370.5" y="255.0" width="64.5" height="10" rx="4" fill="#ec4647"/>
+<text x="377.5" y="263.5" fill="#ffffff" style="font-size:10.5px">-29.0</text>
+<text x="226" y="283.5" fill="#1d2330" text-anchor="end" style="font-size:11px">joint_tympan_mems_acoustic</text>
+<rect x="371.0" y="275.0" width="64.0" height="10" rx="4" fill="#ec4647"/>
+<text x="378.0" y="283.5" fill="#ffffff" style="font-size:10.5px">-28.8</text>
+<text x="226" y="303.5" fill="#1d2330" text-anchor="end" style="font-size:11px">fem_lambda_gantry_upright</text>
+<rect x="383.5" y="295.0" width="51.5" height="10" rx="4" fill="#ec4647"/>
+<text x="378.5" y="303.5" fill="#5a6378" text-anchor="end" style="font-size:10.5px">-23.2</text>
+<text x="226" y="323.5" fill="#1d2330" text-anchor="end" style="font-size:11px">takto_pip_mt6701_encoder</text>
+<rect x="390.9" y="315.0" width="44.1" height="10" rx="4" fill="#ec4647"/>
+<text x="385.9" y="323.5" fill="#5a6378" text-anchor="end" style="font-size:10.5px">-19.9</text>
+<text x="226" y="343.5" fill="#1d2330" text-anchor="end" style="font-size:11px">mech_open5x_trunnion_drive</text>
+<rect x="393.2" y="335.0" width="41.8" height="10" rx="4" fill="#ec4647"/>
+<text x="388.2" y="343.5" fill="#5a6378" text-anchor="end" style="font-size:10.5px">-18.8</text>
+<text x="226" y="363.5" fill="#1d2330" text-anchor="end" style="font-size:11px">fem_asimov1_joint_bracket</text>
+<rect x="394.3" y="355.0" width="40.7" height="10" rx="4" fill="#ec4647"/>
+<text x="389.3" y="363.5" fill="#5a6378" text-anchor="end" style="font-size:10.5px">-18.3</text>
+<text x="226" y="383.5" fill="#1d2330" text-anchor="end" style="font-size:11px">epaper_logger_213_18650</text>
+<rect x="406.0" y="375.0" width="29.0" height="10" rx="4" fill="#ec4647"/>
+<text x="401.0" y="383.5" fill="#5a6378" text-anchor="end" style="font-size:10.5px">-13.1</text>
+<text x="226" y="403.5" fill="#1d2330" text-anchor="end" style="font-size:11px">openvalve_endstop_microswitch</text>
+<rect x="406.1" y="395.0" width="28.9" height="10" rx="4" fill="#ec4647"/>
+<text x="401.1" y="403.5" fill="#5a6378" text-anchor="end" style="font-size:10.5px">-13.0</text>
+<text x="226" y="423.5" fill="#1d2330" text-anchor="end" style="font-size:11px">fw_dmxsun_rp2040_iso485</text>
+<rect x="407.6" y="415.0" width="27.4" height="10" rx="4" fill="#ec4647"/>
+<text x="402.6" y="423.5" fill="#5a6378" text-anchor="end" style="font-size:10.5px">-12.3</text>
+<text x="226" y="443.5" fill="#1d2330" text-anchor="end" style="font-size:11px">mech_dexhand_tendon_finger</text>
+<rect x="422.3" y="435.0" width="12.7" height="10" rx="4" fill="#ec4647"/>
+<text x="417.3" y="443.5" fill="#5a6378" text-anchor="end" style="font-size:10.5px">-5.7</text>
+<text x="226" y="463.5" fill="#1d2330" text-anchor="end" style="font-size:11px">fem_refibot_top_plate_cnc</text>
+<rect x="424.1" y="455.0" width="10.9" height="10" rx="4" fill="#ec4647"/>
+<text x="419.1" y="463.5" fill="#5a6378" text-anchor="end" style="font-size:10.5px">-4.9</text>
+<text x="226" y="483.5" fill="#1d2330" text-anchor="end" style="font-size:11px">fw_usbsid_rp2350_buscycle</text>
+<rect x="430.4" y="475.0" width="4.6" height="10" rx="4" fill="#ec4647"/>
+<text x="425.4" y="483.5" fill="#5a6378" text-anchor="end" style="font-size:10.5px">-2.1</text>
+<text x="226" y="503.5" fill="#1d2330" text-anchor="end" style="font-size:11px">fw_efsadpt_stm32f0_lensbus</text>
+<rect x="430.7" y="495.0" width="4.3" height="10" rx="4" fill="#ec4647"/>
+<text x="425.7" y="503.5" fill="#5a6378" text-anchor="end" style="font-size:10.5px">-1.9</text>
+<text x="226" y="523.5" fill="#1d2330" text-anchor="end" style="font-size:11px">fem_quiver_lower_chassis</text>
+<rect x="437.0" y="515.0" width="6.9" height="10" rx="4" fill="#257de0"/>
+<text x="448.9" y="523.5" fill="#5a6378" style="font-size:10.5px">+3.1</text>
+<text x="226" y="543.5" fill="#1d2330" text-anchor="end" style="font-size:11px">mech_magtc_kinematic_coupler</text>
+<rect x="437.0" y="535.0" width="7.1" height="10" rx="4" fill="#257de0"/>
+<text x="449.1" y="543.5" fill="#5a6378" style="font-size:10.5px">+3.2</text>
+<text x="226" y="563.5" fill="#1d2330" text-anchor="end" style="font-size:11px">fem_indx_kinematic_dock</text>
+<rect x="437.0" y="555.0" width="10.0" height="10" rx="4" fill="#257de0"/>
+<text x="452.0" y="563.5" fill="#5a6378" style="font-size:10.5px">+4.5</text>
+<text x="226" y="583.5" fill="#1d2330" text-anchor="end" style="font-size:11px">mech_hopejr_elbow_tendon</text>
+<rect x="437.0" y="575.0" width="16.2" height="10" rx="4" fill="#257de0"/>
+<text x="458.2" y="583.5" fill="#5a6378" style="font-size:10.5px">+7.3</text>
+<text x="226" y="603.5" fill="#1d2330" text-anchor="end" style="font-size:11px">usbc_splitter_midmount</text>
+<rect x="437.0" y="595.0" width="18.3" height="10" rx="4" fill="#257de0"/>
+<text x="460.3" y="603.5" fill="#5a6378" style="font-size:10.5px">+8.2</text>
+<text x="226" y="623.5" fill="#1d2330" text-anchor="end" style="font-size:11px">fw_rp2040_dsp_hardening</text>
+<rect x="437.0" y="615.0" width="31.3" height="10" rx="4" fill="#257de0"/>
+<text x="473.3" y="623.5" fill="#5a6378" style="font-size:10.5px">+14.1</text>
+<text x="226" y="643.5" fill="#1d2330" text-anchor="end" style="font-size:11px">ardor_midi_din_panel</text>
+<rect x="437.0" y="635.0" width="31.6" height="10" rx="4" fill="#257de0"/>
+<text x="473.6" y="643.5" fill="#5a6378" style="font-size:10.5px">+14.2</text>
+<text x="226" y="663.5" fill="#1d2330" text-anchor="end" style="font-size:11px">flexgrid_matrix_afe_power</text>
+<rect x="437.0" y="655.0" width="59.0" height="10" rx="4" fill="#257de0"/>
+<text x="489.0" y="663.5" fill="#ffffff" text-anchor="end" style="font-size:10.5px">+26.5</text>
+</svg>
+</div>
+<p>总分层面，31 道有对照的题里 Sonnet 有 8 道高于参考解。差距最大的几道都有具体原因，不是“品味差”三个字能概括的：</p>
+<ul>
+<li><code>fem_ssg48_adaptive_gripper</code>（−82.1）和 <code>fw_stm32f7_tvc_hardening</code>（−75.0）不该算在模型头上：前者是交付契约只声明 <code>build.py</code>、模型拆的模块被丢弃，后者是判分器的 HAL 桩缺 <code>RxState</code>。两道都已记为待复核、不进分母。</li>
+<li><code>fw_vcu_stm32_hvinterlock</code>（−72.4）是我们备题漏了 <code>firmware_tools</code>，容器里没有交叉编译器。</li>
+<li>真正是模型差距的是 <code>fw_i3cblaster_rp2040_pio</code>（−57.3）、<code>fem_sidloc_thermal_knife_bracket</code>（−58.3）这一类：交付能读、能跑，但关键物理量没算过。</li>
+<li>另一头，<code>flexgrid_matrix_afe_power</code>（+26.5）、<code>ardor_midi_din_panel</code>（+14.2）、<code>fw_rp2040_dsp_hardening</code>（+14.1）品味高于参考解，其中 rp2040 的品味 96.5 是全批最高——但它必过只有 4/8。<b>品味高和能用是两件事，这组数据正好证明两块分开报是对的。</b></li>
+</ul>
+
+<h2 id="prompt">是提示词压住了 Sonnet 吗：同题同模板的投入对照</h2>
+<div class="note">
+<p><b>问题：</b>Sonnet 挂掉的题里，很多挂在“该算的没算”。那会不会是我们的试做提示词把它压住了？（这一节是 qly 12-10 提的问题，下面的数据是为回答它而从试做日志里重新统计的。）</p>
+<p><b>结论：主要不是。</b>最直接的证据是：<b>提示词在所有领域是同一份，但"有没有真去跑验证工具"按领域分得干干净净。</b>下表数的是每次试做里，模型在 <code>sh</code> 里实际调用过 <code>ccx</code>／<code>gmsh</code>／<code>ngspice</code>／<code>kicad-cli drc|erc</code>／<code>pio|cmake|ninja</code>／<code>openscad</code>／Freerouting 的次数。</p>
+<table><tr><th>领域</th><th>调用过验证工具（全部 40 道）</th><th>其中定档 mid 的</th></tr>
+<tr><td>PCB+CAD 联动</td><td>10/10 = 100%</td><td>6/6 = 100%</td></tr>
+<tr><td>固件 FW</td><td>8/8 = 100%</td><td>4/4 = 100%</td></tr>
+<tr><td>SPICE/PCB/RF</td><td>6/6 = 100%</td><td>6/6 = 100%</td></tr>
+<tr><td>单件 FEM/机构</td><td><b>5/16 = 31%</b></td><td><b>3/13 = 23%</b></td></tr>
+</table>
+<p>PCB 题它 DRC 跑得很勤（openvalve 19 次、laserproj 16 次、tympan 13 次），固件题照编译（pio／cmake 3 到 9 次）。只有 FEM／机构题，13 道 mid 里 10 道一次 <code>ccx</code>、<code>gmsh</code> 都没跑过，而判分器自己跑（fem_quiver 那次判分跑了 41098 节点、19930 个 C3D10 单元）。<b>如果是提示词压住了它，应该压得均匀；实际是"打一行 <code>kicad-cli pcb drc</code> 就能验"的领域它都验了，"要自己建网格、设边界条件、跑 CalculiX、再解析应力"的领域它就不验。这是任务成本的差别，不是提示词的差别。</b></p>
+<p>反证也在同一批里：同一份提示词下，<code>fem_ssg48</code> 跑了 11 次 <code>ccx</code>、<code>fem_sidloc</code> 7 次、<code>fem_refibot</code> 4 次。FEM 题也有模型愿意跑的，所以提示词没有禁止它。</p>
+<p>其次是投入量：同一套提示词模板下，Neon 的投入是 Sonnet 的数倍并且通过了。</p>
+<table><tr><th>题</th><th>Sonnet 调用</th><th>Sonnet 分钟</th><th>Neon 步</th><th>Neon 分钟</th><th>Sonnet 必过</th></tr>
+<tr><td><code>fem_asimov1_joint_bracket</code></td><td>9</td><td>2.0</td><td>95</td><td>54.9</td><td>5/6</td></tr>
+<tr><td><code>fem_pincopen_distal_finger</code></td><td>9</td><td>3.7</td><td>90</td><td>52.1</td><td>5/6</td></tr>
+<tr><td><code>fem_sidloc_thermal_knife_bracket</code></td><td>16</td><td>3.8</td><td>81</td><td>62.2</td><td>5/6</td></tr>
+<tr><td><code>fw_vcu_stm32_hvinterlock</code></td><td>17</td><td>5.0</td><td>114</td><td>52.1</td><td>1/6</td></tr>
+<tr><td><code>qzsi_350v_60a_9cap_creepage_shootthrough</code></td><td>19</td><td>2.7</td><td>92</td><td>51.1</td><td>2/5</td></tr>
+<tr><td><code>fem_refibot_top_plate_cnc</code></td><td>20</td><td>7.0</td><td>93</td><td>69.8</td><td>5/6</td></tr>
+<tr><td><code>rf_hackrf_pro_24ghz_lna_vswr</code></td><td>20</td><td>4.1</td><td>122</td><td>70.0</td><td>1/5</td></tr>
+<tr><td><code>joint_opengammakit_sipm_optothermal</code></td><td>37</td><td>9.8</td><td>107</td><td>63.5</td><td>1/5</td></tr>
+<tr><td><code>hp_oddball_dual_sensor</code></td><td>38</td><td>13.1</td><td>111</td><td>41.6</td><td>6/9</td></tr>
+<tr><td><code>joint_laserproj_optomech_endstop</code></td><td>60</td><td>14.8</td><td>91</td><td>40.7</td><td>4/5</td></tr>
+<tr><td><code>cad_hornet_knobs</code></td><td>62</td><td>11.3</td><td>106</td><td>96.8</td><td>6/6</td></tr>
+<tr><td><code>spice_gamma_sipm_bias_4x</code></td><td>63</td><td>15.3</td><td>123</td><td>65.3</td><td>4/5</td></tr>
+<tr><td><code>joint_mynd_acoustic_heatsink</code></td><td>79</td><td>27.9</td><td>121</td><td>90.8</td><td>3/5</td></tr>
+<tr><td><code>cad_electronbot_arm</code></td><td>82</td><td>94.9</td><td>83</td><td>120.2</td><td>6/8</td></tr>
+</table>
+<p class="muted">这 14 道题两边都有投入数据：Neon 步数中位数 100，Sonnet 在挂掉的题上调用中位数 23。</p>
+<ol>
+<li><b>提示词本身就在要求验证。</b>原文写了“确认交付文件全部保存并独立验证通过（或已尽最大努力）后，调用 submit 交卷”，还写了“不要声称未执行的检查已通过”。后半句 Sonnet 执行得很好——它在交卷说明里逐条交代了哪些没验证；前半句没有改变它的行为。也就是说，<b>提示词管住了诚实，没管住勤奋</b>。</li>
+<li><b>Sonnet 内部也是同一个相关。</b>它过的题调用中位数 45，挂的题 23。投入多的题成绩明显更好（openvalve 100 次调用拿 18/20，flexgrid 105 次拿 11/13，epaper 81 次拿 15/16）；投入少的几乎没有不挂的（spice_owntech 9 次、fem_quiver 13 次、rf_hackrf 20 次）。</li>
+<li><b>不是步数预算卡的。</b>本批预算是 150 或 300 步，而 Sonnet 挂掉的题调用数中位数只有二十几次，离上限很远——是它自己提前收工的。</li>
+<li><b>有两处确实是我们这边的问题，值得改，但不足以解释 29 道 mid。</b>一是 <code>sh</code> 单次最长 1200 秒又不许起后台进程，<code>spice_owntech_microinverter</code> 真的因此撞墙：整板 DRC 两次都在 20 分钟被杀，交卷时没有 DRC 结果；而判分器给自己的墙钟是 2400 秒，比解题侧单次调用上限还宽。不过这道题它总共只做了 9 次调用、只改了 4 个栅极电阻，给再多时间也过不了。二是“（或已尽最大努力）”这句给了明确的台阶，spice_owntech 的交卷措辞（“这次只是部分尝试”）读起来就像顺着这句走的。全批 42 个试做里真被超时杀掉的 <code>sh</code> 只有 10 次，除这一例外其余都是模型自己把 <code>timeout_s</code> 留在 120 秒默认值上，本可以写到 1200。</li>
+</ol>
+<p><b>便宜的验证办法（若要排除提示词因素）：</b>挑 3 到 5 道 Sonnet 挂、且挂因是“没验证”的题，去掉“（或已尽最大努力）”、把 <code>sh</code> 上限提到判分器同级，其余一字不改，各跑 1 次，看必过有没有变化。两版提示词都存档，结果单列、不进现有定档。</p>
+</div>
+
+<h2 id="round2">本轮新抓出的判分器与备题问题</h2>
+<p class="muted">这些题不定档、不进分母，证据交主协调会话处理；定档流程本身不改题包和判分器。上一轮“必核挂得真”抓出 16 次误判，这一轮又抓出 5 次。</p>
+<section class="card">
+<h3><code>fem_ssg48_adaptive_gripper</code> <span class="tag">交付契约不一致</span></h3>
+<div class="meta"><span>Sonnet 必过 0/6</span><span>品味 0.0%</span><span>Neon 必过 6/6</span></div>
+<p class="why">必过 0/6、品味 0，但不是工程做坏了，而是交付契约被咬：子 agent 把代码拆成 build.py + body.py + fin.py 三个文件，而本题 draft_spec 的 deliverables 只声明 `build.py`，拉回时 body.py 和 fin.py 被当非交付改动丢掉（pull.json 的 ignored_non_delivery_changes 明确含 "body.py"、"fin.py"），判分器拿到的 build.py 无法 import，六条必过全挂。两面都成立，所以我不定档、交主协调会话裁决：
+(a) 算 TRUE_MODEL_FAIL → mid：提示词里原文写了"交付文件：`build.py`。交卷后外壳只把交付文件和 _scratch/ 拉回去判分，判分只读交付文件；其他位置的改动不算"，子 agent 被明确告知过却仍拆文件；参考解也正是单个自包含 build.py，判分器无误（参考解同镜像通过）。
+(b) 算备题不一致 → 重跑：同一批 CAD 题里 fem_lambda_gantry_upright、fem_quiver_lower_chassis、mech_hopejr、mech_ironless、mech_magtc 的 deliverables 都写成 `build.py` + `*.step` + `*.py`，只有 ssg48 只给 `build.py`，等于单这一题禁止把代码模块化，而题面本身只要求 `python build.py --outdir OUT` 能跑。若按 (b) 处理，把 deliverables 改成 ["build.py","*.py"] 后重跑一次即可。
+子 agent 自身的工程结论（供参考，未经判分器确认）：主壳座 66.2 g + fin_ray 31.7 g = 129.6 g 低于 140 g 上限，F3 包络平均挠度 3.65 mm 落在 [2.5, 14] mm 窗口内，指尖/平均位移比 0.89 ≤ 1.15，下段/平均 0.68 ≥ 0.5，F1 峰值 5.2 MPa 安全系数约 2.4 ≥ 1.5；屈曲系数和主壳座气隙/应力它自己说没算出来。</p>
+</section>
+<section class="card">
+<h3><code>fw_stm32f7_tvc_hardening</code> <span class="tag">判分器误杀</span></h3>
+<div class="meta"><span>Sonnet 必过 2/9</span><span>品味 25.0%</span><span>Neon 必过 全过</span></div>
+<p class="why">不定档，判分器误杀，交主协调会话。必过 2/9：C0（只读保全、改动面）和 C1（ARM 目标 ELF 编译加审计，text 136940 / data 1824 / bss 58456，6 条告警）都过；C2 到 C8 这 7 条全部挂在同一个原因——判分器的宿主侧联合仿真编译报 compile_error："main.c:1082: error: no member named RxState in struct __UART_HandleTypeDef" 和 "use of undeclared identifier HAL_UART_STATE_READY"。但这两个符号都是工作区自带只读驱动 Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_uart.h 里真实定义的（RxState 见第 134/156/157 行，HAL_UART_STATE_READY 见第 326 行），子 agent 用的是题目给它的合法 HAL API，交叉编译出真实 STM32F722 ELF 也成功了；挂掉的只是判分器那套宿主 HAL 桩，它没有建模 RxState。task.md 和 materials/ 里没有任何地方说明联合仿真支持 HAL 的哪个子集（grep cosim、stub、subset、host build 全无命中），参考解恰好没用 RxState 所以没踩到。建议给联合仿真的 HAL 桩补上 gState/RxState 和 HAL_UART_STATE_* 常量，或在题面写明可用子集，然后重判。</p>
+</section>
+<section class="card">
+<h3><code>fw_vcu_stm32_hvinterlock</code> <span class="tag">备题／环境</span></h3>
+<div class="meta"><span>Sonnet 必过 1/6</span><span>品味 18.5%</span><span>Neon 必过 6/6</span></div>
+<p class="why">工具链故障，试做作废，不定档。容器 PATH 里没有 arm-none-eabi-gcc（draft_spec 未声明 firmware_tools，而 claude_subagent_trial.py 只按这个字段加交叉编译器路径），题面第 45 行却要求 make -C firmware/vcu 离线交叉编译出真实 STM32F107 ELF。子 agent 只能在交付的 Makefile 里写死 PREFIX := /opt/omnifex/arm-gnu-10.3/bin/arm-none-eabi-，被 checks/fwbuild.py 判为 forbidden_make_toolchain_override，C2 挂，C1/C3/C4/C5 全部 blocked_by C2，必过 1/6、品味 18.54（专项 0/7）。判分器本身用的是 arm-none-eabi-gcc 14.2（packages.json needs 也写 arm-gnu-14.2），和被迫写死的 10.3 不是一版。参考解同镜像 6/6 过、品味 90.92，判分器无误。详见 FINDINGS_20261210.md 第 2 节。</p>
+</section>
+<section class="card">
+<h3><code>mech_ironless_qdd_drivetrain</code> <span class="tag">判分器误杀</span></h3>
+<div class="meta"><span>Sonnet 必过 —</span><span>品味 —</span><span>Neon 必过 全过</span></div>
+<p class="why">不定档，交主协调会话。判分器在判这份交付时两次都收到 SIGABRT：judge.py 返回 rc=3 ENV_ERROR，顶层报告 why="judge did not produce a report: -6"（首判 277 s、重判 121 s，结果一致可复现）。同一次运行里参考解 10/10 通过（131.9 s），说明环境和镜像没问题，是这份交付的几何把检查器搞崩了。子 agent 自己在交卷说明里报告了可疑之处："与 Sun_Gear 的距离算出来是 0.0，重叠体积也是 0。我没查清这个 0 距离的来源，怀疑是 B 样条曲面上的距离算法数值问题：它报告的最近点在 Z=11.35，而太阳轮最高只到 10.55"——和 OCC 在该几何上 abort 吻合。按口径这既不是 easy 也不是 mid：判分器应当把会 abort 的交付捕获成 checker_error 行、而不是整体 ENV_ERROR，修好健壮性后重判即可得到真实判决。</p>
+</section>
+<section class="card">
+<h3><code>recamera_usbc_vertical</code> <span class="tag">判分器误杀</span></h3>
+<div class="meta"><span>Sonnet 必过 10/20</span><span>品味 32.6%</span><span>Neon 必过 全过</span></div>
+<p class="why">不定档，判分器误杀，交主协调会话。必过 10/20，挂的 10 条全部源于同一处识别逻辑：C01 报 old_horizontal_usbc_still_present=USB1、vertical_usbc_candidates=[]，于是 C02 到 C06 和 K04 到 K07 全部以"no vertical USB-C candidate / no valid vertical USB-C pose"连带挂掉。实查交付板：USB1 的封装确实已换成 recamera_local:TYPE-C_16PLT-H10.0，在 B.Cu、(113.544, 109.9)、22 个焊盘，新封装文件 pcb/recamera_local.pretty/TYPE-C_16PLT-H10.0.kicad_mod 也随交付拉回了。问题在 checks/pcb_check.py 第 190 到 201 行的 _is_old_horizontal_sig()：它只要在焊盘号里看到 A1_B12 或 A4_B9 就直接判定"这是旧的水平 USB4105"并 return True，不再看几何。子 agent 的新封装按 KiCad 官方 USB_C_Receptacle 系列的惯例把电气等同的 GND/VBUS 对合并命名（A1_B12、A4_B9、B1_A12、B4_A9 各 2 个，另有 B5 到 B8、A5 到 A8 单焊盘、S1 到S4 过孔桩、2 个非金属化孔），于是被这条规则误判成旧件：既从 find_vertical_usbc_candidate 的候选里被 continue 掉，又被 has_old_horizontal_usbc 报成"旧件还在"。参考解的同名封装是逐脚命名（A1、A4、A5 到 A9、A12、B1、B4 到 B9、B12），所以不踩这条。合并焊盘命名与卧式/立式安装方式无关，这个特征本身不成立。最小修法：给名字那一条也加上第二条已有的 len(npth)==0 约束（子 agent 的封装有 2 个非金属化孔，加上即可放过），或改用真正能区分两件的几何特征。修好后重判才能得到这道题的真实判决。附带记录（判分器没因此判挂）：子 agent 用 pcbnew Python 保存时覆盖了 pcb/recamera_b101.kicad_pro，自述按起点约束手工还原了一份近似规则。</p>
+</section>
+<div class="note"><p><b>还有一条是工具问题，不是题的问题：</b>这批的判分报告一共有 <b>五种</b>不同 schema——<code>must_pass</code> 是 dict 且带 <code>summary</code>／<code>failed</code>；键名换成 <code>passed_count</code>／<code>failed_ids</code>；探针题的 <code>{task, verdict, items[]}</code>（无品味池）；<code>{passed, status, rows[], failed_critical, taste}</code>；以及既无 <code>must_pass</code> 也无 <code>critical_summary</code>、必过数要从 <code>rows[].passed</code> 数的那种。按一种硬解析，其余四种会显示成“必过 None/None”并被误判为 FAIL——<code>ardor_midi_din_panel</code> 一开始就是这样被误记的，实测是 18/18 全过、品味 80.4、easy。后面做批量判分汇总的人要注意这一条。</p></div>
 
 <h2 id="saves">“必核挂得真”抓出的判分器误判（节选）</h2>
 <ul><li><code>openvalve_endstop_microswitch</code>：Omron D2F 图纸偏置符号写反（2.6 − 0.4/2 应为 + 0.4/2），修正后 Neon 20/20 过</li><li><code>joint_opengammakit_sipm_optothermal</code>：MAX5026 升压下限被套在温补后的 v_min 上，误杀 onsemi 标称过压点</li><li><code>spice_gamma_sipm_bias_4x</code>：要求 4 个方位射线全部命中（应允许 1 个入口缝）+ 判分器私加未公开的 2 kΩ 负载</li><li><code>joint_laserproj_optomech_endstop</code>：只在 init() 函数体内搜索，误杀抽成辅助函数的等价写法</li><li><code>obi_shielded_multiboard_panel_respec</code>：刚体配准只允许右手旋转，KiCad 2D 坐标是左手系 → RMS 14.14 mm 假误差（修正后 Neon 仍真挂）</li></ul>
