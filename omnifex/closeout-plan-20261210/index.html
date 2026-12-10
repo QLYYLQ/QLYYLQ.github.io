@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Omnifex 收尾与品味 3.0 计划 — 2026-12-10</title>
+<style>
+:root{
+  --bg:#f6f4ef; --paper:#fffdf9; --paper-soft:#f1ede4;
+  --fg:#1a1916; --mute:#66615a; --line:#e3ddd1; --line-strong:#cfc6b5;
+  --accent:#9c321a; --accent-bg:rgba(156,50,26,.09);
+  --ok:#1f6e49; --ok-bg:rgba(31,110,73,.10);
+  --warn:#9a6007; --warn-bg:rgba(154,96,7,.10);
+  --info:#1c5686; --info-bg:rgba(28,86,134,.10);
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Segoe UI",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --shadow:0 1px 2px rgba(26,25,22,.05);
+}
+@media (prefers-color-scheme:dark){
+:root{
+  --bg:#12110f; --paper:#1b1916; --paper-soft:#24211d;
+  --fg:#edeae2; --mute:#a59d90; --line:#2e2a24; --line-strong:#433d34;
+  --accent:#e27a5d; --accent-bg:rgba(226,122,93,.15);
+  --ok:#5cc995; --ok-bg:rgba(92,201,149,.14);
+  --warn:#e5ae5b; --warn-bg:rgba(229,174,91,.14);
+  --info:#7db7e8; --info-bg:rgba(125,183,232,.14);
+}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.68 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:var(--mono);font-size:.84em;background:var(--paper-soft);padding:.1em .38em;border-radius:5px;overflow-wrap:anywhere}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 20px 88px}
+.topbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-size:clamp(23px,3.2vw,32px);line-height:1.24;margin:8px 0 10px;letter-spacing:-.015em}
+h2{font-size:21px;margin:38px 0 12px;padding-top:16px;border-top:1px solid var(--line)}
+h3{font-size:16.5px;margin:22px 0 8px}
+p,li{color:var(--fg)}
+.lead{color:var(--mute);max-width:900px;margin:0}
+.verdict{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:14px 20px;margin:18px 0 8px;box-shadow:var(--shadow)}
+.verdict ol{margin:6px 0 2px;padding-left:20px}
+.verdict li{margin:3px 0}
+.decisions{display:grid;gap:12px;margin:14px 0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 18px;box-shadow:var(--shadow)}
+.card .q{font-weight:600;font-size:15.5px;margin:0 0 6px}
+.card .rec{background:var(--ok-bg);color:var(--ok);display:inline-block;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:600;margin:2px 0 8px}
+.card .why{color:var(--mute);font-size:14px;margin:4px 0}
+.opts{margin:4px 0 0;padding-left:20px}
+.opts li{margin:2px 0;font-size:14px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13.6px;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--paper-soft);font-weight:600;color:var(--mute);font-size:12.6px;letter-spacing:.02em}
+tr:last-child td{border-bottom:none}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:600;line-height:1.7;white-space:nowrap}
+.chip.good{background:var(--ok-bg);color:var(--ok)}
+.chip.warn{background:var(--warn-bg);color:var(--warn)}
+.chip.info{background:var(--info-bg);color:var(--info)}
+.chip.bad{background:var(--accent-bg);color:var(--accent)}
+.muted{color:var(--mute)}
+.small{font-size:13px}
+.stage{display:grid;grid-template-columns:44px 1fr;gap:14px;margin:14px 0;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--paper)}
+.stage .no{font-family:var(--mono);font-size:22px;color:var(--accent);font-weight:600;line-height:1.2}
+.stage h3{margin:0 0 6px;font-size:15.5px}
+.stage p{margin:3px 0;font-size:14px}
+.stage .out{color:var(--mute);font-size:13.4px}
+.foot{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+@media(max-width:640px){.wrap{padding:18px 14px 64px}.stage{grid-template-columns:30px 1fr;gap:10px}th,td{padding:6px 7px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="topbar">
+  <div><a href="../">Omnifex</a> / 收尾与品味 3.0 计划</div>
+  <div>2026-12-10 · 需要 qly 拍板</div>
+</div>
+
+<header>
+  <div class="eyebrow">closeout · taste 3.0 · 2026-12-10</div>
+  <h1>收尾：先把决定定下来，再一次性全量刷</h1>
+  <p class="lead">这份页只放两样东西：你要拍板的事项，和拍板之后照 gemini 12-09 那套流程执行的做法。过程细节在 <code>data/continuation_20261210/</code>，不在这里重复。</p>
+</header>
+
+<div class="verdict">
+  <strong>三句话</strong>
+  <ol>
+    <li>Sonnet 5.5 定档和四个流程 skill 已在 12-10 落盘；剩下的是 <b>台账没落、4 道待裁、判分器三个补丁</b>。</li>
+    <li>品味 2.0 已把全库参考解从 83.01% 压到 <span class="num">70.85%</span>，但 Basic_Eng 仍 <span class="num">86.43%</span>，17 个“底薪项”没根治——所以 3.0 要动的不是覆盖，是<b>项本身</b>。</li>
+    <li>全量重跑本身是批处理、可以并行；真正花时间的是<b>每条新品味项要有物理量、有出处、过得了留出实测</b>。这部分照 12-09 的 <code>taste_upgrade/</code> 流程做，不新造。</li>
+  </ol>
+</div>
+
+<h2>一、需要你拍板的六件事</h2>
+<div class="decisions">
+
+  <div class="card">
+    <p class="q">D1 · 品味 3.0 做到哪一步？</p>
+    <div class="rec">建议：B —— 反通胀 + 扩项一次做完</div>
+    <ul class="opts">
+      <li><b>A 只覆盖</b>：把 2.0 原样接到没接的题上。快，但 Basic 86% 的底薪问题留着，下一轮还得再来一次全量。</li>
+      <li><b>B 反通胀 + 扩项</b>：按 12-09 审计结论删/降/重做 17 个底薪项，同时给每题补 5–9 项有出处的连续专项。一次全量，只重跑一轮。</li>
+    </ul>
+    <p class="why">理由：你要的“更严、更多样、能 RSI”靠 A 实现不了；而改共享模块必然让 77 道全部 drift，做两次就是两轮全量重跑。</p>
+  </div>
+
+  <div class="card">
+    <p class="q">D2 · 17 个零区分度“底薪项”怎么处理？</p>
+    <div class="rec">建议：按性质分三类处理，不一刀切</div>
+    <ul class="opts">
+      <li>本质是 DRC/ERC 门禁的（PB10、PB11、PB12 等，全矩阵恒 1.000）：<b>降为必过项或删除</b>，不再占品味分。</li>
+      <li>有物理量但阈值太宽的（PB26、PB18 等）：<b>重做连续斜坡</b>，锚点用 IPC/手册/工艺表，参考解自然落在 60–83%。</li>
+      <li>真的没信息量的：删除，并登记到 <code>THRESHOLD_SOURCES</code> 的作废记录。</li>
+    </ul>
+    <p class="why">理由：品味池里放恒定满分项等于给所有交付发底薪，正是 12-09 审计里“送分底薪效应”的来源。</p>
+  </div>
+
+  <div class="card">
+    <p class="q">D3 · 哪些题进这次全量？</p>
+    <div class="rec">建议：所有计划发布的题都进，探针题按设计留空</div>
+    <ul class="opts">
+      <li>已发布 77 道 + 12-09 新题 36 道 + 12-07 多样性里要推的 + 11-28 里要推的。</li>
+      <li>17 个探针包（<code>judge_probe.py</code>）本来就没有品味池，<code>taste_pct=null</code>，不补。</li>
+    </ul>
+    <p class="why">理由：用户要“全量覆盖”；漏掉新题会让榜单里出现两种口径。粗扫：12-09 新题里 16/36 没有 <code>taste_basic.json</code>，多样性 18/30 没有，这些是这轮的主要新增工作量。</p>
+  </div>
+
+  <div class="card">
+    <p class="q">D4 · <code>fem_ssg48</code> 判契约问题还是模型失败？</p>
+    <div class="rec">建议：改交付契约为 <code>["build.py","*.py"]</code> 后重跑一次</div>
+    <p class="why">它允许的交付只有 <code>build.py</code>，模型拆成 <code>build.py</code> + <code>body.py</code> + <code>fin.py</code>，后两个被当非交付丢弃，导致 0/6。同批 <code>fem_lambda</code>、<code>fem_quiver</code>、<code>mech_hopejr</code> 都允许 <code>*.py</code>，本题是唯一例外——判模型失败会把题包缺陷记到模型头上。</p>
+  </div>
+
+  <div class="card">
+    <p class="q">D5 · HF 覆盖推送怎么推？</p>
+    <div class="rec">建议：<code>harbor</code> 与 <code>harbor-cua</code> 两个都整仓覆盖，档位用 12-10 的 Sonnet 定档</div>
+    <ul class="opts">
+      <li>现在导出还是 12-05 的 75 道，缺 <code>ch_ktac_center_frame</code>、<code>ch_sesame_body_frame</code>，档位也是旧的（<code>hp_oddball</code> 在导出里还是 hard，12-10 已定 mid）。</li>
+      <li>覆盖前先重生成 <code>tasks_meta.json</code>，并核远端 HEAD。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <p class="q">D6 · 落账和推送的时机？</p>
+    <div class="rec">建议：3.0 全部完成后一次性落账 + 推送，不在中间落 2.0</div>
+    <p class="why">理由：落账后题包任何改动都会 drifted，改共享 <code>tools/taste/</code> 又要全部重登记。分两次做等于把全量重跑和 77 道 <code>release.py add</code> 各做两遍。</p>
+  </div>
+
+</div>
+
+<h2>二、三个问题的直接回答</h2>
+
+<h3>Q1：为什么“taste 覆盖所有题”不是只重跑一遍？</h3>
+<table>
+  <tr><th>情形</th><th>实际要做的事</th><th>成本</th></tr>
+  <tr><td>已有品味池、共享模块不动</td><td>重跑参考解 → 重登记 → <code>release.py check</code></td><td>批处理，本机/WSL 并行，小时级</td></tr>
+  <tr><td>改了共享 <code>tools/taste/</code></td><td>77 道全部 drift，必须全量重跑参考解 + 逐题 <code>release.py add</code></td><td>仍是批处理，一轮全量</td></tr>
+  <tr><td>没有品味池的题</td><td>接 <code>hook.apply()</code> + 设计这道题的专项项（物理量、锚点、出处、连续斜坡）</td><td><b>设计工作</b>，不是重跑；可交 DeepSeek 出初稿、Claude 审</td></tr>
+  <tr><td>你要的“更多、更严、更多样”</td><td>每条新项先做原型，再用参考解/朴素解/故障样本/真实试做做留出实测</td><td><b>主要成本在这一步</b>；12-09 那一轮就是这么做出来的</td></tr>
+</table>
+<p class="small muted">所以“直接批量启动 975”能解决的是最后一轮全量重跑；它解决不了“新项要有出处且不饱和”。975 的正确用途是最后的全库刷新和定档，不是设计。</p>
+
+<h3>Q2：<code>fem_ssg48_adaptive_gripper</code> 是什么事</h3>
+<p>一道自适应夹爪的 FEM/CAD 题（12-09 新题，已过锁定镜像，等定档）。它规定的交付只有 <code>build.py</code>；Sonnet 交卷时拆成了 <code>build.py</code> + <code>body.py</code> + <code>fin.py</code>，判分外壳把后两个当“非交付改动”丢了，<code>build.py</code> 自己 import 不到，记 0/6、品味 0。这是<b>题包契约</b>问题，不是模型没做。见 D4。</p>
+
+<h3>Q3：requirement.zip 我看过了，它是这批的出处库</h3>
+<p>12-10 已入库 6 份 / 478 页，逐份验真、抽全文/OCR、关键表 300 DPI 目视校准，清单在 <code>data/requirement_20261210/INGEST.md</code>，校准 JSON 是同目录 <code>verified_standards_tables_20261210.json</code>。能直接喂给品味项的有：</p>
+<table>
+  <tr><th>资料</th><th>可用于什么品味项</th><th>状态</th></tr>
+  <tr><td>DIN 974-1:2008-02、ISO 4762:2004</td><td>沉孔/螺钉头配合、安装孔与扳手空间、紧固件选型</td><td><span class="chip good">表已核</span></td></tr>
+  <tr><td>IEC 62109-1:2010 表 12/13/14</td><td>爬电距离、电气间隙、按系统电压取行的高压题</td><td><span class="chip good">表已核</span></td></tr>
+  <tr><td>ГОСТ IEC 61508-3（等同 2010）</td><td>ISR 限制使用、防御性编程 → FB06/FB07 的上层依据</td><td><span class="chip good">可用</span></td></tr>
+  <tr><td>ISO/DIS 26262-6:2009 草案</td><td>测试方法/用例导出/结构覆盖率的 ASIL 推荐度</td><td><span class="chip warn">草案，表号与 2018 不同</span></td></tr>
+  <tr><td>IEC 62368-1 节选</td><td>不能用来引间距数值；表 10–16 不在文件里</td><td><span class="chip bad">不可用</span></td></tr>
+</table>
+<p class="small muted">缺的：MISRA C:2023 全本、ISO 26262-6:2018 正式版、FSAE EV 规则、IEC 62368-1 完整版。这些不影响 3.0 开工，先用手上已校准的表。</p>
+
+<h2>三、品味 3.0：照 12-09 的流程走</h2>
+<p class="lead">流程沿用 <code>data/continuation_20261209/taste_upgrade/</code> 三份方案的写法：诊断 → 隔离原型 → 留出实测 → 并轨 → 全库刷新。区别只是这次把范围扩到所有计划发布的题，并且每条项都要写明出处。</p>
+
+<div class="stage"><div class="no">0</div><div>
+  <h3>诊断：把“底薪项”和“饱和题”重新点一遍</h3>
+  <p>复用 <code>taste_critique_audit/analyze_taste_inflation.py</code>，在 2.0 后的数据上重跑，输出三类清单：恒满分项、参考解 &lt;0.5 项、Sonnet 反超参考解的倒挂项。新增题用同一套脚本扫。</p>
+  <p class="out">产物：<code>taste_3_0/DIAGNOSIS.json</code> + 一页清单。验收：每条都带题目、n、参考解/朴素解/故障样本均值。</p>
+</div></div>
+
+<div class="stage"><div class="no">1</div><div>
+  <h3>原型：在隔离目录写新项，每条四项必须有</h3>
+  <p>隔离目录 <code>data/continuation_20261210/taste_3_0/prototypes/</code>，不碰题包和台账。每条项必须写：测什么物理量、锚点和取值出处（标准页/表号、工艺表、上游做法、扫描结果）、连续斜坡形式、单次耗时。</p>
+  <p>沿用 12-09 已经验证过的写法：<code>1/(1+max(0,x-x0)/scale)</code> 或无量纲比值，参考解自然落在 60–83%，不设舒适区平台。</p>
+  <p class="out">产物：每条一个原型脚本 + `THRESHOLD_SOURCES` 草稿。验收：单条 ≤ 1.5 s（锁定镜像内）。</p>
+</div></div>
+
+<div class="stage"><div class="no">2</div><div>
+  <h3>留出实测：参考解 / 朴素解 / 故障样本 / 真实试做</h3>
+  <p>照 12-09 的做法，每类新项至少在 6–10 份真实样本上跑：参考解、naive（自动布线、朴素建模）、注入故障、真实模型交付。看三件事：参考解不饱和、朴素解被压下去、故障样本能被抓。</p>
+  <p class="out">产物：`holdout_*.json` + 对比表。验收：参考解无 100% 扎堆；参考解−朴素解分离度显著为正。</p>
+</div></div>
+
+<div class="stage"><div class="no">3</div><div>
+  <h3>并轨：进 <code>tools/taste/</code>，单测全绿</h3>
+  <p>改共享模块 → <code>hook.files()</code> 登记全部新文件 → <code>THRESHOLD_SOURCES</code> 登记 → <code>magic_numbers.py</code>、<code>threshold_anchors.py --strict</code>、<code>taste_hints.py</code> 三道门禁 → 单测（12-09 是 88/88，这次要包含新增项的单测）。</p>
+  <p class="out">产物：共享模块 diff + 单测。验收：全绿、0 裸常量。</p>
+</div></div>
+
+<div class="stage"><div class="no">4</div><div>
+  <h3>全库刷新：所有要发布的题一轮跑完</h3>
+  <p>参考解全量实跑（本机 + WSL 锁定镜像 <code>omnifex-judge:20261204</code> 并行）→ 必过项 0 变化 → 逐题更新 manifest → <code>release.py add</code> 全量 → <code>release.py check</code> 77+ ok / 0 drifted / 0 missing。</p>
+  <p>同时修 4 道 NEEDS_REVIEW 和 1 道 INVALID_INFRA（<code>fw_vcu</code> 加 <code>firmware_tools</code>、<code>mech_ironless</code> 捕获 checker_error、<code>fw_stm32f7</code> 补 HAL 桩、<code>recamera</code> 改封装判据），重判后回定档分母。</p>
+  <p class="out">产物：新台账 + 参考解报告。验收：`check` 全绿，参考解均值落在目标带（建议 60–72%）。</p>
+</div></div>
+
+<div class="stage"><div class="no">5</div><div>
+  <h3>推送：Harbor 导出、HF 覆盖、站点</h3>
+  <p>重生成 Harbor 导出（补齐缺的 2 道，换 12-10 档位）→ <code>harbor</code> / <code>harbor-cua</code> 整仓覆盖 → 看板、Neon 评审页、案例页各推一次 → <code>check_site.py</code> 过。</p>
+  <p class="out">产物：新 commit + HF 新版本。验收：远端 HEAD 与本地一致，站点无断链。</p>
+</div></div>
+
+<h2>四、现在盘上的数字</h2>
+<table>
+  <tr><th>项</th><th class="num">数</th><th>说明</th></tr>
+  <tr><td>已发布（RELEASED）</td><td class="num">77</td><td>12-09 全部刷过 Taste 2.0；<code>check</code> 77 ok</td></tr>
+  <tr><td>Harbor 导出</td><td class="num">75</td><td>停在 12-05，缺 2 道，档位过期</td></tr>
+  <tr><td>12-09 新题</td><td class="num">36</td><td>8 锁定镜像已过 / 16 verified / 1 gate4 / 11 等 Gate 4</td></tr>
+  <tr><td>其中没有 <code>taste_basic.json</code></td><td class="num">16</td><td>粗扫，含 1 道探针题</td></tr>
+  <tr><td>12-07 多样性</td><td class="num">30</td><td>17 道 Neon-hard；没有 <code>taste_basic.json</code> 的 18 道</td></tr>
+  <tr><td>Neon-hard 已在册</td><td class="num">2 / 17</td><td><code>hp_pwrman_bus_sag</code>、<code>relay_hackberry_layer2b</code></td></tr>
+  <tr><td>Sonnet 定档</td><td class="num">6 / 29</td><td>easy / mid；4 NEEDS_REVIEW + 1 INVALID_INFRA；通过率 6/35 = 17.1%</td></tr>
+  <tr><td>2.0 后参考解均值</td><td class="num">70.85%</td><td>中位 68.45%；Basic_Eng 仍 86.43%</td></tr>
+  <tr><td>零区分度底薪项</td><td class="num">17</td><td>12-09 审计；全矩阵参考解=朴素解=故障样本</td></tr>
+</table>
+
+<h2>五、12-10 这个 session 做了什么（存档）</h2>
+<table>
+  <tr><th>块</th><th>产出</th></tr>
+  <tr><td>审 aione 会话终态</td><td><code>data/continuation_20261210/AIONE_REVIEW.md</code>；40 题结果完整；停掉 6 个空转 ENV 975 会话</td></tr>
+  <tr><td>同步 gemini-v 记忆</td><td><code>STATE_SYNC.md</code>，9 条冲突逐条裁定；Sonnet 5.5 写成正式定档口径</td></tr>
+  <tr><td>四个流程 skill</td><td><code>skill_audit/REPORT.md</code>；P0/P1 改动落到 <code>omnifex-neon-pass-tiering</code>、<code>harbor-runner</code>、<code>rollout-verifier</code>、<code>taste-audit</code></td></tr>
+  <tr><td>requirement.zip</td><td><code>data/requirement_20261210/INGEST.md</code>；6 份 / 478 页，校准 JSON 已出</td></tr>
+</table>
+
+<h2>六、不做的事</h2>
+<ul>
+  <li>不在 3.0 未完成前落账 2.0 版本——会多一轮全量重跑。</li>
+  <li>不重写现有 77 个题包的历史输出（照 12-09 的兼容层做法，新题走新格式）。</li>
+  <li>不把探针题补成有品味池：它们的设计就是 <code>taste_pct=null</code>。</li>
+  <li>不改判分器去迁就参考解；参考解拿不到满分可以接受，写明原因。</li>
+</ul>
+
+<div class="foot">
+  证据与文件：<code>data/continuation_20261210/STATE_SYNC.md</code> · <code>AIONE_REVIEW.md</code> · <code>skill_audit/REPORT.md</code> · <code>data/continuation_20261209/taste_2_0/ROLLOUT_REPORT.md</code> · <code>data/continuation_20261209/taste_upgrade/</code> · <code>data/requirement_20261210/INGEST.md</code>
+</div>
+
+</div>
+</body>
+</html>
