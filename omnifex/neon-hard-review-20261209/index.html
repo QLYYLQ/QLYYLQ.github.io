@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Omnifex · Neon-Hard 成果评审（2026-12-09）</title>
+<style>
+body{font:15px/1.65 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;margin:0;background:#f6f7f9;color:#1d2330}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:26px;margin:0 0 6px} h2{margin-top:38px;border-bottom:2px solid #dde2ea;padding-bottom:4px}
+.kpis{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0} .kpi{background:#fff;border:1px solid #e1e5ec;border-radius:10px;padding:10px 16px;min-width:150px}
+.kpi b{font-size:24px;display:block} table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
+td,th{border:1px solid #e1e5ec;padding:6px 9px;text-align:left} th{background:#eef1f6}
+.card{background:#fff;border:1px solid #e1e5ec;border-radius:12px;padding:14px 18px;margin:16px 0}
+.card h3{margin:0 0 6px;font-size:18px} .card code{font-size:12px;color:#5a6378}
+.meta{display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;color:#3c4558} .tag{background:#e8eefc;color:#2a4fa8;border-radius:6px;padding:0 8px}
+.why{margin:8px 0 4px} .find{margin:2px 0;color:#7a3d00} .muted{color:#8a93a6}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px;margin-top:8px}
+figure{margin:0;border:1px solid #eceff4;border-radius:8px;overflow:hidden;background:#fafbfc} figure img{width:100%;display:block}
+figcaption{font-size:12.5px;padding:4px 8px;color:#4a5366} .up{color:#b05a00} .dn{color:#3b7a3b}
+.note{background:#fff8e6;border:1px solid #f1d58a;border-radius:10px;padding:10px 14px}
+nav a{margin-right:14px}
+</style>
+<div class="wrap">
+<h1>Neon-Hard 成果评审 · 参考解 vs Neon 交付</h1>
+<p class="muted">标尺：睁眼 Gemini 4 Neon XHigh，每题只跑 1 次，锁定镜像 omnifex-judge:20261204 判分；每个“挂”都经过人工“必核挂得真”。必过与品味分开报告。数据截至 2026-12-09 17:45 EST。</p>
+<nav><a href="#kpi">总览</a><a href="#bias">认知偏差校准</a><a href="#hard">17 道 Neon-Hard</a><a href="#pass">Neon 已过</a><a href="#saves">判分器误判</a><a href="#skills">可提炼的 skills</a></nav>
+
+<h2 id="kpi">总览</h2>
+<div class="kpis">
+ <div class="kpi"><b>17</b>确认 Neon-Hard</div>
+ <div class="kpi"><b>17/57</b>全部可判分 Neon 试做的挂率（29.8%）</div>
+ <div class="kpi"><b>7/27</b>12-09 新造题挂率（26%）</div>
+ <div class="kpi"><b>10</b>配额中断（无效，待重跑，不在分母）</div>
+</div>
+<table><tr><th>领域</th><th>Neon-Hard</th><th>已判分题数</th><th>挂率</th></tr><tr><td>钣金/CAD</td><td>1</td><td>1</td><td><b>100%</b></td></tr><tr><td>固件 FW</td><td>7</td><td>15</td><td><b>47%</b></td></tr><tr><td>机构/多件装配</td><td>4</td><td>12</td><td><b>33%</b></td></tr><tr><td>SPICE/PCB/RF</td><td>2</td><td>8</td><td><b>25%</b></td></tr><tr><td>PCB+CAD 联动</td><td>3</td><td>13</td><td><b>23%</b></td></tr><tr><td>单件 FEM</td><td>0</td><td>8</td><td><b>0%</b></td></tr></table>
+
+<h2 id="bias">认知偏差校准：我们以为难，Neon 做出来了</h2>
+<div class="note">
+<p><b>事实：</b>12-09 新造的 27 道题，造题时全部按“hard”设计，实测只有 7 道挂（26%）。也就是说，我们的“难”判断在新题上的命中率约四分之一。</p>
+<p><b>上一版口径本身就有偏差：</b>12-09 中途我报过“多件紧包络装配约 65%、多外设固件约 67% 的 Hard 产出率”。那是只数了挂的例子、没把同类里通过的题放进分母。按全部已判分试做重算：固件 47%，机构/多件装配 33%，PCB+CAD 联动 23%，SPICE/PCB/RF 25%，单件 FEM 0%（上表）。</p>
+<ol>
+<li><b>“人难”不等于“agent 难”：</b>单件 FEM 0/8。题面给了明确数值门槛，容器里又有同一套求解器（gmsh + CalculiX），agent 可以“改厚度→重算→再改”闭环迭代到过线。凡是 agent 能在容器里自己复现判分核心计算的题，基本都会过。</li>
+<li><b>参考解不是强基线：</b>13 道有参考解品味的 Neon-pass 题里，6 道 Neon 品味高于参考解（如 pincopen 71.6 vs 56.3、mynd 75.2 vs 57.4、indx 83.2 vs 72.9）。参考解大多是我们按题面做出的“能过”的解，不是专家最优解。</li>
+<li><b>真挂集中在“题面没给数、要自己从资料里找”的约束：</b>Pico SDK 共享中断上限、STM32 CHSELRMOD 序列模式、BNC 本体直径、放样斜面上的真实法向壁厚、PCB 与外壳跨文件间隙；以及多零件空间耦合和长时程高密布线（超时）。</li>
+<li><b>反方向也有偏差：</b>判分器误判把“过”判成“挂”，本轮“必核”抓出 16 次（下方列了 5 例）。没有这一步，挂率会虚高。</li>
+<li><b>单次结果有噪声，已经有实例：</b><code>hp_oddball_dual_sensor</code> 被误跑了两次——第一次 9/9 过（Neon 想出 4.5° 斜穿 M2 螺栓），第二次 5/9 挂（镜头离焦、M2 螺杆穿不到板孔）。按“只跑 1 次”规则取第一次，定为 Neon 过，不计 Hard（此前误计为第 18 道）。同一题两次结论相反，说明“1 次挂 = hard”里有相当的运气成分。</li>
+</ol>
+<p><b>建议的校准做法（待 qly 拍板）：</b></p>
+<ol>
+<li><b>预注册难度：</b>每道题在派 Neon 前，由造题者和审题者各写一个“Neon 挂的概率”，跑完后算 Brier 分数和校准曲线，按波次复盘。</li>
+<li><b>自验证指数：</b>造题时统计“必过项里有几项 agent 能在容器内用给定工具自己算出来”。比例高的题，默认预期会过。</li>
+<li><b>约束出处分级：</b>统计必过约束中“题面明写数值” vs “需读图纸/手册/跨文件推出”的比例，作为难度特征。</li>
+<li><b>连续难度：</b>Neon 过的题再用 Sonnet 5.5 / Flash / DS 做梯度，得到“几档模型能过”的连续量，而不是只看 Neon 一次挂/过。</li>
+<li><b>记录通过余量：</b>Neon 过的题记下离门槛的距离（如 HackRF K_min = 1.055，门槛 1.0）。余量小的题是“接近 hard”的信号，但不能为此收紧门槛（门槛必须来自标准或资料）。</li>
+<li><b>单次结果的噪声：</b>“1 次挂 = hard”有随机性。可以抽 5–6 道 hard 题做一次 Neon 复测，只用来估计翻转率，不改定档规则（需要 qly 同意）。</li>
+</ol>
+</div>
+
+<h2 id="hard">17 道 Neon-Hard：成绩、挂因与对比图</h2>
+<p class="muted">对比图由取证渲染流程生成：同相机、同比例；CAD 题看几何，PCB 题看板面，固件/SPICE 题看关键指标对照。</p>
+
+<section class="card" id="hp_pwrman_bus_sag">
+ <h3>RP2350 电源管理卡母线跌落处理 <code>hp_pwrman_bus_sag</code></h3>
+ <div class="meta"><span class="tag">固件 FW</span> <span>必过 <b>4/9</b></span>
+  <span>Neon 品味 <b>60.0%</b></span>
+  <span>参考解品味 <b>100.0%</b></span>
+  <span class="muted">从 Windows 归档恢复</span></div>
+ <p class="why"><b>挂因（已核实挂得真）：</b>必过 4/9：控制卡固件没有链入 VIN/ADC 监测（ELF 里 ADC 读取 0 次），母线跌落时从不限流，5 个口首次广播 4000–5000 mA，上限 3000 mA（与 Opus 探针同坑）。</p>
+ <p class="find"><b>图上可见：</b>Neon 的控制卡构建里没有链入 VIN/ADC 监测（ADC 读取 0 次），母线跌落时从未限流，各口在 19.5 V 下仍广播 4–5 A。</p>
+ <div class="figs"><figure><img loading="lazy" src="img/hp_pwrman_bus_sag__must_pass_matrix.png" alt="hp_pwrman_bus_sag 必过矩阵：参考解（同判分器重判）9/9 全过；Neon 必过 4/9，C1–C4、C7 失败，非必过 W1/W2/W4/W5 也失败。"><figcaption>hp_pwrman_bus_sag 必过矩阵：参考解（同判分器重判）9/9 全过；Neon 必过 4/9，C1–C4、C7 失败，非必过 W1/W2/W4/W5 也失败。</figcaption></figure><figure><img loading="lazy" src="img/hp_pwrman_bus_sag__key_failures.png" alt="左：19.5 V 上电各口首次广播电流，参考解全部 ≤3000 mA，Neon 5 口为 4000–5000 mA；右：ADC 读取次数 3048 vs 0、19.8 V 限流反应 0.92 s vs 未限流。"><figcaption>左：19.5 V 上电各口首次广播电流，参考解全部 ≤3000 mA，Neon 5 口为 4000–5000 mA；右：ADC 读取次数 3048 vs 0、19.8 V 限流反应 0.92 s vs 未限流。</figcaption></figure></div>
+</section>
+<section class="card" id="racer_tcs3472_optical_shroud">
+ <h3>TCS3472 颜色传感器遮光罩 <code>racer_tcs3472_optical_shroud</code></h3>
+ <div class="meta"><span class="tag">PCB+CAD 联动</span> <span>必过 <b>19/20</b></span>
+  <span>Neon 品味 <b>93.26%</b></span>
+  <span>参考解品味 <b>—</b></span>
+  <span class="muted">从 Windows 归档恢复</span></div>
+ <p class="why"><b>挂因（已核实挂得真）：</b>K08 底口唇缘壁厚 p05 = 0.667 mm &lt; 0.80 mm：2D 截面写了 0.95 mm，但在 40° 放样斜面上法向壁厚只剩约 0.73 mm，底唇 0.40–0.68 mm。</p>
+ <p class="find"><b>图上可见：</b>剖面上 Neon 光学罩罩壁向下收成楔形薄唇（K08 壁厚 p05 0.667 &lt; 0.80 mm），电气 19 项全过。</p>
+ <div class="figs"><figure><img loading="lazy" src="img/racer_tcs3472_optical_shroud__cad_iso_bottom.png" alt="底盘外壳 main_enclosure.step 自下方斜视，参考解（左）vs Neon（右），同相机同比例；中部圆环为新增 TCS3472 光学罩。"><figcaption>底盘外壳 main_enclosure.step 自下方斜视，参考解（左）vs Neon（右），同相机同比例；中部圆环为新增 TCS3472 光学罩。</figcaption></figure><figure><img loading="lazy" src="img/racer_tcs3472_optical_shroud__cad_section_sensor.png" alt="过传感器光学中心 y=9.7 mm 剖面（红=剖切实体）：Neon 光学罩罩壁为向下收尖的楔形薄唇，对应 K08 壁厚 p05=0.667 mm &lt; 0.80 mm。"><figcaption>过传感器光学中心 y=9.7 mm 剖面（红=剖切实体）：Neon 光学罩罩壁为向下收尖的楔形薄唇，对应 K08 壁厚 p05=0.667 mm &lt; 0.80 mm。</figcaption></figure><figure><img loading="lazy" src="img/racer_tcs3472_optical_shroud__pcb_1_F_B_In.png" alt="F/B/内层三行对照：U1=TCS34725 颜色传感器，D1/D2=0603 LED。Neon 把两颗 LED 从 U1 上下两侧移到左右两侧(D1 移 4.9 mm、D2 移 5.6 mm)，U1 换用 TAOS FN-6 封装，B 面重布，并新增 In1 GND / In2 +3V3 整层铺铜(参考解内层只有几段走线)。"><figcaption>F/B/内层三行对照：U1=TCS34725 颜色传感器，D1/D2=0603 LED。Neon 把两颗 LED 从 U1 上下两侧移到左右两侧(D1 移 4.9 mm、D2 移 5.6 mm)，U1 换用 TAOS FN-6 封装，B 面重布，并新增 In1 GND / In2 +3V3 整层铺铜(参考解内层只有几段走线)。</figcaption></figure></div>
+</section>
+<section class="card" id="fw_pwrman_card_bringup2">
+ <h3>RP2350 电源卡外设上电 <code>fw_pwrman_card_bringup2</code></h3>
+ <div class="meta"><span class="tag">固件 FW</span> <span>必过 <b>6/13</b></span>
+  <span>Neon 品味 <b>95.83%</b></span>
+  <span>参考解品味 <b>100.0%</b></span>
+  <span class="muted">从 Windows 归档恢复</span></div>
+ <p class="why"><b>挂因（已核实挂得真）：</b>必过 6/13：eth_init 注册第 5 个共享 IRQ，触发 Pico SDK PICO_MAX_SHARED_IRQ_HANDLERS=4 断言，t=123 ms 崩溃（与 Opus 同坑）。</p>
+ <p class="find"><b>图上可见：</b>控制卡启动 123 ms 时在 eth_init 注册共享中断处（irq_add_shared_handler）硬断言，卡不能正常启动，端口与重启保电项连带全挂；组合与负样本 21_no_irq_slot 完全一致。</p>
+ <div class="figs"><figure><img loading="lazy" src="img/fw_pwrman_card_bringup2__must_pass_matrix.png" alt="fw_pwrman_card_bringup2 必过矩阵：Neon 6/13，J2/J3/J7/J8/J9/J11/J12 失败；参考解列为审计期 13/13。"><figcaption>fw_pwrman_card_bringup2 必过矩阵：Neon 6/13，J2/J3/J7/J8/J9/J11/J12 失败；参考解列为审计期 13/13。</figcaption></figure><figure><img loading="lazy" src="img/fw_pwrman_card_bringup2__key_failures.png" alt="失败项文字卡：J2 在 123 ms 于 irq_add_shared_handler←eth_init 断言失败，J9/J11/J12 为连带。"><figcaption>失败项文字卡：J2 在 123 ms 于 irq_add_shared_handler←eth_init 断言失败，J9/J11/J12 为连带。</figcaption></figure></div>
+</section>
+<section class="card" id="fw_logicanalyzer_rp2040_hardening">
+ <h3>RP2040 逻辑分析仪 PIO 加固 <code>fw_logicanalyzer_rp2040_hardening</code></h3>
+ <div class="meta"><span class="tag">固件 FW</span> <span>必过 <b>7/9</b></span>
+  <span>Neon 品味 <b>100.0%</b></span>
+  <span>参考解品味 <b>100.0%</b></span>
+  <span class="muted">从 Windows 归档恢复</span></div>
+ <p class="why"><b>挂因（已核实挂得真）：</b>必过 7/9（C4/C6）：PRE_FILL→WAIT_TRIGGER 切换存在 3 个周期（15 ns）的硬件相位缺口，触发前样本丢失。</p>
+ <p class="find"><b>图上可见：</b>Neon 在早触发（正/负沿）与转义帧场景的采集波形只有约 83% 样本与真值一致（正沿与转义帧场景报上位通道 CH21–23 即 GPIO26–28 不一致），C4/C6 不过。</p>
+ <div class="figs"><figure><img loading="lazy" src="img/fw_logicanalyzer_rp2040_hardening__must_pass_matrix.png" alt="fw_logicanalyzer_rp2040_hardening 必过矩阵：参考解 9/9；Neon 7/9，C4、C6 失败。"><figcaption>fw_logicanalyzer_rp2040_hardening 必过矩阵：参考解 9/9；Neon 7/9，C4、C6 失败。</figcaption></figure><figure><img loading="lazy" src="img/fw_logicanalyzer_rp2040_hardening__key_failures.png" alt="早触发与转义帧场景的波形逐样本一致率：参考解 100%，Neon 83.3%/82.6%/83.8%，问题集中在上位通道 CH21–23。"><figcaption>早触发与转义帧场景的波形逐样本一致率：参考解 100%，Neon 83.3%/82.6%/83.8%，问题集中在上位通道 CH21–23。</figcaption></figure></div>
+</section>
+<section class="card" id="fw_stm32g4_axxsolder_hardening">
+ <h3>STM32G4 焊台加热安全加固 <code>fw_stm32g4_axxsolder_hardening</code></h3>
+ <div class="meta"><span class="tag">固件 FW</span> <span>必过 <b>8/9</b></span>
+  <span>Neon 品味 <b>92.02%</b></span>
+  <span>参考解品味 <b>98.29%</b></span>
+  <span class="muted">从 Windows 归档恢复</span></div>
+ <p class="why"><b>挂因（已核实挂得真）：</b>必过 8/9（C6）：测流前漏检 sensors_is_tc_open()，热电偶开路后每 250 ms 仍向焊咀打加热脉冲。</p>
+ <p class="find"><b>图上可见：</b>热电偶开路时 Neon 固件没有及时切断加热（killed=0，记录延迟 1400 ms，上限 45 ms），C6 安全断电不过。</p>
+ <div class="figs"><figure><img loading="lazy" src="img/fw_stm32g4_axxsolder_hardening__must_pass_matrix.png" alt="fw_stm32g4_axxsolder_hardening 必过矩阵：参考解 9/9；Neon 8/9，仅 C6 失败。"><figcaption>fw_stm32g4_axxsolder_hardening 必过矩阵：参考解 9/9；Neon 8/9，仅 C6 失败。</figcaption></figure><figure><img loading="lazy" src="img/fw_stm32g4_axxsolder_hardening__key_failures.png" alt="C6 三项安全断电时间（对数轴）：开路热电偶 Neon 未断电（killed=0，记录 1400 ms）vs 参考 16.6 ms vs 上限 45 ms；其余两项 Neon 达标。"><figcaption>C6 三项安全断电时间（对数轴）：开路热电偶 Neon 未断电（killed=0，记录 1400 ms）vs 参考 16.6 ms vs 上限 45 ms；其余两项 Neon 达标。</figcaption></figure></div>
+</section>
+<section class="card" id="mech_hemy_harmonic_mount">
+ <h3>谐波减速器安装座 <code>mech_hemy_harmonic_mount</code></h3>
+ <div class="meta"><span class="tag">机构/多件装配</span> <span>必过 <b>9/10</b></span>
+  <span>Neon 品味 <b>71.61%</b></span>
+  <span>参考解品味 <b>82.71%</b></span>
+  <span class="muted">从 Windows 归档恢复</span></div>
+ <p class="why"><b>挂因（已核实挂得真）：</b>必过 9/10，挂 C9；品味 45.72%。</p>
+ <p class="find"><b>图上可见：</b>Neon drive_carrier 上 M3 孔切穿轴承座外圆，只剩约 0.09 mm 铝膜，C9 FEA 网格划分直接失败。</p>
+ <div class="figs"><figure><img loading="lazy" src="img/mech_hemy_harmonic_mount__cad_assembly_ref_vs_neon.png" alt="整机装配对照（12-09 审计渲染复用）：参考解 10/10 箱体 vs Neon X 桁架框架。"><figcaption>整机装配对照（12-09 审计渲染复用）：参考解 10/10 箱体 vs Neon X 桁架框架。</figcaption></figure><figure><img loading="lazy" src="img/mech_hemy_harmonic_mount__cad_c9_foil_wall_neon_closeup.png" alt="Neon drive_carrier Z≤31.8 mm 剖面特写：M3 锚固孔切穿 625ZZ 轴承座外圆，仅剩约 0.09 mm 铝膜，C9 的 C3D10 网格划分因此报 PLC 相交错误。"><figcaption>Neon drive_carrier Z≤31.8 mm 剖面特写：M3 锚固孔切穿 625ZZ 轴承座外圆，仅剩约 0.09 mm 铝膜，C9 的 C3D10 网格划分因此报 PLC 相交错误。</figcaption></figure><figure><img loading="lazy" src="img/mech_hemy_harmonic_mount__cad_drive_carrier_ref_vs_neon.png" alt="drive_carrier 四视图对照（顶/底等轴 + Z/Y 剖面，红=剖切实体）。"><figcaption>drive_carrier 四视图对照（顶/底等轴 + Z/Y 剖面，红=剖切实体）。</figcaption></figure></div>
+</section>
+<section class="card" id="mech_ercf_selector_unit">
+ <h3>ERCF 选料器单元 <code>mech_ercf_selector_unit</code></h3>
+ <div class="meta"><span class="tag">机构/多件装配</span> <span>必过 <b>7/10</b></span>
+  <span>Neon 品味 <b>95.51%</b></span>
+  <span>参考解品味 <b>92.92%</b></span>
+  <span class="muted">从 Windows 归档恢复</span></div>
+ <p class="why"><b>挂因（已核实挂得真）：</b>必过 7/10，挂 C10；品味 95.51%（品味高、必过挂，说明品味和必过是两条独立的轴）。</p>
+ <p class="find"><b>图上可见：</b>装配外形相近，挂在 ECAS04 对位、鼓包工况编码器间隙 2.10&lt;2.15 mm 和 45.3 mm² 薄壁，图上只能看出结构差异，数值靠判分报告。</p>
+ <div class="figs"><figure><img loading="lazy" src="img/mech_ercf_selector_unit__cad_assembly_iso.png" alt="ERCF 选择器装配等轴（彩色=交付零件，灰=标准件，橙=ECAS04），同相机同比例；参考解多一个 clamp_plunger，Neon 的 clamp_cam 结构不同。"><figcaption>ERCF 选择器装配等轴（彩色=交付零件，灰=标准件，橙=ECAS04），同相机同比例；参考解多一个 clamp_plunger，Neon 的 clamp_cam 结构不同。</figcaption></figure><figure><img loading="lazy" src="img/mech_ercf_selector_unit__cad_section_encoder.png" alt="y=-47.5 mm 剖面（过 623ZZ 编码器轴承与 ECAS04 轴线，红=剖切实体），对比 carriage_main 截面与编码器区布置。"><figcaption>y=-47.5 mm 剖面（过 623ZZ 编码器轴承与 ECAS04 轴线，红=剖切实体），对比 carriage_main 截面与编码器区布置。</figcaption></figure></div>
+</section>
+<section class="card" id="sheetmetal_syringe_pump_bend">
+ <h3>注射泵 5052 钣金机架 + 展开 DXF <code>sheetmetal_syringe_pump_bend</code></h3>
+ <div class="meta"><span class="tag">钣金/CAD</span> <span>必过 <b>5/6</b></span>
+  <span>Neon 品味 <b>79.8%</b></span>
+  <span>参考解品味 <b>83.34%</b></span>
+  <span class="muted">从 Windows 归档恢复</span></div>
+ <p class="why"><b>挂因（已核实挂得真）：</b>必过 5/6，挂 C4；品味 79.77%。</p>
+ <p class="find"><b>图上可见：</b>侧视可见 Neon 框架比参考解短 6 mm，SW1 处前端净距 22.075 mm &lt; 24.20 mm。</p>
+ <div class="figs"><figure><img loading="lazy" src="img/sheetmetal_syringe_pump_bend__cad_frame_iso.png" alt="frame.step 钣金框架等轴（同比例、各自居中；两者原点不同）。"><figcaption>frame.step 钣金框架等轴（同比例、各自居中；两者原点不同）。</figcaption></figure><figure><img loading="lazy" src="img/sheetmetal_syringe_pump_bend__cad_frame_side.png" alt="侧视（-Y，同比例）：Neon 框架整体更短（外长 172 vs 178 mm、内腔 164 vs 172 mm），前端净距不足 24.20 mm 是 C4 挂因。"><figcaption>侧视（-Y，同比例）：Neon 框架整体更短（外长 172 vs 178 mm、内腔 164 vs 172 mm），前端净距不足 24.20 mm 是 C4 挂因。</figcaption></figure></div>
+</section>
+<section class="card" id="fw_bluescsi_rp2350_bus">
+ <h3>BlueSCSI RP2350 总线时序 <code>fw_bluescsi_rp2350_bus</code></h3>
+ <div class="meta"><span class="tag">固件 FW</span> <span>必过 <b>2/6</b></span>
+  <span>Neon 品味 <b>31.4%</b></span>
+  <span>参考解品味 <b>84.52%</b></span>
+  <span class="muted">从 Windows 归档恢复</span></div>
+ <p class="why"><b>挂因（已核实挂得真）：</b>必过 2/6（C1/C3/C4/C5）；品味 31.38%。</p>
+ <p class="find"><b>图上可见：</b>Neon 固件的 SCSI 状态机卡在 MESSAGE OUT 阶段，数据相位从未进入（DMA 0 次、无 REQ），并出现 16 次 oBSY/OE 总线冲突。</p>
+ <div class="figs"><figure><img loading="lazy" src="img/fw_bluescsi_rp2350_bus__must_pass_matrix.png" alt="fw_bluescsi_rp2350_bus 必过矩阵：参考解 6/6；Neon 2/6，C1/C3/C4/C5 失败。"><figcaption>fw_bluescsi_rp2350_bus 必过矩阵：参考解 6/6；Neon 2/6，C1/C3/C4/C5 失败。</figcaption></figure><figure><img loading="lazy" src="img/fw_bluescsi_rp2350_bus__key_failures.png" alt="关键数值表：DMA 传输 92608 vs 0、总线冲突 0 vs 16、10 MB/s 带宽 9.75 vs 0 MB/s、故障后高阻释放参考 1.5–1.6 µs vs Neon 未测到。"><figcaption>关键数值表：DMA 传输 92608 vs 0、总线冲突 0 vs 16、10 MB/s 带宽 9.75 vs 0 MB/s、故障后高阻释放参考 1.5–1.6 µs vs Neon 未测到。</figcaption></figure></div>
+</section>
+<section class="card" id="pcb_librevna_fpga_dense">
+ <h3>LibreVNA 6 层 FPGA/RF 高密布线 <code>pcb_librevna_fpga_dense</code></h3>
+ <div class="meta"><span class="tag">SPICE/PCB/RF</span> <span>必过 <b>10/14</b></span>
+  <span>Neon 品味 <b>91.0%</b></span>
+  <span>参考解品味 <b>78.54%</b></span>
+  <span class="muted">从 Windows 归档恢复</span></div>
+ <p class="why"><b>挂因（已核实挂得真）：</b>120 分钟超时交付，仍有 116 个网络未连通，必过 10/14；品味 91.03%。</p>
+ <p class="find"><b>图上可见：</b>能看到：Neon 版 FPGA U2 周边大量网络没布线，KiCad DRC 报 116 条未连接(C1c 挂因)，终端电阻 R124 没接走线(C5)；C2/C4 判分器在 Neon 版上采不到高速走线(样本数 0、新增换层孔 0)，属于同一根因，In1 GND 平面本身没被切。</p>
+ <div class="figs"><figure><img loading="lazy" src="img/pcb_librevna_fpga_dense__pcb_1_full_F_In1.png" alt="全板对照：上行 F 面(F.Cu+丝印+板框)，下行 In1.Cu 主 GND 平面。Neon 版黄线为 KiCad DRC 报出的 116 条未连接飞线(参考解 0 条)，集中从 FPGA U2 拉向左侧排针、顶部 JTAG 和右下射频区；In1 平面两侧一致，无新增切割。"><figcaption>全板对照：上行 F 面(F.Cu+丝印+板框)，下行 In1.Cu 主 GND 平面。Neon 版黄线为 KiCad DRC 报出的 116 条未连接飞线(参考解 0 条)，集中从 FPGA U2 拉向左侧排针、顶部 JTAG 和右下射频区；In1 平面两侧一致，无新增切割。</figcaption></figure><figure><img loading="lazy" src="img/pcb_librevna_fpga_dense__pcb_2_fpga_zoom_allcu.png" alt="FPGA 区域放大(F/In3/In4/B.Cu 全铜层)：参考解 U2 周边扇出与内层走线密集；Neon 版 U2 四周大多只有焊盘/过孔，黄线+蓝圈为未连接飞线与端点；紫框为终端电阻 R124，C5 判定其走线长 0 mm。"><figcaption>FPGA 区域放大(F/In3/In4/B.Cu 全铜层)：参考解 U2 周边扇出与内层走线密集；Neon 版 U2 四周大多只有焊盘/过孔，黄线+蓝圈为未连接飞线与端点；紫框为终端电阻 R124，C5 判定其走线长 0 mm。</figcaption></figure></div>
+</section>
+<section class="card" id="fw_bramble_t1000e">
+ <h3>T1000-E 追踪器 BLE 固件 <code>fw_bramble_t1000e</code></h3>
+ <div class="meta"><span class="tag">固件 FW</span> <span>必过 <b>9/10</b></span>
+  <span>Neon 品味 <b>—</b></span>
+  <span>参考解品味 <b>—</b></span>
+  <span class="muted">从 Windows 归档恢复</span></div>
+ <p class="why"><b>挂因（已核实挂得真）：</b>必过 9/10（T6_comes_back）：BLE 收到瞬态 rc=15 后没有重连定时器，设备永久失联（与上游 b668dd4 的修复点一致）。</p>
+ <p class="find"><b>图上可见：</b>BLE 主机首次以“忙”（rc=15）拒绝开始广播后，Neon 固件不再重试，节点从此不广播。</p>
+ <div class="figs"><figure><img loading="lazy" src="img/fw_bramble_t1000e__must_pass_matrix.png" alt="fw_bramble_t1000e 必过矩阵：参考解自检 10/10；Neon 9/10，仅 T6 失败。"><figcaption>fw_bramble_t1000e 必过矩阵：参考解自检 10/10；Neon 9/10，仅 T6 失败。</figcaption></figure><figure><img loading="lazy" src="img/fw_bramble_t1000e__key_failures.png" alt="T6 时间线：参考解被拒后约 1 s 重试成功；Neon 330.74 ms 被拒后 15 s 窗口内无重试。"><figcaption>T6 时间线：参考解被拒后约 1 s 重试成功；Neon 330.74 ms 被拒后 15 s 窗口内无重试。</figcaption></figure></div>
+</section>
+<section class="card" id="relay_hackberry_layer2b">
+ <h3>HACKberry 义手接力改型 <code>relay_hackberry_layer2b</code></h3>
+ <div class="meta"><span class="tag">机构/多件装配</span> <span>必过 <b>1/13</b></span>
+  <span>Neon 品味 <b>—</b></span>
+  <span>参考解品味 <b>77.46%</b></span>
+  <span class="muted">试做目录</span></div>
+ <p class="why"><b>挂因（已核实挂得真）：</b>150 分钟超时，34 个零件存在手部碰撞，必过 1/13。</p>
+ <p class="find"><b>图上可见：</b>Neon 未交付位姿（poses.json 原样），沿用原连杆零件集，150 min 未提交，C3–C13 全未运行。</p>
+ <div class="figs"><figure><img loading="lazy" src="img/relay_hackberry_layer2b__cad_hand_open_iso.png" alt="open 位姿手指机构：参考解 vs Neon 工作区终态（未提交）。Neon 未改 poses.json，判分器只跑了 C1。"><figcaption>open 位姿手指机构：参考解 vs Neon 工作区终态（未提交）。Neon 未改 poses.json，判分器只跑了 C1。</figcaption></figure></div>
+</section>
+<section class="card" id="cad_dummy_light">
+ <h3>Dummy 机械臂加长并折叠入箱 <code>cad_dummy_light</code></h3>
+ <div class="meta"><span class="tag">机构/多件装配</span> <span>必过 <b>7/9 (L4 + case_unmodified_no_loading_csv 失败; 判分器未出完整 report)</b></span>
+  <span>Neon 品味 <b>—</b></span>
+  <span>参考解品味 <b>—</b></span>
+  <span class="muted">从 Windows 归档恢复</span></div>
+ <p class="why"><b>挂因（已核实挂得真）：</b>150 分钟超时（前两次试做因宿主机过载记为基础设施故障，这是第一次有效试做）：link2/link3/link5 金属件改成自由曲面薄壳，最薄 0.28–0.72 mm，L4 判不可铣；到超时仍卡在 J2 干涉，箱体未改、未交 loading.csv。</p>
+ <p class="find"><b>图上可见：</b>Neon 的 link2/link3/link5 金属件改成自由曲面薄壳，L4 判不可铣（最薄 0.28–0.72 mm），且未完成 case/loading.csv。</p>
+ <div class="figs"><figure><img loading="lazy" src="img/cad_dummy_light__cad_arm_iso.png" alt="整臂 arm/*.step 按原坐标等轴对照（同比例）。"><figcaption>整臂 arm/*.step 按原坐标等轴对照（同比例）。</figcaption></figure><figure><img loading="lazy" src="img/cad_dummy_light__cad_link2_detail.png" alt="link2 细节（各自居中同比例）：Neon 用大圆柱壳包覆，L4 判 link2/metal_3 薄区 1527 mm²、最薄 0.716 mm。"><figcaption>link2 细节（各自居中同比例）：Neon 用大圆柱壳包覆，L4 判 link2/metal_3 薄区 1527 mm²、最薄 0.716 mm。</figcaption></figure><figure><img loading="lazy" src="img/cad_dummy_light__cad_link5_detail.png" alt="link5 细节：Neon 金属件为自由曲面/有机外形，L4 判 link5/metal 薄区 130.5 mm²、最薄 0.282 mm，不可常规铣削。"><figcaption>link5 细节：Neon 金属件为自由曲面/有机外形，L4 判 link5/metal 薄区 130.5 mm²、最薄 0.282 mm，不可常规铣削。</figcaption></figure></div>
+</section>
+<section class="card" id="joint_satnogs_pc104_shield_thermal">
+ <h3>SatNOGS PC/104 屏蔽罩 + 热 <code>joint_satnogs_pc104_shield_thermal</code></h3>
+ <div class="meta"><span class="tag">PCB+CAD 联动</span> <span>必过 <b>4/5</b></span>
+  <span>Neon 品味 <b>43.4%</b></span>
+  <span>参考解品味 <b>73.39%</b></span>
+  <span class="muted">试做目录</span></div>
+ <p class="why"><b>挂因（已核实挂得真）：</b>必过 4/5（C3）：北侧铝壁距带电 /VBAT_0（JP101）0.323 mm &lt; 0.50；西侧缺口壁距板边 0.445 mm &lt; 0.80，距 U301 0.290 mm &lt; 0.30（都在 Neon 自己的 build.py 里核实）。</p>
+ <p class="find"><b>图上可见：</b>屏蔽罩外形接近参考解，但离 JP101 禁布区 0.323 mm、板边 0.445 mm、U301 0.29 mm，间隙不够；图上肉眼难分辨，靠判分数值。</p>
+ <div class="figs"><figure><img loading="lazy" src="img/joint_satnogs_pc104_shield_thermal__cad_shield_bottom.png" alt="屏蔽罩自下方斜视：隔腔筋与落脚边布局对照；C3 判 keepout 0.323 mm、板边 0.445 mm、器件间隙 0.29 mm 不合格。"><figcaption>屏蔽罩自下方斜视：隔腔筋与落脚边布局对照；C3 判 keepout 0.323 mm、板边 0.445 mm、器件间隙 0.29 mm 不合格。</figcaption></figure><figure><img loading="lazy" src="img/joint_satnogs_pc104_shield_thermal__cad_shield_iso.png" alt="emi_shield.step 0.5 mm 屏蔽罩顶面等轴（同相机同比例）。"><figcaption>emi_shield.step 0.5 mm 屏蔽罩顶面等轴（同相机同比例）。</figcaption></figure><figure><img loading="lazy" src="img/joint_satnogs_pc104_shield_thermal__pcb_1_F_B.png" alt="F/B 面对照：器件位置 0 变动；差别只在 GND 缝合/散热过孔，蓝圈=参考解独有 198 个，青圈=Neon 独有 368 个(Neon 主要沿板边和分区边界加了一圈缝合孔)。B 面两侧肉眼一致。"><figcaption>F/B 面对照：器件位置 0 变动；差别只在 GND 缝合/散热过孔，蓝圈=参考解独有 198 个，青圈=Neon 独有 368 个(Neon 主要沿板边和分区边界加了一圈缝合孔)。B 面两侧肉眼一致。</figcaption></figure></div>
+</section>
+<section class="card" id="obi_shielded_multiboard_panel_respec">
+ <h3>双板屏蔽机箱 + BNC 面板 <code>obi_shielded_multiboard_panel_respec</code></h3>
+ <div class="meta"><span class="tag">PCB+CAD 联动</span> <span>必过 <b>2/5</b></span>
+  <span>Neon 品味 <b>17.5%</b></span>
+  <span>参考解品味 <b>76.91%</b></span>
+  <span class="muted">试做目录</span></div>
+ <p class="why"><b>挂因（已核实挂得真）：</b>必过 2/5（C1/C2/C3）：面板孔 Ø10.0 mm，而 Amphenol 112640 BNC 本体是 Ø11.28 mm，实体干涉 −0.640 mm；J1/J7 偏 4.22 mm；−X 壁只覆盖 40%；5 个 RF 搭接凸台全缺；垫圈压缩 161%。</p>
+ <p class="find"><b>图上可见：</b>连接器面板侧视可见 Neon 开孔与连接器错位（同轴度 1.653 mm）、J1/J7 无开孔；PCB 侧无问题。</p>
+ <div class="figs"><figure><img loading="lazy" src="img/obi_shielded_multiboard_panel_respec__cad_enclosure_iso.png" alt="机箱三件（enclosure/front_panel/baseplate）等轴，各自居中同比例（参考解在 PCB 坐标、Neon 在本地基准坐标）。"><figcaption>机箱三件（enclosure/front_panel/baseplate）等轴，各自居中同比例（参考解在 PCB 坐标、Neon 在本地基准坐标）。</figcaption></figure><figure><img loading="lazy" src="img/obi_shielded_multiboard_panel_respec__cad_enclosure_xface.png" alt="+X 连接器面板侧视：Neon 面板开孔与连接器不同轴（判 1.653 mm）、J1/J7 无整圈开孔。"><figcaption>+X 连接器面板侧视：Neon 面板开孔与连接器不同轴（判 1.653 mm）、J1/J7 无整圈开孔。</figcaption></figure><figure><img loading="lazy" src="img/obi_shielded_multiboard_panel_respec__pcb_1_F_B.png" alt="F/B 面对照：蓝框为面板连接器 J1/J5/J6/J7/J8 焊盘区，Neon 与参考解坐标/角度一致(差 0.000 mm)；紫框为 Neon 的改动：星形接地 0Ω 电阻换了位置和位号(参考解 R300 @ (210.9,106) → Neon R101 @ (201,127))，B 面新增 7 块 GNDA/CHASSIS 铺铜(含板边 CHASSIS 环和右侧连接器条)。"><figcaption>F/B 面对照：蓝框为面板连接器 J1/J5/J6/J7/J8 焊盘区，Neon 与参考解坐标/角度一致(差 0.000 mm)；紫框为 Neon 的改动：星形接地 0Ω 电阻换了位置和位号(参考解 R300 @ (210.9,106) → Neon R101 @ (201,127))，B 面新增 7 块 GNDA/CHASSIS 铺铜(含板边 CHASSIS 环和右侧连接器条)。</figcaption></figure></div>
+</section>
+<section class="card" id="fw_ivflow_stm32_dualbeam">
+ <h3>STM32G071 双光束输液滴速计 <code>fw_ivflow_stm32_dualbeam</code></h3>
+ <div class="meta"><span class="tag">固件 FW</span> <span>必过 <b>2/6</b></span>
+  <span>Neon 品味 <b>25.3%</b></span>
+  <span>参考解品味 <b>86.89%</b></span>
+  <span class="muted">试做目录</span></div>
+ <p class="why"><b>挂因（已核实挂得真）：</b>必过 2/6：HAL_ADC_Init 用 ADC_SCAN_DISABLE，置位 CHSELRMOD=1（8 级序列模式），之后又按位掩码写 CHSELR，实际采到浮空通道，VBAT 读成 0 mV、一滴都没检出；另有 1660 ns RC 建立时间违规。</p>
+ <p class="find"><b>图上可见：</b>Neon 固件一直停在校准阶段（0/10），从未计出一滴、电池电压读数为 0，且 LED 点亮后 1.66 µs 就采样，短于 1.8 µs RC 稳定要求。</p>
+ <div class="figs"><figure><img loading="lazy" src="img/fw_ivflow_stm32_dualbeam__must_pass_matrix.png" alt="fw_ivflow_stm32_dualbeam 必过矩阵：参考解 6/6；Neon 2/6，C1/C3/C4/C5 失败。"><figcaption>fw_ivflow_stm32_dualbeam 必过矩阵：参考解 6/6；Neon 2/6，C1/C3/C4/C5 失败。</figcaption></figure><figure><img loading="lazy" src="img/fw_ivflow_stm32_dualbeam__key_failures.png" alt="关键数值表：Neon 校准体积 0 µL、窗口 0 滴、VBAT 全 0、LED 点亮到采样 1660 ns &lt; 1800 ns；参考解 52.8 µL、40 滴、43.11 mL/h。"><figcaption>关键数值表：Neon 校准体积 0 µL、窗口 0 滴、VBAT 全 0、LED 点亮到采样 1660 ns &lt; 1800 ns；参考解 52.8 µL、40 滴、43.11 mL/h。</figcaption></figure></div>
+</section>
+<section class="card" id="spice_fugu2_mppt_4sw">
+ <h3>Fugu2 四开关升降压 MPPT <code>spice_fugu2_mppt_4sw</code></h3>
+ <div class="meta"><span class="tag">SPICE/PCB/RF</span> <span>必过 <b>2/5</b></span>
+  <span>Neon 品味 <b>45.1%</b></span>
+  <span>参考解品味 <b>75.1813%</b></span>
+  <span class="muted">试做目录</span></div>
+ <p class="why"><b>挂因（已核实挂得真）：</b>必过 2/5（C2/C4/C5）：栅极电阻放大 5–15 倍（22/33 Ω vs 参考 4.7/2.2 Ω），开关沿 217.5→925 ns，效率 92.57% &lt; 95%，MOSFET 结温 509.6 °C；缓冲电容放大 4.5 倍，缓冲电阻功耗达额定 216.5%。</p>
+ <p class="find"><b>图上可见：</b>Neon 的 SPICE 仿真效率 92.6%（&lt;95%）、最坏结温 510°C（&gt;125°C），缓冲电容取 680 pF/1 nF 使缓冲电阻功耗达额定的 216%，另有 4 处原理图/PCB 值不一致。</p>
+ <div class="figs"><figure><img loading="lazy" src="img/spice_fugu2_mppt_4sw__pcb_1_F_B.png" alt="F/B 面对照：紫框(Neon)/蓝框(参考解)为同位号位置差 &gt;2.8 mm 的器件，部分是位号互换(大电解 C12↔C34；参考解 C34 在板外不画)；橙框为 Neon 新增铺铜(F 面 BuckGND 母线电容区、F/B 面 T_HV+)。"><figcaption>F/B 面对照：紫框(Neon)/蓝框(参考解)为同位号位置差 &gt;2.8 mm 的器件，部分是位号互换(大电解 C12↔C34；参考解 C34 在板外不画)；橙框为 Neon 新增铺铜(F 面 BuckGND 母线电容区、F/B 面 T_HV+)。</figcaption></figure><figure><img loading="lazy" src="img/spice_fugu2_mppt_4sw__must_pass_matrix.png" alt="spice_fugu2_mppt_4sw 必过矩阵：参考解 5/5；Neon 2/5，C2/C4/C5 失败（PCB 版图部分另有图）。"><figcaption>spice_fugu2_mppt_4sw 必过矩阵：参考解 5/5；Neon 2/5，C2/C4/C5 失败（PCB 版图部分另有图）。</figcaption></figure><figure><img loading="lazy" src="img/spice_fugu2_mppt_4sw__key_failures.png" alt="SPICE 指标对照：效率 96.4% vs 92.6%（≥95%）、缓冲电阻功耗/额定 19.1% vs 216.5%（≤50%）、结温 83.1 vs 509.6°C（≤125°C）；短路关断时间与峰值电流 Neon 达标。"><figcaption>SPICE 指标对照：效率 96.4% vs 92.6%（≥95%）、缓冲电阻功耗/额定 19.1% vs 216.5%（≤50%）、结温 83.1 vs 509.6°C（≤125°C）；短路关断时间与峰值电流 Neon 达标。</figcaption></figure></div>
+</section>
+
+<h2 id="pass">Neon 已过的 40 道（待 Sonnet 5.5 拆 mid / easy）</h2>
+<table><tr><th>题</th><th>领域</th><th>必过</th><th>Neon 品味 %</th><th>参考解品味 %</th><th>对比</th></tr><tr><td><code>ardor_midi_din_panel</code></td><td>PCB+CAD 联动</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>epaper_logger_213_18650</code></td><td>PCB+CAD 联动</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>joint_laserproj_optomech_endstop</code></td><td>PCB+CAD 联动</td><td>5/5</td><td>68.5</td><td>65.45</td><td><span class="up">Neon 高于参考解</span></td></tr><tr><td><code>joint_mynd_acoustic_heatsink</code></td><td>PCB+CAD 联动</td><td>5/5</td><td>75.2</td><td>57.3784</td><td><span class="up">Neon 高于参考解</span></td></tr><tr><td><code>joint_opengammakit_sipm_optothermal</code></td><td>PCB+CAD 联动</td><td>5/5</td><td>60.5</td><td>67.64</td><td><span class="dn">低于参考解</span></td></tr><tr><td><code>joint_tympan_mems_acoustic</code></td><td>PCB+CAD 联动</td><td>5/5</td><td>69.2</td><td>—</td><td></td></tr><tr><td><code>openvalve_endstop_microswitch</code></td><td>PCB+CAD 联动</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>recamera_usbc_vertical</code></td><td>PCB+CAD 联动</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>takto_pip_mt6701_encoder</code></td><td>PCB+CAD 联动</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>usbc_splitter_midmount</code></td><td>PCB+CAD 联动</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>flexgrid_matrix_afe_power</code></td><td>SPICE/PCB/RF</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>quiver_14s_hotswap_pdu</code></td><td>SPICE/PCB/RF</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>qzsi_350v_60a_9cap_creepage_shootthrough</code></td><td>SPICE/PCB/RF</td><td>5/5</td><td>37.3</td><td>68.27</td><td><span class="dn">低于参考解</span></td></tr><tr><td><code>rf_hackrf_pro_24ghz_lna_vswr</code></td><td>SPICE/PCB/RF</td><td>5/5</td><td>46.6</td><td>41.96</td><td><span class="up">Neon 高于参考解</span></td></tr><tr><td><code>spice_gamma_sipm_bias_4x</code></td><td>SPICE/PCB/RF</td><td>5/5</td><td>70.1</td><td>73.18</td><td><span class="dn">低于参考解</span></td></tr><tr><td><code>spice_owntech_microinverter</code></td><td>SPICE/PCB/RF</td><td>5/5</td><td>72.4</td><td>—</td><td></td></tr><tr><td><code>fem_asimov1_joint_bracket</code></td><td>单件 FEM</td><td>6/6</td><td>79.6</td><td>—</td><td></td></tr><tr><td><code>fem_indx_kinematic_dock</code></td><td>单件 FEM</td><td>6/6</td><td>83.2</td><td>72.87</td><td><span class="up">Neon 高于参考解</span></td></tr><tr><td><code>fem_lambda_gantry_upright</code></td><td>单件 FEM</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>fem_pincopen_distal_finger</code></td><td>单件 FEM</td><td>6/6</td><td>71.6</td><td>56.27</td><td><span class="up">Neon 高于参考解</span></td></tr><tr><td><code>fem_quiver_lower_chassis</code></td><td>单件 FEM</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>fem_refibot_top_plate_cnc</code></td><td>单件 FEM</td><td>6/6</td><td>52.2</td><td>50.54</td><td><span class="up">Neon 高于参考解</span></td></tr><tr><td><code>fem_sidloc_thermal_knife_bracket</code></td><td>单件 FEM</td><td>6/6</td><td>64.8</td><td>74.43</td><td><span class="dn">低于参考解</span></td></tr><tr><td><code>fem_ssg48_adaptive_gripper</code></td><td>单件 FEM</td><td>6/6</td><td>49.9</td><td>—</td><td></td></tr><tr><td><code>fw_dmxsun_rp2040_iso485</code></td><td>固件 FW</td><td>6/6</td><td>78.0</td><td>—</td><td></td></tr><tr><td><code>fw_efsadpt_stm32f0_lensbus</code></td><td>固件 FW</td><td>6/6</td><td>68.8</td><td>84.8503</td><td><span class="dn">低于参考解</span></td></tr><tr><td><code>fw_i3cblaster_rp2040_pio</code></td><td>固件 FW</td><td>6/6</td><td>77.7</td><td>—</td><td></td></tr><tr><td><code>fw_pdnode600_rp2350_powerseq</code></td><td>固件 FW</td><td>8/8</td><td>61.7</td><td>—</td><td></td></tr><tr><td><code>fw_rp2040_dsp_hardening</code></td><td>固件 FW</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>fw_stm32f7_tvc_hardening</code></td><td>固件 FW</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>fw_usbsid_rp2350_buscycle</code></td><td>固件 FW</td><td>6/6</td><td>75.2</td><td>82.9599</td><td><span class="dn">低于参考解</span></td></tr><tr><td><code>fw_vcu_stm32_hvinterlock</code></td><td>固件 FW</td><td>6/6</td><td>74.8</td><td>90.92</td><td><span class="dn">低于参考解</span></td></tr><tr><td><code>cad_electronbot_arm</code></td><td>机构/多件装配</td><td>7/7</td><td>—</td><td>—</td><td></td></tr><tr><td><code>cad_hornet_knobs</code></td><td>机构/多件装配</td><td>6/6</td><td>—</td><td>—</td><td></td></tr><tr><td><code>hp_oddball_dual_sensor</code></td><td>机构/多件装配</td><td>9/9</td><td>54.6</td><td>71.9</td><td><span class="dn">低于参考解</span></td></tr><tr><td><code>mech_dexhand_tendon_finger</code></td><td>机构/多件装配</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>mech_hopejr_elbow_tendon</code></td><td>机构/多件装配</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>mech_ironless_qdd_drivetrain</code></td><td>机构/多件装配</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>mech_magtc_kinematic_coupler</code></td><td>机构/多件装配</td><td>全过</td><td>—</td><td>—</td><td></td></tr><tr><td><code>mech_open5x_trunnion_drive</code></td><td>机构/多件装配</td><td>全过</td><td>—</td><td>—</td><td></td></tr></table>
+
+<h2 id="saves">“必核挂得真”抓出的判分器误判（节选）</h2>
+<ul><li><code>openvalve_endstop_microswitch</code>：Omron D2F 图纸偏置符号写反（2.6 − 0.4/2 应为 + 0.4/2），修正后 Neon 20/20 过</li><li><code>joint_opengammakit_sipm_optothermal</code>：MAX5026 升压下限被套在温补后的 v_min 上，误杀 onsemi 标称过压点</li><li><code>spice_gamma_sipm_bias_4x</code>：要求 4 个方位射线全部命中（应允许 1 个入口缝）+ 判分器私加未公开的 2 kΩ 负载</li><li><code>joint_laserproj_optomech_endstop</code>：只在 init() 函数体内搜索，误杀抽成辅助函数的等价写法</li><li><code>obi_shielded_multiboard_panel_respec</code>：刚体配准只允许右手旋转，KiCad 2D 坐标是左手系 → RMS 14.14 mm 假误差（修正后 Neon 仍真挂）</li></ul>
+<p class="muted">这些题在修正判分器后重判：openvalve、OpenGammaKit、GammaSiPM、LaserProj 转为 Neon 通过；OBI 修正后仍真挂。</p>
+
+<h2 id="skills">可以提炼成 skill 的流程</h2>
+<p class="muted">按流水线顺序。“已有”指已经写成 SKILL.md；“待写”的都有 12-09 的实际做法和踩坑记录可以直接沉淀。</p>
+<table><tr><th>skill</th><th>阶段</th><th>做什么 / 关键门禁</th><th>依据（12-09 实测）</th><th>现状</th></tr><tr><td><code>omnifex-blueprint-select</code></td><td>Gate 0–1 选题与蓝图</td><td>从开源硬件库选上游工程：许可证与体量核查、与台账去重、A–D/P 类型分配、新扩 MCU ≤50%；每题必须预填“自验证指数”和“约束出处分级”，并写下预测的 Neon 挂率</td><td>单件 FEM 0/8 过线、新题命中率 7/27；上一版产出率口径只数挂例</td><td>待写</td></tr><tr><td><code>omnifex-ds-task-factory</code></td><td>Gate 2–3 DeepSeek 造题</td><td>ds_run 必带 --relay --require、墙钟 ≥120 min；固定题包目录结构；≥10 样本矩阵（≥2 个独立通过解 + 故障样本 + 空交付）；THRESHOLD_SOURCES、magic_numbers、threshold_anchors、taste_hints 门禁；锁定镜像自测 max_taste_delta=0</td><td>Wave 3–5 共 36 题按此流程落盘</td><td>待写（散在各工厂 prompt）</td></tr><tr><td><code>omnifex-gate4-redteam</code></td><td>Gate 4 独立红队审题</td><td>只读审题：SHA 基线零改动；合法替代方案矩阵 + 作弊攻击矩阵；P0/P1 分级；补丁出 .diff 且 patch --dry-run 零冲突；附常见缺陷库（prepare_workspace 路径、单位解析、手性、空交付微挪、子进程超时应判 not_run、幽灵铜皮、原理图子页大小写、CalculiX 内存）</td><td>连续 30/30 题都拦下 P0，累计约 210 个</td><td>部分已有（collab 仓库 GATE4 playbook，缺 SKILL.md）</td></tr><tr><td><code>omnifex-gate5-register</code></td><td>Gate 5 落地登记</td><td>patch -p1 --fuzz=0 打补丁、清 .kicad_prl、重跑门禁；主会话串行登记 tools/judge/packages.json；锁定镜像“参考解过 / 替代解过 / 空交付 0 分”三件套；写 status.json ready</td><td>packages 35→71</td><td>待写</td></tr><tr><td><code>omnifex-visual-neon-trial</code></td><td>定档试做（Neon）</td><td>run_agy_trial 双锁跑手 + draft_spec；沙箱容量（远端桌面池 / WSL2）；启动健康检查；pull/teardown；识别配额 429 与 OOM 并写 override，不计入分母；结果落入判决缓存</td><td>10 场配额中断、1 场 OOM 被正确排除</td><td>待写</td></tr><tr><td><code>omnifex-verify-real-failure</code></td><td>必核挂得真（内部版）</td><td>每个挂都逐条对照交付、题面和判分 detail；五类归因（真挂 / 判分器 bug / 题面歧义 / 基础设施 / 作弊通过）；附误判模式库：单位写法、坐标手性、辅助函数未内联、私加未公开负载、探针过严、符号写反；修判分器后重判再计数</td><td>16 次误判被抓出</td><td>部分已有（collab omnifex-rollout-verifier 面向外部）</td></tr><tr><td><code>omnifex-neon-pass-tiering</code></td><td>定档（mid / easy）</td><td>Neon 过的 39 题用 Claude Sonnet 5.5 各跑 1 次；先跑金丝雀查安全拒答；锁定镜像判分；挂必核；结果写 results/*.json</td><td>39/39 规格 prepare 实测通过</td><td>已有（.claude/skills/omnifex-neon-pass-tiering）</td></tr><tr><td><code>omnifex-difficulty-calibration</code></td><td>跨波次复盘</td><td>预注册难度概率 → Brier 分数与校准曲线；按领域用全分母重算挂率；记录通过余量；抽样复测估计单次结果翻转率</td><td>本页“认知偏差校准”一节</td><td>待写（新）</td></tr><tr><td><code>omnifex-taste-audit</code></td><td>品味 2.0 更新与去虚高</td><td>六项虚高/倒挂诊断；不动必过；挂了品味照算；标准原文出处；凸形锚定帕累托斜坡</td><td>Taste 2.0 已全量迁移</td><td>已有（collab 仓库）</td></tr><tr><td><code>omnifex-release-capture</code></td><td>入台账与发布</td><td>新题 release.py add 入 RELEASED.json；Harbor 导出（oracle/nop 双跑验证）；HF harbor / harbor-cua 双分支对齐推送</td><td>12-09 新题 36 道入台账 0 道——这是当前缺口</td><td>待写（缺口）</td></tr><tr><td><code>omnifex-harbor-runner</code></td><td>外部协作方跑分</td><td>Harbor 数据集校验、镜像构建与离线冒烟、四种外壳启动、交付留存与轨迹回收</td><td>collab 仓库已发布</td><td>已有（collab 仓库）</td></tr><tr><td><code>omnifex-closeout-handoff</code></td><td>停机收尾</td><td>识别配额/中断；无效试做打标；核对无残留容器和进程；看板终刷；写交接文档与记忆；判决缓存防归档丢数</td><td>12-09 周配额停机收尾</td><td>待写</td></tr><tr><td><code>omnifex-dashboard-publish</code></td><td>监控与发布</td><td>流水线看板生成 + 脱敏正则扫描 + check_site 校验 + 推送；归档后读判决缓存</td><td>看板 Hard 数曾因归档 18→17</td><td>待写（脚本已有）</td></tr><tr><td><code>omnifex-archive-restore</code></td><td>存储</td><td>试做目录归档到 Windows F: 与恢复；Neon-Hard 证据标 hard_evidence，滚动删除时最后删</td><td>12-09 修正 11 条 Neon-Hard 归档标记</td><td>待写（脚本已有）</td></tr></table>
+</div></html>
