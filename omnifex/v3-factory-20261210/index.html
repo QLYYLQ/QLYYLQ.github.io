@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Omnifex V3 造题工厂 &amp; 收尾实时进度大盘</title>
+<meta name="description" content="Omnifex 45 道全新 V3 多样性硬件评测题工厂、Wave 5/5B 收尾、视觉 Neon 实测与 Stage B 品味二次打磨实时进度看板。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-8h8' stroke='%23e0894c' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='26' cy='14' r='3' fill='%2363b597'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+:root {
+  --bg: #f6f7f5;
+  --surface: #ffffff;
+  --surface-alt: #f0f3f0;
+  --border: #dde3de;
+  --text: #18231d;
+  --muted: #5a6a61;
+  --accent: #1b6b4b;
+  --accent-soft: #e6f4ed;
+  --amber: #c96a2b;
+  --amber-soft: #fdf0e6;
+  --blue: #2563a6;
+  --blue-soft: #e8f1fb;
+  --purple: #6b46c1;
+  --purple-soft: #f2ecfc;
+  --red: #c53030;
+  --red-soft: #fdecec;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --shadow: 0 2px 10px rgba(20, 38, 29, 0.05);
+}
+[data-theme="dark"] {
+  --bg: #0f1613;
+  --surface: #16201c;
+  --surface-alt: #1d2a24;
+  --border: #2a3c34;
+  --text: #ebf2ee;
+  --muted: #93a79c;
+  --accent: #4cc290;
+  --accent-soft: rgba(76, 194, 144, 0.14);
+  --amber: #f09755;
+  --amber-soft: rgba(240, 151, 85, 0.14);
+  --blue: #6aa7eb;
+  --blue-soft: rgba(106, 167, 235, 0.14);
+  --purple: #b392f0;
+  --purple-soft: rgba(179, 146, 240, 0.14);
+  --red: #f27474;
+  --red-soft: rgba(242, 116, 116, 0.15);
+  --shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 20px 20px 64px;
+}
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.crumb {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.crumb a { color: var(--accent); text-decoration: none; }
+.crumb a:hover { text-decoration: underline; }
+h1 {
+  margin: 4px 0 2px;
+  font-size: 1.65rem;
+  letter-spacing: -0.02em;
+}
+.subtitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 rgba(76, 194, 144, 0.6);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(76, 194, 144, 0.55); }
+  70% { box-shadow: 0 0 0 7px rgba(76, 194, 144, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(76, 194, 144, 0); }
+}
+button.btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+button.btn:hover { border-color: var(--accent); color: var(--accent); }
+button.btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+}
+.kpi .label {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.kpi .val {
+  font-family: var(--mono);
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 4px 0 3px;
+  line-height: 1.15;
+}
+.kpi .sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+.kpi .val.green { color: var(--accent); }
+.kpi .val.amber { color: var(--amber); }
+.kpi .val.blue { color: var(--blue); }
+.kpi .val.purple { color: var(--purple); }
+.kpi .val.red { color: var(--red); }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+.panel h2 {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.panel h2 .hint {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.funnel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.fstep {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.fstep .fnum {
+  font-family: var(--mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.fstep .fname {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.bar-bg {
+  width: 100%;
+  height: 7px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 7px;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.tracks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+.track-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.track-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+}
+.track-code {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 12px;
+}
+.track-nums {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+.tab-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 8px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  align-items: center;
+}
+.filters input, .filters select {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-family: var(--sans);
+}
+.table-wrap {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+th, td {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+th {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--surface-alt);
+  position: sticky;
+  top: 0;
+}
+tr:hover td { background: var(--surface-alt); }
+.mono { font-family: var(--mono); font-size: 12px; }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.b-green { background: var(--accent-soft); color: var(--accent); }
+.b-amber { background: var(--amber-soft); color: var(--amber); }
+.b-blue { background: var(--blue-soft); color: var(--blue); }
+.b-purple { background: var(--purple-soft); color: var(--purple); }
+.b-red { background: var(--red-soft); color: var(--red); }
+.b-gray { background: var(--surface-alt); color: var(--muted); border: 1px solid var(--border); }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+  gap: 14px;
+}
+@media (max-width: 560px) {
+  .grid-2 { grid-template-columns: 1fr; }
+}
+footer {
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <div class="crumb"><a href="../">omnifex</a><span>/</span><span>v3-factory-20261210</span></div>
+      <h1>Omnifex V3 造题工厂 &amp; 收尾实时进度大盘</h1>
+      <p class="subtitle">45 道全新 V3 多样性硬件题（Taste 3.5 + 无上限 RSI + 两阶段品味迭代）· Wave 5/5B &amp; 429 收尾 · 视觉 Neon 实测实时追踪</p>
+    </div>
+    <div class="controls">
+      <span class="live-pill"><span class="pulse-dot"></span><span id="ts-label">加载中...</span></span>
+      <button class="btn active" id="auto-btn" title="每 60 秒自动无刷新拉取最新 data.json">自动刷新: 开 (60s)</button>
+      <button class="btn" id="refresh-btn">立即拉取</button>
+      <button class="btn" id="theme-btn">暗/亮切换</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid" id="kpi-grid"></div>
+
+  <div class="panel">
+    <h2>45 道全新 V3 新题流水线漏斗 <span class="hint" id="funnel-hint"></span></h2>
+    <div class="funnel" id="funnel-grid"></div>
+  </div>
+
+  <div class="panel">
+    <h2>四赛道多样性与红线监控 <span class="hint" id="diversity-hint"></span></h2>
+    <div class="tracks" id="tracks-grid"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="live">⚡ 实时在跑任务</button>
+    <button class="tab-btn" data-tab="v3">🏭 45 道 V3 新题总账</button>
+    <button class="tab-btn" data-tab="closeout">🎯 收尾队列 &amp; Grader Saves</button>
+  </div>
+
+  <div class="tab-pane active" id="tab-live">
+    <div class="grid-2">
+      <div class="panel">
+        <h2>视觉 Gemini 4 Neon XHigh 实时槽位 <span class="hint" id="neon-slot-hint"></span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>任务</th><th>状态/健康</th><th>调用数</th><th>已跑</th><th>心跳</th></tr></thead>
+            <tbody id="live-neon-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>并发造题工人 (DS V3 Factory) <span class="hint" id="ds-live-hint"></span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>任务</th><th>赛道</th><th>步数</th><th>已跑 / 心跳</th><th>已建模块</th></tr></thead>
+            <tbody id="live-ds-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-pane" id="tab-v3">
+    <div class="panel">
+      <h2>Wave 6 + Wave 7 全部 45 道全新 V3 题包 <span class="hint" id="v3-count-hint"></span></h2>
+      <div class="filters">
+        <input id="q-search" type="search" placeholder="搜索 task_id / 上游仓库 / 芯片 / 工艺..." style="min-width:240px">
+        <select id="q-wave">
+          <option value="all">全部 Wave</option>
+          <option value="Wave 6">Wave 6 (24)</option>
+          <option value="Wave 7">Wave 7 (21)</option>
+        </select>
+        <select id="q-track">
+          <option value="all">全部赛道</option>
+          <option value="track_a">Track A 固件</option>
+          <option value="track_b">Track B 钣金/机构</option>
+          <option value="track_c">Track C 机板联动</option>
+          <option value="track_d">Track D 电源/RF/高密PCB</option>
+        </select>
+        <select id="q-stage">
+          <option value="all">全部阶段</option>
+          <option value="gate5_sealed">Gate 5 已封板</option>
+          <option value="gate4_done">Gate 4 完成</option>
+          <option value="landed">已落地待红队</option>
+          <option value="ds_running">DS 造题中</option>
+          <option value="queued">排队中</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Task ID</th><th>Wave / 赛道</th><th>上游仓 / 协议</th><th>当前阶段</th><th>Ref Taste 3.5 / RSI</th><th>Stage B</th></tr></thead>
+          <tbody id="v3-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-pane" id="tab-closeout">
+    <div class="panel">
+      <h2>Wave 5 / 5B 半成品收尾总账 <span class="hint">封板后接力视觉 Neon + Stage B 品味二次迭代</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Task ID</th><th>批次/类型</th><th>当前状态</th><th>Must-Pass</th><th>Neon / Ref Taste</th><th>Stage B</th><th>核验备注</th></tr></thead>
+          <tbody id="w5-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>10 道 429 配额中断补跑清单 <span class="hint">零配额误判 · 必核挂得真</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Task ID</th><th>领域</th><th>状态</th><th>Must-Pass</th><th>Neon Taste</th><th>Stage B</th><th>说明</th></tr></thead>
+          <tbody id="quota-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Grader Saves #17–#20 必核真伪审计记录 <span class="hint">每次 Neon 挂题均逐行核查仿真器/判分器后再定论</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>编号</th><th>Task ID</th><th>修正前</th><th>复判结论</th><th>根因与修复证据</th></tr></thead>
+          <tbody id="saves-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>Omnifex Benchmark · 权威磁盘实采（零估数 / 零路径与凭据泄露）</span>
+    <span id="footer-meta"></span>
+  </footer>
+</div>
+
+<script>
+const INITIAL_DATA = {"schema": "omnifex.v3_factory_dashboard/1", "generated_at_utc": "2026-12-10T22:00:41Z", "generated_at_cst": "2026-12-11 06:00:41 CST", "generated_epoch": 1796940041, "kpis": {"released_total": 130, "packages_total": 79, "confirmed_neon_hard": 19, "grader_saves_total": 20, "v3_total": 45, "v3_landed": 21, "v3_pass9": 1, "v3_ds_live": 16, "v3_g4_done": 2, "v3_sealed": 2, "v3_neon_done": 0, "v3_released": 0, "v3_mcu_count": 11, "v3_mcu_pct": 24.4, "v3_single_fem": 0, "quota_total": 10, "quota_done": 3, "quota_running": 4, "w5_total": 7, "w5_sealed_or_done": 6, "live_neon_count": 4, "live_neon_cap": 4, "stage_b_batch1_done": 4, "stage_b_batch1_target": 5, "stage_b_report_ready": false, "disk_free_gib": 9.57, "disk_threshold_gib": 5.0, "disk_status": "WARN (<10 GiB)"}, "track_breakdown": [{"key": "track_a", "code": "Track A", "name": "真 ELF ARM 固件 (Unicorn HIL)", "short": "固件", "color": "#2f7d57", "total": 11, "landed": 10, "pass9": 1, "ds_live": 1, "sealed": 2}, {"key": "track_b", "code": "Track B", "name": "钣金+DXF & 多体精密机构 (0 单件 FEM)", "short": "钣金/机构", "color": "#d97736", "total": 11, "landed": 1, "pass9": 0, "ds_live": 10, "sealed": 0}, {"key": "track_c", "code": "Track C", "name": "PCB ↔ 3D 紧耦合 (光电/热/密闭)", "short": "机板联动", "color": "#2b6cb0", "total": 12, "landed": 4, "pass9": 0, "ds_live": 4, "sealed": 0}, {"key": "track_d", "code": "Track D", "name": "电源 SPICE / 射频 RF / 高密非 MCU PCB", "short": "电源/RF/高密PCB", "color": "#805ad5", "total": 11, "landed": 6, "pass9": 0, "ds_live": 1, "sealed": 0}], "live_neon": [{"task_id": "corne_trs", "run_label": "sbx1210_neon_vis_corne_trs", "model": "Gemini 4 Neon XHigh (视觉双锁)", "calls": 92, "transport_errs": 2, "health": "WARN (2 errs)", "elapsed_min": 58.4, "last_age_min": 2.2, "last_ts": "2026-12-10T16:57:59.401-05:00"}, {"task_id": "natb_hx_glasgow_ecp5", "run_label": "sbx1210_neon_vis_natb_hx_glasgow_ecp5", "model": "Gemini 4 Neon XHigh (视觉双锁)", "calls": 64, "transport_errs": 2, "health": "WARN (2 errs)", "elapsed_min": 59.0, "last_age_min": 2.0, "last_ts": "2026-12-10T16:58:13.103-05:00"}, {"task_id": "natb_hx_glider_hdmirx", "run_label": "sbx1210_neon_vis_natb_hx_glider_hdmirx", "model": "Gemini 4 Neon XHigh (视觉双锁)", "calls": 51, "transport_errs": 1, "health": "WARN (1 errs)", "elapsed_min": 39.5, "last_age_min": 1.3, "last_ts": "2026-12-10T16:58:52.500-05:00"}, {"task_id": "natb_hx_hackrf_lpc4320", "run_label": "sbx1210_neon_vis_natb_hx_hackrf_lpc4320", "model": "Gemini 4 Neon XHigh (视觉双锁)", "calls": 24, "transport_errs": 2, "health": "WARN (2 errs)", "elapsed_min": 11.1, "last_age_min": 2.1, "last_ts": "2026-12-10T16:58:06.696-05:00"}], "live_ds_workers": [{"task_id": "mech_cycloidal_dualstage_drive", "wave": "Wave 6", "track_code": "Track B", "track_short": "钣金/机构", "steps": 233, "elapsed_min": 128.7, "last_age_min": 0.0, "built_parts": ["checks", "reference", "samples", "task.md", "THRESHOLD_SOURCES.json", "status.json"]}, {"task_id": "mech_openflexure_3axis_stage", "wave": "Wave 6", "track_code": "Track B", "track_short": "钣金/机构", "steps": 124, "elapsed_min": 100.7, "last_age_min": 6.1, "built_parts": ["checks", "reference", "samples"]}, {"task_id": "mech_gokart_bbw_4bar_actuator", "wave": "Wave 6", "track_code": "Track B", "track_short": "钣金/机构", "steps": 190, "elapsed_min": 97.6, "last_age_min": 2.5, "built_parts": ["checks", "reference", "samples"]}, {"task_id": "sheetmetal_openlpbf_rack_chamber", "wave": "Wave 7", "track_code": "Track B", "track_short": "钣金/机构", "steps": 139, "elapsed_min": 53.2, "last_age_min": 2.0, "built_parts": ["checks", "reference", "samples"]}, {"task_id": "joint_moss_rover_seal_stack", "wave": "Wave 7", "track_code": "Track C", "track_short": "机板联动", "steps": 172, "elapsed_min": 53.2, "last_age_min": 6.0, "built_parts": ["checks", "reference", "samples"]}, {"task_id": "pcb_logicboole16_fpga_dense", "wave": "Wave 7", "track_code": "Track D", "track_short": "电源/RF/高密PCB", "steps": 94, "elapsed_min": 53.2, "last_age_min": 2.7, "built_parts": ["checks", "reference", "samples"]}, {"task_id": "sheetmetal_homelab_pdu_rack", "wave": "Wave 6", "track_code": "Track B", "track_short": "钣金/机构", "steps": 127, "elapsed_min": 48.6, "last_age_min": 2.7, "built_parts": ["checks", "reference", "samples"]}, {"task_id": "joint_pifinder_optics_baffle", "wave": "Wave 6", "track_code": "Track C", "track_short": "机板联动", "steps": 137, "elapsed_min": 48.6, "last_age_min": 10.3, "built_parts": ["checks", "reference", "samples", "task.md", "THRESHOLD_SOURCES.json", "status.json"]}, {"task_id": "mech_osarm_harmonic_drive", "wave": "Wave 7", "track_code": "Track B", "track_short": "钣金/机构", "steps": 86, "elapsed_min": 37.2, "last_age_min": 2.6, "built_parts": ["checks", "reference", "samples", "task.md"]}, {"task_id": "joint_ligra_cob_optics_thermal", "wave": "Wave 7", "track_code": "Track C", "track_short": "机板联动", "steps": 165, "elapsed_min": 37.1, "last_age_min": 2.7, "built_parts": ["checks", "reference", "samples"]}, {"task_id": "joint_bekantx_curved_enclosure", "wave": "Wave 6", "track_code": "Track C", "track_short": "机板联动", "steps": 35, "elapsed_min": 34.2, "last_age_min": 6.5, "built_parts": ["checks", "reference", "samples"]}, {"task_id": "sheetmetal_eez_modular_psu_chassis", "wave": "Wave 6", "track_code": "Track B", "track_short": "钣金/机构", "steps": 76, "elapsed_min": 33.0, "last_age_min": 13.9, "built_parts": ["checks", "reference", "samples", "task.md", "THRESHOLD_SOURCES.json", "status.json"]}, {"task_id": "mech_galileo2_planetary_extruder", "wave": "Wave 7", "track_code": "Track B", "track_short": "钣金/机构", "steps": 61, "elapsed_min": 24.6, "last_age_min": 0.6, "built_parts": []}, {"task_id": "mech_satnogs_worm_rotator", "wave": "Wave 7", "track_code": "Track B", "track_short": "钣金/机构", "steps": 42, "elapsed_min": 21.1, "last_age_min": 2.2, "built_parts": []}, {"task_id": "fw_openlinear_stm32l4_encoder", "wave": "Wave 7", "track_code": "Track A", "track_short": "固件", "steps": 45, "elapsed_min": 16.2, "last_age_min": 2.4, "built_parts": ["checks", "reference", "samples"]}, {"task_id": "mech_positron_folding_gantry", "wave": "Wave 7", "track_code": "Track B", "track_short": "钣金/机构", "steps": 22, "elapsed_min": 9.9, "last_age_min": 2.4, "built_parts": []}], "v3_tasks": [{"task_id": "fw_drpd_rp2354_epr_bmc", "wave": "Wave 6", "track_key": "track_a", "track_code": "Track A", "track_short": "固件", "repo": "T76-org/drpd", "license": "AGPL-3.0-or-later", "subcat": "RP2354A", "is_mcu": true, "pred_fail": 0.68, "stage_key": "gate5_sealed", "stage_label": "Gate 5 封板 (待测 Neon)", "landed": true, "preflight_label": "9/9 PASS", "ready": true, "in_packages": true, "in_released": false, "has_g4": true, "stage_b_done": false, "ref_taste": 61.98, "rsi_count": 19, "samples_count": 13, "ds": {"live": false, "staging_exists": false, "ev_exists": true, "steps": 75, "elapsed_min": 178.5, "last_age_min": 153.9, "stop_reason": "completed", "built_parts": []}}, {"task_id": "fw_shibaki_rp2040_sfp_8b10b", "wave": "Wave 6", "track_key": "track_a", "track_code": "Track A", "track_short": "固件", "repo": "kingyoPiyo/RasPico_SHIBAKI_Board", "license": "MIT", "subcat": "RP2040", "is_mcu": true, "pred_fail": 0.66, "stage_key": "landed", "stage_label": "已落地 (11/11 文件 · det✓)", "landed": true, "preflight_label": "11/11 文件 · det✓", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": 64.87, "rsi_count": 8, "samples_count": 13, "ds": {"live": false, "staging_exists": false, "ev_exists": true, "steps": 203, "elapsed_min": 178.5, "last_age_min": 132.7, "stop_reason": "completed", "built_parts": []}}, {"task_id": "fw_openemg_stm32l4_ads1298", "wave": "Wave 6", "track_key": "track_a", "track_code": "Track A", "track_short": "固件", "repo": "makoshan/OpenEMG", "license": "MIT AND CERN-OHL-S-2.0", "subcat": "STM32L432KCU6", "is_mcu": true, "pred_fail": 0.64, "stage_key": "landed", "stage_label": "已落地 (11/11 文件 · det✓)", "landed": true, "preflight_label": "11/11 文件 · det✓", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": 66.38, "rsi_count": 7, "samples_count": 14, "ds": {"live": false, "staging_exists": false, "ev_exists": true, "steps": 217, "elapsed_min": 153.1, "last_age_min": 110.9, "stop_reason": "completed", "built_parts": []}}, {"task_id": "fw_vapor_ecu_stm32f4_can", "wave": "Wave 6", "track_key": "track_a", "track_code": "Track A", "track_short": "固件", "repo": "vapor-autos/ecu", "license": "MIT", "subcat": "STM32F413RGTx", "is_mcu": true, "pred_fail": 0.62, "stage_key": "landed", "stage_label": "已落地 (11/11 文件)", "landed": true, "preflight_label": "11/11 文件", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": 0.7, "rsi_count": 7, "samples_count": 13, "ds": {"live": false, "staging_exists": false, "ev_exists": true, "steps": 164, "elapsed_min": 136.7, "last_age_min": 101.8, "stop_reason": "completed", "built_parts": []}}, {"task_id": "fw_moco_stm32g4_foc_safety", "wave": "Wave 6", "track_key": "track_a", "track_code": "Track A", "track_short": "固件", "repo": "ziteh/moco", "license": "CERN-OHL-P-2.0 AND MIT", "subcat": "STSPIN32G4 (STM32G431VBTx)", "is_mcu": true, "pred_fail": 0.65, "stage_key": "gate5_sealed", "stage_label": "Gate 5 封板 (待测 Neon)", "landed": true, "preflight_label": "11/11 文件 · det✓", "ready": true, "in_packages": true, "in_released": false, "has_g4": true, "stage_b_done": false, "ref_taste": 59.21, "rsi_count": 17, "samples_count": 15, "ds": {"live": false, "staging_exists": false, "ev_exists": true, "steps": 228, "elapsed_min": 178.5, "last_age_min": 137.6, "stop_reason": "completed", "built_parts": []}}, {"task_id": "fw_guitarpedal_stm32h7_sai_dsp", "wave": "Wave 6", "track_key": "track_a", "track_code": "Track A", "track_short": "固件", "repo": "GuitarML/GuitarPedalSTM32", "license": "MIT", "subcat": "STM32H7B0VBTx", "is_mcu": true, "pred_fail": 0.62, "stage_key": "landed", "stage_label": "已落地 (11/11 文件 · det✓)", "landed": true, "preflight_label": "11/11 文件 · det✓", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": 60.09, "rsi_count": 17, "samples_count": 13, "ds": {"live": false, "staging_exists": false, "ev_exists": true, "steps": 194, "elapsed_min": 132.0, "last_age_min": 90.0, "stop_reason": "completed", "built_parts": []}}, {"task_id": "sheetmetal_homelab_pdu_rack", "wave": "Wave 6", "track_key": "track_b", "track_code": "Track B", "track_short": "钣金/机构", "repo": "Shrike-Lab/HomeLab-PDU-V1", "license": "CERN-OHL-S-2.0", "subcat": "sheetmetal_dxf_unfold", "is_mcu": false, "pred_fail": 0.64, "stage_key": "ds_running", "stage_label": "DS 造题中 (127 步)", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": true, "staging_exists": true, "ev_exists": true, "steps": 127, "elapsed_min": 48.6, "last_age_min": 2.7, "stop_reason": null, "built_parts": ["checks", "reference", "samples"]}}, {"task_id": "sheetmetal_eez_modular_psu_chassis", "wave": "Wave 6", "track_key": "track_b", "track_code": "Track B", "track_short": "钣金/机构", "repo": "eez-open/modular-psu", "license": "TAPR-OHL-1.0", "subcat": "sheetmetal_dxf_unfold", "is_mcu": false, "pred_fail": 0.63, "stage_key": "ds_running", "stage_label": "DS 造题中 (76 步)", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": true, "staging_exists": true, "ev_exists": true, "steps": 76, "elapsed_min": 33.0, "last_age_min": 13.9, "stop_reason": null, "built_parts": ["checks", "reference", "samples", "task.md", "THRESHOLD_SOURCES.json", "status.json"]}}, {"task_id": "sheetmetal_wraith_pem_enclosure", "wave": "Wave 6", "track_key": "track_b", "track_code": "Track B", "track_short": "钣金/机构", "repo": "davewhiiite/wraith", "license": "MIT", "subcat": "sheetmetal_dxf_unfold", "is_mcu": false, "pred_fail": 0.59, "stage_key": "landed", "stage_label": "已落地 (11/11 文件 · det✓)", "landed": true, "preflight_label": "11/11 文件 · det✓", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": 57.18, "rsi_count": 15, "samples_count": 14, "ds": {"live": false, "staging_exists": false, "ev_exists": true, "steps": 8, "elapsed_min": 140.0, "last_age_min": 139.4, "stop_reason": null, "built_parts": []}}, {"task_id": "mech_cycloidal_dualstage_drive", "wave": "Wave 6", "track_key": "track_b", "track_code": "Track B", "track_short": "钣金/机构", "repo": "geez0x1/2022-cycloidal-drive", "license": "MIT", "subcat": "multi_part_mechanism", "is_mcu": false, "pred_fail": 0.65, "stage_key": "ds_running", "stage_label": "DS 造题中 (233 步)", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": true, "staging_exists": true, "ev_exists": true, "steps": 233, "elapsed_min": 128.7, "last_age_min": 0.0, "stop_reason": null, "built_parts": ["checks", "reference", "samples", "task.md", "THRESHOLD_SOURCES.json", "status.json"]}}, {"task_id": "mech_openflexure_3axis_stage", "wave": "Wave 6", "track_key": "track_b", "track_code": "Track B", "track_short": "钣金/机构", "repo": "openflexure/openflexure-microscope", "license": "CERN-OHL-S-2.0", "subcat": "compliant_flexure_stage", "is_mcu": false, "pred_fail": 0.6, "stage_key": "ds_running", "stage_label": "DS 造题中 (124 步)", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": true, "staging_exists": true, "ev_exists": true, "steps": 124, "elapsed_min": 100.7, "last_age_min": 6.1, "stop_reason": null, "built_parts": ["checks", "reference", "samples"]}}, {"task_id": "mech_gokart_bbw_4bar_actuator", "wave": "Wave 6", "track_key": "track_b", "track_code": "Track B", "track_short": "钣金/机构", "repo": "mlab-upenn/gokart-mechatronics", "license": "MIT", "subcat": "multi_part_linkage_buckling", "is_mcu": false, "pred_fail": 0.62, "stage_key": "ds_running", "stage_label": "DS 造题中 (190 步)", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": true, "staging_exists": true, "ev_exists": true, "steps": 190, "elapsed_min": 97.6, "last_age_min": 2.5, "stop_reason": null, "built_parts": ["checks", "reference", "samples"]}}, {"task_id": "joint_pifinder_optics_baffle", "wave": "Wave 6", "track_key": "track_c", "track_code": "Track C", "track_short": "机板联动", "repo": "brickbots/PiFinder", "license": "GPL-3.0", "subcat": "optics-thermal", "is_mcu": false, "pred_fail": 0.65, "stage_key": "ds_running", "stage_label": "DS 造题中 (137 步)", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": true, "staging_exists": true, "ev_exists": true, "steps": 137, "elapsed_min": 48.6, "last_age_min": 10.3, "stop_reason": null, "built_parts": ["checks", "reference", "samples", "task.md", "THRESHOLD_SOURCES.json", "status.json"]}}, {"task_id": "joint_picobus_pocketqube_deployer", "wave": "Wave 6", "track_key": "track_c", "track_code": "Track C", "track_short": "机板联动", "repo": "librespacefoundation/picobus", "license": "CERN-OHL-1.2", "subcat": "space-emi-mech", "is_mcu": false, "pred_fail": 0.66, "stage_key": "landed", "stage_label": "已落地 (11/11 文件 · det✓)", "landed": true, "preflight_label": "11/11 文件 · det✓", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": 51.15, "rsi_count": 31, "samples_count": 13, "ds": {"live": false, "staging_exists": false, "ev_exists": true, "steps": 172, "elapsed_min": 185.4, "last_age_min": 141.6, "stop_reason": null, "built_parts": []}}, {"task_id": "joint_hvgene_plasma_creepage_panel", "wave": "Wave 6", "track_key": "track_c", "track_code": "Track C", "track_short": "机板联动", "repo": "Teille98/HVGene-OpenHardware", "license": "CERN-OHL-P-2.0", "subcat": "thermal-emi-hv", "is_mcu": false, "pred_fail": 0.63, "stage_key": "landed", "stage_label": "已落地 (11/11 文件)", "landed": true, "preflight_label": "11/11 文件", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": 50.13, "rsi_count": 6, "samples_count": 13, "ds": {"live": false, "staging_exists": false, "ev_exists": true, "steps": 241, "elapsed_min": 185.4, "last_age_min": 54.6, "stop_reason": "completed", "built_parts": []}}, {"task_id": "joint_firefish_waterproof_2in", "wave": "Wave 6", "track_key": "track_c", "track_code": "Track C", "track_short": "机板联动", "repo": "pimbongaerts/firefish", "license": "CERN-OHL-S-2.0", "subcat": "waterproof", "is_mcu": false, "pred_fail": 0.64, "stage_key": "landed", "stage_label": "已落地 (11/11 文件 · det✓)", "landed": true, "preflight_label": "11/11 文件 · det✓", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": 63.99, "rsi_count": 31, "samples_count": 13, "ds": {"live": false, "staging_exists": false, "ev_exists": true, "steps": 173, "elapsed_min": 185.4, "last_age_min": 139.6, "stop_reason": null, "built_parts": []}}, {"task_id": "joint_bekantx_curved_enclosure", "wave": "Wave 6", "track_key": "track_c", "track_code": "Track C", "track_short": "机板联动", "repo": "MootSeeker/BekantX", "license": "CERN-OHL-S-2.0", "subcat": "curved-enclosure-ui", "is_mcu": false, "pred_fail": 0.62, "stage_key": "ds_running", "stage_label": "DS 造题中 (35 步)", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": true, "staging_exists": true, "ev_exists": true, "steps": 35, "elapsed_min": 34.2, "last_age_min": 6.5, "stop_reason": null, "built_parts": ["checks", "reference", "samples"]}}, {"task_id": "joint_vorontap_opto_carriage", "wave": "Wave 6", "track_key": "track_c", "track_code": "Track C", "track_short": "机板联动", "repo": "VoronDesign/Voron-Tap", "license": "GPL-3.0", "subcat": "optics-thermal", "is_mcu": false, "pred_fail": 0.61, "stage_key": "landed", "stage_label": "已落地 (11/11 文件)", "landed": true, "preflight_label": "11/11 文件", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": 64.29, "rsi_count": 3, "samples_count": 13, "ds": {"live": false, "staging_exists": false, "ev_exists": true, "steps": 227, "elapsed_min": 185.4, "last_age_min": 133.8, "stop_reason": "completed", "built_parts": []}}, {"task_id": "spice_openvvvf_3ph_inverter", "wave": "Wave 6", "track_key": "track_d", "track_code": "Track D", "track_short": "电源/RF/高密PCB", "repo": "OpenVVVF/Hardware", "license": "CERN-OHL-W-2.0", "subcat": "power-spice-hv-inverter", "is_mcu": false, "pred_fail": 0.69, "stage_key": "landed", "stage_label": "已落地 (11/11 文件)", "landed": true, "preflight_label": "11/11 文件", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": 0.68, "rsi_count": 22, "samples_count": 15, "ds": {"live": false, "staging_exists": false, "ev_exists": true, "steps": 245, "elapsed_min": 178.5, "last_age_min": 96.5, "stop_reason": "completed", "built_parts": []}}, {"task_id": "spice_nitride_nano_240w_gan", "wave": "Wave 6", "track_key": "track_d", "track_code": "Track D", "track_short": "电源/RF/高密PCB", "repo": "NovaPrime18/nitride-nano", "license": "CERN-OHL-S-2.0", "subcat": "power-spice-gan-epr", "is_mcu": false, "pred_fail": 0.67, "stage_key": "landed", "stage_label": "已落地 (11/11 文件)", "landed": true, "preflight_label": "11/11 文件", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": 58.3, "rsi_count": 23, "samples_count": 14, "ds": {"live": false, "staging_exists": false, "ev_exists": true, "steps": 198, "elapsed_min": 178.5, "last_age_min": 111.2, "stop_reason": "completed", "built_parts": []}}, {"task_id": "spice_rootthecause_600v_llc", "wave": "Wave 6", "track_key": "track_d", "track_code": "Track D", "track_short": "电源/RF/高密PCB", "repo": "Rootthecause/DCDC", "license": "CERN-OHL-W-2.0", "subcat": "power-spice-600v-llc", "is_mcu": false, "pred_fail": 0.66, "stage_key": "landed", "stage_label": "已落地 (11/11 文件 · det✓)", "landed": true, "preflight_label": "11/11 文件 · det✓", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": 65.31, "rsi_count": 61, "samples_count": 15, "ds": {"live": false, "staging_exists": false, "ev_exists": true, "steps": 197, "elapsed_min": 110.2, "last_age_min": 37.8, "stop_reason": "completed", "built_parts": []}}, {"task_id": "rf_iosdr_ad9361_mimo", "wave": "Wave 6", "track_key": "track_d", "track_code": "Track D", "track_short": "电源/RF/高密PCB", "repo": "rishivg/IO-SDR", "license": "CERN-OHL-S-2.0", "subcat": "rf-6ghz-mimo", "is_mcu": false, "pred_fail": 0.67, "stage_key": "landed", "stage_label": "已落地 (11/11 文件)", "landed": true, "preflight_label": "11/11 文件", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": 53.83, "rsi_count": 28, "samples_count": 14, "ds": {"live": false, "staging_exists": false, "ev_exists": true, "steps": 207, "elapsed_min": 178.5, "last_age_min": 111.7, "stop_reason": "completed", "built_parts": []}}, {"task_id": "rf_tfgps01_gnss_lna_saw", "wave": "Wave 6", "track_key": "track_d", "track_code": "Track D", "track_short": "电源/RF/高密PCB", "repo": "ThunderFly-aerospace/TFGPS01", "license": "GPL-3.0", "subcat": "rf-1575mhz-lna-saw", "is_mcu": false, "pred_fail": 0.62, "stage_key": "landed", "stage_label": "已落地 (11/11 文件 · det✓)", "landed": true, "preflight_label": "11/11 文件 · det✓", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": 57.64, "rsi_count": 21, "samples_count": 13, "ds": {"live": false, "staging_exists": false, "ev_exists": true, "steps": 205, "elapsed_min": 108.1, "last_age_min": 58.6, "stop_reason": "completed", "built_parts": []}}, {"task_id": "pcb_daq_ad9288_mixed_afe", "wave": "Wave 6", "track_key": "track_d", "track_code": "Track D", "track_short": "电源/RF/高密PCB", "repo": "Blaze-Pascal/Masters-Multi-Channel_DAQ", "license": "GPL-3.0", "subcat": "mixed-signal-adc-afe-pcb", "is_mcu": false, "pred_fail": 0.61, "stage_key": "landed", "stage_label": "已落地 (11/11 文件 · det✓)", "landed": true, "preflight_label": "11/11 文件 · det✓", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": 49.8, "rsi_count": 28, "samples_count": 13, "ds": {"live": false, "staging_exists": false, "ev_exists": true, "steps": 62, "elapsed_min": 36.9, "last_age_min": 25.1, "stop_reason": "completed", "built_parts": []}}, {"task_id": "fw_koppar_rp2040_lte_modem", "wave": "Wave 7", "track_key": "track_a", "track_code": "Track A", "track_short": "固件", "repo": "Koppar-AI/koppar-lte-modem", "license": "CERN-OHL-P-2.0", "subcat": "RP2040", "is_mcu": true, "pred_fail": 0.62, "stage_key": "landed", "stage_label": "已落地 (11/11 文件 · det✓)", "landed": true, "preflight_label": "11/11 文件 · det✓", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": 64.23, "rsi_count": 21, "samples_count": 14, "ds": {"live": false, "staging_exists": false, "ev_exists": true, "steps": 120, "elapsed_min": 93.8, "last_age_min": 74.8, "stop_reason": "completed", "built_parts": []}}, {"task_id": "fw_sfmotion_stm32f4_stepdir", "wave": "Wave 7", "track_key": "track_a", "track_code": "Track A", "track_short": "固件", "repo": "sirojudinMunir/sf-motion", "license": "MIT", "subcat": "STM32F405RGTx", "is_mcu": true, "pred_fail": 0.64, "stage_key": "landed", "stage_label": "已落地 (11/11 文件 · det✓)", "landed": true, "preflight_label": "11/11 文件 · det✓", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": 67.44, "rsi_count": 7, "samples_count": 14, "ds": {"live": false, "staging_exists": false, "ev_exists": true, "steps": 120, "elapsed_min": 88.9, "last_age_min": 60.2, "stop_reason": "completed", "built_parts": []}}, {"task_id": "fw_twonkie_stm32f0_usbpd", "wave": "Wave 7", "track_key": "track_a", "track_code": "Track A", "track_short": "固件", "repo": "dojoe/Twonkie", "license": "CC-BY-4.0 AND BSD-3-Clause", "subcat": "STM32F072CB", "is_mcu": true, "pred_fail": 0.63, "stage_key": "landed", "stage_label": "已落地 (11/11 文件 · det✓)", "landed": true, "preflight_label": "11/11 文件 · det✓", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": 56.83, "rsi_count": 18, "samples_count": 14, "ds": {"live": false, "staging_exists": false, "ev_exists": true, "steps": 282, "elapsed_min": 73.2, "last_age_min": 11.1, "stop_reason": "completed", "built_parts": []}}, {"task_id": "fw_openlinear_stm32l4_encoder", "wave": "Wave 7", "track_key": "track_a", "track_code": "Track A", "track_short": "固件", "repo": "nichlock/open-linear-scale", "license": "CERN-OHL-P-2.0 AND MIT", "subcat": "STM32L476RCTx", "is_mcu": true, "pred_fail": 0.63, "stage_key": "ds_running", "stage_label": "DS 造题中 (45 步)", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": true, "staging_exists": true, "ev_exists": true, "steps": 45, "elapsed_min": 16.2, "last_age_min": 2.4, "stop_reason": null, "built_parts": ["checks", "reference", "samples"]}}, {"task_id": "fw_sensorwatch_saml22_slcd_rtc", "wave": "Wave 7", "track_key": "track_a", "track_code": "Track A", "track_short": "固件", "repo": "joeycastillo/Sensor-Watch", "license": "CC-BY-SA-4.0 AND MIT", "subcat": "ATSAML22J18A-MUT", "is_mcu": true, "pred_fail": 0.65, "stage_key": "landed", "stage_label": "已落地 (11/11 文件 · det✓)", "landed": true, "preflight_label": "11/11 文件 · det✓", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": 52.83, "rsi_count": 16, "samples_count": 14, "ds": {"live": false, "staging_exists": false, "ev_exists": true, "steps": 181, "elapsed_min": 58.9, "last_age_min": 21.7, "stop_reason": "completed", "built_parts": []}}, {"task_id": "sheetmetal_openlpbf_rack_chamber", "wave": "Wave 7", "track_key": "track_b", "track_code": "Track B", "track_short": "钣金/机构", "repo": "DTUOpenAM/OpenLPBF_v2", "license": "CERN-OHL-P-2.0", "subcat": "sheetmetal_dxf_unfold", "is_mcu": false, "pred_fail": 0.62, "stage_key": "ds_running", "stage_label": "DS 造题中 (139 步)", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": true, "staging_exists": true, "ev_exists": true, "steps": 139, "elapsed_min": 53.2, "last_age_min": 2.0, "stop_reason": null, "built_parts": ["checks", "reference", "samples"]}}, {"task_id": "mech_osarm_harmonic_drive", "wave": "Wave 7", "track_key": "track_b", "track_code": "Track B", "track_short": "钣金/机构", "repo": "DDeGonge/OS-ARM", "license": "MIT", "subcat": "multi_part_mechanism", "is_mcu": false, "pred_fail": 0.64, "stage_key": "ds_running", "stage_label": "DS 造题中 (86 步)", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": true, "staging_exists": true, "ev_exists": true, "steps": 86, "elapsed_min": 37.2, "last_age_min": 2.6, "stop_reason": null, "built_parts": ["checks", "reference", "samples", "task.md"]}}, {"task_id": "mech_galileo2_planetary_extruder", "wave": "Wave 7", "track_key": "track_b", "track_code": "Track B", "track_short": "钣金/机构", "repo": "JaredC01/Galileo2", "license": "GPL-3.0", "subcat": "multi_part_mechanism", "is_mcu": false, "pred_fail": 0.61, "stage_key": "ds_running", "stage_label": "DS 造题中 (61 步)", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": true, "staging_exists": true, "ev_exists": true, "steps": 61, "elapsed_min": 24.6, "last_age_min": 0.6, "stop_reason": null, "built_parts": []}}, {"task_id": "mech_satnogs_worm_rotator", "wave": "Wave 7", "track_key": "track_b", "track_code": "Track B", "track_short": "钣金/机构", "repo": "librespacefoundation/SatNOGS/satnogs-rotator", "license": "CERN-OHL-1.2", "subcat": "multi_part_mechanism", "is_mcu": false, "pred_fail": 0.62, "stage_key": "ds_running", "stage_label": "DS 造题中 (42 步)", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": true, "staging_exists": true, "ev_exists": true, "steps": 42, "elapsed_min": 21.1, "last_age_min": 2.2, "stop_reason": null, "built_parts": []}}, {"task_id": "mech_positron_folding_gantry", "wave": "Wave 7", "track_key": "track_b", "track_code": "Track B", "track_short": "钣金/机构", "repo": "KRALYN/PositronV3", "license": "CC-BY-4.0", "subcat": "folding_envelope_mechanism", "is_mcu": false, "pred_fail": 0.6, "stage_key": "ds_running", "stage_label": "DS 造题中 (22 步)", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": true, "staging_exists": true, "ev_exists": true, "steps": 22, "elapsed_min": 9.9, "last_age_min": 2.4, "stop_reason": null, "built_parts": []}}, {"task_id": "joint_moss_rover_seal_stack", "wave": "Wave 7", "track_key": "track_c", "track_code": "Track C", "track_short": "机板联动", "repo": "metrox-eth/moss", "license": "CC-BY-NC-SA-4.0 (hardware) / Apache-2.0 (code)", "subcat": "waterproof-harness-interlock", "is_mcu": false, "pred_fail": 0.66, "stage_key": "ds_running", "stage_label": "DS 造题中 (172 步)", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": true, "staging_exists": true, "ev_exists": true, "steps": 172, "elapsed_min": 53.2, "last_age_min": 6.0, "stop_reason": null, "built_parts": ["checks", "reference", "samples"]}}, {"task_id": "joint_ligra_cob_optics_thermal", "wave": "Wave 7", "track_key": "track_c", "track_code": "Track C", "track_short": "机板联动", "repo": "Jana-Marie/ligra", "license": "CERN-OHL-S-2.0", "subcat": "optics-thermal-openscad", "is_mcu": false, "pred_fail": 0.65, "stage_key": "ds_running", "stage_label": "DS 造题中 (165 步)", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": true, "staging_exists": true, "ev_exists": true, "steps": 165, "elapsed_min": 37.1, "last_age_min": 2.7, "stop_reason": null, "built_parts": ["checks", "reference", "samples"]}}, {"task_id": "joint_pocketreform_clamshell_thermal", "wave": "Wave 7", "track_key": "track_c", "track_code": "Track C", "track_short": "机板联动", "repo": "source.mnt.re/reform/pocket-reform", "license": "CERN-OHL-S-2.0", "subcat": "multiboard-clamshell-thermal", "is_mcu": false, "pred_fail": 0.65, "stage_key": "queued", "stage_label": "蓝图就绪待派发", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": false, "staging_exists": true, "ev_exists": false, "steps": 0, "elapsed_min": null, "last_age_min": null, "stop_reason": null, "built_parts": []}}, {"task_id": "joint_os1_microfluidics_optics", "wave": "Wave 7", "track_key": "track_c", "track_code": "Track C", "track_short": "机板联动", "repo": "3D-Printing-for-Microfluidics/OS1-An-Open-Source-Automated-High-Resolution-DLP-Printer-for-Microfluidic-Device-Fabrication", "license": "CERN-OHL-S-2.0", "subcat": "optics-microfluidics", "is_mcu": false, "pred_fail": 0.63, "stage_key": "queued", "stage_label": "蓝图就绪待派发", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": false, "staging_exists": true, "ev_exists": false, "steps": 0, "elapsed_min": null, "last_age_min": null, "stop_reason": null, "built_parts": []}}, {"task_id": "joint_pef1_cuvette_optics", "wave": "Wave 7", "track_key": "track_c", "track_code": "Track C", "track_short": "机板联动", "repo": "australScientist/PEF1", "license": "GPL-3.0", "subcat": "optics-chemometrics", "is_mcu": false, "pred_fail": 0.64, "stage_key": "queued", "stage_label": "蓝图就绪待派发", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": false, "staging_exists": true, "ev_exists": false, "steps": 0, "elapsed_min": null, "last_age_min": null, "stop_reason": null, "built_parts": []}}, {"task_id": "joint_openseasame_curved_acoustic", "wave": "Wave 7", "track_key": "track_c", "track_code": "Track C", "track_short": "机板联动", "repo": "Tejaji-0/openseasame", "license": "CERN-OHL-S-2.0", "subcat": "curved-acoustic-ui", "is_mcu": false, "pred_fail": 0.63, "stage_key": "queued", "stage_label": "蓝图就绪待派发", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": false, "staging_exists": true, "ev_exists": false, "steps": 0, "elapsed_min": null, "last_age_min": null, "stop_reason": null, "built_parts": []}}, {"task_id": "pcb_jetson_orin_poe_hs", "wave": "Wave 7", "track_key": "track_d", "track_code": "Track D", "track_short": "电源/RF/高密PCB", "repo": "antmicro/jetson-orin-baseboard", "license": "Apache-2.0", "subcat": "high-speed-8l-poe-bt-gbe-hdmi", "is_mcu": false, "pred_fail": 0.62, "stage_key": "ds_paused", "stage_label": "DS 暂停待续 (idle_timeout)", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": false, "staging_exists": true, "ev_exists": true, "steps": 129, "elapsed_min": 56.5, "last_age_min": 16.3, "stop_reason": "idle_timeout", "built_parts": ["checks", "reference", "samples"]}}, {"task_id": "pcb_logicboole16_fpga_dense", "wave": "Wave 7", "track_key": "track_d", "track_code": "Track D", "track_short": "电源/RF/高密PCB", "repo": "mgwalkerjr95/logic-boole-16", "license": "CERN-OHL-S-2.0", "subcat": "fpga-mixed-signal-si-pdn-probe", "is_mcu": false, "pred_fail": 0.59, "stage_key": "ds_running", "stage_label": "DS 造题中 (94 步)", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": true, "staging_exists": true, "ev_exists": true, "steps": 94, "elapsed_min": 53.2, "last_age_min": 2.7, "stop_reason": null, "built_parts": ["checks", "reference", "samples"]}}, {"task_id": "spice_bitaxe_20a_syncbuck", "wave": "Wave 7", "track_key": "track_d", "track_code": "Track D", "track_short": "电源/RF/高密PCB", "repo": "skot/bitaxe", "license": "CERN-OHL-S-2.0", "subcat": "power-spice-20a-sync-buck-vrm", "is_mcu": false, "pred_fail": 0.61, "stage_key": "queued", "stage_label": "蓝图就绪待派发", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": false, "staging_exists": true, "ev_exists": false, "steps": 0, "elapsed_min": null, "last_age_min": null, "stop_reason": null, "built_parts": []}}, {"task_id": "spice_tpa3255_classd_pbtl", "wave": "Wave 7", "track_key": "track_d", "track_code": "Track D", "track_short": "电源/RF/高密PCB", "repo": "EliMattingly22/TPA3255_ClassD_PBTL", "license": "MIT", "subcat": "power-spice-600w-classd-pbtl", "is_mcu": false, "pred_fail": 0.61, "stage_key": "queued", "stage_label": "蓝图就绪待派发", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": false, "staging_exists": true, "ev_exists": false, "steps": 0, "elapsed_min": null, "last_age_min": null, "stop_reason": null, "built_parts": []}}, {"task_id": "rf_vwssdr_tayloe_iq_lna", "wave": "Wave 7", "track_key": "track_d", "track_code": "Track D", "track_short": "电源/RF/高密PCB", "repo": "KI3P/VWS-SDR", "license": "GPL-3.0", "subcat": "rf-hf-sdr-mmic-lna-tayloe-iq", "is_mcu": false, "pred_fail": 0.6, "stage_key": "queued", "stage_label": "蓝图就绪待派发", "landed": false, "preflight_label": "—", "ready": false, "in_packages": false, "in_released": false, "has_g4": false, "stage_b_done": false, "ref_taste": null, "rsi_count": null, "samples_count": 0, "ds": {"live": false, "staging_exists": true, "ev_exists": false, "steps": 0, "elapsed_min": null, "last_age_min": null, "stop_reason": null, "built_parts": []}}], "closeout_w5": [{"task_id": "spice_twisted_bldc_snubber", "category": "Wave 5 · SPICE+PCB", "state": "NEON_PASS", "must_pass": "6/6", "neon_taste": 49.09, "ref_taste": 51.16, "rsi_count": 29, "stage_b": "已完成", "note": "6/6 PASS (Grader Save #18: fix F.Cu filled-zone & multi-pad strap) · Taste 3.5 49.09% (ref 51.16%)"}, {"task_id": "fw_echoguard8_pps_dma", "category": "Wave 5 · STM32F1 固件", "state": "NEON_HARD", "must_pass": "5/6", "neon_taste": 37.45, "ref_taste": 73.62, "rsi_count": 0, "stage_b": "已完成", "note": "5/6 FAIL (C3, 必核真挂: 76.9kHz TIM3软串口ISR优先级3>SysTick饿死主循环致t=1.151s IWDG复位) · Taste 3.5 37.45% (ref 54.66%)"}, {"task_id": "fw_moonlyte_pio_step_hall", "category": "Wave 5 · RP2350 PIO 固件", "state": "NEON_PASS", "must_pass": "6/6", "neon_taste": 38.55, "ref_taste": 80.08, "rsi_count": 0, "stage_b": "待实测/下批", "note": "6/6 PASS (Grader Save #20: fix ~EN level check at STEP edges & MOVE_STEPS_FAST=1000) · Taste 3.5 38.55% (ref 56.01%, 13/13 真看图)"}, {"task_id": "joint_zendeck_hall_gimbal", "category": "Wave 5B1 · 霍尔云台联动", "state": "GATE5_SEALED", "must_pass": "—", "neon_taste": null, "ref_taste": 50.65, "rsi_count": 28, "stage_b": "待实测/下批", "note": "已通过锁定镜像 Gate 5 三件套，待视觉 Neon 实测"}, {"task_id": "pcb_usbcpsu_bq25758_power", "category": "Wave 5B1 · 140W PD 电源 PCB", "state": "GATE5_SEALED", "must_pass": "—", "neon_taste": null, "ref_taste": 68.25, "rsi_count": 0, "stage_b": "待实测/下批", "note": "已通过锁定镜像 Gate 5 三件套，待视觉 Neon 实测"}, {"task_id": "joint_mrf2_tof_rangefinder", "category": "Wave 5B1 · ToF 光机联动", "state": "GATE5_SEALED", "must_pass": "—", "neon_taste": null, "ref_taste": 68.63, "rsi_count": 0, "stage_b": "待实测/下批", "note": "已通过锁定镜像 Gate 5 三件套，待视觉 Neon 实测"}, {"task_id": "fem_orcahand_tendon_wrist", "category": "Wave 5B1 · 灵巧手多体腱驱", "state": "GATE4_AUDITING", "must_pass": "—", "neon_taste": null, "ref_taste": 73.34, "rsi_count": 0, "stage_b": "待实测/下批", "note": "Gate 4 独立红队深审中"}], "quota_rows": [{"task_id": "openframe_ll65_thermal_eccentric_lens_layer", "category": "单件 FEM (收尾确认)", "state": "NEON_PASS", "must_pass": "6/6", "neon_taste": 52.55, "stage_b": "已完成", "note": "6/6 PASS · Taste 3.5 52.55% (ref 50.62%, 8/8 真看图)"}, {"task_id": "rf_macbeth_timiq_2856ghz_iq", "category": "射频 RF / 混频", "state": "NEON_PASS", "must_pass": "5/5", "neon_taste": 44.71, "stage_b": "已完成", "note": "5/5 PASS · Taste 3.5 44.71% (ref 41.57%, 27/31 真看图)"}, {"task_id": "fw_openwheel_9slot_hall", "category": "ARM 固件 (STM32G0)", "state": "NEON_HARD", "must_pass": "4/6", "neon_taste": 22.52, "stage_b": "精修中", "note": "4/6 FAIL (C3/C5, 必核真挂: >=85%脉宽误丢34/40与38/40大磁铁致校准死循环) · Taste 3.5 22.52% (ref 46.79%)"}, {"task_id": "peak_power_path", "category": "功率路径 PCB", "state": "INFRA_RETRY", "must_pass": "—", "neon_taste": null, "stage_b": "待实测", "note": "单次节点传输超时（7 次读超时，已确认基建故障非真挂，已拆容器待健康节点重跑）"}, {"task_id": "corne_trs", "category": "机板联动 / 分体键盘", "state": "RUNNING", "must_pass": "—", "neon_taste": null, "stage_b": "待实测", "note": "视觉 Neon 云端双锁实测运行中"}, {"task_id": "natb_hx_glasgow_ecp5", "category": "高密 FPGA PCB", "state": "RUNNING", "must_pass": "—", "neon_taste": null, "stage_b": "待实测", "note": "视觉 Neon 云端双锁实测运行中"}, {"task_id": "natb_hx_glider_hdmirx", "category": "高速 HDMI PCB", "state": "RUNNING", "must_pass": "—", "neon_taste": null, "stage_b": "待实测", "note": "视觉 Neon 云端双锁实测运行中"}, {"task_id": "natb_hx_hackrf_lpc4320", "category": "射频/MCU PCB", "state": "RUNNING", "must_pass": "—", "neon_taste": null, "stage_b": "待实测", "note": "视觉 Neon 云端双锁实测运行中"}, {"task_id": "natb_hx_glasgow_fx2", "category": "USB 高速 PCB", "state": "QUOTA_ABORT", "must_pass": "—", "neon_taste": null, "stage_b": "待实测", "note": "AGY 429 配额中断（无效试做，不计 Hard/不计过，待配额恢复后重跑）"}, {"task_id": "natb_pd240w_mcu", "category": "240W PD 高密 PCB", "state": "QUOTA_ABORT", "must_pass": "—", "neon_taste": null, "stage_b": "待实测", "note": "AGY 429 配额中断（无效试做，不计 Hard/不计过，待配额恢复后重跑）"}], "grader_saves": [{"id": "#17", "task_id": "fw_openwheel_9slot_hall", "before": "FAIL (仿真缺口 + C3/C5)", "after": "4/6 真挂 -> NEON_HARD #18", "fix": "补齐 STM32G0 SysMem 校准 ROM、Timer Output Compare CC1IF..CC4IF 与 TMC2209 §4.2 LSB-first CRC/IFCNT；排错后实锤 Neon 在 >=85% 磁铁脉宽处误丢 34/40 与 38/40 磁铁导致无限死循环。"}, {"id": "#18", "task_id": "spice_twisted_bldc_snubber", "before": "5/6 FAIL (C2)", "after": "6/6 PASS (Taste 49.09%)", "fix": "native_pcb.py 原误把 F.Cu 大面积铺铜按 3.0 nH/mm 细线计电感且只查单颗 MOSFET 最大焊盘；修正支持铺铜区与并联焊盘后 13/13 矩阵精确一致，Neon 翻正 6/6 PASS。"}, {"id": "#19", "task_id": "fw_echoguard8_pps_dma", "before": "4/6 FAIL", "after": "5/6 真挂 (C3) -> NEON_HARD #19", "fix": "修掉 nmea_gga 西经误发 'S'、USART_CR1_RE=0 未拦截与坏通道 DMA 误判；复判仍真挂 C3（76.9 kHz TIM3 软串口 ISR 优先级 3 > SysTick 饿死主循环，t=1.151 s 触发真实 IWDG 复位）。"}, {"id": "#20", "task_id": "fw_moonlyte_pio_step_hall", "before": "4/6 FAIL (C1, C3)", "after": "6/6 PASS (Taste 38.55%)", "fix": "原 judge.py 仅查 t>=t0 的 ~EN 跳变沿（误伤 boot 阶段已拉低且全程保持 ~EN=0 的实现）且 4000 Hz 仅发 200 步（50 ms 不足加减速斜坡）；改为按 STEP 上升沿查 ~EN 电平 + 1000 步平台后 Neon 翻正 6/6 PASS。"}]};
+(function() {
+  let DATA = INITIAL_DATA;
+  let autoOn = true;
+  const IS_LOCAL = false;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+  }
+
+  function stageBadge(key, label) {
+    const map = {
+      released: "b-green",
+      neon_done: "b-green",
+      gate5_sealed: "b-green",
+      neon_running: "b-purple",
+      gate4_done: "b-blue",
+      landed: label.includes("9/9") ? "b-blue" : "b-amber",
+      ds_running: "b-purple",
+      ds_paused: "b-red",
+      queued: "b-gray",
+    };
+    return `<span class="badge ${map[key] || 'b-gray'}">${esc(label)}</span>`;
+  }
+
+  function verdictBadge(st) {
+    if (st === "NEON_HARD") return '<span class="badge b-red">NEON_HARD</span>';
+    if (st === "NEON_PASS") return '<span class="badge b-green">NEON_PASS</span>';
+    if (st === "GATE5_SEALED") return '<span class="badge b-blue">GATE5 封板</span>';
+    if (st === "RUNNING" || st === "NEON_RUNNING") return '<span class="badge b-purple">RUNNING</span>';
+    if (st === "INFRA_RETRY") return '<span class="badge b-amber">节点故障重跑</span>';
+    if (st === "GATE4_AUDITING") return '<span class="badge b-amber">Gate 4 红队中</span>';
+    return `<span class="badge b-gray">${esc(st)}</span>`;
+  }
+
+  function renderAll() {
+    const k = DATA.kpis;
+    const ageMin = Math.max(0, Math.round((Date.now() / 1000 - DATA.generated_epoch) / 60));
+    document.getElementById("ts-label").textContent = `${DATA.generated_at_cst} · ${ageMin === 0 ? "刚刚更新" : ageMin + " 分钟前"}`;
+    document.getElementById("footer-meta").textContent = `UTC ${DATA.generated_at_utc} · RELEASED ${k.released_total} · Judge Packages ${k.packages_total}`;
+
+    const diskClass = k.disk_free_gib <= 5 ? "red" : (k.disk_free_gib < 10 ? "amber" : "green");
+    document.getElementById("kpi-grid").innerHTML = `
+      <div class="kpi">
+        <div class="label">45 道全新 V3 已落地</div>
+        <div class="val green">${k.v3_landed} / ${k.v3_total}</div>
+        <div class="sub">直出 9/9 PASS: <b>${k.v3_pass9}</b> · Gate 5 封板: <b>${k.v3_sealed}</b></div>
+      </div>
+      <div class="kpi">
+        <div class="label">全库确认 Neon-Hard</div>
+        <div class="val red">${k.confirmed_neon_hard}</div>
+        <div class="sub">必核挂得真 · 累计 Grader Saves <b>#${k.grader_saves_total}</b></div>
+      </div>
+      <div class="kpi">
+        <div class="label">收尾队列 (W5/5B + 429)</div>
+        <div class="val blue">${k.w5_sealed_or_done}/${k.w5_total} · ${k.quota_done}/${k.quota_total}</div>
+        <div class="sub">429 补跑在跑 <b>${k.quota_running}</b> 路 · W5/5B 封板/完结 <b>${k.w5_sealed_or_done}</b></div>
+      </div>
+      <div class="kpi">
+        <div class="label">云端视觉 Neon 槽位</div>
+        <div class="val purple">${k.live_neon_count} / ${k.live_neon_cap}</div>
+        <div class="sub">DS 造题活跃工人 <b>${k.v3_ds_live}</b> 路并行</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Stage B 品味二次打磨</div>
+        <div class="val amber">${k.stage_b_batch1_done} / ${k.stage_b_batch1_target}</div>
+        <div class="sub">Batch 1 (5 题基于真实 Neon 交付精修进行中)</div>
+      </div>
+      <div class="kpi">
+        <div class="label">本地磁盘守卫 (&lt;=5 GiB 迁移)</div>
+        <div class="val ${diskClass}">${k.disk_free_gib} GiB</div>
+        <div class="sub">状态: <b>${esc(k.disk_status)}</b> · 15m 自动巡检守护中</div>
+      </div>
+    `;
+
+    // Funnel
+    const steps = [
+      { name: "Gate 0 锁蓝图", val: k.v3_total, color: "#5a6a61" },
+      { name: "DS 在跑+已落地", val: k.v3_landed + k.v3_ds_live, color: "#805ad5" },
+      { name: "已落地 data/", val: k.v3_landed, color: "#2563a6" },
+      { name: "预检 9/9 PASS", val: k.v3_pass9, color: "#1b6b4b" },
+      { name: "Gate 5 封板 ready", val: k.v3_sealed, color: "#1b6b4b" },
+      { name: "视觉 Neon 实测", val: k.v3_neon_done, color: "#c96a2b" },
+      { name: "RELEASED 入库", val: k.v3_released, color: "#1b6b4b" },
+    ];
+    document.getElementById("funnel-hint").textContent = `总目标 ${k.v3_total} 题（Wave 6: 24 + Wave 7: 21）`;
+    document.getElementById("funnel-grid").innerHTML = steps.map(s => {
+      const pct = k.v3_total ? Math.min(100, Math.round(100 * s.val / k.v3_total)) : 0;
+      return `<div class="fstep">
+        <div class="fnum">${s.val} <span class="mono" style="font-size:12px;color:var(--muted)">(${pct}%)</span></div>
+        <div class="fname">${esc(s.name)}</div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${s.color}"></div></div>
+      </div>`;
+    }).join("");
+
+    // Tracks
+    document.getElementById("diversity-hint").textContent = `MCU 占比 ${k.v3_mcu_pct}% (红线 <=50% ✓) · 单件 FEM = ${k.v3_single_fem} (已停线 ✓)`;
+    document.getElementById("tracks-grid").innerHTML = DATA.track_breakdown.map(tr => {
+      const lp = tr.total ? Math.round(100 * tr.landed / tr.total) : 0;
+      return `<div class="track-card">
+        <div class="track-head">
+          <span class="track-code" style="color:${tr.color}">${esc(tr.code)} · ${esc(tr.short)}</span>
+          <span class="track-nums">落地 <b>${tr.landed}</b>/${tr.total} · 在跑 ${tr.ds_live} · 封板 ${tr.sealed}</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted)">${esc(tr.name)}</div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${lp}%;background:${tr.color}"></div></div>
+      </div>`;
+    }).join("");
+
+    // Live Neon
+    document.getElementById("neon-slot-hint").textContent = `${DATA.live_neon.length} / ${k.live_neon_cap} 槽位活跃`;
+    document.getElementById("live-neon-body").innerHTML = DATA.live_neon.length ? DATA.live_neon.map(n => `
+      <tr>
+        <td class="mono"><b>${esc(n.task_id)}</b><div style="color:var(--muted);font-size:11px">${esc(n.model)}</div></td>
+        <td>${n.transport_errs === 0 ? '<span class="badge b-green">HEALTHY · 0 超时</span>' : `<span class="badge b-red">${esc(n.health)}</span>`}</td>
+        <td class="mono">${n.calls}</td>
+        <td class="mono">${n.elapsed_min != null ? n.elapsed_min + ' m' : '—'}</td>
+        <td class="mono">${n.last_age_min != null ? n.last_age_min + ' m前' : '启动中'}</td>
+      </tr>
+    `).join("") : '<tr><td colspan="5" style="color:var(--muted)">当前无在跑视觉 Neon 任务</td></tr>';
+
+    // Live DS
+    document.getElementById("ds-live-hint").textContent = `${DATA.live_ds_workers.length} 个并发工位`;
+    document.getElementById("live-ds-body").innerHTML = DATA.live_ds_workers.length ? DATA.live_ds_workers.map(w => `
+      <tr>
+        <td class="mono"><b>${esc(w.task_id)}</b></td>
+        <td><span class="badge b-gray">${esc(w.wave)} · ${esc(w.track_short)}</span></td>
+        <td class="mono">${w.steps}</td>
+        <td class="mono">${w.elapsed_min != null ? w.elapsed_min + ' m' : '—'} / ${w.last_age_min != null ? w.last_age_min + ' m前' : '—'}</td>
+        <td class="mono" style="color:var(--muted)">${esc((w.built_parts || []).join(', ') || '初始化')}</td>
+      </tr>
+    `).join("") : '<tr><td colspan="5" style="color:var(--muted)">当前无在跑 DS 工位</td></tr>';
+
+    renderV3Table();
+
+    // Closeout W5
+    document.getElementById("w5-body").innerHTML = DATA.closeout_w5.map(r => `
+      <tr>
+        <td class="mono"><b>${esc(r.task_id)}</b></td>
+        <td>${esc(r.category)}</td>
+        <td>${verdictBadge(r.state)}</td>
+        <td class="mono">${esc(r.must_pass)}</td>
+        <td class="mono">${r.neon_taste != null ? r.neon_taste + '%' : '—'} / ${r.ref_taste != null ? r.ref_taste + '%' : '—'}</td>
+        <td><span class="badge ${r.stage_b === '已完成' ? 'b-green' : (r.stage_b === '精修中' ? 'b-purple' : 'b-gray')}">${esc(r.stage_b)}</span></td>
+        <td style="font-size:12px;color:var(--muted)">${esc(r.note)}</td>
+      </tr>
+    `).join("");
+
+    // Quota 10
+    document.getElementById("quota-body").innerHTML = DATA.quota_rows.map(r => `
+      <tr>
+        <td class="mono"><b>${esc(r.task_id)}</b></td>
+        <td>${esc(r.category)}</td>
+        <td>${verdictBadge(r.state)}</td>
+        <td class="mono">${esc(r.must_pass)}</td>
+        <td class="mono">${r.neon_taste != null ? r.neon_taste + '%' : '—'}</td>
+        <td><span class="badge ${r.stage_b === '已完成' ? 'b-green' : (r.stage_b === '精修中' ? 'b-purple' : 'b-gray')}">${esc(r.stage_b)}</span></td>
+        <td style="font-size:12px;color:var(--muted)">${esc(r.note)}</td>
+      </tr>
+    `).join("");
+
+    // Grader saves
+    document.getElementById("saves-body").innerHTML = DATA.grader_saves.map(g => `
+      <tr>
+        <td class="mono"><b>${esc(g.id)}</b></td>
+        <td class="mono">${esc(g.task_id)}</td>
+        <td class="mono">${esc(g.before)}</td>
+        <td><b>${esc(g.after)}</b></td>
+        <td style="font-size:12px">${esc(g.fix)}</td>
+      </tr>
+    `).join("");
+  }
+
+  function renderV3Table() {
+    const q = (document.getElementById("q-search").value || "").trim().toLowerCase();
+    const w = document.getElementById("q-wave").value;
+    const tr = document.getElementById("q-track").value;
+    const st = document.getElementById("q-stage").value;
+    const rows = DATA.v3_tasks.filter(t => {
+      if (w !== "all" && t.wave !== w) return false;
+      if (tr !== "all" && t.track_key !== tr) return false;
+      if (st !== "all" && t.stage_key !== st) return false;
+      if (q) {
+        const hay = `${t.task_id} ${t.repo} ${t.subcat} ${t.license} ${t.stage_label}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    document.getElementById("v3-count-hint").textContent = `显示 ${rows.length} / ${DATA.v3_tasks.length} 题`;
+    document.getElementById("v3-body").innerHTML = rows.map((t, i) => `
+      <tr>
+        <td class="mono" style="color:var(--muted)">${i + 1}</td>
+        <td class="mono"><b>${esc(t.task_id)}</b><div style="font-size:11px;color:var(--muted)">${esc(t.subcat)}</div></td>
+        <td><span class="badge b-gray">${esc(t.wave)}</span> <span class="badge b-blue">${esc(t.track_code)}</span></td>
+        <td class="mono">${esc(t.repo)}<div style="font-size:11px;color:var(--muted)">${esc(t.license)}</div></td>
+        <td>${stageBadge(t.stage_key, t.stage_label)}</td>
+        <td class="mono">${t.ref_taste != null ? t.ref_taste + '%' : '—'} ${t.rsi_count != null ? '/ ' + t.rsi_count + ' RSI' : ''}</td>
+        <td>${t.stage_b_done ? '<span class="badge b-green">已精修</span>' : '<span class="badge b-gray">待实测</span>'}</td>
+      </tr>
+    `).join("");
+  }
+
+  // Tabs
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  ["q-search", "q-wave", "q-track", "q-stage"].forEach(id => {
+    document.getElementById(id).addEventListener("input", renderV3Table);
+    document.getElementById(id).addEventListener("change", renderV3Table);
+  });
+
+  async function pullLatest() {
+    if (IS_LOCAL) return;
+    try {
+      const resp = await fetch("./data.json?t=" + Date.now(), { cache: "no-store" });
+      if (resp.ok) {
+        DATA = await resp.json();
+        renderAll();
+      }
+    } catch (e) {}
+  }
+
+  document.getElementById("refresh-btn").addEventListener("click", pullLatest);
+  const autoBtn = document.getElementById("auto-btn");
+  autoBtn.addEventListener("click", () => {
+    autoOn = !autoOn;
+    autoBtn.classList.toggle("active", autoOn);
+    autoBtn.textContent = autoOn ? "自动刷新: 开 (60s)" : "自动刷新: 关";
+  });
+  setInterval(() => { if (autoOn) pullLatest(); }, 60000);
+
+  const savedTheme = localStorage.getItem("omnifex_v3_theme");
+  if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+  document.getElementById("theme-btn").addEventListener("click", () => {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    if (isDark) {
+      document.documentElement.removeAttribute("data-theme");
+      localStorage.setItem("omnifex_v3_theme", "light");
+    } else {
+      document.documentElement.setAttribute("data-theme", "dark");
+      localStorage.setItem("omnifex_v3_theme", "dark");
+    }
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
