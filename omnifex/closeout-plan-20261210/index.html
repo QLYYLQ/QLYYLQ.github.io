@@ -93,7 +93,12 @@ tr:last-child td{border-bottom:none}
   </ol>
 </div>
 
-<h2>一、需要你拍板的六件事</h2>
+<h2>一、已定与待定</h2>
+<div class="card" style="border-left:4px solid var(--ok);margin:14px 0">
+  <p class="q">12-10 已定</p>
+  <p class="small">D1 = B（反通胀 + 扩项一次做完）· D2 = ERC/DRC 类底薪项直接转必过 · D3 = 全部计划发布的题 · D4 = <code>fem_ssg48</code> 改契约重做 · D5 = 两个 HF 仓整仓覆盖、用 12-10 档位 · D6 = 3.0 完成后一次性落账推送。</p>
+  <p class="small muted">还差一件：D7，<code>hp_oddball_dual_sensor</code> 的档位口径。</p>
+</div>
 <div class="decisions">
 
   <div class="card">
@@ -148,6 +153,12 @@ tr:last-child td{border-bottom:none}
     <p class="why">理由：落账后题包任何改动都会 drifted，改共享 <code>tools/taste/</code> 又要全部重登记。分两次做等于把全量重跑和 77 道 <code>release.py add</code> 各做两遍。</p>
   </div>
 
+  <div class="card">
+    <p class="q">D7 · <code>hp_oddball_dual_sensor</code> 记 mid 还是 hard？</p>
+    <div class="rec">建议：C —— 在当前版本上重跑一次 Opus，挂了记 hard，过了记 mid</div>
+    <p class="why">记录：Opus 11-27 跑过一次 0/1，挂在 C6 螺丝固定；题包 12-05 改过题面和 workspace，12-09 又刷过 Taste 2.0。Neon 12-09 9/9 过，Sonnet 12-10 6/9 挂。按“题面或起点变过的不计”，11-27 那次不能直接算；按 12-04 的“Opus 挂 = hard”，它又该是 hard。两种口径冲突，在当前版本重跑一次最省事。</p>
+  </div>
+
 </div>
 
 <h2>二、三个问题的直接回答</h2>
@@ -179,6 +190,10 @@ tr:last-child td{border-bottom:none}
 
 <h2>三、品味 3.0：照 12-09 的流程走</h2>
 <p class="lead">流程沿用 <code>data/continuation_20261209/taste_upgrade/</code> 三份方案的写法：诊断 → 隔离原型 → 留出实测 → 并轨 → 全库刷新。区别只是这次把范围扩到所有计划发布的题，并且每条项都要写明出处。</p>
+
+<h3>证据从哪来：历史记录也参与定项，不只看标准</h3>
+<p>每题建一个证据包：出题蓝图/种子、题面、参考解、样本矩阵、真实交付（Neon / Sonnet / Opus / DeepSeek）、轨迹 <code>trajectory.md</code>、判分报告、上游原件。候选品味项按三步产生：① 从出题意图判断这道题真正考什么；② 对照参考解与模型交付，找它们实际分叉的地方（几何、布线、固件结构、器件选择）；③ 候选必须落到外部出处（标准页/表号、手册、工艺表、上游做法、扫描区间），不能拿本题答案自引。</p>
+<p class="small muted">这样做的原因：只有能分开“参考解 / 朴素解 / 真实模型”的项才留下；分不开的候选直接淘汰，避免再堆一批可有可无、把真正有意义的评分标准淹掉的项。判分时仍然只量结果，不读说明。</p>
 
 <div class="stage"><div class="no">0</div><div>
   <h3>诊断：把“底薪项”和“饱和题”重新点一遍</h3>
