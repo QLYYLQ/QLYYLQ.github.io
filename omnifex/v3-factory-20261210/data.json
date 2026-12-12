@@ -1,8 +1,8 @@
 {
   "schema": "omnifex.v3_factory_dashboard/1",
-  "generated_at_utc": "2026-12-12T22:35:10Z",
-  "generated_at_cst": "2026-12-13 06:35:10 CST",
-  "generated_epoch": 1797114910,
+  "generated_at_utc": "2026-12-12T22:50:11Z",
+  "generated_at_cst": "2026-12-13 06:50:11 CST",
+  "generated_epoch": 1797115811,
   "kpis": {
     "released_total": 130,
     "packages_total": 137,
@@ -13,12 +13,12 @@
     "closeout_neon_hard": 5,
     "closeout_neon_tested": 13,
     "target_batch_total": 90,
-    "grader_saves_total": 67,
+    "grader_saves_total": 68,
     "v3_total": 87,
     "v3_landed": 83,
     "v3_pass9": 83,
     "v3_ds_live": 2,
-    "v3_g4_done": 57,
+    "v3_g4_done": 58,
     "v3_sealed": 48,
     "v3_neon_done": 54,
     "v3_released": 0,
@@ -35,7 +35,7 @@
     "stage_b_batch1_done": 5,
     "stage_b_batch1_target": 5,
     "stage_b_report_ready": true,
-    "disk_free_gib": 35.44,
+    "disk_free_gib": 35.38,
     "disk_threshold_gib": 15.0,
     "disk_status": "OK"
   },
@@ -94,12 +94,12 @@
       "task_id": "spice_preferlinux_dmm_afe",
       "run_label": "sbx1211_neon_vis_spice_preferlinux_dmm_afe",
       "model": "Gemini 4 Neon XHigh (视觉双锁)",
-      "calls": 49,
+      "calls": 74,
       "transport_errs": 0,
       "health": "HEALTHY",
-      "elapsed_min": 6.9,
+      "elapsed_min": 21.9,
       "last_age_min": 0.1,
-      "last_ts": "2026-12-12T17:35:06.007-05:00"
+      "last_ts": "2026-12-12T17:50:03.060-05:00"
     }
   ],
   "live_ds_workers": [
@@ -108,9 +108,9 @@
       "wave": "Wave 10",
       "track_code": "Track A",
       "track_short": "固件",
-      "steps": 139,
-      "elapsed_min": 66.0,
-      "last_age_min": 0.0,
+      "steps": 154,
+      "elapsed_min": 81.0,
+      "last_age_min": 12.2,
       "built_parts": [
         "checks",
         "reference",
@@ -125,13 +125,16 @@
       "wave": "Wave 10",
       "track_code": "Track A",
       "track_short": "固件",
-      "steps": 98,
-      "elapsed_min": 30.0,
-      "last_age_min": 1.2,
+      "steps": 143,
+      "elapsed_min": 45.0,
+      "last_age_min": 0.1,
       "built_parts": [
         "checks",
         "reference",
-        "samples"
+        "samples",
+        "task.md",
+        "THRESHOLD_SOURCES.json",
+        "status.json"
       ]
     }
   ],
@@ -253,7 +256,7 @@
       "is_mcu": true,
       "pred_fail": null,
       "stage_key": "ds_running",
-      "stage_label": "DS 造题中 (139 步)",
+      "stage_label": "DS 造题中 (154 步)",
       "neon_state": null,
       "landed": false,
       "preflight_label": "—",
@@ -269,9 +272,9 @@
         "live": true,
         "staging_exists": true,
         "ev_exists": true,
-        "steps": 139,
-        "elapsed_min": 66.0,
-        "last_age_min": 0.0,
+        "steps": 154,
+        "elapsed_min": 81.0,
+        "last_age_min": 12.2,
         "stop_reason": null,
         "built_parts": [
           "checks",
@@ -295,7 +298,7 @@
       "is_mcu": true,
       "pred_fail": null,
       "stage_key": "ds_running",
-      "stage_label": "DS 造题中 (98 步)",
+      "stage_label": "DS 造题中 (143 步)",
       "neon_state": null,
       "landed": false,
       "preflight_label": "—",
@@ -311,14 +314,17 @@
         "live": true,
         "staging_exists": true,
         "ev_exists": true,
-        "steps": 98,
-        "elapsed_min": 30.0,
-        "last_age_min": 1.2,
+        "steps": 143,
+        "elapsed_min": 45.0,
+        "last_age_min": 0.1,
         "stop_reason": null,
         "built_parts": [
           "checks",
           "reference",
-          "samples"
+          "samples",
+          "task.md",
+          "THRESHOLD_SOURCES.json",
+          "status.json"
         ]
       }
     },
@@ -333,15 +339,15 @@
       "subcat": "multi_part_mechanism",
       "is_mcu": true,
       "pred_fail": null,
-      "stage_key": "landed",
-      "stage_label": "已落地 (9/9 PASS)",
+      "stage_key": "gate4_done",
+      "stage_label": "Gate 4 审计完成",
       "neon_state": null,
       "landed": true,
       "preflight_label": "9/9 PASS",
       "ready": false,
       "in_packages": false,
       "in_released": false,
-      "has_g4": false,
+      "has_g4": true,
       "stage_b_done": false,
       "ref_taste": 64.42,
       "rsi_count": 16,
@@ -3721,6 +3727,13 @@
       "before": "5/6 FAIL (C3 S22=-13.477 dB 仅差 0.52 dB)",
       "after": "6/6 PASS (Grader Save 翻正, Taste 59.39% > Ref 52.47%)",
       "fix": "凡挂必核查明 Neon 细读公开资料 materials/TI_TPD4E05U06.pdf（p.1/p.6 典型 C_IO=0.42–0.50 pF），主动将焊接在天线口 RF_IN 上与 C1 并联的 ESD 二极管寄生电容吸收进 C1（C1=1.8 pF + D1 0.42 pF = 2.22 pF ≈ C5 2.2 pF），而 rf_model.py run_lpf() 漏算了天线口已焊 ESD 二极管电容导致反向回波 S22 虚劣 6.7 dB→在已检测到天线口 ESD 器件时补充真实 0.42 pF ESD 寄生电容 ngspice 二端口核验（零漂移保留裸滤波器通道）。WSL2 omnifex-judge:20261204 复判 ref=52.4743% 零漂移、Neon 翻正 6/6 PASS 且以 59.3944% 超越参考解 +6.92%（S11=-17.16 dB / S22=-17.19 dB 双口严格对称、纹波 0.10 dB、H2=39.5 dB / H3=59.2 dB）、fault_c3 仍 5/6 精确单比特隔离，preflight_gate3 --strict-v3 9/9 PASS。"
+    },
+    {
+      "id": "#68",
+      "task_id": "joint_faraday_hv_bms_enclosure",
+      "before": "5/6 FAIL (C2 busbar_heatsink base_thickness_mm=0.0)",
+      "after": "6/6 PASS (Grader Save 翻正, Taste 41.91%)",
+      "fix": "凡挂必核查明 geom.py measure_heatsink_base_thickness() 将散热底板水平大平面搜索硬截断在 HS_DECK_Z_HI_MM=28.0 mm（紧贴参考解 23.5 mm），切掉了 Neon 真实 6.50 mm 厚散热底板（Z=23.00→29.50 mm，底/顶面积 6609/3563 mm²，远超 3.00 mm 下限且 C0/C1/C3/C4/C5 全过）→改为按散热片自身顶面动态上限（z_top - WALL_ABS_MIN_MM）探测。WSL2 omnifex-judge:20261204 复判 ref=51.4141% 零漂移、Neon 翻正 6/6 PASS（41.9052%）、fault_c2 仍 5/6 精确单比特隔离，preflight_gate3 --strict-v3 9/9 PASS。"
     }
   ]
 }
