@@ -1,26 +1,26 @@
 {
   "schema": "omnifex.v3_factory_dashboard/1",
-  "generated_at_utc": "2026-12-12T19:50:55Z",
-  "generated_at_cst": "2026-12-13 03:50:55 CST",
-  "generated_epoch": 1797105055,
+  "generated_at_utc": "2026-12-12T20:05:16Z",
+  "generated_at_cst": "2026-12-13 04:05:16 CST",
+  "generated_epoch": 1797105916,
   "kpis": {
     "released_total": 130,
     "packages_total": 131,
-    "confirmed_neon_hard": 37,
-    "v3_neon_hard": 15,
-    "v3_neon_pass": 34,
-    "v3_neon_tested": 49,
+    "confirmed_neon_hard": 38,
+    "v3_neon_hard": 16,
+    "v3_neon_pass": 35,
+    "v3_neon_tested": 51,
     "closeout_neon_hard": 5,
     "closeout_neon_tested": 13,
     "target_batch_total": 90,
-    "grader_saves_total": 62,
+    "grader_saves_total": 64,
     "v3_total": 87,
     "v3_landed": 80,
-    "v3_pass9": 79,
+    "v3_pass9": 80,
     "v3_ds_live": 1,
-    "v3_g4_done": 52,
+    "v3_g4_done": 53,
     "v3_sealed": 48,
-    "v3_neon_done": 49,
+    "v3_neon_done": 51,
     "v3_released": 0,
     "v3_mcu_count": 17,
     "v3_mcu_pct": 19.5,
@@ -30,12 +30,12 @@
     "quota_running": 0,
     "w5_total": 7,
     "w5_sealed_or_done": 7,
-    "live_neon_count": 1,
+    "live_neon_count": 0,
     "live_neon_cap": 4,
     "stage_b_batch1_done": 5,
     "stage_b_batch1_target": 5,
     "stage_b_report_ready": true,
-    "disk_free_gib": 35.29,
+    "disk_free_gib": 35.05,
     "disk_threshold_gib": 15.0,
     "disk_status": "OK"
   },
@@ -72,7 +72,7 @@
       "color": "#2b6cb0",
       "total": 27,
       "landed": 26,
-      "pass9": 25,
+      "pass9": 26,
       "ds_live": 0,
       "sealed": 12
     },
@@ -89,29 +89,21 @@
       "sealed": 13
     }
   ],
-  "live_neon": [
-    {
-      "task_id": "joint_librevna_cnc_rf_shield",
-      "run_label": "sbx1211_neon_vis_joint_librevna_cnc_rf_shield",
-      "model": "Gemini 4 Neon XHigh (视觉双锁)",
-      "calls": 99,
-      "transport_errs": 0,
-      "health": "HEALTHY",
-      "elapsed_min": 32.7,
-      "last_age_min": 0.0,
-      "last_ts": "2026-12-12T14:50:52.589-05:00"
-    }
-  ],
+  "live_neon": [],
   "live_ds_workers": [
     {
       "task_id": "sheetmetal_openslider_carriage_tray",
       "wave": "Wave 10",
       "track_code": "Track B",
       "track_short": "钣金/机构",
-      "steps": 24,
-      "elapsed_min": 5.5,
-      "last_age_min": 2.0,
-      "built_parts": []
+      "steps": 74,
+      "elapsed_min": 19.8,
+      "last_age_min": 1.0,
+      "built_parts": [
+        "checks",
+        "reference",
+        "samples"
+      ]
     }
   ],
   "v3_tasks": [
@@ -161,15 +153,15 @@
       "subcat": "multi_part_mechanism",
       "is_mcu": true,
       "pred_fail": null,
-      "stage_key": "landed",
-      "stage_label": "已落地 (9/9 PASS)",
+      "stage_key": "gate4_done",
+      "stage_label": "Gate 4 审计完成",
       "neon_state": null,
       "landed": true,
       "preflight_label": "9/9 PASS",
       "ready": false,
       "in_packages": false,
       "in_released": false,
-      "has_g4": false,
+      "has_g4": true,
       "stage_b_done": false,
       "ref_taste": 60.93,
       "rsi_count": 14,
@@ -407,7 +399,7 @@
       "is_mcu": false,
       "pred_fail": null,
       "stage_key": "ds_running",
-      "stage_label": "DS 造题中 (24 步)",
+      "stage_label": "DS 造题中 (74 步)",
       "neon_state": null,
       "landed": false,
       "preflight_label": "—",
@@ -423,11 +415,15 @@
         "live": true,
         "staging_exists": true,
         "ev_exists": true,
-        "steps": 24,
-        "elapsed_min": 5.5,
-        "last_age_min": 2.0,
+        "steps": 74,
+        "elapsed_min": 19.8,
+        "last_age_min": 1.0,
         "stop_reason": null,
-        "built_parts": []
+        "built_parts": [
+          "checks",
+          "reference",
+          "samples"
+        ]
       }
     },
     {
@@ -511,11 +507,11 @@
       "subcat": "rf_pcb_spice",
       "is_mcu": false,
       "pred_fail": null,
-      "stage_key": "gate4_done",
-      "stage_label": "Gate 4 审计完成",
-      "neon_state": null,
+      "stage_key": "neon_done",
+      "stage_label": "Neon 完成 (NEON_HARD)",
+      "neon_state": "NEON_HARD",
       "landed": true,
-      "preflight_label": "7/9 (FAIL=2)",
+      "preflight_label": "9/9 PASS",
       "ready": false,
       "in_packages": true,
       "in_released": false,
@@ -686,9 +682,9 @@
       "subcat": "firmware_hil",
       "is_mcu": false,
       "pred_fail": null,
-      "stage_key": "gate4_done",
-      "stage_label": "Gate 4 审计完成",
-      "neon_state": null,
+      "stage_key": "neon_done",
+      "stage_label": "Neon 完成 (NEON_PASS)",
+      "neon_state": "NEON_PASS",
       "landed": true,
       "preflight_label": "9/9 PASS",
       "ready": false,
@@ -3654,6 +3650,20 @@
       "before": "0/6 FAIL (C0 docstring ISO-10303-21; 随后 C1/C2 + C4/C5 SVD 崩溃)",
       "after": "6/6 PASS (Grader Save 翻正, Taste 50.79% > Ref 50.31%)",
       "fix": "逐项法医复核抓出五处清洁室判分器缺陷并全部修通：(1) C0 反作弊子串误杀 build.py 文档注释里的标准名 'ISO-10303-21'→收紧为 STEP Part 21 语法标记 'ISO-10303-21;'；(2) C1 硬要求三件共穿 M6 中心孔（实际滑板需沿燕尾 ±20 mm 行程滑动，中心回转孔与 10 孔分度圆在底座，刀架以 4×M6 同轴螺栓固连滑板）；(3) C2 刀槽探测步距上限写死 14.5 mm，未触及带前护唇+R2 内圆角的 16.70 mm 真实槽背返回 inf 并污染 C4 载荷中心；(4) fea_lib.py 在对称半正定矩阵上调 OpenBLAS dgesdd 抛 LinAlgError: SVD did not converge→改为对角预处理对称 eigh 伪逆；(5) C2 必过 e/D 误把固定 Z=25 mm 的 Ø10.6 mm 丝杠通孔（e/D=0.896）与 Ø11.0 mm 内六角沉头窝（e/D=1.091）当紧固件孔判挂（Neon 全部真实 M4/M6 紧固件孔 e/D>=1.576）→按 EN 1993-1-8 限为真实 M3..M6 紧固件孔（<=7.10 mm）。WSL2 锁定复判 ref=50.3090% 零漂移、Neon 翻正 6/6 PASS（50.7898%，C4 刀尖 3.74 µm / C5 0.69 µm），preflight_gate3 --strict-v3 9/9 PASS。"
+    },
+    {
+      "id": "#63",
+      "task_id": "fw_stmbl_foc_safety_hardening",
+      "before": "5/6 FAIL (C4 brake-resistor I2t deadline)",
+      "after": "6/6 PASS (Grader Save 翻正, Taste 48.71%)",
+      "fix": "法医核对证实制动斩波硬件由 TIM1_CCR4 PWM 调制（382 V 下占空比 D=23.3%），Neon 在 brake.c 中按真实功率电子物理公式 ∫I_on²·D·dt 积分（382 V / 20 Ω / D=23.3% 下准确于 5.88 s 达 500 A²·s 预算并锁存热故障），而 check.py 原硬按 100% 占空比截断在 2055 ms 导致误挂→在 C4 中按实测 TIM1_CCR4/TIM1_ARR 占空比同步核算真实 PWM 耗散 I²t（上限窗 10 s，同时保留参考解全占空比包络口径零漂移）。WSL2 omnifex-judge:20261204 复判 ref=57.4735% 零漂移、Neon 翻正 6/6 PASS（48.7067%）、fault_c4 仍 5/6 单比特隔离，preflight_gate3 --strict-v3 9/9 PASS。"
+    },
+    {
+      "id": "#64",
+      "task_id": "rf_hackrf_marzipan_frontend",
+      "before": "2/6 FAIL (C2 U3 SPST 硬编码; C3..C5 ngspice 重复 RP_VDD_RAW 崩溃)",
+      "after": "3/6 真挂 -> NEON_HARD #38 (V3 #16: C2/C3/C4, Taste 16.24%)",
+      "fix": "修通三处清洁室判分器缺陷：(1) rf_model.py 误将 6 脚 SPDT 开关 U3 的脚 4 (VDD_RAW) 归入 ctrl_nets 且未去重，导致净表重复输出 RP_VDD_RAW 致 ngspice 崩溃阻断 C3..C5；(2) 新增双 SPDT LNA 旁路开关对（U3+U6，HackRF 标准架构）拓扑与仿真支持；(3) 支持内部 RF 过载限幅二极管（D2）。WSL2 锁定镜像复判 ref=52.6196% 零漂移、Neon C5 翻正通过（NF 1.66/1.68 dB、ESD 0.98 V、+20 dBm 过载 0.86 V）且 C2 拓扑 0 报错，但仍三项实锤真挂：C2 6 GHz RX_BYP 两侧过孔栅栏 3.8 mm 断档与 TX_OUT 2.9 mm 缺口；C3 高 Q 切比雪夫 LPF（3.9n/2.0p/6.8n, fc=2.28 GHz）叠加 L11=1.2 nH + D1=0.84 pF 致四路回波损耗全劣于 -12 dB（lna_lpf S22=-6.01 dB, byp_hpf S11=-5.80 dB，其自跑日志 byp_hpf 亦仅 -10.96 dB）；C4 阶跃过冲 11.38% > 10%。"
     }
   ]
 }
