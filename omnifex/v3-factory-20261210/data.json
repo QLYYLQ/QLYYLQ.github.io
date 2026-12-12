@@ -1,11 +1,11 @@
 {
   "schema": "omnifex.v3_factory_dashboard/1",
-  "generated_at_utc": "2026-12-12T09:05:14Z",
-  "generated_at_cst": "2026-12-12 17:05:14 CST",
-  "generated_epoch": 1797066314,
+  "generated_at_utc": "2026-12-12T09:20:21Z",
+  "generated_at_cst": "2026-12-12 17:20:21 CST",
+  "generated_epoch": 1797067221,
   "kpis": {
     "released_total": 130,
-    "packages_total": 114,
+    "packages_total": 115,
     "confirmed_neon_hard": 30,
     "v3_neon_hard": 9,
     "v3_neon_pass": 23,
@@ -18,7 +18,7 @@
     "v3_landed": 63,
     "v3_pass9": 63,
     "v3_ds_live": 2,
-    "v3_g4_done": 36,
+    "v3_g4_done": 37,
     "v3_sealed": 36,
     "v3_neon_done": 32,
     "v3_released": 0,
@@ -30,12 +30,12 @@
     "quota_running": 0,
     "w5_total": 7,
     "w5_sealed_or_done": 7,
-    "live_neon_count": 3,
+    "live_neon_count": 4,
     "live_neon_cap": 4,
     "stage_b_batch1_done": 5,
     "stage_b_batch1_target": 5,
     "stage_b_report_ready": true,
-    "disk_free_gib": 44.54,
+    "disk_free_gib": 44.07,
     "disk_threshold_gib": 15.0,
     "disk_status": "OK"
   },
@@ -91,37 +91,48 @@
   ],
   "live_neon": [
     {
+      "task_id": "joint_vorontap_opto_carriage",
+      "run_label": "sbx1211_neon_vis_joint_vorontap_opto_carriage",
+      "model": "Gemini 4 Neon XHigh (视觉双锁)",
+      "calls": 33,
+      "transport_errs": 0,
+      "health": "HEALTHY",
+      "elapsed_min": 6.0,
+      "last_age_min": 0.3,
+      "last_ts": "2026-12-12T04:20:01.108-05:00"
+    },
+    {
       "task_id": "joint_welld_ip67_pressure_node",
       "run_label": "sbx1211_neon_vis_joint_welld_ip67_pressure_node",
       "model": "Gemini 4 Neon XHigh (视觉双锁)",
-      "calls": 34,
+      "calls": 76,
       "transport_errs": 0,
       "health": "HEALTHY",
-      "elapsed_min": 5.4,
-      "last_age_min": 0.4,
-      "last_ts": "2026-12-12T04:04:52.015-05:00"
+      "elapsed_min": 20.5,
+      "last_age_min": 1.5,
+      "last_ts": "2026-12-12T04:18:53.711-05:00"
     },
     {
-      "task_id": "mech_magtc_kinematic_coupler",
-      "run_label": "sbx1211_neon_vis_mech_magtc_kinematic_coupler",
+      "task_id": "mech_dexhand_tendon_finger",
+      "run_label": "sbx1211_neon_vis_mech_dexhand_tendon_finger",
       "model": "Gemini 4 Neon XHigh (视觉双锁)",
-      "calls": 68,
+      "calls": 15,
       "transport_errs": 0,
       "health": "HEALTHY",
-      "elapsed_min": 30.8,
-      "last_age_min": 0.0,
-      "last_ts": "2026-12-12T04:05:02.929-05:00"
+      "elapsed_min": 0.9,
+      "last_age_min": 0.4,
+      "last_ts": "2026-12-12T04:19:55.252-05:00"
     },
     {
       "task_id": "pcb_jetson_orin_poe_hs",
       "run_label": "sbx1211_neon_vis_pcb_jetson_orin_poe_hs",
       "model": "Gemini 4 Neon XHigh (视觉双锁)",
-      "calls": 119,
+      "calls": 149,
       "transport_errs": 0,
       "health": "HEALTHY",
-      "elapsed_min": 70.6,
-      "last_age_min": 0.7,
-      "last_ts": "2026-12-12T04:04:31.282-05:00"
+      "elapsed_min": 85.7,
+      "last_age_min": 0.0,
+      "last_ts": "2026-12-12T04:20:16.507-05:00"
     }
   ],
   "live_ds_workers": [
@@ -130,13 +141,14 @@
       "wave": "Wave 9",
       "track_code": "Track C",
       "track_short": "机板联动",
-      "steps": 84,
-      "elapsed_min": 16.6,
-      "last_age_min": 0.2,
+      "steps": 131,
+      "elapsed_min": 32.0,
+      "last_age_min": 0.3,
       "built_parts": [
         "checks",
         "reference",
-        "samples"
+        "samples",
+        "task.md"
       ]
     },
     {
@@ -144,13 +156,14 @@
       "wave": "Wave 9",
       "track_code": "Track C",
       "track_short": "机板联动",
-      "steps": 56,
-      "elapsed_min": 10.3,
-      "last_age_min": 0.1,
+      "steps": 117,
+      "elapsed_min": 25.7,
+      "last_age_min": 0.0,
       "built_parts": [
         "checks",
         "reference",
-        "samples"
+        "samples",
+        "THRESHOLD_SOURCES.json"
       ]
     }
   ],
@@ -761,8 +774,8 @@
       "subcat": "optics-thermal",
       "is_mcu": false,
       "pred_fail": 0.61,
-      "stage_key": "gate5_sealed",
-      "stage_label": "Gate 5 封板 (待测 Neon)",
+      "stage_key": "neon_running",
+      "stage_label": "视觉 Neon 实测中",
       "neon_state": null,
       "landed": true,
       "preflight_label": "9/9 PASS",
@@ -2231,19 +2244,19 @@
       "subcat": "sheetmetal_dxf_unfold",
       "is_mcu": false,
       "pred_fail": 0.63,
-      "stage_key": "landed",
-      "stage_label": "已落地 (9/9 PASS)",
+      "stage_key": "gate4_done",
+      "stage_label": "Gate 4 审计完成",
       "neon_state": null,
       "landed": true,
       "preflight_label": "9/9 PASS",
       "ready": false,
-      "in_packages": false,
+      "in_packages": true,
       "in_released": false,
-      "has_g4": false,
+      "has_g4": true,
       "stage_b_done": false,
-      "ref_taste": 55.08,
+      "ref_taste": 51.52,
       "rsi_count": 15,
-      "samples_count": 14,
+      "samples_count": 16,
       "ds": {
         "live": false,
         "staging_exists": false,
@@ -2442,7 +2455,7 @@
       "is_mcu": false,
       "pred_fail": 0.65,
       "stage_key": "ds_running",
-      "stage_label": "DS 造题中 (84 步)",
+      "stage_label": "DS 造题中 (131 步)",
       "neon_state": null,
       "landed": false,
       "preflight_label": "—",
@@ -2458,14 +2471,15 @@
         "live": true,
         "staging_exists": true,
         "ev_exists": true,
-        "steps": 84,
-        "elapsed_min": 16.6,
-        "last_age_min": 0.2,
+        "steps": 131,
+        "elapsed_min": 32.0,
+        "last_age_min": 0.3,
         "stop_reason": null,
         "built_parts": [
           "checks",
           "reference",
-          "samples"
+          "samples",
+          "task.md"
         ]
       }
     },
@@ -2481,7 +2495,7 @@
       "is_mcu": false,
       "pred_fail": 0.64,
       "stage_key": "ds_running",
-      "stage_label": "DS 造题中 (56 步)",
+      "stage_label": "DS 造题中 (117 步)",
       "neon_state": null,
       "landed": false,
       "preflight_label": "—",
@@ -2497,14 +2511,15 @@
         "live": true,
         "staging_exists": true,
         "ev_exists": true,
-        "steps": 56,
-        "elapsed_min": 10.3,
-        "last_age_min": 0.1,
+        "steps": 117,
+        "elapsed_min": 25.7,
+        "last_age_min": 0.0,
         "stop_reason": null,
         "built_parts": [
           "checks",
           "reference",
-          "samples"
+          "samples",
+          "THRESHOLD_SOURCES.json"
         ]
       }
     },
