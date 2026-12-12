@@ -61,7 +61,7 @@
 .prose .mono--wrap { white-space: normal; overflow-wrap: anywhere; }
 
 /* 品味表列多，窄屏保留列宽，在容器内横向滚动 */
-.taste-table { min-width: 760px; }
+.tablewrap table.taste-table { min-width: 900px; }
 .taste-table th:first-child { white-space: nowrap; }
 
 /* 长路径在窄屏可断行，不撑宽页面 */
@@ -504,7 +504,7 @@ window.setTimeout(function () {
             <tr><th>必过项</th><th>判决</th><th>Neon 读数</th><th>限值 / 参考解</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">C1 可复现与动态基准</th><td>PASS</td><td>干净重建 / 刚体变换 0 差；15 键孔、4 相机凸台</td><td>同参考解</td></tr>
+            <tr><th scope="row">C1 可复现与动态基准</th><td>PASS</td><td>干净重建 / 刚体变换 0 差；15 键孔、4 凸台、OLED 14°</td><td>15 键孔、4 凸台、OLED ≥5°、基准 0 差</td></tr>
             <tr class="is-em"><th scope="row">C2 视场 / 杂光 / 壁厚</th><td>FAIL</td><td>FOV 0 遮挡；漏光 0；截断 26°；壁厚 0.8845（14 点）</td><td>FOV 0；≤45°；≥1.00 mm</td></tr>
             <tr class="is-em"><th scope="row">C3 间隙 / FPC</th><td>FAIL</td><td>最小 0.350；FPC 0.000 / R 3.2</td><td>≥0.40；R ≥3.0</td></tr>
             <tr><th scope="row">C4 热 / TIM / 过孔</th><td>PASS</td><td>CM4 54.8；BQ 73.5；TPS 69.6 °C；TIM 1.60（20%）</td><td>CM4 &lt;78；结温 &lt;105；TIM 1.40–1.80</td></tr>
@@ -560,7 +560,7 @@ window.setTimeout(function () {
 
       <figure class="figure figure--plate" data-reveal>
         <div class="figure-media">
-          <img src="assets/img/cases/pifinder-02-wall.png" width="1600" height="1080" alt="Neon 交付的遮光罩法兰局部放大，红点标出 14 个壁厚小于 1.00 mm 的采样点，集中在两个 M2.5 螺丝耳外侧；右侧列出 C2 壁厚与 C3 间隙读数">
+          <img src="assets/img/cases/pifinder-02-wall.png" width="1600" height="1080" alt="Neon 交付的遮光罩法兰局部放大，红点标出 14 个壁厚小于 1.00 mm 的采样点，集中在两个 M2.5 螺丝耳外侧；右侧列出 C2 壁厚与 C3 间隙读数" loading="lazy">
         </div>
         <figcaption class="figcap">
           <span class="figcap-no">图 03</span>
@@ -614,7 +614,7 @@ window.setTimeout(function () {
       </li>
       <li id="fn2">
         <span class="fn-no">2</span>
-        <p class="pathwrap">参考解数值：data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/results_matrix/reference.json#checks[C1..C6].metrics（体积、壁厚、间隙、热、结构、PCB）；品味 #taste.special.items；判决、耗时与 53.2589% 取 /private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json 与 reference/summary.json#steps[2].seconds。参考解做法见 BUILD_REPORT.md 第 3 节。 <a href="#fnref2" aria-label="回到正文">↩</a></p>
+        <p class="pathwrap">参考解数值：data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/results_matrix/reference.json#checks[C1..C6].metrics（体积、壁厚、间隙、热、结构、PCB）；品味 #taste.special.items；判决、耗时与 53.2589% 取 试做沙箱 sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json 与 reference/summary.json#steps[2].seconds。参考解做法见 BUILD_REPORT.md 第 3 节。 <a href="#fnref2" aria-label="回到正文">↩</a></p>
       </li>
       <li id="fn3">
         <span class="fn-no">3</span>
@@ -622,7 +622,7 @@ window.setTimeout(function () {
       </li>
       <li id="fn4">
         <span class="fn-no">4</span>
-        <p class="pathwrap">Neon 交付与判决：/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/delivery/report.json#must_pass / #checks[C2,C3] / #taste；过程见 evidence/agy_run_summary.json#elapsed_s / audit.tool_counts、evidence/submit.json#summary、evidence/pull_20261211T122724/container_manifest.json#entries；引文见交付 work/cad/params.py:74、work/cad/optical_baffle.py:138。定档标签见 data/deck_v6/research/neon_verdict_cache.snapshot.json#joint_pifinder_optics_baffle.state。 <a href="#fnref4" aria-label="回到正文">↩</a></p>
+        <p class="pathwrap">Neon 交付与判决：试做沙箱 sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/delivery/report.json#must_pass / #checks[C2,C3] / #taste；过程见 evidence/agy_run_summary.json#elapsed_s / audit.tool_counts、evidence/submit.json#summary、evidence/pull_20261211T122724/container_manifest.json#entries；引文见交付 work/cad/params.py:74、work/cad/optical_baffle.py:138。定档标签见 data/deck_v6/research/neon_verdict_cache.snapshot.json#joint_pifinder_optics_baffle.state。 <a href="#fnref4" aria-label="回到正文">↩</a></p>
       </li>
       <li id="fn5">
         <span class="fn-no">5</span>
@@ -666,13 +666,21 @@ window.setTimeout(function () {
         <a href="#trial">试做与判决</a>
         <a href="#measured">判分器量到什么</a>
       </div>
-      <div class="footer-col">
-        <div class="label">项目</div>
-        <a href="https://github.com/qlyylq/omnifex">GitHub</a>
+      <nav class="footer-col" aria-label="站点页面">
+        <div class="label">站点</div>
+        <a href="index.html">首页</a>
+        <a href="novelty.html">新颖性 01</a>
+        <a href="taste.html">Taste 3.5</a>
+        <a href="rollouts.html">Rollout 实测</a>
+        <a href="case-dexterous.html">案例 01 · HACKberry 义手</a>
+        <a href="case-mid.html">案例 02 · Weathergotchi</a>
+        <a href="case-pifinder.html">案例 03 · PiFinder 光学罩</a>
+        <a href="case-pwrman.html">案例 04 · Power Manifold</a>
         <a href="../cases/">案例库</a>
-        <a href="case-mid.html">Mid 案例（上一页）</a>
-        <a href="case-pwrman.html">固件案例（下一页）</a>
-      </div>
+        <a href="../glider-routing/">布线对照</a>
+        <a href="../">Omnifex 主页</a>
+        <a href="https://github.com/qlyylq/omnifex">GitHub</a>
+      </nav>
     </div>
     <div class="footer-legal">
       <span>Omnifex · 工程档案 · 2026.12</span>
