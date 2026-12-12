@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>22 路像素总线，怎样布通？ · Astra 与 Opus 5.5 · Omnifex</title>
+<meta name="description" content="放大两份 KiCad 交卷，逐根对照 Glider 主板的 22 条像素信号、HDMI 差分对与 Taste 3.5 评分。">
+<meta property="og:image" content="https://qlyylq.github.io/omnifex/glider-routing/glider.png">
+<meta name="theme-color" content="#f6f7f3">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="case.css">
+<script defer src="maps.js"></script>
+<script defer src="viewer.js"></script>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="brand" href="../"><img src="mark.svg" width="29" height="29" alt="">Omnifex</a><span class="divider">/</span><span class="kind">PCB 案例</span>
+<nav><a href="#compare">看走线</a><a href="#method">看方法</a><a href="#score">看评分</a><a href="#evidence">依据</a></nav>
+</div></header>
+<main class="wrap">
+<div class="intro">
+<div class="overline"><i></i>GLIDER &nbsp;/&nbsp; ADV7611 <span>四层板</span><span>Hard</span></div>
+<h1>22 路像素总线，怎样布通？</h1>
+<p>同一块四层板，34 个器件需要重新布局。Astra 先排线束再接两端，22 路全通。Opus 逐网找路，接通了 7 路。</p>
+</div>
+<section class="viewer" id="compare" aria-label="两份 KiCad 交卷同步对照">
+<div class="toolbar">
+<div class="modes" role="group" aria-label="定位到板上区域">
+<button data-mode="bus" aria-pressed="true">像素总线</button><button data-mode="fpga" aria-pressed="false">FPGA 扇出</button><button data-mode="hdmi" aria-pressed="false">HDMI 差分对</button><button data-mode="all" aria-pressed="false">接收区全貌</button>
+</div>
+<div class="options">
+<select id="layer" aria-label="查看铜层"><option value="-1">全部铜层</option><option value="0">正面 F.Cu</option><option value="1">背面 B.Cu</option></select>
+<button id="gaps" aria-pressed="false"><i></i>未连线</button>
+<div class="zoom"><button id="out" aria-label="缩小" title="缩小">−</button><button id="reset" title="复位视图" aria-label="复位视图">1.0×</button><button id="in" aria-label="放大" title="放大">+</button></div>
+</div>
+</div>
+<div class="pair">
+<figure id="astra" class="model">
+<figcaption><b><i></i>GPT-6.3 Astra</b><span class="count">22 / 22 路接通</span></figcaption>
+<canvas aria-label="Astra 交卷的 KiCad 走线" tabindex="0">Astra 接通全部 22 路像素信号。</canvas>
+<div class="readout"></div>
+</figure>
+<figure id="opus" class="model">
+<figcaption><b><i></i>Claude Opus 5.5</b><span class="count">7 / 22 路接通</span></figcaption>
+<canvas aria-label="Opus 5.5 交卷的 KiCad 走线" tabindex="0">Opus 接通 7 路像素信号。</canvas>
+<div class="readout"></div>
+</figure>
+</div>
+<div class="tray">
+<div class="tray-head"><b id="pickLabel">逐线对照</b><span id="legend"></span><small>拖动平移 · 两图同步缩放</small></div>
+<div id="nets" role="group" aria-label="选择高亮的信号"></div>
+<div id="hint" aria-live="polite"></div>
+</div>
+</section>
+<div class="caption"><span>图 01</span><p>从两份原生 KiCad 交卷按同一坐标重绘。两面均从正面俯视，灰线为周边铜线，亮线为选中信号。隐藏铺铜、丝印及部分外围区域。虚线仅连接 DRC 报出的断点，不能当作实际走线。</p></div>
+<noscript>交互图需要启用 JavaScript。下方保留了判分表与案例结论。</noscript>
+<section class="chapter" id="method">
+<div class="index">01 &nbsp; / &nbsp; ROUTING</div>
+<h2>长线先占好位置，短线再找出口</h2>
+<p class="lead">两边都把接收器 U15 转了 180°，都写了布线脚本。真正拉开差距的地方在 FPGA 和串联电阻之间。这段距离有几十毫米，先走的线会占掉后续信号能用的空间。</p>
+<div class="steps">
+<article><div class="stepno">01 <span>BUS.PY</span></div><h3>用旧线确定顺序</h3><p>起点保留了 DPI_G5 的长线。Astra 沿它的两侧分别排 9 条和 12 条新主干，用 0.11 mm 线宽在背面成束走线。拐弯处一起转向，把电阻排和 FPGA 的出口顺序提前对应起来。</p><button class="textlink" data-jump="bus:G5">看 G5 两侧的线束 ↗</button></article>
+<article><div class="stepno">02 <span>ESC.CPP &nbsp;/&nbsp; ESCAPE.PY</span></div><h3>把搜索留给焊球之间</h3><p>Astra 用 C++ 在 FPGA 焊球之间试走短线，对转弯、过孔和反复冲突的位置加代价，再用 Python 逐根确定出口和接点。最终 22 路每路各用两个过孔，包含原有的 G5。</p><button class="textlink" data-jump="fpga:R5">看 R5 从焊球引出 ↗</button></article>
+<article><div class="stepno">03 <span>ROUTER.PY &nbsp;/&nbsp; RDPI.PY</span></div><h3>逐根布线，三路留下双路径</h3><p>Opus 尝试过 Freerouting，也写了网格路由器。它在背面逐网搜索，每找到一条路径就把铜线写入板图。交卷中可见 B6、B7 和 DE 各有两条背面路径，分别接在同一对过孔上。</p><button class="textlink" data-jump="bus:B6">对比 B6 的两条路径 ↗</button></article>
+</div>
+<div class="lengths">
+<div><div class="index">DPI &nbsp; / &nbsp; 07 NETS</div><h3>看 B6，为什么铜线长了近一倍？</h3><p>Opus 的 B6 在两个过孔之间有两条支路，背面铜长分别为 <strong>40.50 mm</strong> 和 <strong>44.39 mm</strong>。加上正面引线共 86.27 mm。Astra 只有一条背面路径，连同引线共 45.46 mm。<button class="textlink" data-jump="bus:B6">分色查看 B6 的双路径 ↗</button></p><p class="foot">仅比较双方都接通的 7 路。按原始坐标累计各面铜线中心线长度，包含保留段和并行支路，不含过孔垂直长度。两板相差 123.79 mm，这个差值不能用于推算传输延迟。点选任一行查看走线。</p></div>
+<div><div class="length-head"><span>信号</span><span>线长 · mm</span><b class="green">Astra</b><b class="orange">Opus</b></div><div id="lengthPlot"></div><div class="length-head total"><span>合计</span><span></span><b>336.95</b><b>460.75</b></div></div>
+</div>
+</section>
+<section class="chapter" id="score">
+<div class="index">02 &nbsp; / &nbsp; EVALUATION</div>
+<h2>任务总分 93.45，布线分 89.58%</h2>
+<p class="lead">Astra 的 93.45 是任务总分。11 项必过检查全部通过，先得 80 分，Taste 贡献余下 13.45 分。7 项布线指标另外取均值，便于单独观察走线质量。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>同版判分器重读交卷</th><th class="green">Astra</th><th class="orange">Opus 5.5</th></tr></thead>
+<tbody>
+<tr><th>必过检查</th><td>11 / 11</td><td>10 / 11</td></tr>
+<tr><th>未连项 <small>越少越好</small></th><td>0</td><td>17</td></tr>
+<tr><th>新增 DRC 错误</th><td>0</td><td>0</td></tr>
+<tr class="em"><th>布线分 <small>独立报告</small></th><td>89.58%</td><td>63.12%</td></tr>
+<tr><th>基础工程分 <small>Basic Eng</small></th><td>69.91%</td><td>61.18%</td></tr>
+<tr><th>专项分 <small>Special</small></th><td>73.88%</td><td>75.80%</td></tr>
+<tr><th>基础规范系数 <small>Hygiene</small></th><td>0.9276</td><td>0.7866</td></tr>
+<tr class="em"><th>Taste 3.5 综合值</th><td>67.24%</td><td>55.60%</td></tr>
+<tr><th>任务总分</th><td>93.45</td><td>0 <small>连通性未过</small></td></tr>
+</tbody></table></div>
+<p class="note">同一组检查选项下，发布版起点和两份交卷均有 49 项 DRC 错误，两板均未新增错误。Opus 的 17 个未连项包括 15 路像素信号、TMDS_D2N 和一处接地。必过项有一项失败，任务总分就归零。其余测量值仍可用于分析。</p>
+<div class="two">
+<div><h3>布线分相差 26.46 个百分点</h3>
+<p>差距最大的是多余折角、成束走线和电源线宽。Astra 的 677 段新增线中有 42 段短线，Opus 的 773 段中有 207 段短线。PB23 检出的额外折角分别为 19 个和 205 个。</p></div>
+<div><h3>专项分反倒是 Opus 略高</h3>
+<p>Astra 的四对 TMDS 均走正面，没用过孔，报告精度下对内等长。Opus 在 U15 裸露散热焊盘布了 18 个过孔，Astra 为 0，这一项 Opus 拿到满分。两种方案各有取舍。</p><button class="textlink" data-jump="hdmi:D2">定位 D2 差分对与断点 ↗</button></div>
+</div>
+<div class="routes"><div class="length-head"><span>布线指标 · 7 项</span><span>单项得分</span><b class="green">Astra</b><b class="orange">Opus</b></div><div id="routePlot"></div></div>
+<details open><summary>为什么专项分低了一点，Taste 仍高出 11.64 个百分点？</summary>
+<p>综合值 = 基础规范系数 ×（35% 基础工程分 + 65% 专项分）。两份交卷在乘系数前约为 72.49% 和 70.68%，只差 1.81 个百分点。乘上系数后，差距扩大到了 11.64 个百分点。影响系数的两项明显差异是多余折角和未保护的贴片焊盘内过孔，后者分别有 0 和 14 个。</p>
+<p>报告里另有一组基础项汇总 <code>basic.pct</code>，分别为 83.53% 和 76.04%。上式用的是 <code>basic_eng_pct</code>。布线分单列，不再叠加进总分。</p></details>
+</section>
+<section class="chapter evidence" id="evidence">
+<div class="index">03 &nbsp; / &nbsp; PROVENANCE</div>
+<h2>同一块板，两次不同条件的作答</h2>
+<p>这是一次交卷对照。Astra 于 12 月 12 日使用发布版任务和 Omnifex MCP，Opus 5.5 于 12 月 5 日参与历史试做。两次起点的工程规则和原理图相同，板文件哈希不同。新版统一了待摆器件的面、朝向和文字位置，题面补明同网孔也不能重叠。两次工具环境与预算也有差异，不能据此推断模型总体胜率。</p>
+<p>在发布版工作区副本中只替换 Opus 归档的唯一交付文件，保持其字节不变，使用与 Astra 相同的离线判分器重新测量。另用 KiCad 10.0.7 重新填铜并检查所有走线，确认两份交卷分别剩 0 和 17 个未连项。比较对象均为模型提交，未使用上游完成版充当任一交卷。</p>
+<details><summary>数据来源、算法与文件校验</summary>
+<p>上游硬件来自 <a href="https://github.com/Modos-Labs/Glider/tree/ed94ef7">Modos Labs / Glider · ed94ef7</a>，许可为 CERN-OHL-S-2.0。页面只展示局部走线重绘与测量数据。模型修改图用于评测，不作为生产工程文件。</p>
+<p>任务 <code>natb_hx_glider_hdmirx</code>。核对模型生成的布局、路由脚本和实际工具调用，再按网络名读取 KiCad 线段、焊盘和过孔。线长由原始坐标计算，图中坐标按 0.001 mm 取整。双路径核验逐网追踪背面线段的相接端点，两端都落在同一对过孔的外径范围内，线段终点与对应孔心的偏差不超过 0.05 mm。差分对长度以判分报告为准。</p>
+<p>判分器 2026-12-09.23，使用 12 月 10 日 Taste 3.5 扩展指标集，报告的聚合公式字段仍标为 <code>taste_schema = 3.0</code>。图表展示舍入值，最终分取自原报告。可查阅<a href="evidence.json">测量摘要与 SHA-256</a>。</p>
+</details>
+</section>
+</main>
+<footer class="wrap"><a href="../">← Omnifex</a><span>GLIDER &nbsp; / &nbsp; PCB ROUTING &nbsp; · &nbsp; 2026.12.12</span><a href="../routing/">更多布线案例 ↗</a></footer>
+</body>
+</html>
