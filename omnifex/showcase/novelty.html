@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>为什么这是新的 · Omnifex</title>
+<meta name="description" content="25 条经公开页面核对的基准（22 条硬件）：2021–24 硬件均分 3.29，2026 降到 1.69；原生文件与隐藏验证器已有人做，跨工件、物理约束、品味三处仍空。">
+<meta name="theme-color" content="#f2f0e9">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+/* 本页专属：对照矩阵、年份折叠、四级阶梯与三条判断。只用 token，不改 :root。 */
+
+/* --- 五标记矩阵 ------------------------------------------------------- */
+.matrix-wrap { margin: var(--sp-7) 0 0; }
+.matrix-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-top: var(--stroke-2) solid var(--ink);
+  border-bottom: var(--hair) solid var(--rule);
+}
+.matrix {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.matrix .c-name { width: 44%; }
+.matrix .c-mark { width: 9.2%; }
+.matrix .c-cross { width: 10%; }
+.matrix thead th {
+  padding: 10px 4px 8px;
+  border-bottom: var(--hair) solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+.matrix thead th.m-name {
+  padding-left: 0;
+  padding-right: 12px;
+  text-align: left;
+  color: var(--ink-2);
+}
+.m-cell {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.matrix thead .m-h { color: var(--ink-3); font-weight: 400; }
+.matrix thead .m-no {
+  display: block;
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+.matrix thead .m-lbl { display: block; font-size: var(--fs-micro); letter-spacing: 0; }
+.matrix thead th.m-cross {
+  color: var(--signal-ink);
+  background: var(--signal-soft);
+  border-left: var(--stroke-2) solid var(--signal);
+}
+.matrix thead th.m-cross small {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.04em;
+  color: var(--signal-ink);
+}
+.matrix tbody tr > * { border-top: var(--hair) solid var(--rule); }
+.matrix tbody th[scope="row"] {
+  padding: 5px 12px 5px 0;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: left;
+}
+.matrix .m-row-venue {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.matrix tbody td { padding: 4px 0; text-align: center; }
+.matrix td.cross {
+  background: var(--signal-soft);
+  border-left: var(--stroke-2) solid var(--signal);
+}
+.matrix .cross-na { color: var(--ink-3); font-family: var(--font-mono); font-size: 11px; }
+.matrix tr.era > * { border-top: var(--stroke-2) solid var(--ink); }
+.matrix tr.era th {
+  padding: 20px 0 6px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: var(--tr-label);
+  color: var(--ink-3);
+  text-align: left;
+}
+.matrix tr.era:first-child > * { border-top: 0; }
+.matrix tr.era:first-child th { padding-top: 4px; }
+.era-year { color: var(--ink-2); }
+.era-meta { margin-left: 10px; letter-spacing: 0.02em; }
+.nw { white-space: nowrap; }
+
+.dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--rule-2);
+  background: transparent;
+  vertical-align: middle;
+}
+.dot.is-on { background: var(--ink); border-color: var(--ink); }
+
+.matrix-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin-top: var(--sp-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.03em;
+  color: var(--ink-3);
+}
+.matrix-legend .lg { display: inline-flex; align-items: center; gap: 7px; }
+.lg-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 14px;
+  background: var(--signal-soft);
+  border-left: var(--stroke-2) solid var(--signal);
+}
+.matrix-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: var(--sp-3);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.matrix-key b {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--ink);
+  margin-right: 3px;
+}
+.matrix-key .key-cross b { color: var(--signal-ink); }
+.matrix-foot {
+  margin-top: var(--sp-3);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--signal-ink);
+}
+
+/* --- 对照表：折叠 2021–2024 ------------------------------------------- */
+.paper-table { margin-top: var(--sp-7); }
+.table-tools {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin: var(--sp-6) 0 var(--sp-2);
+}
+.fold-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.fold-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 10px;
+  border: var(--hair) solid var(--rule-2);
+  border-radius: var(--r-xs);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fold-label::before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  border: var(--hair) solid var(--ink-3);
+}
+.fold-label:hover { border-color: var(--ink); color: var(--ink); }
+.fold-input:checked + .fold-label::before { background: var(--ink); border-color: var(--ink); }
+.fold-input:checked + .fold-label::after { content: " · 已折叠"; color: var(--ink-3); }
+.fold-input:focus-visible + .fold-label { outline: 2px solid var(--signal); outline-offset: 3px; }
+.paper-table:has(.fold-input:checked) tr[data-era="early"] { display: none; }
+.paper-table .tablewrap { margin-top: 0; }
+.paper-table .tablewrap table { min-width: 1040px; }
+.paper-table .tablewrap th small { display: inline; margin: 0 0 0 6px; white-space: nowrap; }
+.paper-table .scroll-hint { display: none; }
+@media (max-width: 1200px) { .paper-table .scroll-hint { display: flex; } }
+.tablewrap tr.era th {
+  padding: 18px 16px 6px;
+  border-top: var(--stroke-2) solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: var(--tr-label);
+  color: var(--ink-3);
+  text-align: left;
+  white-space: normal;
+}
+.tablewrap tr.era:first-child th { border-top: 0; }
+.tablewrap .marks { white-space: nowrap; }
+.tablewrap .marks .dot + .dot { margin-left: 4px; }
+.tablewrap .u {
+  margin-left: 4px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.tablewrap .src-chip { display: flex; width: max-content; margin-top: 5px; }
+
+/* --- 四级阶梯 --------------------------------------------------------- */
+.ladder {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: auto auto;
+  gap: 0 var(--sp-3);
+  align-items: end;
+  margin: 0;
+}
+.ladder-bar {
+  grid-row: 1;
+  align-self: end;
+  background: var(--paper-3);
+  border-top: var(--stroke-2) solid var(--ink);
+  padding: var(--sp-2) var(--sp-2) var(--sp-1);
+}
+.ladder-bar--1 { height: 56px; }
+.ladder-bar--2 { height: 104px; }
+.ladder-bar--3 { height: 152px; }
+.ladder-bar--4 {
+  height: 200px;
+  background: var(--signal-soft);
+  border-top-color: var(--signal);
+}
+.ladder-no {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: var(--tr-label);
+  color: var(--ink-3);
+}
+.ladder-bar--4 .ladder-no { color: var(--signal-ink); }
+.ladder-cap {
+  grid-row: 2;
+  align-self: start;
+  border-top: var(--hair) solid var(--rule);
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-2);
+  min-width: 0;
+}
+.ladder-cap b {
+  display: block;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.38;
+}
+.ladder-cap small {
+  display: block;
+  margin-top: var(--sp-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+/* --- 三条做法 --------------------------------------------------------- */
+.norms {
+  border-top: var(--stroke-2) solid var(--ink);
+  margin: var(--sp-7) 0 0;
+}
+.norm {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: var(--sp-5);
+  padding: var(--sp-5) 0;
+  border-bottom: var(--hair) solid var(--rule);
+}
+.norm:last-child { border-bottom: 0; }
+.norm-no {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tr-label);
+  color: var(--signal);
+  padding-top: 6px;
+}
+.norm h3 { margin: 0 0 var(--sp-2); }
+.norm p {
+  margin: 0;
+  max-width: var(--measure-note);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink-2);
+}
+.path-wrap p { overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .ladder { gap: 0 var(--sp-1); }
+  .ladder-bar--1 { height: 40px; }
+  .ladder-bar--2 { height: 76px; }
+  .ladder-bar--3 { height: 112px; }
+  .ladder-bar--4 { height: 148px; }
+  .norm { grid-template-columns: 40px minmax(0, 1fr); gap: var(--sp-3); }
+
+  /* 矩阵在 390 下改成逐行列表：名字一行，六个标记固定在右侧，不压扁。 */
+  .matrix-scroll { overflow: visible; }
+  .matrix { display: block; min-width: 0; }
+  .matrix colgroup,
+  .matrix thead { display: none; }
+  .matrix tbody { display: block; }
+  .matrix tbody tr {
+    display: flex;
+    align-items: center;
+    border-top: var(--hair) solid var(--rule);
+  }
+  .matrix tbody tr > * { border-top: 0; }
+  .matrix tbody th[scope="row"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: block;
+    padding: 7px 8px 7px 0;
+    font-size: 13px;
+  }
+  .matrix .m-row-venue { display: none; }
+  .matrix tbody td {
+    flex: 0 0 21px;
+    padding: 7px 0;
+  }
+  .matrix tbody td.cross {
+    flex: 0 0 26px;
+    margin-left: 4px;
+    padding: 0;
+    align-self: stretch;
+  }
+  .matrix tbody tr.era {
+    border-top: var(--stroke-2) solid var(--ink);
+  }
+  .matrix tbody tr.era:first-child { border-top: 0; }
+  .matrix tbody tr.era th { flex: 1 1 auto; padding: 18px 0 4px; }
+  .matrix tbody tr.era:first-child th { padding-top: 2px; }
+  .matrix tr.era .era-meta { display: block; margin: 2px 0 0; letter-spacing: 0.02em; }
+  .matrix-legend { gap: 6px 16px; }
+}
+</style>
+<script>
+document.documentElement.classList.add('js');
+window.setTimeout(function () {
+  if (!window.__omnifexReady) document.documentElement.classList.remove('js');
+}, 2500);
+</script>
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">OMNIFEX</span>
+      <span class="brand-sub">工程档案</span>
+    </a>
+    <nav class="nav-links" aria-label="本页导航">
+      <a href="#overview" data-nav-link>概览</a>
+      <a href="#landscape" data-nav-link>对照</a>
+      <a href="#method" data-nav-link>方法</a>
+      <a href="#native" data-nav-link>原生判分</a>
+      <a href="#scale" data-nav-link>产能</a>
+      <a href="#sources" data-nav-link>依据</a>
+    </nav>
+    <div class="nav-meta">2026.12</div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============================================================ HERO -->
+  <section class="band hero" id="overview" data-section>
+    <div class="wrap hero-grid">
+      <div class="hero-main">
+        <div class="hero-kicker">
+          <span class="kicker">工程档案 / DOSSIER</span>
+          <span class="hero-kicker-rule" aria-hidden="true"></span>
+          <span class="label">00 / OVERVIEW</span>
+        </div>
+        <h1>单域已经环境化，<span class="nw">跨域</span>还是一列空白。</h1>
+        <p class="hero-lead">25 条对照全部在公开页面核过。硬件侧 2021–24 的 7 条，在五个「前 SWE」标记上均分 3.29；2026 的 13 条是 1.69，其中 5 条已经做到原生文件 + 隐藏验证器 + 工具循环。可执行验证不再是空白——空白在跨工件耦合、物理与制造约束、品味与不封顶的迭代。</p>
+        <div class="hero-meta">
+          <span>对照 <b>25</b> 条</span>
+          <span>硬件 <b>22</b> 条</span>
+          <span>2026 均分 <b>1.69</b></span>
+          <span>跨域 <b>0</b> 条</span>
+          <span>必过 <b>1,568</b> 行<sup class="fn"><a href="#fn11" id="fnref11">11</a></sup></span>
+        </div>
+      </div>
+
+      <aside class="hero-plate" aria-label="档案信息">
+        <div class="plate-head">
+          <span>档案 / DOSSIER</span>
+          <span>OX-2026-05</span>
+        </div>
+        <dl class="plate-list">
+          <div><dt>范围</dt><dd>PCB · CAD · RTL · 固件 · 模拟</dd></div>
+          <div><dt>对照</dt><dd>25 条：22 条硬件 + 3 条软件</dd></div>
+          <div><dt>核对</dt><dd>公开页面逐条核对，2026-12-13</dd></div>
+          <div><dt>口径</dt><dd>五标记，1 = 仍停在旧形态</dd></div>
+        </dl>
+        <p class="plate-note">7 条单源已标 chip；其余条目的 venue 与年份有两个以上独立来源。</p>
+      </aside>
+    </div>
+
+    <div class="wrap">
+      <div class="stat-row" data-reveal>
+        <div class="stat">
+          <div class="stat-label">2021–24 硬件均分</div>
+          <div class="stat-value"><span data-count="3.29" data-decimals="2">3.29</span><span class="stat-unit">/ 5</span></div>
+          <p class="stat-note">n=7；① 与 ⑤ 都是 100%。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">2026 硬件均分</div>
+          <div class="stat-value"><span data-count="1.69" data-decimals="2">1.69</span><span class="stat-unit">/ 5</span></div>
+          <p class="stat-note">n=13；① 38.5% · ④ 30.8% · ⑤ 46.2%。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">五标记全 0</div>
+          <div class="stat-value"><span data-count="5">5</span><span class="stat-unit">条</span></div>
+          <p class="stat-note">原生文件 + 隐藏验证器 + 工具循环；含 1 条单源。</p>
+        </div>
+        <div class="stat stat--signal">
+          <div class="stat-label">跨域</div>
+          <div class="stat-value"><span data-count="0">0</span><span class="stat-unit">条</span></div>
+          <p class="stat-note">22 条硬件里，同时改两个以上工件的：0。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================== LANDSCAPE -->
+  <section class="band" id="landscape" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">01 / FIELD</div>
+        <div>
+          <div class="section-kicker">单域与跨域</div>
+          <div class="section-title">
+            <h2>环境化已经发生，但都发生在单域里面。</h2>
+            <button class="anchor" type="button" data-anchor="landscape" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">25 条 · 图 01</div>
+      </div>
+
+      <p class="lead" data-reveal>用同一把尺子量 25 条：五个「前 SWE」标记，1 表示仍停在旧形态<sup class="fn"><a href="#fn1" id="fnref1">1</a></sup>。硬件侧 2021–24 的 7 条均分 3.29，2026 的 13 条降到 1.69<sup class="fn"><a href="#fn2" id="fnref2">2</a></sup>。这不是失望，是转向已经发生——2026 年那一半在矩阵里明显变稀。</p>
+
+      <figure class="figure matrix-wrap" data-reveal>
+        <div class="matrix-plate">
+          <div class="matrix-scroll">
+            <table class="matrix">
+              <caption class="sr-only">25 条对照按年份排列，五列是「前 SWE」标记，实心表示仍停在旧形态；第六列跨域单列，22 条硬件工作无一填上。</caption>
+              <colgroup>
+                <col class="c-name">
+                <col class="c-mark"><col class="c-mark"><col class="c-mark"><col class="c-mark"><col class="c-mark">
+                <col class="c-cross">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col" class="m-name"><span class="m-cell">基准<span class="m-h">会次 / 年份</span></span></th>
+                  <th scope="col"><span class="m-no">①</span><span class="m-lbl">静态答案</span></th>
+                  <th scope="col"><span class="m-no">②</span><span class="m-lbl">玩具题源</span></th>
+                  <th scope="col"><span class="m-no">③</span><span class="m-lbl">非原生</span></th>
+                  <th scope="col"><span class="m-no">④</span><span class="m-lbl">无物理</span></th>
+                  <th scope="col"><span class="m-no">⑤</span><span class="m-lbl">无品味</span></th>
+                  <th scope="col" class="m-cross"><span class="m-no">⑥</span><span class="m-lbl">跨域</span><small>0 / 22</small></th>
+                </tr>
+              </thead>
+              <tbody>
+<!-- BEGIN MATRIX ROWS · generated by render/novelty_build.py from assets/content.json#papers -->
+<tr class="era"><th scope="colgroup" colspan="6"><span class="era-year">2021–2024</span><span class="era-meta">硬件 7 条 · 五标记均分 3.29</span></th><td class="cross"></td></tr>
+<tr data-era="early"><th scope="row"><span class="m-cell"><span class="m-row-name">DeepCAD</span><span class="m-row-venue">ICCV 2021</span></span></th><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="cross"><span class="sr-only">0</span></td></tr>
+<tr data-era="early"><th scope="row"><span class="m-cell"><span class="m-row-name">Fusion 360 Gallery</span><span class="m-row-venue">SIGGRAPH 2021</span></span></th><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="cross"><span class="sr-only">0</span></td></tr>
+<tr data-era="early"><th scope="row"><span class="m-cell"><span class="m-row-name">JoinABLe</span><span class="m-row-venue">CVPR 2022</span></span></th><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="cross"><span class="sr-only">0</span></td></tr>
+<tr data-era="early"><th scope="row"><span class="m-cell"><span class="m-row-name">VerilogEval</span><span class="m-row-venue">ICCAD 2023</span></span></th><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="cross"><span class="sr-only">0</span></td></tr>
+<tr data-era="early"><th scope="row"><span class="m-cell"><span class="m-row-name">VeriGen</span><span class="m-row-venue">TODAES 2024</span></span></th><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="cross"><span class="sr-only">0</span></td></tr>
+<tr data-era="early"><th scope="row"><span class="m-cell"><span class="m-row-name">RTLLM</span><span class="m-row-venue">ASP-DAC 2024</span></span></th><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="cross"><span class="sr-only">0</span></td></tr>
+<tr data-era="early"><th scope="row"><span class="m-cell"><span class="m-row-name">Text2CAD</span><span class="m-row-venue">NeurIPS 2024</span></span></th><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="cross"><span class="sr-only">0</span></td></tr>
+<tr class="era"><th scope="colgroup" colspan="6"><span class="era-year">2025</span><span class="era-meta">硬件 2 条 · 五标记均分 3.00</span></th><td class="cross"></td></tr>
+<tr><th scope="row"><span class="m-cell"><span class="m-row-name">CVDP</span><span class="m-row-venue">arXiv 2025</span></span></th><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="cross"><span class="sr-only">0</span></td></tr>
+<tr><th scope="row"><span class="m-cell"><span class="m-row-name">CAD-Recode</span><span class="m-row-venue">ICCV 2025</span></span></th><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="cross"><span class="sr-only">0</span></td></tr>
+<tr class="era"><th scope="colgroup" colspan="6"><span class="era-year">2026</span><span class="era-meta">硬件 13 条 · 五标记均分 1.69</span></th><td class="cross"></td></tr>
+<tr><th scope="row"><span class="m-cell"><span class="m-row-name">PCB-Bench</span><span class="m-row-venue">ICLR 2026</span></span></th><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="cross"><span class="sr-only">0</span></td></tr>
+<tr><th scope="row"><span class="m-cell"><span class="m-row-name">PCBWorld</span><span class="m-row-venue">KDD 2026 Workshop</span></span></th><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="cross"><span class="sr-only">0</span></td></tr>
+<tr><th scope="row"><span class="m-cell"><span class="m-row-name">HWE-Bench</span><span class="m-row-venue">arXiv 2026</span></span></th><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="cross"><span class="sr-only">0</span></td></tr>
+<tr><th scope="row"><span class="m-cell"><span class="m-row-name">PCB-QA</span><span class="m-row-venue">arXiv 2026</span></span></th><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="cross"><span class="sr-only">0</span></td></tr>
+<tr><th scope="row"><span class="m-cell"><span class="m-row-name">PCBInnoBench</span><span class="m-row-venue">NeurIPS 2026</span></span></th><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="cross"><span class="sr-only">0</span></td></tr>
+<tr><th scope="row"><span class="m-cell"><span class="m-row-name">Analog Design Bench</span><span class="m-row-venue">arXiv 2026</span></span></th><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="cross"><span class="sr-only">0</span></td></tr>
+<tr><th scope="row"><span class="m-cell"><span class="m-row-name">AnalogPortBench</span><span class="m-row-venue">arXiv 2026</span></span></th><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="cross"><span class="sr-only">0</span></td></tr>
+<tr><th scope="row"><span class="m-cell"><span class="m-row-name">ChipBench</span><span class="m-row-venue">arXiv 2026</span></span></th><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="cross"><span class="sr-only">0</span></td></tr>
+<tr><th scope="row"><span class="m-cell"><span class="m-row-name">CADAgentBench</span><span class="m-row-venue">arXiv 2026</span></span></th><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="cross"><span class="sr-only">0</span></td></tr>
+<tr><th scope="row"><span class="m-cell"><span class="m-row-name">EmbedAgent</span><span class="m-row-venue">ICSE 2026</span></span></th><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="cross"><span class="sr-only">0</span></td></tr>
+<tr><th scope="row"><span class="m-cell"><span class="m-row-name">EmbedGym</span><span class="m-row-venue">arXiv 2026</span></span></th><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="cross"><span class="sr-only">0</span></td></tr>
+<tr><th scope="row"><span class="m-cell"><span class="m-row-name">Future Internet</span><span class="m-row-venue">FI 18(2) 2026</span></span></th><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="cross"><span class="sr-only">0</span></td></tr>
+<tr><th scope="row"><span class="m-cell"><span class="m-row-name">JSA closed-loop</span><span class="m-row-venue">JSA 179 2026</span></span></th><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="cross"><span class="sr-only">0</span></td></tr>
+<tr class="era"><th scope="colgroup" colspan="6"><span class="era-year">软件对照</span><span class="era-meta">3 条 · 方法论坐标，不计入硬件比例</span></th><td class="cross"></td></tr>
+<tr><th scope="row"><span class="m-cell"><span class="m-row-name">SWE-bench</span><span class="m-row-venue">ICLR 2024</span></span></th><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="cross"><span class="sr-only">不适用</span><span class="cross-na" aria-hidden="true">–</span></td></tr>
+<tr><th scope="row"><span class="m-cell"><span class="m-row-name">SWE-bench Verified</span><span class="m-row-venue">OpenAI 2024</span></span></th><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="cross"><span class="sr-only">不适用</span><span class="cross-na" aria-hidden="true">–</span></td></tr>
+<tr><th scope="row"><span class="m-cell"><span class="m-row-name">MLE-bench</span><span class="m-row-venue">ICLR 2025</span></span></th><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="mark"><span class="dot is-on" role="img" aria-label="记 1"></span></td><td class="mark"><span class="dot" role="img" aria-label="记 0"></span></td><td class="cross"><span class="sr-only">不适用</span><span class="cross-na" aria-hidden="true">–</span></td></tr>
+<!-- END MATRIX ROWS -->
+              </tbody>
+            </table>
+          </div>
+          <div class="matrix-legend">
+            <span class="lg"><span class="dot is-on"></span>实心 = 仍停在旧形态（记 1）</span>
+            <span class="lg"><span class="dot"></span>空心 = 已越过（记 0）</span>
+            <span class="lg"><span class="lg-swatch"></span>跨域 = 同时改两个以上工件</span>
+          </div>
+          <ul class="matrix-key">
+            <li><b>①</b>静态答案 / 单文件片段</li>
+            <li><b>②</b>玩具题源</li>
+            <li><b>③</b>非原生交付</li>
+            <li><b>④</b>无物理 / 制造约束</li>
+            <li><b>⑤</b>无品味、无迭代</li>
+            <li class="key-cross"><b>⑥</b>跨域（不在五标记内）</li>
+          </ul>
+          <p class="matrix-foot">右列「跨域」是第六列：22 条硬件工作，0 条同时改两个以上工件<sup class="fn"><a href="#fn4" id="fnref4">4</a></sup>。</p>
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 01</span>
+          <div class="figcap-body">
+            <b>实心是坏消息：2026 那一半明显变稀</b>
+            <p>每行一条，实心 = 仍停在旧形态。2021–24 的七条整片偏实，2026 的十三条只剩零星几点；右侧跨域一列从头空到尾。</p>
+          </div>
+          <span class="figcap-credit">25 PAPERS / 2026-12-13</span>
+        </figcaption>
+      </figure>
+
+      <div class="prose mt-6" data-reveal>
+        <p>五个标记各问一件事：判的是不是有状态工作区里的多次动作（①）、题源是不是真实工程的成品状态（②）、交的是不是本域原生文件（③）、有没有物理与制造约束（④）、有没有品味层和试错空间（⑤）。</p>
+        <p>读法要倒过来：实心才是坏消息。2021–24 的七条里，① 静态答案与 ⑤ 无品味都是 100%——没有一条让模型在真实工作区里改东西，也没有一条给它第二次机会。到 2026，① 落到 38.5%、④ 落到 30.8%、⑤ 落到 46.2%；五条工作在五个标记上全记 0，原生文件、隐藏验证器、工具循环同时到位。</p>
+        <p>这就是这一页要先承认的事：可执行验证已经是 2026 年的起点，不是 Omnifex 的卖点。还把「原生文件判分」当新颖性，等于把别人今年的及格线写进自己的摘要。</p>
+      </div>
+
+      <div class="callout" data-reveal>
+        <div class="callout-label">五个标记量不出的东西 / NOTE</div>
+        <p>五个标记量的是形态，不是跨度。五项全 0 的工作都在单域内部把闭环做完了：PCBWorld 只动布线，Analog Design Bench 只动模拟电路，CADAgentBench 只动机械件，EmbedGym 只动固件；最接近跨工件的 PCBInnoBench，也只在 KiCad 工程内部跨文件，而且只有一处公开来源<sup class="fn"><a href="#fn3" id="fnref3">3</a></sup>。</p>
+      </div>
+
+      <div class="label mt-7 mb-3">还剩三处 / REMAINING</div>
+      <div class="card-grid" data-reveal>
+        <article class="card">
+          <span class="card-no">空白 01</span>
+          <h3>跨工件：0 / 22</h3>
+          <p>没有一条同时改 PCB 和机械外壳；板、壳、固件、光学进同一个验证器的，是 0 条。下一代题要把一个需求同时压到两侧的约束上，不是把两个域拼在一页。</p>
+          <div class="card-meta">22 条硬件 · 五标记量不到</div>
+        </article>
+        <article class="card">
+          <span class="card-no">空白 02</span>
+          <h3>物理与制造：11 / 22 有，且多是代理</h3>
+          <p>有物理约束的一半里，几乎全是电气仿真或综合后 PPA 代理；没有一条检查可制造性、装配公差或材料；DRC 只在 PCBWorld 里当判分工具，没有一条把它变成题面约束。</p>
+          <div class="card-meta">④ 在 2026 仍记 1 的占 30.8%</div>
+        </article>
+        <article class="card">
+          <span class="card-no">空白 03</span>
+          <h3>品味与迭代：单次出分</h3>
+          <p>15 条（60%）既没有加权偏好项，也没有试错空间；22 条硬件没有一条把「好工程师会怎么做」折成加权分。迭代空间 2026 才出现，而且只在单域：EmbedGym 的交互调试把通过率抬高 4.9–14.7 个百分点。</p>
+          <div class="card-meta">15 / 25 · 硬件 68.2%</div>
+        </article>
+      </div>
+
+      <div class="paper-table" id="papers">
+        <div class="table-tools">
+          <span class="label">表 01 · 25 条对照</span>
+          <input class="fold-input" type="checkbox" id="fold-early">
+          <label class="fold-label" for="fold-early">折叠 2021–2024 · 7 行</label>
+        </div>
+        <p class="scroll-hint mb-2">横向滑动查看全部列</p>
+        <div class="tablewrap">
+          <table>
+            <caption class="sr-only">25 条对照按年份排序：名称、年份、领域、交付物、验证方式、规模与五个「前 SWE」标记。</caption>
+            <thead>
+              <tr>
+                <th>基准</th>
+                <th>年份</th>
+                <th>领域</th>
+                <th>交付物</th>
+                <th>验证方式</th>
+                <th class="num">规模</th>
+                <th>五标记</th>
+              </tr>
+            </thead>
+            <tbody>
+<!-- BEGIN TABLE ROWS · generated by render/novelty_build.py from assets/content.json#papers -->
+<tr class="era"><th scope="colgroup" colspan="7"><span class="era-year">2021–2024</span><span class="era-meta">硬件 7 条 · 五标记均分 3.29</span></th></tr>
+<tr data-era="early"><th scope="row">DeepCAD<small>ICCV 2021</small></th><td class="mono">2021</td><td>CAD</td><td>CAD 操作序列</td><td>几何指标（与真值模型比）</td><td class="num">178,238<span class="u">模型</span></td><td class="marks"><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot is-on" role="img" aria-label="记 1"></span></td></tr>
+<tr data-era="early"><th scope="row">Fusion 360 Gallery<small>SIGGRAPH 2021</small></th><td class="mono">2021</td><td>CAD</td><td>建模序列 / 装配关节</td><td>几何与序列重建指标</td><td class="num">8,625<span class="u">序列</span></td><td class="marks"><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot is-on" role="img" aria-label="记 1"></span></td></tr>
+<tr data-era="early"><th scope="row">JoinABLe<small>CVPR 2022</small><span class="chip chip--quiet src-chip">单源</span></th><td class="mono">2022</td><td>CAD</td><td>关节标签</td><td>关节预测准确率 vs 人类</td><td class="num">8,251<span class="u">装配</span></td><td class="marks"><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot is-on" role="img" aria-label="记 1"></span></td></tr>
+<tr data-era="early"><th scope="row">VerilogEval<small>ICCAD 2023</small></th><td class="mono">2023</td><td>RTL</td><td>单个 Verilog 模块</td><td>与 golden 解做瞬态仿真比对</td><td class="num">156<span class="u">题</span></td><td class="marks"><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot is-on" role="img" aria-label="记 1"></span></td></tr>
+<tr data-era="early"><th scope="row">VeriGen<small>TODAES 2024</small></th><td class="mono">2024</td><td>RTL</td><td>单个 Verilog 模块</td><td>自建 testbench 判功能</td><td class="num">181<span class="u">题</span></td><td class="marks"><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot is-on" role="img" aria-label="记 1"></span></td></tr>
+<tr data-era="early"><th scope="row">RTLLM<small>ASP-DAC 2024</small></th><td class="mono">2024</td><td>RTL</td><td>单个 RTL 模块</td><td>语法 / 功能仿真 / 综合 PPA</td><td class="num">29<span class="u">设计</span></td><td class="marks"><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot is-on" role="img" aria-label="记 1"></span></td></tr>
+<tr data-era="early"><th scope="row">Text2CAD<small>NeurIPS 2024</small></th><td class="mono">2024</td><td>CAD</td><td>参数化 CAD 序列</td><td>几何 / 参数指标</td><td class="num">170,000<span class="u">模型</span></td><td class="marks"><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot is-on" role="img" aria-label="记 1"></span></td></tr>
+<tr class="era"><th scope="colgroup" colspan="7"><span class="era-year">2025</span><span class="era-meta">硬件 2 条 · 五标记均分 3.00</span></th></tr>
+<tr><th scope="row">CVDP<small>arXiv 2025</small></th><td class="mono">2025</td><td>RTL</td><td>RTL 模块 / 补丁 / 问答</td><td>开源工具跑分</td><td class="num">783<span class="u">题</span></td><td class="marks"><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot is-on" role="img" aria-label="记 1"></span></td></tr>
+<tr><th scope="row">CAD-Recode<small>ICCV 2025</small></th><td class="mono">2025</td><td>CAD</td><td>可执行 CadQuery 代码</td><td>执行代码重建后比几何</td><td class="num">1,000,000<span class="u">序列</span></td><td class="marks"><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot is-on" role="img" aria-label="记 1"></span></td></tr>
+<tr class="era"><th scope="colgroup" colspan="7"><span class="era-year">2026</span><span class="era-meta">硬件 13 条 · 五标记均分 1.69</span></th></tr>
+<tr><th scope="row">PCB-Bench<small>ICLR 2026</small></th><td class="mono">2026</td><td>PCB</td><td>文本 / 多选答案</td><td>答案对错（专家标注答案键）</td><td class="num">4,370<span class="u">项（+170 工程）</span></td><td class="marks"><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot is-on" role="img" aria-label="记 1"></span></td></tr>
+<tr><th scope="row">PCBWorld<small>KDD 2026 Workshop</small></th><td class="mono">2026</td><td>PCB</td><td>KiCad .kicad_pcb 布线</td><td>KiCad DRC 8 项引擎检查</td><td class="num">679<span class="u">块板</span></td><td class="marks"><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span></td></tr>
+<tr><th scope="row">HWE-Bench<small>arXiv 2026</small><span class="chip chip--quiet src-chip">单源</span></th><td class="mono">2026</td><td>PCB</td><td>板级原理图（网表）</td><td>静态 ERC + LTspice 瞬态仿真</td><td class="num">300<span class="u">题</span></td><td class="marks"><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot is-on" role="img" aria-label="记 1"></span></td></tr>
+<tr><th scope="row">PCB-QA<small>arXiv 2026</small><span class="chip chip--quiet src-chip">单源</span></th><td class="mono">2026</td><td>PCB</td><td>文本答案</td><td>答案对错</td><td class="num">480<span class="u">问答对</span></td><td class="marks"><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot is-on" role="img" aria-label="记 1"></span></td></tr>
+<tr><th scope="row">PCBInnoBench<small>NeurIPS 2026</small><span class="chip chip--quiet src-chip">单源</span></th><td class="mono">2026</td><td>PCB</td><td>修改后的 KiCad 工程</td><td>专家校准三层验证器</td><td class="num">372<span class="u">题</span></td><td class="marks"><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span></td></tr>
+<tr><th scope="row">Analog Design Bench<small>arXiv 2026</small><span class="chip chip--quiet src-chip">单源</span></th><td class="mono">2026</td><td>PCB / 模拟</td><td>晶体管级网表</td><td>隔离验证器按规格电气测试</td><td class="num">50<span class="u">题</span></td><td class="marks"><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span></td></tr>
+<tr><th scope="row">AnalogPortBench<small>arXiv 2026</small></th><td class="mono">2026</td><td>PCB / 模拟</td><td>移植后的电路</td><td>参考设计跨 5 工艺角比对</td><td class="num">54<span class="u">任务</span></td><td class="marks"><span class="dot" role="img" aria-label="记 0"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span></td></tr>
+<tr><th scope="row">ChipBench<small>arXiv 2026</small></th><td class="mono">2026</td><td>RTL</td><td>模块 Verilog / 修复 / 参考模型</td><td>各任务自检 pass rate</td><td class="num">265<span class="u">题</span></td><td class="marks"><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot is-on" role="img" aria-label="记 1"></span></td></tr>
+<tr><th scope="row">CADAgentBench<small>arXiv 2026</small><span class="chip chip--quiet src-chip">单源</span></th><td class="mono">2026</td><td>CAD</td><td>机械零件几何</td><td>规则验证器 + 留出载荷</td><td class="num">200<span class="u">题</span></td><td class="marks"><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span></td></tr>
+<tr><th scope="row">EmbedAgent<small>ICSE 2026</small></th><td class="mono">2026</td><td>固件</td><td>固件代码 + 原理图</td><td>pass@1 执行</td><td class="num">126<span class="u">用例</span></td><td class="marks"><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot is-on" role="img" aria-label="记 1"></span></td></tr>
+<tr><th scope="row">EmbedGym<small>arXiv 2026</small><span class="chip chip--quiet src-chip">单源</span></th><td class="mono">2026</td><td>固件</td><td>可烧录固件二进制</td><td>MCU 模拟器 + 隐藏定时测试</td><td class="num">598<span class="u">任务</span></td><td class="marks"><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span></td></tr>
+<tr><th scope="row">Future Internet<small>FI 18(2) 2026</small></th><td class="mono">2026</td><td>固件</td><td>代码文本</td><td>人工 AHP 加权评分（无执行）</td><td class="num">8<span class="u">场景</span></td><td class="marks"><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot is-on" role="img" aria-label="记 1"></span></td></tr>
+<tr><th scope="row">JSA closed-loop<small>JSA 179 2026</small></th><td class="mono">2026</td><td>固件</td><td>固件代码（工作区修改）</td><td>构建 + 运行时，四种反馈强度</td><td class="num">5<span class="u">任务</span></td><td class="marks"><span class="dot" role="img" aria-label="记 0"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span></td></tr>
+<tr class="era"><th scope="colgroup" colspan="7"><span class="era-year">软件对照</span><span class="era-meta">3 条 · 方法论坐标，不计入硬件比例</span></th></tr>
+<tr><th scope="row">SWE-bench<small>ICLR 2024</small></th><td class="mono">2024</td><td>通用</td><td>仓库补丁</td><td>仓库自带测试</td><td class="num">2,294<span class="u">题</span></td><td class="marks"><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot" role="img" aria-label="记 0"></span></td></tr>
+<tr><th scope="row">SWE-bench Verified<small>OpenAI 2024</small></th><td class="mono">2024</td><td>通用</td><td>仓库补丁</td><td>仓库自带测试</td><td class="num">500<span class="u">题</span></td><td class="marks"><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot" role="img" aria-label="记 0"></span></td></tr>
+<tr><th scope="row">MLE-bench<small>ICLR 2025</small></th><td class="mono">2025</td><td>通用</td><td>模型 / 提交文件</td><td>Kaggle 隐藏测试集指标</td><td class="num">75<span class="u">竞赛</span></td><td class="marks"><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot" role="img" aria-label="记 0"></span><span class="dot is-on" role="img" aria-label="记 1"></span><span class="dot" role="img" aria-label="记 0"></span></td></tr>
+<!-- END TABLE ROWS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="table-note">表注：venue 与年份按会议页、arXiv/DOI 与代码仓核过（2026-12-13）。带「单源」chip 的 7 条只有一个独立来源可核，其中 PCBInnoBench 只有 NeurIPS 论文列表一处。数字取论文口径：CVDP 783 题（HF 数据集约 7,971 行是同一批题的多模式展开）；VeriGen 取期刊版 181 题；RTLLM 29 为 GitHub 当前快照；JoinABLe 的 8,251 取自它使用的 Fusion 360 装配子集；CADAgentBench 只取摘要的 200 题<sup class="fn"><a href="#fn3">3</a></sup>。五标记从左到右 ①–⑤，实心 = 仍停在旧形态。软件对照 3 条只作方法论坐标，不计入硬件比例。</p>
+
+      <figure class="pullquote" data-reveal>
+        <blockquote>2026 年已经有人证明：原生文件可以判，工具循环可以给。还没有人证明：一整套互相约束的交付可以判。</blockquote>
+        <cite>本页结论 / 25 条对照归纳</cite>
+      </figure>
+    </div>
+  </section>
+
+  <!-- =========================================================== METHOD -->
+  <section class="band" id="method" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">02 / METHOD</div>
+        <div>
+          <div class="section-kicker">真实工程出题法</div>
+          <div class="section-title">
+            <h2>从真实版本改起，先找上游答案。</h2>
+            <button class="anchor" type="button" data-anchor="method" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">3 条做法 · 图 02</div>
+      </div>
+
+      <p class="lead" data-reveal>每一题不是凭空出题，而是某个真实版本的一次需求变更：起点是完整工程，约束来自项目本身，改动面由项目自己的接口决定。这三件事没有变；变的是它们已经不足以当卖点，只够当底座。</p>
+
+      <div class="norms" data-reveal>
+        <div class="norm">
+          <span class="norm-no">01</span>
+          <div>
+            <h3>半成品起点</h3>
+            <p>题面给真实项目某一版本的完整状态：原理图、PCB、外壳、固件、BOM 一起给。HACKberry 的 hand/ 有 16 件可改 STEP，fixed/ 的 12 件固定件一律不动。<sup class="fn"><a href="#fn6" id="fnref6">6</a></sup></p>
+          </div>
+        </div>
+        <div class="norm">
+          <span class="norm-no">02</span>
+          <div>
+            <h3>答案优先</h3>
+            <p>先找上游已有的后续提交、改版或 PR 作真值，上游答案直接当参考解；找不到才由建题侧自己解。HACKberry 的参考解 13 项必过全过（另 1 项人工看），判分 285.3 s。</p>
+          </div>
+        </div>
+        <div class="norm">
+          <span class="norm-no">03</span>
+          <div>
+            <h3>原生文件判分</h3>
+            <p>只收 KiCad 原生文件、STEP、OpenSCAD、固件源码；判分前从最终文件重新导出再判，不看过程，也不读说明。判分器和参考解不给 agent 看。这件事 2026 已经有人做到，所以往下只看两样：跨不跨工件，以及判得有多深。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout mt-6" data-reveal>
+        <div class="callout-label">约束藏在手册里 / NOTE</div>
+        <p>epaper 题把 1.54 寸屏换成 2.13 寸屏：手册的视窗区比有效显示区每边大 0.40 mm。Sonnet 把两者当成一个矩形，窗口切进显示区 1.475 mm、31.6456 mm³；必过 15/16，按规则仍是 0 分。<sup class="fn"><a href="#fn7" id="fnref7">7</a></sup></p>
+      </div>
+
+      <figure class="figure mt-7" data-reveal>
+        <div class="ladder" role="img" aria-label="四个层级：单域、耦合、难题、金题，改动面与判分面逐级增加">
+          <div class="ladder-bar ladder-bar--1"><span class="ladder-no">L1</span></div>
+          <div class="ladder-bar ladder-bar--2"><span class="ladder-no">L2</span></div>
+          <div class="ladder-bar ladder-bar--3"><span class="ladder-no">L3</span></div>
+          <div class="ladder-bar ladder-bar--4"><span class="ladder-no">L4</span></div>
+          <div class="ladder-cap"><b>单域</b><small>纯 PCB / 纯 CAD</small></div>
+          <div class="ladder-cap"><b>耦合</b><small>一个需求牵动两个域</small></div>
+          <div class="ladder-cap"><b>难题</b><small>耦合 + 隐性条件 / 多提交</small></div>
+          <div class="ladder-cap"><b>金题</b><small>整机 · 制造包 · 实物</small></div>
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 02</span>
+          <div class="figcap-body">
+            <b>四级按改动面升级，不按题量</b>
+            <p>规模只作描述：130 道里 PCB 40、CAD 34、联合 31、固件 17、SPICE/RF 8；难度另按 Harbor 标签计。<sup class="fn"><a href="#fn12" id="fnref12">12</a></sup></p>
+          </div>
+          <span class="figcap-credit">TIER LADDER / 4 级</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- =========================================================== NATIVE -->
+  <section class="band band--ink" id="native" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">03 / NATIVE</div>
+        <div>
+          <div class="section-kicker">原生文件判分</div>
+          <div class="section-title">
+            <h2>同一条需求，三种策略，数字自己说话。</h2>
+            <button class="anchor" type="button" data-anchor="native" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">图 03 · 3 种布线</div>
+      </div>
+
+      <p class="lead" data-reveal>同一块板、同一需求、不同策略：模型自写 A*、加 Freerouting、上游原板。原生文件判分已是 2026 的及格线；这一节看的是粒度——同一份交付能判到线段、过孔和未连。</p>
+
+      <div class="stat-row" data-reveal>
+        <div class="stat">
+          <div class="stat-label">自写 A*</div>
+          <div class="stat-value"><span data-count="3631">3,631</span><span class="stat-unit">段</span></div>
+          <p class="stat-note">未连 30 条 · 锯齿 150。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">+ Freerouting</div>
+          <div class="stat-value"><span data-count="2075">2,075</span><span class="stat-unit">段</span></div>
+          <p class="stat-note">未连 16 条 · 锯齿 33。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">上游 v4</div>
+          <div class="stat-value"><span data-count="1471">1,471</span><span class="stat-unit">段</span></div>
+          <p class="stat-note">未连 0 条 · 锯齿 15。</p>
+        </div>
+        <div class="stat stat--signal">
+          <div class="stat-label">未连线</div>
+          <div class="stat-value"><span data-count="0">0</span><span class="stat-unit">条</span></div>
+          <p class="stat-note">上游 v4；两种模型策略分别剩 30 / 16。</p>
+        </div>
+      </div>
+
+      <figure class="figure figure--plate" data-reveal>
+        <div class="figure-media">
+          <img src="assets/img/fig-route-3way.png" width="1857" height="558" alt="同一块板左半的三种布线：自写 A*、加 Freerouting、上游 v4，红色虚线标出未连" loading="lazy">
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 03</span>
+          <div class="figcap-body">
+            <b>同一板、同一需求、不同策略</b>
+            <p>同相机、同比例；先看红虚线的数量，再看锯齿和线段数。判分器读的是导出后的几何，不是这张截图。<sup class="fn"><a href="#fn8" id="fnref8">8</a></sup></p>
+          </div>
+          <span class="figcap-credit">MANIFEST / ROUTE 3WAY</span>
+        </figcaption>
+      </figure>
+
+      <div class="prose mt-6" data-reveal>
+        <p>布线只是其中一个面。板要重新导出 DRC 与连通性，CAD 要重新读 STEP 量干涉与间隙，固件要编译出 ELF 再查符号和栈深——判的是文件，不是交卷说明。</p>
+      </div>
+
+      <div class="callout" data-reveal>
+        <div class="callout-label">判分不调 LLM / RULE</div>
+        <p>ParaEval 的记录里，VLM 评委打高分的 58 个设计有 20 个存在结构缺陷。Omnifex 的判分器不调 LLM：从最终文件重新导出后逐项量，权重在出题时冻结。<sup class="fn"><a href="#fn5" id="fnref5">5</a></sup></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ SCALE -->
+  <section class="band" id="scale" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">04 / SCALE</div>
+        <div>
+          <div class="section-kicker">产能与流水线</div>
+          <div class="section-title">
+            <h2>130 在册，39 在建，300 是目标；瓶颈在验证和定档。</h2>
+            <button class="anchor" type="button" data-anchor="scale" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">2026.12.11 快照</div>
+      </div>
+
+      <p class="lead" data-reveal>造题只占一段。已建的 39 道里，26 道在等 gate4（判分器体检），11 道封存后只有 1 道 verified；定档要一题一题跑模型。</p>
+
+      <div class="stat-row" data-reveal>
+        <div class="stat">
+          <div class="stat-label">在册</div>
+          <div class="stat-value"><span data-count="130">130</span><span class="stat-unit">道</span></div>
+          <p class="stat-note">只认 RELEASED 台账。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">在建</div>
+          <div class="stat-value"><span data-count="39">39</span><span class="stat-unit">道</span></div>
+          <p class="stat-note">下一批已建，不是在册。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">批次目标</div>
+          <div class="stat-value"><span data-count="90">90</span><span class="stat-unit">道</span></div>
+          <p class="stat-note">本批建完的规模。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">目标</div>
+          <div class="stat-value"><span data-count="300">300</span><span class="stat-unit">道</span></div>
+          <p class="stat-note">“150 到 300”的上界。</p>
+        </div>
+      </div>
+
+      <div class="flow" role="group" aria-label="从题源到发布的流水线" data-reveal>
+        <div class="flow-node">
+          <span class="flow-no">01</span>
+          <b>题源</b>
+          <small>upstream revision</small>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node">
+          <span class="flow-no">02</span>
+          <b>出题</b>
+          <small>task.md + checks</small>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node">
+          <span class="flow-no">03</span>
+          <b>判分器</b>
+          <small>re-export</small>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node">
+          <span class="flow-no">04</span>
+          <b>体检</b>
+          <small>reference · fault</small>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node">
+          <span class="flow-no">05</span>
+          <b>定档</b>
+          <small>model runs</small>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node">
+          <span class="flow-no">06</span>
+          <b>发布</b>
+          <small>RELEASED</small>
+        </div>
+      </div>
+
+      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap" data-reveal>
+        <table>
+          <thead>
+            <tr><th>阶段</th><th class="num">题数</th><th>口径</th><th>出处</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><span class="chip chip--pass"><i></i>在册</span></th><td class="num">130</td><td>release check：127 ok / 3 drifted / 0 missing；难度构成是 Harbor 标签（hard 22 / mid 79 / easy 28 / 待定 1）</td><td>status.json · 2026-12-11</td></tr>
+            <tr><th scope="row"><span class="chip chip--warn"><i></i>在建</span></th><td class="num">39</td><td>26 等 gate4（判分器体检）· 11 gate5 封存 · 1 gate5 verified · 1 gate3 未完成</td><td>data/new_tasks_20261210</td></tr>
+            <tr><th scope="row"><span class="chip">目标</span></th><td class="num">300</td><td>“题目约 150 到 300 道”，取上界；计划，不是承诺</td><td>linux_image_spec 第 53 行</td></tr>
+            <tr><th scope="row"><span class="chip chip--warn"><i></i>目标节拍</span></th><td class="num">~80</td><td>道 / 日；未核实，盘上找不到出处，不当作产能事实</td><td class="muted">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">表注：在册与在建分开计数，不合并；“目标节拍”只作规划口径，页面其它地方不用它。<sup class="fn"><a href="#fn9" id="fnref9">9</a></sup></p>
+
+      <div class="callout callout--ink" data-reveal>
+        <div class="callout-label">为什么瓶颈在后面 / NOTE</div>
+        <p>定档要按题跑模型：一轮 40 道 Neon 已过题，Sonnet 单次中位 13.25 分钟、37 次工具调用，40 道按中位估算约 8.8 小时，还不含重跑与人工复核。造得快不等于发得出。<sup class="fn"><a href="#fn10" id="fnref10">10</a></sup></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================== SOURCES -->
+  <section class="band" id="sources" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">05 / SOURCES</div>
+        <div>
+          <div class="section-kicker">依据与留白</div>
+          <div class="section-title">
+            <h2>每个数字都能回到文件；没有的，留白。</h2>
+            <button class="anchor" type="button" data-anchor="sources" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">12 条</div>
+      </div>
+
+      <p class="lead" data-reveal>本页的事实取自 content.json 的字段、它指向的盘上文件，以及两份对照文档。找不到出处的两项：日产节拍、金题数量。</p>
+
+      <div class="prose mt-5" data-reveal>
+        <p>对照表以 content.json#papers 和 assets/papers.json 为准，完整标题与逐条链接在 PAPERS.md；数字口径的冲突与取舍见 PAPERS_NOTES.md 第 2 节：CVDP 的 783 题与数据集约 7,971 行是题与多模式展开的关系，不是两个题数。单源条目按原样保留，不补第二来源，也不改写 venue。产能表把在册、在建、目标分开列，是因为三者口径不同：在册只认发布台账，在建是下一批已建题，目标是计划上界。</p>
+        <p>三个年份段的均分与各标记比例直接读 content.json#gap.ratios，本页没有另算比例；跨域一列来自 PAPERS_NOTES.md 第 6 节的补充建议，不混进五标记的汇总。</p>
+      </div>
+
+      <ol class="footnotes path-wrap">
+        <li id="fn1">
+          <span class="fn-no">1</span>
+          <p>对照表与五标记：assets/content.json#papers（25 条）、assets/papers.json；完整标题与逐条 URL 见 PAPERS.md；判定边界与冲突见 PAPERS_NOTES.md 第 5 节。检索 2026-12-13。 <a href="#fnref1" aria-label="回到正文">↩</a></p>
+        </li>
+        <li id="fn2">
+          <span class="fn-no">2</span>
+          <p>比例与均分：assets/content.json#gap.ratios 的 all / hardware_only / hw_2021_2024 / hw_2025 / hw_2026（n、mean_score 与各标记比例）。本页不另算比例。 <a href="#fnref2" aria-label="回到正文">↩</a></p>
+        </li>
+        <li id="fn3">
+          <span class="fn-no">3</span>
+          <p>单源条目见 PAPERS_NOTES.md 第 3 节。PCBInnoBench 只有 NeurIPS 2026 论文列表一处；PCB-QA、CADAgentBench 只有 arXiv；EmbedGym、HWE-Bench、Analog Design Bench 是 arXiv 加镜像或二手汇总；JoinABLe 的 venue 来自 arXiv comment 字段。 <a href="#fnref3" aria-label="回到正文">↩</a></p>
+        </li>
+        <li id="fn4">
+          <span class="fn-no">4</span>
+          <p>跨域一列：PAPERS_NOTES.md 第 6 节建议补一条「同时改两个以上工件才记 1」的标记；按现有材料，22 条硬件是 0 / 22。五标记里没有一条直接量跨度。 <a href="#fnref4" aria-label="回到正文">↩</a></p>
+        </li>
+        <li id="fn5">
+          <span class="fn-no">5</span>
+          <p>ParaEval 的 58 / 20：docs/cad_tasks.md 第 162 行（VLM 打高分的 58 个设计里 20 个有结构缺陷）。 <a href="#fnref5" aria-label="回到正文">↩</a></p>
+        </li>
+        <li id="fn6">
+          <span class="fn-no">6</span>
+          <p>HACKberry：data/hard_tasks_20261204/relay_hackberry/layer2b/task.md 第 5–18 行；checks/results_20261206a/ok_reference.json；evidence/hb2b_opus_20261206_new_v7/delivery/report.json#checks。答案优先的做法见 CLAUDE.md「题源走 SWE-bench 的路子」。 <a href="#fnref6" aria-label="回到正文">↩</a></p>
+        </li>
+        <li id="fn7">
+          <span class="fn-no">7</span>
+          <p>epaper：data/diversity_hard_20261207/tasks/epaper_logger_213_18650/THRESHOLD_SOURCES.json#TS01_VA_MARGIN_MM（GDEY0213B74.pdf p.7）；data/continuation_20261209/tiering_kit/results/epaper_logger_213_18650.report.json#checks.M09、#checks.TS01。 <a href="#fnref7" aria-label="回到正文">↩</a></p>
+        </li>
+        <li id="fn8">
+          <span class="fn-no">8</span>
+          <p>图 03：assets/img/fig-route-3way.png，源 data/deck_20261211/assets_v4/17_10_Picture_32.png；线段、锯齿、未连三个数见 assets/img/MANIFEST.md 的 fig-route-3way 一行。 <a href="#fnref8" aria-label="回到正文">↩</a></p>
+        </li>
+        <li id="fn9">
+          <span class="fn-no">9</span>
+          <p>在册与在建：data/deck_20261211/research/status.json#released、#next_batch_20261210；发布台账 data/registry/RELEASED.json；目标 300 见 docs/linux_image_spec_20261126.md 第 53 行。 <a href="#fnref9" aria-label="回到正文">↩</a></p>
+        </li>
+        <li id="fn10">
+          <span class="fn-no">10</span>
+          <p>定档批次：data/deck_20261211/research/rollout.json#rollout_process、#tiering.current。40 × 13.25 min ≈ 8.8 h 是按中位数估算，不是实测总时长。 <a href="#fnref10" aria-label="回到正文">↩</a></p>
+        </li>
+        <li id="fn11">
+          <span class="fn-no">11</span>
+          <p>必过与品味行数：data/deck_20261211/research/status.json#taste_35.pool；优选值出处 tools/taste/THRESHOLD_SOURCES_taste_3_5.json。 <a href="#fnref11" aria-label="回到正文">↩</a></p>
+        </li>
+        <li id="fn12">
+          <span class="fn-no">12</span>
+          <p>层级与题型：docs/benchmark_structure_20261110.md 第 1 节；docs/task_tiers.md；题型 T1–T7 与金题定义见 CLAUDE.md「已定的事」。金题没有数量，本页不写。 <a href="#fnref12" aria-label="回到正文">↩</a></p>
+        </li>
+      </ol>
+
+      <nav class="pager" aria-label="翻页">
+        <a class="pager-prev" href="index.html">
+          <span class="label">上一页 / PREV</span>
+          <span class="pager-title">← 展示站首页</span>
+        </a>
+        <a class="pager-next" href="taste.html">
+          <span class="label">下一页 / NEXT</span>
+          <span class="pager-title">Taste 3.5：品味怎么算 →</span>
+        </a>
+      </nav>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">OMNIFEX</span>
+        </a>
+        <p class="footer-note">让 agent 走完硬件的整条链：查手册、选料、算参数、画板和外壳，交付能下单的工程包。本页数据来自 2026-12-13 的对照检索、12-11 快照与题包文件；能复核的写路径，不能复核的留空。</p>
+      </div>
+      <div class="footer-col">
+        <div class="label">本页</div>
+        <a href="#overview">概览</a>
+        <a href="#landscape">对照</a>
+        <a href="#method">方法</a>
+        <a href="#native">原生判分</a>
+        <a href="#scale">产能</a>
+        <a href="#sources">依据</a>
+      </div>
+      <div class="footer-col">
+        <div class="label">项目</div>
+        <a href="https://github.com/qlyylq/omnifex">GitHub</a>
+        <a href="../cases/">案例库</a>
+        <a href="../">Omnifex 主页</a>
+      </div>
+    </div>
+    <div class="footer-legal">
+      <span>Omnifex · 工程档案 · 2026.12</span>
+      <span>工具包 MIT · 数据集按各项目许可</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

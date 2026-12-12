@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HACKberry 义手 · Omnifex</title>
+<meta name="description" content="HACKberry 义手的一道 hard 题：三指共推杆改成各自停。参考解、Opus 与 Neon 实测、判分器读数逐项可复核。">
+<meta name="theme-color" content="#f2f0e9">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+/* 本页专属组件。只用 theme.css 的 token，不改 :root，不覆盖共享类。 */
+.dx-req {
+  margin: var(--sp-6) 0 0;
+  border-top: var(--stroke-2) solid var(--ink);
+}
+.dx-req > li {
+  display: grid;
+  grid-template-columns: 3.2ch minmax(0, 1fr);
+  gap: var(--sp-4);
+  padding: var(--sp-4) 0;
+  border-bottom: var(--hair) solid var(--rule);
+}
+.dx-req-no {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.08em;
+  color: var(--signal);
+  padding-top: 4px;
+}
+.dx-req p { max-width: 64ch; }
+.dx-path { overflow-wrap: anywhere; }
+.dx-src {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+.dx-taste {
+  margin: var(--sp-6) 0 0;
+  border-top: var(--stroke-2) solid var(--ink);
+}
+.dx-taste-item {
+  display: grid;
+  grid-template-columns: 4.5ch minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--sp-3) var(--sp-6);
+  padding: var(--sp-5) 0;
+  border-bottom: var(--hair) solid var(--rule);
+}
+.dx-taste-id {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--signal);
+  padding-top: 3px;
+}
+.dx-taste-item h4 { margin-bottom: 6px; }
+.dx-taste-item > div > p {
+  font-size: 14.5px;
+  line-height: 1.7;
+  max-width: 42ch;
+}
+.dx-facts div {
+  display: grid;
+  grid-template-columns: 5.5ch minmax(0, 1fr);
+  gap: 8px;
+  padding: 5px 0;
+  border-top: var(--hair) solid var(--rule);
+}
+.dx-facts div:first-child { border-top: 0; padding-top: 0; }
+.dx-facts dt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+  padding-top: 2px;
+}
+.dx-facts dd {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.dx-facts dd.mono {
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .dx-req > li { grid-template-columns: 2.6ch minmax(0, 1fr); gap: var(--sp-3); }
+  .dx-taste-item { grid-template-columns: 1fr; gap: var(--sp-2); }
+  .dx-taste-id { padding-top: 0; }
+}
+#measured .tablewrap tbody th,
+#reference .tablewrap tbody th { white-space: nowrap; }
+@media (max-width: 760px) {
+  #reference .tablewrap table { min-width: 0; }
+  #reference .tablewrap tbody th { white-space: normal; }
+  #reference .dx-path { font-size: 12px; line-height: 1.5; }
+}
+</style>
+<script>
+document.documentElement.classList.add('js');
+window.setTimeout(function () {
+  if (!window.__omnifexReady) document.documentElement.classList.remove('js');
+}, 2500);
+</script>
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">OMNIFEX</span>
+      <span class="brand-sub">工程档案</span>
+    </a>
+    <nav class="nav-links" aria-label="本页导航">
+      <a href="#overview" data-nav-link>概览</a>
+      <a href="#start" data-nav-link>起点</a>
+      <a href="#reference" data-nav-link>参考解</a>
+      <a href="#taste" data-nav-link>品味</a>
+      <a href="#measured" data-nav-link>判分</a>
+      <a href="#verdict" data-nav-link>结论</a>
+    </nav>
+    <div class="nav-meta">CASE 01 · 2026.12</div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============================================================ 01 COVER -->
+  <section class="band hero" id="overview" data-section>
+    <div class="wrap hero-grid">
+      <div class="hero-main">
+        <div class="hero-kicker">
+          <span class="kicker">工程档案 / DOSSIER</span>
+          <span class="hero-kicker-rule" aria-hidden="true"></span>
+          <span class="label">01 / COVER · HARD</span>
+        </div>
+        <h1>三根手指，得各停各的。</h1>
+        <p class="hero-lead">一只开源假手的某一版完整装配：小指、无名指、中指被同一根推杆串起来，一根碰到杯子，另外两根也停。题目要把它改成各自停住，还要压得匀、张得开、断一处还能用。<sup class="fn"><a href="#fn1" id="fnref1">1</a></sup></p>
+        <div class="hero-meta">
+          <span>题目 <b>relay_hackberry_layer2b</b></span>
+          <span>领域 <b>CAD · 机构 / 装配</b></span>
+          <span>难度 <b>hard</b></span>
+          <span>参考解 <b>13 / 13</b></span>
+          <span>Opus <b>9 / 13</b></span>
+        </div>
+      </div>
+
+      <aside class="hero-plate" aria-label="档案信息">
+        <div class="plate-head">
+          <span>档案 / DOSSIER</span>
+          <span>OX-2026-01</span>
+        </div>
+        <dl class="plate-list">
+          <div><dt>题包</dt><dd>relay_hackberry / layer2b</dd></div>
+          <div><dt>上游</dt><dd>mission-arm/HACKberry · de1e6d2e</dd></div>
+          <div><dt>许可</dt><dd>CC BY-NC-SA 4.0</dd></div>
+          <div><dt>判分</dt><dd>13 项必过 + 品味 · 285.3 s</dd></div>
+          <div><dt>图版</dt><dd>6 张 · 来自题包 STEP</dd></div>
+        </dl>
+        <p class="plate-note">数值与引文取自 assets/content.json#cases.dexterous；每一条都能回到题包文件复核。</p>
+      </aside>
+    </div>
+
+    <div class="wrap mt-7">
+      <figure class="figure figure--plate" data-reveal>
+        <div class="figure-media">
+          <img src="assets/img/cases/hackberry-01-ref-vs-opus.png" width="1600" height="1300" alt="左为参考解 15 件装配，右为 Opus 交付 33 件装配；上排整手，下排是同一传动舱的等比例放大">
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 01</span>
+          <div class="figcap-body">
+            <b>左：参考解 15 件、必过 13/13；右：Opus 交付 33 件、必过 9/13。同一相机、同一比例</b>
+            <p>上排整手，下排是同一个传动舱的等比例放大。橙色是参考解新增的钢片与绳路；右侧塞满惰轮、摇摆杆和绳鼓，仍然三指同停。</p>
+          </div>
+          <span class="figcap-credit">REFERENCE / OPUS · 2026.12</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============================================================= 02 START -->
+  <section class="band" id="start" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">02 / START</div>
+        <div>
+          <div class="section-kicker">起点</div>
+          <div class="section-title">
+            <h2>给的是能装起来的手，不是空模型</h2>
+            <button class="anchor" type="button" data-anchor="start" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">16 + 12 件</div>
+      </div>
+
+      <p class="lead" data-reveal>hand/ 里 16 个 STEP 可改；fixed/ 里 12 件已装好，一律不动。三根手指共用一只 ES08MD II 小舵机（6 V 堵转 2.0 kg·cm ≈ 196 N·mm），这是整道题的力矩预算。</p>
+
+      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>路径 / 件数</th><th>状态</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">hand/ · 16 个 STEP</th><td>在 · 可改</td><td>三指传动全在这里；交付时每件一个 STEP、一个实体</td></tr>
+            <tr><th scope="row">fixed/ · 12 件</th><td>在 · 冻结</td><td>手掌壳、手背盖、指尖指套、舵机摇臂</td></tr>
+            <tr><th scope="row">materials/springs.csv</th><td>在</td><td>回位只能用里面现成的弹簧</td></tr>
+            <tr><th scope="row">materials/resin_9400E.pdf</th><td>在</td><td>树脂抗拉 53.7 MPa</td></tr>
+            <tr><th scope="row">materials/stainless_304.pdf</th><td>在</td><td>304 钢屈服 241 MPa</td></tr>
+            <tr><th scope="row">task.md、checks/</th><td>在</td><td>需求书与判据；判分器和参考解不给 agent 看</td></tr>
+            <tr class="is-em"><th scope="row">poses.json</th><td>不在</td><td>要交九种姿势；缺了就没有姿势可算</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">表注：路径相对题包 layer2b/。checks/ 是判分侧，materials/ 是给做题者的公开材料；两者不是同一层。</p>
+
+      <div class="grid mt-7">
+        <div class="col-7 prose">
+          <h3>起点和需求之间没有余量</h3>
+          <p>16 件 hand/ 是按“三指共用一根推杆”做的：推杆走到哪，三根手指一起到哪。需求要各自停。fixed/ 又把手掌壳、手背盖的形状锁死，新传动只能塞进既有腔体，外观还不许变。</p>
+          <p>所以这不是在现成机构上加一个零件，而是把力的分配重做一遍；每改一处，都要同时满足力比、强度、维修口和外观。</p>
+        </div>
+        <div class="col-5">
+          <div class="callout callout--ink mt-0">
+            <div class="callout-label">缺口 / GAP</div>
+            <p>起点没有分指限位，也没有断件挡块。这两样都得在 hand/ 的既有腔体里做出来，而手掌壳不能动。</p>
+          </div>
+        </div>
+      </div>
+
+      <figure class="figure figure--plate mt-7">
+        <div class="figure-media">
+          <img src="assets/img/case-hand-start-iso.jpg" width="1600" height="1095" alt="起点装配的等轴测渲染，只含 hand/ 的 16 个零件，open 姿势" loading="lazy">
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 02</span>
+          <div class="figcap-body">
+            <b>起点只渲了 hand/ 的 16 件</b>
+            <p>open 姿势；fixed/ 的 12 件不在这张图里。与图 01 同相机同比例，可以直接并排比较传动舱的疏密。</p>
+          </div>
+          <span class="figcap-credit">START · 16 STEP</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============================================================= 03 BRIEF -->
+  <section class="band" id="brief" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">03 / BRIEF</div>
+        <div>
+          <div class="section-kicker">需求与约束</div>
+          <div class="section-title">
+            <h2>六条要求，每条都能量</h2>
+            <button class="anchor" type="button" data-anchor="brief" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">6 条 + 3 条隐性</div>
+      </div>
+
+      <p class="lead" data-reveal>题面不写“做得好一点”，写的是角度、力比、力矩、强度、维修口和外观。括号里是约束的来源。</p>
+
+      <ol class="dx-req">
+        <li>
+          <span class="dx-req-no">01</span>
+          <div>
+            <p><b>只改 hand/，fixed/ 一动不动。</b>舵机、摇臂、手掌壳、手背盖、指尖指套全部沿用。</p>
+            <span class="dx-src">（task.md 第 5 行）</span>
+          </div>
+        </li>
+        <li>
+          <span class="dx-req-no">02</span>
+          <div>
+            <p><b>一根手指被挡在 0°，另外两根仍要弯到 80°；</b>三指压紧力最大不超过最小的 1.3 倍，27 组角度组合（三指各取 0 / 40 / 80°）全部满足。</p>
+            <span class="dx-src">（task.md 第 6 行；checks/limits.py RATIO_MAX；THRESHOLD_SOURCES.json constants.RATIO_MAX）</span>
+          </div>
+        </li>
+        <li>
+          <span class="dx-req-no">03</span>
+          <div>
+            <p><b>舵机堵转时零件不能断。</b>树脂抗拉 53.7 MPa，304 钢屈服 241 MPa——材料给的是上限，不是建议值。</p>
+            <span class="dx-src">（materials/resin_9400E.pdf、materials/stainless_304.pdf；constants.RESIN_MPA / STEEL_MPA）</span>
+          </div>
+        </li>
+        <li>
+          <span class="dx-req-no">04</span>
+          <div>
+            <p><b>回位只用现成弹簧，绳不能悬空拐弯。</b>弹簧从 materials/springs.csv 里选；绳是高强聚乙烯编织线，绕不转处摩擦按 0.10 计。</p>
+            <span class="dx-src">（task.md 第 17–18 行；constants.CORD_MU）</span>
+          </div>
+        </li>
+        <li>
+          <span class="dx-req-no">05</span>
+          <div>
+            <p><b>断件的限位必须是实体。</b>0.2 mm 以内的墙、滑块或其他运动件都算；判分器不读运动学里的假设。</p>
+            <span class="dx-src">（checks/limits.py STOP_GAP；task.md 第 10 行）</span>
+          </div>
+        </li>
+        <li>
+          <span class="dx-req-no">06</span>
+          <div>
+            <p><b>按名义几何判，零间隙不干涉也算合格。</b>可另用标准钢销和钢片；外观只看盖上手背盖后的外表面。</p>
+            <span class="dx-src">（task.md 第 9、16 行）</span>
+          </div>
+        </li>
+      </ol>
+
+      <div class="prose mt-7">
+        <h3>从项目本身带来的三条隐性约束</h3>
+        <ul>
+          <li><b>力矩预算由上游舵机定。</b>6 V 堵转 2.0 kg·cm ≈ 196 N·mm；三指均分就是 65.378 N·mm（196.133 ÷ 3），张开项的理想上限从这里来，不是设计者可以抬高的。</li>
+          <li><b>腔体由 fixed/ 定。</b>手掌壳、手背盖不许改，“看不出改动”是几何约束，不是口味。</li>
+          <li><b>绳路损耗由材料定。</b>摩擦按 0.10 计，弯越多、张力损失越大；分配机构不能靠悬空拐弯绕开这道损耗。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= 04 REFERENCE -->
+  <section class="band" id="reference" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">04 / REF</div>
+        <div>
+          <div class="section-kicker">参考解</div>
+          <div class="section-title">
+            <h2>不重画手，只换传动</h2>
+            <button class="anchor" type="button" data-anchor="reference" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">13 / 13 · 285.3 s</div>
+      </div>
+
+      <p class="lead" data-reveal>绳加两块三孔钢片：弯曲绳与张开绳系在同一个绳耳上，从绳鼓上下两面离开、共用一条槽；三指分力由绳鼓与钢片做成可调的机械分配。必过 13/13，另 1 项人工看。</p>
+
+      <figure class="figure figure--plate">
+        <div class="figure-media">
+          <img src="assets/img/fig-hand-gt-vs-base.png" width="1708" height="1141" alt="上为起点装配，下为参考解装配，橙色标出新增和改动的零件" loading="lazy">
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 03</span>
+          <div class="figcap-body">
+            <b>上：起点；下：参考解；橙色是新增 8 件与改动 7 件</b>
+            <p>drum、guide_pin×2、sleeve×3、open_plate、share_plate 等。fixed/ 灰色处理；判分器读的是 STEP，不是这张图。</p>
+          </div>
+          <span class="figcap-credit">GT / REFERENCE</span>
+        </figcaption>
+      </figure>
+
+      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>项</th><th>数值</th><th>出处</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">必过项</th><td>13 / 13（另 1 项人工看）</td><td class="mono dx-path">checks/results_20261206a/ok_reference.json</td></tr>
+            <tr><th scope="row">旧口径分</th><td>95.4923</td><td class="mono dx-path">同上（taste_rows 2026-12-03.4，80 + 20×taste）</td></tr>
+            <tr><th scope="row">Taste 3.5 品味</th><td>54.2627（基础 81.92 / 专项 52.69 / M_hygiene 0.862）</td><td class="mono dx-path">summary_130_t35.json#per_task.relay_hackberry_layer2b</td></tr>
+            <tr><th scope="row">判分耗时</th><td>285.3 s</td><td class="mono dx-path">ok_reference.json#wall_s</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="prose mt-6">
+        <h3>这些数字的出处</h3>
+        <ul>
+          <li><b>上游：</b>原机构的传动舱凸出掌面 5.5 mm，是 S4（传动舱不凸出）那条渐近线的起点。</li>
+          <li><b>物理守恒：</b>196.133 N·mm ÷ 3 = 65.378 N·mm，是一根手指能分到的上限；设计得再巧也超不过。</li>
+          <li><b>题面：</b>张开力矩不低于原来的八成，红线 34.7 N·mm。</li>
+          <li><b>标准：</b>Shigley / ASME 静强度给安全系数 6.7（利用率 0.15）；Boothroyd–Dewhurst DFMA 给质量与件数的半程点。</li>
+          <li><b>复核：</b>对同一份交付另做一次独立虚功，算到 3.24，和判分器的 3.27 对得上——阈值和量法都经过第二套算法。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================= 05 TASTE -->
+  <section class="band" id="taste" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">05 / TASTE</div>
+        <div>
+          <div class="section-kicker">品味项</div>
+          <div class="section-title">
+            <h2>凭什么是这个数</h2>
+            <button class="anchor" type="button" data-anchor="taste" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">6 项 · 全部登记在 THRESHOLD_SOURCES</div>
+      </div>
+
+      <p class="lead" data-reveal>必过项只判“能不能用”；品味项在同样过关的方案里，找“有意为之”的那一个。六项的阈值都能回到三类出处之一：上游原机构、物理守恒、成文标准。</p>
+
+      <div class="dx-taste">
+        <h3 class="sr-only">六项品味检查</h3>
+        <article class="dx-taste-item">
+          <span class="dx-taste-id">S1</span>
+          <div>
+            <h4>压紧力向 1:1 靠拢</h4>
+            <p>三指压紧力在 1.3 倍红线之外，继续向相等靠拢。</p>
+          </div>
+          <dl class="dx-facts">
+            <div><dt>阈值</dt><dd>理想 1.0，红线 1.3，gamma 1.25</dd></div>
+            <div><dt>出处</dt><dd class="mono">THRESHOLD_SOURCES.json#S1_force_equalization_pareto（由 C6 红线 RATIO_MAX=1.3 到物理 1:1）</dd></div>
+            <div><dt>为什么</dt><dd>题面只要求“不超过 1.3 倍”；把它做到真正相等，是有品味的工程师会做的事。</dd></div>
+          </dl>
+        </article>
+
+        <article class="dx-taste-item">
+          <span class="dx-taste-id">S2</span>
+          <div>
+            <h4>张开力矩顶到物理上限</h4>
+            <p>张开力矩不超过三指均分的物理上限，同时不低于原来的八成。</p>
+          </div>
+          <dl class="dx-facts">
+            <div><dt>阈值</dt><dd>理想 STALL/3 = 65.378 N·mm，红线 need ≈ 34.7 N·mm</dd></div>
+            <div><dt>出处</dt><dd class="mono">THRESHOLD_SOURCES.json#S2_opening_torque_ceiling（ES08MD II 196.133 N·mm ÷ 3）；task.md 第 8 行</dd></div>
+            <div><dt>为什么</dt><dd>上限来自能量守恒，不是拍脑袋；开得动和开得过头都能量出来。</dd></div>
+          </dl>
+        </article>
+
+        <article class="dx-taste-item">
+          <span class="dx-taste-id">S3</span>
+          <div>
+            <h4>断一根后的力矩份额</h4>
+            <p>断一根后，另外两根保留的力矩份额。</p>
+          </div>
+          <dl class="dx-facts">
+            <div><dt>阈值</dt><dd>理想 1.25，红线 0.5</dd></div>
+            <div><dt>出处</dt><dd class="mono">THRESHOLD_SOURCES.json#S3_broken_residual_torque_pareto（2→3 无损再分配中点 1.25 vs C11 redline KEEP=0.5）</dd></div>
+            <div><dt>为什么</dt><dd>题面只写“使得上劲”，没给数；份额把“能顶住”和“几乎没损失”分开。</dd></div>
+          </dl>
+        </article>
+
+        <article class="dx-taste-item">
+          <span class="dx-taste-id">S4</span>
+          <div>
+            <h4>传动舱不凸出掌面</h4>
+            <p>传动舱在掌面之外凸出多少。</p>
+          </div>
+          <dl class="dx-facts">
+            <div><dt>阈值</dt><dd>理想 0.0 mm，按上游原机构 5.5 mm 渐近衰减</dd></div>
+            <div><dt>出处</dt><dd class="mono">THRESHOLD_SOURCES.json#S4_protrusion_pareto</dd></div>
+            <div><dt>为什么</dt><dd>外观只要求“看不出改动”；真正做进壳里是更高一档。</dd></div>
+          </dl>
+        </article>
+
+        <article class="dx-taste-item">
+          <span class="dx-taste-id">S5</span>
+          <div>
+            <h4>堵转工况的结构安全余量</h4>
+            <p>堵转载荷下的结构安全余量。</p>
+          </div>
+          <dl class="dx-facts">
+            <div><dt>阈值</dt><dd>红线 1.0 屈服（C9 门），理想利用率 0.15（SF≈6.7），半程 0.35</dd></div>
+            <div><dt>出处</dt><dd class="mono">THRESHOLD_SOURCES.json#S5_structural_safety_margin（Shigley / ASME 静强度）</dd></div>
+            <div><dt>为什么</dt><dd>必过只要不断；好设计会留出可复现的安全系数。</dd></div>
+          </dl>
+        </article>
+
+        <article class="dx-taste-item">
+          <span class="dx-taste-id">S6</span>
+          <div>
+            <h4>传动件的质量与零件数</h4>
+            <p>专用机构件的质量与件数。</p>
+          </div>
+          <dl class="dx-facts">
+            <div><dt>阈值</dt><dd>质量理想 0.5 g / 半程 3.0 g；零件数理想 2 / 半程 4</dd></div>
+            <div><dt>出处</dt><dd class="mono">THRESHOLD_SOURCES.json#S6_drive_mass_and_compactness（Boothroyd–Dewhurst DFMA）</dd></div>
+            <div><dt>为什么</dt><dd>义肢末端机构越轻越好；这条把“堆惰轮”的复杂度扣回去。</dd></div>
+          </dl>
+        </article>
+      </div>
+
+      <div class="callout">
+        <div class="callout-label">计分口径 / SCORING</div>
+        <p>本题按 Taste 3.5：0.35 × 基础 + 0.65 × 专项，再乘卫生乘子（本题 0.862）。必过挂一项就是 0 分；品味分只改变过关方案之间的先后，不改变通过率。</p>
+      </div>
+
+      <div class="prose">
+        <p>所以“凭什么是这个数”有两个答案：下限是题面和物理给的（1.3 倍、65.378 N·mm、34.7 N·mm），上限是标准和工程惯例给的（SF≈6.7、0.5 g、2 件）。判分时只量最终几何算出来的量，不读方案说明；同一个数放在参考解和模型交付上，用的是同一把尺。<sup class="fn"><a href="#fn3" id="fnref3">3</a></sup></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================= 06 TRIAL -->
+  <section class="band" id="trial" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">06 / TRIAL</div>
+        <div>
+          <div class="section-kicker">模型试做</div>
+          <div class="section-title">
+            <h2>手做出来了，工况没算对</h2>
+            <button class="anchor" type="button" data-anchor="trial" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">Opus · 140 min · 125 次调用</div>
+      </div>
+
+      <p class="lead" data-reveal>Opus 带桌面跑了 140 分钟、125 次工具调用，交付 33 个零件，必过 9/13。它全程用 shell（87 次）、看图 26 次、写文件 12 次，没有开图形界面；也自己算了受力，算的是三指平均。</p>
+
+      <div class="stat-row">
+        <div class="stat">
+          <div class="stat-label">工具调用</div>
+          <div class="stat-value"><span data-count="125">125</span><span class="stat-unit">次</span></div>
+          <p class="stat-note">shell 87 · 看图 26 · 写 12</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">模型请求</div>
+          <div class="stat-value"><span data-count="118">118</span><span class="stat-unit">次</span></div>
+          <p class="stat-note">与工具调用不是同一口径</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">墙钟</div>
+          <div class="stat-value"><span data-count="140">140</span><span class="stat-unit">min</span></div>
+          <p class="stat-note">带桌面，单次试做</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">必过</div>
+          <div class="stat-value"><span data-count="9">9</span><span class="stat-unit">/ 13</span></div>
+          <p class="stat-note">挂 4 项，按规则 0 分</p>
+        </div>
+      </div>
+
+      <div class="prose">
+        <h3>卡在哪</h3>
+        <ul>
+          <li><b>压紧力比 3.27。</b>27 组里 6 组超过 1.3。平均份额掩盖了最差组合：小指被挡在 0°、另外两根还要弯到 80°。</li>
+          <li><b>杠杆应力 264.8 MPa。</b>树脂上限 53.7 MPa；把接触球缩到 0.5 mm 仍有 91.8 MPa，还是过不了。</li>
+          <li><b>pin_guide 封在盲孔。</b>射线复查：后部两个滑轮 91% / 100% 的上方有手掌料；2 mm 镊子取不出，换件就得开手掌壳。</li>
+          <li><b>断一处 share 0.0。</b>断无名指或中指的绳，另外两根的力矩份额是 0；小指断时是 1.023。</li>
+          <li><b>过了的是这几项：</b>33/33 零件能读、外观最大变化 0.04 mm、三指张开 49.6 / 46.5 / 46.8 N·mm（红线 34.7）。</li>
+        </ul>
+      </div>
+
+      <figure class="pullquote">
+        <blockquote>「限位没做成实体」</blockquote>
+        <cite>Opus 交卷自述 · 2026-12-06 · 复核记录引用</cite>
+      </figure>
+
+      <div class="prose">
+        <p>同一道题还跑过两次。Neon 的工作区终态沿用原连杆件集，没有提交；150 分钟墙钟到点，13 项只过“零件能读”一项（1/13）。判分器对这份终态的原话是 “poses.json is still the one from the workspace: not delivered”。Codex 0.177.3 加 gpt-6.3-astra 在 ENV 975 上跑一次，7/13。</p>
+        <p class="muted">Neon 的试做轨迹已经不在盘上，只有判决和数字；本页不逐条推测它考虑过什么。</p>
+      </div>
+
+      <figure class="figure figure--plate mt-7">
+        <div class="figure-media">
+          <img src="assets/img/fig-hand-neon-vs-reference.png" width="1536" height="770" alt="左为参考解装配，右为 Neon 未提交的工作区终态，顶部标注必过 1/13 与 150 分钟" loading="lazy">
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 04</span>
+          <div class="figcap-body">
+            <b>左：参考解；右：未提交的工作区终态</b>
+            <p>两侧同相机同比例。顶部写着必过 1/13、150 分钟墙钟到点；右侧没有交 poses.json，所以后面几项没有姿势可算。</p>
+          </div>
+          <span class="figcap-credit">REFERENCE / NEON</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ========================================================== 07 MEASURED -->
+  <section class="band band--ink" id="measured" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">07 / SCORE</div>
+        <div>
+          <div class="section-kicker">判分器量到什么</div>
+          <div class="section-title">
+            <h2>四个数字，四个物理后果</h2>
+            <button class="anchor" type="button" data-anchor="measured" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">13 项必过 · 285.3 s</div>
+      </div>
+
+      <p class="lead" data-reveal>判分器不读方案说明，只从最终 STEP 和 poses.json 重新导出、量几何。每个数字都能翻译成手上会发生的事。</p>
+
+      <div class="stat-row">
+        <div class="stat stat--signal">
+          <div class="stat-label">最差压紧力比</div>
+          <div class="stat-value"><span data-count="3.27" data-decimals="2">3.27</span><span class="stat-unit">×</span></div>
+          <p class="stat-note">红线 1.30；27 组里 6 组超</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">杠杆应力</div>
+          <div class="stat-value"><span data-count="264.8" data-decimals="1">264.8</span><span class="stat-unit">MPa</span></div>
+          <p class="stat-note">树脂上限 53.7 MPa</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">断一处份额</div>
+          <div class="stat-value"><span data-count="0" data-decimals="1">0.0</span></div>
+          <p class="stat-note">要求另外两根各 ≥ 0.5</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">外观最大变化</div>
+          <div class="stat-value"><span data-count="0.04" data-decimals="2">0.04</span><span class="stat-unit">mm</span></div>
+          <p class="stat-note">无增减，这项过关</p>
+        </div>
+      </div>
+
+      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>检查</th><th>实测</th><th>限值</th><th>物理后果</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">C6 压紧力比</th><td class="num">3.27</td><td class="num">≤ 1.30</td><td>小指先碰到杯壁，另外两根的力全压回推杆；三指压得并不匀，最差组合差 3.27 倍。</td></tr>
+            <tr><th scope="row">C9 堵转强度</th><td class="num">264.8 MPa</td><td class="num">53.7 MPa</td><td>舵机堵转一次，杠杆先断。这是“能不能用”，不是余量问题。</td></tr>
+            <tr><th scope="row">C10 可维修</th><td class="mono dx-path">pin_guide: no way out</td><td>2 mm 镊子可取</td><td>销封在盲孔里；换传动件必须开手掌壳，违反“只开手背盖”。</td></tr>
+            <tr><th scope="row">C11 断一处</th><td class="num">0.0</td><td class="num">≥ 0.5</td><td>断无名指或中指的绳，另外两根直接瘫掉，不是变弱。</td></tr>
+            <tr><th scope="row">C12 张开</th><td class="num">49.6 / 46.5 / 46.8 N·mm</td><td class="num">≥ 34.7 N·mm</td><td>这项过了：每根都在原来的八成以上。</td></tr>
+            <tr><th scope="row">C7 外观</th><td class="num">0.04 mm</td><td>看不出改动</td><td>这项也过了：盖上手背盖后外表面几乎没变。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">表注：C6 首判 2.58，修正手指端绳力臂后为 3.27，独立虚功 3.24；C9 的 0.5 mm 球接触仍算到 91.8 MPa；C11 小指断时为 1.023。<sup class="fn"><a href="#fn2" id="fnref2">2</a></sup></p>
+
+      <figure class="figure figure--plate mt-7">
+        <div class="figure-media">
+          <img src="assets/img/cases/hackberry-02-section-pin.png" width="1600" height="1100" alt="Opus 交付手部在 z 等于负 11 毫米处水平剖开，显示销被封在掌壁之间" loading="lazy">
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 05</span>
+          <div class="figcap-body">
+            <b>销长 4.5 mm，两端离掌壁只有 0.05 / 0.30 mm</b>
+            <p>沿交付 hand/ 的实际几何在 z=−11.0 mm 水平剖开（整手剖切，剖面线是树脂实体）。四周留 0.75 mm；2 mm 镊子伸不进，2.5 mm 的腔也夹不住。失效模式：传动件换不了。</p>
+          </div>
+          <span class="figcap-credit">SECTION Z=−11.0 · 单位 mm</span>
+        </figcaption>
+      </figure>
+
+      <figure class="figure figure--plate mt-7">
+        <div class="figure-media">
+          <img src="assets/img/cases/hackberry-03-fea.png" width="1600" height="1150" alt="Opus 交付的杠杆件线弹性静力分析云图（50 N 演示工况），峰值 von Mises 239.9 兆帕，最大位移 1.37 毫米" loading="lazy">
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 06</span>
+          <div class="figcap-body">
+            <b>50 N 演示载荷下，杠杆孔边到 239.9 MPa</b>
+            <p>真做一次线弹性静力（gmsh C3D4 → CalculiX 2.23）：50 N 沿 +Y 压在中间销孔壁，枢轴孔固定；von Mises 峰值 239.9 MPa、最大位移 1.37 mm。这是演示工况、非原题判据；原题判据是舵机堵转下按 0.3 mm 球量得的 264.8 MPa，上限 53.7 MPa。<sup class="fn"><a href="#fn5" id="fnref5">5</a></sup></p>
+          </div>
+          <span class="figcap-credit">FEA · DEMO LOAD · 非判分</span>
+        </figcaption>
+      </figure>
+
+      <div class="callout callout--ink">
+        <div class="callout-label">已知应改项 / A</div>
+        <p>闭环绳在断指姿势里没有张力上限，会给 C11 造出假力矩。这是判分器已登记的应改项 A，不是本次判决的依据。<sup class="fn"><a href="#fn4" id="fnref4">4</a></sup></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================== 08 VERDICT -->
+  <section class="band" id="verdict" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">08 / END</div>
+        <div>
+          <div class="section-kicker">结论</div>
+          <div class="section-title">
+            <h2>hard 成立：手是完整的，工程判断不是</h2>
+            <button class="anchor" type="button" data-anchor="verdict" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">参考解 13 / 13</div>
+      </div>
+
+      <p class="lead" data-reveal>Opus 交了完整的手、也算过受力，但算的是三指平均；真实最差组合是 3.27 倍。断绳后没有实体挡块，力矩归零；堵转时杠杆会断；导向销封死。Neon 连 poses.json 都没交，13 项只过 1 项。参考解 13 项全过。</p>
+
+      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>交付</th><th>必过</th><th>品味</th><th>判决</th></tr>
+          </thead>
+          <tbody>
+            <tr class="is-em"><th scope="row">参考解</th><td class="num">13 / 13</td><td class="num">54.2627（Taste 3.5）</td><td>通过</td></tr>
+            <tr><th scope="row">Opus（带桌面，12-06）</th><td class="num">9 / 13</td><td class="num">59.13%（旧口径）</td><td>0 分</td></tr>
+            <tr><th scope="row">Neon（工作区终态）</th><td class="num">1 / 13</td><td>—</td><td>未通过</td></tr>
+            <tr><th scope="row">Codex + gpt-6.3-astra（ENV 975，12-12）</th><td class="num">7 / 13</td><td>—</td><td>未通过</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">表注：品味两列不是同一口径——参考解 54.2627 是 Taste 3.5，Opus 59.13% 是旧 80 + 20 口径，不能横比；必过一列可以横比。</p>
+
+      <div class="grid mt-7">
+        <div class="col-7 prose">
+          <h3>这道题教会我们什么</h3>
+          <ol>
+            <li><b>算了，不等于算对工况。</b>平均份额是三个姿势的平均；题目判的是 27 组里最差的那一组。</li>
+            <li><b>冗余必须落在实体上。</b>求解器里的限位不算；0.2 mm 以内的墙、滑块或其他运动件才算。</li>
+            <li><b>可维修性是几何问题。</b>2 mm 镊子能不能伸进去、销能不能沿轴退出来，都在 STEP 里量，不在说明里写了算。</li>
+          </ol>
+        </div>
+        <div class="col-5">
+          <div class="callout mt-0">
+            <div class="callout-label">对“agent 能不能做硬件”</div>
+            <p>手画得出来，33 个零件都能读；挂在三件更基础的事上：找最差工况、把冗余做成实体、留出维修路径。这三件不是造型能力，是工程判断——正是必过项和品味项要分开量的东西。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="prose mt-6">
+        <p>所以这道题的分值不在“像不像一只手”，而在“能不能在真实受力下做出可维修、可失效的机构”。必过项量能不能用，品味项量是不是有意为之；两层都过，才说明 agent 真的走完了从需求到零件的整条链。</p>
+      </div>
+
+      <ol class="footnotes">
+        <li id="fn1"><span class="fn-no">1</span><p>案例数据与引文：<span class="mono dx-path">assets/content.json#cases.dexterous</span>（2026-12-11 快照）；题包 <span class="mono dx-path">data/hard_tasks_20261204/relay_hackberry/layer2b</span>。 <a href="#fnref1" aria-label="回到正文">↩</a></p></li>
+        <li id="fn2"><span class="fn-no">2</span><p>实测数字：<span class="mono dx-path">evidence/hb2b_opus_20261206_new_v7/delivery/report.json</span>；C6 首判 2.58、修正后 3.27 见 <span class="mono dx-path">layer2b_review2/REVIEW.md</span> 第 20 行。 <a href="#fnref2" aria-label="回到正文">↩</a></p></li>
+        <li id="fn3"><span class="fn-no">3</span><p>阈值出处：<span class="mono dx-path">checks/THRESHOLD_SOURCES.json</span> 的 S1–S6 与 constants 节；参考解结果 <span class="mono dx-path">checks/results_20261206a/ok_reference.json</span>。 <a href="#fnref3" aria-label="回到正文">↩</a></p></li>
+        <li id="fn4"><span class="fn-no">4</span><p>C11 假力矩的应改项 A 见 <span class="mono dx-path">CONFIRM.md</span> 第 35 行。C4 写“34 个零件存在手部碰撞”，盘上没有逐零件台账，不是判分器字段，只当提示。 <a href="#fnref4" aria-label="回到正文">↩</a></p></li>
+        <li id="fn5"><span class="fn-no">5</span><p>图版：图 01、05、06 由 <span class="mono dx-path">render/</span> 下的 c1_hand_split.py、c1_hand_section.py、c1_hand_fea.py 从题包 STEP 重算；图 02–04 为既有渲染，说明见 <span class="mono dx-path">assets/img/MANIFEST.md</span>。 <a href="#fnref5" aria-label="回到正文">↩</a></p></li>
+      </ol>
+
+      <nav class="pager" aria-label="翻页">
+        <a class="pager-prev" href="../cases/">
+          <span class="label">上一页 / PREV</span>
+          <span class="pager-title">← 案例库</span>
+        </a>
+        <a class="pager-next" href="case-mid.html">
+          <span class="label">下一页 / NEXT</span>
+          <span class="pager-title">Mid 案例：一扇开偏的窗口 →</span>
+        </a>
+      </nav>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">OMNIFEX</span>
+        </a>
+        <p class="footer-note">让 agent 走完硬件的整条链：查手册、选料、算参数、画板和外壳，交付能下单的工程包。</p>
+        <p class="footer-note">本页来源：assets/content.json#cases.dexterous（2026-12-11 快照）；题包 data/hard_tasks_20261204/relay_hackberry/layer2b；图版由 render/ 脚本从 STEP 重算，图内标注可回到题包复核。图片来源：assets/img/cases，本机渲染/仿真。上游 HACKberry 为 CC BY-NC-SA 4.0。</p>
+      </div>
+      <div class="footer-col">
+        <div class="label">本页</div>
+        <a href="#overview">01 封面</a>
+        <a href="#start">02 起点</a>
+        <a href="#brief">03 需求与约束</a>
+        <a href="#reference">04 参考解</a>
+        <a href="#taste">05 品味项</a>
+        <a href="#trial">06 模型试做</a>
+        <a href="#measured">07 判分读数</a>
+        <a href="#verdict">08 结论</a>
+      </div>
+      <div class="footer-col">
+        <div class="label">项目</div>
+        <a href="https://github.com/qlyylq/omnifex">GitHub</a>
+        <a href="../cases/">案例库</a>
+        <a href="../">Omnifex 主页</a>
+      </div>
+    </div>
+    <div class="footer-legal">
+      <span>Omnifex · 工程档案 · 2026.12</span>
+      <span>工具包 MIT · 数据集按各项目许可</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

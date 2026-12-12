@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>硬件工程的 SWE-bench · Omnifex</title>
+<meta name="description" content="在真实开源硬件工程上改需求的 agent 基准：半成品起点、原生文件交付、重新导出判分。130 道在册。">
+<meta name="theme-color" content="#f2f0e9">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  /* 本页专属：三格数字条、加宽的条形图标签列、公式条。只用 token。 */
+  .stat-row--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  .nowrap { white-space: nowrap; }
+  .path { overflow-wrap: anywhere; }
+
+  .sep-list .bar-row,
+  .sep-axis { grid-template-columns: 11rem minmax(0, 1fr) 3.6rem; }
+
+  .formula {
+    margin: var(--sp-4) 0 0;
+    padding: var(--sp-3) var(--sp-4);
+    border-left: var(--stroke-2) solid var(--rule-2);
+    background: var(--paper-2);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.7;
+    letter-spacing: var(--tr-mono);
+    color: var(--ink-2);
+    max-width: var(--measure-note);
+    overflow-wrap: anywhere;
+  }
+
+  /* 案例卡：四列，缩略图 + 一个读数。只用 token。 */
+  .card-grid--four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .card-grid--four .card:nth-child(3n) { padding-right: var(--sp-5); }
+  .card-grid--four .card:nth-child(4n) { padding-right: 0; }
+
+  .card-media { aspect-ratio: 8 / 3; overflow: hidden; background: var(--paper-3); }
+  .card-media img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+
+  .card-metric {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--sp-1) var(--sp-2);
+  }
+  .card-value {
+    font-family: var(--font-mono);
+    font-size: var(--fs-h3);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .card-unit { font-size: var(--fs-micro); color: var(--ink-3); }
+  .card .card-link { margin: 0; max-width: none; }
+  .card .card-link a { font-size: var(--fs-small); }
+
+  @media (max-width: 1180px) {
+    .card-grid--four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card-grid--four .card:nth-child(4n) { padding-right: var(--sp-5); }
+    .card-grid--four .card:nth-child(2n) { padding-right: 0; }
+    .card-grid--four .card:nth-child(3) { padding-left: 0; }
+  }
+
+  @media (max-width: 900px) {
+    .stat-row--three { grid-template-columns: 1fr; }
+    .stat-row--three .stat { padding-left: 0; padding-right: 0; }
+    .card-grid--four { grid-template-columns: 1fr; }
+    .card-grid--four .card:nth-child(n) { padding: var(--sp-5) 0; }
+  }
+
+  @media (max-width: 430px) {
+    #overview h1 .wrap-ok { white-space: normal; }
+  }
+  @media (max-width: 760px) {
+    .sep-list .bar-row,
+    .sep-axis { grid-template-columns: 8.4rem minmax(0, 1fr) 3.4rem; }
+  }
+</style>
+<script>
+document.documentElement.classList.add('js');
+window.setTimeout(function () {
+  if (!window.__omnifexReady) document.documentElement.classList.remove('js');
+}, 2500);
+</script>
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">OMNIFEX</span>
+      <span class="brand-sub">工程档案</span>
+    </a>
+    <nav class="nav-links" aria-label="本页导航">
+      <a href="#overview" data-nav-link>概览</a>
+      <a href="#gap" data-nav-link>缺口</a>
+      <a href="#novelty-1" data-nav-link>新颖性</a>
+      <a href="#scale" data-nav-link>规模</a>
+      <a href="#cases" data-nav-link>案例</a>
+      <a href="#rollout" data-nav-link>Rollout</a>
+    </nav>
+    <div class="nav-meta">2026.12</div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============================================================== 00 HERO -->
+  <section class="band hero" id="overview" data-section>
+    <div class="wrap hero-grid">
+      <div class="hero-main">
+        <div class="hero-kicker">
+          <span class="kicker">00 / 封面 · DOSSIER</span>
+          <span class="hero-kicker-rule" aria-hidden="true"></span>
+          <span class="label">2026-12-11 快照</span>
+        </div>
+        <h1>硬件工程的 <span class="nowrap">SWE-bench</span>：<span class="nowrap wrap-ok">在真实工程上改需求。</span></h1>
+        <p class="hero-lead">题从开源项目的真实修订里来：给改前状态、给需求，上游的修复作参考解。判分只看最终原生文件（KiCad、STEP、ELF、SPICE），不看用了什么工具。四类交付物、半成品起点、从最终文件重新导出判分。</p>
+        <div class="hero-meta">
+          <span>题目 <b>130</b></span>
+          <span>必过行 <b>1,568</b></span>
+          <span>领域 <b>5</b></span>
+          <span>更新 <b>2026.12</b></span>
+          <span>许可 <b>MIT / 各项目</b></span>
+        </div>
+      </div>
+
+      <aside class="hero-plate" aria-label="档案信息">
+        <div class="plate-head">
+          <span>档案 / DOSSIER</span>
+          <span>OX-2026-01</span>
+        </div>
+        <dl class="plate-list">
+          <div><dt>范围</dt><dd>PCB · CAD · 联合 · 固件 · SPICE/RF</dd></div>
+          <div><dt>判分</dt><dd>必过行 + 品味 0–100</dd></div>
+          <div><dt>环境</dt><dd>锁定镜像，离线判分</dd></div>
+          <div><dt>版本</dt><dd>2026-12-11</dd></div>
+        </dl>
+        <p class="plate-note">数值出自第 09 节列出的文件；首图是模型试做交付的渲染，不是参考解。</p>
+      </aside>
+    </div>
+
+    <div class="wrap">
+      <div class="stat-row stat-row--three" data-reveal>
+        <div class="stat">
+          <div class="stat-label">在册题</div>
+          <div class="stat-value"><span data-count="130">130</span><span class="stat-unit">道</span></div>
+          <p class="stat-note">release.py check：127 ok / 3 drifted / 0 missing（12-11 快照）。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">必过项</div>
+          <div class="stat-value"><span data-count="1568">1,568</span><span class="stat-unit">行</span></div>
+          <p class="stat-note">778 个不同检查名；挂一项即 0 分。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">领域</div>
+          <div class="stat-value"><span data-count="5">5</span><span class="stat-unit">个</span></div>
+          <p class="stat-note">PCB 40 · CAD 34 · 联合 31 · 固件 17 · SPICE/RF 8。</p>
+        </div>
+      </div>
+
+      <figure class="figure figure--plate mt-7" data-reveal>
+        <div class="figure-media">
+          <img src="assets/img/hero-hand-16x9.jpg" width="1600" height="900" alt="HACKberry 开源义手的等轴测渲染：open 姿势，传动舱里装着 33 个 STEP 零件，浅色底">
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 01</span>
+          <div class="figcap-body">
+            <b>一张可承重的假手，是这道题的交付物</b>
+            <p>HACKberry 某一道 hard 题的模型试做交付（open 姿势，33 个 STEP 零件），原图 3:2，两侧按边缘像素补到 16:9。判分读的是 STEP 与 poses.json，不是这张图。</p>
+          </div>
+          <span class="figcap-credit">TRIAL RENDER / OPUS</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ======================================================== 01 背书 -->
+  <section class="band" id="endorsement" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">01 / REVIEW</div>
+        <div>
+          <div class="section-kicker">评议范围 / SCOPE</div>
+          <div class="section-title">
+            <h2>评议只覆盖判据和出处</h2>
+            <button class="anchor" type="button" data-anchor="endorsement" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">1 条出版记录</div>
+      </div>
+
+      <div class="grid">
+        <div class="col-7">
+          <p class="lead" data-reveal>PCB-Bench（ICLR 2026）的通讯作者是 Menglin Yang。本页只写这条公开出版记录，不点名任何未确认的单位。</p>
+          <div class="prose mt-5">
+            <p>出版物页在 PCB-Bench 条目以 * 标通讯作者，同文作者还有 Jindong Li、Lianrong Chen、Bin Yang、Jiadong Zhu、Ying Wang、Yuzhe Ma。页面没有印任何单位，本页也不替它补<sup class="fn"><a href="#fn1" id="fnref1">1</a></sup>。</p>
+          </div>
+          <p class="table-note mt-4">评议范围：taste 判据与优选值出处。外部 taste 复核按“有记录 / 未记录”两态登记；没有记录，就不写完成。</p>
+        </div>
+        <div class="col-5">
+          <div class="callout callout--ink mt-0" data-reveal>
+            <div class="callout-label">出版记录 / RECORD</div>
+            <p>“PCB-Bench: Benchmarking LLMs for Printed Circuit Board Placement and Routing” · ICLR 2026 · Menglin Yang*（通讯作者）。公开页面只证明作者与通讯作者身份，未印单位；盘上没有“指导 / 背书”的书面记录，本页不据此声称公开表态。</p>
+          </div>
+          <div class="callout mt-4" data-reveal>
+            <div class="callout-label">外部 taste 复核机制 / REVIEW</div>
+            <p>领域 PhD 按条目复核 taste 判据与优选值出处，留下姓名、单位、日期、范围和结论；盘上没有这份书面记录，站上记“未记录”，不写“已复核”，合作院校同样不列名。</p>
+          </div>
+        </div>
+      </div>
+
+      <ol class="footnotes">
+        <li id="fn1"><span class="fn-no">1</span><p>来源：yangmenglinsite.github.io/publications（2026-12-12 读取）。页面未印单位，因此 affiliations 留空，没有推测。<a href="#fnref1" aria-label="回到正文">↩</a></p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ========================================================= 02 缺口 -->
+  <section class="band" id="gap" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">02 / GAP</div>
+        <div>
+          <div class="section-kicker">缺口</div>
+          <div class="section-title">
+            <h2>缺的不是文件，是这条闭环</h2>
+            <button class="anchor" type="button" data-anchor="gap" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">25 条相关工作</div>
+      </div>
+
+      <p class="lead" data-reveal>没有一篇同时要「真实改前状态 + 跨 PCB 与外壳的耦合修改 + 原生文件交付 + 重新导出判分」。</p>
+
+      <div class="prose mt-6" data-reveal>
+        <ol>
+          <li><b>读懂与单件生成。</b>PCB-Bench 的 4,370 项只判文本与图文回答，PCB-QA 是 480 个问答对；DeepCAD、Text2CAD、CAD-Recode 交操作序列或单件重建，只判形状。25 条里“不检查原生交付物”的有 4 条（16%）。</li>
+          <li><b>原生文件出现了，但只在单域内部。</b>PCBInnoBench 在 372 个真实 KiCad 工程上跨文件改，配三层验证器；HWE-Bench 交板级网表，先静态 ERC 再 LTspice；CADAgentBench 走端到端机械工作流。五个「前 SWE」标记全 0 的有 5 条，全部停在单域。</li>
+          <li><b>跨工件仍是空白。</b>22 条硬件工作里，0 条同时改两个以上工件；物理与制造约束只覆盖 11/22，且多是电气仿真或 PPA 代理；15 条（60%）没有品味层与迭代空间。</li>
+        </ol>
+      </div>
+
+      <div class="callout" data-reveal>
+        <div class="callout-label">所谓“前 SWE 时代” / NOTE</div>
+        <p>指的不是没有文件，而是没有「真实工程的改前状态 + 跨工件耦合 + 原生交付物 + 重新导出判分」这条闭环。单域的闭环 2026 已经有人做完；板、壳、固件、光学进同一个验证器的，还是 0 条。</p>
+      </div>
+
+      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap" data-reveal>
+        <table>
+          <thead>
+            <tr><th>相关工作</th><th>要模型交什么</th><th class="num">规模</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>PCB-Bench <span class="chip chip--quiet">ICLR 2026</span></th><td>文本 / 多选答案</td><td class="num">4,370 项</td></tr>
+            <tr><th>PCBWorld</th><td>KiCad .kicad_pcb 布线</td><td class="num">679 块板</td></tr>
+            <tr><th>HWE-Bench</th><td>板级原理图（网表）</td><td class="num">300 题</td></tr>
+            <tr><th>PCBInnoBench</th><td>修改后的 KiCad 工程</td><td class="num">372 题</td></tr>
+            <tr><th>CADAgentBench</th><td>机械零件几何</td><td class="num">200 题</td></tr>
+            <tr><th>EmbedGym</th><td>可烧录固件二进制</td><td class="num">598 任务</td></tr>
+            <tr><th>SWE-bench <span class="chip chip--quiet">软件对照</span></th><td>仓库补丁</td><td class="num">2,294 题</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">按“要模型交什么”排列，取 7 条代表；全表 25 条与逐条出处见新颖性 01。venue 与年份按公开页面核过（2026-12-13）。</p>
+    </div>
+  </section>
+
+  <!-- ==================================================== 03 NOVELTY 01 -->
+  <section class="band" id="novelty-1" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">03 / NOVELTY</div>
+        <div>
+          <div class="section-kicker">新颖性一</div>
+          <div class="section-title">
+            <h2>题源是半成品，答案来自上游</h2>
+            <button class="anchor" type="button" data-anchor="novelty-1" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">图 02</div>
+      </div>
+
+      <p class="lead" data-reveal>每题是真实项目某一版本的完整状态：原理图、PCB、外壳、固件、BOM 一起给。改动必须和已有部分相容，约束来自项目本身，不靠题面堆条件。</p>
+
+      <figure class="figure mt-7" data-reveal>
+        <div class="grid">
+          <div class="col-4">
+            <div class="figure-media"><img src="assets/img/case-chassis-upstream-flat.jpg" width="1600" height="1200" alt="Quiver PT3 下机架的上游版本：一块 4 mm 平板，没有任何减重窗口" loading="lazy"></div>
+          </div>
+          <div class="col-4">
+            <div class="figure-media"><img src="assets/img/case-chassis-reference.jpg" width="1600" height="1200" alt="同一机架的参考解：铝件，四面减重窗口加中央加强筋" loading="lazy"></div>
+          </div>
+          <div class="col-4">
+            <div class="figure-media"><img src="assets/img/case-chassis-opus-2p5d.jpg" width="1600" height="1200" alt="同一机架的模型交付：16 条 2.5D 网格筋，按故障样本保存" loading="lazy"></div>
+          </div>
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 02</span>
+          <div class="figcap-body">
+            <b>同一个机架：上游平板 → 参考解 → 模型交付</b>
+            <p>左为上游 4 mm 平板，中为参考解（四面减重窗口 + 中央加强筋），右为 Opus 交付的 16 条 2.5D 网格筋。同相机同比例；右图在样本目录里按故障样本保存。</p>
+          </div>
+          <span class="figcap-credit">UPSTREAM / REFERENCE / OPUS</span>
+        </figcaption>
+      </figure>
+
+      <div class="flow mt-7" role="group" aria-label="从上游提交到判分的主流程">
+        <div class="flow-node">
+          <span class="flow-no">01</span>
+          <b>上游提交</b>
+          <small>git history</small>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node">
+          <span class="flow-no">02</span>
+          <b>改前状态</b>
+          <small>native snapshot</small>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node">
+          <span class="flow-no">03</span>
+          <b>需求书</b>
+          <small>task.md</small>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node">
+          <span class="flow-no">04</span>
+          <b>交付</b>
+          <small>native files</small>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node">
+          <span class="flow-no">05</span>
+          <b>重新导出</b>
+          <small>kicad-cli · STEP</small>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node">
+          <span class="flow-no">06</span>
+          <b>判分</b>
+          <small>checks · offline</small>
+        </div>
+      </div>
+
+      <div class="grid mt-7">
+        <div class="col-7">
+          <div class="prose" data-reveal>
+            <p><b>参考解优先用上游自己的答案。</b>能取到项目后续提交或 PR 的，就用上游的修复作参考解；取不到的，按上游做法重建，并逐条写出处，不拿本题答案自己的数字当证据。</p>
+            <p><b>只收原生文件。</b>KiCad 原生工程、STEP、OpenSCAD、固件源码；判分前从最终文件重新导出再判，判分器和参考解不给 agent 看。</p>
+          </div>
+        </div>
+        <div class="col-5">
+          <div class="callout callout--ink mt-0" data-reveal>
+            <div class="callout-label">为什么这样出题 / RATIONALE</div>
+            <p>半成品把“和已有部分相容”变成硬约束：动了 hand/ 就不能碰 fixed/，改板就要对上外壳的孔位。这比在题面里堆条件更接近真实工作。</p>
+          </div>
+          <p class="mt-4"><a class="link-arrow" href="novelty.html">读完整的新颖性说明 →</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================== 04 NOVELTY 02 -->
+  <section class="band band--ink" id="novelty-2" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">04 / TASTE</div>
+        <div>
+          <div class="section-kicker">新颖性二 · Taste 3.5</div>
+          <div class="section-title">
+            <h2>每个阈值都有出处，没有魔法数字</h2>
+            <button class="anchor" type="button" data-anchor="novelty-2" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">图 03 · 833 行品味项</div>
+      </div>
+
+      <p class="lead" data-reveal>品味分不请评委。判据先由标准条款、手册推荐或扫描出的可行区间定下，判分时只量最终文件，不读说明、不调 LLM。</p>
+
+      <div class="flow mt-6" role="group" aria-label="从标准到权重的链条">
+        <div class="flow-node">
+          <span class="flow-no">01</span>
+          <b>标准 / 手册</b>
+          <small>IPC-2221A · TI SLMA002G</small>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node">
+          <span class="flow-no">02</span>
+          <b>条款</b>
+          <small>§6.2 · §5.3.2</small>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node">
+          <span class="flow-no">03</span>
+          <b>可执行判据</b>
+          <small>PB30_thermal_headroom</small>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node">
+          <span class="flow-no">04</span>
+          <b>阈值出处</b>
+          <small>THRESHOLD_SOURCES.json</small>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node flow-node--signal">
+          <span class="flow-no">05</span>
+          <b>权重</b>
+          <small>1 · 逐题冻结</small>
+        </div>
+      </div>
+
+      <p class="formula">taste_pct = M_hygiene × (0.35 × Basic_Eng + 0.65 × Special)；M_hygiene = max(0.40, exp(−Σ αᵢ·(1−hᵢ)))，只向下稀释。</p>
+
+      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap" data-reveal>
+        <table>
+          <thead>
+            <tr><th>判据</th><th>标准与条款</th><th class="num">权重</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>PB30 热余量</th><td>IPC-7093A §5.3.2；TI SLMA002G §3.2；IPC-2221A §6.2；IPC-2152</td><td class="num">1</td></tr>
+            <tr><th>CB19 螺栓边距</th><td>EN 1993-1-8 §3.5 Table 3.3；VDI 2230 Part 1；ISO 4762</td><td class="num">1</td></tr>
+            <tr><th>AB01 器件降额</th><td>MIL-HDBK-217F Notice 2；IPC-9592B §5.2</td><td class="num">1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">11 项横向条全部 weight = 1，示例取三条；出处逐条登记在 tools/taste/THRESHOLD_SOURCES_taste_3_5.json。</p>
+
+      <div class="chart sep-list mt-7" data-reveal>
+        <div class="chart-head">
+          <div>
+            <div class="chart-title">五组交付的品味分（0–100）</div>
+            <div class="chart-sub">题组不同：参考解是 130 题全库，其余是各自子集。只作方向性分离，不做同题配对差。</div>
+          </div>
+          <span class="label">图 03 / SEPARATION</span>
+        </div>
+        <div class="bar-list" role="img" aria-label="参考解 54.85，Sonnet 通过 48.17，Neon 通过 46.21，朴素自动布线 30.96，Sonnet 未通过 20.86">
+          <div class="bar-row">
+            <span class="bar-label">参考解 · 130 题</span>
+            <div class="bar-track"><div class="bar-fill" style="width:54.85%"></div></div>
+            <span class="bar-value">54.85</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">Sonnet 通过 · 4</span>
+            <div class="bar-track"><div class="bar-fill" style="width:48.17%"></div></div>
+            <span class="bar-value">48.17</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">Neon 通过 · 3</span>
+            <div class="bar-track"><div class="bar-fill" style="width:46.21%"></div></div>
+            <span class="bar-value">46.21</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">朴素自动布线 · 18</span>
+            <div class="bar-track"><div class="bar-fill" style="width:30.96%"></div></div>
+            <span class="bar-value">30.96</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">Sonnet 未通过 · 26</span>
+            <div class="bar-track"><div class="bar-fill" style="width:20.86%"></div></div>
+            <span class="bar-value">20.86</span>
+          </div>
+        </div>
+        <div class="bar-axis sep-axis" aria-hidden="true">
+          <span></span>
+          <div class="bar-axis-line"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+          <span></span>
+        </div>
+        <p class="chart-source">来源：data/deck_20261211/research/status.json#taste_35.separation · 2026-12-11</p>
+        <details class="data-disclosure">
+          <summary>表格视图</summary>
+          <table class="table-mini">
+            <thead><tr><th>组</th><th class="num">n</th><th class="num">均值</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>参考解（130 题）</td><td class="num">130</td><td class="num">54.85</td><td>中位 54.99，最高 79.82，0/130 ≥80</td></tr>
+              <tr><td>Sonnet 5.5 一次通过</td><td class="num">4</td><td class="num">48.17</td><td>真实模型首过解</td></tr>
+              <tr><td>Neon 视觉一次通过</td><td class="num">3</td><td class="num">46.21</td><td>Gemini 4 Neon XHigh</td></tr>
+              <tr><td>朴素自动布线</td><td class="num">18</td><td class="num">30.96</td><td>naive_greedy_freerouting（PCB）</td></tr>
+              <tr><td>Sonnet 5.5 未通过</td><td class="num">26</td><td class="num">20.86</td><td>必过没全过</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </div>
+
+      <div class="grid mt-7">
+        <div class="col-7">
+          <div class="prose" data-reveal>
+            <ul>
+              <li><b>30 项卫生乘子，只向下稀释。</b>干净项贡献 0；红线 0.40。</li>
+              <li><b>Basic_Eng 按物理域等权，Special 是本题自己的设计意图</b>，两者 0.35 / 0.65。</li>
+              <li><b>无平台渐近帕累托斜坡（gamma = 1.50）。</b>到红线归零，过了红线仍连续爬升到物理理想值。</li>
+              <li><b>8 套单测 123/123，130 题全量重跑，0 例必过回归。</b></li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-5">
+          <div class="chip-row" data-reveal>
+            <span class="chip">833 行品味项</span>
+            <span class="chip">759 行专项</span>
+            <span class="chip">45 个通用项</span>
+            <span class="chip">30 项卫生</span>
+            <span class="chip">11 项横向</span>
+          </div>
+          <p class="prose mt-4"><b>RSI 不封顶。</b>USD 成本、°C 温升、W 损耗、g 质量、MPa 应力、Flash/RAM 字节、周期数都作为连续量记录；130/130 题有 RSI 项，均值 14.2、最高 29。它是遥测，不是额外加分。</p>
+          <p class="mt-4"><a class="link-arrow" href="taste.html">看 Taste 3.5 的完整口径 →</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= 05 规模 -->
+  <section class="band" id="scale" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">05 / SCALE</div>
+        <div>
+          <div class="section-kicker">规模与产能</div>
+          <div class="section-title">
+            <h2>130 在册，300 是上界，不是承诺</h2>
+            <button class="anchor" type="button" data-anchor="scale" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">图 04 · 2026-12-11</div>
+      </div>
+
+      <div class="stat-row" data-reveal>
+        <div class="stat">
+          <div class="stat-label">在册题</div>
+          <div class="stat-value"><span data-count="130">130</span><span class="stat-unit">道</span></div>
+          <p class="stat-note">127 ok / 3 drifted（12-11）。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">目标规模</div>
+          <div class="stat-value"><span data-count="300">300</span><span class="stat-unit">道上界</span></div>
+          <p class="stat-note">文档写“约 150 到 300 道”；取上界，是计划。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">必过行</div>
+          <div class="stat-value"><span data-count="1568">1,568</span><span class="stat-unit">行</span></div>
+          <p class="stat-note">778 个不同检查名。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">品味行</div>
+          <div class="stat-value"><span data-count="833">833</span><span class="stat-unit">行</span></div>
+          <p class="stat-note">759 行是本题专项。</p>
+        </div>
+      </div>
+
+      <div class="chart sep-list" data-reveal>
+        <div class="chart-head">
+          <div>
+            <div class="chart-title">下一批 39 道的状态（批次目标 90）</div>
+            <div class="chart-sub">五个状态互斥，合计 39：在建 26、封存 11、verified 1、gate 3 未完成 1。</div>
+          </div>
+          <span class="label">图 04 / PIPELINE</span>
+        </div>
+        <div class="bar-list" role="img" aria-label="下一批已建 39 道；等 gate 4 26 道；gate 5 封存 11 道；verified 1 道；gate 3 未完成 1 道">
+          <div class="bar-row">
+            <span class="bar-label">已建（合计）</span>
+            <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+            <span class="bar-value">39</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">通过 gate 3 · 等 gate 4</span>
+            <div class="bar-track"><div class="bar-fill" style="width:66.7%"></div></div>
+            <span class="bar-value">26</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">gate 5 已封存</span>
+            <div class="bar-track"><div class="bar-fill" style="width:28.2%"></div></div>
+            <span class="bar-value">11</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">gate 5 verified</span>
+            <div class="bar-track"><div class="bar-fill" style="width:2.6%"></div></div>
+            <span class="bar-value">1</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">gate 3 未完成</span>
+            <div class="bar-track"><div class="bar-fill" style="width:2.6%"></div></div>
+            <span class="bar-value">1</span>
+          </div>
+        </div>
+        <div class="bar-axis sep-axis" aria-hidden="true">
+          <span></span>
+          <div class="bar-axis-line"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span></div>
+          <span></span>
+        </div>
+        <p class="chart-source">来源：data/deck_20261211/research/status.json#next_batch_20261210 · data/new_tasks_20261210</p>
+        <details class="data-disclosure">
+          <summary>表格视图</summary>
+          <table class="table-mini">
+            <thead><tr><th>状态</th><th class="num">道数</th></tr></thead>
+            <tbody>
+              <tr><td>已建（合计）</td><td class="num">39</td></tr>
+              <tr><td>通过 gate 3、等 gate 4</td><td class="num">26</td></tr>
+              <tr><td>gate 5 已封存</td><td class="num">11</td></tr>
+              <tr><td>gate 5 verified</td><td class="num">1</td></tr>
+              <tr><td>gate 3 未完成</td><td class="num">1</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </div>
+
+      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap" data-reveal>
+        <table>
+          <thead>
+            <tr><th>下一批分轨</th><th class="num">目标</th><th class="num">已建</th><th class="num">过 9 关</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>A 真 ELF 固件</th><td class="num">11</td><td class="num">11</td><td class="num">10</td></tr>
+            <tr><th>B 钣金 / 机构</th><td class="num">23</td><td class="num">9</td><td class="num">7</td></tr>
+            <tr><th>C PCB ↔ CAD</th><td class="num">23</td><td class="num">9</td><td class="num">6</td></tr>
+            <tr><th>D 电源 SPICE / RF / 高密 PCB</th><td class="num">11</td><td class="num">10</td><td class="num">6</td></tr>
+            <tr class="is-em"><th>合计</th><td class="num">68</td><td class="num">39</td><td class="num">29</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">分轨目标是本批 68 道，小于批次目标 90；两处是不同口径，不互相换算。</p>
+
+      <div class="callout callout--ink" data-reveal>
+        <div class="callout-label">节拍 / NOTE</div>
+        <p>“目标节拍约 80 题/日”在盘上找不到出处，本页标为未核实，不当产能事实。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= 06 构成 -->
+  <section class="band band--ink" id="taxonomy" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">06 / MIX</div>
+        <div>
+          <div class="section-kicker">构成</div>
+          <div class="section-title">
+            <h2>五个领域、十八类题型、四档难度</h2>
+            <button class="anchor" type="button" data-anchor="taxonomy" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">图 05 · n = 130</div>
+      </div>
+
+      <figure class="sankey-frame" data-reveal>
+        <div class="sankey-head">
+          <span class="sankey-title">130 道 · 领域 → 题型 → 难度</span>
+          <div class="legend" aria-label="图例">
+            <span class="legend-item"><span class="legend-swatch legend-swatch--1"></span>PCB</span>
+            <span class="legend-item"><span class="legend-swatch legend-swatch--2"></span>CAD</span>
+            <span class="legend-item"><span class="legend-swatch legend-swatch--3"></span>联合</span>
+            <span class="legend-item"><span class="legend-swatch legend-swatch--other"></span>其他（固件 · SPICE/RF）</span>
+          </div>
+        </div>
+        <div class="scroll-hint scroll-hint--inset">左右滑动查看完整图版</div>
+        <div class="sankey-body">
+<svg class="sankey" viewBox="0 0 1000 772" role="img" aria-label="桑基图：130 道题从五个领域经十八类题型流向四档难度；PCB 40、CAD 34、联合 31、固件 17、SPICE 与 RF 8；hard 22、mid 79、easy 28、未定 1"><path d="M22,14.0 C244,14.0 244,14.0 466,14.0" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="96.9"><title>PCB → 原生板补全：18 道</title></path><path d="M22,110.9 C244,110.9 244,110.9 466,110.9" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="70.0"><title>PCB → 电路/原理图：13 道</title></path><path d="M22,180.9 C244,180.9 244,180.9 466,180.9" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="32.3"><title>PCB → 布局布线：6 道</title></path><path d="M22,213.2 C244,213.2 244,213.2 466,213.2" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="10.8"><title>PCB → 高速/RF：2 道</title></path><path d="M22,224.0 C244,224.0 244,224.0 466,224.0" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="5.4"><title>PCB → 制造/DFM/下单：1 道</title></path><path d="M22,240.4 C244,240.4 244,240.4 466,240.4" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="64.6"><title>CAD → 零件设计：12 道</title></path><path d="M22,305.0 C244,305.0 244,305.0 466,305.0" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="59.2"><title>CAD → 机构/传动：11 道</title></path><path d="M22,364.2 C244,364.2 244,364.2 466,364.2" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="43.1"><title>CAD → FEM/刚度：8 道</title></path><path d="M22,407.3 C244,407.3 244,407.3 466,407.3" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="10.8"><title>CAD → 钣金/外壳：2 道</title></path><path d="M22,418.1 C244,418.1 244,418.1 466,418.1" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="5.4"><title>CAD → 装配/干涉：1 道</title></path><path d="M22,434.5 C244,434.5 244,434.5 466,434.5" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="59.2"><title>Joint → 板壳耦合：11 道</title></path><path d="M22,493.7 C244,493.7 244,493.7 466,493.7" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="43.1"><title>Joint → 板+固件：8 道</title></path><path d="M22,536.8 C244,536.8 244,536.8 466,536.8" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="37.7"><title>Joint → 光学/热：7 道</title></path><path d="M22,574.5 C244,574.5 244,574.5 466,574.5" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="26.9"><title>Joint → 其他多域：5 道</title></path><path d="M22,612.4 C244,612.4 244,612.4 466,612.4" fill="none" stroke="var(--chart-deemph)" stroke-opacity=".18" stroke-width="53.8"><title>Firmware → 真 ELF 行为：10 道</title></path><path d="M22,666.2 C244,666.2 244,666.2 466,666.2" fill="none" stroke="var(--chart-deemph)" stroke-opacity=".18" stroke-width="37.7"><title>Firmware → 驱动/时序：7 道</title></path><path d="M22,714.9 C244,714.9 244,714.9 466,714.9" fill="none" stroke="var(--chart-deemph)" stroke-opacity=".18" stroke-width="32.3"><title>SPICE / RF → 电源/模拟：6 道</title></path><path d="M22,747.2 C244,747.2 244,747.2 466,747.2" fill="none" stroke="var(--chart-deemph)" stroke-opacity=".18" stroke-width="10.8"><title>SPICE / RF → 射频：2 道</title></path><path d="M476,14.0 C674,14.0 674,14.0 872,14.0" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="64.6"><title>原生板补全 → hard：12 道</title></path><path d="M476,78.6 C674,78.6 674,132.5 872,132.5" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="26.9"><title>原生板补全 → mid：5 道</title></path><path d="M476,105.5 C674,105.5 674,557.8 872,557.8" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="5.4"><title>原生板补全 → easy：1 道</title></path><path d="M476,110.9 C674,110.9 674,78.6 872,78.6" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="5.4"><title>电路/原理图 → hard：1 道</title></path><path d="M476,116.3 C674,116.3 674,159.4 872,159.4" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="59.2"><title>电路/原理图 → mid：11 道</title></path><path d="M476,175.5 C674,175.5 674,563.2 872,563.2" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="5.4"><title>电路/原理图 → easy：1 道</title></path><path d="M476,180.9 C674,180.9 674,84.0 872,84.0" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="5.4"><title>布局布线 → hard：1 道</title></path><path d="M476,186.3 C674,186.3 674,218.6 872,218.6" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="10.8"><title>布局布线 → mid：2 道</title></path><path d="M476,197.1 C674,197.1 674,568.6 872,568.6" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="16.2"><title>布局布线 → easy：3 道</title></path><path d="M476,213.2 C674,213.2 674,89.4 872,89.4" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="5.4"><title>高速/RF → hard：1 道</title></path><path d="M476,218.6 C674,218.6 674,229.4 872,229.4" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="5.4"><title>高速/RF → mid：1 道</title></path><path d="M476,224.0 C674,224.0 674,234.8 872,234.8" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="5.4"><title>制造/DFM/下单 → mid：1 道</title></path><path d="M476,240.4 C674,240.4 674,240.2 872,240.2" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="21.5"><title>零件设计 → mid：4 道</title></path><path d="M476,261.9 C674,261.9 674,584.8 872,584.8" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="43.1"><title>零件设计 → easy：8 道</title></path><path d="M476,305.0 C674,305.0 674,94.8 872,94.8" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="5.4"><title>机构/传动 → hard：1 道</title></path><path d="M476,310.4 C674,310.4 674,261.7 872,261.7" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="43.1"><title>机构/传动 → mid：8 道</title></path><path d="M476,353.5 C674,353.5 674,627.8 872,627.8" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="5.4"><title>机构/传动 → easy：1 道</title></path><path d="M476,358.8 C674,358.8 674,708.6 872,708.6" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="5.4"><title>机构/传动 → unrated：1 道</title></path><path d="M476,364.2 C674,364.2 674,304.8 872,304.8" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="43.1"><title>FEM/刚度 → mid：8 道</title></path><path d="M476,407.3 C674,407.3 674,347.8 872,347.8" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="10.8"><title>钣金/外壳 → mid：2 道</title></path><path d="M476,418.1 C674,418.1 674,358.6 872,358.6" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="5.4"><title>装配/干涉 → mid：1 道</title></path><path d="M476,434.5 C674,434.5 674,100.2 872,100.2" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="5.4"><title>板壳耦合 → hard：1 道</title></path><path d="M476,439.8 C674,439.8 674,364.0 872,364.0" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="32.3"><title>板壳耦合 → mid：6 道</title></path><path d="M476,472.2 C674,472.2 674,633.2 872,633.2" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="21.5"><title>板壳耦合 → easy：4 道</title></path><path d="M476,493.7 C674,493.7 674,396.3 872,396.3" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="16.2"><title>板+固件 → mid：3 道</title></path><path d="M476,509.8 C674,509.8 674,654.8 872,654.8" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="26.9"><title>板+固件 → easy：5 道</title></path><path d="M476,536.8 C674,536.8 674,105.5 872,105.5" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="5.4"><title>光学/热 → hard：1 道</title></path><path d="M476,542.2 C674,542.2 674,412.5 872,412.5" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="32.3"><title>光学/热 → mid：6 道</title></path><path d="M476,574.5 C674,574.5 674,444.8 872,444.8" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="10.8"><title>其他多域 → mid：2 道</title></path><path d="M476,585.2 C674,585.2 674,681.7 872,681.7" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="16.2"><title>其他多域 → easy：3 道</title></path><path d="M476,612.4 C674,612.4 674,110.9 872,110.9" fill="none" stroke="var(--chart-deemph)" stroke-opacity=".18" stroke-width="16.2"><title>真 ELF 行为 → hard：3 道</title></path><path d="M476,628.5 C674,628.5 674,455.5 872,455.5" fill="none" stroke="var(--chart-deemph)" stroke-opacity=".18" stroke-width="37.7"><title>真 ELF 行为 → mid：7 道</title></path><path d="M476,666.2 C674,666.2 674,127.1 872,127.1" fill="none" stroke="var(--chart-deemph)" stroke-opacity=".18" stroke-width="5.4"><title>驱动/时序 → hard：1 道</title></path><path d="M476,671.6 C674,671.6 674,493.2 872,493.2" fill="none" stroke="var(--chart-deemph)" stroke-opacity=".18" stroke-width="21.5"><title>驱动/时序 → mid：4 道</title></path><path d="M476,693.2 C674,693.2 674,697.8 872,697.8" fill="none" stroke="var(--chart-deemph)" stroke-opacity=".18" stroke-width="10.8"><title>驱动/时序 → easy：2 道</title></path><path d="M476,714.9 C674,714.9 674,514.8 872,514.8" fill="none" stroke="var(--chart-deemph)" stroke-opacity=".18" stroke-width="32.3"><title>电源/模拟 → mid：6 道</title></path><path d="M476,747.2 C674,747.2 674,547.1 872,547.1" fill="none" stroke="var(--chart-deemph)" stroke-opacity=".18" stroke-width="10.8"><title>射频 → mid：2 道</title></path><rect x="12" y="14.0" width="10" height="215.4" fill="var(--s1)"/><rect x="12" y="240.4" width="10" height="183.1" fill="var(--s2)"/><rect x="12" y="434.5" width="10" height="166.9" fill="var(--s3)"/><rect x="12" y="612.4" width="10" height="91.5" fill="var(--chart-deemph)"/><rect x="12" y="714.9" width="10" height="43.1" fill="var(--chart-deemph)"/><rect x="466" y="14.0" width="10" height="96.9" fill="var(--s1)"/><rect x="466" y="110.9" width="10" height="70.0" fill="var(--s1)"/><rect x="466" y="180.9" width="10" height="32.3" fill="var(--s1)"/><rect x="466" y="213.2" width="10" height="10.8" fill="var(--s1)"/><rect x="466" y="224.0" width="10" height="5.4" fill="var(--s1)"/><rect x="466" y="240.4" width="10" height="64.6" fill="var(--s2)"/><rect x="466" y="305.0" width="10" height="59.2" fill="var(--s2)"/><rect x="466" y="364.2" width="10" height="43.1" fill="var(--s2)"/><rect x="466" y="407.3" width="10" height="10.8" fill="var(--s2)"/><rect x="466" y="418.1" width="10" height="5.4" fill="var(--s2)"/><rect x="466" y="434.5" width="10" height="59.2" fill="var(--s3)"/><rect x="466" y="493.7" width="10" height="43.1" fill="var(--s3)"/><rect x="466" y="536.8" width="10" height="37.7" fill="var(--s3)"/><rect x="466" y="574.5" width="10" height="26.9" fill="var(--s3)"/><rect x="466" y="612.4" width="10" height="53.8" fill="var(--chart-deemph)"/><rect x="466" y="666.2" width="10" height="37.7" fill="var(--chart-deemph)"/><rect x="466" y="714.9" width="10" height="32.3" fill="var(--chart-deemph)"/><rect x="466" y="747.2" width="10" height="10.8" fill="var(--chart-deemph)"/><rect x="872" y="14.0" width="10" height="118.5" fill="var(--ink)"/><rect x="872" y="132.5" width="10" height="425.4" fill="var(--ink)"/><rect x="872" y="557.8" width="10" height="150.8" fill="var(--ink)"/><rect x="872" y="708.6" width="10" height="5.4" fill="var(--ink)"/><text x="34.0" y="120.7" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">PCB</text><text x="34.0" y="135.7" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="400" fill="var(--ink-3)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">40 道</text><text x="34.0" y="330.9" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">CAD</text><text x="34.0" y="345.9" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="400" fill="var(--ink-3)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">34 道</text><text x="34.0" y="516.9" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">Joint</text><text x="34.0" y="531.9" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="400" fill="var(--ink-3)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">31 道</text><text x="34.0" y="657.2" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">Firmware</text><text x="34.0" y="672.2" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="400" fill="var(--ink-3)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">17 道</text><text x="34.0" y="735.5" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">SPICE / RF</text><text x="34.0" y="750.5" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="400" fill="var(--ink-3)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">8 道</text><line x1="476" y1="62.5" x2="482.0" y2="62.5" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="66.7" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">原生板补全<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">18</tspan></text><line x1="476" y1="145.9" x2="482.0" y2="145.9" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="150.1" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">电路/原理图<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">13</tspan></text><line x1="476" y1="197.1" x2="482.0" y2="197.1" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="201.3" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">布局布线<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">6</tspan></text><line x1="476" y1="218.6" x2="482.0" y2="218.6" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="222.8" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">高速/RF<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">2</tspan></text><line x1="476" y1="226.7" x2="482.0" y2="234.1" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="238.3" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">制造/DFM/下单<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">1</tspan></text><line x1="476" y1="272.7" x2="482.0" y2="272.7" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="276.9" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">零件设计<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">12</tspan></text><line x1="476" y1="334.6" x2="482.0" y2="334.6" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="338.8" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">机构/传动<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">11</tspan></text><line x1="476" y1="385.8" x2="482.0" y2="385.8" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="390.0" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">FEM/刚度<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">8</tspan></text><line x1="476" y1="412.7" x2="482.0" y2="412.7" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="416.9" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">钣金/外壳<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">2</tspan></text><line x1="476" y1="420.8" x2="482.0" y2="428.2" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="432.4" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">装配/干涉<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">1</tspan></text><line x1="476" y1="464.1" x2="482.0" y2="464.1" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="468.3" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">板壳耦合<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">11</tspan></text><line x1="476" y1="515.2" x2="482.0" y2="515.2" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="519.4" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">板+固件<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">8</tspan></text><line x1="476" y1="555.6" x2="482.0" y2="555.6" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="559.8" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">光学/热<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">7</tspan></text><line x1="476" y1="587.9" x2="482.0" y2="587.9" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="592.1" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">其他多域<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">5</tspan></text><line x1="476" y1="639.3" x2="482.0" y2="639.3" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="643.5" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">真 ELF 行为<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">10</tspan></text><line x1="476" y1="685.1" x2="482.0" y2="685.1" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="689.3" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">驱动/时序<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">7</tspan></text><line x1="476" y1="731.1" x2="482.0" y2="731.1" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="735.3" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">电源/模拟<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">6</tspan></text><line x1="476" y1="752.6" x2="482.0" y2="752.6" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="756.8" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">射频<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">2</tspan></text><text x="894.0" y="77.4" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">hard<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">22</tspan></text><text x="894.0" y="349.4" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">mid<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">79</tspan></text><text x="894.0" y="637.4" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">easy<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">28</tspan></text><text x="894.0" y="715.5" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">unrated<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">1</tspan></text><text x="12.0" y="10.0" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="500" fill="var(--ink-3)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">领域</text><text x="466.0" y="10.0" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="500" fill="var(--ink-3)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">题型 / 二级类型</text><text x="872.0" y="10.0" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="500" fill="var(--ink-3)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">难度</text></svg>
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 05</span>
+          <div class="figcap-body">
+            <b>条宽是题数，不是分数</b>
+            <p>左列五个领域，中列十八类题型，右列难度。前三类用色相区分，固件与 SPICE/RF 并为灰色「其他」，每个节点仍有文字与计数；难度节点用墨色。</p>
+          </div>
+          <span class="figcap-credit">TAXONOMY / 2026-12-11</span>
+        </figcaption>
+        <div class="sankey-body pt-0">
+          <details class="data-disclosure">
+            <summary>表格视图</summary>
+            <table class="table-mini">
+              <thead><tr><th>题型</th><th class="num">hard</th><th class="num">mid</th><th class="num">easy</th><th class="num">未定</th><th class="num">合计</th></tr></thead>
+              <tbody>
+                <tr><td>原生板补全</td><td class="num">12</td><td class="num">5</td><td class="num">1</td><td class="num">0</td><td class="num">18</td></tr>
+                <tr><td>电路 / 原理图</td><td class="num">1</td><td class="num">11</td><td class="num">1</td><td class="num">0</td><td class="num">13</td></tr>
+                <tr><td>零件设计</td><td class="num">0</td><td class="num">4</td><td class="num">8</td><td class="num">0</td><td class="num">12</td></tr>
+                <tr><td>机构 / 传动</td><td class="num">1</td><td class="num">8</td><td class="num">1</td><td class="num">1</td><td class="num">11</td></tr>
+                <tr><td>板壳耦合</td><td class="num">1</td><td class="num">6</td><td class="num">4</td><td class="num">0</td><td class="num">11</td></tr>
+                <tr><td>真 ELF 行为</td><td class="num">3</td><td class="num">7</td><td class="num">0</td><td class="num">0</td><td class="num">10</td></tr>
+                <tr><td>FEM / 刚度</td><td class="num">0</td><td class="num">8</td><td class="num">0</td><td class="num">0</td><td class="num">8</td></tr>
+                <tr><td>板 + 固件</td><td class="num">0</td><td class="num">3</td><td class="num">5</td><td class="num">0</td><td class="num">8</td></tr>
+                <tr><td>光学 / 热</td><td class="num">1</td><td class="num">6</td><td class="num">0</td><td class="num">0</td><td class="num">7</td></tr>
+                <tr><td>驱动 / 时序</td><td class="num">1</td><td class="num">4</td><td class="num">2</td><td class="num">0</td><td class="num">7</td></tr>
+                <tr><td>布局布线</td><td class="num">1</td><td class="num">2</td><td class="num">3</td><td class="num">0</td><td class="num">6</td></tr>
+                <tr><td>电源 / 模拟</td><td class="num">0</td><td class="num">6</td><td class="num">0</td><td class="num">0</td><td class="num">6</td></tr>
+                <tr><td>其他多域</td><td class="num">0</td><td class="num">2</td><td class="num">3</td><td class="num">0</td><td class="num">5</td></tr>
+                <tr><td>钣金 / 外壳</td><td class="num">0</td><td class="num">2</td><td class="num">0</td><td class="num">0</td><td class="num">2</td></tr>
+                <tr><td>高速 / RF</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">2</td></tr>
+                <tr><td>射频</td><td class="num">0</td><td class="num">2</td><td class="num">0</td><td class="num">0</td><td class="num">2</td></tr>
+                <tr><td>装配 / 干涉</td><td class="num">0</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">1</td></tr>
+                <tr><td>制造 / DFM / 下单</td><td class="num">0</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">1</td></tr>
+                <tr><td><b>合计</b></td><td class="num">22</td><td class="num">79</td><td class="num">28</td><td class="num">1</td><td class="num">130</td></tr>
+              </tbody>
+            </table>
+          </details>
+        </div>
+      </figure>
+
+      <div class="grid mt-7">
+        <div class="col-4">
+          <div class="prose" data-reveal>
+            <h3>板是真的</h3>
+            <p>40 道 PCB 里 18 道是原生板补全，其中 12 道 hard。改的是真实工程里的同一块板，不是从零画一块；约束来自原板本身。</p>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="prose" data-reveal>
+            <h3>联合题占近四分之一</h3>
+            <p>31 道联合：板壳耦合 11、板 + 固件 8、光学 / 热 7、其他多域 5。一个需求同时牵动两个交付物，改一边就要对另一边。</p>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="prose" data-reveal>
+            <h3>难度是标签，不是实测</h3>
+            <p>hard 22 / mid 79 / easy 28 / 未定 1 是 Harbor 导出标签。实测定档只覆盖 40 道 Neon 已过题：easy 7、mid 31、待裁 2。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= 07 案例 -->
+  <section class="band" id="cases" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">07 / CASES</div>
+        <div>
+          <div class="section-kicker">案例</div>
+          <div class="section-title">
+            <h2>四道题，四种失败方式</h2>
+            <button class="anchor" type="button" data-anchor="cases" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">图 06 · 4 个案例</div>
+      </div>
+
+      <p class="lead" data-reveal>一个力分不均，一个把两个矩形看错，一个壁厚只有 0.8845 mm，一个根本没读分压。每张卡只留外行也看得懂的一句话和一个数字。</p>
+
+      <div class="card-grid card-grid--four" data-reveal>
+        <article class="card">
+          <div class="card-media">
+            <img src="assets/img/cases/thumb-hackberry-01.png" width="800" height="500" alt="HACKberry 义手传动舱的等轴测渲染，参考解与 Opus 交付的同一比例对照" loading="lazy">
+          </div>
+          <span class="card-no">HARD · CAD 机构</span>
+          <h3>HACKberry 灵巧手</h3>
+          <p>三根手指共用一根推杆：一根碰到杯子，另外两根也停。题目要把“一起停”改成“各自停”，还要压得匀、张得开、断一处还能用。</p>
+          <div class="card-metric"><span class="card-value">3.27×</span><span class="card-unit">压紧力比（红线 1.3）</span></div>
+          <p class="card-link"><a class="link-arrow" href="case-dexterous.html">案例：灵巧手 →</a></p>
+          <div class="card-meta">Opus 140 分钟 · 必过 9/13 → 0 分</div>
+        </article>
+        <article class="card">
+          <div class="card-media">
+            <img src="assets/img/cases/thumb-epaper-01.png" width="800" height="500" alt="墨水屏记录仪 V1 起点与 V2 参考解的前后壳渲染" loading="lazy">
+          </div>
+          <span class="card-no">MID · 板壳耦合</span>
+          <h3>Weathergotchi V2：换屏换电池</h3>
+          <p>手册上两个矩形：视窗区比有效区每边大 0.40 mm。把“视窗区”当成“有效区”，窗口就切进显示区，必过挂一项。</p>
+          <div class="card-metric"><span class="card-value">1.475 mm</span><span class="card-unit">窗口切进有效区</span></div>
+          <p class="card-link"><a class="link-arrow" href="case-mid.html">案例：板壳联动 →</a></p>
+          <div class="card-meta">Sonnet 30.9 分钟 · 品味 86.67 → 0 分</div>
+        </article>
+        <article class="card">
+          <div class="card-media">
+            <img src="assets/img/cases/thumb-pifinder-01.png" width="800" height="500" alt="PiFinder 寻星器的 M12 镜头、外壳与铝燕尾底座装配渲染" loading="lazy">
+          </div>
+          <span class="card-no">HARD · 光学 / 装配</span>
+          <h3>PiFinder 寻星器</h3>
+          <p>一只挂在望远镜侧面的找星相机：换 M12 镜头，从零做曲面遮光罩、外壳和铝燕尾底座，同时改掉 PCB 的热过孔和 CSI 差分对。</p>
+          <div class="card-metric"><span class="card-value">0.8845 mm</span><span class="card-unit">外壁（要 1.00）</span></div>
+          <p class="card-link"><a class="link-arrow" href="case-pifinder.html">案例：光学罩 →</a></p>
+          <div class="card-meta">Neon 单次 4/6 · 参考解 6/6</div>
+        </article>
+        <article class="card">
+          <div class="card-media">
+            <img src="assets/img/cases/thumb-pwrman-01.png" width="800" height="500" alt="Power Manifold 六个口第一次宣告电流的对照图" loading="lazy">
+          </div>
+          <span class="card-no">HARD · 固件 / 电源</span>
+          <h3>Power Manifold 控制卡</h3>
+          <p>六个口一起从直流母线取电，负载把母线拉向切断点时，控制器得先把自己压到 3 A/口。Opus 试了两次都挂在同一处：卡上的 120k/10k 分压根本没被读过。</p>
+          <div class="card-metric"><span class="card-value">0 次</span><span class="card-unit">ADC 读数（参考解 3048）</span></div>
+          <p class="card-link"><a class="link-arrow" href="case-pwrman.html">案例：母线限流 →</a></p>
+          <div class="card-meta">Opus 两次 0 分 · 必过 4/9</div>
+        </article>
+      </div>
+
+      <div class="grid mt-7">
+        <div class="col-6">
+          <figure class="figure">
+            <div class="figure-media">
+              <img src="assets/img/detail-pcb-routing-dark.png" width="610" height="407" alt="深色底 PCB 布线特写：FPGA（U1）到 U15 之间的多组等长走线，左下角有 5 mm 比例尺" loading="lazy">
+            </div>
+            <figcaption class="figcap">
+              <span class="figcap-no">图 06</span>
+              <div class="figcap-body">
+                <b>等长走线：能通只是第一关</b>
+                <p>FPGA（U1）到 U15 之间的多组走线，左下角有 5 mm 比例尺。原图 610 px，按原尺寸放，不放大。</p>
+              </div>
+              <span class="figcap-credit">GLIDER / ROUTING</span>
+            </figcaption>
+          </figure>
+        </div>
+        <div class="col-5">
+          <div class="prose" data-reveal>
+            <p>布线题不考“把线连上”。判分器从最终 KiCad 文件重新导出，量连通、DRC，以及能变成物理量的品味项：3W 串扰间距、铜到板边、过孔类型、去耦距离。</p>
+            <p>所以自动布线能让板子通，却在同一道题上拿到与参考解不同的分数；难点在布线之后的微调。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="compare" data-reveal>
+        <div class="compare-col">
+          <div class="compare-head">
+            <span class="compare-name">参考解</span>
+            <span class="chip chip--pass"><i></i>必过全过</span>
+          </div>
+          <p>窗口四边余量 [0.4, 0.4, 0.3, 0.495] mm，最大误差 0.10 mm；装屏腔 1.2 mm、压边 0.8 mm。Taste 3.5 品味 63.04。</p>
+          <p class="mono muted">92.6076 分（旧口径 80 + 20）</p>
+        </div>
+        <div class="compare-col">
+          <div class="compare-head">
+            <span class="compare-name">Sonnet 5.5</span>
+            <span class="chip chip--fail"><i></i>必过 15 / 16</span>
+          </div>
+          <p>窗口左边界 −1.475 mm，切进有效区 31.6456 mm³；其余 15 项全过，品味 86.67，比参考解还高。</p>
+          <p class="mono muted">必过挂一项 → 0 分</p>
+        </div>
+      </div>
+      <p class="table-note">同一个题、同一套判分：品味分高不代表通过。必过项是门槛，品味分单独报，不进通过率。</p>
+    </div>
+  </section>
+
+  <!-- ======================================================= 08 ROLLOUT -->
+  <section class="band" id="rollout" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">08 / ROLLOUT</div>
+        <div>
+          <div class="section-kicker">试做结果</div>
+          <div class="section-title">
+            <h2>过 7 道：挂的是必过项，不是品味</h2>
+            <button class="anchor" type="button" data-anchor="rollout" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">图 07 · 40 道 Neon 已过题</div>
+      </div>
+
+      <p class="lead" data-reveal>12-09 定档批：40 道 Neon 已过题，每道 Sonnet 5.5 各跑一次（带桌面、ENV 975、6 核 16 GB）。40 道全部是 Neon 已过题，选择偏差极大，不能当 130 题的通过率。</p>
+
+      <div class="stat-row" data-reveal>
+        <div class="stat stat--signal">
+          <div class="stat-label">一次通过率</div>
+          <div class="stat-value"><span data-count="18.4" data-decimals="1" data-suffix="%">18.4%</span></div>
+          <p class="stat-note">7 / 38；40 道里 2 道待裁，不进分母。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">挂题</div>
+          <div class="stat-value"><span data-count="31">31</span><span class="stat-unit">道</span></div>
+          <p class="stat-note">全部挂在必过项；4 道只差 1 项。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">配对题</div>
+          <div class="stat-value"><span data-count="21">21</span><span class="stat-unit">对</span></div>
+          <p class="stat-note">品味 66.3（Neon）vs 40.7（Sonnet）。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">CAD/FEM 零验证</div>
+          <div class="stat-value"><span data-count="11">11</span><span class="stat-unit">/ 16 道</span></div>
+          <p class="stat-note">交付前一次验证调用都没有。</p>
+        </div>
+      </div>
+
+      <div class="chart sep-list" data-reveal>
+        <div class="chart-head">
+          <div>
+            <div class="chart-title">四个领域的通过率（40 道是 Neon 已过题）</div>
+            <div class="chart-sub">n 很小：联合 10、固件 7、CAD/FEM 15、SPICE-PCB 6。只作梯度，不作排名。</div>
+          </div>
+          <span class="label">图 07 / BY DOMAIN</span>
+        </div>
+        <div class="bar-list" role="img" aria-label="联合 4/10 即 40.0%，固件 2/7 即 28.6%，CAD 与 FEM 1/15 即 6.7%，SPICE-PCB 0/6 即 0.0%">
+          <div class="bar-row">
+            <span class="bar-label">联合 · 10 道</span>
+            <div class="bar-track"><div class="bar-fill" style="width:40%"></div></div>
+            <span class="bar-value">40.0%</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">固件 · 7 道</span>
+            <div class="bar-track"><div class="bar-fill" style="width:28.6%"></div></div>
+            <span class="bar-value">28.6%</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">CAD / FEM · 15 道</span>
+            <div class="bar-track"><div class="bar-fill" style="width:6.7%"></div></div>
+            <span class="bar-value">6.7%</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">SPICE-PCB · 6 道</span>
+            <div class="bar-track"><div class="bar-fill" style="width:0%"></div></div>
+            <span class="bar-value">0.0%</span>
+          </div>
+        </div>
+        <div class="bar-axis sep-axis" aria-hidden="true">
+          <span></span>
+          <div class="bar-axis-line"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+          <span></span>
+        </div>
+        <p class="chart-source">来源：data/deck_20261211/research/rollout.json#by_domain · 2026-12-11</p>
+        <details class="data-disclosure">
+          <summary>表格视图</summary>
+          <table class="table-mini">
+            <thead><tr><th>领域</th><th class="num">通过 / n</th><th class="num">通过率</th></tr></thead>
+            <tbody>
+              <tr><td>联合</td><td class="num">4 / 10</td><td class="num">40.0%</td></tr>
+              <tr><td>固件</td><td class="num">2 / 7</td><td class="num">28.6%</td></tr>
+              <tr><td>CAD / FEM</td><td class="num">1 / 15</td><td class="num">6.7%</td></tr>
+              <tr><td>SPICE-PCB</td><td class="num">0 / 6</td><td class="num">0.0%</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </div>
+
+      <div class="callout" data-reveal>
+        <div class="callout-label">关键结论 / FINDING</div>
+        <p>比赛挂在必过项。31 道挂题里，14 道品味 ≥50、3 道 ≥80（96.5 / 86.7 / 86.5）；必过没全过，这些品味分不进通过率。</p>
+      </div>
+
+      <div class="grid">
+        <div class="col-7">
+          <div class="prose" data-reveal>
+            <p>Sonnet 的中位耗时 13.25 分钟、37 次工具调用；Neon 的中位 62.2 分钟、95 步。CAD/FEM 的 16 道里，11 道交付前一次验证调用都没有——不是不会画，是没回头量。</p>
+            <p>四个案例里的对照同样落在必过项：HACKberry 上 Opus 9/13、Neon 13 项只过 1 项；PiFinder 上参考解 6/6、Neon 4/6。</p>
+            <p>40 道的判分器是 omnifex-judge:20261204，早于 Taste 3.0 / 3.5；模型成绩没有在 3.5 下重判。12-10 首发的 6/35 与这里的 7/38 是两套口径，不合并。</p>
+          </div>
+        </div>
+        <div class="col-5">
+          <p class="mt-0"><a class="link-arrow" href="rollouts.html">看完整的 rollout 数据 →</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================== 09 团队 -->
+  <section class="band" id="team" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">09 / TEAM</div>
+        <div>
+          <div class="section-kicker">团队与出处</div>
+          <div class="section-title">
+            <h2>谁在做，怎么复核，东西放哪</h2>
+            <button class="anchor" type="button" data-anchor="team" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">6 个角色 · 6 组文件</div>
+      </div>
+
+      <div class="grid">
+        <div class="col-7">
+          <p class="scroll-hint mb-2">横向滑动查看全部列</p>
+          <div class="tablewrap mt-0">
+            <table>
+              <thead>
+                <tr><th>角色</th><th>做了什么</th></tr>
+              </thead>
+              <tbody>
+                <tr><th>qly（QLYYLQ）</th><td>项目负责人；定档规则、评分口径、资源限制与发布决定</td></tr>
+                <tr><th>Claude（claude.ai coordinator）</th><td>课题调研、D5012 评估、KiCad 验证脚本、提案与主要报告</td></tr>
+                <tr><th>Codex</th><td>基准补读、25 条项目记录、Altium 导出与 Windows 侧批处理、网站草稿</td></tr>
+                <tr><th>DeepSeek</th><td>机械性步骤：样本矩阵、出处检索、数字复查、批量重判</td></tr>
+                <tr><th>Claude Code（cc-v）</th><td>题包建造与复核、难题、试做运行器</td></tr>
+                <tr><th>SolidWorks 2024</th><td>造题与核验工具（不进评测环境）：真值、阈值、参考解、交叉核验</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">本页只列角色，不写个人联系方式。</p>
+        </div>
+        <div class="col-5">
+          <div class="prose" data-reveal>
+            <h3>复核机制</h3>
+            <p>参考解在 Taste 3.5 下全量重跑 130 题，0 例必过回归；判分器 8 套单测 123/123。试做里抓出 3 个判分器 bug（焊盘命名误杀、HAL 桩缺字段、gmsh SIGABRT），修复后全部重判。</p>
+            <h3>数据与代码去向</h3>
+            <p>工具包 MIT；数据集按各项目许可。论文目标 ACL 2027（ARR 一月轮）——这是计划，不是已录用。本站为原生 HTML/CSS/JS 静态页，无构建步骤、无 CDN 脚本；图片与图表都在本地，字体来自 Google Fonts。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="prose mt-7" data-reveal>
+        <h3>数字出处</h3>
+        <ul>
+          <li><span class="mono path">data/deck_20261211/research/status.json</span> — 在册题、tier / domain、必过与品味行数、Taste 3.5、RSI、下一批（2026-12-11 快照）。</li>
+          <li><span class="mono path">data/deck_20261211/research/rollout.json</span> — 40 道定档批的通过率、领域梯度、配对、行为与失败分类。</li>
+          <li><span class="mono path">data/deck_v6/research/taxonomy.json</span> — 130 题的 l1 / l2 / tier 与桑基图节点、流量。</li>
+          <li><span class="mono path">assets/content.json#papers</span> — 25 条经公开页面核对的对照工作；完整标题与逐条 URL 见 <span class="mono">assets/PAPERS.md</span>。</li>
+          <li><span class="mono path">tools/taste/THRESHOLD_SOURCES_taste_3_5.json</span>、<span class="mono path">tools/taste/taste_rows.py</span> — 判据出处、卫生门、Basic / Special 权重、RSI 定义。</li>
+          <li><span class="mono path">data/hard_tasks_20261204/relay_hackberry/layer2b</span>、<span class="mono path">data/diversity_hard_20261207/tasks/epaper_logger_213_18650</span> — 两个案例的题面、判分器与判卷记录。</li>
+        </ul>
+        <p>案例图来自试做渲染与题包内截图；每张图的条件写在图注里。数字冲突时取更晚、带 reason 的快照，并在页内注明。</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <nav class="pager" aria-label="翻页">
+      <a class="pager-prev" href="../">
+        <span class="label">上一页 / PREV</span>
+        <span class="pager-title">← Omnifex 主页</span>
+      </a>
+      <a class="pager-next" href="novelty.html">
+        <span class="label">下一页 / NEXT</span>
+        <span class="pager-title">新颖性 01：题源是半成品 →</span>
+      </a>
+    </nav>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">OMNIFEX</span>
+        </a>
+        <p class="footer-note">让 agent 走完硬件的整条链：查手册、选料、算参数、画板和外壳，交付能下单的工程包。判分只看最终原生文件。</p>
+      </div>
+      <div class="footer-col">
+        <div class="label">本页</div>
+        <a href="#overview">概览</a>
+        <a href="#gap">缺口</a>
+        <a href="#novelty-1">新颖性 01</a>
+        <a href="#novelty-2">新颖性 02</a>
+        <a href="#taxonomy">构成</a>
+        <a href="#rollout">Rollout</a>
+      </div>
+      <div class="footer-col">
+        <div class="label">项目</div>
+        <a href="https://github.com/qlyylq/omnifex">GitHub</a>
+        <a href="../cases/">案例库</a>
+        <a href="../glider-routing/">布线对照</a>
+        <a href="../">Omnifex 主页</a>
+      </div>
+    </div>
+    <div class="footer-legal">
+      <span>Omnifex · 工程档案 · 2026.12</span>
+      <span>工具包 MIT · 数据集按各项目许可</span>
+      <span>联系 待补</span>
+      <span>数值出处见第 09 节</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste 3.5 · Omnifex</title>
+<meta name="description" content="Taste 3.5 的分数怎么来：30 项卫生乘子、11 项横向池、六类阈值台账、五组分离与 RSI。">
+<meta name="theme-color" content="#f2f0e9">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+/* taste.html · page-scoped. Tokens only; shared classes are not overridden. */
+.taste-formula {
+  margin: var(--sp-6) 0;
+  padding: var(--sp-6) var(--sp-5);
+  border-top: var(--stroke-2) solid var(--ink);
+  border-bottom: var(--hair) solid var(--rule);
+  background: var(--paper-2);
+}
+.taste-eq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 7px;
+  font-family: var(--font-mono);
+  font-size: clamp(15px, 1.62vw, 21px);
+  line-height: 1.7;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.taste-eq + .taste-eq {
+  margin-top: var(--sp-5);
+  padding-top: var(--sp-5);
+  border-top: var(--hair) solid var(--rule);
+}
+.taste-eq sub { font-size: 0.68em; line-height: 0; }
+.taste-eq .t-var { color: var(--ink-2); }
+.taste-eq .t-num { color: var(--signal); font-weight: 600; }
+.taste-eq .t-op { color: var(--ink-3); }
+.taste-eq .t-term {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px 7px;
+  white-space: nowrap;
+}
+.taste-formula-note {
+  margin-top: var(--sp-4);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--ink-3);
+  max-width: var(--measure-note);
+}
+.taste-slope { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.taste-break { overflow-wrap: break-word; }
+.taste-wide-body { width: 100%; min-width: 960px; }
+@media (max-width: 980px) {
+  .taste-hint { display: flex; }
+}
+.taste-slope svg { display: block; width: 100%; min-width: 640px; height: auto; }
+</style>
+<script>
+document.documentElement.classList.add('js');
+window.setTimeout(function () {
+  if (!window.__omnifexReady) document.documentElement.classList.remove('js');
+}, 2500);
+</script>
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">OMNIFEX</span>
+      <span class="brand-sub">工程档案</span>
+    </a>
+    <nav class="nav-links" aria-label="本页导航">
+      <a href="#overview" data-nav-link>概览</a>
+      <a href="#formula" data-nav-link>公式</a>
+      <a href="#hygiene" data-nav-link>卫生</a>
+      <a href="#pool" data-nav-link>横向池</a>
+      <a href="#ledger" data-nav-link>台账</a>
+      <a href="#separation" data-nav-link>分离</a>
+    </nav>
+    <div class="nav-meta">TASTE 3.5</div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============================================================ HERO -->
+  <section class="band hero" id="overview" data-section>
+    <div class="wrap hero-grid">
+      <div class="hero-main">
+        <div class="hero-kicker">
+          <span class="kicker">没有魔法数字 / NO MAGIC NUMBERS</span>
+          <span class="hero-kicker-rule" aria-hidden="true"></span>
+          <span class="label">OX-T35</span>
+        </div>
+        <h1>每个阈值都有出处</h1>
+        <p class="hero-lead">Taste 3.5 把卫生、基础工程和本题专项拆开算，再乘一个只向下稀释的卫生因子；分数之外还留一条不封顶的物理量迭代空间。这一页摊开 30 项卫生检查、11 项横向池和六类阈值台账。</p>
+        <div class="hero-meta">
+          <span>题目 <b>130</b></span>
+          <span>必过行 <b>1,568</b></span>
+          <span>卫生项 <b>30</b></span>
+          <span>横向池 <b>11</b></span>
+          <span>更新 <b>2026.12.11</b></span>
+        </div>
+      </div>
+
+      <aside class="hero-plate" aria-label="档案信息">
+        <div class="plate-head">
+          <span>档案 / TASTE 3.5</span>
+          <span>OX-T35</span>
+        </div>
+        <dl class="plate-list">
+          <div><dt>范围</dt><dd>130 题 · 5 个领域</dd></div>
+          <div><dt>公式</dt><dd>M × (0.35 B + 0.65 S)</dd></div>
+          <div><dt>卫生</dt><dd>30 项 · 下限 0.40</dd></div>
+          <div><dt>台账</dt><dd>6 类来源</dd></div>
+          <div><dt>版本</dt><dd>2026.12.11</dd></div>
+        </dl>
+        <p class="plate-note">数值取自 assets/content.json；文件出处见页脚与脚注。</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ========================================================= FORMULA -->
+  <section class="band" id="formula" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">01 / FORMULA</div>
+        <div>
+          <div class="section-kicker">公式与权重</div>
+          <div class="section-title">
+            <h2>分数先乘卫生，再分基础和专项</h2>
+            <button class="anchor" type="button" data-anchor="formula" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">taste_rows.py</div>
+      </div>
+
+      <p class="lead" data-reveal>Taste 3.5 的输出是 0–100 的百分比。它先乘一个只向下稀释的卫生因子，再按 0.35 / 0.65 把基础工程与本题专项合起来；三项各有出处，没有一项是随手定的。</p>
+
+      <div class="taste-formula" data-reveal role="img" aria-label="taste_pct 百分比等于卫生乘子乘以 0.35 倍基础工程加 0.65 倍专项；卫生乘子等于 max 0.40 与 exp(−Σ αᵢ (1 − hᵢ)) 中的较大者">
+        <div class="taste-eq" aria-hidden="true">
+          <span class="t-var">taste_pct</span>
+          <span class="t-op">=</span>
+          <span class="t-var">M<sub>hygiene</sub></span>
+          <span class="t-op">×</span>
+          <span class="t-op">(</span>
+          <span class="t-term"><span class="t-num">0.35</span><span class="t-op">×</span><span class="t-var">Basic_Eng</span></span>
+          <span class="t-op">+</span>
+          <span class="t-term"><span class="t-num">0.65</span><span class="t-op">×</span><span class="t-var">Special</span></span>
+          <span class="t-op">)</span>
+        </div>
+        <div class="taste-eq" aria-hidden="true">
+          <span class="t-var">M<sub>hygiene</sub></span>
+          <span class="t-op">=</span>
+          <span class="t-var">max</span>
+          <span class="t-op">(</span>
+          <span class="t-num">0.40</span>
+          <span class="t-op">,</span>
+          <span class="t-term"><span class="t-var">exp</span><span class="t-op">(</span><span class="t-op">−</span><span class="t-var">Σ</span><span class="t-var">αᵢ</span><span class="t-op">·</span><span class="t-op">(</span><span class="t-num">1</span><span class="t-op">−</span><span class="t-var">hᵢ</span><span class="t-op">)</span><span class="t-op">)</span></span>
+          <span class="t-op">)</span>
+        </div>
+        <p class="taste-formula-note">hᵢ ∈ [0, 1]；αᵢ 按档取 0.35（critical）/ 0.22（std）/ 0.12（cosmetic）。乘子只向下稀释，不会大于 1。</p>
+      </div>
+
+      <div class="card-grid" data-reveal>
+        <article class="card">
+          <span class="label">0.35 / WEIGHT</span>
+          <h3>Basic_Eng</h3>
+          <p>按物理域等权：PCB、CAD、固件、SPICE 各自算，再并起来。</p>
+          <div class="card-meta">基础工程 / 域内等权</div>
+        </article>
+        <article class="card">
+          <span class="label">0.65 / WEIGHT</span>
+          <h3>Special</h3>
+          <p>本题自己的设计意图：这道题的品味点，按题定分值、写成可测的量。</p>
+          <div class="card-meta">专项 / 逐题</div>
+        </article>
+        <article class="card">
+          <span class="label">FLOOR 0.40</span>
+          <h3>M_hygiene</h3>
+          <p>30 项卫生检查的乘子；干净项贡献 0，不稀释，也不发保底分。</p>
+          <div class="card-meta">卫生 / 只向下</div>
+        </article>
+      </div>
+
+      <div class="prose mt-5" data-reveal>
+        <p>80 分底加 20 分品味池的合成口径见 07；这里的 0–100 品味分就是乘进那 20 分的数。公式与权重在 tools/taste/taste_rows.py 里<sup class="fn"><a href="#fn1" id="fnref1">1</a></sup>。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= HYGIENE -->
+  <section class="band" id="hygiene" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">02 / HYGIENE</div>
+        <div>
+          <div class="section-kicker">卫生乘子</div>
+          <div class="section-title">
+            <h2>一项脏，整页一起打折</h2>
+            <button class="anchor" type="button" data-anchor="hygiene" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">30 项 · 3 档</div>
+      </div>
+
+      <p class="lead" data-reveal>30 项卫生检查分三档：8 项 critical、21 项 std、1 项 cosmetic。任何一项不干净都乘在总分上；干净项不加分，也不稀释。</p>
+
+      <div class="chart" data-reveal>
+        <div class="chart-head">
+          <div>
+            <div class="chart-title">一项不干净之后，乘子还剩多少</div>
+            <div class="chart-sub">条长是乘子 M_hygiene，0–1；hᵢ = 0 表示该项完全没做。按公式推算，不是实测。</div>
+          </div>
+          <span class="label">图 01 / MULTIPLIER</span>
+        </div>
+        <div class="bar-list" role="img" aria-label="干净时乘子 1.00；一项 cosmetic 脏 0.89；一项 std 脏 0.80；一项 critical 脏 0.70；三项 critical 脏触底 0.40">
+          <div class="bar-row">
+            <span class="bar-label">干净</span>
+            <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+            <span class="bar-value">1.00</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">cosmetic</span>
+            <div class="bar-track"><div class="bar-fill" style="width:88.7%"></div></div>
+            <span class="bar-value">0.89</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">std</span>
+            <div class="bar-track"><div class="bar-fill" style="width:80.3%"></div></div>
+            <span class="bar-value">0.80</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">critical</span>
+            <div class="bar-track"><div class="bar-fill" style="width:70.5%"></div></div>
+            <span class="bar-value">0.70</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">critical ×3</span>
+            <div class="bar-track"><div class="bar-fill" style="width:40%"></div></div>
+            <span class="bar-value">0.40</span>
+          </div>
+        </div>
+        <div class="bar-axis" aria-hidden="true">
+          <span></span>
+          <div class="bar-axis-line"><span>0</span><span>0.50</span><span>1.00</span></div>
+          <span></span>
+        </div>
+        <p class="chart-source taste-break">推算：exp(−0.12)=0.887、exp(−0.22)=0.803、exp(−0.35)=0.705；exp(−1.05)=0.350，触底 0.40。</p>
+        <details class="data-disclosure">
+          <summary>表格视图</summary>
+          <table class="table-mini">
+            <thead><tr><th>情形</th><th class="num">α</th><th class="num">乘子</th></tr></thead>
+            <tbody>
+              <tr><td>干净</td><td class="num">—</td><td class="num">1.00</td></tr>
+              <tr><td>一项 cosmetic 脏</td><td class="num">0.12</td><td class="num">0.89</td></tr>
+              <tr><td>一项 std 脏</td><td class="num">0.22</td><td class="num">0.80</td></tr>
+              <tr><td>一项 critical 脏</td><td class="num">0.35</td><td class="num">0.70</td></tr>
+              <tr><td>三项 critical 脏</td><td class="num">1.05</td><td class="num">0.40</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </div>
+
+      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap" data-reveal>
+        <table>
+          <thead>
+            <tr><th>编号</th><th>检查什么</th><th>档</th><th>出处</th><th class="num">α</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">PB04</th><td>铜皮卫生和其他新增警告</td><td>critical</td><td><span class="mono muted">taste_rows.py</span></td><td class="num">0.35</td></tr>
+            <tr><th scope="row">PB06</th><td>ERC</td><td>critical</td><td><span class="mono muted">taste_rows.py</span></td><td class="num">0.35</td></tr>
+            <tr><th scope="row">FB06</th><td>ISR 不阻塞</td><td>critical</td><td><span class="mono muted">taste_rows.py</span></td><td class="num">0.35</td></tr>
+            <tr><th scope="row">FB07</th><td>错误返回值被检查</td><td>critical</td><td><span class="mono muted">taste_rows.py</span></td><td class="num">0.35</td></tr>
+            <tr><th scope="row">PB07</th><td>盘中孔</td><td>std</td><td><span class="mono muted">taste_rows.py</span></td><td class="num">0.22</td></tr>
+            <tr><th scope="row">PB13</th><td>铜到板边</td><td>std</td><td><span class="mono muted">taste_rows.py</span></td><td class="num">0.22</td></tr>
+            <tr><th scope="row">CB07</th><td>具名参数</td><td>std</td><td><span class="mono muted">taste_rows.py</span></td><td class="num">0.22</td></tr>
+            <tr><th scope="row">PB05</th><td>丝印</td><td>cosmetic</td><td><span class="mono muted">taste_rows.py</span></td><td class="num">0.12</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">30 项里取 8 项代表；全表见 content.json 的 taste35.hygiene（30 条）与 tools/taste/taste_rows.py#HYGIENE_ITEMS。档位与 α 逐条列出，没有“其他”档。</p>
+
+      <div class="callout" data-reveal>
+        <div class="callout-label">下限 / FLOOR</div>
+        <p>0.40 是唯一的下限：三项 critical 同时脏就触底。它防止一处小脏把整份交付打到接近零，但不会把脏的交付抬起来——乘子只向下。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ POOL -->
+  <section class="band" id="pool" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">03 / POOL</div>
+        <div>
+          <div class="section-kicker">横向工业池</div>
+          <div class="section-title">
+            <h2>十一项横向池，把「好看」换成条款</h2>
+            <button class="anchor" type="button" data-anchor="pool" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">11 项 · 权重 1</div>
+      </div>
+
+      <p class="lead" data-reveal>11 项横向检查跨 PCB、CAD、固件和 SPICE/RF，所有题共用、权重都是 1。它们不是本题需求，而是好工程师会多做一步的地方；每一条都能指到标准、手册或行业做法。</p>
+
+      <p class="scroll-hint taste-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap" data-reveal>
+        <div class="taste-wide-body"><table>
+          <thead>
+            <tr><th>编号</th><th>检查什么</th><th>依据哪本标准</th><th>出处</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">PB30<small>PCB</small></th><td>外露焊盘下的散热过孔阵列（1.10 mm 名义栅距、25 µm IPC-6012 孔壁镀层）、结到环境热阻、电源母线铜截面与单颈热点</td><td>IPC-7093A §5.3.2；TI SLMA002G §3.2；IPC-2221A §6.2；IPC-2152</td><td><span class="mono">pcb_horizontal.py</span><small>PB30_THERMAL_HEADROOM</small></td></tr>
+            <tr><th scope="row">PB31<small>PCB</small></th><td>3W/5W 串扰间距（5W 为理想、0.5W 为红线）、内层参考平面跨分割</td><td>Ott, EMC Engineering (2009) Ch.16；IPC-2221B §6.4.4</td><td><span class="mono">pcb_horizontal.py</span><small>PB31_CROSSTALK_3W_SPLIT</small></td></tr>
+            <tr><th scope="row">PB32<small>PCB</small></th><td>两脚贴片的热铜对称（防立碑）、返修间距（1.20 mm 锚点、0.15 mm 桥连下限）</td><td>IPC-7351B；IPC-A-610</td><td><span class="mono">pcb_horizontal.py</span><small>PB32_PCBA_YIELD_DFT</small></td></tr>
+            <tr><th scope="row">CB19<small>CAD</small></th><td>螺栓孔边距抗撕裂（e ≥ 1.2·d0，承压平台 ≥ 2.5·d0）与轴向扳手空间</td><td>EN 1993-1-8 §3.5 Table 3.3；VDI 2230 Part 1；ISO 4762</td><td><span class="mono">cad_horizontal.py</span><small>CB19_FASTENER_EDGE_ACCESS</small></td></tr>
+            <tr><th scope="row">CB20<small>CAD</small></th><td>包围盒充填率 φ ∈ [0.15, 0.55] 与表面细长比 ψ ∈ [1.8, 4.0]：区分工程轻量化与实心砖、纸薄片</td><td>Ashby, Materials Selection in Mechanical Design, Ch.11</td><td><span class="mono">cad_horizontal.py</span><small>CB20_LIGHTWEIGHT_ASHBY</small></td></tr>
+            <tr><th scope="row">CB21<small>CAD</small></th><td>螺栓孔入口导向倒角、凹圆角应力释放（R ∈ [0.3, 20] mm）</td><td>Boothroyd–Dewhurst–Knight, DFMA Ch.3；Peterson 应力集中系数</td><td><span class="mono">cad_horizontal.py</span><small>CB21_LEADIN_STRESS_RELIEF</small></td></tr>
+            <tr><th scope="row">FB13<small>固件</small></th><td>裸魔数密度、6-gram 重复块、指针 const 缺失</td><td>MISRA-C:2012 Rule 8.13 / Dir. 4.1；BARR-C:2018 §4.2</td><td><span class="mono">fw_horizontal.py</span><small>FB13_MAGIC_CONST_MODULARITY</small></td></tr>
+            <tr><th scope="row">FB14<small>固件</small></th><td>静态调用链最坏栈深（16 B 叶 / 32 B 非叶帧）与 ELF32 Flash/RAM 分区占用</td><td>AAPCS (IHI 0042F/G) §5.1–5.2；SEI CERT C MEM05-C；MISRA-C:2012 Rule 17.2；ELF32 TIS v1.2</td><td><span class="mono">fw_horizontal.py</span><small>FB14_STATIC_STACK_ELF_BUDGET</small></td></tr>
+            <tr><th scope="row">AB01<small>SPICE/RF</small></th><td>器件电压/电流/功率/热降额（≤70–80% 为区间，≥100% 绝对最大额定值归零）</td><td>MIL-HDBK-217F Notice 2；IPC-9592B §5.2</td><td><span class="mono">analog_rf_horizontal.py</span><small>AB01_SOA_DERATING_PARETO</small></td></tr>
+            <tr><th scope="row">AB02<small>SPICE/RF</small></th><td>效率 / 损耗 / 输出纹波的帕累托前沿（94% 效率与 1.0% 纹波为半程点）</td><td>Erickson &amp; Maksimovic, Fundamentals of Power Electronics, Ch.2–3</td><td><span class="mono">analog_rf_horizontal.py</span><small>AB02_POWER_EFF_RIPPLE_PARETO</small></td></tr>
+            <tr><th scope="row">AB03<small>SPICE/RF</small></th><td>VSWR/S11、插损、噪声系数、I/Q 幅相平衡（VSWR 2.5:1 门、1.0 理想）</td><td>Pozar, Microwave Engineering Ch.2/4/10；Razavi, RF Microelectronics Ch.4</td><td><span class="mono">analog_rf_horizontal.py</span><small>AB03_RF_MATCH_LOSS_PARETO</small></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <p class="table-note">依据栏给标准与条款；每项的取值、落点和判分文件在 tools/taste/THRESHOLD_SOURCES_taste_3_5.json<sup class="fn"><a href="#fn3" id="fnref3">3</a></sup>。权重 1 来自 content.novelty.standards 的 weight 字段。</p>
+
+      <div class="card-grid" data-reveal>
+        <article class="card">
+          <span class="label">CB19 · CAD</span>
+          <h3>螺孔边距与扳手空间</h3>
+          <p>e ≥ 1.2·d0，承压平台 ≥ 2.5·d0；轴向再留出扳手进出的空间。判分器只量孔位与周围实体，不读建模步骤。</p>
+          <div class="card-meta">EN 1993-1-8 §3.5 Table 3.3</div>
+        </article>
+        <article class="card">
+          <span class="label">PB30 · PCB</span>
+          <h3>EP 热过孔与 R_th_ja</h3>
+          <p>外露焊盘 ≥ 2×2 mm 时，散热过孔按 1.10 mm 名义栅距、25 µm 孔壁镀层；结到环境热阻理想 25 °C/W、半程 45 °C/W；电源母线理想 1.5 mm。</p>
+          <div class="card-meta">IPC-7093A §5.3.2 / TI SLMA002G §3.2</div>
+        </article>
+        <article class="card">
+          <span class="label">FB14 · 固件</span>
+          <h3>AAPCS 栈深</h3>
+          <p>按 AAPCS 静态调用链算最坏栈深：叶函数 16 B、非叶 32 B 帧；再算 ELF32 的 Flash/RAM 占用。理想 32 B / 4 KB，半程 224 B / 48 KB。</p>
+          <div class="card-meta">IHI 0042F/G §5.1–5.2 / CERT C MEM05-C</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================== LEDGER -->
+  <section class="band" id="ledger" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">04 / LEDGER</div>
+        <div>
+          <div class="section-kicker">没有魔法数字</div>
+          <div class="section-title">
+            <h2>每个常量都有文件、条款和判据</h2>
+            <button class="anchor" type="button" data-anchor="ledger" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">6 类 · 6 条实例</div>
+      </div>
+
+      <p class="lead" data-reveal>题包里有一张 THRESHOLD_SOURCES 表：每个数值常量登记类别、取值、出处位置；扫描得来的还带样本区间和扫描结果。下面六类各取一条真实记录，链条是 文件 → 条款 → 判据 → 权重。</p>
+
+      <div class="flow" role="group" aria-label="阈值溯源链" data-reveal>
+        <div class="flow-node">
+          <span class="flow-no">01</span>
+          <b>文件</b>
+          <small>checks/limits.py</small>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node">
+          <span class="flow-no">02</span>
+          <b>条款</b>
+          <small>standard · datasheet · upstream</small>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node">
+          <span class="flow-no">03</span>
+          <b>判据</b>
+          <small>value + comparison</small>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node">
+          <span class="flow-no">04</span>
+          <b>权重</b>
+          <small>必过 / 品味</small>
+        </div>
+      </div>
+
+      <p class="scroll-hint taste-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap" data-reveal>
+        <div class="taste-wide-body"><table>
+          <thead>
+            <tr><th>类别</th><th>条目 / 文件</th><th>条款或来源</th><th>取值与判据</th><th>权重</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">标准</th>
+              <td><span class="mono">CB19</span><small>tools/taste/cad_horizontal.py</small></td>
+              <td>EN 1993-1-8 §3.5 Table 3.3；VDI 2230 Part 1；ISO 4762</td>
+              <td>e ≥ 1.2·d0；承压平台 ≥ 2.5·d0；轴向扳手空间</td>
+              <td>11 项池<br>权重 1</td>
+            </tr>
+            <tr>
+              <th scope="row">手册</th>
+              <td><span class="mono">STALL</span><small>layer2b/checks/limits.py</small></td>
+              <td>servo_ES08MD_II.pdf：6.0 V 堵转 2.0 kg·cm，× 98.0665</td>
+              <td>196.133 N·mm；S2 张开上限 = STALL/3 = 65.378 N·mm</td>
+              <td>S2 品味</td>
+            </tr>
+            <tr>
+              <th scope="row">上游</th>
+              <td><span class="mono">S4_protrusion</span><small>layer2b/checks/THRESHOLD_SOURCES.json</small></td>
+              <td>上游 HACKberry de1e6d2e 原连杆，凸出 5.5 mm</td>
+              <td>理想 0.0 mm；按 5.5 mm 渐近衰减</td>
+              <td>S4 品味</td>
+            </tr>
+            <tr>
+              <th scope="row">扫描</th>
+              <td><span class="mono">TOUCH_MM3</span><small>layer2b/checks/limits.py</small></td>
+              <td>47 个样本：通过 0.0–1.3，失败 0.09–192.03 mm³</td>
+              <td>取 2.0 mm³ 把两类分开</td>
+              <td>C4 必过</td>
+            </tr>
+            <tr>
+              <th scope="row">推出</th>
+              <td><span class="mono">S3_residual</span><small>layer2b/checks/THRESHOLD_SOURCES.json</small></td>
+              <td>无损 3→2 再分配 1.5 与完好 1.0 的中点</td>
+              <td>理想 1.25；红线 0.5</td>
+              <td>S3 品味</td>
+            </tr>
+            <tr>
+              <th scope="row">裁量</th>
+              <td><span class="mono">KEEP</span><small>layer2b/checks/limits.py</small></td>
+              <td>题面只写“使得上劲”，没给数</td>
+              <td>44 个样本：过 C11 保留 0.732–1.192，挂的保留 0；取 0.5</td>
+              <td>C11 必过</td>
+            </tr>
+          </tbody>
+        </table></div>
+      </div>
+      <p class="table-note">样例来自 HACKberry layer2b 题包（2026-12-07 台账）<sup class="fn"><a href="#fn4" id="fnref4">4</a></sup>。六类之外还有两类单列：题面（需求原文）与技术（步长、采样数、求解容差）；它们不是品味优选值。</p>
+
+      <div class="callout" data-reveal>
+        <div class="callout-label">裁量值 / AUDIT</div>
+        <p>唯一的裁量值 KEEP 也不放任：题面只说“使得上劲”，没给数；台账用 44 个样本扫出区间——过 C11 的交付保留 0.732 以上，挂的保留 0，0.5 落在中间，换个数判决不变。</p>
+      </div>
+
+      <div class="prose mt-5" data-reveal>
+        <p>这就是“没有魔法数字”的第一层：判分器里每个数值常量都能指到文件、条款或扫描结果，扫描脚本和区间一起落盘。第二层是判分方式——只从最终原生文件重新导出，量确定性物理量，不调 LLM。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================== SEPARATION -->
+  <section class="band band--ink" id="separation" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">05 / GAP</div>
+        <div>
+          <div class="section-kicker">五组分离</div>
+          <div class="section-title">
+            <h2>五组差 33.99 分，靠的是分离度不是名次</h2>
+            <button class="anchor" type="button" data-anchor="separation" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">n = 130 / 4 / 3 / 18 / 26</div>
+      </div>
+
+      <p class="lead" data-reveal>同一套 Taste 3.5 判据重跑五组：参考解 54.85，Sonnet 首过 48.17，Neon 首过 46.21，朴素自动布线 30.96，Sonnet 未通过 20.86。看的是它们分不分得开，不是谁排第几。</p>
+
+      <div class="chart" data-reveal>
+        <div class="chart-head">
+          <div>
+            <div class="chart-title">五组的品味分均值</div>
+            <div class="chart-sub">条长只在本图内比较；五组不是同一批题，n 各不相同。数值是 0–100 的品味分，不是通过率。</div>
+          </div>
+          <span class="label">图 02 / SEPARATION</span>
+        </div>
+        <div class="bar-list" role="img" aria-label="参考解 54.85，Sonnet 通过 48.17，Neon 通过 46.21，朴素布线 30.96，Sonnet 未通过 20.86">
+          <div class="bar-row">
+            <span class="bar-label">参考解</span>
+            <div class="bar-track"><div class="bar-fill" style="width:91.4%"></div></div>
+            <span class="bar-value">54.85</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">Sonnet 通过</span>
+            <div class="bar-track"><div class="bar-fill" style="width:80.3%"></div></div>
+            <span class="bar-value">48.17</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">Neon 通过</span>
+            <div class="bar-track"><div class="bar-fill" style="width:77%"></div></div>
+            <span class="bar-value">46.21</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">朴素布线</span>
+            <div class="bar-track"><div class="bar-fill" style="width:51.6%"></div></div>
+            <span class="bar-value">30.96</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">Sonnet 未过</span>
+            <div class="bar-track"><div class="bar-fill" style="width:34.8%"></div></div>
+            <span class="bar-value">20.86</span>
+          </div>
+        </div>
+        <div class="bar-axis" aria-hidden="true">
+          <span></span>
+          <div class="bar-axis-line"><span>0</span><span>30</span><span>60</span></div>
+          <span></span>
+        </div>
+        <p class="chart-source taste-break">来源：data/continuation_20261210/taste_3_0/summary_130_t35.json · 2026-12-10</p>
+        <details class="data-disclosure">
+          <summary>表格视图</summary>
+          <table class="table-mini">
+            <thead><tr><th>组</th><th class="num">n</th><th class="num">品味分</th><th>口径</th></tr></thead>
+            <tbody>
+              <tr><td>参考解</td><td class="num">130</td><td class="num">54.85</td><td>Taste 3.5 全量重跑</td></tr>
+              <tr><td>Sonnet 5.5 一次通过</td><td class="num">4</td><td class="num">48.17</td><td>真实模型首过解</td></tr>
+              <tr><td>Neon 视觉一次通过</td><td class="num">3</td><td class="num">46.21</td><td>Gemini 4 Neon XHigh</td></tr>
+              <tr><td>朴素自动布线</td><td class="num">18</td><td class="num">30.96</td><td>naive_greedy_freerouting</td></tr>
+              <tr><td>Sonnet 5.5 未通过</td><td class="num">26</td><td class="num">20.86</td><td>必过没全过</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </div>
+
+      <div class="stat-row" data-reveal>
+        <div class="stat">
+          <div class="stat-label">参考解均值</div>
+          <div class="stat-value"><span data-count="54.85" data-decimals="2">54.85</span><span class="stat-unit">/ 100</span></div>
+          <p class="stat-note">130 题全量重跑。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">参考解最高</div>
+          <div class="stat-value"><span data-count="79.82" data-decimals="2">79.82</span><span class="stat-unit">/ 100</span></div>
+          <p class="stat-note">中位 54.99。</p>
+        </div>
+        <div class="stat stat--signal">
+          <div class="stat-label">达到 80 分</div>
+          <div class="stat-value">0<span class="stat-unit">/ 130</span></div>
+          <p class="stat-note">没有一道参考解满分。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">3.5 之前均值</div>
+          <div class="stat-value"><span data-count="73.31" data-decimals="2">73.31</span><span class="stat-unit">/ 100</span></div>
+          <p class="stat-note">同一批参考解。</p>
+        </div>
+      </div>
+
+      <div class="prose" data-reveal>
+        <p>参考解不是满分：最高 79.82、中位 54.99，130 题里没有一道到 80。同一批参考解在 3.5 之前是旧口径的 73.31 分，重跑后降到 54.85——判据比参考解自己的做法更严，留出的空间给下一节<sup class="fn"><a href="#fn2" id="fnref2">2</a></sup>。</p>
+        <p>五组不是同一批题：参考解覆盖 130 题，模型组只覆盖各自尝试过的子集；条长只在本图内比较，不做跨组排名。分离度要回答的是：好设计和凑合能用，能不能被同一把尺子分开。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================= RSI -->
+  <section class="band" id="rsi" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">06 / RSI</div>
+        <div>
+          <div class="section-kicker">迭代空间</div>
+          <div class="section-title">
+            <h2>第一次过线，不是终点</h2>
+            <button class="anchor" type="button" data-anchor="rsi" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">130 / 130 · 14.2 项/题</div>
+      </div>
+
+      <p class="lead" data-reveal>130 道题都有 RSI 项，平均 14.2 项/题，最高 29。它记录还能继续优化的物理量：成本、温升、损耗、质量、应力、Flash/RAM、周期数。它是遥测，不是额外加分。</p>
+
+      <div class="stat-row" data-reveal>
+        <div class="stat">
+          <div class="stat-label">覆盖</div>
+          <div class="stat-value"><span data-count="130">130</span><span class="stat-unit">/ 130</span></div>
+          <p class="stat-note">非探针正式题全部覆盖。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">均值</div>
+          <div class="stat-value"><span data-count="14.2" data-decimals="1">14.2</span><span class="stat-unit">项/题</span></div>
+          <p class="stat-note">每道题的 RSI 项数。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">最高</div>
+          <div class="stat-value"><span data-count="29">29</span><span class="stat-unit">项</span></div>
+          <p class="stat-note">单题最多的可优化物理量。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">物理量</div>
+          <div class="stat-value"><span data-count="7">7</span><span class="stat-unit">种</span></div>
+          <p class="stat-note">成本、温升、损耗、质量、应力、字节、周期。</p>
+        </div>
+      </div>
+
+      <p class="scroll-hint mb-2">横向滑动查看完整坡道</p>
+      <figure class="figure" data-reveal>
+        <div class="figure-media taste-slope">
+          <svg viewBox="0 0 1000 320" role="img" aria-label="坡道示意：红线处归零，过线后得分连续爬升，逐渐逼近物理理想值，没有平台">
+            <line x1="64" y1="36" x2="64" y2="252" stroke="var(--chart-axis)" stroke-width="1"/>
+            <line x1="64" y1="252" x2="952" y2="252" stroke="var(--chart-axis)" stroke-width="1"/>
+            <line x1="64" y1="36" x2="64" y2="252" stroke="var(--fail)" stroke-width="2"/>
+            <path d="M64,252 C280,150 620,50 952,36" fill="none" stroke="var(--s1)" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="64" cy="252" r="5" fill="var(--fail)" stroke="var(--chart-surface)" stroke-width="2"/>
+            <circle cx="952" cy="36" r="5" fill="var(--ink)" stroke="var(--chart-surface)" stroke-width="2"/>
+            <text x="54" y="256" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--ink-3)" text-anchor="end">0</text>
+            <text x="54" y="148" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--ink-3)" text-anchor="end">50</text>
+            <text x="54" y="40" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--ink-3)" text-anchor="end">100</text>
+            <text x="84" y="214" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="13" font-weight="600" fill="var(--ink)">第一次过线</text>
+            <text x="70" y="278" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="var(--fail)">红线：归零</text>
+            <text x="470" y="76" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="13" font-weight="600" fill="var(--ink)">仍连续爬升</text>
+            <text x="470" y="92" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="var(--ink-3)">没有平台</text>
+            <text x="946" y="26" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="13" font-weight="600" fill="var(--ink)" text-anchor="end">物理理想值：渐近</text>
+            <text x="946" y="292" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="var(--ink-3)" text-anchor="end">物理量 →</text>
+          </svg>
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 03</span>
+          <div class="figcap-body">
+            <b>红线归零，过线后一路爬向物理理想值</b>
+            <p>按方法里的 <span class="mono">gamma = 1.50</span> 斜坡绘制，示意；单题有各自的优选值，不共用这条曲线。</p>
+          </div>
+          <span class="figcap-credit">TASTE 3.5 / RSI</span>
+        </figcaption>
+      </figure>
+
+      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap" data-reveal>
+        <table>
+          <thead>
+            <tr><th>物理量</th><th>单位</th><th>检查项</th><th>出处</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">制造成本</th><td>USD</td><td>PB29 / CB18</td><td><span class="mono">rsi_economics.py</span></td></tr>
+            <tr><th scope="row">温升</th><td>°C</td><td>PB30</td><td><span class="mono">THRESHOLD_SOURCES #PB30</span></td></tr>
+            <tr><th scope="row">质量</th><td>g</td><td>CB18</td><td><span class="mono">rsi_economics.py</span></td></tr>
+            <tr><th scope="row">损耗</th><td>W / mW</td><td>AB02</td><td><span class="mono">THRESHOLD_SOURCES #AB02</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">另外三项是 MPa 应力（S5 / 结构题）、Flash/RAM 字节（FB14）和周期数 / 延迟（FB12）。RSI 是遥测，不进任务分。</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ FLOW -->
+  <section class="band" id="flow" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">07 / FLOW</div>
+        <div>
+          <div class="section-kicker">判分流程</div>
+          <div class="section-title">
+            <h2>必过是一道门，品味是一段坡</h2>
+            <button class="anchor" type="button" data-anchor="flow" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">4 步 · 2 分支</div>
+      </div>
+
+      <p class="lead" data-reveal>主链只有四步：必过项全过，才有 80 分底；再加 20 分品味池；RSI 单独记录。必过挂一项，任务分是 0，明细仍然照报。</p>
+
+      <div class="flow" role="group" aria-label="判分主流程" data-reveal>
+        <div class="flow-node">
+          <span class="flow-no">01</span>
+          <b>必过项</b>
+          <small>1,568 行 · 778 名</small>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node">
+          <span class="flow-no">02</span>
+          <b>80 分底</b>
+          <small>全过才有</small>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node">
+          <span class="flow-no">03</span>
+          <b>20 分品味池</b>
+          <small>833 行 · 45 通用项</small>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node">
+          <span class="flow-no">04</span>
+          <b>RSI</b>
+          <small>14.2 项/题 · 遥测</small>
+        </div>
+      </div>
+
+      <div class="flow-split" data-reveal>
+        <div class="flow-split-label">分支 / OUTCOME</div>
+        <div class="flow-node flow-node--signal">
+          <span class="flow-no">A</span>
+          <b>全过 → 80 + 20 × 品味分 / 100</b>
+          <small>critical pass · taste weighted</small>
+        </div>
+        <div class="flow-node flow-node--signal">
+          <span class="flow-no">B</span>
+          <b>一项不过 → 0 分</b>
+          <small>critical fail · 明细照报</small>
+        </div>
+      </div>
+
+      <div class="chip-row mt-5" data-reveal>
+        <span class="chip">必过行 1,568</span>
+        <span class="chip">不同检查名 778</span>
+        <span class="chip">品味行 833</span>
+        <span class="chip">专项行 759</span>
+      </div>
+
+      <div class="prose mt-5" data-reveal>
+        <p>品味分就是 01 的公式，0–100，乘进 20 分池。833 条品味行里 759 条是本题专项，其余按 45 个通用项实例化。RSI 不进分：它记录的是物理量，是下一次修订的入口，不是“做对了加分”。</p>
+        <p>判分只认最终原生文件：KiCad、STEP、ELF、SPICE。判分前从最终文件重新导出，判分器和参考解都不给 agent 看。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================== REVIEW -->
+  <section class="band" id="check" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">08 / REVIEW</div>
+        <div>
+          <div class="section-kicker">外部校验</div>
+          <div class="section-title">
+            <h2>复核范围写清楚之前，不下结论</h2>
+            <button class="anchor" type="button" data-anchor="check" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">4 项有记录 · 2 项不声称</div>
+      </div>
+
+      <p class="lead" data-reveal>这一节说明哪些结论有记录、哪些还没有。一条可用的复核记录要写四件事：谁、什么时候、哪些条目、结论和分歧；缺一项，只能记「未记录」。</p>
+
+      <p class="scroll-hint taste-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap" data-reveal>
+        <div class="taste-wide-body"><table>
+          <thead>
+            <tr><th>复核对象</th><th>范围</th><th>记录</th><th>状态</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">11 项横向池常量</th>
+              <td>每项的取值、条款、落点</td>
+              <td>THRESHOLD_SOURCES_taste_3_5.json（11 条）</td>
+              <td><span class="chip chip--pass"><i></i>有记录</span></td>
+            </tr>
+            <tr>
+              <th scope="row">全库重跑</th>
+              <td>130 题 × Taste 3.5，0 例必过回归</td>
+              <td>summary_130_t35.json；CONFIRM_TASTE_3_5_20261210.md</td>
+              <td><span class="chip chip--pass"><i></i>有记录</span></td>
+            </tr>
+            <tr>
+              <th scope="row">单元测试</th>
+              <td>8 套、123 个测试函数</td>
+              <td>CONFIRM_TASTE_3_5_20261210.md</td>
+              <td><span class="chip chip--pass"><i></i>123 / 123</span></td>
+            </tr>
+            <tr>
+              <th scope="row">题包阈值台账</th>
+              <td>每题的每个常量分类、取值、出处、扫描</td>
+              <td>例：HACKberry layer2b 的 THRESHOLD_SOURCES.json</td>
+              <td><span class="chip chip--pass"><i></i>有记录</span></td>
+            </tr>
+            <tr>
+              <th scope="row">领域 PhD 复核</th>
+              <td>taste 判据与优选值出处</td>
+              <td>盘上没有书面记录</td>
+              <td><span class="chip chip--warn"><i></i>无书面记录</span></td>
+            </tr>
+            <tr>
+              <th scope="row">对外背书</th>
+              <td>PCB-Bench（ICLR 2026）通讯作者关系</td>
+              <td>出版物页只证明作者身份；未印单位，也没有公开表态</td>
+              <td><span class="chip chip--warn"><i></i>不声称</span></td>
+            </tr>
+          </tbody>
+        </table></div>
+      </div>
+      <p class="table-note">状态只有两种写法：有记录，或未记录；“进行中”也要给出下一次检查的日期。没有“基本通过”这一档。</p>
+
+      <div class="callout" data-reveal>
+        <div class="callout-label">范围 / SCOPE</div>
+        <p>本页不写“已通过外部复核”。领域 PhD 对 taste 判据和优选值出处的复核，盘上没有书面记录；在拿到姓名、单位、日期、条目范围和结论之前，只能记“未记录”，不能写成已完成。</p>
+      </div>
+
+      <div class="prose mt-5" data-reveal>
+        <p>所以这里把复核范围写死：11 项横向池的判据与取值、30 项卫生门的档位、每题专项项的优选值，逐条对应复核人、日期和结论；任一条没有记录，就按未记录报。</p>
+        <p>这也是“没有魔法数字”的另一半：数值可追溯，复核也要可追溯。同样，站上关于 PCB-Bench 通讯作者的信息只到作者身份：出版物页没有印单位，也没有为 Omnifex 公开表态。范围写清，结论才站得住。</p>
+      </div>
+
+      <ol class="footnotes">
+        <li id="fn1"><span class="fn-no">1</span><p class="taste-break">公式、卫生门与 0.35 / 0.65 权重：tools/taste/taste_rows.py（Taste 3.0 Architecture）；content.json 的 taste35.source 同指此文件。 <a href="#fnref1" aria-label="回到正文">↩</a></p></li>
+        <li id="fn2"><span class="fn-no">2</span><p class="taste-break">130 题全量重跑与五组分数：data/continuation_20261210/taste_3_0/summary_130_t35.json；快照见 data/deck_20261211/research/status.json#taste_35。 <a href="#fnref2" aria-label="回到正文">↩</a></p></li>
+        <li id="fn3"><span class="fn-no">3</span><p class="taste-break">11 项横向池的取值、条款与落点：tools/taste/THRESHOLD_SOURCES_taste_3_5.json（2026-12-10）。 <a href="#fnref3" aria-label="回到正文">↩</a></p></li>
+        <li id="fn4"><span class="fn-no">4</span><p class="taste-break">题包级台账样例：data/hard_tasks_20261204/relay_hackberry/layer2b/checks/THRESHOLD_SOURCES.json（2026-12-07），class 字段含题面 / 手册 / 上游 / 标准 / 推出 / 扫描 / 裁量 / 技术。 <a href="#fnref4" aria-label="回到正文">↩</a></p></li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <nav class="pager" aria-label="翻页">
+      <a class="pager-prev" href="novelty.html">
+        <span class="label">上一页 / PREV</span>
+        <span class="pager-title">← 为什么这是新的</span>
+      </a>
+      <a class="pager-next" href="rollouts.html">
+        <span class="label">下一页 / NEXT</span>
+        <span class="pager-title">Rollout 实测：18.4% →</span>
+      </a>
+    </nav>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">OMNIFEX</span>
+        </a>
+        <p class="footer-note taste-break">来源：本页数字取自 assets/content.json（2026-12-11 快照）；公式与卫生门见 tools/taste/taste_rows.py，11 项阈值见 THRESHOLD_SOURCES_taste_3_5.json，全量重跑见 data/continuation_20261210/taste_3_0/summary_130_t35.json。</p>
+      </div>
+      <div class="footer-col">
+        <div class="label">本页</div>
+        <a href="#formula">公式</a>
+        <a href="#hygiene">卫生乘子</a>
+        <a href="#pool">横向池</a>
+        <a href="#ledger">来源台账</a>
+        <a href="#separation">五组分离</a>
+        <a href="#rsi">RSI</a>
+        <a href="#flow">判分流程</a>
+        <a href="#check">外部校验</a>
+      </div>
+      <div class="footer-col">
+        <div class="label">项目</div>
+        <a href="https://github.com/qlyylq/omnifex">GitHub</a>
+        <a href="../cases/">案例库</a>
+        <a href="../">Omnifex 主页</a>
+      </div>
+    </div>
+    <div class="footer-legal">
+      <span>Omnifex · Taste 3.5 · 2026.12</span>
+      <span>工具包 MIT · 数据集按各项目许可</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

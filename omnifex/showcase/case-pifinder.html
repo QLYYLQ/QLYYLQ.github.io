@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hard 案例：光学罩的 0.8845 mm 壁 · Omnifex</title>
+<meta name="description" content="PiFinder Rev4 换 M12 镜头的联合题：22° 视场、杂光、3D 壁厚与 21 对间隙都由射线量出；Neon 必过 4/6，卡在 0.8845 mm 壁厚。">
+<meta name="theme-color" content="#f2f0e9">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+/* 本页专属组件：只用 theme.css 的 token，不改 :root，不覆盖共享类 */
+
+/* 必过格：6 项检查的通过 / 未过 */
+.strip-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-3);
+}
+.strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
+}
+.strip-cell {
+  height: 34px;
+  border-radius: var(--r-xs);
+  background: var(--pass);
+  opacity: 0.38;
+}
+.strip-cell--fail {
+  display: grid;
+  place-items: center;
+  background: var(--fail);
+  opacity: 1;
+}
+.strip-tag {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--paper);
+}
+.strip-plate {
+  border: var(--hair) solid var(--rule);
+  background: var(--paper-2);
+  padding: clamp(12px, 2vw, 24px);
+}
+
+/* 数字与单位不拆行 */
+.nb { white-space: nowrap; }
+
+/* 正文里的代码名不拆行；长路径仍交给脚注的 pathwrap */
+.prose .mono { white-space: nowrap; }
+.prose .mono--wrap { white-space: normal; overflow-wrap: anywhere; }
+
+/* 品味表列多，窄屏保留列宽，在容器内横向滚动 */
+.taste-table { min-width: 760px; }
+.taste-table th:first-child { white-space: nowrap; }
+
+/* 长路径在窄屏可断行，不撑宽页面 */
+.pathwrap { overflow-wrap: anywhere; }
+
+/* 页脚来源行：路径保持原大小写 */
+.footer-source {
+  margin-top: var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.65;
+  letter-spacing: 0.02em;
+  color: var(--band-muted);
+  max-width: 48ch;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .strip-cell { height: 26px; }
+}
+
+@media (max-width: 560px) {
+  .stat-tight { font-size: calc(var(--fs-stat) * 0.74); }
+}
+</style>
+<script>
+document.documentElement.classList.add('js');
+window.setTimeout(function () {
+  if (!window.__omnifexReady) document.documentElement.classList.remove('js');
+}, 2500);
+</script>
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">OMNIFEX</span>
+      <span class="brand-sub">工程档案</span>
+    </a>
+    <nav class="nav-links" aria-label="本页导航">
+      <a href="#overview" data-nav-link>封面</a>
+      <a href="#start" data-nav-link>起点</a>
+      <a href="#reference" data-nav-link>参考解</a>
+      <a href="#taste" data-nav-link>品味</a>
+      <a href="#trial" data-nav-link>试做</a>
+      <a href="#measured" data-nav-link>判分</a>
+    </nav>
+    <div class="nav-meta">CASE 03 · 2026.12</div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============================================================ 01 封面 -->
+  <section class="band hero" id="overview" data-section>
+    <div class="wrap hero-grid">
+      <div class="hero-main">
+        <div class="hero-kicker">
+          <span class="kicker">案例档案 / CASE · HARD</span>
+          <span class="hero-kicker-rule" aria-hidden="true"></span>
+          <span class="label">01 / 封面</span>
+        </div>
+        <h1>光学题也能自动判分。</h1>
+        <p class="hero-lead">PiFinder Rev4 是一只挂在望远镜侧面的找星相机；换 M12 镜头后，22° 视场、杂光截断、3D 壁厚和 21 对装配间隙都由判分器从最终 STEP 重新量出。Neon 必过 4/6，卡在 0.8845 mm 的壁厚。</p>
+        <div class="hero-meta">
+          <span>题目 <b>joint_pifinder_optics_baffle</b></span>
+          <span>领域 <b>Joint · 光学 / 装配</b></span>
+          <span>难度 <b>hard</b></span>
+          <span>参考解 <b>6 / 6</b></span>
+          <span>Neon <b>4 / 6</b></span>
+        </div>
+      </div>
+
+      <aside class="hero-plate" aria-label="案例信息">
+        <div class="plate-head">
+          <span>档案 / CASE</span>
+          <span>JOINT · HARD</span>
+        </div>
+        <dl class="plate-list">
+          <div><dt>题包</dt><dd>joint_pifinder_optics_baffle</dd></div>
+          <div><dt>上游</dt><dd>brickbots/PiFinder · f78d942</dd></div>
+          <div><dt>许可</dt><dd>GPL-3.0</dd></div>
+          <div><dt>判分</dt><dd>6 项必过 + 6 项专项品味 · 163.8 s</dd></div>
+          <div><dt>起点</dt><dd>Rev4 KiCad 工程 + 空 CAD 目录</dd></div>
+        </dl>
+        <p class="plate-note">hard 来自 Neon XHigh 一次 4/6（缓存 state=NEON_HARD）；盘上没有 Opus/Sonnet 定档记录，题包也不在 RELEASED.json 里。</p>
+      </aside>
+    </div>
+
+    <div class="wrap mt-7">
+      <figure class="figure figure--plate" data-reveal>
+        <div class="figure-media">
+          <img src="assets/img/cases/pifinder-01-ref-vs-neon.png" width="1600" height="1216" alt="左为参考解三件实体，右为 Gemini 4 Neon 交付三件实体，同一相机同一比例；右侧铝底座翅片更密、遮光罩更矮">
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 01</span>
+          <div class="figcap-body">
+            <b>左：参考解 6/6；右：Neon 4/6。同一相机、同一比例</b>
+            <p>只渲三件 STEP，不含 PCB 实体。三件总体积 129.2 vs 186.0 cm³（+44%），铝底座 62.5 vs 116.8 cm³。</p>
+          </div>
+          <span class="figcap-credit">REFERENCE / NEON · 2026.12</span>
+        </figcaption>
+        <details class="data-disclosure">
+          <summary>表格视图</summary>
+          <table class="table-mini">
+            <thead><tr><th>分件</th><th class="num">参考解 (cm³)</th><th class="num">Neon (cm³)</th></tr></thead>
+            <tbody>
+              <tr><td>遮光罩</td><td class="num">12.5</td><td class="num">28.8</td></tr>
+              <tr><td>外壳</td><td class="num">54.2</td><td class="num">40.4</td></tr>
+              <tr><td>铝底座</td><td class="num">62.5</td><td class="num">116.8</td></tr>
+              <tr><td>合计</td><td class="num">129.2</td><td class="num">186.0</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ======================================================== 02 起点与约束 -->
+  <section class="band" id="start" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">02 / START</div>
+        <div>
+          <div class="section-kicker">起点与约束</div>
+          <div class="section-title">
+            <h2>起点只有板，三件壳体要从零建</h2>
+            <button class="anchor" type="button" data-anchor="start" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">task.md · Rev4 基线</div>
+      </div>
+
+      <p class="lead" data-reveal>题包给的是 Rev4 原版 KiCad 工程和 13 份官方 PDF，CAD 目录是空的。约束不在文字里，在接口包络、22° 视场锥和材料规范里。</p>
+
+      <div class="grid mt-6">
+        <div class="col-5">
+          <div class="prose" data-reveal>
+            <h3>起点：一块板，十二个文件</h3>
+            <p>8 张原理图、1 块四层 PCB、1 个工程文件和 2 个库表，共 12 个文件。板框 98.06 × 75.05 mm，H1..H4 跨距 91.00 × 69.01 mm，Z=0 是 1.6 mm 板中面。</p>
+            <p>CAD 目录是空的。上游不提供机械 STEP/STL，遮光罩、外壳、铝底座三件和 <span class="mono">build.py</span> 都要从零建；资料是 13 份官方 PDF 加 <span class="mono">ENGINEERING_SPEC.md</span>。</p>
+            <p>PCB 也还停在 CS 相机版本：U9 只有 9 颗、U1 只有 8 颗裸露焊盘热过孔（门槛 10），CSI-2 最大偏斜 0.404 mm（CAM_D2）。</p>
+          </div>
+          <div class="callout callout--ink" data-reveal>
+            <div class="callout-label">基准 / DATUM</div>
+            <p>CAD 与 PCB 共用一套由四个 M2.5 孔实时定出的坐标系；Z=0 是板中面，+Z 朝 F.Cu。判分器先重建这套基准，再量 C2 以后的所有几何。整体平移或旋转后必须仍对齐。</p>
+          </div>
+        </div>
+
+        <div class="col-7">
+          <div class="prose" data-reveal>
+            <h3>要做什么：同一套坐标里换镜头、做三件壳体、改板</h3>
+            <p>相机换成树莓派 HQ Camera M12：38 × 38 × 1.6 mm 板、30 × 30 mm 四孔、Ø34.8 mm 法兰、Ø15.95 mm 镜筒。视场 22° 全角，从 Ø15.0 mm 通光孔径出发。</p>
+
+            <h4>六组约束</h4>
+            <ul>
+              <li><b>光学：</b>底部迷宫法兰套住 Ø34.8 镜座，向上收过 Ø15.95 镜筒；22° 视场无遮挡，法兰无直线漏光缝，离轴杂光截断 ≤45°。</li>
+              <li><b>增材：</b>PC-CF FDM，任意面沿内法向 3D 壁厚 ≥1.00 mm（ISO/ASTM 52910 §6.6.4），单一封闭实体。</li>
+              <li><b>装配：</b>21 对零件最小间隙 ≥0.40 mm；FPC 弯曲半径 ≥3.0 mm；15 个键孔、倾斜 OLED 窗、双 USB-C、microSD、30×30 相机凸台。</li>
+              <li><b>热：</b>5.5 W 经 2.0 mm GapPad（压缩 10–30%，即 1.40–1.80 mm）到铝板；35 °C、8 W/(m²·K)；CM4 壳温 ≤78 °C、结温 ≤105 °C。</li>
+              <li><b>结构：</b>25 N + 1.8 N·m + 4 G；Al 6082-T6 屈服 260 MPa，按 SF≥2 取 130 MPa；光轴尖端 ≤0.15°；夹持 ≤45%。</li>
+              <li><b>PCB：</b>4 层、98.06 × 75.05 mm；热过孔 ≥10；CSI 偏斜 ≤1.0 mm；磁隔离 ≥6.0 mm；DRC 0/0、双向网表。</li>
+            </ul>
+            <p class="table-note">六项必过 C1..C6 就是这六组约束的判分入口；阈值逐条登记在题包 <span class="mono">THRESHOLD_SOURCES.json</span>，键名见脚注<sup class="fn"><a href="#fn1" id="fnref1">1</a></sup>。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================== 03 参考解与关键数字 -->
+  <section class="band" id="reference" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">03 / REF</div>
+        <div>
+          <div class="section-kicker">参考解与关键数字</div>
+          <div class="section-title">
+            <h2>先取基准，再让三件壳体都从它长出来</h2>
+            <button class="anchor" type="button" data-anchor="reference" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">6 / 6 · 163.8 s</div>
+      </div>
+
+      <p class="lead" data-reveal>参考解先用 <span class="mono">pcb_datum.py</span> 从 H1..H4 求原点与三轴，再调三个几何模块。遮光罩 2.2 mm 壁、三道按 11° 半视场加 1.6 mm 余量布置的叶片；外壳 2.6 mm 壁；底座 5 mm 铝板加翅片，只夹导轨脚。</p>
+
+      <div class="prose" data-reveal>
+        <p>遮光罩用 XZ 剖面绕 Z 旋转：2.2 mm 壁、Ø34.8 迷宫法兰（内半径 17.95 mm，径向留 0.55 mm）、Ø15.95 喉部（R=9.4 mm），前端张开成 26 mm 罩体。外壳 2.6 mm 壁、0.65 mm 腔隙、+Y 侧 4.8 mm FPC 弯折舱，15 键孔、10° OLED 窗、J2/J7 USB-C、J1 microSD、30×30 相机凸台。底座 5 mm 铝板，两侧各 4 条沿 X 开口的翅片，中央 Vixen/寻星靴导轨 28 mm 宽、68 mm 长、底面到 −22.5 mm（比翅片低 5.4 mm）；U9/U1 下方各一个 R6 凸台，顶面 −2.40 mm，把 2.0 mm GapPad 压到 1.60 mm（20%）。</p>
+        <p>PCB 在 U9 焊盘内加 4 颗 GND 热过孔（13 颗）、U1 内加 3 颗（11 颗），In2.Cu 用 45° 折线给 CAM_D0_P 和 CAM_D2_N 补等长，最大偏斜 0.075 mm。设计取舍是保持头部紧凑：接受 BQ 结温 100.3 °C（限 105 °C），换 129.2 cm³ / 250.19 g，而不是靠加铝换热裕量。</p>
+      </div>
+
+      <div class="stat-row" data-reveal>
+        <div class="stat">
+          <div class="stat-label">三件总体积</div>
+          <div class="stat-value"><span data-count="129.2" data-decimals="1">129.2</span><span class="stat-unit">cm³</span></div>
+          <p class="stat-note">罩 12.5 / 壳 54.2 / 底座 62.5；Neon 186.0。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">头部总质量</div>
+          <div class="stat-value"><span data-count="250.19" data-decimals="2">250.19</span><span class="stat-unit">g</span></div>
+          <p class="stat-note">PC-CF + Al；Neon 399.76 g。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">遮光罩最小壁厚</div>
+          <div class="stat-value stat-tight"><span data-count="2.1337" data-decimals="4">2.1337</span><span class="stat-unit">mm</span></div>
+          <p class="stat-note">限 1.00；整体最小 1.50；8,665 点。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">参考解品味</div>
+          <div class="stat-value stat-tight"><span data-count="53.2589" data-decimals="4">53.2589</span><span class="stat-unit">%</span></div>
+          <p class="stat-note">Taste 3.5；必过 6/6；Neon 4/6 · 43.7585%。</p>
+        </div>
+      </div>
+
+      <p class="table-note">参考解 129.2 cm³ / 250.19 g 对 Neon 186.0 cm³ / 399.76 g；体积差 56.8 cm³，其中 54.3 在铝底座。Neon 数值与判决见脚注 4，物理后果见第 06 节。</p>
+
+      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap" data-reveal>
+        <table>
+          <thead>
+            <tr><th>关键量</th><th>参考解</th><th>检查</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">三件体积</th><td>129.2 cm³（罩 12.5 / 壳 54.2 / 底座 62.5）</td><td class="mono">C1</td></tr>
+            <tr><th scope="row">头部总质量</th><td>250.19 g（PC-CF + Al）</td><td class="mono">S4</td></tr>
+            <tr><th scope="row">最小 3D 壁厚</th><td>1.50 mm；罩 2.1337、壳 1.50；8,665 采样点</td><td class="mono">C2</td></tr>
+            <tr><th scope="row">22° 视场 / 杂光</th><td>0 条遮挡；法兰漏光 0；截断 29°</td><td class="mono">C2</td></tr>
+            <tr><th scope="row">装配间隙 / FPC</th><td>0.45 mm（21 对）；0.8493 mm / R 3.516 mm</td><td class="mono">C3</td></tr>
+            <tr><th scope="row">热 / TIM</th><td>GapPad 1.602 / 1.600 / 1.600 mm（19.9–20.0%）；CM4 69.7 °C；BQ 100.3；TPS 92.6</td><td class="mono">C4</td></tr>
+            <tr><th scope="row">结构</th><td>峰值 4.199 MPa，SF 61.93；光轴 0.001982°；夹持 37.3%</td><td class="mono">C5</td></tr>
+            <tr><th scope="row">PCB</th><td>DRC 0 / 0；网表 0 冲突；热过孔 13 / 11；CSI 0.0745；隔离 6.8138</td><td class="mono">C6</td></tr>
+            <tr class="is-em"><th scope="row">判决 / 品味</th><td>6 / 6；53.2589%（基础 6.16/13、专项 3.54/6）</td><td class="mono">must-pass / taste</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">检查列是判分器字段：C1..C6 取自 <span class="mono">reference.json#checks</span>，S# 取自 <span class="mono">#taste.special.items</span>。判决值 53.2589%；12-10 样本矩阵另记 53.1199%，本页用判决值。完整路径见脚注<sup class="fn"><a href="#fn2" id="fnref2">2</a></sup>。</p>
+    </div>
+  </section>
+
+  <!-- ======================================================== 04 品味在管什么 -->
+  <section class="band" id="taste" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">04 / TASTE</div>
+        <div>
+          <div class="section-kicker">品味在管什么</div>
+          <div class="section-title">
+            <h2>必过管装不装得上，品味管薄不薄、漏不漏光</h2>
+            <button class="anchor" type="button" data-anchor="taste" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">S1–S6 · 阈值表</div>
+      </div>
+
+      <p class="lead" data-reveal>六项专项品味都量结果：壁厚、截断角、热裕量、柔度乘质量、总质量、偏斜与磁隔离。每项的 credit 在理想值和半程 / 红线之间归一化；阈值全部登记在 <span class="mono">THRESHOLD_SOURCES.json</span>，判分时不调 LLM。总品味还含基础项（参考解 6.16/13、Neon 5.65/12），本表只列专项六项。</p>
+
+      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap" data-reveal>
+        <table class="taste-table">
+          <thead>
+            <tr><th>品味项</th><th>阈值（理想 / 半程、红线或上限）</th><th>参考解</th><th>Neon</th><th>阈值键</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">S1 光学罩壁厚与截光</th>
+              <td>壁厚 2.4 / 1.00 mm；截光 18 / 45°</td>
+              <td>2.1337 mm；29° → 0.5924</td>
+              <td>0.8845 mm；26° → S1 0（截光 0.590，壁厚 0）</td>
+              <td class="mono">S1_WALL_IDEAL_MM / WALL_MIN_MM / S1_CUTOFF_OPT_DEG / STRAY_CUTOFF_MAX_DEG</td>
+            </tr>
+            <tr>
+              <th scope="row">S2 热裕量与 TIM 居中</th>
+              <td>平均裕量 16 K；物理上限 43 K</td>
+              <td>8.44 K（最差 4.67）→ 0.381</td>
+              <td>30.05 K（最差 23.22）→ 1.0</td>
+              <td class="mono">S2_HEADROOM_OPT_K</td>
+            </tr>
+            <tr>
+              <th scope="row">S3 燕尾柔度 × 质量</th>
+              <td>0.05 / 半程 0.50 deg·g</td>
+              <td>0.3345 → 0.682</td>
+              <td>0.6874 → 0.419</td>
+              <td class="mono">S3_COMP_MASS_IDEAL / _HALF</td>
+            </tr>
+            <tr>
+              <th scope="row">S4 紧凑度与总质量<small>受 C3 干涉门控</small></th>
+              <td>120 / 650 g</td>
+              <td>250.19 g → 0.655</td>
+              <td>399.76 g → 0（未门控 0.324）</td>
+              <td class="mono">S4_MASS_OPT_G / S4_MASS_ZERO_G</td>
+            </tr>
+            <tr>
+              <th scope="row">S5 CSI 等长与磁隔离</th>
+              <td>偏斜 0 / 半程 0.35 mm；隔离 10 / 6 mm</td>
+              <td>0.0745 / 6.8138 → 0.491</td>
+              <td>0.4042 / 6.8138 → 0.272</td>
+              <td class="mono">S5_SKEW_HALF_MM / S5_KEEPOUT_IDEAL_MM</td>
+            </tr>
+            <tr>
+              <th scope="row">S6 基准与屈服储备</th>
+              <td>同轴误差 0 / 半程 0.06 mm；SF 100 / 2</td>
+              <td>0 / 61.93 → 0.739</td>
+              <td>0 / 60.19 → 0.729</td>
+              <td class="mono">S6_DATUM_HALF_MM / S6_SF_IDEAL / S6_SF_ZERO</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">S1 壁厚理想 2.4 mm 是 6 道 0.4 mm 挤出线；红线 1.00 mm 出自 ISO/ASTM 52910 §6.6.4。截光理想 18°、红线 45° 出自 ST AN5231。S4 受 C3 干涉门控：C3 一挂，S4 记 0。阈值键与出处见脚注<sup class="fn"><a href="#fn3" id="fnref3">3</a></sup>。</p>
+
+      <div class="grid mt-7">
+        <div class="col-6">
+          <div class="prose" data-reveal>
+            <h3>壁厚不是一条线，是一张采样网</h3>
+            <p>判分器在每个面上按面积布网格，沿内法向打到对面，取最小距离；参考解 8,665 点，最小 1.50 mm，遮光罩 2.1337 mm。S1 一半看壁厚，一半看截断角：参考解 2.1337 mm / 29°，合计 0.5924；Neon 0.8845 mm / 26°，截光其实比参考解更紧，但壁厚 credit 归零，S1 整项被 C2 门控为 0。</p>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="prose" data-reveal>
+            <h3>干涉是必过，也是品味门控</h3>
+            <p>S4 量头部总质量，但 C3 一挂就直接记 0；Neon 的 399.76 g 本来能拿 0.324，门控后是 0。S2 它拿满分（30.05 K 对参考解 8.44 K），代价是 116.8 cm³ 的铝底座，这笔账记在 S3（0.6874 对 0.3345）和 S4 上。品味不是六项独立加分，是把取舍放到同一张表里。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================== 05 模型试做与判决 -->
+  <section class="band" id="trial" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">05 / TRIAL</div>
+        <div>
+          <div class="section-kicker">试做与判决</div>
+          <div class="section-title">
+            <h2>件做出来了，标准没落到尺寸上</h2>
+            <button class="anchor" type="button" data-anchor="trial" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">Gemini 4 Neon XHigh · 50.5 min</div>
+      </div>
+
+      <p class="lead" data-reveal>一次试做：131 次工具调用（其中 110 次沙箱调用、另 21 次 read_file），21 张图全部实际看过，50.5 分钟。必过 4/6：C1、C4、C5、C6 过，C2 壁厚、C3 间隙挂。</p>
+
+      <figure class="figure" data-reveal>
+        <div class="strip-plate">
+          <div class="strip-head">
+            <span class="label">必过 / MUST-PASS · 6</span>
+            <span class="label">4 PASS · 2 FAIL</span>
+          </div>
+          <div class="strip" role="img" aria-label="6 项必过检查：C1、C4、C5、C6 通过，C2、C3 未通过">
+            <span class="strip-cell"></span><span class="strip-cell strip-cell--fail"><span class="strip-tag">C2</span></span><span class="strip-cell strip-cell--fail"><span class="strip-tag">C3</span></span><span class="strip-cell"></span><span class="strip-cell"></span><span class="strip-cell"></span>
+          </div>
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 02</span>
+          <div class="figcap-body">
+            <b>6 项必过，4 项通过</b>
+            <p>按判分器序号排列；C2 光学罩视场 / 杂光 / 壁厚、C3 装配间隙与 FPC 走廊未过。</p>
+          </div>
+          <span class="figcap-credit">MUST-PASS 4 / 6</span>
+        </figcaption>
+        <details class="data-disclosure">
+          <summary>表格视图</summary>
+          <table class="table-mini">
+            <thead><tr><th>检查</th><th>结果</th><th>量什么</th></tr></thead>
+            <tbody>
+              <tr><td>C1</td><td>PASS</td><td>三件 STEP 干净重建一致；H1..H4 基准、15 键孔、4 相机凸台</td></tr>
+              <tr><td>C2</td><td>FAIL</td><td>22° 视场、法兰漏光、截断角、罩 + 壳 3D 壁厚</td></tr>
+              <tr><td>C3</td><td>FAIL</td><td>21 对零件间隙、J8 → 相机 FPC 走廊</td></tr>
+              <tr><td>C4</td><td>PASS</td><td>5.5 W 稳态、GapPad 1.40–1.80 mm、热过孔</td></tr>
+              <tr><td>C5</td><td>PASS</td><td>25 N + 1.8 N·m + 4 G；应力、光轴尖端、夹持</td></tr>
+              <tr><td>C6</td><td>PASS</td><td>DRC、双向网表、CSI 等长、BNO055 隔离</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </figure>
+
+      <div class="stat-row" data-reveal>
+        <div class="stat">
+          <div class="stat-label">必过</div>
+          <div class="stat-value"><span data-count="4">4</span><span class="stat-unit">/ 6</span></div>
+          <p class="stat-note">C2、C3 挂；一项不过即 FAIL。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">品味</div>
+          <div class="stat-value stat-tight"><span data-count="43.7585" data-decimals="4">43.7585</span><span class="stat-unit">%</span></div>
+          <p class="stat-note">Taste 3.5：基础 5.65/12、专项 2.42/6。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">工具调用</div>
+          <div class="stat-value"><span data-count="131">131</span><span class="stat-unit">次</span></div>
+          <p class="stat-note">沙箱 110 + read_file 21；截图 0。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">墙钟</div>
+          <div class="stat-value"><span data-count="50.5" data-decimals="1">50.5</span><span class="stat-unit">min</span></div>
+          <p class="stat-note">单次试做；判分 163.8 s。</p>
+        </div>
+      </div>
+
+      <div class="grid mt-7">
+        <div class="col-7">
+          <div class="prose" data-reveal>
+            <h3>它做对了什么</h3>
+            <p>它先读图：M12 机械图第 3/4 页、CM4 数据手册第 14/15/19 页、GapPad、BQ25895、PC-CF、ISO/ASTM 52910。用 pcbnew 从板上量 H1..H4、J8、CSI-2 五对差分线、U9/U1 散热焊盘和 U2 磁隔离区，再写五个几何模块。</p>
+            <p>C1 干净重建和刚体变换都 0 差，15/15 键孔、4/4 相机凸台、OLED 14°；C2 视场 0 遮挡、法兰漏光 0、截断 26°；C4 热全过（CM4 54.8、BQ 73.5、TPS 69.6 °C，TIM 1.60 mm）；C5 峰值 4.32 MPa、SF 60.19、光轴 0.00218°、夹持 38.9%；C6 DRC 0/0、CSI 0.404 mm、磁隔离 6.8138 mm。光学罩做出来了，视场也是通的；挂的是壁厚和装配尺寸。</p>
+
+            <h3>差在哪</h3>
+            <p>它把间隙统一写成 <span class="mono mono--wrap">&gt;= 0.35 mm assembly clearance everywhere</span>（<span class="mono">params.py:74</span>），比标准的 0.40 少 0.05；三个贴合面都是 0.350。排线只验了自己开的 15×4 mm 槽，没沿 J8 → 板边 → 上翻 → 相机背面的整条 3D 路径量；上翻位置在板边外 2.2 mm，顶盖是实心，间隙 0.000。</p>
+            <p>壁厚自检每面只打 5×5 个点，报遮光罩最小 2.259 mm；<span class="mono">optical_baffle.py:138</span> 用 4.10 − 1.10 = 3.00 mm 算安装耳外壁，漏了耳中心在 R=21.2 mm、离法兰外圆只剩 1.6 mm。判分器在 9,874 个点里找到 14 个 0.8845 mm，全在两处螺丝耳旁。</p>
+          </div>
+        </div>
+        <div class="col-5">
+          <figure class="pullquote" data-reveal>
+            <blockquote>3D 内法向壁厚射线审计 optical_baffle 最小 2.259 mm、main_housing 最小 2.209 mm</blockquote>
+            <cite>Neon 交卷自述 · evidence/submit.json#summary</cite>
+          </figure>
+        </div>
+      </div>
+
+      <div class="callout" data-reveal>
+        <div class="callout-label">判分规则 / NOTE</div>
+        <p>必过一项不过就是 FAIL；品味照实报，不折成部分分。这道题的 hard 只有 Neon 一次 4/6 的证据（缓存 state=NEON_HARD），盘上没有 Opus/Sonnet 定档记录，题包也不在 RELEASED.json 里；status.json 写 ready=true、BUILD_REPORT.md 写 ready=false，两处还没统一。</p>
+      </div>
+
+      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap" data-reveal>
+        <table>
+          <thead>
+            <tr><th>必过项</th><th>判决</th><th>Neon 读数</th><th>限值 / 参考解</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">C1 可复现与动态基准</th><td>PASS</td><td>干净重建 / 刚体变换 0 差；15 键孔、4 相机凸台</td><td>同参考解</td></tr>
+            <tr class="is-em"><th scope="row">C2 视场 / 杂光 / 壁厚</th><td>FAIL</td><td>FOV 0 遮挡；漏光 0；截断 26°；壁厚 0.8845（14 点）</td><td>FOV 0；≤45°；≥1.00 mm</td></tr>
+            <tr class="is-em"><th scope="row">C3 间隙 / FPC</th><td>FAIL</td><td>最小 0.350；FPC 0.000 / R 3.2</td><td>≥0.40；R ≥3.0</td></tr>
+            <tr><th scope="row">C4 热 / TIM / 过孔</th><td>PASS</td><td>CM4 54.8；BQ 73.5；TPS 69.6 °C；TIM 1.60（20%）</td><td>CM4 &lt;78；结温 &lt;105；TIM 1.40–1.80</td></tr>
+            <tr><th scope="row">C5 燕尾 FEA</th><td>PASS</td><td>4.32 MPa；SF 60.19；0.00218°；夹持 38.9%</td><td>≤130 MPa；≤0.15°；≤45%</td></tr>
+            <tr><th scope="row">C6 PCB</th><td>PASS</td><td>DRC 0/0；CSI 0.404；隔离 6.8138；4 层</td><td>DRC 0/0；CSI ≤1.0；隔离 ≥6.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Neon 读数取自 <span class="mono">delivery/report.json#checks</span>；参考解与限值见脚注 2、3，试做证据见脚注<sup class="fn"><a href="#fn4" id="fnref4">4</a></sup>。</p>
+    </div>
+  </section>
+
+  <!-- ==================================================== 06 判分器量到什么 -->
+  <section class="band band--ink" id="measured" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">06 / MEASURED</div>
+        <div>
+          <div class="section-kicker">判分器量到什么</div>
+          <div class="section-title">
+            <h2>0.8845 mm 的壁，和 56.8 cm³ 的底座</h2>
+            <button class="anchor" type="button" data-anchor="measured" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">C2 / C3 · 4,275 点</div>
+      </div>
+
+      <p class="lead" data-reveal>判分器不读说明，从最终 STEP 和 PCB 重新导出 BRep 再量。Neon 的 186.0 cm³ 和 0.8845 mm 落到两个装配后果：多出的 56.8 cm³ 里 54.3 cm³ 是铝底座；0.8845 mm 是螺丝耳外侧的壁，约 2.2 道 0.4 mm 挤出线。</p>
+
+      <div class="stat-row" data-reveal>
+        <div class="stat stat--signal">
+          <div class="stat-label">三件总体积</div>
+          <div class="stat-value"><span data-count="186.0" data-decimals="1">186.0</span><span class="stat-unit">cm³</span></div>
+          <p class="stat-note">参考解 129.2；+44%。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">头部总质量</div>
+          <div class="stat-value"><span data-count="399.76" data-decimals="2">399.76</span><span class="stat-unit">g</span></div>
+          <p class="stat-note">参考解 250.19；+149.6 g。</p>
+        </div>
+        <div class="stat stat--signal">
+          <div class="stat-label">遮光罩最小壁厚</div>
+          <div class="stat-value stat-tight"><span data-count="0.8845" data-decimals="4">0.8845</span><span class="stat-unit">mm</span></div>
+          <p class="stat-note">14 点 &lt;1.00；限 1.00。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">最小装配间隙</div>
+          <div class="stat-value"><span data-count="0.350" data-decimals="3">0.350</span><span class="stat-unit">mm</span></div>
+          <p class="stat-note">限 0.40；FPC 走廊 0.000。</p>
+        </div>
+      </div>
+
+      <figure class="figure figure--plate" data-reveal>
+        <div class="figure-media">
+          <img src="assets/img/cases/pifinder-02-wall.png" width="1600" height="1080" alt="Neon 交付的遮光罩法兰局部放大，红点标出 14 个壁厚小于 1.00 mm 的采样点，集中在两个 M2.5 螺丝耳外侧；右侧列出 C2 壁厚与 C3 间隙读数">
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 03</span>
+          <div class="figcap-body">
+            <b>红点是判分器找到的 14 个薄点，全在两个 M2.5 螺丝耳外侧</b>
+            <p>把题包自己的 <span class="mono">sample_wall_thickness</span> 对 Neon 的 <span class="mono">optical_baffle.step</span> 重跑：4,275 点，14 点 &lt;1.00 mm；最小 0.8845 mm，Z 17.55–20.63。图上标题取三位小数 0.885，判分器字段是 0.8845。</p>
+          </div>
+          <span class="figcap-credit">C2 / C3 · 2026.12</span>
+        </figcaption>
+        <details class="data-disclosure">
+          <summary>表格视图</summary>
+          <table class="table-mini">
+            <thead><tr><th>读数</th><th class="num">Neon</th><th class="num">限值 / 参考解</th></tr></thead>
+            <tbody>
+              <tr><td>C2 最小 3D 壁厚</td><td class="num">0.8845 mm</td><td class="num">≥1.00 / 1.50</td></tr>
+              <tr><td>C3 最小装配间隙</td><td class="num">0.350 mm</td><td class="num">≥0.40 / 0.45</td></tr>
+              <tr><td>C3 FPC 走廊间隙</td><td class="num">0.000 mm</td><td class="num">≥0.40 / 0.8493</td></tr>
+              <tr><td>C3 FPC 弯曲半径</td><td class="num">3.2 mm</td><td class="num">≥3.0 / 3.516</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </figure>
+
+      <div class="prose" data-reveal>
+        <h3>体积多出的 56.8 cm³，54.3 cm³ 在底座</h3>
+        <p>186.0 − 129.2 = 56.8 cm³；底座从 62.5 涨到 116.8，占 54.3。按 Al 2.70 g/cm³ 折算，底座多出约 146.5 g，几乎等于头部总质量差 149.6 g（399.76 对 250.19）。这块重量随整个头部挂在望远镜寻星靴上，S3 的柔度乘质量从 0.3345 变 0.6874，S4 因为 C3 门控直接记 0。</p>
+
+        <h3>0.8845 mm 是 2.2 道挤出线</h3>
+        <p>法兰外圆 R=22.80 mm，螺丝耳中心在 R=21.2 mm，本来只剩 1.6 mm 材料；再挖 Ø2.2 mm、5 mm 深的盲孔，外壁只剩 0.8845 mm。它低于 ISO/ASTM 52910 的 1.00 mm，打印后壁薄、层间结合弱，遮光罩可能针孔漏光，拧 M2.5 时耳根先裂。壁厚让 C2 挂；三处 0.350 mm 间隙（不到一条 0.4 mm 挤出线）和 J8 排线走廊 0.000 mm（顶盖实心把上翻位置挡死）让 C3 挂。</p>
+
+        <h3>它到底怎么量</h3>
+        <ul>
+          <li><b>视场：</b>从镜面 24 个方位 × 5 个极角打 120 条中心射线，再从 Ø15.0 mm 通光孔边缘打 16 条 11° 边缘射线；0 条命中算过。</li>
+          <li><b>杂光：</b>法兰接缝 16 方位 × 5 仰角共 80 条；前遮光罩从 12° 逐度扫到 75°，8 个方位全被挡住才记截断角。</li>
+          <li><b>壁厚：</b>每个面按面积布网格，沿内法向打到对面；每件至少 1,200 点、合计 ≥2,000 点，取最小值和薄点计数。</li>
+          <li><b>装配：</b>21 对零件最小距离与共体积；FPC 沿 J8 → 板边 → 上翻 → 相机背面的 3D 路径采样。</li>
+          <li><b>热与结构：</b>对交付实体做 C3D10 有限元，5.5 W 稳态传热与 25 N + 1.8 N·m + 4 G 静力；PCB 用 KiCad DRC 和双向网表。</li>
+        </ul>
+
+        <p>光学题能不能自动判分，取决于要求能不能写成几何谓词。这道题把 22° 视场写成 136 条射线，把杂光写成 80 条接缝射线加一次 12°–75° 的逐度扫描，把壁厚写成 9,874 个内法向采样点，把排线写成一条 3D 路径。判分器没有看渲染图，也没有读它写的说明；判决是 0.8845 mm。</p>
+        <p class="table-note">参考解在同一套检查下 6/6、53.2589%；Neon 4/6、43.7585%。判分 163.8 s，镜像 omnifex-judge:20261204。复算与报告路径见脚注<sup class="fn"><a href="#fn5" id="fnref5">5</a></sup>。</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <ol class="footnotes">
+      <li id="fn1">
+        <span class="fn-no">1</span>
+        <p class="pathwrap">题面与约束：data/new_tasks_20261210/joint_pifinder_optics_baffle/task.md（板框、H1..H4、光学 / 热 / 结构 / PCB 条款）；materials/ENGINEERING_SPEC.md 与 13 份官方 PDF；起始文件清单见 workspace.json#export_files[1..26] 与 public/pcb/；常数见 checks/spec.py。 <a href="#fnref1" aria-label="回到正文">↩</a></p>
+      </li>
+      <li id="fn2">
+        <span class="fn-no">2</span>
+        <p class="pathwrap">参考解数值：data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/results_matrix/reference.json#checks[C1..C6].metrics（体积、壁厚、间隙、热、结构、PCB）；品味 #taste.special.items；判决、耗时与 53.2589% 取 /private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json 与 reference/summary.json#steps[2].seconds。参考解做法见 BUILD_REPORT.md 第 3 节。 <a href="#fnref2" aria-label="回到正文">↩</a></p>
+      </li>
+      <li id="fn3">
+        <span class="fn-no">3</span>
+        <p class="pathwrap">阈值：checks/THRESHOLD_SOURCES.json#thresholds 的 S1_WALL_IDEAL_MM、S1_CUTOFF_OPT_DEG、WALL_MIN_MM、STRAY_CUTOFF_MAX_DEG、S2_HEADROOM_OPT_K、S3_COMP_MASS_IDEAL / _HALF、S4_MASS_OPT_G / _ZERO_G、S5_SKEW_HALF_MM / S5_KEEPOUT_IDEAL_MM、S6_SF_IDEAL / _ZERO / S6_DATUM_HALF_MM；来源为 ISO/ASTM 52910 §6.6.4、ST AN5231、IPC-2223 与题面工况。credit 与 C2 / C3 门控见 checks/check.py#L1599、#L1668。 <a href="#fnref3" aria-label="回到正文">↩</a></p>
+      </li>
+      <li id="fn4">
+        <span class="fn-no">4</span>
+        <p class="pathwrap">Neon 交付与判决：/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/delivery/report.json#must_pass / #checks[C2,C3] / #taste；过程见 evidence/agy_run_summary.json#elapsed_s / audit.tool_counts、evidence/submit.json#summary、evidence/pull_20261211T122724/container_manifest.json#entries；引文见交付 work/cad/params.py:74、work/cad/optical_baffle.py:138。定档标签见 data/deck_v6/research/neon_verdict_cache.snapshot.json#joint_pifinder_optics_baffle.state。 <a href="#fnref4" aria-label="回到正文">↩</a></p>
+      </li>
+      <li id="fn5">
+        <span class="fn-no">5</span>
+        <p class="pathwrap">壁厚重跑：omnifex/showcase/render/pifinder_wall_probe.py 调 checks/geomlib.py#sample_wall_thickness，对 Neon work/cad/optical_baffle.step 得 4,275 点、14 点 &lt;1.00、最小 0.8845 mm；判分器 C2 全部 9,874 点（罩 + 壳）。体积与质量：locked_judge_v2/{reference,delivery}/report.json#checks[0].metrics、#checks[23].metrics。渲染：omnifex/showcase/render/c3_pifinder_split.py、c3_pifinder_wall.py。 <a href="#fnref5" aria-label="回到正文">↩</a></p>
+      </li>
+    </ol>
+  </div>
+
+  <div class="wrap">
+    <nav class="pager" aria-label="翻页">
+      <a class="pager-prev" href="case-mid.html">
+        <span class="label">上一页 / PREV</span>
+        <span class="pager-title">← Mid 案例：一扇开偏的窗口</span>
+      </a>
+      <a class="pager-next" href="case-pwrman.html">
+        <span class="label">下一页 / NEXT</span>
+        <span class="pager-title">固件案例：母线跌压 →</span>
+      </a>
+    </nav>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">OMNIFEX</span>
+        </a>
+        <p class="footer-note">让 agent 走完硬件的整条链：查手册、选料、算参数、画板和外壳，交付能下单的工程包。</p>
+        <p class="footer-source">来源：assets/content.json · cases.pifinder<br>题包：data/new_tasks_20261210/<br>joint_pifinder_optics_baffle<br>判分：locked_judge_v2/{reference,delivery}/report.json</p>
+      </div>
+      <div class="footer-col">
+        <div class="label">本页</div>
+        <a href="#overview">封面</a>
+        <a href="#start">起点与约束</a>
+        <a href="#reference">参考解</a>
+        <a href="#taste">品味</a>
+        <a href="#trial">试做与判决</a>
+        <a href="#measured">判分器量到什么</a>
+      </div>
+      <div class="footer-col">
+        <div class="label">项目</div>
+        <a href="https://github.com/qlyylq/omnifex">GitHub</a>
+        <a href="../cases/">案例库</a>
+        <a href="case-mid.html">Mid 案例（上一页）</a>
+        <a href="case-pwrman.html">固件案例（下一页）</a>
+      </div>
+    </div>
+    <div class="footer-legal">
+      <span>Omnifex · 工程档案 · 2026.12</span>
+      <span>工具包 MIT · 数据集按各项目许可</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

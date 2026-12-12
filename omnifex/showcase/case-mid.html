@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mid 案例：一扇开偏的窗口 · Omnifex</title>
+<meta name="description" content="16 项必过只挂 1 项仍判 0 分：Weathergotchi V2 换屏换电池的板壳联动题，差在窗口与有效区的位置。">
+<meta name="theme-color" content="#f2f0e9">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+/* 本页专属组件：只用 theme.css 的 token，不改 :root，不覆盖共享类 */
+
+/* 必过格：16 项检查的通过 / 未过 */
+.strip-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-3);
+}
+.strip {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 2px;
+}
+.strip-cell {
+  height: 30px;
+  border-radius: var(--r-xs);
+  background: var(--pass);
+  opacity: 0.38;
+}
+.strip-cell--fail {
+  display: grid;
+  place-items: center;
+  background: var(--fail);
+  opacity: 1;
+}
+.strip-tag {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--paper);
+}
+.strip-plate {
+  border: var(--hair) solid var(--rule);
+  background: var(--paper-2);
+  padding: clamp(12px, 2vw, 24px);
+}
+
+/* 窗口示意图：宽图在容器内横向滚动 */
+.winmap-wrap {
+  border: var(--hair) solid var(--rule);
+  background: var(--paper-2);
+  padding: clamp(12px, 2vw, 24px);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.winmap {
+  display: block;
+  width: 100%;
+  min-width: 720px;
+  height: auto;
+}
+
+/* 数字与单位不拆行 */
+.nb { white-space: nowrap; }
+
+/* 长路径在窄屏可断行，不撑宽页面 */
+.pathwrap { overflow-wrap: anywhere; }
+
+/* 页脚来源行：路径保持原大小写 */
+.footer-source {
+  margin-top: var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.65;
+  letter-spacing: 0.02em;
+  color: var(--band-muted);
+  max-width: 48ch;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .strip-cell { height: 22px; }
+}
+
+@media (max-width: 560px) {
+  .strip-tag { display: none; }
+}
+
+/* 长读数在窄屏按 token 缩放，避免单位被挤掉 */
+@media (max-width: 560px) {
+  .stat-tight { font-size: calc(var(--fs-stat) * 0.74); }
+}
+</style>
+<script>
+document.documentElement.classList.add('js');
+window.setTimeout(function () {
+  if (!window.__omnifexReady) document.documentElement.classList.remove('js');
+}, 2500);
+</script>
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">OMNIFEX</span>
+      <span class="brand-sub">工程档案</span>
+    </a>
+    <nav class="nav-links" aria-label="本页导航">
+      <a href="#overview" data-nav-link>封面</a>
+      <a href="#start" data-nav-link>起点</a>
+      <a href="#reference" data-nav-link>参考解</a>
+      <a href="#taste" data-nav-link>品味</a>
+      <a href="#trial" data-nav-link>试做</a>
+      <a href="#boundary" data-nav-link>界线</a>
+    </nav>
+    <div class="nav-meta">CASE · MID</div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============================================================ 01 封面 -->
+  <section class="band hero" id="overview" data-section>
+    <div class="wrap hero-grid">
+      <div class="hero-main">
+        <div class="hero-kicker">
+          <span class="kicker">案例档案 / CASE · MID</span>
+          <span class="hero-kicker-rule" aria-hidden="true"></span>
+          <span class="label">01 / 封面</span>
+        </div>
+        <h1>16 项必过，挂了 <span class="nb">1 项</span>，就是 <span class="nb">0 分</span>。</h1>
+        <p class="hero-lead">Weathergotchi V2 是一台温湿度记录仪。题目要求把 1.54 寸屏换成 2.13 寸墨水屏、把小软包锂电换成带保护板的 18650，主板和前后壳一起改。Sonnet 5.5 用 30.9 分钟做对 15 项，窗口切进有效区 1.475 mm。</p>
+        <div class="hero-meta">
+          <span>题目 <b>epaper_logger_213_18650</b></span>
+          <span>领域 <b>Joint · 板壳耦合</b></span>
+          <span>难度 <b>mid</b></span>
+          <span>首跑 <b>Sonnet 5.5 · 30.9 min</b></span>
+        </div>
+      </div>
+
+      <aside class="hero-plate" aria-label="案例信息">
+        <div class="plate-head">
+          <span>档案 / CASE</span>
+          <span>JOINT · MID</span>
+        </div>
+        <dl class="plate-list">
+          <div><dt>判分</dt><dd>必过 16 项 + 品味</dd></div>
+          <div><dt>交付</dt><dd>KiCad 工程 + OpenSCAD 前后壳</dd></div>
+          <div><dt>起点</dt><dd>V1 四层板 + 参数化外壳</dd></div>
+          <div><dt>定档</dt><dd>Neon 过、Sonnet 挂</dd></div>
+          <div><dt>参考解</dt><dd>pass · 92.6076 分</dd></div>
+        </dl>
+        <p class="plate-note">所有数值可在页脚列出的案例档案与题包里复核。</p>
+      </aside>
+    </div>
+
+    <div class="wrap">
+      <figure class="figure figure--plate mt-7" data-reveal>
+        <div class="figure-media">
+          <img src="assets/img/hero-epaper-cutaway.jpg" width="1600" height="688" alt="参考解前后壳产品图：左为正面视窗与边框，右为背面 18650 电池仓，电芯已放入">
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 01</span>
+          <div class="figcap-body">
+            <b>左：正面视窗与边框；右：背面 18650 电池仓（电芯已放入）</b>
+            <p>参考解 OpenSCAD 前后壳。题包内 0 张位图，这张按参考解另渲，不参与判分。</p>
+          </div>
+          <span class="figcap-credit">REFERENCE / OPENSCAD</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ======================================================== 02 起点与需求 -->
+  <section class="band" id="start" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">02 / START</div>
+        <div>
+          <div class="section-kicker">起点与需求</div>
+          <div class="section-title">
+            <h2>起点是 V1 的完整工程，板与壳共用一套坐标</h2>
+            <button class="anchor" type="button" data-anchor="start" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">task.md · V1 基线</div>
+      </div>
+
+      <p class="lead" data-reveal>题面不动 V1 的骨架，只改显示、充电、板框和两片壳。难点是这些改动跨两套文件：KiCad 的毫米坐标要换到 OpenSCAD 的整机装配坐标里。</p>
+
+      <div class="grid mt-6">
+        <div class="col-5">
+          <div class="prose" data-reveal>
+            <h3>起点：V1 的完整工程，参数化的壳</h3>
+            <p>四层主板：ESP32-S3、SHT45、BQ24075、BQ27441；外壳是 OpenSCAD 参数化前后壳。V1 用 1.54 寸墨水屏和小软包锂电。</p>
+            <p>J1、SW1 / SW2、U3 与隔热开槽保留；四层板继续沿用。</p>
+          </div>
+          <div class="callout callout--ink" data-reveal>
+            <div class="callout-label">坐标 / FRAME</div>
+            <p>板到壳：X = 170.6 − x<sub>k</sub>，Y = y<sub>k</sub> − 39.5。B.Cu 在 Z = 2.0 mm，F.Cu 在 Z = 3.6 mm。判分按这一套换算两边的几何。</p>
+          </div>
+        </div>
+
+        <div class="col-7">
+          <div class="prose" data-reveal>
+            <h3>要做什么：换屏、换电池，两侧一起改</h3>
+            <p>屏换 GDEY0213B74（2.13 寸 250×122，24-pin 0.5 mm FPC）；电池换 PKCELL ICR18650 2200 mAh 带保护板。</p>
+            <p>主板改显示驱动的升压与检流、BQ24075 的 ILIM / ISET、FPC 座位置和板外形；前壳改窗口与装屏腔，后壳做电池仓。</p>
+
+            <h4>五条硬约束</h4>
+            <ul>
+              <li><b>窗口：</b>有效区零遮挡；手册视窗区每边比有效区大 0.40 mm。</li>
+              <li><b>充电：</b>ICHG 850–1210 mA（约 0.39–0.55C）；IIN 1100–1500 mA；IIN − ICHG ≥ 100 mA。</li>
+              <li><b>显示驱动：</b>升压电感 39–56 µH；检流电阻 ≤2.4 Ω；手册参考 47 µH / 2.2 Ω ±20%。</li>
+              <li><b>板框：</b>长 ≥60 mm；宽 32.0 ±1.5 mm；J1 / SW1 / SW2 / U3 锚点 ±0.3 mm。</li>
+              <li><b>设计规则：</b>沿用起点冻结的 .kicad_pro / .kicad_dru，改它们不起作用。</li>
+            </ul>
+            <p class="table-note">阈值逐条登记在题包的 THRESHOLD_SOURCES.json，键名见脚注<sup class="fn"><a href="#fn1" id="fnref1">1</a></sup>。</p>
+          </div>
+        </div>
+      </div>
+
+      <figure class="figure figure--plate mt-7" data-reveal>
+        <div class="figure-media">
+          <img src="assets/img/cases/epaper-01-v1-vs-v2.png" width="1600" height="920" alt="左为 V1 起点前后壳：1.54 寸屏、后壳没有 18650 仓；右为 V2 参考解前后壳：2.13 寸屏窗口与 18650 电池仓" loading="lazy">
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 02</span>
+          <div class="figcap-body">
+            <b>左：V1 起点；右：V2 参考解。同一相机、同一比例</b>
+            <p>V1 用 1.54 寸屏、小软包电芯；参考解窗口 49.35 × 24.50 mm、后壳做出 18650 仓，整机 <span class="nb">80.63 cm³</span>。两边各自导出 OpenSCAD 前后壳 STL 再渲。</p>
+          </div>
+          <span class="figcap-credit">V1 / V2 · OPENSCAD</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ==================================================== 03 参考解与关键数字 -->
+  <section class="band" id="reference" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">03 / REF</div>
+        <div>
+          <div class="section-kicker">参考解与关键数字</div>
+          <div class="section-title">
+            <h2>参考解没有另起方案，只在原位改电气和壳体</h2>
+            <button class="anchor" type="button" data-anchor="reference" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">Taste 3.5 · 参考解</div>
+      </div>
+
+      <p class="lead" data-reveal>显示驱动换 47 µH / 2.2 Ω；BQ24075 编程电阻改到 0.5C；FPC 座外移，让排线从屏背折到元件面。前壳按有效区开窗、后壳做 18650 仓。</p>
+
+      <div class="stat-row" data-reveal>
+        <div class="stat">
+          <div class="stat-label">参考解判决</div>
+          <div class="stat-value stat-tight"><span data-count="92.6076" data-decimals="4">92.6076</span><span class="stat-unit">分</span></div>
+          <p class="stat-note">pass；品味按 Taste 3.5 另记。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">品味 Taste 3.5</div>
+          <div class="stat-value stat-tight"><span data-count="63.0378" data-decimals="4">63.0378</span><span class="stat-unit">%</span></div>
+          <p class="stat-note">专项 60.79；与旧口径分开看。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">充电电流 ICHG</div>
+          <div class="stat-value stat-tight"><span data-count="1085.4" data-decimals="1">1,085.4</span><span class="stat-unit">mA</span></div>
+          <p class="stat-note">IIN 1,341.7 mA；余量 256.3 mA。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">窗口最大误差</div>
+          <div class="stat-value"><span data-count="0.1" data-decimals="2">0.10</span><span class="stat-unit">mm</span></div>
+          <p class="stat-note">RMS 0.0691 mm；四边余量见下。</p>
+        </div>
+      </div>
+
+      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap" data-reveal>
+        <table>
+          <thead>
+            <tr><th>关键量</th><th>参考解</th><th>检查</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>充电编程</th><td>RISET 820 Ω / RILIM 1.2 kΩ → ICHG 1085.4 mA、IIN 1341.7 mA、余量 256.3 mA</td><td class="mono">M04</td></tr>
+            <tr><th>显示驱动</th><td>47 µH 升压 / 2.2 Ω 检流</td><td class="mono">M05</td></tr>
+            <tr><th>装屏腔 / 压边 / 有效区裁切</th><td>1.2 mm / 0.8 mm / 0.0 mm³</td><td class="mono">M09</td></tr>
+            <tr class="is-em"><th>窗口四边余量</th><td>[0.4, 0.4, 0.3, 0.495] mm；最大误差 0.10 mm、RMS 0.0691 mm</td><td class="mono">TS01</td></tr>
+            <tr><th>电池仓 / 整机</th><td>径向旷量 0.84 mm；80.63 cm³</td><td class="mono">TS05</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">参考解在同一台判分器下判 pass；每个数的字段名见脚注<sup class="fn"><a href="#fn2" id="fnref2">2</a></sup>。</p>
+    </div>
+  </section>
+
+  <!-- ======================================================== 04 品味在管什么 -->
+  <section class="band" id="taste" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">04 / TASTE</div>
+        <div>
+          <div class="section-kicker">品味在管什么</div>
+          <div class="section-title">
+            <h2>必过管「装得上」，品味管「装得正」</h2>
+            <button class="anchor" type="button" data-anchor="taste" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">TS01 · TS05</div>
+      </div>
+
+      <p class="lead" data-reveal>案例档案列了两条专项品味项，都量装配贴合：窗口四边是否贴着手册的视窗区，18650 仓是否紧而不晃、机身不臃肿。判分只量几何，不读说明。</p>
+
+      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap" data-reveal>
+        <table>
+          <thead>
+            <tr><th>品味项</th><th>阈值</th><th>参考解</th><th>Sonnet</th><th>出处</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>TS01 窗口贴合<small>窗口四边与手册视窗区的偏差</small></th>
+              <td>视窗区名义 0.40 mm；误差 ≤0.15 mm 满分、1.0 mm 最差；RMS ≤0.10 mm</td>
+              <td>最大 0.10 mm；四边 [0.4, 0.4, 0.3, 0.495]</td>
+              <td>[−1.475, 2.275, 0.45, 0.345] mm</td>
+              <td class="mono">GDEY0213B74 p.7</td>
+            </tr>
+            <tr>
+              <th>TS05 电池仓<small>径向旷量与整机体积</small></th>
+              <td>径向旷量理想 ≤1.20 mm（下限 0.15）；体积理想 76.4 cm³、最差 166.06</td>
+              <td>0.84 mm；80.63 cm³</td>
+              <td>0.234 / 0.234 / 0.128 mm；70.6 cm³</td>
+              <td class="mono">阈值表</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">阈值键名与来源见脚注<sup class="fn"><a href="#fn3" id="fnref3">3</a></sup>；参考解与模型数值见脚注 2、4。</p>
+
+      <div class="grid mt-7">
+        <div class="col-6">
+          <div class="prose" data-reveal>
+            <h3>同一个错误，在必过和品味两处留痕</h3>
+            <p>TS01 与必过 M09 量的是同一扇窗口：M09 只看有效区有没有被切，TS01 看四边余量是否贴着手册的 0.40 mm。窗口位置错一次，两处同时扣。</p>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="prose" data-reveal>
+            <h3>品味的另一边：它做得比参考解更紧</h3>
+            <p>TS05 上 Sonnet 的径向旷量 0.234 mm、整机 70.6 cm³，都优于参考解的 0.84 mm 与 80.63 cm³。必过挂掉的那份交付，在装配紧凑度上并不差。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================== 05 模型试做与判决 -->
+  <section class="band" id="trial" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">05 / TRIAL</div>
+        <div>
+          <div class="section-kicker">模型试做与判决</div>
+          <div class="section-title">
+            <h2>15 项必过、品味 86.67，卡在一扇窗的位置</h2>
+            <button class="anchor" type="button" data-anchor="trial" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">Sonnet 5.5 · 30.9 min</div>
+      </div>
+
+      <p class="lead" data-reveal>一次试做：81 次工具调用、78 次模型请求、15.3 万输出 token。16 项必过过了 15 项；电池仓比参考解更紧，窗口左边缘切进有效区。</p>
+
+      <figure class="figure" data-reveal>
+        <div class="strip-plate">
+          <div class="strip-head">
+            <span class="label">必过 / MUST-PASS · 16</span>
+            <span class="label">15 PASS · 1 FAIL</span>
+          </div>
+          <div class="strip" role="img" aria-label="16 项必过检查：15 项通过，第 9 项 M09 未通过">
+            <span class="strip-cell"></span><span class="strip-cell"></span><span class="strip-cell"></span><span class="strip-cell"></span><span class="strip-cell"></span><span class="strip-cell"></span><span class="strip-cell"></span><span class="strip-cell"></span><span class="strip-cell strip-cell--fail"><span class="strip-tag">M09</span></span><span class="strip-cell"></span><span class="strip-cell"></span><span class="strip-cell"></span><span class="strip-cell"></span><span class="strip-cell"></span><span class="strip-cell"></span><span class="strip-cell"></span>
+          </div>
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 03</span>
+          <div class="figcap-body">
+            <b>16 格必过，15 格通过</b>
+            <p>每格一项检查，按判分器序号排列；第 9 格是唯一未过的 M09（装屏腔与窗口）。</p>
+          </div>
+          <span class="figcap-credit">MUST-PASS 15 / 16</span>
+        </figcaption>
+        <details class="data-disclosure">
+          <summary>表格视图</summary>
+          <table class="table-mini">
+            <thead><tr><th>结果</th><th class="num">项数</th><th>检查</th></tr></thead>
+            <tbody>
+              <tr><td>通过</td><td class="num">15</td><td>M01–M16 中的其余 15 项</td></tr>
+              <tr><td>未通过</td><td class="num">1</td><td>M09 装屏腔与窗口</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </figure>
+
+      <div class="stat-row" data-reveal>
+        <div class="stat">
+          <div class="stat-label">品味 · 旧判分器</div>
+          <div class="stat-value"><span data-count="86.67" data-decimals="2" data-suffix="%">86.67%</span></div>
+          <p class="stat-note">基础 94.44 / 专项 83.33；旧判分器。</p>
+        </div>
+        <div class="stat stat--signal">
+          <div class="stat-label">有效区裁切</div>
+          <div class="stat-value stat-tight"><span data-count="31.6456" data-decimals="4">31.6456</span><span class="stat-unit">mm³</span></div>
+          <p class="stat-note">限值 0.02 mm³，等于零容差。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">切进有效区</div>
+          <div class="stat-value"><span data-count="1.475" data-decimals="3">1.475</span><span class="stat-unit">mm</span></div>
+          <p class="stat-note">窗口左界 7.275 mm，有效区从 5.8 mm 起。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">整机体积</div>
+          <div class="stat-value"><span data-count="70.6" data-decimals="1">70.6</span><span class="stat-unit">cm³</span></div>
+          <p class="stat-note">参考解 80.63 cm³。</p>
+        </div>
+      </div>
+
+      <p class="scroll-hint mb-2">横向滑动查看完整图版</p>
+      <figure class="figure" data-reveal>
+        <div class="winmap-wrap">
+          <svg class="winmap" viewBox="0 0 1000 440" role="img" aria-label="前壳窗口与有效区示意：模型窗口左边缘切进有效区 1.475 毫米，右侧留 2.275 毫米，上 0.45 毫米，下 0.345 毫米">
+            <g font-family="IBM Plex Mono, monospace" font-size="11.5" fill="var(--ink-2)">
+              <rect x="160" y="28" width="26" height="3" fill="var(--ink)"/>
+              <text x="196" y="36">有效区 AA · 250 × 122 px</text>
+              <line x1="160" y1="58" x2="186" y2="58" stroke="var(--ink-3)" stroke-width="1.2" stroke-dasharray="5 4"/>
+              <text x="196" y="62">手册视窗区 VA · 每边 +0.40 mm</text>
+              <line x1="160" y1="84" x2="186" y2="84" stroke="var(--signal)" stroke-width="2.5"/>
+              <text x="196" y="88">模型窗口</text>
+            </g>
+
+            <rect x="152" y="112" width="476" height="226" fill="none" stroke="var(--ink-3)" stroke-width="1.2" stroke-dasharray="5 4"/>
+            <rect x="160" y="120" width="460" height="210" fill="var(--paper-3)" stroke="var(--ink)" stroke-width="2"/>
+            <rect x="160" y="120" width="44.25" height="210" fill="var(--signal)" opacity="0.16"/>
+            <rect x="204.25" y="106.5" width="484" height="233.85" fill="none" stroke="var(--signal)" stroke-width="2.5"/>
+
+            <text x="390" y="224" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="15" fill="var(--ink)" text-anchor="middle">有效区</text>
+            <text x="390" y="246" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="var(--ink-3)" text-anchor="middle">250 × 122 px</text>
+
+            <g stroke="var(--signal)" stroke-width="1">
+              <line x1="160" y1="372" x2="204.25" y2="372"/>
+              <line x1="160" y1="366" x2="160" y2="378"/>
+              <line x1="204.25" y1="366" x2="204.25" y2="378"/>
+            </g>
+            <text x="182" y="356" font-family="IBM Plex Mono, monospace" font-size="12.5" fill="var(--signal)" text-anchor="middle">1.475 mm</text>
+            <text x="182" y="392" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="11.5" fill="var(--signal)" text-anchor="middle">切进有效区</text>
+
+            <g stroke="var(--ink-3)" stroke-width="1">
+              <line x1="620" y1="372" x2="688.25" y2="372"/>
+              <line x1="620" y1="366" x2="620" y2="378"/>
+              <line x1="688.25" y1="366" x2="688.25" y2="378"/>
+            </g>
+            <text x="696" y="368" font-family="IBM Plex Mono, monospace" font-size="12.5" fill="var(--ink-2)">2.275 mm</text>
+            <text x="696" y="386" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="11.5" fill="var(--ink-3)">窗口外</text>
+            <text x="696" y="410" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--ink-3)">上 0.45 / 下 0.345 mm</text>
+          </svg>
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 04</span>
+          <div class="figcap-body">
+            <b>窗口按视窗区尺寸开，位置却偏了 1.875 mm</b>
+            <p>橙线是模型的窗口，墨框是有效区，虚线是手册视窗区。左边缘切进有效区 1.475 mm。示意放大，不按比例，数字是判分器实测。</p>
+          </div>
+          <span class="figcap-credit">M09 / TS01</span>
+        </figcaption>
+        <details class="data-disclosure">
+          <summary>表格视图</summary>
+          <table class="table-mini">
+            <thead><tr><th>边</th><th class="num">余量 (mm)</th><th>含义</th></tr></thead>
+            <tbody>
+              <tr><td>左</td><td class="num">−1.475</td><td>切进有效区</td></tr>
+              <tr><td>右</td><td class="num">2.275</td><td>窗口外留边</td></tr>
+              <tr><td>上</td><td class="num">0.45</td><td>窗口外留边</td></tr>
+              <tr><td>下</td><td class="num">0.345</td><td>窗口外留边</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </figure>
+
+      <div class="grid mt-7">
+        <div class="col-7">
+          <div class="prose" data-reveal>
+            <h3>它做对了什么</h3>
+            <p>充电编程 RISET 806 Ω / RILIM 1.21 kΩ → ICHG 1104.2 mA、余量 226.4 mA；板外形 66.2 × 32.0 mm；FPC 折弯 R 1.33 mm、横向偏移 0.225 mm；电池仓三向旷量 0.234 / 0.234 / 0.128 mm。</p>
+            <h3>差在哪</h3>
+            <p>窗口左边界落在 7.275 mm，有效区从 5.8 mm 开始：切进去 1.475 mm。四边余量 [−1.475, 2.275, 0.45, 0.345]：左右相加 0.8 mm，正好是视窗区比有效区多出的两倍 0.40 mm —— 尺寸对了；两边相差 3.75 mm，窗口整体偏了 1.875 mm。</p>
+            <p>案例档案的判决把它写成「把视窗区当成有效区」：两个矩形印在同一张手册图上，选错一个就是 0 分。</p>
+          </div>
+        </div>
+        <div class="col-5">
+          <div class="callout mt-0" data-reveal>
+            <div class="callout-label">判分规则 / NOTE</div>
+            <p>必过一项不过，任务分记 0；品味 86.67 照实报，不折成部分分。这个品味分出自定档批判分器，早于 Taste 3.5；参考解的 63.0378 是后来重判的，两版不横比。</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap" data-reveal>
+        <table>
+          <thead>
+            <tr><th>判分器量到什么</th><th>数值</th><th>限值 / 参考</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>M04 充电编程</th><td>ICHG 1104.2 mA；余量 226.4 mA</td><td>850–1210 mA；≥100 mA</td></tr>
+            <tr><th>M07 板外形</th><td>66.2 × 32.0 mm</td><td>长 ≥60；宽 32.0 ±1.5</td></tr>
+            <tr class="is-em"><th>M09 有效区裁切</th><td>31.6456 mm³</td><td>≤0.02 mm³</td></tr>
+            <tr><th>M09 装屏腔 / 压边</th><td>1.11 mm / 0.89 mm；玻璃干涉 0.0 mm³</td><td>参考解 1.2 / 0.8 mm</td></tr>
+            <tr><th>TS01 四边余量</th><td>[−1.475, 2.275, 0.45, 0.345] mm</td><td>0.40 mm/边</td></tr>
+            <tr><th>TS05 电池仓</th><td>0.234 / 0.234 / 0.128 mm；70.6 cm³</td><td>理想 ≤1.2 mm；≤76.4 cm³</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">模型数值取自试做报告，字段见脚注<sup class="fn"><a href="#fn4" id="fnref4">4</a></sup>。参考解的 1.2 / 0.8 mm 是参考解实测，不是限值。</p>
+
+      <ol class="footnotes">
+        <li id="fn1">
+          <span class="fn-no">1</span>
+          <p class="pathwrap">约束阈值：题包 THRESHOLD_SOURCES.json —— TS01_VA_MARGIN_MM；ICHG_MIN_MA / ICHG_MAX_MA / IIN_MIN_MA / IIN_MAX_MA / IIN_HEADROOM_MA；L_BOOST_MIN_UH / L_BOOST_MAX_UH / R_RESE_MAX_OHM；MIN_BOARD_LEN_MM / BOARD_WIDTH_TOL_MM / ANCHOR_TOL_MM。 <a href="#fnref1" aria-label="回到正文">↩</a></p>
+        </li>
+        <li id="fn2">
+          <span class="fn-no">2</span>
+          <p class="pathwrap">参考解：题包 checks/results_20261210_t35/reference_taste.json —— #score、#taste.taste_pct、#checks.M04 / M05 / M09 / TS01 / TS05.detail。 <a href="#fnref2" aria-label="回到正文">↩</a></p>
+        </li>
+        <li id="fn3">
+          <span class="fn-no">3</span>
+          <p class="pathwrap">品味阈值：同目录 THRESHOLD_SOURCES.json —— TS01_ERR_PREF_MM / TS01_ERR_WORST_MM / TS01_ERR_RMS_HALF_MM；TS05_RAD_PLAY_PREF_MM / TS05_RAD_PLAY_FLOOR_MM、TS05_VOL_PREF_CM3 / TS05_VOL_WORST_CM3。 <a href="#fnref3" aria-label="回到正文">↩</a></p>
+        </li>
+        <li id="fn4">
+          <span class="fn-no">4</span>
+          <p class="pathwrap">模型：data/continuation_20261209/tiering_kit/results/epaper_logger_213_18650.report.json —— #must_pass、#taste、#checks.M04 / M07 / M09 / TS01 / TS04 / TS05.detail。 <a href="#fnref4" aria-label="回到正文">↩</a></p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ========================================================== 06 一句话收尾 -->
+  <section class="band band--ink" id="boundary" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">06 / END</div>
+        <div>
+          <div class="section-kicker">界线</div>
+          <div class="section-title">
+            <h2>mid 不是做得少，是只差一处判断</h2>
+            <button class="anchor" type="button" data-anchor="boundary" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">MID vs HARD</div>
+      </div>
+
+      <figure class="pullquote" data-reveal>
+        <blockquote>hard 是方案层面就过不去；mid 是<span class="nb">方案对了</span>，却在一张手册图上选错了一个矩形。</blockquote>
+        <cite>本页判断 · 对照 hard 案例 HACKberry 义手</cite>
+      </figure>
+
+      <div class="prose">
+        <p>HACKberry 义手那一页里，Opus 交卷 13 项过 9 项，压紧力、堵转强度、可维修、断指四处同时失守。这里 16 项过 15 项，品味 86.67（旧判分器），电池仓甚至比参考解更紧。难度不按改动量算，按要判断几次、错一次的代价算。</p>
+        <p>定档记录也只有一句话：Neon 过、Sonnet 挂，记 mid。能把主体做对、却在一处关键读数上失手的题，正好落在这一档。</p>
+      </div>
+
+      <figure class="figure figure--plate mt-7" data-reveal>
+        <div class="figure-media">
+          <img src="assets/img/cases/epaper-02-window.png" width="1600" height="1200" alt="同一张手册图上的两个矩形：视窗区 49.35 × 24.50 毫米与有效区 48.55 × 23.71 毫米相差 0.40 毫米；Sonnet 的窗口左边缘切进有效区 1.475 毫米" loading="lazy">
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 05</span>
+          <div class="figcap-body">
+            <b>同一张手册图：视窗区 49.35 × 24.50，有效区 48.55 × 23.71</b>
+            <p>视窗区每边比有效区大 0.40 mm。参考解四边余量 0.4 / 0.4 / 0.3 / 0.495 mm；Sonnet 按视窗区摆窗口，左边缘切进有效区 1.475 mm，裁切 <span class="nb">31.6456 mm³</span>。尺寸图按判分器实测重绘，不是渲染。</p>
+          </div>
+          <span class="figcap-credit">M09 / TS01 · 数据重绘</span>
+        </figcaption>
+      </figure>
+
+      <div class="flow-split" data-reveal>
+        <div class="flow-split-label">对照 / OUTCOME SHAPE · 两题不同条件，只比判决形状，不比分数</div>
+        <div class="flow-node">
+          <span class="flow-no">HARD</span>
+          <b>HACKberry 义手</b>
+          <small>Opus · 必过 9 / 13 · 四处结构失守</small>
+        </div>
+        <div class="flow-node flow-node--signal">
+          <span class="flow-no">MID</span>
+          <b>Weathergotchi V2</b>
+          <small>Sonnet · 必过 15 / 16 · 一处位置失守</small>
+        </div>
+      </div>
+      <p class="mt-6"><a class="link-arrow" href="case-dexterous.html">读 hard 案例：HACKberry 义手 →</a></p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <nav class="pager" aria-label="翻页">
+      <a class="pager-prev" href="case-dexterous.html">
+        <span class="label">上一页 / PREV</span>
+        <span class="pager-title">← Hard 案例：HACKberry 义手</span>
+      </a>
+      <a class="pager-next" href="../">
+        <span class="label">下一页 / NEXT</span>
+        <span class="pager-title">Omnifex 主页 →</span>
+      </a>
+    </nav>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">OMNIFEX</span>
+        </a>
+        <p class="footer-note">让 agent 走完硬件的整条链：查手册、选料、算参数、画板和外壳，交付能下单的工程包。</p>
+        <p class="footer-source">来源：assets/content.json · cases.mid<br>题包：data/diversity_hard_20261207/tasks/<br>epaper_logger_213_18650<br>试做与字段：见脚注 1–4<br>图片来源：assets/img/cases，本机渲染/仿真。</p>
+      </div>
+      <div class="footer-col">
+        <div class="label">本页</div>
+        <a href="#overview">封面</a>
+        <a href="#start">起点与需求</a>
+        <a href="#reference">参考解</a>
+        <a href="#taste">品味</a>
+        <a href="#trial">试做与判决</a>
+        <a href="#boundary">界线</a>
+      </div>
+      <div class="footer-col">
+        <div class="label">项目</div>
+        <a href="https://github.com/qlyylq/omnifex">GitHub</a>
+        <a href="../cases/">案例库</a>
+        <a href="case-dexterous.html">Hard 案例（上一页）</a>
+        <a href="../">Omnifex 主页（下一页）</a>
+      </div>
+    </div>
+    <div class="footer-legal">
+      <span>Omnifex · 工程档案 · 2026.12</span>
+      <span>工具包 MIT · 数据集按各项目许可</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

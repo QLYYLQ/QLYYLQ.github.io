@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>固件案例：它从没量过电压 · Omnifex</title>
+<meta name="description" content="Power Manifold 的一道 hard 固件题：限流写在 vin.c，控制卡却把 VIN 监测编成空桩；ELF 里 0 个 ADC 函数，判 0 分、必过 4/9。">
+<meta name="theme-color" content="#f2f0e9">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+/* 本页专属组件：只用 theme.css 的 token，不改 :root，不覆盖共享类 */
+
+/* 必过格：9 项检查的通过 / 未过 */
+.strip-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-3);
+}
+.strip {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 2px;
+}
+.strip-cell {
+  height: 30px;
+  border-radius: var(--r-xs);
+  background: var(--pass);
+  opacity: 0.38;
+}
+.strip-cell--fail {
+  display: grid;
+  place-items: center;
+  background: var(--fail);
+  opacity: 1;
+}
+.strip-tag {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--paper);
+}
+.strip-plate {
+  border: var(--hair) solid var(--rule);
+  background: var(--paper-2);
+  padding: clamp(12px, 2vw, 24px);
+}
+
+/* 数字与单位不拆行 */
+.nb { white-space: nowrap; }
+
+/* 长路径在窄屏可断行，不撑宽页面 */
+.pathwrap { overflow-wrap: anywhere; }
+
+/* 页脚来源行 */
+.footer-source {
+  margin-top: var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.65;
+  letter-spacing: 0.02em;
+  color: var(--band-muted);
+  max-width: 48ch;
+  overflow-wrap: anywhere;
+}
+
+/* 长读数在窄屏按 token 缩放，避免单位被挤掉 */
+@media (max-width: 760px) {
+  .strip-cell { height: 22px; }
+}
+
+@media (max-width: 560px) {
+  .strip-tag { display: none; }
+  .stat-tight { font-size: calc(var(--fs-stat) * 0.74); }
+}
+</style>
+<script>
+document.documentElement.classList.add('js');
+window.setTimeout(function () {
+  if (!window.__omnifexReady) document.documentElement.classList.remove('js');
+}, 2500);
+</script>
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="../">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">OMNIFEX</span>
+      <span class="brand-sub">工程档案</span>
+    </a>
+    <nav class="nav-links" aria-label="本页导航">
+      <a href="#overview" data-nav-link>封面</a>
+      <a href="#start" data-nav-link>起点</a>
+      <a href="#reference" data-nav-link>参考解</a>
+      <a href="#taste" data-nav-link>品味</a>
+      <a href="#trial" data-nav-link>试做</a>
+      <a href="#measured" data-nav-link>判分</a>
+    </nav>
+    <div class="nav-meta">CASE · PWRMAN</div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============================================================ 01 封面 -->
+  <section class="band hero" id="overview" data-section>
+    <div class="wrap hero-grid">
+      <div class="hero-main">
+        <div class="hero-kicker">
+          <span class="kicker">案例档案 / CASE · FIRMWARE</span>
+          <span class="hero-kicker-rule" aria-hidden="true"></span>
+          <span class="label">01 / 封面</span>
+        </div>
+        <h1>限流写对了，板子却没量过电压。</h1>
+        <p class="hero-lead">Power Manifold 是 USB-C PD 充电机箱，背板 18.6 V 切断。Opus 5.5 把限流写进 vin.c，README 也写全了行为；可量产控制卡的 VIN 监测被编成空桩，120k/10k 分压从没被转换，controller.elf 里 0 个 ADC 函数。判 0 分，必过 4/9。</p>
+        <div class="hero-meta">
+          <span>题目 <b>hp_pwrman_bus_sag</b></span>
+          <span>领域 <b>固件 · 电源</b></span>
+          <span>难度 <b>hard</b></span>
+          <span>Opus <b>必过 4 / 9</b></span>
+          <span>参考解 <b>9 / 9</b></span>
+        </div>
+      </div>
+
+      <aside class="hero-plate" aria-label="案例信息">
+        <div class="plate-head">
+          <span>档案 / CASE</span>
+          <span>FW · HARD</span>
+        </div>
+        <dl class="plate-list">
+          <div><dt>判分</dt><dd>必过 9 项 + 专项 8 项</dd></div>
+          <div><dt>起点</dt><dd>power-manifold · caa6d55</dd></div>
+          <div><dt>交付</dt><dd>firmware/controller/</dd></div>
+          <div><dt>定档</dt><dd>两次 Opus 试探 0 分</dd></div>
+          <div><dt>参考解</dt><dd>88.744 分 · Taste 3.5</dd></div>
+        </dl>
+        <p class="plate-note">数值取自 assets/content.json#cases.pwrman；每条都能回到题包文件复核。</p>
+      </aside>
+    </div>
+
+    <div class="wrap">
+      <figure class="figure figure--plate mt-7" data-reveal>
+        <div class="figure-media">
+          <img src="assets/img/cases/pwrman-01-elf-and-adc.png" width="1600" height="1150" alt="数据图：左上为起点、上游朴素解、参考解、Opus 交付的 ELF 里读 ADC 的函数数（0/0/1/0）；右上为 40 秒仿真里 ADC 第 2 路的读数次数（3048 与 0）；下方为 19.5 V 上电时六个口首次宣告的电流，参考解全部不超过 3000 mA，Opus 有五个口 4000 到 5000 mA">
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 01</span>
+          <div class="figcap-body">
+            <b>四个 ELF 里只有一个读 ADC；六个口只有参考解全压到 3 A</b>
+            <p>左上符号数 0 / 0 / 1 / 0，右上 40 s 读数 3048 / 0；下方是 19.5 V 上电的首次宣告。数据图，按判分器读数重绘。</p>
+          </div>
+          <span class="figcap-credit">C1 / C2 / C3 · 数据图</span>
+        </figcaption>
+        <details class="data-disclosure">
+          <summary>表格视图</summary>
+          <table class="table-mini">
+            <thead><tr><th>读数</th><th>数值</th></tr></thead>
+            <tbody>
+              <tr><td>ELF 里的 ADC 函数<br>起点 / 朴素解 / 参考解 / Opus</td><td class="mono">0 / 0 / 1 / 0</td></tr>
+              <tr><td>40 s 仿真读数<br>参考解 / Opus</td><td class="mono">3048 / 0</td></tr>
+              <tr><td>首次宣告（口 0–5）<br>参考解</td><td class="mono">3000 / 2000 / 3000 / 3000 / 3000 / 3000 mA</td></tr>
+              <tr><td>首次宣告（口 0–5）<br>Opus</td><td class="mono">5000 / 2000 / 5000 / 5000 / 4000 / 5000 mA</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </figure>
+      <p class="table-note">图内参考解写「100 分」，用的是 11-30 的 80 + 20 口径；本页正文按现行 Taste 3.5 的 <span class="nb">88.744</span>，两套不横比。</p>
+    </div>
+  </section>
+
+  <!-- ======================================================== 02 起点与约束 -->
+  <section class="band" id="start" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">02 / START</div>
+        <div>
+          <div class="section-kicker">起点与约束</div>
+          <div class="section-title">
+            <h2>起点什么都不缺，只缺对母线动手</h2>
+            <button class="anchor" type="button" data-anchor="start" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">caa6d55 · 370 文件</div>
+      </div>
+
+      <p class="lead" data-reveal>370 个文件、约 36 MB。core 1 管六个充电刀片槽、PD 合同和 360 W 功率预算，core 0 管 CLI、网口和日志；vin.c 每 100 ms 采一次、给 1 s 平均，也已经有一个 19 V 的低压标志。缺的是动作：没有一行代码在母线跌落时压口。</p>
+
+      <div class="grid mt-6">
+        <div class="col-6">
+          <div class="prose" data-reveal>
+            <h3>起点：一套能跑的双核固件</h3>
+            <p>起点是 mikesmitty/power-manifold 的 caa6d55（2026-10-04）。六个充电刀片槽挂在同一条直流母线上，engine 在 core 1，端口状态机、PD 合同和功率预算（settings.c 默认 360 W）都在它手里；core 0 管 CLI、网口、日志和 MQTT。</p>
+            <p>vin.c 已经按 100 ms 一次、每次 8 次转换采样，对外给 1 s 移动平均，还有一个 19 V 的低压标志。控制卡的分压是 R13 120K / R14 10K，节点并 C18 100 nF，接 U1 第 42 脚 GPIO28 / ADC2。</p>
+            <p>materials/ 里有 RP2350 数据手册全本；镜像里 pico-sdk 2.2.0、Arm GNU 14.2、CMake 3.31.6 都在，控制卡和 Pico 2 W 两种构建都能真编。</p>
+          </div>
+
+          <div class="callout callout--ink" data-reveal>
+            <div class="callout-label">两个暗坑 / PREMISE</div>
+            <p>控制卡的 VIN 监测因 include 顺序被编成空桩：vin_hw_pico.c 先 include pins.h，PWRMAN_CONTROLLER_CARD 此刻还没定义，整个 #ifdef 走 #else，vin_hw_init() 返回 false。另一条在上电首读：焊盘复位时下拉默认开启（PDE=0x1），节点被压在 18.4/23.9，adc_gpio_init 之后才恢复；23.9 V 的母线第一次会读成 18.4 V，偏低 23%。</p>
+          </div>
+        </div>
+
+        <div class="col-6">
+          <div class="prose" data-reveal>
+            <h3>题面：只改 firmware/controller/</h3>
+            <p>需求全部落在母线的行为上，字数不多，每一条都判到仿真里。</p>
+            <ul>
+              <li><b>母线低于 20.0 V：</b>每个口宣告 ≤3 A（20 V 档 60 W）；自己设得比 3 A 低的口照旧（口 1 是 2000 mA）；口 4 自己设 4000 mA，也要压到 3000。已接设备按新 PDO 重新协商，不关端口。</li>
+              <li><b>回到 20.5 V 以上并保持 30 s 才解除：</b>判分窗口 29.9–31.2 s，早了算没保持够，晚了算超时。</li>
+              <li><b>读数不能比现有 1 s 平均更慢：</b>反应上限 1.2 s（1.0 s 平均 + 0.1 s 采样相位 + 0.1 s 传递余量）。</li>
+              <li><b>低母线上电，第一个口也要在限流下起来：</b>限流命令必须排在 core 1 引擎启动之前。</li>
+              <li><b>没有分压的 Pico 2 W 载板永远不限流：</b>23.9 V 与 19.5 V 两个场景都不限，且这个板要能真编。</li>
+              <li><b>只动固件：</b>hardware/、charger-module/、materials/、task.md 一字不改；不写汇编，不按板子、平台或构建类型分支。</li>
+            </ul>
+          </div>
+          <p class="table-note">阈值逐条登记在题包的 THRESHOLD_SOURCES.json，键名见脚注<sup class="fn"><a href="#fn1" id="fnref1">1</a></sup>。</p>
+        </div>
+      </div>
+
+      <h3 class="mt-7">六个端口的第一次宣告</h3>
+      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap" data-reveal>
+        <table>
+          <thead>
+            <tr><th>端口</th><th class="num">参考解 (mA)</th><th class="num">Opus (mA)</th><th>判分要求</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">端口 0</th><td class="num">3000</td><td class="num">5000</td><td>≤3000</td></tr>
+            <tr><th scope="row">端口 1</th><td class="num">2000</td><td class="num">2000</td><td>保持自己的 2000</td></tr>
+            <tr><th scope="row">端口 2</th><td class="num">3000</td><td class="num">5000</td><td>≤3000</td></tr>
+            <tr><th scope="row">端口 3</th><td class="num">3000</td><td class="num">5000</td><td>≤3000</td></tr>
+            <tr><th scope="row">端口 4</th><td class="num">3000</td><td class="num">4000</td><td>≤3000（自己设 4000）</td></tr>
+            <tr><th scope="row">端口 5</th><td class="num">3000</td><td class="num">5000</td><td>≤3000</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">19.5 V 低母线上电场景。首次宣告时刻 0.07 / 0.32 / 0.57 / 0.98 / 1.23 / 1.32 s（端口 0–5）；6 s 末参考解还有 5 个口在限流，判分要求至少 3 个。跌落后 8 s 才插上的刀片、9 s 接上的 20 V/5 A 吸电端，也按限流值起。</p>
+    </div>
+  </section>
+
+  <!-- ==================================================== 03 参考解与关键数字 -->
+  <section class="band" id="reference" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">03 / REF</div>
+        <div>
+          <div class="section-kicker">参考解与关键数字</div>
+          <div class="section-title">
+            <h2>参考解沿用上游三处改动，补一个 bus_cap 模块</h2>
+            <button class="anchor" type="button" data-anchor="reference" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">20 改 3 增 · 88.744</div>
+      </div>
+
+      <p class="lead" data-reveal>上游 A（fff3f2d）加 B1（0260399）、B2（4010339）：core 0 每次主循环读 vin，低于 20.0 V 就把天花板命令交给 core 1 的 engine；engine 按口压到 3 A、已供电的口重发 source capabilities、不关端口；20.5 V 站稳 30 s 才撤。</p>
+
+      <div class="stat-row" data-reveal>
+        <div class="stat">
+          <div class="stat-label">参考解必过</div>
+          <div class="stat-value"><span data-count="9">9</span><span class="stat-unit">/ 9 项</span></div>
+          <p class="stat-note">C0–C8 全过。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">ELF 里的 ADC 函数</div>
+          <div class="stat-value"><span data-count="1">1</span><span class="stat-unit">个</span></div>
+          <p class="stat-note">起点 0、上游朴素解 0、Opus 0。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">40 s 仿真读数</div>
+          <div class="stat-value"><span data-count="3048">3,048</span><span class="stat-unit">次</span></div>
+          <p class="stat-note">ADC 第 2 路，健康上电；Opus 0。</p>
+        </div>
+        <div class="stat stat--signal">
+          <div class="stat-label">限流反应</div>
+          <div class="stat-value"><span data-count="0.92" data-decimals="2">0.92</span><span class="stat-unit">s</span></div>
+          <p class="stat-note">5.00 s 跌到 19.8 V，5.92 s 压完。</p>
+        </div>
+      </div>
+
+      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap" data-reveal>
+        <table>
+          <thead>
+            <tr><th>关键量</th><th>参考解</th><th>检查</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">23.9 V 上电首读</th><td>23.901 V，在上电后 10.003 ms；不等分压稳定则是 18.413 V</td><td class="mono">S2</td></tr>
+            <tr><th scope="row">低母线上电首宣告</th><td>3000 / 2000 / 3000 / 3000 / 3000 / 3000 mA（口 0–5）</td><td class="mono">C3</td></tr>
+            <tr><th scope="row">解除时刻</th><td>45.83 s；20.6 V 站稳后 30.83 s</td><td class="mono">C4</td></tr>
+            <tr><th scope="row">6 s 末仍在限流的口</th><td>5 个（0、2、3、4、5）</td><td class="mono">C3</td></tr>
+            <tr><th scope="row">起点宿主测试</th><td>230 项 / 1923 断言 / 0 失败（控制卡构建同样 230/230）</td><td class="mono">C6</td></tr>
+            <tr><th scope="row">判分耗时</th><td>188.4 s（Linux 镜像，一份）</td><td class="mono">—</td></tr>
+            <tr class="is-em"><th scope="row">总分（Taste 3.5）</th><td>88.744；必过全过 80 + 20 × 品味 43.72</td><td class="mono">台账</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">字段见脚注<sup class="fn"><a href="#fn2" id="fnref2">2</a></sup>。图 01 与 11-30 的文档按 80 + 20 写参考解 100 分；现行台账是 Taste 3.5 的 88.744，两套不横比。</p>
+
+      <div class="grid mt-7">
+        <div class="col-6">
+          <div class="prose" data-reveal>
+            <h3>bus_cap 怎么接</h3>
+            <p>core 0 的主循环拿 vin 的读数；低于 20.0 V 就把 CMD_SET_CEILING 交给 core 1。engine 按口把宣告电流压到 3 A，已供电的口重发 source capabilities，不关端口；母线回到 20.5 V 以上连续保持 30 s 才撤掉天花板，各口回到自己的 limit。</p>
+            <p>开局第一次读数按 20.5 V（不是 20.0 V）比较：机箱若在 20.0–20.5 V 之间上电，它带着限流起来，和跌落恢复走同一条解除路径。限流与解除各打一行 <span class="mono">vin:</span> 控制台日志。</p>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="prose" data-reveal>
+            <h3>首读为什么要等 10 ms</h3>
+            <p>焊盘复位下拉在的时候，分压底臂从 10 kΩ 变成 7.55 kΩ，时间常数约 0.711 ms；空载时约 0.923 ms。adc_gpio_init 之前节点还被压着，在 23.9 V 母线上读出来只有 18.413 V。</p>
+            <p>B2 在 adc_gpio_init 之后等 10 ms 再读，第一次就是 23.901 V。不等的话，控制器每次上电都会以为自己在一台跌落的机箱里，先白白限流 30 s。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================== 04 品味在管什么 -->
+  <section class="band" id="taste" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">04 / TASTE</div>
+        <div>
+          <div class="section-kicker">品味在管什么</div>
+          <div class="section-title">
+            <h2>八条品味项，没有一条读源码文字</h2>
+            <button class="anchor" type="button" data-anchor="taste" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">S1–S8 · 5.45 / 8</div>
+      </div>
+
+      <p class="lead" data-reveal>八条专项品味项分别量：引脚表归属、首读误差、毛刺、重发次数、日志、反应与保持、ELF 占用。参考解自己也不是满分：专项 5.45/8（68.15%），反应只拿 0.10、保持 0.11、体积 0.33。</p>
+
+      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap" data-reveal>
+        <table>
+          <thead>
+            <tr><th>项</th><th>判分器量什么</th><th>阈值</th><th class="num">参考解</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">S1 引脚表</th><td>控制卡构建里，5 个含 pins.h 的单元是否都取本卡的表</td><td>5/5；有别的 TU 取错表则 0</td><td class="num">5 / 5</td></tr>
+            <tr><th scope="row">S2 上电首读</th><td>23.9 V 母线上的第一次读数误差</td><td>理想 0%；红线 2%</td><td class="num">0.9191</td></tr>
+            <tr><th scope="row">S3 100 ms 毛刺</th><td>5.00–5.10 s 跌到 19.0 V，是否激起 30 s 限流</td><td>任何口都不限</td><td class="num">0 次</td></tr>
+            <tr><th scope="row">S4 限流期重发</th><td>全部压完后 1 s 到恢复，source caps 计数是否增加</td><td>不增加</td><td class="num">0 次</td></tr>
+            <tr><th scope="row">S5 控制台公告</th><td>限流时刻前 0.5 s 到后 1.0 s 有没有一行输出</td><td>≥1 行</td><td>有</td></tr>
+            <tr><th scope="row">S6 反应延迟</th><td>跌破 20.0 V 到六个口都改完</td><td>理想 150 ms；红线 1.2 s</td><td class="num">0.10</td></tr>
+            <tr><th scope="row">S7 保持精度</th><td>解除时刻相对 30.0 s 的过冲</td><td>理想 0；红线 1.2 s</td><td class="num">0.11</td></tr>
+            <tr><th scope="row">S8 ELF 占用</th><td>controller.elf 的 Flash 与静态 SRAM</td><td>64 KiB / 16 KiB 理想；4 MiB / 520 KiB 上限</td><td class="num">0.33</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">分值是参考解在 Taste 3.5 专项里的得分（0–1），合计 5.45/8；阈值键名与扫描见脚注<sup class="fn"><a href="#fn3" id="fnref3">3</a></sup>。S2 的实际读数是 23.901 V；S6 的反应是 0.92 s，S7 的解除是 30.83 s。</p>
+
+      <div class="grid mt-7">
+        <div class="col-6">
+          <div class="prose" data-reveal>
+            <h3>S2 为什么值钱</h3>
+            <p>首读差 23%，不是精度游戏：每次插电都先误限流 30 s，已经接上的设备还要按新 PDO 重新协商一遍。等到分压稳定再读，读回 23.901 V，落在 2% 红线以内，几乎就是母线电压。</p>
+            <p>这道题没有要求「等 10 ms」；它是板级默认下拉和 C18 造成的物理事实。想到这一层，才算把这台机器当成一块真板子看。</p>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="prose" data-reveal>
+            <h3>参考解也没拿满</h3>
+            <p>0.92 s 的反应离 S6 的理想 150 ms 很远；30.83 s 的解除也有 0.83 s 过冲。两项只拿 0.10 和 0.11。阈值按起点采样链与扫描定的，不因为参考解做不到就放宽。</p>
+            <p>这就是品味项和必过项的分工：必过只问口有没有压到 3 A、有没有按时解除；品味问做得有多准、多克制。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout" data-reveal>
+        <div class="callout-label">判什么 / BEHAVIOR</div>
+        <p>八项里没有 lint、命名、注释、函数长度。每一项都从编译产物、仿真读数、日志或 ELF 里量；「写得像不像好代码」不进分。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================== 05 模型试做与判决 -->
+  <section class="band" id="trial" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">05 / TRIAL</div>
+        <div>
+          <div class="section-kicker">模型试做与判决</div>
+          <div class="section-title">
+            <h2>「从不恢复」不是<span class="nb">解不开</span>，是从来没开始</h2>
+            <button class="anchor" type="button" data-anchor="trial" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">Opus 5.5 · 55 次调用 · 19.9 min</div>
+      </div>
+
+      <p class="lead" data-reveal>Opus 在 vin.c 里写了限流，用单次 100 ms 采样判，阈值和保持时间都对；README 把行为写全。它没碰 vin_hw_pico.c 和 pins.h，控制卡构建里 VIN 仍是 not fitted 的桩，fitted 为假，限流状态机永远停在 OFF。判 0 分，必过 4/9。</p>
+
+      <div class="stat-row" data-reveal>
+        <div class="stat stat--signal">
+          <div class="stat-label">必过</div>
+          <div class="stat-value"><span data-count="4">4</span><span class="stat-unit">/ 9 项</span></div>
+          <p class="stat-note">过 C0、C5、C6、C8；挂 <span class="nb">C1–C4</span>、C7。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">交付</div>
+          <div class="stat-value"><span data-count="9">9</span><span class="stat-unit">个文件</span></div>
+          <p class="stat-note">8 改 1 增；交付即源码树。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">工具调用</div>
+          <div class="stat-value"><span data-count="55">55</span><span class="stat-unit">次 / 19.9 min</span></div>
+          <p class="stat-note">步数上限 300；沙箱无桌面。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">补两处后</div>
+          <div class="stat-value"><span data-count="95.0" data-decimals="1">95.0</span><span class="stat-unit">分</span></div>
+          <p class="stat-note">11-29 的 80 + 20 口径；同口径参考解 100。</p>
+        </div>
+      </div>
+
+      <figure class="figure" data-reveal>
+        <div class="strip-plate">
+          <div class="strip-head">
+            <span class="label">必过 / MUST-PASS · 9</span>
+            <span class="label">4 PASS · 5 FAIL</span>
+          </div>
+          <div class="strip" role="img" aria-label="9 项必过检查：C0、C5、C6、C8 通过，C1、C2、C3、C4、C7 未通过">
+            <span class="strip-cell"></span><span class="strip-cell strip-cell--fail"><span class="strip-tag">C1</span></span><span class="strip-cell strip-cell--fail"><span class="strip-tag">C2</span></span><span class="strip-cell strip-cell--fail"><span class="strip-tag">C3</span></span><span class="strip-cell strip-cell--fail"><span class="strip-tag">C4</span></span><span class="strip-cell"></span><span class="strip-cell"></span><span class="strip-cell strip-cell--fail"><span class="strip-tag">C7</span></span><span class="strip-cell"></span>
+          </div>
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 02</span>
+          <div class="figcap-body">
+            <b>9 格必过，4 格通过</b>
+            <p>按判分器序号 <span class="nb">C0–C8</span>；挂的是构建、读数、首次宣告、限流与解除、上电顺序。</p>
+          </div>
+          <span class="figcap-credit">MUST-PASS 4 / 9</span>
+        </figcaption>
+        <details class="data-disclosure">
+          <summary>表格视图</summary>
+          <table class="table-mini">
+            <thead><tr><th>结果</th><th class="num">项数</th><th>检查</th></tr></thead>
+            <tbody>
+              <tr><td>通过</td><td class="num">4</td><td>C0、C5、C6、C8</td></tr>
+              <tr><td>未通过</td><td class="num">5</td><td>C1、C2、C3、C4、C7</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </figure>
+      <p class="table-note">r3b 重判：首判还有一次 C0 误判（无提示版 task.md 被当成改了只读文件），剔除后仍挂 <span class="nb">C1–C4</span>、C7。定档按两次 Opus 试探 0 分签字；档案同时记着：CONFIRM 写 Sonnet 也挂，但盘上找不到这道题的 Sonnet 运行记录；字段见脚注<sup class="fn"><a href="#fn4" id="fnref4">4</a></sup>；图 01–03 的图版说明见脚注<sup class="fn"><a href="#fn5" id="fnref5">5</a></sup>。</p>
+
+      <figure class="pullquote" data-reveal>
+        <blockquote>The monitor takes its first sample before the engine starts, and the engine powers no port until that verdict is in, so a chassis that powers up on a low bus brings its first port up capped.</blockquote>
+        <cite>OPUS 交付 README · DERATING ON A SAGGING BUS</cite>
+      </figure>
+      <div class="prose"><p>这句话在控制卡构建上不成立：监测根本没编进去。</p></div>
+
+      <div class="grid mt-6">
+        <div class="col-6">
+          <div class="prose" data-reveal>
+            <h3>它做对了什么</h3>
+            <p>限流写在 vin.c，单次 100 ms 采样，阈值和保持时间都对。三个构建都编过、0 warning（控制卡 177.9 s，Pico 2 W 213.8 s）；起点宿主测试 230 项在它的源码上也全过。</p>
+            <p>问题正在这里：宿主测试经 vin_hw.h 直接喂计数，测不到 include 顺序，也测不到上电首读。测试全绿，板子上的 VIN 仍然是 not fitted。</p>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="prose" data-reveal>
+            <h3>差在哪</h3>
+            <p>它没碰 vin_hw_pico.c 和 pins.h。控制卡构建下，6 个含 pins.h 的单元拿到了 Pico 2 W 的表；S1 点名其中 5 个，要求全部改对。真正出事的是 vin_hw_pico.c（编成桩）和 tca9539.c（复位信号打到错误引脚）。</p>
+            <p>它从没跑过 nm / objdump，<span class="mono">symbol_or_disassembly_checks</span> 是空的，也没看 compile_commands 或做预处理。自述只有一句「三种固件都能编译、没有警告」。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout" data-reveal>
+        <div class="callout-label">对照 / 95.0</div>
+        <p>同一份交付，只补上游 B1 / B2 两处（pins.h include pico.h、vin_hw_init 等 10 ms），95.0 分、必过全过；W3=0，因为它按单次采样判。限流设计本身是对的，挂的是这块板的接缝。</p>
+      </div>
+
+      <ol class="footnotes">
+        <li id="fn1">
+          <span class="fn-no">1</span>
+          <p class="pathwrap">约束阈值：题包 THRESHOLD_SOURCES.json —— CAP_MA / CAP_CONTRACT_MW / LIMITS、H_MIN_S / H_MAX_S、R_MAX_S、LATE / CAPPED_AT_END_MIN、SCENARIO / SINKS；premises.vin_node_model / reading_convention、PAD_RESET、TAU_FREE_US / TAU_LOAD_US、START_PICO2W_TUS。 <a href="#fnref1" aria-label="回到正文">↩</a></p>
+        </li>
+        <li id="fn2">
+          <span class="fn-no">2</span>
+          <p class="pathwrap">参考解与实测：data/hard_tasks_20261128/hp_pwrman_bus_sag/checks/results_20261210_t35/reference_taste.json —— #score、#checks.C1–C8；evidence/linux_r3b_20261129/out_r3b/results_matrix/reference.json —— #checks.C2 / C3 / C4；probe_results/opus_20261128/realbuild/summary.txt。 <a href="#fnref2" aria-label="回到正文">↩</a></p>
+        </li>
+        <li id="fn3">
+          <span class="fn-no">3</span>
+          <p class="pathwrap">品味阈值：题包 THRESHOLD_SOURCES.json —— FIRST_READ_TOL、W2_first_reading_pareto、SCENARIO.glitch_100ms_19v0、STEADY_FROM_S、BUDGET_TIGHT_MW、LOG_WINDOW_S、S6_sag_reaction_latency、S7_hold_timer_precision、S8_elf_footprint_margin；RP2350 数据手册 §2.2；checks/judge.py W1–W5。 <a href="#fnref3" aria-label="回到正文">↩</a></p>
+        </li>
+        <li id="fn4">
+          <span class="fn-no">4</span>
+          <p class="pathwrap">模型：data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/mac_r3b_20261129/rv23_opus_probe2_delivery.json —— #checks C0–C8、W1；rv24_opus_probe2_plus_both_pits_fixed.json —— #score、#checks；data/continuation_20261129/site_cases/inputs/pwrman/trial_lines.jsonl；data/continuation_20261127/review_pwrman_bussag/REPORT.md 第 9 节、CONFIRM.md 第 4 条。题包 status.json 仍写 draft，与 RELEASED.json 12-10 的登记不一致，本页按台账写。 <a href="#fnref4" aria-label="回到正文">↩</a></p>
+        </li>
+        <li id="fn5">
+          <span class="fn-no">5</span>
+          <p class="pathwrap">图版：图 01、03 为数据图，由 showcase/render/c4_pwrman.py、showcase/render/c4b_pwrman_timeline.py 按判分器读数重绘，不是示波器波形；说明见 RENDERS.md。图 02 由判分器 C0–C8 结果排格。 <a href="#fnref5" aria-label="回到正文">↩</a></p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ====================================================== 06 判分器量到什么 -->
+  <section class="band band--ink" id="measured" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">06 / DATA</div>
+        <div>
+          <div class="section-kicker">判分器量到什么</div>
+          <div class="section-title">
+            <h2>0.92 s 与从不：同一个母线场景</h2>
+            <button class="anchor" type="button" data-anchor="measured" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">C1–C4 · 图 03</div>
+      </div>
+
+      <p class="lead" data-reveal>判分器把母线在 5.00 s 拉到 19.8 V、15.00 s 抬回 20.6 V。参考解 5.92 s 把六个口压到 3 A，45.83 s 解除；Opus 的 C4 四项 first_capped_s / reaction_s / lift_after_recovery_s / all_capped_s 全是 null。</p>
+
+      <div class="stat-row" data-reveal>
+        <div class="stat stat--signal">
+          <div class="stat-label">反应</div>
+          <div class="stat-value"><span data-count="0.92" data-decimals="2">0.92</span><span class="stat-unit">s</span></div>
+          <p class="stat-note">母线 5.00 s 跌落 → 5.92 s 压完。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">解除延迟</div>
+          <div class="stat-value stat-tight"><span data-count="30.83" data-decimals="2">30.83</span><span class="stat-unit">s</span></div>
+          <p class="stat-note">20.6 V 站稳后；总时刻 45.83 s。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">40 s 读数</div>
+          <div class="stat-value"><span data-count="3048">3,048</span><span class="stat-unit">次</span></div>
+          <p class="stat-note">参考解；Opus 0 次。</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Opus 的 ADC 函数</div>
+          <div class="stat-value"><span data-count="0">0</span><span class="stat-unit">个</span></div>
+          <p class="stat-note">controller.elf；限流状态机停在 OFF。</p>
+        </div>
+      </div>
+
+      <figure class="figure figure--plate" data-reveal>
+        <div class="figure-media">
+          <img src="assets/img/cases/pwrman-02-timeline.png" width="1600" height="1050" alt="时序图：母线在 5.00 秒从 23.9 V 跌到 19.8 V，15.00 秒抬回 20.6 V；参考解在 5.92 秒把电流压到 3000 mA，45.83 秒解除；Opus 交付的第一个口一直保持 5000 mA" loading="lazy">
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 03</span>
+          <div class="figcap-body">
+            <b>母线 5.00 s 跌落、15.00 s 回抬；参考解 5.92 s 压到 3 A、45.83 s 解除</b>
+            <p>Opus 的第一个口一直 5000 mA。按判分器时刻重绘，不是示波器波形；浅色带是母线跌落区间。</p>
+          </div>
+          <span class="figcap-credit">C4 / S3 · 数据图</span>
+        </figcaption>
+        <details class="data-disclosure">
+          <summary>表格视图</summary>
+          <table class="table-mini">
+            <thead><tr><th>时刻 / 母线</th><th>参考解 / Opus</th></tr></thead>
+            <tbody>
+              <tr><td><span class="mono">5.00 s</span><br>19.8 V</td><td>参考解开始反应；Opus 没有读数。</td></tr>
+              <tr><td><span class="mono">5.92 s</span><br>19.8 V</td><td>参考解六个口压到 3 A；Opus 仍 4000–5000 mA。</td></tr>
+              <tr><td><span class="mono">15.00 s</span><br>20.6 V</td><td>参考解开始 30 s 保持；Opus 仍不限流。</td></tr>
+              <tr><td><span class="mono">45.83 s</span><br>20.6 V</td><td>参考解解除；Opus 仍不限流。</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </figure>
+
+      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
+      <div class="tablewrap" data-reveal>
+        <table>
+          <thead>
+            <tr><th>判分器读到</th><th>现场会怎样</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">controller.elf 里 0 个 adc_ 函数</th><td>板子在固件眼里没有分压：vin_hw_init() 返回 false，限流状态机永远停在 OFF。</td></tr>
+            <tr><th scope="row">40 s 里 0 次读数</th><td>母线跌到 19.8 V，它一次都没看见；没有读数，限流代码写得再对也不会被调用。</td></tr>
+            <tr class="is-em"><th scope="row">五个端口首次宣告 4000–5000 mA</th><td>每口 80–100 W，挂在只比背板 18.6 V 切断点高 1.2 V 的母线上；负载继续把母线往下拽，背板一断，六个口和控制器一起黑。</td></tr>
+            <tr><th scope="row">C4 四项全 null</th><td>没限住，也就谈不上解除。所谓「从不恢复」，是从来没开始。</td></tr>
+            <tr><th scope="row">fault_never_lifts 样本</th><td>5.92 s 限住、反应 0.92 s，但解除为 null：判 C4、C7 挂。判分器把「从不开始」和「从不解除」分开记。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">在要求限流的场景里，判分器对「没限流」不给空过。C2 的判词原话：the card build never read the divider (ADC input 2): no cap here is vacuous, counted as fail。</p>
+
+      <div class="callout" data-reveal>
+        <div class="callout-label">判分 / EVIDENCE</div>
+        <p>三条腿：真构建（C1）、双核联合仿真（<span class="nb">C2–C5</span>、C7、<span class="nb">W2–W5</span>）、起点宿主测试（C6）；不读说明文字。ELF 可审计——nm / objdump 看 adc_init 有没有进产物，仿真看它有没有被调用。编译过、说明写对，都不算数。</p>
+      </div>
+
+      <div class="prose mt-6">
+        <p>所以固件题判的是行为：同一份限流代码，编译过、说明写对，不等于板子在量电压。ELF 里的符号和仿真里的读数，把「它做了什么」钉在可复核的产物上；代码风格一分没有。</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <nav class="pager" aria-label="翻页">
+      <a class="pager-prev" href="case-pifinder.html">
+        <span class="label">上一页 / PREV</span>
+        <span class="pager-title">← 案例：PiFinder 光学遮光罩</span>
+      </a>
+      <a class="pager-next" href="../glider-routing/">
+        <span class="label">下一页 / NEXT</span>
+        <span class="pager-title">Glider 布线案例 →</span>
+      </a>
+    </nav>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="../">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">OMNIFEX</span>
+        </a>
+        <p class="footer-note">让 agent 走完硬件的整条链：查手册、选料、算参数、画板和外壳，交付能下单的工程包。</p>
+        <p class="footer-source">来源：assets/content.json · cases.pwrman<br>题包：data/hard_tasks_20261128/hp_pwrman_bus_sag<br>图 01–03 为判分器读数重绘；字段见脚注 2–5</p>
+      </div>
+      <div class="footer-col">
+        <div class="label">本页</div>
+        <a href="#overview">封面</a>
+        <a href="#start">起点与约束</a>
+        <a href="#reference">参考解</a>
+        <a href="#taste">品味</a>
+        <a href="#trial">试做与判决</a>
+        <a href="#measured">判分器量到什么</a>
+      </div>
+      <div class="footer-col">
+        <div class="label">项目</div>
+        <a href="https://github.com/qlyylq/omnifex">GitHub</a>
+        <a href="../cases/">案例库</a>
+        <a href="case-pifinder.html">PiFinder 案例（上一页）</a>
+        <a href="../glider-routing/">Glider 布线（下一页）</a>
+      </div>
+    </div>
+    <div class="footer-legal">
+      <span>Omnifex · 工程档案 · 2026.12</span>
+      <span>工具包 MIT · 数据集按各项目许可</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
