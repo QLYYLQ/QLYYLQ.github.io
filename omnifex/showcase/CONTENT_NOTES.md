@@ -122,13 +122,11 @@
 - 其他口径：`VeriGen` arXiv 版 156 题、TODAES 期刊版 181 题，取 181；`RTLLM` 取 GitHub 当前 29 个设计；`CVDP` 的 7,971 行是多模式展开，不当题数；`JoinABLe` 的 8,251 是 Fusion 360 Gallery 的装配子集，不是新数据。
 - 旧名单里不在本次 25 条的（PCBnet、CIRCUIT、SchGen、pcbGPT、CircuitLM、EEBench、EDA Bench、IoTGen、OmniLayout/OmniRouting、ALE、HWE-HDL、OriGent、Cua-Bench KiCad、CADWorld、Seldon、CADEngBench、CADTests、FunCADBench、ASSEMBENCH、MUSE、EmbedBench、IoT-SkillsBench、Embedded Arena、AnalogCoder、ParaEval）这次没有逐条核对，不进 `papers`；页面若继续引用，需要另找公开页面补核。
 
-## 4. 背书（`endorsement`）
+## 4. 通讯作者与外部复核（`endorsement`）
 
-- 读取 `https://yangmenglinsite.github.io/publications/` 成功。页面上 PCB-Bench 条目为：
-  “PCB-Bench: Benchmarking LLMs for Printed Circuit Board Placement and Routing”，作者 Jindong Li、Lianrong Chen、Bin Yang、Jiadong Zhu、Ying Wang、Yuzhe Ma、Menglin Yang*，ICLR 2026。
-- **页面没有印任何单位**（没有大学、实验室、公司）。所以 `institutions` 留空数组，`affiliation` 留 `null`，没有推测。
-- 页面上没有任何“为 Omnifex 背书”的表述；`caveat` 明确写：本页不据此声称对方已公开表态支持；对外材料如要写指导/背书关系，需另行取得确认。
-- 通讯作者标记（`*`）是页面自己的说明，不是我们推断的。
+- [香港科技大学（广州）教师主页](https://facultyprofiles.hkust-gz.edu.cn/faculty-personal-page/YANG-Menglin/menglinyang)列明 Menglin Yang 的任职信息。
+- [个人论文列表](https://yangmenglinsite.github.io/publications/)以星号标注 PCB-Bench（ICLR 2026）的通讯作者。
+- 项目组已确认杨老师担任 Omnifex 通讯作者，并确认提供外部复核人选。逐项复核结论另行记录。
 
 ## 5. 目标与节拍
 
@@ -153,7 +151,6 @@
 ## 7. 留空的原因
 
 - `papers[].open_source`：HWE-Bench、PCB-QA、PCBInnoBench、Long-Horizon Analog、CADAgentBench、EmbedAgent、EmbedGym 七条没找到公开代码仓，记 `null`；`null` 不等于“闭源”。
-- `endorsement.institutions`：出版物页不印单位。
 - `scale.rate_per_day`：无出处。
 - `cases.mid.rollout.quotes`：盘上没有交卷自述。
 - `cases.pifinder` / `cases.pwrman` 的 `open_questions` 里那几条（定档证据不全、status 与台账矛盾、单源）没有写进正文数字，只作限定。
