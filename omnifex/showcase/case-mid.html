@@ -145,7 +145,7 @@ window.setTimeout(function () {
           <span class="label">01 / 封面</span>
         </div>
         <h1>16 项必过，挂了 <span class="nb">1 项</span>，就是 <span class="nb">0 分</span>。</h1>
-        <p class="hero-lead">Weathergotchi V2 是一台温湿度记录仪。题目要求把 1.54 寸屏换成 2.13 寸墨水屏、把小软包锂电换成带保护板的 18650，主板和前后壳一起改。Sonnet 5.5 用 30.9 分钟做对 15 项，窗口切进有效区 1.475 mm。</p>
+        <p class="hero-lead">Weathergotchi V2 是一台温湿度记录仪。题目要求把 1.54 寸屏换成 2.13 寸墨水屏，把小软包锂电换成带保护板的 18650，主板和前后壳一起改。Sonnet 5.5 用 30.9 分钟做对 15 项，窗口切进有效区 1.475 mm。</p>
         <div class="hero-meta">
           <span>题目 <b>epaper_logger_213_18650</b></span>
           <span>领域 <b>Joint · 板壳耦合</b></span>
@@ -203,7 +203,7 @@ window.setTimeout(function () {
         <div class="section-meta">task.md · V1 基线</div>
       </div>
 
-      <p class="lead" data-reveal>题面不动 V1 的骨架，只改显示、充电、板框和两片壳。难点是这些改动跨两套文件：KiCad 的毫米坐标要换到 OpenSCAD 的整机装配坐标里。</p>
+      <p class="lead" data-reveal>题面保留 V1 的骨架，改动落在显示、充电、板框和两片壳。这些改动跨两套文件：KiCad 的毫米坐标要换到 OpenSCAD 的整机装配坐标里。</p>
 
       <div class="grid mt-6">
         <div class="col-5">
@@ -226,11 +226,11 @@ window.setTimeout(function () {
 
             <h4>五条硬约束</h4>
             <ul>
-              <li><b>窗口：</b>有效区零遮挡；手册视窗区每边比有效区大 0.40 mm。</li>
-              <li><b>充电：</b>ICHG 850–1210 mA（约 0.39–0.55C）；IIN 1100–1500 mA；IIN − ICHG ≥ 100 mA。</li>
-              <li><b>显示驱动：</b>升压电感 39–56 µH；检流电阻 ≤2.4 Ω；手册参考 47 µH / 2.2 Ω ±20%。</li>
-              <li><b>板框：</b>长 ≥60 mm；宽 32.0 ±1.5 mm；J1 / SW1 / SW2 / U3 锚点 ±0.3 mm。</li>
-              <li><b>设计规则：</b>沿用起点冻结的 .kicad_pro / .kicad_dru，改它们不起作用。</li>
+              <li>窗口：有效区零遮挡；手册视窗区每边比有效区大 0.40 mm。</li>
+              <li>充电：ICHG 850–1210 mA（约 0.39–0.55C）；IIN 1100–1500 mA；IIN − ICHG ≥ 100 mA。</li>
+              <li>显示驱动：升压电感 39–56 µH；检流电阻 ≤2.4 Ω；手册参考 47 µH / 2.2 Ω ±20%。</li>
+              <li>板框：长 ≥60 mm；宽 32.0 ±1.5 mm；J1 / SW1 / SW2 / U3 锚点 ±0.3 mm。</li>
+              <li>设计规则：沿用起点冻结的 .kicad_pro / .kicad_dru，改它们不起作用。</li>
             </ul>
             <p class="table-note">阈值逐条登记在题包的 THRESHOLD_SOURCES.json，键名见脚注<sup class="fn"><a href="#fn1" id="fnref1">1</a></sup>。</p>
           </div>
@@ -245,7 +245,7 @@ window.setTimeout(function () {
           <span class="figcap-no">图 02</span>
           <div class="figcap-body">
             <b>左：V1 起点；右：V2 参考解。同一相机、同一比例</b>
-            <p>V1 用 1.54 寸屏、小软包电芯；参考解窗口 49.35 × 24.50 mm、后壳做出 18650 仓，整机 <span class="nb">80.63 cm³</span>。两边各自导出 OpenSCAD 前后壳 STL 再渲。</p>
+            <p>V1 用 1.54 寸屏、小软包电芯；参考解窗口 49.35 × 24.50 mm，后壳做出 18650 仓，整机 <span class="nb">80.63 cm³</span>。两版各自导出 STL 后渲染。</p>
           </div>
           <span class="figcap-credit">V1 / V2 · OPENSCAD</span>
         </figcaption>
@@ -512,7 +512,7 @@ window.setTimeout(function () {
             <h3>它做对了什么</h3>
             <p>充电编程 RISET 806 Ω / RILIM 1.21 kΩ → ICHG 1104.2 mA、余量 226.4 mA；板外形 66.2 × 32.0 mm；FPC 折弯 R 1.33 mm、横向偏移 0.225 mm；电池仓三向旷量 0.234 / 0.234 / 0.128 mm。</p>
             <h3>差在哪</h3>
-            <p>窗口左边界落在 7.275 mm，有效区从 5.8 mm 开始：切进去 1.475 mm。四边余量 [−1.475, 2.275, 0.45, 0.345]：左右相加 0.8 mm，正好是视窗区比有效区多出的两倍 0.40 mm —— 尺寸对了；两边相差 3.75 mm，窗口整体偏了 1.875 mm。</p>
+            <p>窗口左边界落在 7.275 mm，有效区从 5.8 mm 开始，切进去 1.475 mm。四边余量 [−1.475, 2.275, 0.45, 0.345]：左右相加 0.8 mm，等于每边 0.40 mm 的两倍，尺寸对了；两边相差 3.75 mm，窗口整体偏了 1.875 mm。</p>
             <p>案例档案的判决把它写成「把视窗区当成有效区」：两个矩形印在同一张手册图上，选错一个就是 0 分。</p>
           </div>
         </div>
@@ -540,24 +540,24 @@ window.setTimeout(function () {
           </tbody>
         </table>
       </div>
-      <p class="table-note">模型数值取自试做报告，字段见脚注<sup class="fn"><a href="#fn4" id="fnref4">4</a></sup>。参考解的 1.2 / 0.8 mm 是参考解实测，不是限值。</p>
+      <p class="table-note">模型数值取自试做报告，字段见脚注<sup class="fn"><a href="#fn4" id="fnref4">4</a></sup>。参考解的 1.2 / 0.8 mm 是参考解实测，限值见题包。</p>
 
       <ol class="footnotes">
         <li id="fn1">
           <span class="fn-no">1</span>
-          <p class="pathwrap">约束阈值：题包 THRESHOLD_SOURCES.json —— TS01_VA_MARGIN_MM；ICHG_MIN_MA / ICHG_MAX_MA / IIN_MIN_MA / IIN_MAX_MA / IIN_HEADROOM_MA；L_BOOST_MIN_UH / L_BOOST_MAX_UH / R_RESE_MAX_OHM；MIN_BOARD_LEN_MM / BOARD_WIDTH_TOL_MM / ANCHOR_TOL_MM。 <a href="#fnref1" aria-label="回到正文">↩</a></p>
+          <p class="pathwrap">约束阈值：题包 THRESHOLD_SOURCES.json：TS01_VA_MARGIN_MM；ICHG_MIN_MA / ICHG_MAX_MA / IIN_MIN_MA / IIN_MAX_MA / IIN_HEADROOM_MA；L_BOOST_MIN_UH / L_BOOST_MAX_UH / R_RESE_MAX_OHM；MIN_BOARD_LEN_MM / BOARD_WIDTH_TOL_MM / ANCHOR_TOL_MM。 <a href="#fnref1" aria-label="回到正文">↩</a></p>
         </li>
         <li id="fn2">
           <span class="fn-no">2</span>
-          <p class="pathwrap">参考解：题包 checks/results_20261210_t35/reference_taste.json —— #score、#taste.taste_pct、#checks.M04 / M05 / M09 / TS01 / TS05.detail。 <a href="#fnref2" aria-label="回到正文">↩</a></p>
+          <p class="pathwrap">参考解：题包 checks/results_20261210_t35/reference_taste.json：#score、#taste.taste_pct、#checks.M04 / M05 / M09 / TS01 / TS05.detail。 <a href="#fnref2" aria-label="回到正文">↩</a></p>
         </li>
         <li id="fn3">
           <span class="fn-no">3</span>
-          <p class="pathwrap">品味阈值：同目录 THRESHOLD_SOURCES.json —— TS01_ERR_PREF_MM / TS01_ERR_WORST_MM / TS01_ERR_RMS_HALF_MM；TS05_RAD_PLAY_PREF_MM / TS05_RAD_PLAY_FLOOR_MM、TS05_VOL_PREF_CM3 / TS05_VOL_WORST_CM3。 <a href="#fnref3" aria-label="回到正文">↩</a></p>
+          <p class="pathwrap">品味阈值：同目录 THRESHOLD_SOURCES.json：TS01_ERR_PREF_MM / TS01_ERR_WORST_MM / TS01_ERR_RMS_HALF_MM；TS05_RAD_PLAY_PREF_MM / TS05_RAD_PLAY_FLOOR_MM、TS05_VOL_PREF_CM3 / TS05_VOL_WORST_CM3。 <a href="#fnref3" aria-label="回到正文">↩</a></p>
         </li>
         <li id="fn4">
           <span class="fn-no">4</span>
-          <p class="pathwrap">模型：data/continuation_20261209/tiering_kit/results/epaper_logger_213_18650.report.json —— #must_pass、#taste、#checks.M04 / M07 / M09 / TS01 / TS04 / TS05.detail。 <a href="#fnref4" aria-label="回到正文">↩</a></p>
+          <p class="pathwrap">模型：data/continuation_20261209/tiering_kit/results/epaper_logger_213_18650.report.json：#must_pass、#taste、#checks.M04 / M07 / M09 / TS01 / TS04 / TS05.detail。 <a href="#fnref4" aria-label="回到正文">↩</a></p>
         </li>
       </ol>
     </div>
@@ -571,7 +571,7 @@ window.setTimeout(function () {
         <div>
           <div class="section-kicker">界线</div>
           <div class="section-title">
-            <h2>mid 不是做得少，是只差一处判断</h2>
+            <h2>主体都做对了，只差一处判断</h2>
             <button class="anchor" type="button" data-anchor="boundary" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
@@ -580,13 +580,13 @@ window.setTimeout(function () {
       </div>
 
       <figure class="pullquote" data-reveal>
-        <blockquote>hard 是方案层面就过不去；mid 是<span class="nb">方案对了</span>，却在一张手册图上选错了一个矩形。</blockquote>
-        <cite>本页判断 · 对照 hard 案例 HACKberry 义手</cite>
+        <blockquote>HACKberry 义手差四处结构判断，这一题差<span class="nb">一处窗口位置</span>。</blockquote>
+        <cite>对照 hard 案例 HACKberry 义手</cite>
       </figure>
 
       <div class="prose">
-        <p>HACKberry 义手那一页里，Opus 交卷 13 项过 9 项，压紧力、堵转强度、可维修、断指四处同时失守。这里 16 项过 15 项，品味 86.67（旧判分器），电池仓甚至比参考解更紧。难度不按改动量算，按要判断几次、错一次的代价算。</p>
-        <p>定档记录也只有一句话：Neon 过、Sonnet 挂，记 mid。能把主体做对、却在一处关键读数上失手的题，正好落在这一档。</p>
+        <p>HACKberry 义手那题，Opus 交卷 13 项过 9 项，压紧力、堵转强度、可维修、断指四处同时失守。这一题 16 项过 15 项，品味 86.67（旧判分器），电池仓甚至比参考解更紧。难度按要判断几次、错一次代价多大来定，规模只作描述。</p>
+        <p>定档记录只有一句话：Neon 过、Sonnet 挂，记 mid。</p>
       </div>
 
       <figure class="figure figure--plate mt-7" data-reveal>
@@ -597,7 +597,7 @@ window.setTimeout(function () {
           <span class="figcap-no">图 05</span>
           <div class="figcap-body">
             <b>同一张手册图：视窗区 49.35 × 24.50，有效区 48.55 × 23.71</b>
-            <p>视窗区每边比有效区大 0.40 mm。参考解四边余量 0.4 / 0.4 / 0.3 / 0.495 mm；Sonnet 按视窗区摆窗口，左边缘切进有效区 1.475 mm，裁切 <span class="nb">31.6456 mm³</span>。尺寸图按判分器实测重绘，不是渲染。</p>
+            <p>视窗区每边比有效区大 0.40 mm。参考解四边余量 0.4 / 0.4 / 0.3 / 0.495 mm；Sonnet 按视窗区摆窗口，左边缘切进有效区 1.475 mm，裁切 <span class="nb">31.6456 mm³</span>。尺寸图按判分器实测重绘。</p>
           </div>
           <span class="figcap-credit">M09 / TS01 · 数据重绘</span>
         </figcaption>

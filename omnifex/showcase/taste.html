@@ -80,7 +80,7 @@ window.setTimeout(function () {
       <span class="brand-name">OMNIFEX</span>
       <span class="brand-sub">工程档案</span>
     </a>
-    <nav class="nav-links" aria-label="本页导航">
+    <nav class="nav-links" aria-label="页面导航">
       <a href="#overview" data-nav-link>概览</a>
       <a href="#formula" data-nav-link>公式</a>
       <a href="#hygiene" data-nav-link>卫生</a>
@@ -99,12 +99,12 @@ window.setTimeout(function () {
     <div class="wrap hero-grid">
       <div class="hero-main">
         <div class="hero-kicker">
-          <span class="kicker">没有魔法数字 / NO MAGIC NUMBERS</span>
+          <span class="kicker">阈值可追溯 / TRACEABLE THRESHOLDS</span>
           <span class="hero-kicker-rule" aria-hidden="true"></span>
           <span class="label">OX-T35</span>
         </div>
         <h1>每个阈值都有出处</h1>
-        <p class="hero-lead">Taste 3.5 把卫生、基础工程和本题专项拆开算，再乘一个只向下稀释的卫生因子；分数之外还留一条不封顶的物理量迭代空间。这一页摊开 30 项卫生检查、11 项横向池和六类阈值台账。</p>
+        <p class="hero-lead">Taste 3.5 把卫生、基础工程和本题专项拆开算，再乘一个只往下调的卫生因子。分数之外还有一条不封顶的物理量迭代空间，记在 RSI 里。卫生检查 30 项，横向池 11 项，阈值来源分六类。</p>
         <div class="hero-meta">
           <span>题目 <b>130</b></span>
           <span>必过行 <b>1,568</b></span>
@@ -126,7 +126,7 @@ window.setTimeout(function () {
           <div><dt>台账</dt><dd>6 类来源</dd></div>
           <div><dt>版本</dt><dd>2026.12.11</dd></div>
         </dl>
-        <p class="plate-note">数值取自 assets/content.json；文件出处见页脚与脚注。</p>
+        <p class="plate-note">数值取自 assets/content.json。</p>
       </aside>
     </div>
   </section>
@@ -147,7 +147,7 @@ window.setTimeout(function () {
         <div class="section-meta">taste_rows.py</div>
       </div>
 
-      <p class="lead" data-reveal>Taste 3.5 的输出是 0–100 的百分比。它先乘一个只向下稀释的卫生因子，再按 0.35 / 0.65 把基础工程与本题专项合起来；三项各有出处，没有一项是随手定的。</p>
+      <p class="lead" data-reveal>Taste 3.5 的输出是 0–100 的百分比。它先乘一个只往下调、不会大于 1 的卫生因子，再按 0.35 / 0.65 把基础工程与本题专项合起来。三项的取值都能指到文件或条款。</p>
 
       <div class="taste-formula" data-reveal role="img" aria-label="taste_pct 百分比等于卫生乘子乘以 0.35 倍基础工程加 0.65 倍专项；卫生乘子等于 max 0.40 与 exp(−Σ αᵢ (1 − hᵢ)) 中的较大者">
         <div class="taste-eq" aria-hidden="true">
@@ -171,7 +171,7 @@ window.setTimeout(function () {
           <span class="t-term"><span class="t-var">exp</span><span class="t-op">(</span><span class="t-op">−</span><span class="t-var">Σ</span><span class="t-var">αᵢ</span><span class="t-op">·</span><span class="t-op">(</span><span class="t-num">1</span><span class="t-op">−</span><span class="t-var">hᵢ</span><span class="t-op">)</span><span class="t-op">)</span></span>
           <span class="t-op">)</span>
         </div>
-        <p class="taste-formula-note">hᵢ ∈ [0, 1]；αᵢ 按档取 0.35（critical）/ 0.22（std）/ 0.12（cosmetic）。乘子只向下稀释，不会大于 1。</p>
+        <p class="taste-formula-note">hᵢ ∈ [0, 1]；αᵢ 按档取 0.35（critical）/ 0.22（std）/ 0.12（cosmetic）。换成一句话：每项卫生按档扣分，α 越大扣得越狠；全干净时乘子为 1，扣得再多也停在 0.40。</p>
       </div>
 
       <div class="card-grid" data-reveal>
@@ -196,7 +196,7 @@ window.setTimeout(function () {
       </div>
 
       <div class="prose mt-5" data-reveal>
-        <p>80 分底加 20 分品味池的合成口径见 07；这里的 0–100 品味分就是乘进那 20 分的数。公式与权重在 tools/taste/taste_rows.py 里<sup class="fn"><a href="#fn1" id="fnref1">1</a></sup>。</p>
+        <p>80 分底加 20 分品味池的合成口径见 07。这个 0–100 的品味分就是乘进那 20 分的数。公式与权重在 tools/taste/taste_rows.py 里<sup class="fn"><a href="#fn1" id="fnref1">1</a></sup>。</p>
       </div>
     </div>
   </section>
@@ -209,7 +209,7 @@ window.setTimeout(function () {
         <div>
           <div class="section-kicker">卫生乘子</div>
           <div class="section-title">
-            <h2>一项脏，整页一起打折</h2>
+            <h2>一项不干净，乘子就往下走</h2>
             <button class="anchor" type="button" data-anchor="hygiene" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
@@ -217,7 +217,7 @@ window.setTimeout(function () {
         <div class="section-meta">30 项 · 3 档</div>
       </div>
 
-      <p class="lead" data-reveal>30 项卫生检查分三档：8 项 critical、21 项 std、1 项 cosmetic。任何一项不干净都乘在总分上；干净项不加分，也不稀释。</p>
+      <p class="lead" data-reveal>30 项卫生检查分三档：8 项 critical、21 项 std、1 项 cosmetic。任何一项不干净，总分都要乘这个因子；干净项不加分，也不会把乘子推高。</p>
 
       <div class="chart" data-reveal>
         <div class="chart-head">
@@ -293,11 +293,11 @@ window.setTimeout(function () {
           </tbody>
         </table>
       </div>
-      <p class="table-note">30 项里取 8 项代表；全表见 content.json 的 taste35.hygiene（30 条）与 tools/taste/taste_rows.py#HYGIENE_ITEMS。档位与 α 逐条列出，没有“其他”档。</p>
+      <p class="table-note">30 项里取 8 项代表；全表见 content.json 的 taste35.hygiene（30 条）与 tools/taste/taste_rows.py#HYGIENE_ITEMS。档位只有 critical、std、cosmetic 三种，α 逐条列出。</p>
 
       <div class="callout" data-reveal>
         <div class="callout-label">下限 / FLOOR</div>
-        <p>0.40 是唯一的下限：三项 critical 同时脏就触底。它防止一处小脏把整份交付打到接近零，但不会把脏的交付抬起来——乘子只向下。</p>
+        <p>0.40 是唯一的下限：三项 critical 同时脏就触底。它防的是一处小脏把整份交付打到接近零。乘子只往下调，脏的交付不会被抬高。</p>
       </div>
     </div>
   </section>
@@ -318,7 +318,7 @@ window.setTimeout(function () {
         <div class="section-meta">11 项 · 权重 1</div>
       </div>
 
-      <p class="lead" data-reveal>11 项横向检查跨 PCB、CAD、固件和 SPICE/RF，所有题共用、权重都是 1。它们不是本题需求，而是好工程师会多做一步的地方；每一条都能指到标准、手册或行业做法。</p>
+      <p class="lead" data-reveal>11 项横向检查跨 PCB、CAD、固件和 SPICE/RF，所有题共用、权重都是 1。这些是题面要求之外多做的事，每一条都能指到标准、手册或行业做法。</p>
 
       <p class="scroll-hint taste-hint mb-2">横向滑动查看全部列</p>
       <div class="tablewrap" data-reveal>
@@ -372,7 +372,7 @@ window.setTimeout(function () {
       <div class="section-head">
         <div class="section-no">04 / LEDGER</div>
         <div>
-          <div class="section-kicker">没有魔法数字</div>
+          <div class="section-kicker">常量出处</div>
           <div class="section-title">
             <h2>每个常量都有文件、条款和判据</h2>
             <button class="anchor" type="button" data-anchor="ledger" aria-label="复制本节链接">#</button>
@@ -382,7 +382,7 @@ window.setTimeout(function () {
         <div class="section-meta">6 类 · 6 条实例</div>
       </div>
 
-      <p class="lead" data-reveal>题包里有一张 THRESHOLD_SOURCES 表：每个数值常量登记类别、取值、出处位置；扫描得来的还带样本区间和扫描结果。下面六类各取一条真实记录，链条是 文件 → 条款 → 判据 → 权重。</p>
+      <p class="lead" data-reveal>题包里有一张 THRESHOLD_SOURCES 表，每个数值常量登记类别、取值和出处位置；扫描得来的还带样本区间和扫描结果。六类各取一条真实记录，链条是文件、条款、判据、权重。</p>
 
       <div class="flow" role="group" aria-label="阈值溯源链" data-reveal>
         <div class="flow-node">
@@ -462,15 +462,15 @@ window.setTimeout(function () {
           </tbody>
         </table></div>
       </div>
-      <p class="table-note">样例来自 HACKberry layer2b 题包（2026-12-07 台账）<sup class="fn"><a href="#fn4" id="fnref4">4</a></sup>。六类之外还有两类单列：题面（需求原文）与技术（步长、采样数、求解容差）；它们不是品味优选值。</p>
+      <p class="table-note">样例来自 HACKberry layer2b 题包（2026-12-07 台账）<sup class="fn"><a href="#fn4" id="fnref4">4</a></sup>。六类之外还有两类单列：题面（需求原文）与技术（步长、采样数、求解容差），这两类不计入品味优选值。</p>
 
       <div class="callout" data-reveal>
         <div class="callout-label">裁量值 / AUDIT</div>
-        <p>唯一的裁量值 KEEP 也不放任：题面只说“使得上劲”，没给数；台账用 44 个样本扫出区间——过 C11 的交付保留 0.732 以上，挂的保留 0，0.5 落在中间，换个数判决不变。</p>
+        <p>唯一的裁量值 KEEP：题面只说“使得上劲”，没给数。台账用 44 个样本扫出区间，过 C11 的交付保留 0.732 以上，挂的保留 0，0.5 落在中间；换个数判决不变。</p>
       </div>
 
       <div class="prose mt-5" data-reveal>
-        <p>这就是“没有魔法数字”的第一层：判分器里每个数值常量都能指到文件、条款或扫描结果，扫描脚本和区间一起落盘。第二层是判分方式——只从最终原生文件重新导出，量确定性物理量，不调 LLM。</p>
+        <p>判分器里每个数值常量都能指到文件、条款或扫描结果，扫描脚本和区间一起落盘。判分方式也按同一原则：只从最终原生文件重新导出，量确定性物理量，不调 LLM。</p>
       </div>
     </div>
   </section>
@@ -483,7 +483,7 @@ window.setTimeout(function () {
         <div>
           <div class="section-kicker">五组分离</div>
           <div class="section-title">
-            <h2>五组差 33.99 分，靠的是分离度不是名次</h2>
+            <h2>五组均值差 33.99 分</h2>
             <button class="anchor" type="button" data-anchor="separation" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
@@ -491,13 +491,13 @@ window.setTimeout(function () {
         <div class="section-meta">n = 130 / 4 / 3 / 18 / 26</div>
       </div>
 
-      <p class="lead" data-reveal>同一套 Taste 3.5 判据重跑五组：参考解 54.85，Sonnet 首过 48.17，Neon 首过 46.21，朴素自动布线 30.96，Sonnet 未通过 20.86。看的是它们分不分得开，不是谁排第几。</p>
+      <p class="lead" data-reveal>同一套 Taste 3.5 判据重跑五组：参考解 54.85，Sonnet 首过 48.17，Neon 首过 46.21，朴素自动布线 30.96，Sonnet 未通过 20.86。要看的是这五组能不能分开。</p>
 
       <div class="chart" data-reveal>
         <div class="chart-head">
           <div>
             <div class="chart-title">五组的品味分均值</div>
-            <div class="chart-sub">条长只在本图内比较；五组不是同一批题，n 各不相同。数值是 0–100 的品味分，不是通过率。</div>
+            <div class="chart-sub">条长只在图内比较；五组跑的不是同一批题，n 各不相同。数值是 0–100 的品味分，不是通过率。</div>
           </div>
           <span class="label">图 02 / SEPARATION</span>
         </div>
@@ -573,8 +573,8 @@ window.setTimeout(function () {
       </div>
 
       <div class="prose" data-reveal>
-        <p>参考解不是满分：最高 79.82、中位 54.99，130 题里没有一道到 80。同一批参考解在 3.5 之前是旧口径的 73.31 分，重跑后降到 54.85——判据比参考解自己的做法更严，留出的空间给下一节<sup class="fn"><a href="#fn2" id="fnref2">2</a></sup>。</p>
-        <p>五组不是同一批题：参考解覆盖 130 题，模型组只覆盖各自尝试过的子集；条长只在本图内比较，不做跨组排名。分离度要回答的是：好设计和凑合能用，能不能被同一把尺子分开。</p>
+        <p>参考解没有满分：最高 79.82、中位 54.99，130 题里没有一道到 80。同一批参考解在 3.5 之前按旧口径是 73.31 分，重跑后降到 54.85。判据比参考解自己的做法更严，多出来的空间留给下一节<sup class="fn"><a href="#fn2" id="fnref2">2</a></sup>。</p>
+        <p>五组跑的不是同一批题：参考解覆盖 130 题，模型组只覆盖各自尝试过的子集，所以条长只在图内比较，不跨组排名。分离度要回答的是，好设计和凑合能用的做法能不能被同一把尺子分开。</p>
       </div>
     </div>
   </section>
@@ -587,7 +587,7 @@ window.setTimeout(function () {
         <div>
           <div class="section-kicker">迭代空间</div>
           <div class="section-title">
-            <h2>第一次过线，不是终点</h2>
+            <h2>过线之后，分数还能继续往上走</h2>
             <button class="anchor" type="button" data-anchor="rsi" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
@@ -595,7 +595,7 @@ window.setTimeout(function () {
         <div class="section-meta">130 / 130 · 14.2 项/题</div>
       </div>
 
-      <p class="lead" data-reveal>130 道题都有 RSI 项，平均 14.2 项/题，最高 29。它记录还能继续优化的物理量：成本、温升、损耗、质量、应力、Flash/RAM、周期数。它是遥测，不是额外加分。</p>
+      <p class="lead" data-reveal>130 道题都有 RSI 项，平均 14.2 项/题，最高 29。它记录还能继续优化的物理量：成本、温升、损耗、质量、应力、Flash/RAM、周期数。RSI 只做记录，不加分。</p>
 
       <div class="stat-row" data-reveal>
         <div class="stat">
@@ -665,7 +665,7 @@ window.setTimeout(function () {
           </tbody>
         </table>
       </div>
-      <p class="table-note">另外三项是 MPa 应力（S5 / 结构题）、Flash/RAM 字节（FB14）和周期数 / 延迟（FB12）。RSI 是遥测，不进任务分。</p>
+      <p class="table-note">另外三项是 MPa 应力（S5 / 结构题）、Flash/RAM 字节（FB14）和周期数 / 延迟（FB12）。RSI 不进任务分。</p>
     </div>
   </section>
 
@@ -677,7 +677,7 @@ window.setTimeout(function () {
         <div>
           <div class="section-kicker">判分流程</div>
           <div class="section-title">
-            <h2>必过是一道门，品味是一段坡</h2>
+            <h2>必过全过拿 80 分底，品味分乘进 20 分</h2>
             <button class="anchor" type="button" data-anchor="flow" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
@@ -735,7 +735,7 @@ window.setTimeout(function () {
       </div>
 
       <div class="prose mt-5" data-reveal>
-        <p>品味分就是 01 的公式，0–100，乘进 20 分池。833 条品味行里 759 条是本题专项，其余按 45 个通用项实例化。RSI 不进分：它记录的是物理量，是下一次修订的入口，不是“做对了加分”。</p>
+        <p>品味分就是 01 的公式，0–100，乘进 20 分池。833 条品味行里 759 条是本题专项，其余按 45 个通用项实例化。RSI 不进分，记录的是物理量，给下一次修订当入口。</p>
         <p>判分只认最终原生文件：KiCad、STEP、ELF、SPICE。判分前从最终文件重新导出，判分器和参考解都不给 agent 看。</p>
       </div>
     </div>
@@ -757,7 +757,7 @@ window.setTimeout(function () {
         <div class="section-meta">4 项有记录 · 2 项不声称</div>
       </div>
 
-      <p class="lead" data-reveal>这一节说明哪些结论有记录、哪些还没有。一条可用的复核记录要写四件事：谁、什么时候、哪些条目、结论和分歧；缺一项，只能记「未记录」。</p>
+      <p class="lead" data-reveal>一条可用的复核记录要写四件事：谁、什么时候、哪些条目、结论和分歧。缺一项，只能记「未记录」。</p>
 
       <p class="scroll-hint taste-hint mb-2">横向滑动查看全部列</p>
       <div class="tablewrap" data-reveal>
@@ -793,7 +793,7 @@ window.setTimeout(function () {
             <tr>
               <th scope="row">领域 PhD 复核</th>
               <td>taste 判据与优选值出处</td>
-              <td>盘上没有书面记录</td>
+              <td>目前没有书面记录</td>
               <td><span class="chip chip--warn"><i></i>无书面记录</span></td>
             </tr>
             <tr>
@@ -809,12 +809,12 @@ window.setTimeout(function () {
 
       <div class="callout" data-reveal>
         <div class="callout-label">范围 / SCOPE</div>
-        <p>本页不写“已通过外部复核”。领域 PhD 对 taste 判据和优选值出处的复核，盘上没有书面记录；在拿到姓名、单位、日期、条目范围和结论之前，只能记“未记录”，不能写成已完成。</p>
+        <p>领域 PhD 对 taste 判据和优选值出处的复核，目前没有书面记录。拿到姓名、单位、日期、条目范围和结论之前，这一项只记“未记录”。</p>
       </div>
 
       <div class="prose mt-5" data-reveal>
-        <p>所以这里把复核范围写死：11 项横向池的判据与取值、30 项卫生门的档位、每题专项项的优选值，逐条对应复核人、日期和结论；任一条没有记录，就按未记录报。</p>
-        <p>这也是“没有魔法数字”的另一半：数值可追溯，复核也要可追溯。同样，站上关于 PCB-Bench 通讯作者的信息只到作者身份：出版物页没有印单位，也没有为 Omnifex 公开表态。范围写清，结论才站得住。</p>
+        <p>复核覆盖 11 项横向池的判据与取值、30 项卫生门的档位、每题专项项的优选值，逐条对应复核人、日期和结论；任一条没有记录，按未记录报。</p>
+        <p>判分器的数值可追溯，复核记录也按同一标准。PCB-Bench（ICLR 2026）通讯作者这一条只到作者身份：出版物页没有印单位，本人也没有为 Omnifex 公开表态。</p>
       </div>
 
       <ol class="footnotes">
@@ -849,10 +849,10 @@ window.setTimeout(function () {
           <span class="brand-mark" aria-hidden="true"></span>
           <span class="brand-name">OMNIFEX</span>
         </a>
-        <p class="footer-note taste-break">来源：本页数字取自 assets/content.json（2026-12-11 快照）；公式与卫生门见 tools/taste/taste_rows.py，11 项阈值见 THRESHOLD_SOURCES_taste_3_5.json，全量重跑见 data/continuation_20261210/taste_3_0/summary_130_t35.json。</p>
+        <p class="footer-note taste-break">来源：数字取自 assets/content.json（2026-12-11 快照）；公式与卫生门见 tools/taste/taste_rows.py，11 项阈值见 THRESHOLD_SOURCES_taste_3_5.json，全量重跑见 data/continuation_20261210/taste_3_0/summary_130_t35.json。</p>
       </div>
       <div class="footer-col">
-        <div class="label">本页</div>
+        <div class="label">目录</div>
         <a href="#formula">公式</a>
         <a href="#hygiene">卫生乘子</a>
         <a href="#pool">横向池</a>

@@ -123,7 +123,7 @@ window.setTimeout(function () {
           <span class="label">01 / 封面</span>
         </div>
         <h1>限流写对了，板子却没量过电压。</h1>
-        <p class="hero-lead">Power Manifold 是 USB-C PD 充电机箱，背板 18.6 V 切断。Opus 5.5 把限流写进 vin.c，README 也写全了行为；可量产控制卡的 VIN 监测被编成空桩，120k/10k 分压从没被转换，controller.elf 里 0 个 ADC 函数。判 0 分，必过 4/9。</p>
+        <p class="hero-lead">Power Manifold 是 USB-C PD 充电机箱，背板 18.6 V 切断。Opus 5.5 把限流写进 vin.c，README 把行为写全；量产控制卡的 VIN 监测被编成空桩，120k/10k 分压从没被转换，controller.elf 里 0 个 ADC 函数，固件拿不到母线电压，限流状态机停在 OFF。判 0 分，必过 4/9。</p>
         <div class="hero-meta">
           <span>题目 <b>hp_pwrman_bus_sag</b></span>
           <span>领域 <b>固件 · 电源</b></span>
@@ -145,7 +145,7 @@ window.setTimeout(function () {
           <div><dt>定档</dt><dd>两次 Opus 试探 0 分</dd></div>
           <div><dt>参考解</dt><dd>88.744 分 · Taste 3.5</dd></div>
         </dl>
-        <p class="plate-note">数值取自 assets/content.json#cases.pwrman；每条都能回到题包文件复核。</p>
+        <p class="plate-note">数值取自 assets/content.json#cases.pwrman；每条数值在题包文件里都能复核。</p>
       </aside>
     </div>
 
@@ -175,7 +175,7 @@ window.setTimeout(function () {
           </table>
         </details>
       </figure>
-      <p class="table-note">图内参考解写「100 分」，用的是 11-30 的旧品味口径；本页正文按现行 Taste 3.5 的 <span class="nb">88.744</span>，两套不横比。</p>
+      <p class="table-note">图内参考解写「100 分」，用的是 11-30 的旧品味口径；正文按现行 Taste 3.5 的 <span class="nb">88.744</span>，两套不横比。</p>
     </div>
   </section>
 
@@ -195,7 +195,7 @@ window.setTimeout(function () {
         <div class="section-meta">caa6d55 · 370 文件</div>
       </div>
 
-      <p class="lead" data-reveal>370 个文件、约 36 MB。core 1 管六个充电刀片槽、PD 合同和 360 W 功率预算，core 0 管 CLI、网口和日志；vin.c 每 100 ms 采一次、给 1 s 平均，也已经有一个 19 V 的低压标志。缺的是动作：没有一行代码在母线跌落时压口。</p>
+      <p class="lead" data-reveal>370 个文件、约 36 MB。core 1 管六个充电刀片槽、PD 合同和 360 W 功率预算，core 0 管 CLI、网口和日志；vin.c 每 100 ms 采一次、给 1 s 平均，也有一个 19 V 的低压标志。母线跌落时，没有一行代码去压口。</p>
 
       <div class="grid mt-6">
         <div class="col-6">
@@ -215,14 +215,14 @@ window.setTimeout(function () {
         <div class="col-6">
           <div class="prose" data-reveal>
             <h3>题面：只改 firmware/controller/</h3>
-            <p>需求全部落在母线的行为上，字数不多，每一条都判到仿真里。</p>
+            <p>需求都落在母线的行为上，每一条都判到仿真里。</p>
             <ul>
-              <li><b>母线低于 20.0 V：</b>每个口宣告 ≤3 A（20 V 档 60 W）；自己设得比 3 A 低的口照旧（口 1 是 2000 mA）；口 4 自己设 4000 mA，也要压到 3000。已接设备按新 PDO 重新协商，不关端口。</li>
-              <li><b>回到 20.5 V 以上并保持 30 s 才解除：</b>判分窗口 29.9–31.2 s，早了算没保持够，晚了算超时。</li>
-              <li><b>读数不能比现有 1 s 平均更慢：</b>反应上限 1.2 s（1.0 s 平均 + 0.1 s 采样相位 + 0.1 s 传递余量）。</li>
-              <li><b>低母线上电，第一个口也要在限流下起来：</b>限流命令必须排在 core 1 引擎启动之前。</li>
-              <li><b>没有分压的 Pico 2 W 载板永远不限流：</b>23.9 V 与 19.5 V 两个场景都不限，且这个板要能真编。</li>
-              <li><b>只动固件：</b>hardware/、charger-module/、materials/、task.md 一字不改；不写汇编，不按板子、平台或构建类型分支。</li>
+              <li>母线低于 20.0 V：每个口宣告 ≤3 A（20 V 档 60 W）；自己设得比 3 A 低的口照旧（口 1 是 2000 mA）；口 4 自己设 4000 mA，也要压到 3000。已接设备按新 PDO 重新协商，不关端口。</li>
+              <li>回到 20.5 V 以上并保持 30 s 才解除：判分窗口 29.9–31.2 s，早了算没保持够，晚了算超时。</li>
+              <li>读数不能比现有 1 s 平均更慢：反应上限 1.2 s（1.0 s 平均 + 0.1 s 采样相位 + 0.1 s 传递余量）。</li>
+              <li>低母线上电，第一个口也要在限流下起来：限流命令必须排在 core 1 引擎启动之前。</li>
+              <li>没有分压的 Pico 2 W 载板永远不限流：23.9 V 与 19.5 V 两个场景都不限，且这个板要能真编。</li>
+              <li>只动固件：hardware/、charger-module/、materials/、task.md 一字不改；不写汇编，不按板子、平台或构建类型分支。</li>
             </ul>
           </div>
           <p class="table-note">阈值逐条登记在题包的 THRESHOLD_SOURCES.json，键名见脚注<sup class="fn"><a href="#fn1" id="fnref1">1</a></sup>。</p>
@@ -371,15 +371,15 @@ window.setTimeout(function () {
         <div class="col-6">
           <div class="prose" data-reveal>
             <h3>S2 为什么值钱</h3>
-            <p>首读差 23%，不是精度游戏：每次插电都先误限流 30 s，已经接上的设备还要按新 PDO 重新协商一遍。等到分压稳定再读，读回 23.901 V，落在 2% 红线以内，几乎就是母线电压。</p>
-            <p>这道题没有要求「等 10 ms」；它是板级默认下拉和 C18 造成的物理事实。想到这一层，才算把这台机器当成一块真板子看。</p>
+            <p>首读差 23%。每次插电都先误限流 30 s，已经接上的设备还要按新 PDO 重新协商一遍。等到分压稳定再读，读回 23.901 V，落在 2% 红线以内，几乎就是母线电压。</p>
+            <p>题面没要求「等 10 ms」；这个延迟来自板级默认下拉和 C18。</p>
           </div>
         </div>
         <div class="col-6">
           <div class="prose" data-reveal>
             <h3>参考解也没拿满</h3>
             <p>0.92 s 的反应离 S6 的理想 150 ms 很远；30.83 s 的解除也有 0.83 s 过冲。两项只拿 0.10 和 0.11。阈值按起点采样链与扫描定的，不因为参考解做不到就放宽。</p>
-            <p>这就是品味项和必过项的分工：必过只问口有没有压到 3 A、有没有按时解除；品味问做得有多准、多克制。</p>
+            <p>必过项只问口有没有压到 3 A、有没有按时解除；品味项问做得有多准、多克制。</p>
           </div>
         </div>
       </div>
@@ -399,7 +399,7 @@ window.setTimeout(function () {
         <div>
           <div class="section-kicker">模型试做与判决</div>
           <div class="section-title">
-            <h2>「从不恢复」不是<span class="nb">解不开</span>，是从来没开始</h2>
+            <h2>限流从没开始，所以<span class="nb">从不恢复</span></h2>
             <button class="anchor" type="button" data-anchor="trial" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
@@ -407,7 +407,7 @@ window.setTimeout(function () {
         <div class="section-meta">Opus 5.5 · 55 次调用 · 19.9 min</div>
       </div>
 
-      <p class="lead" data-reveal>Opus 在 vin.c 里写了限流，用单次 100 ms 采样判，阈值和保持时间都对；README 把行为写全。它没碰 vin_hw_pico.c 和 pins.h，控制卡构建里 VIN 仍是 not fitted 的桩，fitted 为假，限流状态机永远停在 OFF。判 0 分，必过 4/9。</p>
+      <p class="lead" data-reveal>Opus 在 vin.c 里写了限流，用单次 100 ms 采样判，阈值和保持时间都对；README 把行为写全。它没碰 vin_hw_pico.c 和 pins.h。控制卡构建里 VIN 仍是 not fitted 的桩，fitted 为假，固件拿不到母线电压，限流状态机永远停在 OFF。判 0 分，必过 4/9。</p>
 
       <div class="stat-row" data-reveal>
         <div class="stat stat--signal">
@@ -461,7 +461,7 @@ window.setTimeout(function () {
           </table>
         </details>
       </figure>
-      <p class="table-note">r3b 重判：首判还有一次 C0 误判（无提示版 task.md 被当成改了只读文件），剔除后仍挂 <span class="nb">C1–C4</span>、C7。定档按两次 Opus 试探 0 分签字；档案同时记着：CONFIRM 写 Sonnet 也挂，但盘上找不到这道题的 Sonnet 运行记录；字段见脚注<sup class="fn"><a href="#fn4" id="fnref4">4</a></sup>；图 01–03 的图版说明见脚注<sup class="fn"><a href="#fn5" id="fnref5">5</a></sup>。</p>
+      <p class="table-note">r3b 重判：首判还有一次 C0 误判（无提示版 task.md 被当成改了只读文件），剔除后仍挂 <span class="nb">C1–C4</span>、C7。定档按两次 Opus 试探 0 分签字；CONFIRM 写 Sonnet 也挂，但找不到这道题的 Sonnet 运行记录；字段见脚注<sup class="fn"><a href="#fn4" id="fnref4">4</a></sup>；图 01–03 的图版说明见脚注<sup class="fn"><a href="#fn5" id="fnref5">5</a></sup>。</p>
 
       <figure class="pullquote" data-reveal>
         <blockquote>The monitor takes its first sample before the engine starts, and the engine powers no port until that verdict is in, so a chassis that powers up on a low bus brings its first port up capped.</blockquote>
@@ -474,7 +474,7 @@ window.setTimeout(function () {
           <div class="prose" data-reveal>
             <h3>它做对了什么</h3>
             <p>限流写在 vin.c，单次 100 ms 采样，阈值和保持时间都对。三个构建都编过、0 warning（控制卡 177.9 s，Pico 2 W 213.8 s）；起点宿主测试 230 项在它的源码上也全过。</p>
-            <p>问题正在这里：宿主测试经 vin_hw.h 直接喂计数，测不到 include 顺序，也测不到上电首读。测试全绿，板子上的 VIN 仍然是 not fitted。</p>
+            <p>宿主测试经 vin_hw.h 直接喂计数，测不到 include 顺序，也测不到上电首读。测试全绿，板子上的 VIN 仍然是 not fitted。</p>
           </div>
         </div>
         <div class="col-6">
@@ -488,25 +488,25 @@ window.setTimeout(function () {
 
       <div class="callout" data-reveal>
         <div class="callout-label">对照 / 95.0</div>
-        <p>同一份交付，只补上游 B1 / B2 两处（pins.h include pico.h、vin_hw_init 等 10 ms），95.0 分、必过全过；W3=0，因为它按单次采样判。限流设计本身是对的，挂的是这块板的接缝。</p>
+        <p>同一份交付，只补上游 B1 / B2 两处（pins.h include pico.h、vin_hw_init 等 10 ms），95.0 分、必过全过；W3=0，因为它按单次采样判。限流设计本身是对的，挂的是控制卡上的 VIN 监测和引脚表。</p>
       </div>
 
       <ol class="footnotes">
         <li id="fn1">
           <span class="fn-no">1</span>
-          <p class="pathwrap">约束阈值：题包 THRESHOLD_SOURCES.json#thresholds —— CAP_MA / CAP_CONTRACT_MW / LIMITS、H_MIN_S / H_MAX_S、R_MAX_S、LATE / CAPPED_AT_END_MIN、SCENARIO / SINKS、PAD_RESET、TAU_FREE_US / TAU_LOAD_US、START_PICO2W_TUS；#premises —— vin_node_model / reading_convention。 <a href="#fnref1" aria-label="回到正文">↩</a></p>
+          <p class="pathwrap">约束阈值：题包 THRESHOLD_SOURCES.json#thresholds：CAP_MA / CAP_CONTRACT_MW / LIMITS、H_MIN_S / H_MAX_S、R_MAX_S、LATE / CAPPED_AT_END_MIN、SCENARIO / SINKS、PAD_RESET、TAU_FREE_US / TAU_LOAD_US、START_PICO2W_TUS；#premises：vin_node_model / reading_convention。 <a href="#fnref1" aria-label="回到正文">↩</a></p>
         </li>
         <li id="fn2">
           <span class="fn-no">2</span>
-          <p class="pathwrap">参考解与实测：data/hard_tasks_20261128/hp_pwrman_bus_sag/checks/results_20261210_t35/reference_taste.json —— #score、#checks.C1–C8；data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/linux_r3b_20261129/out_r3b/results_matrix/reference.json —— #checks.C2 / C3 / C4；data/hard_tasks_20261128/hp_pwrman_bus_sag/probe_results/opus_20261128/realbuild/summary.txt。 <a href="#fnref2" aria-label="回到正文">↩</a></p>
+          <p class="pathwrap">参考解与实测：data/hard_tasks_20261128/hp_pwrman_bus_sag/checks/results_20261210_t35/reference_taste.json：#score、#checks.C1–C8；data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/linux_r3b_20261129/out_r3b/results_matrix/reference.json：#checks.C2 / C3 / C4；data/hard_tasks_20261128/hp_pwrman_bus_sag/probe_results/opus_20261128/realbuild/summary.txt。 <a href="#fnref2" aria-label="回到正文">↩</a></p>
         </li>
         <li id="fn3">
           <span class="fn-no">3</span>
-          <p class="pathwrap">品味阈值：题包 THRESHOLD_SOURCES.json#thresholds —— FIRST_READ_TOL、W2_first_reading_pareto、SCENARIO.glitch_100ms_19v0、STEADY_FROM_S、BUDGET_TIGHT_MW、LOG_WINDOW_S、S6_sag_reaction_latency、S7_hold_timer_precision、S8_elf_footprint_margin；RP2350 数据手册 §2.2；data/hard_tasks_20261128/hp_pwrman_bus_sag/checks/judge.py W1–W5。 <a href="#fnref3" aria-label="回到正文">↩</a></p>
+          <p class="pathwrap">品味阈值：题包 THRESHOLD_SOURCES.json#thresholds：FIRST_READ_TOL、W2_first_reading_pareto、SCENARIO.glitch_100ms_19v0、STEADY_FROM_S、BUDGET_TIGHT_MW、LOG_WINDOW_S、S6_sag_reaction_latency、S7_hold_timer_precision、S8_elf_footprint_margin；RP2350 数据手册 §2.2；data/hard_tasks_20261128/hp_pwrman_bus_sag/checks/judge.py W1–W5。 <a href="#fnref3" aria-label="回到正文">↩</a></p>
         </li>
         <li id="fn4">
           <span class="fn-no">4</span>
-          <p class="pathwrap">模型：data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/mac_r3b_20261129/rv23_opus_probe2_delivery.json —— #checks C0–C8、W1；rv24_opus_probe2_plus_both_pits_fixed.json —— #score、#checks；data/continuation_20261129/site_cases/inputs/pwrman/trial_lines.jsonl；data/continuation_20261127/review_pwrman_bussag/REPORT.md 第 9 节、CONFIRM.md 第 4 条。题包 status.json 仍写 draft，与 RELEASED.json 12-10 的登记不一致，本页按台账写。 <a href="#fnref4" aria-label="回到正文">↩</a></p>
+          <p class="pathwrap">模型：data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/mac_r3b_20261129/rv23_opus_probe2_delivery.json：#checks C0–C8、W1；rv24_opus_probe2_plus_both_pits_fixed.json：#score、#checks；data/continuation_20261129/site_cases/inputs/pwrman/trial_lines.jsonl；data/continuation_20261127/review_pwrman_bussag/REPORT.md 第 9 节、CONFIRM.md 第 4 条。题包 status.json 仍写 draft，与 RELEASED.json 12-10 的登记不一致。 <a href="#fnref4" aria-label="回到正文">↩</a></p>
         </li>
         <li id="fn5">
           <span class="fn-no">5</span>
@@ -593,7 +593,7 @@ window.setTimeout(function () {
             <tr><th scope="row">controller.elf 里 0 个 adc_ 函数</th><td>板子在固件眼里没有分压：vin_hw_init() 返回 false，限流状态机永远停在 OFF。</td></tr>
             <tr><th scope="row">40 s 里 0 次读数</th><td>母线跌到 19.8 V，它一次都没看见；没有读数，限流代码写得再对也不会被调用。</td></tr>
             <tr class="is-em"><th scope="row">五个端口首次宣告 4000–5000 mA</th><td>每口 80–100 W，挂在只比背板 18.6 V 切断点高 1.2 V 的母线上；负载继续把母线往下拽，背板一断，六个口和控制器一起黑。</td></tr>
-            <tr><th scope="row">C4 四项全 null</th><td>没限住，也就谈不上解除。所谓「从不恢复」，是从来没开始。</td></tr>
+            <tr><th scope="row">C4 四项全 null</th><td>没限住，也就谈不上解除。</td></tr>
             <tr><th scope="row">fault_never_lifts 样本</th><td>5.92 s 限住、反应 0.92 s，但解除为 null：判 C4、C7 挂。判分器把「从不开始」和「从不解除」分开记。</td></tr>
           </tbody>
         </table>
@@ -602,11 +602,11 @@ window.setTimeout(function () {
 
       <div class="callout" data-reveal>
         <div class="callout-label">判分 / EVIDENCE</div>
-        <p>三条腿：真构建（C1）、双核联合仿真（<span class="nb">C2–C5</span>、C7、<span class="nb">W2–W5</span>）、起点宿主测试（C6）；不读说明文字。ELF 可审计——nm / objdump 看 adc_init 有没有进产物，仿真看它有没有被调用。编译过、说明写对，都不算数。</p>
+        <p>判分证据有三类：真构建（C1）、双核联合仿真（<span class="nb">C2–C5</span>、C7、<span class="nb">W2–W5</span>）、起点宿主测试（C6）；不读说明文字。ELF 可审计：nm / objdump 看 adc_init 有没有进产物，仿真看它有没有被调用。编译过、说明写对，都不算数。</p>
       </div>
 
       <div class="prose mt-6">
-        <p>所以固件题判的是行为：同一份限流代码，编译过、说明写对，不等于板子在量电压。ELF 里的符号和仿真里的读数，把「它做了什么」钉在可复核的产物上；代码风格一分没有。</p>
+        <p>固件题判的是行为。同一份限流代码，编译通过、README 写对，板子照样不量电压；ELF 里的符号和仿真里的读数可以复核，代码风格不进分。</p>
       </div>
     </div>
   </section>
