@@ -68,7 +68,7 @@
 2. 有参考解：13 项必过全过，旧口径 95.4923；Taste 3.5 下 54.2627。
 3. 有可渲染几何：`hackberry_hand_iso.png`、`hackberry_hand_opus_delivery_iso.png`、`hackberry_gt_vs_base.png`、`relay_hackberry_neon_vs_reference.png`。
 4. 有承重/结构类品味项：S1 压紧力比、S2 张开力矩上限、S3 断指残余力矩、S5 堵转安全余量、S6 质量与零件数，每条都能追到 `THRESHOLD_SOURCES.json`。
-5. 失败可被外行看懂：挡一根手指时另两根压不匀、断一根绳后另两根没劲。
+5. 失败看得懂：挡一根手指时另两根压不匀、断一根绳后另两根没劲。
 
 被否掉的候选：
 

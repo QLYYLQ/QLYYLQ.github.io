@@ -4,7 +4,7 @@
  "title": "PiFinder 寻星器：换 M12 镜头，从零做遮光罩、外壳和铝燕尾底座",
  "domain": "Joint（PCB + CAD，光学 / 热-结构 / 装配）",
  "tier": "hard",
- "tier_source": "Neon XHigh 一次试做 4/6，缓存 state=NEON_HARD（data/deck_v6/research/neon_verdict_cache.snapshot.json#joint_pifinder_optics_baffle.state；data/deck_v6/research/neon_rollout.json#counts.confirmed_neon_hard.added_10）。盘上没有 Opus/Sonnet 定档记录；题包不在 data/registry/RELEASED.json。",
+ "tier_source": "Neon XHigh 一次试做 4/6，缓存 state=NEON_HARD（data/deck_v6/research/neon_verdict_cache.snapshot.json#joint_pifinder_optics_baffle.state；data/deck_v6/research/neon_rollout.json#counts.confirmed_neon_hard.added_10）。没有 Opus/Sonnet 定档记录；题包不在 data/registry/RELEASED.json。",
  "one_liner": "一只挂在望远镜侧面的找星相机，要在同一套由四个 M2.5 孔实时定出的坐标系里换 M12 镜头、从零做曲面遮光罩、头部外壳和铝燕尾底座，同时把 PCB 的热过孔和 CSI 差分对一起改掉。",
  "starting_state": {
   "summary": "起点是 PiFinder Rev4 的原版 KiCad 10 工程：8 张原理图、1 块四层 PCB、1 个工程文件和 2 个库表，共 12 个文件。CAD 目录是空的，三件 STEP 和 build.py 都要从零建；上游不提供机械 STEP/STL，只能照 materials/ 里的二维机械图和接口规范重建。PCB 也还停在 CS 相机版本：U9 只有 9 颗、U1 只有 8 颗散热焊盘热过孔（门槛 10），CSI-2 最大偏斜 0.404 mm（CAM_D2）。",
@@ -435,7 +435,7 @@
   }
  ],
  "open_questions": [
-  "档位只有 Neon 一次 4/6 的证据（缓存 state=NEON_HARD），盘上没有 Opus/Sonnet 按 12-04 定档规则跑出来的记录；hard 目前是“Neon 挂”的标签，不是双模型定档结果。",
+  "档位只有 Neon 一次 4/6 的证据（缓存 state=NEON_HARD），没有 Opus/Sonnet 按 12-04 定档规则跑出来的记录；hard 目前是“Neon 挂”的标签，不是双模型定档结果。",
   "题包 status.json 写 ready=true、stage=gate3_built_pending_gate4_audit，但同目录 BUILD_REPORT.md 第 1 节写 ready=false；两处需要统一。题包也不在 data/registry/RELEASED.json 里。",
   "参考解品味分有两个运行值：判决用的 locked_judge_v2/reference 是 53.2589%，12-10 样本矩阵 checks/results_matrix/reference.json 是 53.1199%（基础 6.16/13、专项 3.54/6）。本档案和渲染图统一用 53.26%。",
   "Neon 的“110 步”是沙箱调用数；按 AGY 工具调用口径是 131 步（另 21 次 read_file）。展示页统一写 131，回答“几步”时不要混用两个口径。",
