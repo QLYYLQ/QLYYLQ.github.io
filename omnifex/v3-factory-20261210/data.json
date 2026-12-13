@@ -1,26 +1,26 @@
 {
   "schema": "omnifex.v3_factory_dashboard/1",
-  "generated_at_utc": "2026-12-13T18:19:58Z",
-  "generated_at_cst": "2026-12-14 02:19:58 CST",
-  "generated_epoch": 1797185998,
+  "generated_at_utc": "2026-12-13T18:20:53Z",
+  "generated_at_cst": "2026-12-14 02:20:53 CST",
+  "generated_epoch": 1797186053,
   "kpis": {
     "released_total": 130,
     "packages_total": 154,
     "confirmed_neon_hard": 39,
     "v3_neon_hard": 17,
-    "v3_neon_pass": 48,
-    "v3_neon_tested": 65,
+    "v3_neon_pass": 49,
+    "v3_neon_tested": 66,
     "closeout_neon_hard": 5,
     "closeout_neon_tested": 13,
     "target_batch_total": 90,
-    "grader_saves_total": 79,
+    "grader_saves_total": 80,
     "v3_total": 87,
     "v3_landed": 87,
     "v3_pass9": 87,
     "v3_ds_live": 0,
     "v3_g4_done": 73,
     "v3_sealed": 48,
-    "v3_neon_done": 65,
+    "v3_neon_done": 66,
     "v3_released": 0,
     "v3_mcu_count": 17,
     "v3_mcu_pct": 19.5,
@@ -35,7 +35,7 @@
     "stage_b_batch1_done": 5,
     "stage_b_batch1_target": 5,
     "stage_b_report_ready": true,
-    "disk_free_gib": 29.59,
+    "disk_free_gib": 29.58,
     "disk_threshold_gib": 15.0,
     "disk_status": "OK"
   },
@@ -97,8 +97,8 @@
       "calls": 58,
       "transport_errs": 0,
       "health": "HEALTHY",
-      "elapsed_min": 13.5,
-      "last_age_min": 1.2,
+      "elapsed_min": 14.4,
+      "last_age_min": 2.1,
       "last_ts": "2026-12-13T13:18:44.443-05:00"
     },
     {
@@ -108,20 +108,20 @@
       "calls": 73,
       "transport_errs": 0,
       "health": "HEALTHY",
-      "elapsed_min": 34.9,
-      "last_age_min": 0.7,
+      "elapsed_min": 35.8,
+      "last_age_min": 1.6,
       "last_ts": "2026-12-13T13:19:18.533-05:00"
     },
     {
       "task_id": "pcb_jetson_orin_poe_hs_r6",
       "run_label": "sbx1213_neon_vis_pcb_jetson_orin_poe_hs_r6",
       "model": "Gemini 4 Neon XHigh (视觉双锁)",
-      "calls": 172,
+      "calls": 173,
       "transport_errs": 0,
       "health": "HEALTHY",
-      "elapsed_min": 90.9,
-      "last_age_min": 0.6,
-      "last_ts": "2026-12-13T13:18:42.602-05:00"
+      "elapsed_min": 91.8,
+      "last_age_min": 0.3,
+      "last_ts": "2026-12-13T13:19:54.127-05:00"
     }
   ],
   "live_ds_workers": [],
@@ -3112,9 +3112,9 @@
       "subcat": "waterproof-industrial-sensor",
       "is_mcu": false,
       "pred_fail": 0.64,
-      "stage_key": "gate4_done",
-      "stage_label": "Gate 4 审计完成",
-      "neon_state": null,
+      "stage_key": "neon_done",
+      "stage_label": "Neon 完成 (NEON_PASS)",
+      "neon_state": "NEON_PASS",
       "landed": true,
       "preflight_label": "9/9 PASS",
       "ready": false,
@@ -3784,6 +3784,13 @@
       "before": "1/6 FAIL (C1 导轨单点 y+0.8 错过肩部内缩导轨、将 CN1 Pin-1 原点当体心偏 8.75 mm、顶窗/背板框写死；C2 混入 COUNTERBORES/POCKETS 层；C3 禁 pcb_envelope 含元件包络；C4 未排起点原理图 DNP；C5 RTH=4.50 暗含未披露鳍片)",
       "after": "6/6 PASS (Grader Save 翻正, Taste 32.10%)",
       "fix": "逐项法医复核修通五项清洁室判分器缺陷：(1) C1 沿内腔侧壁扫描 y∈[0.8,5.5] mm 定位肩部内缩 PCB 导轨槽（精准捕获 Neon 2.00 mm 导轨槽，解除 C3 6.08 mm³ 假碰撞与 CT/背板级联偏移），背板端子开孔优先按封装体包围盒中心探测（修正 CN1 Pin-1 原点偏移 8.75 mm），并改用端板/顶盖周边实体框校验；(2) C2 过滤非贯穿 CNC 图层（COUNTERBORES/POCKETS），纳入背板真实圆孔（LED5/SMA1），并将 MIN_WALL_2D_MM 调至 1.00 mm（契合上游 CN3-RJ1 2.04 mm / CN1-LED5 1.70 mm 间距）；(3) C3 接纳含元件高度包络的 pcb_envelope.step；(4) C4 bad_pcb_dnp 排除起点原理图本就 DNP 的 J7/J8/J10/SW1；(5) C5 RTH_MAX_K_W=S2_GATE_KW 统一按 T_SHELL_MAX_C=50°C+GapPad(4.17+1.00=5.17→5.20 K/W) 物理自洽锚定。WSL2 omnifex-judge:20261204 8 组锁定复判 ref=53.81%、alt2=49.53%、Neon 翻正 6/6 PASS（32.10%）、fault_c1..c5 全部 5/6 精确单比特隔离，preflight_gate3 --strict-v3 9/9 PASS。"
+    },
+    {
+      "id": "#80",
+      "task_id": "joint_leafnode_ip67_field_sensor",
+      "before": "4/6 FAIL (C2 隐藏 EDGE_RATIO_MIN=1.20 违背公开契约 ip67_spec.json 的 edge_distance_min_ratio=1.0；C3 写死 STANDOFF_ENV_CLEAR_R_MM=3.60 mm 与 M2.5 热熔螺母立柱+2.0 mm 最小壁厚构成无解数学矛盾)",
+      "after": "6/6 PASS (Grader Save 翻正, Taste 30.60%)",
+      "fix": "逐项法医复核解除判分器内部数学矛盾：public/input/ip67_spec.json 明确要求 M2.5 热熔螺母立柱（Ø3.4 mm）+ 最小局部壁厚 2.0 mm（要求立柱半径 r>=3.70 mm）+ edge_distance_min_ratio=1.0，但隐藏判分阈值同时要求 C2 e/D>=1.20（r>=4.08 mm）且 C3 底面元件让位圆半径<=3.60 mm（实测 PCB 最近 B.Cu 器件距孔心 8.14 mm），导致严格遵约的 Neon 立柱（r=3.90 mm、径向壁厚 2.20 mm、e/D=1.147）同时触挂 C2 与 C3（4×π×(3.9²-3.6²)×0.5=14.137 mm³）。将 STANDOFF_ENV_CLEAR_R_MM 修正为 4.50 mm、EDGE_RATIO_MIN 对齐冻结契约 1.00 后，WSL2 omnifex-judge:20261204 4 组复判 ref=49.3132% 零漂移、Neon 翻正 6/6 PASS（30.5965%）、fault_c2/c3 均 5/6 精确单比特隔离，preflight_gate3 --strict-v3 9/9 PASS。"
     }
   ]
 }
