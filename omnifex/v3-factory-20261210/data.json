@@ -1,26 +1,26 @@
 {
   "schema": "omnifex.v3_factory_dashboard/1",
-  "generated_at_utc": "2026-12-13T12:20:10Z",
-  "generated_at_cst": "2026-12-13 20:20:10 CST",
-  "generated_epoch": 1797164410,
+  "generated_at_utc": "2026-12-13T12:21:11Z",
+  "generated_at_cst": "2026-12-13 20:21:11 CST",
+  "generated_epoch": 1797164471,
   "kpis": {
     "released_total": 130,
     "packages_total": 145,
     "confirmed_neon_hard": 39,
     "v3_neon_hard": 17,
-    "v3_neon_pass": 42,
-    "v3_neon_tested": 59,
+    "v3_neon_pass": 43,
+    "v3_neon_tested": 60,
     "closeout_neon_hard": 5,
     "closeout_neon_tested": 13,
     "target_batch_total": 90,
-    "grader_saves_total": 73,
+    "grader_saves_total": 74,
     "v3_total": 87,
     "v3_landed": 87,
     "v3_pass9": 87,
     "v3_ds_live": 0,
     "v3_g4_done": 65,
     "v3_sealed": 48,
-    "v3_neon_done": 59,
+    "v3_neon_done": 60,
     "v3_released": 0,
     "v3_mcu_count": 17,
     "v3_mcu_pct": 19.5,
@@ -35,7 +35,7 @@
     "stage_b_batch1_done": 5,
     "stage_b_batch1_target": 5,
     "stage_b_report_ready": true,
-    "disk_free_gib": 29.3,
+    "disk_free_gib": 29.87,
     "disk_threshold_gib": 15.0,
     "disk_status": "OK"
   },
@@ -97,8 +97,8 @@
       "calls": 52,
       "transport_errs": 0,
       "health": "HEALTHY",
-      "elapsed_min": 13.2,
-      "last_age_min": 2.7,
+      "elapsed_min": 14.2,
+      "last_age_min": 3.7,
       "last_ts": "2026-12-13T07:17:30.333-05:00"
     }
   ],
@@ -255,9 +255,9 @@
       "subcat": "multi_part_mechanism",
       "is_mcu": true,
       "pred_fail": null,
-      "stage_key": "gate4_done",
-      "stage_label": "Gate 4 审计完成",
-      "neon_state": null,
+      "stage_key": "neon_done",
+      "stage_label": "Neon 完成 (NEON_PASS)",
+      "neon_state": "NEON_PASS",
       "landed": true,
       "preflight_label": "9/9 PASS",
       "ready": false,
@@ -3720,6 +3720,13 @@
       "before": "4/6 FAIL (C0 强比同一曲面实体 AddOptimal/Add 包围盒；C1 误将 NEMA-17 止口与惰轮 608 孔判作非同轴、写死未披露 50 mm 法兰直径且按未倒角圆柱带误读 3.5 mm 倒角法兰为 1.5 mm)",
       "after": "6/6 PASS (Grader Save 翻正, Taste 53.73%, +2.11% 超参考解)",
       "fix": "逐项法医复核修通四处清洁室判分器缺陷：(1) C0 原强比同一带圆角实体的 AddOptimal_s 与 Add_s 包围盒（Neon 4 件重建 5 项 parity 实为全 0.0）→保留重建 parity 校验、移除同体 Add_s 假告警；(2) C1 原遍历壳体全部 Ø22 孔，将 NEMA-17 Ø22.2 mm 止口 (0,0) 与惰轮 608 孔 (-25.2,0) 误报为不与驱动轴同轴→改为验证驱动轴至少 2 只同轴双支点 608 孔且轮毂与驱动轴或任一 608 座同轴（同时兼容双轴/同轴两种有效布局）；(3) 题面与公开材料均未披露 50 mm 下限，将 SPOOL_FLANGE_MIN_D_MM 回调至物理下限 40.0 mm（外扩 Ø22 轴承 9 mm 挡边，兼容 Neon Ø46 mm 轮毂且稳抓 fault_c1 Ø38 mm）；(4) 新增 IntCurvesFace_ShapeIntersector 倒角/圆角免疫法兰轴向测厚，准确测出 Neon 3.50 mm 真实法兰厚度（原误读 R=1.0 mm 倒角余带 1.50 mm）。WSL2 omnifex-judge:20261204 复判 ref=51.6212% 零漂移、Neon 翻正 6/6 PASS（53.7289%, +2.11% 超参考解）、fault_c0/c1 均 5/6 精确单比特隔离，preflight_gate3 --strict-v3 9/9 PASS。"
+    },
+    {
+      "id": "#74",
+      "task_id": "mech_opentasklight_parallelogram",
+      "before": "2/6 FAIL (C1/C5 写死未披露 Ø8 mm 俯仰轴上限拒收 Neon Ø10 mm 离合轴；C3 硬装头轭到上连杆销 B2 致假 17048 mm³ 干涉；C2 误报 2 片相切圆角微三角 0.067 mm 与外斜坡/圆角交线 218°–240°)",
+      "after": "6/6 PASS (Grader Save 翻正, Taste 57.90%, +1.90% 超参考解)",
+      "fix": "逐项法医复核修通四处清洁室判分器缺陷：(1) 题面与工程资料未限定俯仰离合轴径，将 YOKE_TILT_R 放宽至 [3.5, 6.5] mm（兼容 M8–M12 离合轴，并同步扩大 C5 固定垫圈排除环），识别 Neon Ø10 mm 双剪头轭；(2) C3 原写死将 head_yoke 强装到上连杆销 B2 撞穿 elbow_clutch→自动识别肘部独立同径俯仰离合轴 (42,0,28) 装配（9 姿态实测干涉全 0.000 mm³）；(3) C2 将最小结构壁厚改取面积加权 p005 (0.5%) 避免 2 片/0.03% 相切圆角微三角假告警（base_pivot 实测 p01=8.00 mm）；(4) 将 CNC_SHARP_CONCAVE_DEG 校至 255° 仅拦截真实不可加工 90°/锐内角（270°/315°）而放行外圆角交线与开放斜坡（218°–240°）。WSL2 omnifex-judge:20261204 复判 ref=55.9944% 零漂移、Neon 翻正 6/6 PASS（57.8953%, +1.90% 超参考解）、fault_c1/c2/c3/c5 均精确单比特隔离、exploit_sharp_pocket & exploit_weak_yoke 均稳拦截，preflight_gate3 --strict-v3 9/9 PASS。"
     }
   ]
 }
