@@ -1,26 +1,26 @@
 {
   "schema": "omnifex.v3_factory_dashboard/1",
-  "generated_at_utc": "2026-12-13T13:35:12Z",
-  "generated_at_cst": "2026-12-13 21:35:12 CST",
-  "generated_epoch": 1797168912,
+  "generated_at_utc": "2026-12-13T13:50:04Z",
+  "generated_at_cst": "2026-12-13 21:50:04 CST",
+  "generated_epoch": 1797169804,
   "kpis": {
     "released_total": 130,
     "packages_total": 147,
     "confirmed_neon_hard": 39,
     "v3_neon_hard": 17,
-    "v3_neon_pass": 43,
-    "v3_neon_tested": 60,
+    "v3_neon_pass": 44,
+    "v3_neon_tested": 61,
     "closeout_neon_hard": 5,
     "closeout_neon_tested": 13,
     "target_batch_total": 90,
-    "grader_saves_total": 74,
+    "grader_saves_total": 76,
     "v3_total": 87,
     "v3_landed": 87,
     "v3_pass9": 87,
     "v3_ds_live": 0,
     "v3_g4_done": 66,
     "v3_sealed": 48,
-    "v3_neon_done": 60,
+    "v3_neon_done": 61,
     "v3_released": 0,
     "v3_mcu_count": 17,
     "v3_mcu_pct": 19.5,
@@ -35,7 +35,7 @@
     "stage_b_batch1_done": 5,
     "stage_b_batch1_target": 5,
     "stage_b_report_ready": true,
-    "disk_free_gib": 29.33,
+    "disk_free_gib": 29.06,
     "disk_threshold_gib": 15.0,
     "disk_status": "OK"
   },
@@ -94,23 +94,23 @@
       "task_id": "mech_ac_rotary_trunnion_table",
       "run_label": "sbx1213_neon_vis_mech_ac_rotary_trunnion_table",
       "model": "Gemini 4 Neon XHigh (视觉双锁)",
-      "calls": 77,
+      "calls": 107,
       "transport_errs": 0,
       "health": "HEALTHY",
-      "elapsed_min": 24.7,
-      "last_age_min": 0.8,
-      "last_ts": "2026-12-13T08:34:26.451-05:00"
+      "elapsed_min": 39.6,
+      "last_age_min": 0.2,
+      "last_ts": "2026-12-13T08:49:54.711-05:00"
     },
     {
       "task_id": "mech_ironless_qdd_drivetrain_r3",
       "run_label": "sbx1213_neon_vis_mech_ironless_qdd_drivetrain_r3",
       "model": "Gemini 4 Neon XHigh (视觉双锁)",
-      "calls": 83,
+      "calls": 97,
       "transport_errs": 0,
       "health": "HEALTHY",
-      "elapsed_min": 44.3,
-      "last_age_min": 0.1,
-      "last_ts": "2026-12-13T08:35:05.695-05:00"
+      "elapsed_min": 59.1,
+      "last_age_min": 0.5,
+      "last_ts": "2026-12-13T08:46:55.640-05:00"
     }
   ],
   "live_ds_workers": [],
@@ -441,9 +441,9 @@
       "subcat": "sheetmetal",
       "is_mcu": false,
       "pred_fail": null,
-      "stage_key": "gate4_done",
-      "stage_label": "Gate 4 审计完成",
-      "neon_state": null,
+      "stage_key": "neon_done",
+      "stage_label": "Neon 完成 (NEON_PASS)",
+      "neon_state": "NEON_PASS",
       "landed": true,
       "preflight_label": "9/9 PASS",
       "ready": false,
@@ -3738,6 +3738,20 @@
       "before": "2/6 FAIL (C1/C5 写死未披露 Ø8 mm 俯仰轴上限拒收 Neon Ø10 mm 离合轴；C3 硬装头轭到上连杆销 B2 致假 17048 mm³ 干涉；C2 误报 2 片相切圆角微三角 0.067 mm 与外斜坡/圆角交线 218°–240°)",
       "after": "6/6 PASS (Grader Save 翻正, Taste 57.90%, +1.90% 超参考解)",
       "fix": "逐项法医复核修通四处清洁室判分器缺陷：(1) 题面与工程资料未限定俯仰离合轴径，将 YOKE_TILT_R 放宽至 [3.5, 6.5] mm（兼容 M8–M12 离合轴，并同步扩大 C5 固定垫圈排除环），识别 Neon Ø10 mm 双剪头轭；(2) C3 原写死将 head_yoke 强装到上连杆销 B2 撞穿 elbow_clutch→自动识别肘部独立同径俯仰离合轴 (42,0,28) 装配（9 姿态实测干涉全 0.000 mm³）；(3) C2 将最小结构壁厚改取面积加权 p005 (0.5%) 避免 2 片/0.03% 相切圆角微三角假告警（base_pivot 实测 p01=8.00 mm）；(4) 将 CNC_SHARP_CONCAVE_DEG 校至 255° 仅拦截真实不可加工 90°/锐内角（270°/315°）而放行外圆角交线与开放斜坡（218°–240°）。WSL2 omnifex-judge:20261204 复判 ref=55.9944% 零漂移、Neon 翻正 6/6 PASS（57.8953%, +1.90% 超参考解）、fault_c1/c2/c3/c5 均精确单比特隔离、exploit_sharp_pocket & exploit_weak_yoke 均稳拦截，preflight_gate3 --strict-v3 9/9 PASS。"
+    },
+    {
+      "id": "#75",
+      "task_id": "joint_buspirate5_shielded_case",
+      "before": "5/6 FAIL (C2 拒收底壳 4×Ø2.50 mm ISO 标准 M3 攻丝底孔，且 top_bezel 窗框 Z 探针落入翻盖顶板下方空腔)",
+      "after": "6/6 PASS (Grader Save 翻正, Taste 51.63%, +1.57% 超参考解)",
+      "fix": "逐项法医复核修通两处清洁室判分器缺陷：(1) m3_bore_d_min_mm=2.60 误拒铝底壳在精确 (±26, ±26) PCB 孔位加工的 ISO 2306 标准 M3×0.5 攻丝底孔 Ø2.50 mm→调至 2.40 mm 兼容攻丝与间隙孔族；(2) top_bezel 窗框探针原仅测包围盒中点 zm=13.60 mm（在带下伸定位柱的翻盖顶盖上恰位于顶板下方空腔）→补探实际顶板面 z_deck=zmax-1.0=18.60 mm（四边框全实、中窗全通）。WSL2 omnifex-judge:20261204 复判 ref=50.0602% 零漂移、Neon 翻正 6/6 PASS（51.6274%, +1.57% 超参考解）、fault_c2 5/6 精确单比特隔离，preflight_gate3 --strict-v3 9/9 PASS。"
+    },
+    {
+      "id": "#76",
+      "task_id": "sheetmetal_remix_mixer_chassis",
+      "before": "2/6 FAIL (C2 将 4 处 270° 折弯角释放槽误判为 M6 紧固孔；C3 用裙边底而非电机顶板锚定把整机上移 36 mm 撞碗；C4/C5 写死翻边朝上 Z 坐标致贴片为空)",
+      "after": "6/6 PASS (Grader Save 翻正, Taste 50.35%)",
+      "fix": "逐项法医复核修通四处清洁室判分器缺陷：(1) fastener_holes 将 Neon 4 处 R=3.5 mm (270°) 折弯角释放槽误作 M6 紧固孔致 e/D=0.5、setback=0.5→要求闭合圆紧固孔弧长 >= 5.50 rad (~315°)；(2) asm_frame 原取底座最低点 z_base_lo=-36.5 mm（向下裙边脚底）作基准，触发 C3 把整机误抬 +36 mm 撞穿搅拌碗（原始装配 12 对全 0.000 mm³ 零干涉）→改取实际电机安装甲板底面；(3) C4 run_base_loadcase 改取实际立柱/电机螺栓所在甲板顶面 z_deck_top（不再写死 zmin+t）；(4) C5 run_clamp_static 改取实际固定螺栓所在折弯支脚底面 z_fix_bot（不再写死 plate_z_top-t）。WSL2 omnifex-judge:20261204 复判 ref=51.6798% 零漂移、Neon 翻正 6/6 PASS（50.3512%）、fault_c2..c5 及 exploit_frame_shift/thick_block_notch 全部 5/6 精确单比特隔离，preflight_gate3 --strict-v3 9/9 PASS。"
     }
   ]
 }
