@@ -1,0 +1,333 @@
+{
+  "task": "natb_hx_glider_hdmirx",
+  "project": "Modos Labs / Glider",
+  "revision": "ed94ef7",
+  "board_license": "CERN-OHL-S-2.0",
+  "source": "https://github.com/Modos-Labs/Glider/tree/ed94ef7",
+  "scoring": "Taste 3.5 item set, 3.0 aggregation. Original board submissions, different starting revisions and budgets.",
+  "checker_version": "2026-12-09.23",
+  "checker_sha256": "c3ba417f75368bf273dc8fa71530ef473c222499b861c8f0d59b6382a4e7d02c",
+  "board_data": "../../glider-routing/evidence.json",
+  "models": {
+    "astra": {
+      "model": "gpt-6.3-astra",
+      "date": "2026-12-12",
+      "initial_board_sha256": "48df6f77af79e261e8cb7dcdcc7e5dd3660fd53d91cf45406b6a2595c5b722f3",
+      "board_sha256": "28fb279a2d923793db8781ee0023b1aec2f65d7a5a1121fc2b4d5a45e3e4c450",
+      "kicad_cli": "10.0.7",
+      "must_pass": "11/11",
+      "score": 93.4479,
+      "taste": {
+        "taste_pct": 67.2397,
+        "hygiene_multiplier": 0.927598,
+        "basic_eng_pct": 69.91,
+        "special_pct": 73.88,
+        "route": {
+          "rule": "route score = mean credit of PB01, PB02, PB03, PB09, PB14, PB23, PB24 that apply; reported on its own (12-03)",
+          "items": {
+            "PB01": 0.997731,
+            "PB02": 1.0,
+            "PB03": 0.906977,
+            "PB09": 0.984032,
+            "PB14": 0.932631,
+            "PB23": 0.72,
+            "PB24": 0.729338
+          },
+          "n": 7,
+          "pct": 89.58
+        }
+      },
+      "weights": {
+        "basic_eng": 0.35,
+        "special": 0.65
+      },
+      "checks": {
+        "C3_connected": {
+          "unconnected_now": 0
+        },
+        "C4_drc": {
+          "new_errors": {}
+        },
+        "SE03_diff_pair": {
+          "pairs": [
+            {
+              "pair": [
+                "/tmds_in/TMDS_CKP",
+                "/tmds_in/TMDS_CKN"
+              ],
+              "class": "HDMI_TMDS",
+              "len_p_mm": 12.181,
+              "len_n_mm": 12.181,
+              "skew_mm": 0.0,
+              "coupled_frac": 1.0,
+              "vias": [
+                0,
+                0
+              ],
+              "credit": 1.0
+            },
+            {
+              "pair": [
+                "/tmds_in/TMDS_D0P",
+                "/tmds_in/TMDS_D0N"
+              ],
+              "class": "HDMI_TMDS",
+              "len_p_mm": 12.305,
+              "len_n_mm": 12.305,
+              "skew_mm": 0.0,
+              "coupled_frac": 1.0,
+              "vias": [
+                0,
+                0
+              ],
+              "credit": 1.0
+            },
+            {
+              "pair": [
+                "/tmds_in/TMDS_D1P",
+                "/tmds_in/TMDS_D1N"
+              ],
+              "class": "HDMI_TMDS",
+              "len_p_mm": 12.429,
+              "len_n_mm": 12.429,
+              "skew_mm": 0.0,
+              "coupled_frac": 1.0,
+              "vias": [
+                0,
+                0
+              ],
+              "credit": 1.0
+            },
+            {
+              "pair": [
+                "/tmds_in/TMDS_D2P",
+                "/tmds_in/TMDS_D2N"
+              ],
+              "class": "HDMI_TMDS",
+              "len_p_mm": 12.554,
+              "len_n_mm": 12.554,
+              "skew_mm": 0.0,
+              "coupled_frac": 1.0,
+              "vias": [
+                0,
+                0
+              ],
+              "credit": 1.0
+            }
+          ],
+          "credit": 1.0
+        },
+        "SE07a_thermal_ep": {
+          "pads": [
+            {
+              "ic": "U15",
+              "ep_mm": [
+                5.0,
+                5.0
+              ],
+              "vias": 0,
+              "n_opt_ipc7093": 16,
+              "quad_cov": 0.0,
+              "credit": 0.0
+            }
+          ],
+          "credit": 0.0
+        },
+        "W4_segments": {
+          "new": {
+            "n": 677,
+            "off45": 0,
+            "off45_frac": 0.0,
+            "short": 42,
+            "short_frac": 0.062038,
+            "len_total": 1523.9994,
+            "allowed_off45": 1,
+            "allowed_short": 34
+          },
+          "credit": 0.906977
+        },
+        "PB07_via_in_pad": {
+          "new_vias": 92,
+          "unprotected": 0,
+          "credit": 1.0
+        },
+        "W14_plane_layers": {
+          "new_signal_mm": 1348.186,
+          "on_plane_layers_mm": 61.55,
+          "credit": 0.954346
+        },
+        "PB23_corners": {
+          "extra_corners": 19,
+          "allowed": 11,
+          "credit": 0.72
+        },
+        "PB24_bundles": {
+          "mm": 806.7,
+          "together_mm": 643.9,
+          "share": 0.7982,
+          "credit": 0.729338
+        }
+      }
+    },
+    "opus": {
+      "model": "claude-opus-5-5",
+      "date": "2026-12-05",
+      "initial_board_sha256": "397499e57a8f2c18f7b2d6b411384ab051c7a88120bd448c1c71c3f2c829df21",
+      "board_sha256": "bde1e06b39ba44743681a136d0a17e63bfe0efcb2855c686d0a68c989998c060",
+      "kicad_cli": "10.0.7",
+      "must_pass": "10/11",
+      "score": 0.0,
+      "taste": {
+        "taste_pct": 55.5987,
+        "hygiene_multiplier": 0.786611,
+        "basic_eng_pct": 61.18,
+        "special_pct": 75.8,
+        "route": {
+          "rule": "route score = mean credit of PB01, PB02, PB03, PB09, PB14, PB23, PB24 that apply; reported on its own (12-03)",
+          "items": {
+            "PB01": 0.968475,
+            "PB02": 1.0,
+            "PB03": 0.596154,
+            "PB09": 0.976994,
+            "PB14": 0.487997,
+            "PB23": 0.10484,
+            "PB24": 0.283816
+          },
+          "n": 7,
+          "pct": 63.12
+        }
+      },
+      "weights": {
+        "basic_eng": 0.35,
+        "special": 0.65
+      },
+      "checks": {
+        "C3_connected": {
+          "unconnected_now": 17
+        },
+        "C4_drc": {
+          "new_errors": {}
+        },
+        "SE03_diff_pair": {
+          "pairs": [
+            {
+              "pair": [
+                "/tmds_in/TMDS_CKP",
+                "/tmds_in/TMDS_CKN"
+              ],
+              "class": "HDMI_TMDS",
+              "len_p_mm": 11.484,
+              "len_n_mm": 11.443,
+              "skew_mm": 0.041,
+              "coupled_frac": 1.0,
+              "vias": [
+                0,
+                0
+              ],
+              "credit": 0.9694
+            },
+            {
+              "pair": [
+                "/tmds_in/TMDS_D0P",
+                "/tmds_in/TMDS_D0N"
+              ],
+              "class": "HDMI_TMDS",
+              "len_p_mm": 11.608,
+              "len_n_mm": 11.567,
+              "skew_mm": 0.041,
+              "coupled_frac": 1.0,
+              "vias": [
+                0,
+                0
+              ],
+              "credit": 0.9694
+            },
+            {
+              "pair": [
+                "/tmds_in/TMDS_D1P",
+                "/tmds_in/TMDS_D1N"
+              ],
+              "class": "HDMI_TMDS",
+              "len_p_mm": 12.997,
+              "len_n_mm": 12.587,
+              "skew_mm": 0.41,
+              "coupled_frac": 1.0,
+              "vias": [
+                0,
+                0
+              ],
+              "credit": 0.8197
+            },
+            {
+              "pair": [
+                "/tmds_in/TMDS_D2P",
+                "/tmds_in/TMDS_D2N"
+              ],
+              "class": "HDMI_TMDS",
+              "len_p_mm": 13.591,
+              "len_n_mm": 4.463,
+              "skew_mm": 9.129,
+              "coupled_frac": 0.074,
+              "vias": [
+                0,
+                0
+              ],
+              "credit": 0.2504
+            }
+          ],
+          "credit": 0.752225
+        },
+        "SE07a_thermal_ep": {
+          "pads": [
+            {
+              "ic": "U15",
+              "ep_mm": [
+                5.0,
+                5.0
+              ],
+              "vias": 18,
+              "n_opt_ipc7093": 16,
+              "quad_cov": 1.0,
+              "credit": 1.0
+            }
+          ],
+          "credit": 1.0
+        },
+        "W4_segments": {
+          "new": {
+            "n": 773,
+            "off45": 1,
+            "off45_frac": 0.001294,
+            "short": 207,
+            "short_frac": 0.267788,
+            "len_total": 938.732,
+            "allowed_off45": 1,
+            "allowed_short": 39
+          },
+          "credit": 0.596154
+        },
+        "PB07_via_in_pad": {
+          "new_vias": 81,
+          "unprotected": 14,
+          "credit": 0.82716
+        },
+        "W14_plane_layers": {
+          "new_signal_mm": 719.659,
+          "on_plane_layers_mm": 0,
+          "credit": 1.0
+        },
+        "PB23_corners": {
+          "extra_corners": 205,
+          "allowed": 17,
+          "credit": 0.10484
+        },
+        "PB24_bundles": {
+          "mm": 484.0,
+          "together_mm": 239.8,
+          "share": 0.4955,
+          "credit": 0.283816
+        }
+      }
+    }
+  }
+}

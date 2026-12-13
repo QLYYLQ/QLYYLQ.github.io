@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/theme.css">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=glider2">
 <style>
   /* 页面专属：三格数字条、加宽的条形图标签列、公式条。只用 token。 */
   .stat-row--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -755,17 +755,30 @@ window.setTimeout(function () {
 
       <p class="lead" data-reveal>一个力分不均，一个把两个矩形看错，一个壁厚只有 0.8845 mm，一个根本没读分压，还有一个把 22 路总线布成了 7 路。</p>
 
-            <a class="lead-case" href="case-glider.html" data-reveal>
+      <a class="lead-case" href="case-glider.html" data-reveal>
         <div>
-          <span class="card-no">HARD · PCB 布线 · 主案例</span>
-          <h3>22 路像素总线，怎样布通？</h3>
-          <p>同一块四层板，34 个器件重新布局。Astra 先定走廊再引出，22 路全通；Opus 逐网找路，接通 7 路。差别在动手之前有没有排顺序。</p>
-          <span class="link-arrow">案例：Glider 布线 →</span>
+          <span class="card-no">案例 05 / HARD · PCB 布线</span>
+          <h3>Glider 的 22 路像素总线</h3>
+          <p>重排四层板上的 34 个器件，再把 HDMI 接收器接到 FPGA。图中黑线是题目保留的 G5 主干。</p>
+          <dl class="glider-notes">
+            <div>
+              <dt>GPT-6.3 Astra</dt>
+              <dd>沿 G5 两侧排出两束主干，22 路全通。接收器底下的散热焊盘内没有过孔。</dd>
+            </div>
+            <div>
+              <dt>Claude Opus 5.5</dt>
+              <dd>18 个散热过孔覆盖焊盘的四个象限。总线只接通 7 路，其中 3 路各有两条路径。</dd>
+            </div>
+          </dl>
+          <span class="link-arrow">逐线对照两份交卷 →</span>
         </div>
-        <div><img src="assets/img/cases/glider-compare.png" width="1600" height="1250" alt="Astra 与 Opus 两份 KiCad 交卷的像素总线对照" loading="lazy"></div>
+        <div class="glider-pair">
+          <div class="glider-labels"><span>Astra <b>22 / 22 路</b></span><span>Opus 5.5 <b>7 / 22 路</b></span></div>
+          <img src="assets/img/cases/glider-compare.png?v=2" width="1600" height="850" alt="总线中段同尺度放大。左图 Astra 在黑色 G5 两边排出两束橙色走线，右图 Opus 只接通部分信号。" loading="lazy">
+        </div>
       </a>
 
-<div class="card-grid card-grid--four" data-reveal>
+      <div class="card-grid card-grid--four" data-reveal>
         <article class="card">
           <div class="card-media">
             <img src="assets/img/cases/thumb-hackberry-01.png" width="800" height="500" alt="HACKberry 义手传动舱的等轴测渲染，参考解与 Opus 交付的同一比例对照" loading="lazy">
@@ -815,23 +828,25 @@ window.setTimeout(function () {
       <div class="grid mt-7">
         <div class="col-6">
           <figure class="figure">
-            <div class="figure-media">
-              <img src="assets/img/detail-pcb-routing-dark.png" width="610" height="407" alt="深色底 PCB 布线特写：FPGA（U1）到 U15 之间的多组等长走线，左下角有 5 mm 比例尺" loading="lazy">
+            <div class="glider-pair">
+              <div class="glider-labels"><span>Astra <b>0 孔</b></span><span>Opus 5.5 <b>18 孔</b></span></div>
+              <img src="assets/img/cases/glider-thermal.png" width="1600" height="800" alt="两块板上 U15 的散热焊盘。左侧 Astra 焊盘内没有过孔，右侧 Opus 有 18 个蓝色过孔。" loading="lazy">
             </div>
             <figcaption class="figcap">
               <span class="figcap-no">图 06</span>
               <div class="figcap-body">
-                <b>等长走线</b>
-                <p>FPGA（U1）到 U15 之间的多组走线，左下角有 5 mm 比例尺。原图 610 px，按原尺寸显示。</p>
+                <b>接收器 U15 下的散热焊盘</b>
+                <p>彩色方框是 5 × 5 mm 的焊盘。只数孔中心落在框内的过孔。</p>
               </div>
-              <span class="figcap-credit">GLIDER / ROUTING</span>
+              <span class="figcap-credit">GLIDER / SE07a</span>
             </figcaption>
           </figure>
         </div>
         <div class="col-5">
           <div class="prose" data-reveal>
-            <p>布线题不考“把线连上”。判分器从最终 KiCad 文件重新导出，量连通、DRC，以及能变成物理量的品味项：3W 串扰间距、铜到板边、过孔类型、去耦距离。</p>
-            <p>所以自动布线能让板子通，却在同一道题上拿到与参考解不同的分数；难点在布线之后的微调。</p>
+            <p>把 Glider 的板图放大到接收器底下，就能看到 Opus 做得更好的一处。它把过孔分布在焊盘的四个象限，散热过孔这一项拿到满分。Astra 的过孔都在焊盘外。</p>
+            <p>整板还有 17 处未连，Opus 没能通过连通性检查。即使专项分比 Astra 高，任务总分依然是 0。</p>
+            <p><a class="link-arrow" href="case-glider.html#score">查看 Glider 逐项判分 →</a></p>
           </div>
         </div>
       </div>

@@ -3,30 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>布线案例：22 路像素总线，怎样布通 · Omnifex</title>
-<meta name="description" content="同一块 Glider 四层板，34 个器件重新布局。Astra 先排线束再接两端，22 路全通；Opus 逐网找路，接通 7 路。哪里好、哪里坏、为什么扣分。">
+<title>Glider 的 22 路像素总线 · Astra 与 Opus 5.5 · Omnifex</title>
+<meta name="description" content="对照 GPT-6.3 Astra 与 Claude Opus 5.5 的两份 Glider 四层板交卷。逐线看 22 路像素总线、HDMI 差分对和 U15 散热过孔，再核对连通性与 Taste 3.5 判分。">
 <meta name="theme-color" content="#f2f0e9">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/theme.css">
-<link rel="stylesheet" href="assets/site.css">
-<style>
-.gc-two{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-6);align-items:start}
-@media(max-width:820px){.gc-two{grid-template-columns:1fr}}
-.gc-box{border-top:var(--stroke-2) solid var(--ink);padding-top:var(--sp-4)}
-.gc-box.good{border-top-color:var(--pass)}
-.gc-box.bad{border-top-color:var(--fail)}
-.gc-box h3{margin:.2rem 0 .6rem;font-size:var(--fs-h3)}
-.gc-list{margin:0;padding-left:1.1rem}
-.gc-list li{margin:.45rem 0}
-.gc-big{font-family:var(--font-mono);font-size:clamp(30px,4vw,46px);line-height:1;letter-spacing:-.02em}
-.gc-big small{font-size:.4em;letter-spacing:0;color:var(--ink-3)}
-.gc-fig{margin:var(--sp-6) 0 0}
-.gc-fig img{width:100%;height:auto;display:block;border:var(--hair) solid var(--rule)}
-.gc-fig figcaption{margin-top:10px;font-size:12.5px;line-height:1.65;color:var(--ink-3);max-width:78ch}
-</style>
+<link rel="stylesheet" href="assets/site.css?v=glider2">
+<link rel="stylesheet" href="assets/glider.css">
+<script>document.documentElement.classList.add('js');window.setTimeout(function(){if(!window.__omnifexReady)document.documentElement.classList.remove('js');},2500);</script>
+<script defer src="assets/site.js"></script>
+<script defer src="../glider-routing/maps.js"></script>
+<script defer src="assets/glider-board.js"></script>
+<script defer src="assets/glider.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳到正文</a>
@@ -39,12 +30,10 @@
     </a>
     <nav class="nav-links" aria-label="本页导航">
       <a href="#overview" data-nav-link>封面</a>
-      <a href="#start" data-nav-link>起点</a>
-      <a href="#good" data-nav-link>哪里好</a>
-      <a href="#bad" data-nav-link>哪里坏</a>
-      <a href="#why" data-nav-link>为什么</a>
-      <a href="#score" data-nav-link>扣分</a>
-      <a href="#interactive" data-nav-link>交互</a>
+      <a href="#interactive" data-nav-link>逐线对照</a>
+      <a href="#start" data-nav-link>布线策略</a>
+      <a href="#why" data-nav-link>散热焊盘</a>
+      <a href="#score" data-nav-link>判分</a>
     </nav>
     <div class="nav-meta">CASE 05 · 2026.12</div>
   </div>
@@ -60,192 +49,261 @@
           <span class="hero-kicker-rule" aria-hidden="true"></span>
           <span class="label">01 / 封面</span>
         </div>
-        <h1>22 路像素总线，怎样布通？</h1>
-        <p class="hero-lead">同一块 Glider 四层板，34 个器件要重新布局。Astra 先把长线束排好，再从 FPGA 焊球里引出，22 路全通。Opus 逐网找路，接通 7 路，留下 17 个断点。差别不在工具，在动手之前有没有排顺序。</p>
+        <h1>Glider 的 <span>22 路像素总线</span></h1>
+        <p class="hero-lead">Astra 沿已有的 G5 走线排出两束主干，22 路全通。Opus 逐路找出口，接通 7 路。在 HDMI 接收器底下，Opus 布了 18 个散热过孔，Astra 一个也没布。</p>
         <div class="hero-meta">
           <span>题目 <b>natb_hx_glider_hdmirx</b></span>
-          <span>领域 <b>PCB · 布线</b></span>
-          <span>Astra <b>11 / 11 · 93.45</b></span>
-          <span>Opus <b>10 / 11 · 0</b></span>
+          <span>必过 <b>Astra 11 / 11</b></span>
+          <span>必过 <b>Opus 10 / 11</b></span>
         </div>
       </div>
       <aside class="hero-plate" aria-label="案例信息">
-        <div class="plate-head"><span>档案 / CASE</span><span>PCB · HARD</span></div>
+        <div class="plate-head"><span>档案 / CASE 05</span><span>PCB · HARD</span></div>
         <dl class="plate-list">
-          <div><dt>项目</dt><dd>Modos Labs / Glider</dd></div>
-          <div><dt>提交</dt><dd>ed94ef7</dd></div>
-          <div><dt>交付</dt><dd>KiCad 原生板</dd></div>
+          <div><dt>项目</dt><dd><a href="https://github.com/Modos-Labs/Glider/tree/ed94ef7">Modos Labs / Glider · ed94ef7</a></dd></div>
+          <div><dt>交付</dt><dd>四层板 · KiCad 原生文件</dd></div>
           <div><dt>许可</dt><dd>CERN-OHL-S-2.0</dd></div>
-          <div><dt>判分</dt><dd>必过 11 项 + 布线 7 项</dd></div>
+          <div><dt>判分</dt><dd>11 项必过检查 · Taste 3.5</dd></div>
         </dl>
-        <p class="plate-note">数值来自 ../glider-routing/evidence.json。两份交卷用同一版判分器重读。</p>
+        <p class="plate-note">Astra 用发布版题目，Opus 用早期试做版。两次起点和预算不同，两份交卷用同一版判分器复核。</p>
       </aside>
     </div>
+
+    <figure class="wrap figure" id="interactive" data-section aria-label="逐线对照两份 Glider 交卷">
+      <div id="static-pair" class="glider-pair">
+        <div class="glider-labels"><span>Astra <b>22 / 22 路</b></span><span>Opus 5.5 <b>7 / 22 路</b></span></div>
+        <img src="assets/img/cases/glider-compare.png?v=2" width="1600" height="850" alt="两份交卷的总线中段，橙色是 Astra，蓝色是 Opus，黑色为 G5。">
+      </div>
+      <div id="viewer" hidden>
+        <div class="board-tools">
+          <div class="board-modes" role="group" aria-label="查看区域">
+            <button type="button" data-mode="bus">像素总线</button>
+            <button type="button" data-mode="fpga">FPGA 扇出</button>
+            <button type="button" data-mode="hdmi">HDMI 差分对</button>
+            <button type="button" data-mode="all">全部断点</button>
+          </div>
+          <div class="board-actions">
+            <select id="layer" aria-label="选择铜层">
+              <option value="-1">全部铜层</option>
+              <option value="0">正面 F.Cu</option>
+              <option value="1">背面 B.Cu</option>
+              <option value="2">内层 In1.Cu</option>
+              <option value="3">内层 In2.Cu</option>
+            </select>
+            <label><input type="checkbox" id="gaps"> 未连线</label>
+            <div class="board-zoom" role="group" aria-label="同步缩放">
+              <button type="button" id="out" aria-label="缩小">−</button>
+              <button type="button" id="reset" aria-label="复位视图" title="复位视图">1.0×</button>
+              <button type="button" id="in" aria-label="放大">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="board-pair">
+          <div class="board-panel" id="astra">
+            <div class="panel-label"><h3>GPT-6.3 Astra</h3><span></span></div>
+            <canvas tabindex="0" aria-label="Astra 板图，可用方向键平移，加减键缩放，0 复位"></canvas>
+            <div class="board-value" aria-live="polite"></div>
+          </div>
+          <div class="board-panel" id="opus">
+            <div class="panel-label"><h3>Claude Opus 5.5</h3><span></span></div>
+            <canvas tabindex="0" aria-label="Opus 板图，可用方向键平移，加减键缩放，0 复位"></canvas>
+            <div class="board-value" aria-live="polite"></div>
+          </div>
+        </div>
+        <div id="nets" role="group" aria-label="选择高亮信号"></div>
+        <p id="board-hint" class="table-note" aria-live="polite"></p>
+      </div>
+      <figcaption class="figcap">
+        <span class="figcap-no">图 01</span>
+        <div class="figcap-body">
+          <b>两份 KiCad 交卷，正视同尺度</b>
+          <p>橙色为 Astra，蓝色为 Opus。灰色保留其他走线、焊盘和过孔，隐藏铺铜和丝印。红色虚线连接未接通的两端。</p>
+        </div>
+        <span class="figcap-credit"><a href="../glider-routing/">原始交互页 ↗</a></span>
+      </figcaption>
+    </figure>
   </section>
 
   <section class="band" id="start" data-section>
     <div class="wrap">
       <div class="section-head">
-        <div class="section-no">02 / START</div>
+        <div class="section-no">02 / BUS</div>
         <div>
-          <div class="section-kicker">起点</div>
-          <div class="section-title"><h2>34 个器件，22 路信号，四层板</h2></div>
+          <div class="section-kicker">布线策略</div>
+          <div class="section-title">
+            <h2>从焊球阵列里引出 22 路信号</h2>
+            <button class="anchor" type="button" data-anchor="start" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
         </div>
-        <div class="section-meta">图 01</div>
+        <div class="section-meta">U1 · DPI · U15</div>
       </div>
-      <div class="grid">
+      <p class="lead">Glider 的 HDMI 接收器 U15 把像素信号经串联电阻送到 FPGA（U1）。题目拿掉了接收区 34 个器件的布局和相关走线，保留了 G5 的一段长线。两个 agent 都把 U15 旋转了 180°，也都写了脚本布线。</p>
+      <div class="compare" data-reveal>
+        <article class="compare-col" id="good">
+          <div class="compare-head">
+            <h3>GPT-6.3 Astra</h3>
+            <span class="chip chip--pass"><i></i>接通 22 路</span>
+          </div>
+          <p><b>先排主干，再接两端。</b>Astra 沿背面的 <a href="?net=G5#interactive" data-signal="G5">G5</a>，一边排 9 条，另一边排 12 条，线宽都是 0.11 mm。主干定好后，再用 C++ 在焊球之间搜索出口，给转弯和冲突加代价。每路只用两个过孔。</p>
+          <p><b>做得好</b>　22 路全部接通，整板新增走线只有 19 个多余折角。HDMI 的四对差分线都走正面，每对正负线的长度差均为 0 mm。</p>
+          <p><b>欠缺之处</b>　U15 散热焊盘内没有过孔。另有 61.55 mm 新增信号线走在内层电源平面上，影响了平面层布线这一项的得分。</p>
+        </article>
+        <article class="compare-col" id="bad">
+          <div class="compare-head">
+            <h3>Claude Opus 5.5</h3>
+            <span class="chip chip--fail"><i></i>接通 7 路</span>
+          </div>
+          <p><b>逐路搜索，逐路落线。</b>Opus 试过 Freerouting，随后在网格上给每个网络单独找路。图上能看到，部分走线绕回已有线路旁边，B6、B7 和 DE 各留下两条背面路径。</p>
+          <p><b>做得好</b>　18 个散热过孔覆盖 U15 焊盘的四个象限。新增信号线都避开了内层电源和地平面，整板也没有新增 DRC 错误。</p>
+          <p><b>欠缺之处</b>　15 路像素信号没接上，HDMI 的 <a href="?net=D2#interactive" data-signal="D2">D2 负线</a> 在 D9 和接口 J4 之间断开，另有一处地线未连。共 17 处未连，未通过必过项 C3。</p>
+        </article>
+      </div>
+      <div class="grid mt-7">
         <div class="col-7">
-          <p class="lead">Glider 是一块 HDMI 接收板。题面给的是某一版完整工程：原理图在，板子要重新摆件、重新布线。34 个器件要挪位置，22 路像素信号要从 FPGA 接到串联电阻排，再进 HDMI 接收器。四对 TMDS 差分对也要一起走。</p>
-          <div class="prose mt-5">
-            <p>起点保留了一条已有的长线 DPI_G5。它从 FPGA 一直拉到接收区，把板面分成两半。谁先用这条线定出总线走廊，谁就能把后面 21 路排整齐；谁先逐根找路，谁就会把空间切碎。</p>
-          </div>
-          <p class="table-note mt-4">两边都把接收器 U15 转了 180°，都写了布线脚本。差别在顺序。</p>
+          <figure class="figure">
+            <div class="wire-chart">
+              <div class="wire-row wire-key"><span>信号</span><span>铜长 / mm</span><span>Astra</span><span>Opus</span></div>
+            <a class="wire-row" href="?net=B6#interactive" data-signal="B6">
+              <b>B6 ↗</b><span class="wire-bars" aria-hidden="true"><i style="width:50.51%"></i><i style="width:95.86%"></i></span>
+              <span>45.46</span><span>86.27</span>
+            </a>
+            <a class="wire-row" href="?net=B7#interactive" data-signal="B7">
+              <b>B7 ↗</b><span class="wire-bars" aria-hidden="true"><i style="width:49.48%"></i><i style="width:90.68%"></i></span>
+              <span>44.53</span><span>81.61</span>
+            </a>
+            <a class="wire-row" href="?net=DE#interactive" data-signal="DE">
+              <b>DE ↗</b><span class="wire-bars" aria-hidden="true"><i style="width:48.57%"></i><i style="width:89.10%"></i></span>
+              <span>43.72</span><span>80.19</span>
+            </a>
+            <a class="wire-row" href="?net=R2#interactive" data-signal="R2">
+              <b>R2 ↗</b><span class="wire-bars" aria-hidden="true"><i style="width:60.94%"></i><i style="width:68.61%"></i></span>
+              <span>54.84</span><span>61.75</span>
+            </a>
+            <a class="wire-row" href="?net=G5#interactive" data-signal="G5">
+              <b>G5 ↗</b><span class="wire-bars" aria-hidden="true"><i style="width:56.68%"></i><i style="width:57.75%"></i></span>
+              <span>51.01</span><span>51.97</span>
+            </a>
+            <a class="wire-row" href="?net=G6#interactive" data-signal="G6">
+              <b>G6 ↗</b><span class="wire-bars" aria-hidden="true"><i style="width:55.54%"></i><i style="width:55.73%"></i></span>
+              <span>49.99</span><span>50.16</span>
+            </a>
+            <a class="wire-row" href="?net=G4#interactive" data-signal="G4">
+              <b>G4 ↗</b><span class="wire-bars" aria-hidden="true"><i style="width:52.67%"></i><i style="width:54.20%"></i></span>
+              <span>47.40</span><span>48.78</span>
+            </a>
+            </div>
+            <figcaption class="figcap">
+              <span class="figcap-no">图 02</span>
+              <div class="figcap-body">
+                <b>双方都接通的 7 路，逐网比较铜长</b>
+                <p>每行上方为 Astra，下方为 Opus。点选信号可回到板图查看路径。</p>
+              </div>
+              <span class="figcap-credit">DPI / 0–90 mm</span>
+            </figcaption>
+          </figure>
         </div>
-        <div class="col-5">
-          <div class="callout callout--ink mt-0">
-            <div class="callout-label">题目 / TASK</div>
-            <p>重新摆放 34 个器件并完成布线。必过检查 11 项，其中连通性一项不过就归零；布线质量另按 7 项指标单独报告。</p>
-          </div>
-        </div>
-      </div>
-      
-    </div>
-  </section>
-
-  <section class="band" id="good" data-section>
-    <div class="wrap">
-      <div class="section-head">
-        <div class="section-no">03 / GOOD</div>
-        <div>
-          <div class="section-kicker">Astra 做对了什么</div>
-          <div class="section-title"><h2>先定走廊，再引出</h2></div>
-        </div>
-        <div class="section-meta">11 / 11</div>
-      </div>
-      <div class="grid">
-        <div class="col-7">
-          <p class="lead">Astra 没有急着接每一根线。它先用起点保留的 DPI_G5 长线定出总线走廊，在它两侧排 9 条和 12 条主干，0.11 mm 线宽走背面。拐弯处一起转，把电阻排的入口和 FPGA 的出口提前对上。</p>
-          <div class="prose mt-5">
-            <p>然后才处理焊球之间的短线。它用 C++ 在 FPGA 焊球之间试走，对转弯、过孔和反复冲突的位置加代价；Python 负责逐根确定出口和接点。22 路每路两个过孔，没有多余支路。</p>
-          </div>
-          <ul class="gc-list">
-            <li>必过 11 项全过，未连 0，任务总分 93.45。</li>
-            <li>布线分 89.58，7 项布线指标里 5 项在 0.9 以上。</li>
-            <li>新增 677 段，短线 42 段，占 6.2%；多余折角 19 个；未保护过孔 0 个。</li>
-            <li>四对 TMDS 全走正面，0 个过孔，对内 skew 0。</li>
-          </ul>
-        </div>
-        <div class="col-5">
-          <div class="gc-box good">
-            <div class="gc-big">93.45<small> / 100</small></div>
-            <p class="table-note">Taste 3.5 67.24。11 项必过先给 80 分，品味贡献 13.45。</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band" id="bad" data-section>
-    <div class="wrap">
-      <div class="section-head">
-        <div class="section-no">04 / BAD</div>
-        <div>
-          <div class="section-kicker">Opus 哪里没做成</div>
-          <div class="section-title"><h2>逐网找路，把空间切碎</h2></div>
-        </div>
-        <div class="section-meta">10 / 11</div>
-      </div>
-      <div class="grid">
-        <div class="col-7">
-          <p class="lead">Opus 也写了布线脚本，也试过 Freerouting。它的做法是逐网在背面搜索，每找到一条路径就把铜线写进板图。前几根用掉的空间，后面的线只能绕，绕不过去就断。</p>
-          <ul class="gc-list">
-            <li>未连 17 项：15 路像素信号、TMDS_D2N、一处地。必过 10/11，任务总分归零。</li>
-            <li>新增 773 段，短线 207 段；多余折角 205 个；未保护过孔 14 个。</li>
-            <li>B6 在两个过孔之间留了两条背面支路，40.50 mm 和 44.39 mm，加正面引线共 86.27 mm。Astra 只有一条，45.46 mm。</li>
-            <li>双方都接通的 7 路，铜线总长 460.75 mm，Astra 是 336.95 mm。</li>
-          </ul>
-        </div>
-        <div class="col-5">
-          <div class="gc-box bad">
-            <div class="gc-big">0<small> / 100</small></div>
-            <p class="table-note">连通性一项没过，任务总分归零。其余读数仍可分析：布线分 63.12，Taste 55.60。</p>
-          </div>
+        <div class="col-5 prose" data-reveal>
+          <h3>B6 的两条路径</h3>
+          <p>Opus 在同一对过孔之间留下两条背面走线，一条 40.50 mm，另一条 44.39 mm。加上正面引线，这个网络共用了 86.27 mm 铜线。Astra 只走了一条路径，合计 45.46 mm。</p>
+          <p>B7 和 DE 也有双路径。把两份交卷都接通的 7 路加起来，Astra 用了 336.95 mm，Opus 用了 460.75 mm。总长按原始精度累计，两条路径都计入，不能据此推算信号延迟。</p>
+          <p><a class="link-arrow" href="?net=B6#interactive" data-signal="B6">在板图上看 B6 双路径 →</a></p>
         </div>
       </div>
-      <figure class="gc-fig">
-        <img src="assets/img/cases/glider-compare.png" width="1600" height="1250" alt="两份 KiCad 交卷的像素总线对照，左 Astra 22 路全通，右 Opus 7 路" loading="lazy">
-        <figcaption>图 02 · 交互页的静态截屏。左边 Astra 22 路全通，右边 Opus 接通 7 路并留下 17 个断点。拖动、缩放和逐线高亮在 <a href="../glider-routing/">原始交互页</a>。</figcaption>
-      </figure>
     </div>
   </section>
 
   <section class="band" id="why" data-section>
     <div class="wrap">
       <div class="section-head">
-        <div class="section-no">05 / WHY</div>
+        <div class="section-no">03 / U15</div>
         <div>
-          <div class="section-kicker">为什么</div>
-          <div class="section-title"><h2>布线是排序问题，不是找路问题</h2></div>
+          <div class="section-kicker">散热焊盘</div>
+          <div class="section-title">
+            <h2>Opus 在接收器底下布了 18 个过孔</h2>
+            <button class="anchor" type="button" data-anchor="why" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
         </div>
-        <div class="section-meta">顺序</div>
+        <div class="section-meta">SE07a · 5 × 5 mm</div>
       </div>
-      <div class="gc-two">
-        <div class="gc-box good">
-          <h3>Astra：先排，再走</h3>
-          <p>它把 22 路当成一条总线。先用保留的 G5 定走廊，左右各排一组主干，拐弯一起转，电阻排的入口和 FPGA 的出口提前对齐。剩下的短线只在焊球之间做局部搜索。</p>
-          <p>这样做的好处是空间被整块留给总线，后走的线不需要抢走廊。22 路每路两个过孔，没有多余支路。</p>
+      <div class="grid">
+        <div class="col-7">
+          <figure class="figure" data-reveal>
+            <div class="glider-pair">
+              <div class="glider-labels"><span>Astra <b>0 孔</b></span><span>Opus 5.5 <b>18 孔</b></span></div>
+              <img src="assets/img/cases/glider-thermal.png" width="1600" height="800" loading="lazy" alt="U15 散热焊盘居中对齐。Astra 的过孔均在焊盘外，Opus 的焊盘内有 18 个过孔。">
+            </div>
+            <figcaption class="figcap">
+              <span class="figcap-no">图 03</span>
+              <div class="figcap-body">
+                <b>正面铜层，按两份交卷各自的 U15 中心对齐</b>
+                <p>方框是裸露焊盘的边界。蓝色圆环的孔中心落在框内，灰色圆环位于框外。</p>
+              </div>
+              <span class="figcap-credit">F.Cu / U15</span>
+            </figcaption>
+          </figure>
         </div>
-        <div class="gc-box bad">
-          <h3>Opus：走一根，算一根</h3>
-          <p>它逐网搜索，每找到一条就写进板图。第一根按最短路径走，第二根绕开第一根，第三根再绕开前两根。走到后面，走廊已经被切碎。</p>
-          <p>B6 的两条支路就是结果：两条都接在同一对过孔上，等于多铺了一倍铜，还留下残桩。15 路像素最后没有空间可走。</p>
+        <div class="col-5 prose">
+          <p>U15 正下方有一块 5 × 5 mm 的裸露焊盘。判分器检查接地过孔的数量和分布，把焊盘分成四个象限，逐一看有没有过孔。</p>
+          <p><b>Opus 四个象限都有孔，SE07a 拿满分。</b> Astra 的孔都落在焊盘外，这一项得 0 分。这里检查的是板图几何，实际工作温度还需要上板测量。</p>
+          <p>过孔的位置也很重要。另一个检查项 PB07 专门找缺少保护的盘内过孔。Opus 在其他焊盘上有 14 个，Astra 为 0。U15 的这组散热孔不在这 14 个之内。</p>
         </div>
       </div>
-      <p class="lead mt-7">这不是模型会不会布线的差别。两边都写了脚本，都用了几何搜索。差别是 Astra 先解“谁先走、走廊在哪”，Opus 直接解“这一根怎么走”。</p>
     </div>
   </section>
 
   <section class="band" id="score" data-section>
     <div class="wrap">
       <div class="section-head">
-        <div class="section-no">06 / SCORE</div>
+        <div class="section-no">04 / SCORE</div>
         <div>
-          <div class="section-kicker">扣分怎么扣</div>
-          <div class="section-title"><h2>一项必过，决定总分是不是零</h2></div>
+          <div class="section-kicker">逐项判分</div>
+          <div class="section-title">
+            <h2>专项分更高，为什么总分是 0？</h2>
+            <button class="anchor" type="button" data-anchor="score" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
         </div>
-        <div class="section-meta">同版判分器</div>
+        <div class="section-meta">KiCad 10.0.7</div>
       </div>
-      <div class="tablewrap">
-        <table>
-          <thead><tr><th>读数</th><th>Astra</th><th>Opus 5.5</th></tr></thead>
-          <tbody>
-            <tr><th>必过检查</th><td>11 / 11</td><td>10 / 11</td></tr>
-            <tr><th>未连项</th><td>0</td><td>17</td></tr>
-            <tr><th>新增 DRC 错误</th><td>0</td><td>0</td></tr>
-            <tr><th>布线分（7 项均值）</th><td>89.58%</td><td>63.12%</td></tr>
-            <tr><th>基础工程分</th><td>69.91%</td><td>61.18%</td></tr>
-            <tr><th>专项分</th><td>73.88%</td><td>75.80%</td></tr>
-            <tr><th>卫生系数</th><td>0.9276</td><td>0.7866</td></tr>
-            <tr><th>Taste 3.5</th><td>67.24%</td><td>55.60%</td></tr>
-            <tr><th>任务总分</th><td>93.45</td><td>0（连通性未过）</td></tr>
-          </tbody>
-        </table>
+      <div class="grid">
+        <div class="col-7">
+          <div class="tablewrap">
+            <table aria-label="两份 Glider 交卷的主要判分项">
+              <thead><tr><th scope="col">判分项</th><th scope="col" class="num">Astra</th><th scope="col" class="num">Opus 5.5</th></tr></thead>
+              <tbody>
+              <tr><th scope="row">必过检查</th><td class="num">11 / 11</td><td class="num">10 / 11</td></tr>
+              <tr><th scope="row">未连项</th><td class="num">0</td><td class="num">17</td></tr>
+              <tr><th scope="row">新增 DRC 错误</th><td class="num">0</td><td class="num">0</td></tr>
+              <tr><th scope="row">短线段 / 新增线段</th><td class="num">42 / 677</td><td class="num">207 / 773</td></tr>
+              <tr><th scope="row">多余折角</th><td class="num">19</td><td class="num">205</td></tr>
+              <tr><th scope="row">未保护的盘内过孔</th><td class="num">0</td><td class="num">14</td></tr>
+              <tr><th scope="row">布线分 · 7 项均值</th><td class="num">89.58%</td><td class="num">63.12%</td></tr>
+              <tr><th scope="row">基础工程分</th><td class="num">69.91%</td><td class="num">61.18%</td></tr>
+              <tr><th scope="row">专项分</th><td class="num">73.88%</td><td class="num">75.80%</td></tr>
+              <tr><th scope="row">卫生系数</th><td class="num">0.9276</td><td class="num">0.7866</td></tr>
+              <tr><th scope="row">Taste 3.5</th><td class="num">67.24%</td><td class="num">55.60%</td></tr>
+              <tr class="is-em"><th scope="row">任务总分</th><td class="num">93.45</td><td class="num">0</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">DRC 按新增错误计。两份板图重新铺铜后各有 49 项原有错误，均通过 C4。表中读数按显示精度四舍五入。</p>
+        </div>
+        <div class="col-5 prose">
+          <h3>先看必过项</h3>
+          <p>11 项全部通过才有 80 分基础分，余下 20 分按 Taste 比例折算。Astra 拿到 80 + 13.45 分。Opus 只在连通性 C3 失手，任务总分归零，其他读数仍可用于分析。</p>
+          <h3>再看 Taste 3.5</h3>
+          <p>专项占 65%，基础工程占 35%，加权后再乘卫生系数。Opus 的专项分高出 1.92 个百分点，Astra 的基础工程分和卫生系数更高，最终 Taste 领先 11.64 个百分点。</p>
+          <h3>布线分单独报告</h3>
+          <p>89.58% 和 63.12% 是 7 项布线指标的均值。两份交卷的过孔用量都拿满分，差距主要出现在多余折角、电源线宽和成束走线。布线分不会再加一次到任务总分里。</p>
+        </div>
       </div>
-      <p class="table-note mt-4">Opus 的专项分反而高一点：它在 U15 裸露散热焊盘上打了 18 个过孔，Astra 打了 0 个，这一项 Opus 拿满分。两种做法各有取舍。但连通性一项不过，任务总分就是 0，其余读数只用于分析。</p>
-      <p class="mt-6"><a class="link-arrow" href="../glider-routing/">看原始交互页：拖动、缩放、逐线对照 →</a></p>
-    </div>
-  </section>
-
-  <section class="band" id="interactive" data-section>
-    <div class="wrap">
-      <div class="section-head">
-        <div class="section-no">07 / INTERACTIVE</div>
-        <div><div class="section-kicker">自己看走线</div><div class="section-title"><h2>拖动、缩放、逐线对照</h2></div></div>
-        <div class="section-meta">原始交互页</div>
-      </div>
-      <p class="lead">下面嵌的是原始交互页。选一条信号，两边的走线同步高亮，断点用虚线标出。</p>
-      <div class="gc-embed"><iframe src="../glider-routing/" title="Glider 布线交互对照" loading="lazy"></iframe></div>
-      <p class="table-note mt-4">面板内可切换像素总线、FPGA 扇出、HDMI 差分对。<a href="../glider-routing/">在新窗口打开 →</a></p>
+      <aside class="callout callout--ink mt-7" aria-label="比较条件和证据">
+        <div class="callout-label">比较条件 / SCOPE</div>
+        <p>Astra 是 12 月 12 日的发布版运行，Opus 是 12 月 5 日的早期试做。两次使用的初始板文件和预算不同。两份原始交卷均由 KiCad 10.0.7 和判分器 2026-12-09.23 复核。这组结果只说明两份交卷的差异，不能据此给模型排名。</p>
+        <p><a href="assets/case-glider.json">判分明细 ↗</a>　<a href="../glider-routing/evidence.json">逐网读数与文件哈希 ↗</a>　<a href="taste.html">Taste 3.5 口径 →</a></p>
+      </aside>
     </div>
   </section>
 
@@ -265,11 +323,10 @@
       <nav class="footer-col" aria-label="本页">
         <div class="label">本页</div>
         <a href="#overview">封面</a>
-        <a href="#start">起点</a>
-        <a href="#good">哪里好</a>
-        <a href="#bad">哪里坏</a>
-        <a href="#why">为什么</a>
-        <a href="#score">扣分</a>
+        <a href="#interactive">逐线对照</a>
+        <a href="#start">布线策略</a>
+        <a href="#why">散热焊盘</a>
+        <a href="#score">判分</a>
       </nav>
       <nav class="footer-col" aria-label="站点页面">
         <div class="label">站点</div>

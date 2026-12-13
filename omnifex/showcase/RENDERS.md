@@ -1,6 +1,6 @@
-# 四个案例的渲染图（2026-12-13）
+# 五个案例的渲染图（2026-12-13）
 
-本页管 `assets/img/cases/` 里 15 张 PNG（4 个案例共 9 张对照图与「问题在哪」图、4 张首页缩略图、1 张 2×2 拼图、1 张 130 题构成图）与 4 个 JPEG q85 副本。
+前四个案例使用 `assets/img/cases/` 里 15 张 PNG（4 个案例共 9 张对照图与「问题在哪」图、4 张首页缩略图、1 张 2×2 拼图、1 张 130 题构成图）与 4 个 JPEG q85 副本。
 全部在本机算：CAD 用 OCP 三角化 + 自写 z-buffer 光栅器，有限元用 gmsh + CalculiX，剖面用 build123d 求 BRep 截面，数据图直接读判分器运行记录。
 没有示意图冒充渲染，也没有渲染冒充仿真——每张图下面的「类型」一栏写清楚是哪一种。判决数字全部来自题包判分器的实测文件，不手写。
 
@@ -10,7 +10,7 @@
 运行环境：`/Users/qly/QLY/code/pcb_cad_gym_research/.venv/bin/python`（build123d 0.13.0 / OCP 8.0.1 / gmsh 4.15.2 / numpy / scipy / Pillow），
 CalculiX 用 `~/miniconda3/envs/omnifex-ccx/bin/ccx`。跑脚本时加 `-B`，别在 `data/` 里留 `__pycache__`。
 
-## 四个 id 在哪
+## 前四个 id 在哪
 
 `assets/content.json` 只登记了两道：`cases.dexterous.task_id = relay_hackberry_layer2b`、`cases.mid.task_id = epaper_logger_213_18650`。
 `joint_pifinder_optics_baffle` 与 `hp_pwrman_bus_sag` 不在 content.json 里，按 `data/` 下同 id 的题包出图：
@@ -94,6 +94,17 @@ $PY -B render/c4b_pwrman_timeline.py  # -> pwrman-02
 输入：`data/hard_tasks_20261128/hp_pwrman_bus_sag/probe_results/opus_20261128/realbuild/summary.txt`（ELF 符号）、
 `…/evidence/mac_r3b_20261129/rv23_opus_probe2_delivery.json`（C1/C2/C3/C4）、
 `…/evidence/linux_r3b_20261129/out_r3b/results_matrix/reference.json`（C2/C3/C4/score 100）。
+
+## 案例 5 · natb_hx_glider_hdmirx（hard，PCB 布线）
+
+`../glider-routing/maps.js` 保存两份 KiCad 交卷的走线、过孔、焊盘和未连端点，坐标单位为 mm。交互图与下列两张图共用 `assets/glider-board.js`，均由正面观察，隐藏铺铜和丝印。安装 Playwright 和 Chrome 后，在 `showcase/` 执行 `node render/glider.cjs` 即可从板图数据重新生成两张 PNG。
+
+| 文件 | 尺寸 | 取景与读数 |
+|---|---|---|
+| `glider-compare.png` | 1600 × 850 | 同坐标放大像素总线中段，黑线标出 G5，左右分别为 Astra、Opus |
+| `glider-thermal.png` | 1600 × 800 | 分别以 U15 中心对齐，显示正面 5 × 5 mm 散热焊盘和过孔，框内孔数为 0 和 18 |
+
+`assets/case-glider.json` 摘录两份同版判分报告。逐网铜长、双路径与起点哈希见 `../glider-routing/evidence.json`。铜长按 KiCad 原始精度累加后再四舍五入。两次运行的初始板文件与预算不同。
 
 ## 首页缩略图与构成图
 
