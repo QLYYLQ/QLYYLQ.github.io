@@ -1,26 +1,26 @@
 {
   "schema": "omnifex.v3_factory_dashboard/1",
-  "generated_at_utc": "2026-12-13T20:05:00Z",
-  "generated_at_cst": "2026-12-14 04:05:00 CST",
-  "generated_epoch": 1797192300,
+  "generated_at_utc": "2026-12-13T20:06:45Z",
+  "generated_at_cst": "2026-12-14 04:06:45 CST",
+  "generated_epoch": 1797192405,
   "kpis": {
     "released_total": 130,
     "packages_total": 155,
     "confirmed_neon_hard": 40,
     "v3_neon_hard": 18,
-    "v3_neon_pass": 49,
-    "v3_neon_tested": 67,
+    "v3_neon_pass": 50,
+    "v3_neon_tested": 68,
     "closeout_neon_hard": 5,
     "closeout_neon_tested": 13,
     "target_batch_total": 90,
-    "grader_saves_total": 80,
+    "grader_saves_total": 81,
     "v3_total": 87,
     "v3_landed": 87,
     "v3_pass9": 87,
     "v3_ds_live": 0,
     "v3_g4_done": 74,
     "v3_sealed": 48,
-    "v3_neon_done": 67,
+    "v3_neon_done": 68,
     "v3_released": 0,
     "v3_mcu_count": 17,
     "v3_mcu_pct": 19.5,
@@ -35,7 +35,7 @@
     "stage_b_batch1_done": 5,
     "stage_b_batch1_target": 5,
     "stage_b_report_ready": true,
-    "disk_free_gib": 29.06,
+    "disk_free_gib": 28.99,
     "disk_threshold_gib": 15.0,
     "disk_status": "OK"
   },
@@ -94,12 +94,12 @@
       "task_id": "joint_minipic_vacuum_station",
       "run_label": "sbx1213_neon_vis_joint_minipic_vacuum_station",
       "model": "Gemini 4 Neon XHigh (视觉双锁)",
-      "calls": 61,
+      "calls": 62,
       "transport_errs": 0,
       "health": "HEALTHY",
-      "elapsed_min": 18.9,
-      "last_age_min": 0.2,
-      "last_ts": "2026-12-13T15:04:48.773-05:00"
+      "elapsed_min": 20.7,
+      "last_age_min": 1.6,
+      "last_ts": "2026-12-13T15:05:06.455-05:00"
     }
   ],
   "live_ds_workers": [],
@@ -2495,9 +2495,9 @@
       "subcat": "multi_part_mechanism",
       "is_mcu": false,
       "pred_fail": 0.66,
-      "stage_key": "gate4_done",
-      "stage_label": "Gate 4 审计完成",
-      "neon_state": null,
+      "stage_key": "neon_done",
+      "stage_label": "Neon 完成 (NEON_PASS)",
+      "neon_state": "NEON_PASS",
       "landed": true,
       "preflight_label": "9/9 PASS",
       "ready": false,
@@ -3769,6 +3769,13 @@
       "before": "4/6 FAIL (C2 隐藏 EDGE_RATIO_MIN=1.20 违背公开契约 ip67_spec.json 的 edge_distance_min_ratio=1.0；C3 写死 STANDOFF_ENV_CLEAR_R_MM=3.60 mm 与 M2.5 热熔螺母立柱+2.0 mm 最小壁厚构成无解数学矛盾)",
       "after": "6/6 PASS (Grader Save 翻正, Taste 30.60%)",
       "fix": "逐项法医复核解除判分器内部数学矛盾：public/input/ip67_spec.json 明确要求 M2.5 热熔螺母立柱（Ø3.4 mm）+ 最小局部壁厚 2.0 mm（要求立柱半径 r>=3.70 mm）+ edge_distance_min_ratio=1.0，但隐藏判分阈值同时要求 C2 e/D>=1.20（r>=4.08 mm）且 C3 底面元件让位圆半径<=3.60 mm（实测 PCB 最近 B.Cu 器件距孔心 8.14 mm），导致严格遵约的 Neon 立柱（r=3.90 mm、径向壁厚 2.20 mm、e/D=1.147）同时触挂 C2 与 C3（4×π×(3.9²-3.6²)×0.5=14.137 mm³）。将 STANDOFF_ENV_CLEAR_R_MM 修正为 4.50 mm、EDGE_RATIO_MIN 对齐冻结契约 1.00 后，WSL2 omnifex-judge:20261204 4 组复判 ref=49.3132% 零漂移、Neon 翻正 6/6 PASS（30.5965%）、fault_c2/c3 均 5/6 精确单比特隔离，preflight_gate3 --strict-v3 9/9 PASS。"
+    },
+    {
+      "id": "#81",
+      "task_id": "mech_e3d_kinematic_toolchanger",
+      "before": "5/6 FAIL (C1 齿轮轮廓仅采样端面被正常 0.20 mm 倒角误算模数 0.4905/0.4818；凸轮 15° 间距 1.4336 mm / 公共体积 0.0 mm³ 处 OCC SolidClassifier 空腔误报 1 个假命中)",
+      "after": "6/6 PASS (Grader Save 翻正, Taste 52.57%，超参考解 +2.57%)",
+      "fix": "逐项法医复核修通 checks/cadlib.py 两处清洁室缺陷：(1) analyze_gear_profile() 原仅采样平面端面，被 Neon 正常的 0.20 mm 去毛刺倒角把真实 ISO 53 m=0.5000 齿顶由 10.50/5.50 裁至 10.30/5.30 mm→改为齿轮齿宽中截面 BRepAlgoAPI_Section 切片测齿（实测 40T r_tip=10.500/r_root=9.375，20T r_tip=5.500/r_root=4.375，中心距 15.0000 mm 零误差）；(2) _directed_classifier_hits() 增加精确包围盒前置过滤与三轴正交射线奇偶复核（消除旋转样条齿轮在 15° 空腔点 (10.215,-3.074,0.03) 处的 OCC SolidClassifier 幽灵 IN 误报）。WSL2 omnifex-judge:20261204 复判 ref=49.9967% 零漂移、Neon 翻正 6/6 PASS（52.5712% 超 ref +2.57%）、fault_c1 5/6 精确单比特隔离，preflight_gate3 --strict-v3 9/9 PASS。"
     }
   ]
 }
