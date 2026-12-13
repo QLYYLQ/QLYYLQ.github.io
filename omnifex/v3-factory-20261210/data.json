@@ -1,26 +1,26 @@
 {
   "schema": "omnifex.v3_factory_dashboard/1",
-  "generated_at_utc": "2026-12-13T23:19:57Z",
-  "generated_at_cst": "2026-12-14 07:19:57 CST",
-  "generated_epoch": 1797203997,
+  "generated_at_utc": "2026-12-13T23:35:49Z",
+  "generated_at_cst": "2026-12-14 07:35:49 CST",
+  "generated_epoch": 1797204949,
   "kpis": {
     "released_total": 130,
     "packages_total": 160,
     "confirmed_neon_hard": 40,
     "v3_neon_hard": 18,
-    "v3_neon_pass": 54,
-    "v3_neon_tested": 72,
+    "v3_neon_pass": 55,
+    "v3_neon_tested": 73,
     "closeout_neon_hard": 5,
     "closeout_neon_tested": 13,
     "target_batch_total": 90,
-    "grader_saves_total": 84,
+    "grader_saves_total": 85,
     "v3_total": 87,
     "v3_landed": 87,
     "v3_pass9": 87,
     "v3_ds_live": 0,
     "v3_g4_done": 79,
     "v3_sealed": 48,
-    "v3_neon_done": 72,
+    "v3_neon_done": 73,
     "v3_released": 0,
     "v3_mcu_count": 17,
     "v3_mcu_pct": 19.5,
@@ -35,7 +35,7 @@
     "stage_b_batch1_done": 5,
     "stage_b_batch1_target": 5,
     "stage_b_report_ready": true,
-    "disk_free_gib": 27.9,
+    "disk_free_gib": 27.35,
     "disk_threshold_gib": 15.0,
     "disk_status": "OK"
   },
@@ -94,12 +94,12 @@
       "task_id": "sheetmetal_prusa_chamber_enclosure",
       "run_label": "sbx1213_neon_vis_sheetmetal_prusa_chamber_enclosure",
       "model": "Gemini 4 Neon XHigh (视觉双锁)",
-      "calls": 39,
+      "calls": 56,
       "transport_errs": 0,
       "health": "HEALTHY",
-      "elapsed_min": 14.5,
-      "last_age_min": 0.4,
-      "last_ts": "2026-12-13T18:19:32.987-05:00"
+      "elapsed_min": 30.4,
+      "last_age_min": 0.2,
+      "last_ts": "2026-12-13T18:35:38.038-05:00"
     }
   ],
   "live_ds_workers": [],
@@ -2705,9 +2705,9 @@
       "subcat": "rf-af-shielded-enclosure",
       "is_mcu": false,
       "pred_fail": 0.63,
-      "stage_key": "gate4_done",
-      "stage_label": "Gate 4 审计完成",
-      "neon_state": null,
+      "stage_key": "neon_done",
+      "stage_label": "Neon 完成 (NEON_PASS)",
+      "neon_state": "NEON_PASS",
       "landed": true,
       "preflight_label": "9/9 PASS",
       "ready": false,
@@ -3797,6 +3797,13 @@
       "before": "2/6 FAIL (C1 KiCad 左手系 Y-down→CAD 右手系 Y-up 漏测 y_flip 误报 7.85 mm 残差并级联 C3 假碰撞；C1/C2 强制内置打印圆环管 GeomAbs_Torus 且壁厚下限 2.0 mm 违背材料说明 >=0.8 mm；C5 将 50 N 软管拉力叠乘 2.5× 跌落系数成 125 N 且误用 ISO 2768-1 加工公差 0.20 mm 作塑料挠度限值)",
       "after": "6/6 PASS (Grader Save 翻正, Taste 47.84%)",
       "fix": "逐项法医复核修通 checks/{spec,geom_audit,fea_runner,check}.py 六处清洁室缺陷：(1) C1 Kabsch 同步测试物理右手系 y_flip=True 与旧式 y_flip=False（Neon 5 孔实测 0.000000 mm 同轴）；(2) C1/C2 解除内置打印 GeomAbs_Torus 管路预设，无打印管时实测开放腔体 OD 6 mm / R/ID>=1.5 软管无夹点走廊（Neon 实测 R=20 mm / ratio=5.0）；(3) C2 MIN_WALL_REQUIRED_MM 校至 1.2 mm（3×0.4 mm 喷嘴，契合 minipic_materials_notes.md >=0.8 mm）与支架垫片 1.0 mm；(4) C3 按实际 FR-4 + 逐器件封装包络构建 pcb_envelope（消除空板边上方气嘴台 4.3 mm³ 假碰）；(5) C5 去除 50 N 手拉软管的错误 2.5× 跌落叠乘（保留上盖 100 N 冲击与支架 2.5× 冲击），挠度限值校为 0.50 mm（L/220 塑料弹性限，Neon 实测 6.09 MPa / 0.373 mm / SF=1.34）。WSL2 omnifex-judge:20261204 6 组锁定复判 ref=51.5553%、Neon 翻正 6/6 PASS（47.8419%，53.8m、34/34 读图、0 违规）、fault_c1/c2/c3/c5 全部 5/6 精确单比特隔离，preflight_gate3 --strict-v3 9/9 PASS。"
+    },
+    {
+      "id": "#85",
+      "task_id": "joint_nucleotnc_rf_extrusion",
+      "before": "3/6 FAIL (C1 未测 KiCad Y-down→CAD Y-up 左右手系 pcb_x_flip 把精确右手系装配 180° 旋反；导轨扫描止于 5.5 mm 没穿透 6.0 mm 侧壁误认 Z=3 底板并级联 C3 5771 mm³ 假碰；USB 仅查 front_plate 且宽口周边探针落入孔内；C2 仅扫 -Y/+Y 漏扫三维屏蔽框 +Z 顶缘衬垫槽；C3 MB1180/SJ43515TS 包络下伸板底 5-7.6 mm 违背 ST/CUI 手册)",
+      "after": "6/6 PASS (Grader Save 翻正, Taste 45.42%)",
+      "fix": "逐项法医复核修通 checks/{spec,geom_audit,check}.py 与 component_envelopes.json 五处清洁室缺陷：(1) C1/C3 增补 pcb_x_flip 双手性配准（Neon 全部 7 处 LED/TRRS/SW1/USB 孔位实测 <=0.03 mm 精确对齐）；(2) C1 导轨扫描补齐板边相对探点并用 12 步严格空腔二分落位于下支撑台（z_bot+0.80），解除 6.0 mm 侧壁盲区与 0.15 mm 浮空假碰；(3) C1 允许 USB 开口位于上游 PCB 实际所在 rear_plate（或 front_plate）、支持顶置 LED/TRRS/SW1 真实高度与宽槽外扩探针；(4) C2 Laird 导电衬垫槽扫描扩展至 +Z/-Z 顶底缘；(5) C3 依 ST UM1956 (18.6×50.5×16 mm) 与 CUI SJ-43515TS (9.6×10×6 mm) 校正顶置器件包络。WSL2 omnifex-judge:20261204 5 组锁定复判 ref=49.5757% 零漂移、Neon 翻正 6/6 PASS（45.4153%，36.5m、13/13 读图、0 违规）、fault_c1/c2/c3 全部 5/6 精确单比特隔离，preflight_gate3 --strict-v3 9/9 PASS。"
     }
   ]
 }
