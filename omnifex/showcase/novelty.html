@@ -374,6 +374,45 @@
   .matrix tr.era .era-meta { display: block; margin: 2px 0 0; letter-spacing: 0.02em; }
   .matrix-legend { gap: 6px 16px; }
 }
+/* Corne · 同步切换三版布线 */
+#native h2 span { display: inline-block; }
+.corne { position: relative; margin-top: var(--sp-5); }
+.corne > input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.corne > label {
+  display: inline-block;
+  padding: 8px clamp(9px, 1.3vw, 18px);
+  border: var(--hair) solid var(--rule-2);
+  font-size: 14px;
+  border-radius: var(--r-xs);
+  cursor: pointer;
+}
+.corne > input:checked + label { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.corne > input:focus-visible + label { outline: 2px solid var(--signal); outline-offset: 3px; }
+.corne-guide p { max-width: none; font-size: 15px; margin: 14px 0 20px; }
+.corne-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 24px); }
+.corne-grid > div { display: flex; flex-direction: column; }
+.corne-grid h3 { font-size: clamp(16px, 1.5vw, 20px); margin-bottom: 10px; }
+.corne-grid a { display: block; cursor: zoom-in; }
+.corne-grid img { width: 100%; border-radius: var(--r-xs); }
+.corne-grid p { font-size: 15px; margin: 10px 0; line-height: 1.55; }
+.corne-tally { border-top: var(--hair) solid var(--rule); margin-top: auto; color: var(--ink-2); font-size: 14px; }
+.corne-tally b { color: var(--fail); font: 500 26px/1.7 var(--font-mono); }
+.corne-grid > div:last-child .corne-tally b { color: var(--pass); }
+.corne .figcap a { color: var(--signal); }
+.corne .figcap p { max-width: 48em; }
+.corne-clock, .corne-left, .corne-right, .corne-board { display: none; }
+#corne-clock:checked ~ * .corne-clock,
+#corne-left:checked ~ * .corne-left,
+#corne-right:checked ~ * .corne-right,
+#corne-left:checked ~ * .corne-board,
+#corne-right:checked ~ * .corne-board { display: block; }
+@media (min-width: 821px) and (max-width: 970px) {
+  .corne-grid p { font-size: 13px; }
+}
+@media (max-width: 820px) {
+  .corne-grid { grid-template-columns: 1fr; gap: 24px; max-width: 520px; margin-inline: auto; }
+  .corne-grid h3 { font-size: 18px; }
+}
 </style>
 <script>
 document.documentElement.classList.add('js');
@@ -744,7 +783,7 @@ window.setTimeout(function () {
         <div>
           <div class="section-kicker">原生文件判分</div>
           <div class="section-title">
-            <h2>同一块板，三种布线策略。</h2>
+            <h2><span>键盘上的这根线，</span><span>接通了吗？</span></h2>
             <button class="anchor" type="button" data-anchor="native" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
@@ -752,47 +791,81 @@ window.setTimeout(function () {
         <div class="section-meta">图 03 · 3 种布线</div>
       </div>
 
-      <p class="lead" data-reveal>同一块板、同一需求，三种做法：模型自写 A*、加 Freerouting、上游原板。原生文件判分在 2026 已经是及格线，差别在粒度：同一份交付能判到线段、过孔和未连。</p>
+      <p class="lead" data-reveal>Corne 键盘分左右两半。Sonnet 先自己写程序布线，后来又用 Freerouting 重布。两半合计，没接通的地方从 30 处减到 16 处。可有一根线，两次都没接上。</p>
 
-      <div class="stat-row" data-reveal>
-        <div class="stat">
-          <div class="stat-label">自写 A*</div>
-          <div class="stat-value"><span data-count="3631">3,631</span><span class="stat-unit">段</span></div>
-          <p class="stat-note">未连 30 条 · 锯齿 150。</p>
+      <figure class="figure corne" data-reveal aria-label="Corne 三版布线对照">
+        <input id="corne-clock" type="radio" name="corne-view" checked>
+        <label for="corne-clock">放大时钟线</label>
+        <input id="corne-left" type="radio" name="corne-view">
+        <label for="corne-left">左手板</label>
+        <input id="corne-right" type="radio" name="corne-view">
+        <label for="corne-right">右手板</label>
+        <div class="corne-guide">
+          <p class="corne-clock">左手板的主控（RP2040）靠这根时钟线和闪存（Flash）同步读写。黄线是板上的铜线，红虚线标出没接通的部分。</p>
+          <p class="corne-board">橙线在正面，绿线在背面。红点标出 KiCad 报告中没接通的两端。相邻的点会重叠，一对端点算一处。</p>
         </div>
-        <div class="stat">
-          <div class="stat-label">+ Freerouting</div>
-          <div class="stat-value"><span data-count="2075">2,075</span><span class="stat-unit">段</span></div>
-          <p class="stat-note">未连 16 条 · 锯齿 33。</p>
-        </div>
-        <div class="stat">
-          <div class="stat-label">上游 v4</div>
-          <div class="stat-value"><span data-count="1471">1,471</span><span class="stat-unit">段</span></div>
-          <p class="stat-note">未连 0 条 · 锯齿 15。</p>
-        </div>
-        <div class="stat stat--signal">
-          <div class="stat-label">未连线</div>
-          <div class="stat-value"><span data-count="0">0</span><span class="stat-unit">条</span></div>
-          <p class="stat-note">上游 v4；两种模型策略分别剩 30 / 16。</p>
-        </div>
-      </div>
-
-      <figure class="figure figure--plate" data-reveal>
-        <div class="figure-media">
-          <img src="assets/img/fig-route-3way.png" width="1857" height="558" alt="同一块板左半的三种布线：自写 A*、加 Freerouting、上游 v4，红色虚线标出未连" loading="lazy">
+        <div class="corne-grid">
+          <div>
+            <h3>Sonnet 自写 A*</h3>
+            <div class="corne-clock">
+              <a href="assets/img/cases/corne-astar-clock.webp"><img src="assets/img/cases/corne-astar-clock.webp" width="1280" height="960" alt="主控引出的黄线在红点停下，没接到左上方的闪存" loading="lazy"></a>
+              <p>从主控引出 <b>2.14 mm</b> 就停了。</p>
+            </div>
+            <div class="corne-left">
+              <a href="assets/img/cases/corne-astar-left.webp"><img src="assets/img/cases/corne-astar-left.webp" width="1280" height="960" alt="自写 A* 版左手板，15 处未连接，集中在右侧主控附近" loading="lazy"></a>
+              <p><b>15 处未连</b> · 3,631 段线 · 225 个过孔</p>
+            </div>
+            <div class="corne-right">
+              <a href="assets/img/cases/corne-astar-right.webp"><img src="assets/img/cases/corne-astar-right.webp" width="1280" height="960" alt="自写 A* 版右手板，15 处未连接" loading="lazy"></a>
+              <p><b>15 处未连</b> · 4,164 段线 · 250 个过孔</p>
+            </div>
+            <div class="corne-tally">左右两半共漏接 <b>30</b> 处</div>
+          </div>
+          <div>
+            <h3>Sonnet 加用 Freerouting</h3>
+            <div class="corne-clock">
+              <a href="assets/img/cases/corne-free-clock.webp"><img src="assets/img/cases/corne-free-clock.webp" width="1280" height="960" alt="主控与闪存之间只有红虚线，交卷里没有这条时钟线" loading="lazy"></a>
+              <p>重布后，这根线<b>一段也没画</b>。</p>
+            </div>
+            <div class="corne-left">
+              <a href="assets/img/cases/corne-free-left.webp"><img src="assets/img/cases/corne-free-left.webp" width="1280" height="960" alt="加用 Freerouting 的左手板，9 处未连接" loading="lazy"></a>
+              <p><b>9 处未连</b> · 2,075 段线 · 163 个过孔</p>
+            </div>
+            <div class="corne-right">
+              <a href="assets/img/cases/corne-free-right.webp"><img src="assets/img/cases/corne-free-right.webp" width="1280" height="960" alt="加用 Freerouting 的右手板，7 处未连接" loading="lazy"></a>
+              <p><b>7 处未连</b> · 2,433 段线 · 168 个过孔</p>
+            </div>
+            <div class="corne-tally">左右两半共漏接 <b>16</b> 处</div>
+          </div>
+          <div>
+            <h3>开源项目原版 v4</h3>
+            <div class="corne-clock">
+              <a href="assets/img/cases/corne-upstream-clock.webp"><img src="assets/img/cases/corne-upstream-clock.webp" width="1280" height="960" alt="开源原版把主控放在闪存左侧，黄色时钟线连续接通两端" loading="lazy"></a>
+              <p><b>10 段线、2 个过孔</b>接通两端。</p>
+            </div>
+            <div class="corne-left">
+              <a href="assets/img/cases/corne-upstream-left.webp"><img src="assets/img/cases/corne-upstream-left.webp" width="1280" height="960" alt="开源原版左手板，KiCad 没有报未连接项" loading="lazy"></a>
+              <p><b>全部接通</b> · 1,471 段线 · 214 个过孔</p>
+            </div>
+            <div class="corne-right">
+              <a href="assets/img/cases/corne-upstream-right.webp"><img src="assets/img/cases/corne-upstream-right.webp" width="1280" height="960" alt="开源原版右手板，KiCad 没有报未连接项" loading="lazy"></a>
+              <p><b>全部接通</b> · 1,520 段线 · 210 个过孔</p>
+            </div>
+            <div class="corne-tally">左右两半共漏接 <b>0</b> 处</div>
+          </div>
         </div>
         <figcaption class="figcap">
           <span class="figcap-no">图 03</span>
           <div class="figcap-body">
-            <b>同一板、同一需求、不同策略</b>
-            <p>同相机、同比例；先看红虚线的数量，再看锯齿和线段数。判分器读的是导出后的几何，截图只是给人看的。<sup class="fn"><a href="#fn8" id="fnref8">8</a></sup></p>
+            <b>Corne Cherry 从 v3 升到 v4，三份电路板文件按相同比例绘制。点图可看大图。</b>
+            <p>三版的时钟线（QSPI_SCLK）都应该从主控第 52 脚接到闪存第 6 脚。原版把主控放在闪存左边，两版交卷放在右边。红虚线只示意缺少的连接，不能据此量线长。<sup class="fn"><a href="#fn8" id="fnref8">8</a></sup></p>
           </div>
-          <span class="figcap-credit">MANIFEST / ROUTE 3WAY</span>
+          <a href="assets/corne-routing.json">查看测量明细</a>
         </figcaption>
       </figure>
 
       <div class="prose mt-6" data-reveal>
-        <p>布线只是其中一个面。板要重新导出 DRC 与连通性，CAD 要重新读 STEP 量干涉与间隙，固件要编译出 ELF 再查符号和栈深。判的是文件，交卷说明不参与判分。</p>
+        <p>判分器在 KiCad 里逐份检查电路板。只要有一处没接通，布线这项就过不了。A* 版还查出了 9 处间距不足。重布后这 9 处都解决了，漏接的问题还在。</p>
       </div>
 
       <div class="callout" data-reveal>
@@ -921,7 +994,7 @@ window.setTimeout(function () {
         </li>
         <li id="fn8">
           <span class="fn-no">8</span>
-          <p>图 03：assets/img/fig-route-3way.png，源 data/deck_20261211/assets_v4/17_10_Picture_32.png；线段、锯齿、未连三个数见 assets/img/MANIFEST.md 的 fig-route-3way 一行。 <a href="#fnref8" aria-label="回到正文">↩</a></p>
+          <p>图 03 取自 2026 年 11 月 10 日 Sonnet 的两次交卷和 <a href="https://github.com/foostan/crkbd/pull/208">Corne v4 原版</a>（© 2019 foostan，MIT 许可）。第二次沿用第一次的设计，加用 Freerouting 后又补了线。三份文件都用 KiCad 10.0.7 重新铺铜，按题目统一规则检查。<a href="assets/corne-routing.json">测量明细</a>列出原板指纹、时钟线坐标和每处未连接的两端。旧图另列了 150、33、15 处“锯齿”，未注明怎样计数，本次对照只列能从原板复核的数字。 <a href="#fnref8" aria-label="回到正文">↩</a></p>
         </li>
         <li id="fn9">
           <span class="fn-no">9</span>

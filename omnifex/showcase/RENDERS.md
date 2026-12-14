@@ -2,6 +2,10 @@
 
 页面、图表和判分摘录按 2026 年 12 月 14 日 10:16（北京时间）的记录生成。归档目录按题号去重。复核未结束时沿用最近一次确认的难度，还没有确认结果的题标为待定。每项检查的分数和测量值见 `assets/content.json` 中 `cases.list` 对应的 `evidence` 文件。
 
+## 核对案例图
+
+在 `omnifex/showcase/` 下运行 `python3 -B render/case_images.py`，核对十二个案例、首页封面、Quiver 和 Corne 的图片。清单 `assets/case-images.json` 按页面列出原始数据类型、出图脚本、证据文件和 SHA-256，包含切换视角后显示的图、夹爪开合的每一帧和灵巧手的 GLB 模型。更新图后，先检查生成结果，再用 `python3 -B render/case_images.py --write` 更新清单。
+
 ## 构成与试做统计
 
 在 `omnifex/showcase` 目录运行。保留当前快照时，直接从站内 JSON 重建。
@@ -71,57 +75,40 @@ REPORT="$PROJECT/data/continuation_20261212/astra63_hard/results/relay_hackberry
 
 交互图的 GLB 保留了毫米坐标、原始着色和每个顶点的应力与判分掩码。滑杆在固定接触条件下按比例缩放线弹性解，随后按原色标着色。100% 对应归档工况。网页不预测裂纹扩展或寿命。
 
+首页的义手封面用 `"$PY" -B render/hb_explorer.py "$PROJECT" --cover` 单独生成。画面取自小指被挡住时的姿势，移去背盖以便看清传动件。
+
 ## 案例 2 · epaper_logger_213_18650（mid，PCB + 外壳）
 
-Neon 和 Sonnet 的两份原始交卷都已从归档取回，同版本复评，摘要和原件哈希见 `assets/case-mid.json`。
+`NEON` 和 `SONNET` 各指向一份解包后的交卷，里面有 CAD 和 PCB 两个子目录。`PROBE` 是尚未创建的实验目录。外壳由 OpenSCAD Manifold 导出，再用 Blender 5 渲染。主板由 KiCad 10 直接渲染，元件库里缺少立体模型的地方能看到焊盘。
 
-| 文件 | 尺寸 | 内容 | 类型 |
-|---|---|---|---|
-| `epaper-01-v1-vs-v2.png` | 1600×920 | 左 V1 起点（1.54 寸屏、无 18650 仓），右 V2 参考解（窗口 49.35 × 24.50、18650 仓 67.6 × 18.6、整机 80.6 cm³）。两边的 OpenSCAD 源码各自 `--backend=Manifold` 导出前后壳 STL 再渲。 | 3D 渲染 |
-| `epaper-02-window.png` | 1600×1200 | 以屏幕显示区为基准比较两扇同宽的窗口。Neon 左侧留 0.325 mm，Sonnet 左侧遮挡 1.475 mm。 | 判分数据尺寸图 |
-
-```
-$PY -B render/c2_epaper_split.py "$PROJECT"    # -> epaper-01（STL 写入临时目录）
-$PY -B render/c2_epaper_window.py   # -> epaper-02
+```sh
+PKG="$PROJECT/data/diversity_hard_20261207/tasks/epaper_logger_213_18650"
+python3 -B render/mid_window.py "$PROJECT" "$SONNET" "$PROBE"
+"$PY" -B render/epaper_product.py --v1 "$PKG/public/CAD" --reference "$PKG/grader_only/reference/CAD" \
+    --neon "$NEON/CAD" --sonnet "$SONNET/CAD" --shifted "$PROBE/test/CAD" --recheck "$PROBE/recheck.json"
+"$PY" -B render/mid_board.py "$PROJECT" "$NEON" "$SONNET"
 ```
 
-输入：`data/diversity_hard_20261207/tasks/epaper_logger_213_18650/public/CAD/*.scad`（V1）、
-`…/grader_only/reference/CAD/*.scad`（V2）、`assets/case-mid.json#submissions`。
+测试屏上的温湿度为示意数字。按判分器规定的位置放置屏幕，在同一视角观察左边框。原件挡住了 1.475 mm。只把副本的前壳窗口左移 1.90 mm，显示区与前壳的重叠体积就从 31.6456 mm³ 降至零。原分见 `assets/case-mid.json`，实验读数见 `assets/mid-window.json`，各视图和屏幕坐标见 `assets/epaper-render.json`。副本不计入试做。
 
 ## 案例 3 · joint_pifinder_optics_baffle（hard，光学 / 装配）
 
-| 文件 | 尺寸 | 内容 | 类型 |
-|---|---|---|---|
-| `pifinder-01-ref-vs-neon.png` | 1600×1216 | 左参考解、右 Gemini 4 Neon 交付，同一相机同一比例。体积差：129.2 cm³ vs 186.0 cm³（+44%），底座几乎翻倍。判决 6/6 vs 4/6。 | 3D 渲染 |
-| `pifinder-02-wall.png` | 1600×1080 | 把本题判分器自己的 `sample_wall_thickness`（4 275 个采样点）对 Neon 交付重跑：< 1.0 mm 的只有 14 个点，全在两处，0.8845 mm，Z 17.55–20.63；图上红点就是这 14 个点。右侧列 C2 / C3 三项读数。 | 3D 渲染 + 判分器采样点投影 |
+`PIFINDER_NEON` 指向 Neon 交卷的 work 目录。两组 STEP 用相同的相机和比例渲染。装配、拆解、底座及局部剖面对应的读数见 `assets/case-pifinder.json`。
 
-```
-$PY -B render/pifinder_wall_probe.py   # 复跑判分器的壁厚采样，打印 14 个点
-$PY -B render/c3_pifinder_split.py "$PROJECT"     # -> pifinder-01
-$PY -B render/c3_pifinder_wall.py      # -> pifinder-02
+```sh
+"$PY" -I -B render/pifinder_models.py "$PROJECT" "$PIFINDER_NEON"
+"$PY" -I -B render/pifinder_details.py "$PROJECT" "$PIFINDER_NEON"
 ```
 
-输入：`data/new_tasks_20261210/joint_pifinder_optics_baffle/reference/cad/*.step`、
-Neon 试做目录下的 `work/cad/*.step`、
-`…/checks/geomlib.py`。
+C2 的 14 条短射线从实体内部出发，长度不能当作完整壁厚。C3 的排线穿过顶盖，仍会导致装配失败。页面保留原判并单列复核结果。
 
 ## 案例 4 · hp_pwrman_bus_sag（hard，固件 / 电源）
 
-两幅图对照参考解与 Opus 5.5 第二次交卷，数据来自 `assets/case-pwrman.json` 的 `regrade`。
-
-| 文件 | 尺寸 | 内容 | 类型 |
-|---|---|---|---|
-| `pwrman-01-elf-and-adc.png` | 1600×1150 | 40 秒内读取电压 3,048 次和 0 次，以及在 19.5 V 下六个端口各自报出的电流。 | 仿真读数 |
-| `pwrman-02-timeline.png` | 1600×1050 | 母线在 5.00 s 跌到 19.8 V、15.00 s 抬回 20.6 V。参考解 5.92 s 压到 3 A（反应 0.92 s）、45.83 s 解除（站稳 30.83 s）；Opus 一直 5000 mA。 | 数据图（按判分器时刻重绘，非示波器波形） |
-
-```
-$PY -B render/c4_pwrman.py            # -> pwrman-01
-$PY -B render/c4b_pwrman_timeline.py  # -> pwrman-02
-```
+`case-pwrman.html#pw-ports` 用六个接口图标对照 19.5 V 开机时的电流上限。`#pw-time` 回放 52 秒仿真，能查看母线跌压、限流和恢复各发生在何时。两图由页面内的 SVG 和 `assets/case-pwrman.js` 绘制，读数来自 `assets/case-pwrman.json` 的 `regrade`。运行 `"$PY" -B render/c4_pwrman.py` 可重建首页缩略图。
 
 ## 案例 5 · natb_hx_glider_hdmirx（hard，PCB 布线）
 
-`../glider-routing/maps.js` 保存两份 KiCad 交卷的走线、过孔、焊盘和未连端点，坐标单位为 mm。交互图与下列两张图共用 `assets/glider-board.js`，均由正面观察，隐藏铺铜和丝印。安装 Playwright 和 Chrome 后，在 `showcase/` 执行 `node render/glider.cjs` 即可从板图数据重新生成两张 PNG。
+安装 Playwright 和 Chrome，设置 `KICAD_PYTHON` 为 KiCad 10.0.7 随附的 Python。运行 `node render/glider.cjs "$GLIDER"`，其中 `GLIDER` 目录下的 `astra/` 和 `opus/` 分别包含 `board/pcb.kicad_pcb` 和 `drc.json`。脚本提取铜线、过孔、焊盘和未连端点，核对坐标后绘制封面和两张局部图。省略路径时使用已经核对的 `../glider-routing/maps.js`。页面和静态图共用 `assets/glider-board.js`。
 
 | 文件 | 尺寸 | 取景与读数 |
 |---|---|---|
@@ -142,4 +129,9 @@ $PY -B render/c4b_pwrman_timeline.py  # -> pwrman-02
 | Sensor Watch 计步表 | `assets/case-watch.json` | 以仿真中处理器的活跃时间估算平均电流。表和电池为 SVG 示意图。 |
 | Racer 赛车 | `racer.py` | 用两份交卷的原始 STEP 通过光心剖切，按 K07 检查的光线方向投影。Astra 的发布包无法解析判分器的报告格式，两份交卷用相同的检查器复核。 |
 
-前四张首页缩略图随各自案例出图。运行 `"$PY" -B render/c5_thumbs.py` 可重建拼图。其余脚本的文件头列出输入顺序。网页只提供渲染结果与判分摘录，原始交卷和完整判分报告保留在本地。
+踏板和手表的示意图、时刻与电流可用 `python3 -B render/watch_pedal_check.py` 核对。脚本文件头列出了与原始仿真报告交叉核对的方法。
+
+## 首页和新颖性页中的例子
+
+- Quiver PT3 用 `"$PY" -B render/chassis_quiver.py "$QUIVER" "$NEON_TRIAL"` 从题包和 Neon 的试做目录重建三张底板图。同一视角依次展示上游零件、参考解、Neon 交卷。输入校验值见 `assets/chassis-quiver.json`。
+- Corne 用 `"$PY" -B render/corne.py "$CORNE"` 从 hp_corne_v4 题包的三份 KiCad 工程重画双侧板图和时钟线。坐标和统计见 `assets/corne-routing.json`。

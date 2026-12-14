@@ -48,13 +48,15 @@ def geometry(file):
     return studio.tessellate(sh, .08, .24), studio.sharp_edges(sh, 26, .15)
 
 
-def parts(source, mode):
+def parts(source, mode, pose_name='open'):
     poses = json.loads((source/'poses.json').read_text())
-    pose = poses['open']
+    pose = poses[pose_name]
     for f in sorted((source/'hand').glob('*.step')) + sorted(FIXED.glob('*.step')):
         name = f.stem
         finger = FINGERS.get(name.split('_')[0])
-        if mode != 'full' and name in ('palm','back_cover','body'):
+        if mode == 'cover' and name == 'back_cover':
+            continue
+        if mode not in ('full', 'cover') and name in ('palm','back_cover','body'):
             continue
         if mode == 'inside' and '_cover_' in name:
             continue
@@ -62,7 +64,10 @@ def parts(source, mode):
             continue
         if mode == 'pin' and name not in ('pin_guide','guide_link','lever_l1','pin_q','pin_rod','push_rod'):
             continue
-        m, edges = geometry(f)
+        if mode == 'cover' and name == 'body':
+            m, edges = studio.tessellate(studio.load_step(f), .15, .28), []
+        else:
+            m, edges = geometry(f)
         p = np.array(pose.get(name, np.eye(4)))
         def transform(t):
             return t @ p[:3,:3].T + p[:3,3]
@@ -70,12 +75,12 @@ def parts(source, mode):
         if name in ('palm','back_cover','body'):
             color = IVORY
         if finger:
-            color = finger if mode == 'full' or name.endswith('tip') else IVORY
+            color = finger if mode in ('cover', 'full') or name.endswith('tip') else IVORY
         yield transform(m), [transform(e) for e in edges], color
     if mode not in ('pin', 'full'):
         for name, cord in poses['cords'].items():
             color = next((c for k,c in FINGERS.items() if k in name), STEEL)
-            yield tube(cord['paths']['open'], cord['d']/2), [], color
+            yield tube(cord['paths'][pose_name], cord['d']/2), [], color
 
 
 def photo(tag, source, mode, view, box=None, preview=False):
@@ -97,7 +102,21 @@ def photo(tag, source, mode, view, box=None, preview=False):
     img.save(OUT/f'hb-view-{tag}.webp',quality=92,method=6)
 
 
+def cover(view=(1., -.41, .36), preview=None):
+    meshes, groups, colors = zip(*parts(OPUS, 'cover', 'little_stopped'))
+    edges = [e for group in groups for e in group]
+    x, y, _ = studio.camera(view)
+    size = (592, 400) if preview else (1628, 1100)
+    img = studio.render(meshes, edges, view, *size, studio.project_bounds(meshes, edges, x, y),
+                        color=colors, margin=.055, ss=1 if preview else 2, edge_bias=.12,
+                        edge_rgb=(46,52,57), bg_top=(248,247,242), bg_bot=(230,231,225))
+    img.save(preview or OUT/'hb-cover.webp', quality=94, method=6)
+
+
 if __name__ == '__main__':
+    if '--cover' in sys.argv:
+        cover()
+        raise SystemExit
     preview = '--preview' in sys.argv
     view = (.75,-.77,.75)
     bay = [(6, 30), (-113,-75), (-10,10)]

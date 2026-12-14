@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img" aria-labelledby="title desc">
   <title id="title">Sensor Watch 电子表与纽扣电池示意</title>
-  <desc id="desc">表盘读数为示意。按仿真估算，Neon 的平均电流为 63.48 微安，参考解为 19.43 微安。</desc>
+  <desc id="desc">按 Neon 的六位计步格式绘制。三批测试数据让计数器从 0 增至 6。按仿真估算，Neon 的平均电流为 63.48 微安，参考解为 19.43 微安。</desc>
   <defs>
     <linearGradient id="ground" x2=".8" y2="1"><stop stop-color="#f7f6f2"/><stop offset="1" stop-color="#e4e5e1"/></linearGradient>
     <linearGradient id="band" x2="1" y2=".1"><stop stop-color="#162426"/><stop offset=".18" stop-color="#435152"/><stop offset=".51" stop-color="#39494a"/><stop offset=".95" stop-color="#1a282a"/><stop offset="1" stop-color="#0b1618"/></linearGradient>
@@ -12,7 +12,9 @@
     <g id="zero" stroke-width="8" fill="none" stroke="#233429" stroke-linecap="square">
       <path d="M8 0H31M8 74H31M0 8V30M39 8V30M0 44V66M39 44V66"/>
     </g>
-    <g id="eight"><use href="#zero"/><path d="M4 37H35" stroke="#233429" stroke-width="8"/></g>
+    <g id="six" stroke-width="8" fill="none" stroke="#233429" stroke-linecap="square">
+      <path d="M8 0H31M8 37H31M8 74H31M0 8V30M0 44V66M39 44V66"/>
+    </g>
     <g id="button"><rect width="29" height="33" rx="5" fill="url(#silver)" stroke="#424e4e" stroke-width="2"/><path d="M4 4V29" stroke="#616d6d" stroke-width="2"/></g>
   </defs>
   <rect width="800" height="500" fill="url(#ground)"/>
@@ -32,13 +34,12 @@
     <text x="260" y="368" text-anchor="middle" fill="#bccbc6" font-family="Menlo,monospace" font-size="15" letter-spacing="3">SAML22</text>
     <rect x="100" y="167" width="320" height="156" rx="15" fill="url(#silver)" stroke="#101719" stroke-width="5"/>
     <rect x="109" y="175" width="302" height="139" rx="10" fill="url(#lcd)" stroke="#758470" stroke-width="4"/>
-    <g transform="translate(134 216) skewX(-7)">
-      <path d="M34 4V34M34 41V71" fill="none" stroke="#233429" stroke-width="8"/>
-      <use href="#zero" x="57"/><use href="#zero" x="140"/><use href="#eight" x="202"/>
-      <path d="M118 17v9m0 23v9" stroke="#233429" stroke-width="9"/>
+    <!-- Neon C3, app_step_count shown in the six-digit step field. -->
+    <text x="260" y="206" text-anchor="middle" font-family="Menlo,monospace" font-size="19" letter-spacing="2" fill="#253529">NEON / STEPS</text>
+    <g id="step-counter" transform="translate(135 227) skewX(-7) scale(.77 .86)">
+      <use href="#zero"/><use href="#zero" x="59"/><use href="#zero" x="118"/>
+      <use href="#zero" x="177"/><use href="#zero" x="236"/><use href="#six" x="295"/>
     </g>
-    <path d="M133 198v-9H151v9z M153 191v5" fill="none" stroke="#253529" stroke-width="2"/>
-    <path d="M136 193h12" stroke="#253529" stroke-width="5"/>
     <path d="M116 106H407L246 383H114Q82 383 82 350V141Q82 106 116 106" fill="#fff" opacity=".045"/>
   </g>
   <g transform="translate(636 140)">

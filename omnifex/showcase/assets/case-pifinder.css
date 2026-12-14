@@ -1,0 +1,125 @@
+/* The two models share a camera and a scale in each view. */
+.pf-toolbar, .pf-views, .pf-name, .pf-legend, .pf-step {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+.pf-toolbar, .pf-name, .pf-step { justify-content: space-between; }
+.pf-toolbar { margin-bottom: var(--sp-4); }
+.pf-toolbar h3 { margin: 0; }
+.pf-views { gap: var(--sp-1); }
+.pf-views[hidden] { display: none; }
+.pf-views button {
+  border: 0;
+  appearance: none;
+  padding: 9px 16px;
+  min-height: 42px;
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
+  background: transparent;
+  font: inherit;
+  line-height: 1.3;
+  font-size: 14px;
+  cursor: pointer;
+}
+.pf-views button:hover { background: var(--paper-3); }
+.pf-views button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.pf-views button:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.pf-columns {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: var(--sp-6);
+  align-items: start;
+}
+.pf-columns > div { min-width: 0; }
+.pf-columns img {
+  width: 100%;
+  height: auto;
+  display: block;
+  aspect-ratio: 108 / 76;
+  object-fit: contain;
+}
+.pf-pair { gap: var(--hair); background: var(--rule); }
+.pf-pair > div { background: var(--paper-2); }
+.pf-pair img { aspect-ratio: 110 / 99; }
+.pf-name {
+  padding: 16px 20px 0;
+  color: var(--ink);
+  font-size: clamp(15px,1.4vw,19px);
+  line-height: 1.5;
+  font-weight: 600;
+}
+.pf-name span { font: 500 13px/1.5 var(--font-mono); color: var(--ink-2); }
+.pf-legend { gap: var(--sp-3) var(--sp-5); margin-top: var(--sp-4); }
+.pf-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.pf-legend span::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--pf-color);
+}
+.pf-hood { --pf-color: #414f5c; }
+.pf-body { --pf-color: #abbac6; }
+.pf-foot { --pf-color: #c08240; }
+.pf-pair ~ .figcap p { max-width: 80ch; }
+.pf-note { color: var(--ink-2); line-height: 1.7; max-width: 72ch; }
+.pf-detail { margin-top: clamp(40px,5vw,74px); scroll-margin-top: 90px; }
+.pf-step { align-items: baseline; border-top: 1px solid var(--rule-2); padding: 18px 0 6px; }
+.pf-step h3 { font-size: clamp(21px,2.4vw,34px); margin: 0; }
+.pf-step .mono { font-size: var(--fs-small); color: var(--signal); }
+.pf-detail .pf-columns { margin-top: var(--sp-5); gap: var(--sp-5); }
+.pf-detail .pf-columns img { background: var(--band-2); }
+.pf-detail h4 { font-size: clamp(17px,1.5vw,21px); margin: var(--sp-4) 0 6px; }
+.pf-detail .pf-columns p { line-height: 1.72; color: var(--ink-2); font-size: 15px; max-width: 56ch; }
+.pf-detail .figcap p { max-width: 80ch; }
+.pf-detail .figcap { margin-top: var(--sp-5); }
+.pf-section { position: relative; }
+.pf-pin {
+  position: absolute;
+  color: #f5f3ed;
+  font: 500 clamp(12px,1.4vw,18px)/1.4 var(--font-sans);
+  padding: 3px 7px;
+  border-radius: 2px;
+  background: #161a1bf0;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.pf-pin--ref-in { top: 74%; left: 6%; }
+.pf-pin--ref-out { top: 5%; right: 9%; }
+.pf-pin--in { top: 59%; left: 6%; }
+.pf-pin--out { top: 23%; right: 10%; }
+.pf-pin--start { top: 29%; right: 53%; }
+.pf-pin--hole { top: 42%; left: 64%; transform: translate(-50%,-50%); }
+.pf-pin--edge { top: 73%; left: 9%; }
+.pf-warn { color: var(--signal-ink); }
+.pf-clear { color: #08695b; }
+.pf-jump { color: var(--signal-ink); text-underline-offset: .2em; text-decoration: underline; }
+@media (max-width: 760px) {
+  .pf-toolbar { gap: var(--sp-3); }
+  .pf-name { padding: 12px 10px 0; gap: 2px; }
+  .pf-name span { font-size: 12px; }
+  .pf-legend { gap: 10px 16px; }
+  .pf-legend span { font-size: 13px; }
+  .pf-detail .pf-columns { grid-template-columns: 1fr; gap: var(--sp-6); }
+  .pf-step { gap: 8px; }
+  .pf-pin { font-size: clamp(12px,3.1vw,16px); }
+}
+@media (max-width: 520px) {
+  .pf-views { flex-grow: 1; }
+  .pf-views button { font-size: 13px; padding: 10px 8px; flex: 1; }
+  .pf-name { align-items: flex-start; flex-direction: column; }
+  .pf-pin--in { left: 2%; }
+  .pf-pin--edge { left: 5%; }
+  .pf-pin--start { top: 26%; }
+  .pf-pin--ref-out { top: 2%; }
+}

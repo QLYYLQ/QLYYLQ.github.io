@@ -1,0 +1,177 @@
+{
+  "task": "fem_quiver_lower_chassis",
+  "upstream": "https://github.com/Arrow-air/project-quiver/tree/7b36f70cf047da7300f0f821584ecedf1129a14e",
+  "license": "CERN-OHL-S-2.0",
+  "material": "6061-T6 铝合金，密度 2.70 g/cm³。图中的颜色仅用来区分三种设计。",
+  "method": "三幅图按原始 STEP 坐标等比例渲染。原装底盘的读数来自题目对照测试。参考解与 Neon 使用同一套检查程序。重量由实体体积换算，位移、倾角与应力来自有限元仿真。",
+  "readings": {
+    "C6": "底盘重量，单位为克。",
+    "C8": "模拟四脚同时硬着陆时，中央挂载点的位移，单位为毫米。",
+    "C9": "模拟单侧先着地时，起落架接头的位移，单位为毫米。",
+    "C10": "模拟挂载 8 千克飞行时遇到阵风，记录挂载点位移和倾角，单位分别为毫米和毫弧度。",
+    "C11": "三种工况下结构和螺栓孔附近的最大应力，单位为兆帕。"
+  },
+  "cases": {
+    "upstream": {
+      "source": "Arrow-air/project-quiver · 1113_lower_plate",
+      "geometry": "原装铝板厚 4 mm，四面各有一个大开口。",
+      "sha256": {
+        "step": "ec3d2b6017292e0f990a1a0f1a307d3ac749a4f68d400fcf0b86f776293a7f9e",
+        "source_script": "ae2397b8df62ca65fc18c408228945b978cccfe9309e01af5d1f0fa41b893544",
+        "report": "04fcda7a13d5810fc3bf65090c8e6a9f8f8b7638e3c6be28ba507534c5e0117d",
+        "checker": "8deae4fcb03f97900d2aa526f9681d36055ae95424b085a255dac17614598641"
+      },
+      "required": "7/12",
+      "failed": [
+        "C6",
+        "C8",
+        "C9",
+        "C10",
+        "C11"
+      ],
+      "bbox_mm": [
+        -150.0,
+        -150.0,
+        -125.0,
+        150.0,
+        150.0,
+        -121.0
+      ],
+      "C6": {
+        "volume_mm3": 210307.35,
+        "volume_cm3": 210.307,
+        "mass_g": 567.83,
+        "max_mass_g": 520.0
+      },
+      "C8": {
+        "u_pay_mm": 0.8953,
+        "limit_u_pay_mm": 0.14
+      },
+      "C9": {
+        "u_leg_mm": 0.0521,
+        "limit_u_leg_mm": 0.04
+      },
+      "C10": {
+        "u_pay_mm": 0.5622,
+        "limit_u_pay_mm": 0.08,
+        "tilt_pay_mrad": 8.351,
+        "limit_tilt_mrad": 1.4
+      },
+      "C11": {
+        "worst_vm_peak_mpa": 187.0,
+        "worst_vm_bolt_mpa": 45.85,
+        "limit_vm_mpa": 138.0
+      },
+      "image": "assets/img/cases/chassis-upstream.webp"
+    },
+    "reference": {
+      "source": "Omnifex · Quiver PT3 参考解",
+      "geometry": "中间的快拆座靠横梁连到两侧，四条斜梁通向四个起落架接头。工字梁高 33.5 mm，中间的竖板连成一片。",
+      "sha256": {
+        "step": "d9eb9b0549b3f269ed640fd2c768e1e42db6c09a1ca256e615a32848be89611c",
+        "source_script": "f60b7417d74253fb012eb46d4959458304e602ca63bcb0438c0f18e7ad215a53",
+        "report": "32670a8ae9187ba4f87fcc1943e492ee1c97dc735ab0617b3da70332e2641286",
+        "checker": "58ca582d8d42e181becc9771b8750d050f31bc4fb802b7b03fe2e50d0725e87d"
+      },
+      "required": "12/12",
+      "failed": [],
+      "bbox_mm": [
+        -145.0,
+        -145.6,
+        -154.5,
+        145.0,
+        148.5,
+        -121.0
+      ],
+      "C6": {
+        "volume_mm3": 177965.39,
+        "volume_cm3": 177.965,
+        "mass_g": 480.51,
+        "max_mass_g": 520.0
+      },
+      "C8": {
+        "u_pay_mm": 0.0598,
+        "limit_u_pay_mm": 0.14
+      },
+      "C9": {
+        "u_leg_mm": 0.0271,
+        "limit_u_leg_mm": 0.04
+      },
+      "C10": {
+        "u_pay_mm": 0.0257,
+        "limit_u_pay_mm": 0.08,
+        "tilt_pay_mrad": 0.721,
+        "limit_tilt_mrad": 1.4
+      },
+      "C11": {
+        "worst_vm_peak_mpa": 96.84,
+        "worst_vm_bolt_mpa": 64.34,
+        "limit_vm_mpa": 138.0
+      },
+      "image": "assets/img/cases/chassis-reference.webp"
+    },
+    "neon": {
+      "source": "Gemini 4 Neon · 单次交卷",
+      "geometry": "Neon 在横梁和斜梁的侧面挖出一排三角孔，让细斜杆撑住上下两条边。梁高 34 mm。",
+      "sha256": {
+        "step": "a7186eeeb599d47dced931bcaed8a813cedfe9fbab9b0e33ef83b1f1afacebb4",
+        "source_script": "a14c5a7257a45e99d1732e9f4b34a47a29378fba007c72d2a0656dc9fde7da36",
+        "report": "21edb6d09f5cfd7e51e26afd932d091fc8dabdfa53665528798827a07e9dc1b2",
+        "checker": "58ca582d8d42e181becc9771b8750d050f31bc4fb802b7b03fe2e50d0725e87d"
+      },
+      "required": "12/12",
+      "failed": [],
+      "bbox_mm": [
+        -150.0,
+        -150.0,
+        -155.0,
+        150.0,
+        150.0,
+        -121.0
+      ],
+      "C6": {
+        "volume_mm3": 171713.29,
+        "volume_cm3": 171.713,
+        "mass_g": 463.63,
+        "max_mass_g": 520.0
+      },
+      "C8": {
+        "u_pay_mm": 0.0698,
+        "limit_u_pay_mm": 0.14
+      },
+      "C9": {
+        "u_leg_mm": 0.0216,
+        "limit_u_leg_mm": 0.04
+      },
+      "C10": {
+        "u_pay_mm": 0.0355,
+        "limit_u_pay_mm": 0.08,
+        "tilt_pay_mrad": 1.048,
+        "limit_tilt_mrad": 1.4
+      },
+      "C11": {
+        "worst_vm_peak_mpa": 97.92,
+        "worst_vm_bolt_mpa": 50.01,
+        "limit_vm_mpa": 138.0
+      },
+      "image": "assets/img/cases/chassis-neon.webp"
+    }
+  },
+  "camera": {
+    "projection": "orthographic",
+    "direction": [
+      0.3,
+      -0.9,
+      0.71
+    ],
+    "projected_bounds_mm": [
+      -184.6770154,
+      184.6770154,
+      -231.84877,
+      13.7812057
+    ],
+    "width": 1600,
+    "height": 1200,
+    "margin": 0.055
+  }
+}

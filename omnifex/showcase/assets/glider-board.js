@@ -1,11 +1,12 @@
 /* Glider · KiCad board coordinates in mm, viewed from the front.
    The same renderer draws the print figures and the interactive plates.
-   Input from ../glider-routing/maps.js. Layer numbers: F.Cu, B.Cu, In1.Cu, In2.Cu. */
+   Coordinates verified against the KiCad files by render/glider.cjs. Layer numbers: F.Cu, B.Cu, In1.Cu, In2.Cu. */
 const gliderBoard = (() => {
   'use strict';
   const lanes = 'R7 R6 R5 R4 R3 R2 PCLK G7 G6 G5 G4 G3 G2 B7 B6 B5 B4 B3 B2 DE HS VS'.split(' ');
   const pairs = ['D2', 'D1', 'D0', 'CK'];
   const views = {
+    cover: [112.4, 80.8, 64, 40],
     bus: [112.6, 80.8, 60, 41],
     fpga: [94, 69, 22.2, 14],
     hdmi: [143.2, 96.85, 16.5, 11.8],
@@ -49,7 +50,7 @@ const gliderBoard = (() => {
     const [x,y,bw,bh] = thermal ? [cx, cy, 8.3, 8.3] : views[mode];
     const z = Math.min(w/bw, h/bh) * zoom;
     const left = w/2 - (x+dx)*z, top = h/2 - (y+dy)*z;
-    const accent = id === 'astra' ? '#b7410e' : '#1f6fae';
+    const accent = mode === 'cover' ? '#d74410' : id === 'astra' ? '#b7410e' : '#1f6fae';
     const showLayer = l => layer === -1 || layer === l;
     const relevant = n => n && !thermal && (mode === 'all' ||
       (mode === 'hdmi' ? pairs.includes(n.slice(0,-1)) : lanes.includes(n)));

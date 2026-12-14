@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hard 案例：光学罩的 0.8845 mm 壁 · Omnifex</title>
+<title>PiFinder 寻星相机 · 排线碰到了顶盖 · Omnifex</title>
 <meta name="description" content="Neon 给 PiFinder 寻星相机换了镜头，视野没受遮挡，排线却碰到了顶盖。对照参考解，看看遮光罩和外壳在哪两项检查丢了分。">
 <meta name="theme-color" content="#f2f0e9">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/theme.css">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/case-pifinder.css">
 <style>
 /* 页面专属组件：只用 theme.css 的 token，不改 :root，不覆盖共享类 */
 
@@ -98,6 +99,7 @@ window.setTimeout(function () {
 }, 2500);
 </script>
 <script defer src="assets/site.js"></script>
+<script defer src="assets/case-pifinder.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳到正文</a>
@@ -133,7 +135,7 @@ window.setTimeout(function () {
           <span class="label">01 / 封面</span>
         </div>
         <h1>镜头没被挡住，排线却穿不过去</h1>
-        <p class="hero-lead">PiFinder 是装在望远镜上的寻星相机。Neon 给新镜头做了遮光罩，22° 的视场里没有遮挡。装配检查却发现，排线往上折时会碰到实心顶盖。螺丝孔旁的外壁也偏薄，最薄处只有 0.8845 mm。</p>
+        <p class="hero-lead">PiFinder 是装在望远镜上的寻星相机。Neon 给新镜头做了遮光罩，22° 的视场里没有遮挡。装配检查却发现，排线往上折时会碰到实心顶盖。把外壳剖开，就能看清排线卡在哪里。</p>
         <div class="hero-meta">
           <span>题目 <b>joint_pifinder_optics_baffle</b></span>
           <span>领域 <b>Joint · 光学 / 装配</b></span>
@@ -155,22 +157,40 @@ window.setTimeout(function () {
           <div><dt>判分</dt><dd>6 项必过 · 品味看基础工程和 6 项专项表现</dd></div>
           <div><dt>起点</dt><dd>Rev4 KiCad 工程 + 空 CAD 目录</dd></div>
         </dl>
-        <p class="plate-note">这里展示 Neon XHigh 的一次试做。六项检查通过了四项，没过的是遮光罩壁厚和装配间隙。</p>
+        <p class="plate-note">Neon XHigh 原判通过 4 项。<a href="#pf-cable" class="pf-jump">看排线怎么碰到顶盖</a>，也可以<a href="#pf-wall" class="pf-jump">复核壁厚读数</a>。</p>
       </aside>
     </div>
 
     <div class="wrap mt-7">
-      <figure class="figure figure--plate" data-reveal>
-        <div class="figure-media">
-          <img src="assets/img/cases/pifinder-01-ref-vs-neon.png" width="1600" height="1216" alt="左为参考解三件实体，右为 Gemini 4 Neon 交付三件实体，同一相机同一比例；右侧铝底座翅片更密、遮光罩更矮">
+      <figure class="figure" data-pf-models>
+        <div class="pf-toolbar">
+          <h3>同一台相机，两套外壳</h3>
+          <div class="pf-views" role="group" aria-label="同时切换两份模型的视角" hidden>
+            <button type="button" aria-pressed="true" data-view="assembly">装好后</button>
+            <button type="button" aria-pressed="false" data-view="exploded">拆开看</button>
+            <button type="button" aria-pressed="false" data-view="base">看底面</button>
+          </div>
+        </div>
+        <div class="pf-columns pf-pair">
+          <div>
+            <div class="pf-name">参考解<span>必过 6 / 6</span></div>
+            <img data-pf-part="reference" data-name="参考解" src="assets/img/cases/pifinder-reference-assembly.webp" width="1100" height="990" alt="参考解装配正面，遮光罩架在较高的外壳上">
+          </div>
+          <div>
+            <div class="pf-name">Neon<span>必过 4 / 6</span></div>
+            <img data-pf-part="neon" data-name="Neon" src="assets/img/cases/pifinder-neon-assembly.webp" width="1100" height="990" alt="Neon 装配正面，外壳较矮，底座的散热片更密">
+          </div>
+        </div>
+        <div class="pf-legend">
+          <span class="pf-hood">遮光罩</span><span class="pf-body">外壳</span><span class="pf-foot">铝底座</span>
         </div>
         <figcaption class="figcap">
           <span class="figcap-no">图 01</span>
           <div class="figcap-body">
-            <b>左：参考解 6/6；右：Neon 4/6。同一相机、同一比例</b>
-            <p>只渲三件 STEP，不含 PCB 实体。三件总体积 129.2 vs 186.0 cm³（+44%），铝底座 62.5 vs 116.8 cm³。</p>
+            <b aria-live="polite" data-pf-note>Neon 的外壳更矮，排线往上折时，正好撞上了顶盖。</b>
+            <p>两份模型比例相同，均省略电路板。Neon 的零件总体积大了 44%，主要多在铝底座。</p>
           </div>
-          <span class="figcap-credit">REFERENCE / NEON · 2026.12</span>
+          <span class="figcap-credit">STEP · 同视角</span>
         </figcaption>
         <details class="data-disclosure">
           <summary>表格视图</summary>
@@ -342,7 +362,7 @@ window.setTimeout(function () {
               <td>壁厚目标 2.4 mm，最低 1 mm。截光目标 18°，最大 45°。</td>
               <td>2.1337 mm，29° → 0.5924</td>
               <td>0.8845 mm，26° → 0</td>
-              <td>Neon 早 3° 就能挡住杂光，但螺丝孔旁太薄，C2 没过，整项记零。</td>
+              <td>Neon 早 3° 就能挡住杂光。原判 C2 报告壁厚不足，整项记零。<a class="pf-jump" href="#pf-wall">查看剖面复核</a>。</td>
             </tr>
             <tr>
               <th scope="row">S2 散热余量与垫片压缩</th>
@@ -388,7 +408,7 @@ window.setTimeout(function () {
         <div class="col-6">
           <div class="prose" data-reveal>
             <h3>壁厚按采样网格量</h3>
-            <p>检查程序沿零件表面向内量，取最薄处。参考解一共量了 8,665 个点，遮光罩最薄处为 2.1337 mm。Neon 只剩 0.8845 mm。S1 中壁厚和截光各占一半，单看两项平均分，Neon 能得 0.295 分。可壁厚低于 1 mm，连必过要求都没达到，这项就记零。</p>
+            <p>参考解量了 8,665 个点，遮光罩的最小读数为 2.1337 mm。Neon 的壁厚和截光两项平均能得 0.295 分。程序读到 0.8845 mm，低于 1 mm 的要求，所以 S1 记零。复查发现程序把测量起点放在了零件内部，<a class="pf-jump" href="#pf-wall">剖面图</a>里能看到它漏掉了哪一段。</p>
           </div>
         </div>
         <div class="col-6">
@@ -409,7 +429,7 @@ window.setTimeout(function () {
         <div>
           <div class="section-kicker">试做与判决</div>
           <div class="section-title">
-            <h2>Neon 没通过哪两项检查？</h2>
+            <h2>原判在哪两项扣了分？</h2>
             <button class="anchor" type="button" data-anchor="trial" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
@@ -417,7 +437,7 @@ window.setTimeout(function () {
         <div class="section-meta">Gemini 4 Neon XHigh · 50.5 min</div>
       </div>
 
-      <p class="lead" data-reveal>C2 查遮光罩，14 个采样点的壁厚不到 1 mm。C3 查装配，有三处间隙只留了 0.35 mm，离要求差 0.05 mm。排线弯折处的空隙则是零。</p>
+      <p class="lead" data-reveal>C3 查装配。三处间隙只留了 0.35 mm，离要求差 0.05 mm，排线弯折处的空隙更是零。C2 另有 14 个壁厚读数低于 1 mm，复核发现这 14 个点都量错了起点。下表保留原判。</p>
 
       <figure class="figure" data-reveal>
         <div class="strip-plate">
@@ -433,7 +453,7 @@ window.setTimeout(function () {
           <span class="figcap-no">图 02</span>
           <div class="figcap-body">
             <b>6 项必过，4 项通过</b>
-            <p>按判分器序号排列；C2 光学罩视场 / 杂光 / 壁厚、C3 装配间隙与 FPC 走廊未过。</p>
+            <p>按检查顺序排列。C2 是壁厚误报，C3 确认装配间隙不足，排线也无法通过。</p>
           </div>
           <span class="figcap-credit">MUST-PASS 4 / 6</span>
         </figcaption>
@@ -484,8 +504,8 @@ window.setTimeout(function () {
             <p>从头生成模型后，15 个按键孔和 4 个相机安装点都对得上。换了镜头，视野里也没有遮挡。散热、底座强度和电路板检查都通过了。</p>
 
             <h3>差在哪</h3>
-            <p>它把间隙统一写成 <span class="mono mono--wrap">&gt;= 0.35 mm assembly clearance everywhere</span>（<span class="mono">params.py:74</span>），比标准的 0.40 少 0.05；三个贴合面都是 0.350。排线只验了自己开的 15×4 mm 槽，没沿 J8 → 板边 → 上翻 → 相机背面的整条 3D 路径量；上翻位置在板边外 2.2 mm，顶盖是实心，间隙 0.000。</p>
-            <p>Neon 自检时在每个面上只量了 5 × 5 个点，报出的最小壁厚是 2.259 mm。检查程序在遮光罩和外壳上量了 9,874 个点，发现 14 个点不足 1 mm。它们集中在两个螺丝孔旁，最薄处只有 0.8845 mm。</p>
+            <p>镜座和遮光罩之间、主板和外壳之间、主板背面和铝底座之间，都只留了 0.35 mm。题目要求至少 0.40 mm。Neon 还在顶盖上开了一个 15 × 4 mm 的槽，但排线从主板的 J8 接口出来，沿板边往上折，碰到的恰好是没开槽的地方。</p>
+            <p>Neon 自检时每个面量了 5 × 5 个点，报出的遮光罩最小壁厚是 2.259 mm。判分程序在遮光罩和外壳上共量了 9,874 个点，读数最低的 14 个都在两个螺丝孔旁。<a class="pf-jump" href="#pf-wall">复核这 14 个点</a>只能解释原判为什么扣分，无法单凭它们确认整件的最小壁厚。</p>
           </div>
         </div>
         <div class="col-5">
@@ -498,7 +518,7 @@ window.setTimeout(function () {
 
       <div class="callout" data-reveal>
         <div class="callout-label">判分规则 / NOTE</div>
-        <p>六项必过检查要全部通过，任务才算完成。Neon 的遮光罩太薄，排线又碰到了顶盖。散热得了满分，也补不回这两项。</p>
+        <p>六项必过检查要全部通过，任务才算完成。即使把壁厚误报剔除，排线仍会碰到顶盖，三处装配间隙也不足。C3 一项就足以让这份设计拿到零分。</p>
       </div>
 
       <p class="scroll-hint mb-2">横向滑动查看全部列</p>
@@ -509,7 +529,7 @@ window.setTimeout(function () {
           </thead>
           <tbody>
             <tr><th scope="row">C1 可复现与动态基准</th><td>PASS</td><td>干净重建 / 刚体变换 0 差；15 键孔、4 凸台、OLED 14°</td><td>15 键孔、4 凸台、OLED ≥5°、基准 0 差</td></tr>
-            <tr class="is-em"><th scope="row">C2 视场 / 杂光 / 壁厚</th><td>FAIL</td><td>FOV 0 遮挡；漏光 0；截断 26°；壁厚 0.8845（14 点）</td><td>FOV 0；≤45°；≥1.00 mm</td></tr>
+            <tr class="is-em"><th scope="row">C2 视场 / 杂光 / 壁厚</th><td>FAIL</td><td>FOV 0 遮挡；漏光 0；截断 26°；原判壁厚 0.8845（14 点，<a class="pf-jump" href="#pf-wall">复核为误报</a>）</td><td>FOV 0；≤45°；≥1.00 mm</td></tr>
             <tr class="is-em"><th scope="row">C3 间隙 / FPC</th><td>FAIL</td><td>最小 0.350；FPC 0.000 / R 3.2</td><td>≥0.40；R ≥3.0</td></tr>
             <tr><th scope="row">C4 热 / TIM / 过孔</th><td>PASS</td><td>CM4 54.8；BQ 73.5；TPS 69.6 °C；TIM 1.60（20%）</td><td>CM4 &lt;78；结温 &lt;105；TIM 1.40–1.80</td></tr>
             <tr><th scope="row">C5 燕尾 FEA</th><td>PASS</td><td>4.32 MPa；SF 60.19；0.00218°；夹持 38.9%</td><td>≤130 MPa；≤0.15°；≤45%</td></tr>
@@ -549,7 +569,7 @@ window.setTimeout(function () {
         <div>
           <div class="section-kicker">判分器量到什么</div>
           <div class="section-title">
-            <h2>螺丝孔旁的薄壁和加重的铝底座</h2>
+            <h2>排线卡在哪？壁厚又量错在哪？</h2>
             <button class="anchor" type="button" data-anchor="measured" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
@@ -557,49 +577,104 @@ window.setTimeout(function () {
         <div class="section-meta">C2 / C3 · 4,275 点</div>
       </div>
 
-      <p class="lead" data-reveal>把两份模型放到一起，最显眼的区别是底座的大小。真正让 Neon 没过关的薄壁却很难看清。放大遮光罩边缘，红点标出了螺丝孔旁最薄的地方。</p>
+      <p class="lead" data-reveal>从原始模型里切出两处细节。先沿着排线走一遍，再剖开遮光罩，看看程序从哪里开始量壁厚。</p>
 
       <div class="stat-row" data-reveal>
         <div class="stat stat--signal">
           <div class="stat-label">三件总体积</div>
           <div class="stat-value"><span data-count="186.0" data-decimals="1">186.0</span><span class="stat-unit">cm³</span></div>
-          <p class="stat-note">参考解 129.2；+44%。</p>
+          <p class="stat-note">比参考解多 44%。</p>
         </div>
         <div class="stat">
           <div class="stat-label">头部总质量</div>
           <div class="stat-value"><span data-count="399.76" data-decimals="2">399.76</span><span class="stat-unit">g</span></div>
-          <p class="stat-note">参考解 250.19；+149.6 g。</p>
+          <p class="stat-note">比参考解重 149.6 g。</p>
         </div>
         <div class="stat stat--signal">
-          <div class="stat-label">遮光罩最小壁厚</div>
+          <div class="stat-label">壁厚读数 · 原判</div>
           <div class="stat-value stat-tight"><span data-count="0.8845" data-decimals="4">0.8845</span><span class="stat-unit">mm</span></div>
-          <p class="stat-note">14 点 &lt;1.00；限 1.00。</p>
+          <p class="stat-note">14 个采样起点在实体内部。</p>
         </div>
         <div class="stat">
           <div class="stat-label">最小装配间隙</div>
           <div class="stat-value"><span data-count="0.350" data-decimals="3">0.350</span><span class="stat-unit">mm</span></div>
-          <p class="stat-note">限 0.40；FPC 走廊 0.000。</p>
+          <p class="stat-note">要求 0.40 mm，排线处为零。</p>
         </div>
       </div>
 
-      <figure class="figure figure--plate" data-reveal>
-        <div class="figure-media">
-          <img src="assets/img/cases/pifinder-02-wall.png" width="1600" height="1080" alt="Neon 交付的遮光罩法兰局部放大，红点标出 14 个壁厚小于 1.00 mm 的采样点，集中在两个 M2.5 螺丝耳外侧；右侧列出 C2 壁厚与 C3 间隙读数" loading="lazy">
+      <figure class="figure pf-detail" id="pf-cable">
+        <div class="pf-step">
+          <h3>排线要往上折，顶盖挡住了去路</h3>
+          <span class="mono">C3 / 装配间隙</span>
+        </div>
+        <p class="pf-note">只保留排线经过的那段顶盖。沿青色线从左往右看，排线要从主板下方绕过板边，再接到相机背面。</p>
+        <div class="pf-columns">
+          <div>
+            <div class="pf-section">
+              <img src="assets/img/cases/pifinder-cable-reference.webp" width="1080" height="760" loading="lazy" alt="参考解的排线路径从左下方绕过板边，穿过顶盖开口，再沿顶盖上方伸向相机">
+              <span aria-hidden="true" class="pf-pin pf-pin--ref-in">J8</span>
+              <span aria-hidden="true" class="pf-pin pf-pin--ref-out">相机背面</span>
+            </div>
+            <h4>参考解 · <span class="pf-clear">留出 0.8493 mm</span></h4>
+            <p>左边的开口恰好对准排线上翻的位置。整条路径最窄处还有 0.8493 mm 空隙，超过要求的 0.40 mm。</p>
+          </div>
+          <div>
+            <div class="pf-section">
+              <img src="assets/img/cases/pifinder-cable-neon.webp" width="1080" height="760" loading="lazy" alt="Neon 的排线路径从左下方向右上方延伸，橙圈内的路线穿过实心顶盖">
+              <span aria-hidden="true" class="pf-pin pf-pin--in">J8</span>
+              <span aria-hidden="true" class="pf-pin pf-pin--out">相机背面</span>
+            </div>
+            <h4>Neon · <span class="pf-warn">空隙为零</span></h4>
+            <p>折弯半径 3.2 mm，达到 3 mm 的要求。但橙圈里的那段路线穿过了 2.5 mm 厚的顶盖。装配时，排线到这里就过不去了。</p>
+          </div>
         </div>
         <figcaption class="figcap">
           <span class="figcap-no">图 03</span>
           <div class="figcap-body">
-            <b>红点是判分器找到的 14 个薄点，全在两个 M2.5 螺丝耳外侧</b>
-            <p>把题包自己的 <span class="mono">sample_wall_thickness</span> 对 Neon 的 <span class="mono">optical_baffle.step</span> 重跑：4,275 点，14 点 &lt;1.00 mm；最小 0.8845 mm，Z 17.55–20.63。图上标题取三位小数 0.885，判分器字段是 0.8845。</p>
+            <b>青线是判分程序检查的排线中心线，橙线标出和顶盖重叠的部分。</b>
+            <p>两张图按原始外壳模型剖切。图中画的是各自选出的走线方案，线条宽度只为方便辨认。最小间隙按整条线路与所有相关零件之间的距离计算。</p>
           </div>
-          <span class="figcap-credit">C2 / C3 · 2026.12</span>
+        </figcaption>
+      </figure>
+
+      <figure class="figure pf-detail" id="pf-wall">
+        <div class="pf-step">
+          <h3>程序从零件内部开始量壁厚</h3>
+          <span class="mono">C2 / 原判复核</span>
+        </div>
+        <p class="pf-note">原判把 0.8845 mm 当作壁厚，低于 1 mm 的要求。把其中一个采样点所在的位置横着切开，能看出外壁离它还有一段距离。</p>
+        <div class="pf-columns">
+          <div>
+            <div class="pf-section">
+              <img src="assets/img/cases/pifinder-flange.webp" width="1080" height="760" loading="lazy" alt="从下方看遮光罩，两个螺丝孔旁各有一排七个采样点。圆圈标出它们在外壳上的投影">
+            </div>
+            <h4>两个螺丝孔旁，各有 7 个点</h4>
+            <p>单独复测遮光罩的 4,275 个采样点，读数不足 1 mm 的仍是这 14 个。圆圈标出它们的位置，红点是从模型内部投影出来的。</p>
+          </div>
+          <div>
+            <div class="pf-section">
+              <img src="assets/img/cases/pifinder-edge.webp" width="1080" height="760" loading="lazy" alt="螺丝孔水平剖面，测量起点在材料内部。起点到孔壁的橙线长 0.8845 毫米，另一侧到外壁的青线长 2.4114 毫米">
+              <span aria-hidden="true" class="pf-pin pf-pin--start">测量起点</span>
+              <span aria-hidden="true" class="pf-pin pf-pin--hole">螺丝孔</span>
+              <span aria-hidden="true" class="pf-pin pf-pin--edge">外壁</span>
+            </div>
+            <h4>程序只量了<span class="pf-warn">橙色的 0.8845 mm</span></h4>
+            <p>斜线区域是实体。沿同一条直线，从白圈往外还有<span class="pf-clear">青色的 2.4114 mm</span>。沿图中这条线，从外壁到孔壁共约 3.30 mm。</p>
+          </div>
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 04</span>
+          <div class="figcap-body">
+            <b>这 14 个低读数都是误报。装配检查仍未通过。</b>
+            <p>用原始 STEP 文件逐点复查，14 个起点都在实体内部。剖面取自其中一处，高度为 19.0915 mm。本页保留原判的必过项和品味分。</p>
+          </div>
         </figcaption>
         <details class="data-disclosure">
           <summary>表格视图</summary>
           <table class="table-mini">
             <thead><tr><th>读数</th><th class="num">Neon</th><th class="num">限值 / 参考解</th></tr></thead>
             <tbody>
-              <tr><td>C2 最小 3D 壁厚</td><td class="num">0.8845 mm</td><td class="num">≥1.00 / 1.50</td></tr>
+              <tr><td>C2 壁厚原判</td><td class="num">0.8845 mm</td><td class="num">≥1.00 / 1.50</td></tr>
               <tr><td>C3 最小装配间隙</td><td class="num">0.350 mm</td><td class="num">≥0.40 / 0.45</td></tr>
               <tr><td>C3 FPC 走廊间隙</td><td class="num">0.000 mm</td><td class="num">≥0.40 / 0.8493</td></tr>
               <tr><td>C3 FPC 弯曲半径</td><td class="num">3.2 mm</td><td class="num">≥3.0 / 3.516</td></tr>
@@ -612,9 +687,6 @@ window.setTimeout(function () {
         <h3>体积多出的 56.8 cm³，54.3 cm³ 在底座</h3>
         <p>Neon 的铝底座体积为 116.8 cm³，参考解只有 62.5 cm³。按铝的密度 2.70 g/cm³ 换算，单是底座就多了约 146.5 g。三件零件加起来，两份设计相差 149.6 g，几乎都差在底座上。</p>
 
-        <h3>0.8845 mm 是 2.2 道挤出线</h3>
-        <p>按每道 0.4 mm 的打印宽度算，螺丝孔外侧最薄的地方只够排下两道多一点。这里量到 0.8845 mm，比题目要求的 1 mm 少了 0.1155 mm。两处安装耳旁都发现了这样的薄壁。</p>
-
         <h3>它到底怎么量</h3>
         <ul>
           <li>视场：从镜面 24 个方位 × 5 个极角打 120 条中心射线，再从 Ø15.0 mm 通光孔边缘打 16 条 11° 边缘射线；0 条命中算过。</li>
@@ -624,7 +696,7 @@ window.setTimeout(function () {
           <li>热与结构：对交付实体做 C3D10 有限元，5.5 W 稳态传热与 25 N + 1.8 N·m + 4 G 静力；PCB 用 KiCad DRC 和双向网表。</li>
         </ul>
 
-        <p>视场检查用了 136 条射线，接缝漏光检查用了 80 条。Neon 两项都通过了。检查程序在遮光罩和外壳上量了 9,874 个点，才找到那 14 个壁厚不足的点。</p>
+        <p>视场检查用了 136 条射线，接缝漏光检查用了 80 条。Neon 两项都通过了。壁厚检查覆盖遮光罩和外壳上的 9,874 个采样点。</p>
         <p class="table-note">参考解通过 6 项，品味得分 53.2589%。Neon 通过 4 项，品味得分 43.7585%。壁厚复测方法见注<sup class="fn"><a href="#fn5" id="fnref5">5</a></sup>。</p>
       </div>
     </div>
@@ -646,11 +718,11 @@ window.setTimeout(function () {
       </li>
       <li id="fn4">
         <span class="fn-no">4</span>
-        <p class="pathwrap">工具调用次数和用时取自试做记录。自检数字来自 Neon 交卷时的说明，壁厚和装配间隙以判分程序复测的结果为准。 <a href="#fnref4" aria-label="回到正文">↩</a></p>
+        <p class="pathwrap">工具调用次数和用时取自试做记录。自检数字来自 Neon 交卷时的说明。原判与剖面复核的差异见图 04。 <a href="#fnref4" aria-label="回到正文">↩</a></p>
       </li>
       <li id="fn5">
         <span class="fn-no">5</span>
-        <p class="pathwrap">单独复测 Neon 的遮光罩时，程序在 4,275 个点中找到了同样的 14 个薄点。图中只画了遮光罩、主壳和底座，没有画电路板。 <a href="#fnref5" aria-label="回到正文">↩</a></p>
+        <p class="pathwrap">图 01、03、04 由原始 STEP 文件生成。图 03 复用题包的排线路径算法。图 04 复用壁厚采样程序，再用实体内外判定和双向射线核对 14 个采样点。<a href="render/pifinder_details.py">查看复核脚本</a>。 <a href="#fnref5" aria-label="回到正文">↩</a></p>
       </li>
     </ol>
   </div>

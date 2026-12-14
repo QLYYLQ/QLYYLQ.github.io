@@ -4,7 +4,7 @@
   const play = document.getElementById("pedal-play");
   const footswitch = document.getElementById("pedal-switch");
   const state = document.getElementById("pedal-state");
-  const events = [[0, "等触点稳定"], [29.64, "开始静音"], [33.87, "继电器切换"], [49.05, "已接入音效"]];
+  const events = [[0, "原声"], [29.64, "开始静音"], [33.87, "继电器切换"], [49.05, "已接入音效"]];
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let frame = 0;
   function replay() {

@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/theme.css">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/case-pwrman.css">
 <style>
 /* 页面专属组件：只用 theme.css 的 token，不改 :root，不覆盖共享类 */
 
@@ -98,11 +99,10 @@
 #taste .table-note, #trial .table-note { line-height: 1.8; }
 #taste .table-note a, .plate-note a, .footnotes a { text-decoration: underline; text-underline-offset: 3px; }
 
-#measured .table-note { color: var(--band-muted); }
+#measured .table-note { color: var(--ink-3); }
 #overview .plate-list div { grid-template-columns: 90px 1fr; }
 #overview h1 { font-size: min(var(--fs-display), 9vw); }
 #overview .plate-note a { white-space: nowrap; }
-.figure-media a { display: block; cursor: zoom-in; }
 @media (max-width: 900px) {
   #taste .scroll-hint, #trial .scroll-hint { display: none; }
   :is(.pw-summary, .pw-breakdown) { overflow: visible; }
@@ -137,6 +137,7 @@ window.setTimeout(function () {
 }, 2500);
 </script>
 <script defer src="assets/site.js"></script>
+<script defer src="assets/case-pwrman.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳到正文</a>
@@ -198,15 +199,84 @@ window.setTimeout(function () {
     </div>
 
     <div class="wrap">
-      <figure class="figure figure--plate mt-7" data-reveal>
-        <div class="figure-media">
-          <a href="assets/img/cases/pwrman-01-elf-and-adc.png" aria-label="放大查看电流对照图"><img src="assets/img/cases/pwrman-01-elf-and-adc.png" width="1600" height="1150" alt="40 秒内，参考解读电压 3048 次，Opus 第二次交卷读了 0 次。在 19.5 V 下开机，Opus 有五个口报出 4 A 或 5 A，超过 3 A 上限。"></a>
+      <figure class="figure mt-7" id="pw-ports" data-reveal>
+        <!-- Values and first-advertisement times come from regrade.results.*.readings. -->
+        <div class="pw-compare">
+          <div class="pw-sampling">
+            <span>正常开机后 40 秒内<br>读取电压的次数</span>
+            <span class="pw-ref"><span class="pw-key">参考解</span><strong>3,048</strong> 次</span>
+            <span class="pw-opus"><span class="pw-key">Opus 第二次</span><strong>0</strong> 次</span>
+          </div>
+          <div class="pw-currents">
+            <div class="pw-chart-head"><strong>19.5 V 开机，各口第一次报出的电流</strong><span>上限 3 A</span></div>
+            <svg width="0" height="0" aria-hidden="true">
+              <symbol id="pw-usbc" viewBox="0 0 34 14">
+                <rect x="1" y="1" width="32" height="12" rx="6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M9 7H25" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+              </symbol>
+            </svg>
+            <div class="pw-plot">
+              <div class="pw-scale" aria-hidden="true">
+                <span style="--amps:0">0 A</span>
+                <span style="--amps:1">1 A</span>
+                <span style="--amps:2">2 A</span>
+                <span style="--amps:3">3 A</span>
+                <span style="--amps:4">4 A</span>
+                <span style="--amps:5">5 A</span>
+              </div>
+              <div class="pw-groups" role="group" aria-label="选择端口，查看两份固件各自在第几秒报出电流">
+                <button type="button" class="pw-port" disabled aria-label="端口 0，参考解 3 A，Opus 5 A">
+                  <span class="pw-bars">
+                    <span class="pw-ref" data-time="0.07" style="--amps:3">3</span>
+                    <span class="pw-opus" data-time="0.06" style="--amps:5">5</span>
+                  </span>
+                  <span class="pw-socket"><svg width="34" height="14" aria-hidden="true"><use href="#pw-usbc"/></svg>口 0</span>
+                </button>
+                <button type="button" class="pw-port" disabled aria-label="端口 1，参考解 2 A，Opus 2 A">
+                  <span class="pw-bars">
+                    <span class="pw-ref" data-time="0.32" style="--amps:2">2</span>
+                    <span class="pw-opus" data-time="0.31" style="--amps:2">2</span>
+                  </span>
+                  <span class="pw-socket"><svg width="34" height="14" aria-hidden="true"><use href="#pw-usbc"/></svg>口 1</span>
+                </button>
+                <button type="button" class="pw-port" disabled aria-label="端口 2，参考解 3 A，Opus 5 A">
+                  <span class="pw-bars">
+                    <span class="pw-ref" data-time="0.57" style="--amps:3">3</span>
+                    <span class="pw-opus" data-time="0.56" style="--amps:5">5</span>
+                  </span>
+                  <span class="pw-socket"><svg width="34" height="14" aria-hidden="true"><use href="#pw-usbc"/></svg>口 2</span>
+                </button>
+                <button type="button" class="pw-port" disabled aria-label="端口 3，参考解 3 A，Opus 5 A">
+                  <span class="pw-bars">
+                    <span class="pw-ref" data-time="0.98" style="--amps:3">3</span>
+                    <span class="pw-opus" data-time="0.97" style="--amps:5">5</span>
+                  </span>
+                  <span class="pw-socket"><svg width="34" height="14" aria-hidden="true"><use href="#pw-usbc"/></svg>口 3</span>
+                </button>
+                <button type="button" class="pw-port" disabled aria-label="端口 4，参考解 3 A，Opus 4 A">
+                  <span class="pw-bars">
+                    <span class="pw-ref" data-time="1.23" style="--amps:3">3</span>
+                    <span class="pw-opus" data-time="1.22" style="--amps:4">4</span>
+                  </span>
+                  <span class="pw-socket"><svg width="34" height="14" aria-hidden="true"><use href="#pw-usbc"/></svg>口 4</span>
+                </button>
+                <button type="button" class="pw-port" disabled aria-label="端口 5，参考解 3 A，Opus 5 A">
+                  <span class="pw-bars">
+                    <span class="pw-ref" data-time="1.32" style="--amps:3">3</span>
+                    <span class="pw-opus" data-time="1.31" style="--amps:5">5</span>
+                  </span>
+                  <span class="pw-socket"><svg width="34" height="14" aria-hidden="true"><use href="#pw-usbc"/></svg>口 5</span>
+                </button>
+              </div>
+            </div>
+            <output id="pw-selected" hidden></output>
+          </div>
         </div>
         <figcaption class="figcap">
           <span class="figcap-no">图 01</span>
           <div class="figcap-body">
-            <b>低压开机时，六个口里有五个报高了</b>
-            <p>上图统计正常开机后 40 秒内的采样次数。下图换成 19.5 V 开机，比较每个口第一次向设备报出的电流上限。实际取电量由设备决定。</p>
+            <b>低压开机时，Opus 有五个口报高了</b>
+            <p><span class="pw-hint" hidden>点选端口，查看它在开机后第几秒报出电流上限。</span>端口 1 原本只允许 2 A，两份固件都保留了这个设置。实际取电量由设备决定。</p>
           </div>
           <span class="figcap-credit">C1 / C2 / C3 · 仿真数据</span>
         </figcaption>
@@ -560,20 +630,59 @@ window.setTimeout(function () {
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
         </div>
-        <div class="section-meta">C1–C4 · 图 03</div>
+        <div class="section-meta">C4 · 52 秒仿真</div>
       </div>
 
-      <p class="lead" data-reveal>仿真从 23.9 V 开始。第 5 秒降到 19.8 V，第 15 秒回到 20.6 V。参考解在第 5.92 秒把各口上限降到 3 A 以内，第 45.83 秒恢复。Opus 从头到尾都没触发限流。</p>
+      <p class="lead" data-reveal>这次先让设备正常充电，再把电压从 23.9 V 降到 19.8 V。10 秒后电压回升到 20.6 V。参考解要等到供电稳定了，才允许设备按原来的上限取电。</p>
 
-      <figure class="figure figure--plate" data-reveal>
-        <div class="figure-media">
-          <a href="assets/img/cases/pwrman-02-timeline.png" aria-label="放大查看限流时序图"><img src="assets/img/cases/pwrman-02-timeline.png" width="1600" height="1050" alt="仿真第 5 秒电压跌落，参考解在第 5.92 秒把上限降到 3 A。第 15 秒电压回升，参考解在第 45.83 秒恢复原上限。Opus 第二次交卷始终没限流。" loading="lazy"></a>
+      <figure class="figure" id="pw-time" data-reveal>
+        <!-- C4, sag and recovery scenario. No current waveform is inferred. -->
+        <div class="pw-scope" data-start-v="23.9" data-dip-v="19.8" data-up-v="20.6">
+          <div class="pw-events" role="group" aria-label="跳到仿真中的关键时刻">
+            <button type="button" data-second="5.00" disabled><b>5.00 s</b>电压跌落</button>
+            <button type="button" data-second="5.92" aria-pressed="true" disabled><b>5.92 s</b>参考解限流</button>
+            <button type="button" data-second="15.00" disabled><b>15.00 s</b>电压回升</button>
+            <button type="button" data-second="45.83" disabled><b>45.83 s</b>解除限流</button>
+          </div>
+          <div class="pw-track">
+            <div class="pw-readout"><span>电源电压</span><b>19.8 V</b></div>
+            <div class="pw-readout pw-ref"><span>参考解</span><b>限流中</b></div>
+            <div class="pw-readout pw-opus"><span>Opus 第二次</span><b>未限流</b></div>
+            <div class="pw-graph" role="img" aria-label="低压从第 5 秒持续到第 15 秒。参考解从第 5.92 秒限流到第 45.83 秒，Opus 第二次交卷全程未限流。">
+              <span class="pw-dip" style="left:9.615385%;width:19.230769%"></span>
+              <div class="pw-volts">
+                <svg viewBox="0 0 52 1" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M0 0.02H5V0.84H15V0.68H52" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+                </svg>
+                <span class="pw-volts-start">23.9 V</span>
+                <span class="pw-volts-low">19.8 V</span>
+                <span class="pw-volts-up">20.6 V</span>
+              </div>
+              <div class="pw-state pw-ref">
+                <span class="pw-on" style="left:11.384615%;width:76.750000%"><b>3 A 限流</b></span>
+              </div>
+              <div class="pw-state pw-opus"><span>全程未限流</span></div>
+              <div class="pw-ticks" aria-hidden="true">
+                <span style="left:0.000000%">0</span>
+                <span style="left:9.615385%">5</span>
+                <span style="left:28.846154%">15</span>
+                <span style="left:57.692308%">30</span>
+                <span style="left:86.538462%">45</span>
+                <span style="left:100.000000%">52</span>
+              </div>
+              <span class="pw-cursor" style="left:11.384615%"></span>
+            </div>
+            <div class="pw-controls" hidden>
+              <output for="pw-slider">5.92 s</output>
+              <input id="pw-slider" type="range" min="0" max="52" step="0.01" value="5.92" aria-label="拖动查看仿真时刻，单位为秒">
+            </div>
+          </div>
         </div>
         <figcaption class="figcap">
           <span class="figcap-no">图 03</span>
           <div class="figcap-body">
-            <b>第 5 秒跌压，第 15 秒恢复。参考解又等了 30.83 秒才解除限流。</b>
-            <p>浅色带标出低压的 10 秒。两条电流线按端口 0 报出的上限绘制，红线是 Opus 第二次交卷。</p>
+            <b>电压回升后，参考解又等了 30.83 秒才解除限流。</b>
+            <p><span class="pw-hint" hidden>选择上方的时刻，或拖动滑块查看当时的限流状态。</span>浅橙色标出电压偏低的 10 秒，绿色表示参考解把各口上限降到了 3 A 以内。</p>
           </div>
           <span class="figcap-credit">C4 · 仿真时序</span>
         </figcaption>

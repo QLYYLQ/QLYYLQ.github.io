@@ -117,7 +117,7 @@
     "name": "三件总体积",
     "value": 129.2,
     "unit": "cm³",
-    "source": "data/new_tasks_20261210/joint_pifinder_optics_baffle/reference/cad/*.step；locked_judge_v2/reference/report.json#checks[0].metrics（12520.2 + 54223.2 + 62505.3 mm³）；render/c3_pifinder_split.py 输出"
+    "source": "data/new_tasks_20261210/joint_pifinder_optics_baffle/reference/cad/*.step；locked_judge_v2/reference/report.json#checks[0].metrics（12520.2 + 54223.2 + 62505.3 mm³）；render/pifinder_models.py 输出"
    },
    {
     "name": "外壳 / 遮光罩 / 底座体积",
@@ -241,7 +241,7 @@
    "what": "光学罩壁厚与截光",
    "threshold": "壁厚目标 2.4 mm，最低 1 mm。截光目标 18°，最大 45°。",
    "source": "data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/spec.py#S1_WALL_IDEAL_MM / S1_CUTOFF_OPT_DEG；data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/THRESHOLD_SOURCES.json#thresholds.S1_WALL_IDEAL_MM / S1_CUTOFF_OPT_DEG / WALL_MIN_MM / STRAY_CUTOFF_MAX_DEG；两份 report.json#checks[20].detail",
-   "why": "Neon 早 3° 就能挡住杂光，但螺丝孔旁太薄，C2 没过，整项记零。"
+   "why": "Neon 比参考解早 3° 挡住杂光。原判因壁厚读数低于 1 mm 判定 C2 未通过，S1 随之记零。采样误报的原因见 measured.recheck.C2。"
   },
   {
    "id": "S2",
@@ -318,13 +318,13 @@
   "judge_seconds": 442.4
  },
  "measured": {
-  "summary": "两份设计相差 149.6 g，铝底座就占了其中 146.5 g。Neon 的遮光罩在螺丝孔旁最薄，只有 0.8845 mm，低于要求的 1 mm。另有三处装配间隙只留了 0.350 mm，排线上翻处没有空隙，题目要求这些地方都至少留出 0.40 mm。",
+  "summary": "两份设计相差 149.6 g，铝底座就占了其中 146.5 g。Neon 的排线碰到了顶盖，另有三处间隙只留了 0.35 mm，低于要求的 0.40 mm。壁厚复核发现，原判的 0.8845 mm 只量到孔壁与采样点之间的一段。",
   "readings": [
    {
     "name": "三件总体积：参考解 vs Neon",
     "value": "129.2 vs 186.0（+43.96%）",
     "unit": "cm³",
-    "source": "locked_judge_v2/reference/report.json#checks[0].metrics 与 .../delivery/report.json#checks[0].metrics；render/c3_pifinder_split.py 输出"
+    "source": "locked_judge_v2/reference/report.json#checks[0].metrics 与 .../delivery/report.json#checks[0].metrics；render/pifinder_models.py 输出"
    },
    {
     "name": "分件体积：外壳 / 遮光罩 / 底座（参考解 → Neon）",
@@ -339,16 +339,16 @@
     "source": "locked_judge_v2/reference/report.json#checks[23].detail.total_mass_g 与 .../delivery/report.json#checks[23].detail.total_mass_g"
    },
    {
-    "name": "遮光罩最小内法向壁厚（Neon）",
+    "name": "遮光罩最小壁厚读数（Neon 原判）",
     "value": 0.8845,
     "unit": "mm",
-    "source": "locked_judge_v2/delivery/report.json#checks[1].metrics.min_wall_mm；render/pifinder_wall_probe.py 复跑 4275 点，14 个 <1.00"
+    "source": "locked_judge_v2/delivery/report.json#checks[1].metrics.min_wall_mm；render/pifinder_details.py 复跑 4275 点，14 个 <1.00"
    },
    {
-    "name": "薄壁采样点：位置与数量（Neon）",
+    "name": "触发壁厚警报的采样点（Neon 原判）",
     "value": "14 点，0.8845 mm，x=155.26 / y=84.20 与 115.15 / Z=17.55–20.63",
     "unit": "mm",
-    "source": "locked_judge_v2/delivery/report.json#checks[1].metrics（baffle_min_wall_mm 0.8845、thin_points 14、wall_samples 9874）；render/pifinder_wall_probe.py 输出"
+    "source": "locked_judge_v2/delivery/report.json#checks[1].metrics（baffle_min_wall_mm 0.8845、thin_points 14、wall_samples 9874）；render/pifinder_details.py 输出"
    },
    {
     "name": "参考解壁厚（C2 罩+壳 / 遮光罩 / 外壳）",
@@ -401,44 +401,179 @@
   ],
   "render": [
    {
-    "file": "assets/img/cases/pifinder-01-ref-vs-neon.png",
-    "caption": "左参考解、右 Gemini 4 Neon 交付，同一相机同一比例。体积差：129.2 cm³ vs 186.0 cm³（+44%），底座几乎翻倍。判决 6/6 vs 4/6。",
-    "kind": "3D 渲染"
+    "file": "assets/img/cases/pifinder-cable-reference.webp",
+    "caption": "参考解给排线上翻留了开口。整条路径离最近的零件还有 0.8493 mm。",
+    "kind": "STEP 局部剖切与 C3 排线中心线",
+    "source": "render/pifinder_details.py"
    },
    {
-    "file": "assets/img/cases/pifinder-02-wall.png",
-    "caption": "把本题判分器自己的 sample_wall_thickness（4 275 个采样点）对 Neon 交付重跑：< 1.0 mm 的只有 14 个点，全在两处，0.8845 mm，Z 17.55–20.63；图上红点就是这 14 个点。右侧列 C2 / C3 三项读数。",
-    "kind": "3D 渲染 + 判分器采样点投影"
+    "file": "assets/img/cases/pifinder-cable-neon.webp",
+    "caption": "Neon 的排线路径穿过了 2.5 mm 厚的实心顶盖。橙线标出重叠的部分。",
+    "kind": "STEP 局部剖切与 C3 排线中心线",
+    "source": "render/pifinder_details.py"
+   },
+   {
+    "file": "assets/img/cases/pifinder-flange.webp",
+    "caption": "Neon 的遮光罩上有 14 个点触发壁厚警报。它们分布在两个螺丝孔旁，每处 7 个。",
+    "kind": "STEP 局部渲染与 C2 采样点投影",
+    "source": "render/pifinder_details.py"
+   },
+   {
+    "file": "assets/img/cases/pifinder-edge.webp",
+    "caption": "从白圈到孔壁是原判量到的 0.8845 mm。沿同一条线往回量，到外壁还有 2.4114 mm。",
+    "kind": "STEP 水平剖面与双向射线",
+    "source": "render/pifinder_details.py"
    }
-  ]
+  ],
+  "recheck": {
+   "date": "2026-12-14",
+   "scope": "按原交卷的 STEP 模型复核几何读数。必过项、品味分和任务结果均保留原判。",
+   "source": "render/pifinder_details.py",
+   "input_sha256": {
+    "checks/check.py": "a3e9bcf1e9984dc63896b39abacd22844adf71e310cc726b5203da99236e257d",
+    "checks/geomlib.py": "b04198908e11db95a3e5ca2816306b9a79ea7debbd54ace0265582273409f04a",
+    "reference/cad/main_housing.step": "91a962f9b7726e82287abbcef1b3c89bac9b0e281718cb9c2ea88936f7865962",
+    "reference/cad/optical_baffle.step": "6596d5efadc77efa2bad9e194f444c52e06ba9fa88f132d472e83f3d4af57b40",
+    "reference/cad/thermal_dovetail.step": "4b3952c12d17d9130eacff283a1815daae4a69b67cb09ad1973868ed6fc9f9b1",
+    "sbx1210_neon_vis_joint_pifinder_optics_baffle/work/cad/main_housing.step": "f7fa443a7eaa59b61cf82a7b57ee128a1b5e3515b193f5ddd1f64043e5e8cca3",
+    "sbx1210_neon_vis_joint_pifinder_optics_baffle/work/cad/optical_baffle.step": "38c58814aba7fd2870ba2d369eb960580501201240330c59ab3c9ebc6504aef3",
+    "sbx1210_neon_vis_joint_pifinder_optics_baffle/work/cad/thermal_dovetail.step": "108b94939433eac5c150dc6ac88a1720f1be773678d6c9734dbffc3c07ef45c7"
+   },
+   "C2": {
+    "method": "用题包 checks/geomlib.py 的 sample_wall_thickness 复测遮光罩。用 BRepClass3d_SolidClassifier 判断起点是否落在材料内部，再用 ray_hits 沿原方向和反方向分别找最近的实体边界。",
+    "baffle_samples": 4275,
+    "below_1mm": 14,
+    "starts_inside_solid": 14,
+    "section_example_mm": {
+     "start": [
+      155.25744678,
+      84.198343,
+      19.0915
+     ],
+     "hole": [
+      155.9069854,
+      84.79877033,
+      19.0915
+     ],
+     "outer": [
+      153.4867217,
+      82.56150157,
+      19.0915
+     ],
+     "start_to_hole": 0.88454134,
+     "start_to_outer": 2.41137247,
+     "outer_to_hole": 3.29591381
+    },
+    "finding": "14 条射线都从实体内部出发。程序只量到靠螺丝孔的 0.8845 mm。图中这条线穿过约 3.30 mm 材料，不能据此推算整个遮光罩的最小壁厚。"
+   },
+   "C3": {
+    "method": "按 checks/check.py 中 C3 选中的路径，调用 checks/geomlib.py 的 rounded_polyline 和 wire_from_points 重建中心线，用 BRepExtrema_DistShapeShape 求它与 main_housing.step 的间隙及交点。整条路径与全部零件的最小间隙取自两份 report.json 的 checks[2].metrics.fpc_min_clearance。",
+    "reference": {
+     "path": "A",
+     "bend_radius_mm": 3.516,
+     "min_clearance_all_mm": 0.8493,
+     "min_clearance_housing_mm": 1.725
+    },
+    "neon": {
+     "path": "C",
+     "bend_radius_mm": 3.2,
+     "min_clearance_all_mm": 0,
+     "min_clearance_housing_mm": 0,
+     "roof_crossings_mm": [
+      [
+       174.19221214,
+       124.90668259,
+       7.5
+      ],
+      [
+       172.01272413,
+       123.4621,
+       10.0
+      ]
+     ]
+    },
+    "finding": "Neon 的弯曲半径达标。排线路径与顶盖的上下表面各有一个交点，穿过了厚 2.5 mm 的实心部分。"
+   }
+  }
  },
  "verdict": {
   "pass": false,
   "must_pass": "4/6（C2、C3 未通过）",
   "taste": "Neon 得分 43.7585%（基础工程 51.06%，专项 40.32%）。参考解得分 53.2589%（基础工程 43.72%，专项 59.00%）。",
-  "note": "Neon 交的遮光罩壁厚不足，排线又被顶盖挡住。六项检查要全部通过，任务才算完成。"
+  "note": "原判 C2、C3 未通过。复核发现 C2 报警的 14 个点都在材料内部，测量漏掉了一段。C3 的排线碰撞和三处间隙不足仍足以判定任务失败。"
  },
  "render": [
   {
-   "file": "assets/img/cases/pifinder-01-ref-vs-neon.png",
-   "caption": "左参考解、右 Gemini 4 Neon 交付，同一相机同一比例。体积差：129.2 cm³ vs 186.0 cm³（+44%），底座几乎翻倍。判决 6/6 vs 4/6。",
-   "kind": "3D 渲染"
+   "file": "assets/img/cases/pifinder-reference-assembly.webp",
+   "caption": "参考解的外壳较高，三件零件总体积为 129.2 cm³。",
+   "kind": "STEP 同比例渲染",
+   "source": "render/pifinder_models.py"
   },
   {
-   "file": "assets/img/cases/pifinder-02-wall.png",
-   "caption": "把本题判分器自己的 sample_wall_thickness（4 275 个采样点）对 Neon 交付重跑：< 1.0 mm 的只有 14 个点，全在两处，0.8845 mm，Z 17.55–20.63；图上红点就是这 14 个点。右侧列 C2 / C3 三项读数。",
-   "kind": "3D 渲染 + 判分器采样点投影"
+   "file": "assets/img/cases/pifinder-neon-assembly.webp",
+   "caption": "Neon 把顶盖做得更低，三件零件总体积为 186.0 cm³。",
+   "kind": "STEP 同比例渲染",
+   "source": "render/pifinder_models.py"
+  },
+  {
+   "file": "assets/img/cases/pifinder-reference-exploded.webp",
+   "caption": "参考解拆开后，从上到下依次是遮光罩、外壳和铝底座。",
+   "kind": "STEP 同比例渲染",
+   "source": "render/pifinder_models.py"
+  },
+  {
+   "file": "assets/img/cases/pifinder-neon-exploded.webp",
+   "caption": "Neon 的遮光罩体积为 28.8 cm³，外壳为 40.4 cm³。",
+   "kind": "STEP 同比例渲染",
+   "source": "render/pifinder_models.py"
+  },
+  {
+   "file": "assets/img/cases/pifinder-reference-base.webp",
+   "caption": "从底面看，参考解的导轨两侧各有四条散热片。",
+   "kind": "STEP 同比例渲染",
+   "source": "render/pifinder_models.py"
+  },
+  {
+   "file": "assets/img/cases/pifinder-neon-base.webp",
+   "caption": "Neon 的铝底座体积为 116.8 cm³，比参考解多 54.3 cm³。",
+   "kind": "STEP 同比例渲染",
+   "source": "render/pifinder_models.py"
+  },
+  {
+   "file": "assets/img/cases/pifinder-cable-reference.webp",
+   "caption": "参考解给排线上翻留了开口。整条路径离最近的零件还有 0.8493 mm。",
+   "kind": "STEP 局部剖切与 C3 排线中心线",
+   "source": "render/pifinder_details.py"
+  },
+  {
+   "file": "assets/img/cases/pifinder-cable-neon.webp",
+   "caption": "Neon 的排线路径穿过了 2.5 mm 厚的实心顶盖。橙线标出重叠的部分。",
+   "kind": "STEP 局部剖切与 C3 排线中心线",
+   "source": "render/pifinder_details.py"
+  },
+  {
+   "file": "assets/img/cases/pifinder-flange.webp",
+   "caption": "Neon 的遮光罩上有 14 个点触发壁厚警报。它们分布在两个螺丝孔旁，每处 7 个。",
+   "kind": "STEP 局部渲染与 C2 采样点投影",
+   "source": "render/pifinder_details.py"
+  },
+  {
+   "file": "assets/img/cases/pifinder-edge.webp",
+   "caption": "从白圈到孔壁是原判量到的 0.8845 mm。沿同一条线往回量，到外壁还有 2.4114 mm。",
+   "kind": "STEP 水平剖面与双向射线",
+   "source": "render/pifinder_details.py"
   },
   {
    "file": "assets/img/cases/thumb-pifinder-01.png",
-   "caption": "PiFinder 找星相机的遮光罩，外壁最薄处约为 0.885 mm，要求至少 1 mm。",
-   "kind": "裁切 + 排版"
+   "caption": "Neon 提交的 PiFinder 寻星相机外壳、遮光罩和铝底座。",
+   "kind": "STEP 缩略图",
+   "source": "render/c3_pifinder_split.py"
   }
  ],
  "open_questions": [
   "本次试做共调用工具 131 次，包括 110 次沙箱操作和 21 次文件读取。",
   "渲染图只画了三件机械零件。电路板厚 1.6 mm，数字取自题面。",
-  "重新测量遮光罩后，发现 14 个薄点都集中在两处螺丝孔旁，离基准面 17.55 至 20.63 mm。"
+  "原判触发壁厚警报的 14 个采样点都在两个螺丝孔旁，离基准面 17.55 至 20.63 mm。"
  ],
  "taste_evidence": {
   "neon": {
