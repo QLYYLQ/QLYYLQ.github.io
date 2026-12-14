@@ -1,26 +1,26 @@
 {
   "schema": "omnifex.v3_factory_dashboard/1",
-  "generated_at_utc": "2026-12-14T13:35:09Z",
-  "generated_at_cst": "2026-12-14 21:35:09 CST",
-  "generated_epoch": 1797255309,
+  "generated_at_utc": "2026-12-14T13:50:52Z",
+  "generated_at_cst": "2026-12-14 21:50:52 CST",
+  "generated_epoch": 1797256252,
   "kpis": {
     "released_total": 130,
     "packages_total": 168,
     "confirmed_neon_hard": 44,
     "v3_neon_hard": 22,
-    "v3_neon_pass": 62,
-    "v3_neon_tested": 84,
+    "v3_neon_pass": 63,
+    "v3_neon_tested": 85,
     "closeout_neon_hard": 5,
     "closeout_neon_tested": 13,
     "target_batch_total": 90,
-    "grader_saves_total": 91,
+    "grader_saves_total": 92,
     "v3_total": 87,
     "v3_landed": 87,
     "v3_pass9": 87,
     "v3_ds_live": 0,
     "v3_g4_done": 87,
     "v3_sealed": 49,
-    "v3_neon_done": 84,
+    "v3_neon_done": 85,
     "v3_released": 0,
     "v3_mcu_count": 17,
     "v3_mcu_pct": 19.5,
@@ -30,12 +30,12 @@
     "quota_running": 0,
     "w5_total": 7,
     "w5_sealed_or_done": 7,
-    "live_neon_count": 4,
+    "live_neon_count": 0,
     "live_neon_cap": 4,
     "stage_b_batch1_done": 5,
     "stage_b_batch1_target": 5,
     "stage_b_report_ready": true,
-    "disk_free_gib": 26.87,
+    "disk_free_gib": 26.68,
     "disk_threshold_gib": 15.0,
     "disk_status": "OK"
   },
@@ -89,52 +89,7 @@
       "sealed": 13
     }
   ],
-  "live_neon": [
-    {
-      "task_id": "joint_openseasame_curved_acoustic",
-      "run_label": "sbx1214_sonnet_tier_joint_openseasame_curved_acoustic",
-      "model": "Sonnet 5.5",
-      "calls": 0,
-      "transport_errs": 0,
-      "health": "STARTING (云端沙箱)",
-      "elapsed_min": null,
-      "last_age_min": null,
-      "last_ts": null
-    },
-    {
-      "task_id": "joint_os1_microfluidics_optics",
-      "run_label": "sbx1214_sonnet_tier_joint_os1_microfluidics_optics",
-      "model": "Sonnet 5.5",
-      "calls": 0,
-      "transport_errs": 0,
-      "health": "STARTING (云端沙箱)",
-      "elapsed_min": null,
-      "last_age_min": null,
-      "last_ts": null
-    },
-    {
-      "task_id": "mech_island_planetary_actuator",
-      "run_label": "sbx1214_sonnet_tier_mech_island_planetary_actuator",
-      "model": "Sonnet 5.5",
-      "calls": 0,
-      "transport_errs": 0,
-      "health": "STARTING (云端沙箱)",
-      "elapsed_min": null,
-      "last_age_min": null,
-      "last_ts": null
-    },
-    {
-      "task_id": "pcb_jetson_orin_poe_hs",
-      "run_label": "sbx1214_sonnet_tier_pcb_jetson_orin_poe_hs",
-      "model": "Sonnet 5.5",
-      "calls": 0,
-      "transport_errs": 0,
-      "health": "STARTING (云端沙箱)",
-      "elapsed_min": null,
-      "last_age_min": null,
-      "last_ts": null
-    }
-  ],
+  "live_neon": [],
   "live_ds_workers": [],
   "v3_tasks": [
     {
@@ -1933,9 +1888,9 @@
       "subcat": "multi_part_mechanism",
       "is_mcu": false,
       "pred_fail": 0.62,
-      "stage_key": "gate4_done",
-      "stage_label": "Gate 4 审计完成",
-      "neon_state": null,
+      "stage_key": "neon_done",
+      "stage_label": "Neon 完成 (NEON_PASS)",
+      "neon_state": "NEON_PASS",
       "landed": true,
       "preflight_label": "9/9 PASS",
       "ready": false,
@@ -3872,6 +3827,13 @@
       "before": "0/7 FAIL (geom_audit.py 硬编码 python -I 阻断合法 cad/pcb_anchors.py 同级导入；geomlib.py 误挑定位柱顶端 -0.25 mm 偏移 Neon Z -1.15 mm；未加权三角面索引把两颗 Ø0.89 mm 小销柱拉低壳壁 p05 至 0.986<1.20 mm；未公开包络 56x70x23 误拒合理外壳；fea.py 对单侧悬臂按钮铰链误固支两侧造成 160.6 N 假平衡残差；pcb_audit.py 只认 -BATT 不认 GND 导致 B.Cu 覆铜 0% 与 U4 假挂)",
       "after": "7/7 PASS (Grader Save 翻正, Taste 56.36%，超参考解 +4.28%)",
       "fix": "修通 checks/{geom_audit,geomlib,spec,fea,pcb_audit}.py 清洁室缺陷：(1) 改用 python -B（清 PYTHONPATH）支持合法同级 cad/*.py 导入，OLED 窗同时接受 J5/J5+偏移、USB-C 后开口接受 PCB 底面齐平与 -1 mm 居中、当未加权 p05 被细密销柱拉低时回退至面积加权壳壁 p05；(2) geomlib.py 在柱肩 r=hr+0.5 mm 处探测 PCB 承托台面；(3) spec.py 放宽未公开外壳包络至 68x82x28 mm；(4) fea.py 闭合框判据覆盖 18.3 mm 使单侧悬臂按钮仅固支锚定脊（equil 0.36 N / 0.623%）；(5) pcb_audit.py 同时兼容 GND 与 -BATT（B.Cu 54.5%、U4 OK）。WSL2 omnifex-judge:20261204 5 组锁定复判 ref=52.0743% 零漂移、Neon 翻正 7/7 PASS（56.3586% 超 ref +4.28%，99.8m、13/13 读图、0 违规）、fault_c2a/c5/c6 全部 6/7 精确单比特隔离，preflight_gate3 --strict-v3 9/9 PASS。"
+    },
+    {
+      "id": "#91",
+      "task_id": "mech_satnogs_worm_rotator",
+      "before": "0/6 FAIL (C0 FORBIDDEN_CALLS 误含 \"move\"/\"copy\" 把合法 build123d .move() 源码一刀切拒收；C2 仅扫描单一 Z 高度漏检光学归零挡片且 HUB_FLAG_HEIGHT_MIN=3.0 mm 误杀 2.5 mm 挡片；C3 未补偿 625-2Z 外圈倒角致轴承座肩干涉误判、静态间隙容差过严)",
+      "after": "6/6 PASS (Grader Save 翻正, Taste 53.12%，超参考解 +3.62%)",
+      "fix": "修通 checks/{spec,check}.py 清洁室缺陷：(1) C0 移除 FORBIDDEN_CALLS 中误伤 build123d `.move()` / 合法 `.copy()` 的宽泛匹配；(2) C2 补多 Z 截面光学挡片扫描并设 HUB_FLAG_HEIGHT_MIN_MM=2.0 mm；(3) C3 625-2Z 轴承落肩补偿外圈导入倒角并采用 STATIC_CLEARANCE_EPS_MM=1e-3。WSL2 omnifex-judge:20261204 4 组锁定复判 ref=49.5006% 零漂移、Neon 翻正 6/6 PASS（53.1224% 超 ref +3.62%，54.4m、9/9 读图、0 违规）、fault_c2_tooth_count 与 fault_c3_worm_interference 全部 5/6 精确单比特隔离，preflight_gate3 --strict-v3 9/9 PASS。"
     },
     {
       "id": "#92",
