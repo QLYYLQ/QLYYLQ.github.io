@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Omnifex 全产线架构可视化说明 — 造题、门禁、视觉定档、Taste 3.5 与三端发布</title>
-<meta name="description" content="Omnifex 硬件工程评测基准端到端产线可视化说明：从开源硬件矿源采集、四赛道 V3 造题、三重质量门禁、锁定镜像判卷、双锁视觉定档与 Grader Save 去伪，到 Taste 3.5 无上限 RSI 评分体系与三端发布拓扑。">
+<title>Omnifex 产线说明：造题、门禁、定档、Taste 3.5 与发布</title>
+<meta name="description" content="Omnifex 硬件工程评测基准造题与评测产线说明：从开源仓筛题、四赛道建包、三轮质量检查、锁定镜像判卷、真实模型试跑定档与 Grader Save，到 Taste 3.5 评分与三端发布。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-8h8' stroke='%23e0894c' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='26' cy='14' r='3' fill='%2363b597'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,7 +39,6 @@
   --sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
   --serif: "Noto Serif SC", "Songti SC", Georgia, serif;
   --shadow: 0 2px 12px rgba(18, 36, 27, 0.055);
-  --shadow-lg: 0 8px 28px rgba(18, 36, 27, 0.08);
   --radius: 14px;
 }
 [data-theme="dark"] {
@@ -53,22 +52,21 @@
   --muted: #93a89d;
   --accent: #4ec493;
   --accent-deep: #72d6ab;
-  --accent-soft: rgba(78, 196, 147, 0.14);
+  --accent-soft: #163026;
   --copper: #ee9454;
-  --copper-soft: rgba(238, 148, 84, 0.14);
+  --copper-soft: #312116;
   --blue: #6aa9ee;
-  --blue-soft: rgba(106, 169, 238, 0.14);
+  --blue-soft: #172738;
   --purple: #b594f6;
-  --purple-soft: rgba(181, 148, 246, 0.15);
+  --purple-soft: #261d38;
   --red: #f07b72;
-  --red-soft: rgba(240, 123, 114, 0.15);
+  --red-soft: #351b1a;
   --amber: #e6b355;
-  --amber-soft: rgba(230, 179, 85, 0.14);
+  --amber-soft: #312714;
   --board: #090e0c;
   --board-line: #1d2e26;
   --board-text: #dce8e2;
   --shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
-  --shadow-lg: 0 10px 32px rgba(0, 0, 0, 0.42);
 }
 
 * { box-sizing: border-box; }
@@ -79,7 +77,7 @@ body {
   color: var(--text);
   font-family: var(--sans);
   font-size: 14.5px;
-  line-height: 1.65;
+  line-height: 1.68;
   -webkit-font-smoothing: antialiased;
 }
 a { color: var(--accent); text-decoration: none; }
@@ -199,8 +197,8 @@ code {
 h1 {
   margin: 6px 0 10px;
   font-family: var(--serif);
-  font-size: clamp(1.65rem, 2.8vw, 2.35rem);
-  line-height: 1.24;
+  font-size: clamp(1.65rem, 2.8vw, 2.3rem);
+  line-height: 1.25;
   letter-spacing: 0.01em;
 }
 .lead {
@@ -268,7 +266,7 @@ h1 {
 .kpi .k-sub {
   font-size: 11.5px;
   color: var(--muted);
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .quick-links {
@@ -329,13 +327,13 @@ h2 {
   margin: 0;
   font-family: var(--serif);
   font-size: 1.42rem;
-  line-height: 1.3;
+  line-height: 1.32;
 }
 .sec-desc {
   margin: 0;
   color: var(--muted);
   font-size: 0.92rem;
-  max-width: 76ch;
+  max-width: 78ch;
 }
 
 /* SVG Stage container */
@@ -345,10 +343,6 @@ h2 {
   border-radius: 12px;
   padding: 16px;
   overflow-x: auto;
-}
-.diagram-box.dark-board {
-  background: var(--board);
-  border-color: var(--board-line);
 }
 .diagram-box svg {
   display: block;
@@ -471,19 +465,19 @@ h2 {
   margin: 0;
   padding-left: 16px;
   display: grid;
-  gap: 4px;
+  gap: 5px;
   font-size: 13px;
 }
 .sd-foot {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 8px 20px;
   padding-top: 10px;
   border-top: 1px dashed var(--border);
   font-size: 12.8px;
   color: var(--muted);
 }
-.sd-foot strong { color: var(--text); }
+.sd-foot b { color: var(--text); font-weight: 600; }
 
 /* All-stages grid when expanded */
 .all-stages-grid {
@@ -507,8 +501,8 @@ h2 {
   gap: 8px;
 }
 .mini-stage h4 { margin: 0; font-size: 14.5px; }
-.mini-stage ul { margin: 0; padding-left: 16px; font-size: 12.8px; color: var(--muted); display: grid; gap: 3px; }
-.mini-stage ul strong { color: var(--text); }
+.mini-stage p { margin: 0; font-size: 13px; color: var(--muted); }
+.mini-stage .meta-line { font-family: var(--mono); font-size: 11.5px; color: var(--text); }
 
 /* Grids & Cards */
 .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
@@ -535,8 +529,8 @@ h2 {
 .tc-bar-meta { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
 .bar-bg { height: 7px; border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--border); overflow: hidden; }
 .bar-fill { height: 100%; border-radius: 999px; }
-.tc-list { margin: 0; padding-left: 16px; font-size: 12.8px; color: var(--muted); display: grid; gap: 4px; }
-.tc-list strong { color: var(--text); }
+.tc-prose { margin: 0; font-size: 12.9px; color: var(--muted); display: grid; gap: 7px; }
+.tc-prose p { margin: 0; }
 
 .policy-strip {
   display: grid;
@@ -547,17 +541,18 @@ h2 {
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 12px 14px;
+  padding: 13px 15px;
   font-size: 13px;
+  color: var(--muted);
 }
-.policy-item strong { display: block; margin-bottom: 4px; font-size: 13.5px; }
+.policy-item h4 { margin: 0 0 5px; font-size: 13.5px; color: var(--text); }
 
-/* Gate cards & tables */
+/* Gate columns */
 .gate-col {
   background: var(--surface-tint);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 16px 18px;
+  padding: 17px 18px;
   display: grid;
   gap: 12px;
   align-content: start;
@@ -570,22 +565,37 @@ h2 {
   align-items: center;
   gap: 8px;
 }
-.check-list {
+.gate-intro {
+  margin: 0;
+  font-size: 12.8px;
+  color: var(--muted);
+}
+.gate-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   gap: 8px;
 }
-.check-list li {
+.gate-list li {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 8px 10px;
+  padding: 9px 11px;
   font-size: 12.8px;
+  color: var(--muted);
+  line-height: 1.58;
+}
+.gate-list li .item-title {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.gate-list.with-code li {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 8px;
+  gap: 9px;
   align-items: start;
 }
 .chk-id {
@@ -594,12 +604,11 @@ h2 {
   font-weight: 700;
   padding: 2px 6px;
   border-radius: 5px;
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--blue-soft);
+  color: var(--blue);
   white-space: nowrap;
+  margin-top: 1px;
 }
-.chk-id.copper { background: var(--copper-soft); color: var(--copper); }
-.chk-id.blue { background: var(--blue-soft); color: var(--blue); }
 
 .table-wrap {
   overflow-x: auto;
@@ -634,9 +643,9 @@ tr:last-child td { border-bottom: 0; }
   border: 1px solid var(--border);
   border-left: 3.5px solid var(--purple);
   border-radius: 10px;
-  padding: 13px 15px;
+  padding: 14px 16px;
   display: grid;
-  gap: 7px;
+  gap: 8px;
   align-content: start;
 }
 .save-top {
@@ -654,8 +663,7 @@ tr:last-child td { border-bottom: 0; }
   font-family: var(--mono);
   font-size: 11.5px;
 }
-.save-body { font-size: 12.8px; color: var(--muted); margin: 0; }
-.save-body strong { color: var(--text); }
+.save-body { font-size: 12.9px; color: var(--muted); margin: 0; line-height: 1.62; }
 
 /* Formula box */
 .formula-box {
@@ -688,7 +696,7 @@ tr:last-child td { border-bottom: 0; }
   align-content: start;
 }
 .pool-card h4 { margin: 0; font-size: 13.5px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-.pool-card p { margin: 0; font-size: 12.5px; color: var(--muted); }
+.pool-card p { margin: 0; font-size: 12.6px; color: var(--muted); }
 
 /* Roadmap cards */
 .road-card {
@@ -698,15 +706,14 @@ tr:last-child td { border-bottom: 0; }
   border-radius: 11px;
   padding: 15px 17px;
   display: grid;
-  gap: 7px;
+  gap: 8px;
   align-content: start;
 }
 .road-card.p0 { border-left-color: var(--copper); }
 .road-card.p1 { border-left-color: var(--blue); }
 .road-card h3 { margin: 0; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .road-card p, .road-card ul { margin: 0; font-size: 13px; color: var(--muted); }
-.road-card ul { padding-left: 16px; display: grid; gap: 4px; }
-.road-card strong { color: var(--text); }
+.road-card ul { padding-left: 16px; display: grid; gap: 5px; }
 
 /* Footer */
 .page-foot {
@@ -750,7 +757,7 @@ tr:last-child td { border-bottom: 0; }
 </head>
 <body>
 
-<nav class="sticky-nav" aria-label="章节导航">
+<nav class="sticky-nav" aria-label="页面导航">
   <div class="sticky-inner">
     <div class="crumb">
       <a href="../../">QLYYLQ</a><span>/</span>
@@ -758,13 +765,13 @@ tr:last-child td { border-bottom: 0; }
       <strong>pipeline-architecture</strong>
     </div>
     <div class="nav-links" id="nav-links">
-      <a href="#sec-overview">01 八阶段总图</a>
-      <a href="#sec-tracks">02 四赛道布局</a>
-      <a href="#sec-gates">03 三重门禁</a>
-      <a href="#sec-tiering">04 视觉定档与去伪</a>
+      <a href="#sec-overview">01 八步总图</a>
+      <a href="#sec-tracks">02 四条赛道</a>
+      <a href="#sec-gates">03 三轮检查</a>
+      <a href="#sec-tiering">04 试跑与定档</a>
       <a href="#sec-taste">05 Taste 3.5 + RSI</a>
-      <a href="#sec-infra">06 算力与发布拓扑</a>
-      <a href="#sec-roadmap">07 演进排期</a>
+      <a href="#sec-infra">06 机器与发布</a>
+      <a href="#sec-roadmap">07 后续排期</a>
     </div>
     <button class="theme-btn" id="theme-toggle" type="button" aria-label="切换明暗主题">暗色模式</button>
   </div>
@@ -776,57 +783,57 @@ tr:last-child td { border-bottom: 0; }
   <header class="hero">
     <div class="hero-top">
       <div>
-        <div class="eyebrow">OMNIFEX BENCHMARK FACTORY · V3 PIPELINE ARCHITECTURE · SNAPSHOT 2026-12-14</div>
-        <h1>Omnifex 端到端造题、门禁、定档与发布产线说明</h1>
-        <p class="lead">一图看懂 Omnifex 如何把真实开源硬件项目加工为<strong>防泄密、原生重导出、物理闭环、不可刷分</strong>的自动化评测基准。全流程覆盖 8 个工程阶段、3 层独立质量闸门、双锁视觉前沿试做与 92 例 Grader Save 去伪闭环、Taste 3.5 + 无上限 RSI 双轨评分，以及三端权威发布。</p>
+        <div class="eyebrow">OMNIFEX BENCHMARK FACTORY · V3 PIPELINE · 2026-12-14</div>
+        <h1>Omnifex 造题与评测产线说明</h1>
+        <p class="lead">从开源硬件仓库挑项目、写原生文件判分器、过三轮检查，再到带桌面沙箱里让模型真跑一轮定档，最后同步发到 Hugging Face、协作仓和文档站。下面按 8 个步骤写清楚每个环节做什么、用哪些脚本，以及过去踩过的坑怎么拦住。</p>
       </div>
       <div class="hero-badges">
-        <span class="pill green">基线日期 2026-12-14</span>
-        <span class="pill copper">V3 工厂规格 GATE4_SPEC_V3</span>
+        <span class="pill green">数据口径 2026-12-14</span>
+        <span class="pill copper">V3 规格 GATE4_SPEC_V3</span>
         <span class="pill purple">零 LLM 判分 · 原生重导出</span>
       </div>
     </div>
 
     <div class="kpi-strip">
       <div class="kpi">
-        <div class="k-lbl">已正式入库发布</div>
+        <div class="k-lbl">已发布正式题</div>
         <div class="k-val green num">130 题</div>
-        <div class="k-sub">RELEASED 130/130 ok · 0 drifted · HF 双分支 0 泄密</div>
+        <div class="k-sub">RELEASED 130/130 ok，0 漂移，HF 双分支 0 泄密</div>
       </div>
       <div class="kpi">
-        <div class="k-lbl">V3 新批次扩产</div>
+        <div class="k-lbl">V3 新批次进度</div>
         <div class="k-val copper num">87 / 90</div>
-        <div class="k-sub">Wave 6–10 已落地 87 · 9/9 预检 87 · 封板 49</div>
+        <div class="k-sub">Wave 6 到 10 已落地 87，过预检 87，封板 49</div>
       </div>
       <div class="kpi">
-        <div class="k-lbl">锁定镜像判卷池</div>
+        <div class="k-lbl">锁定容器判分包</div>
         <div class="k-val blue num">168 包</div>
-        <div class="k-sub"><code>omnifex-judge:20261204</code> 无网 2× 零漂移</div>
+        <div class="k-sub"><code>omnifex-judge:20261204</code> 无网连跑 2 次分差为 0</div>
       </div>
       <div class="kpi">
         <div class="k-lbl">确认 Neon-Hard</div>
         <div class="k-val purple num">44 题</div>
-        <div class="k-sub">V3 85 测出 22 Hard · Sonnet 复筛 67/67 (58 mid)</div>
+        <div class="k-sub">V3 已测 85 题出 22 Hard，Sonnet 复筛 67/67</div>
       </div>
       <div class="kpi">
-        <div class="k-lbl">必核去伪 Grader Saves</div>
+        <div class="k-lbl">试跑反查修判分器</div>
         <div class="k-val copper num">92 例</div>
-        <div class="k-sub">真实视觉试做反哺修尺子，拒绝假挂污染定档</div>
+        <div class="k-sub">Grader Saves 累计 92 例，先修尺子再定档</div>
       </div>
       <div class="kpi">
-        <div class="k-lbl">Taste 3.5 + 无上限 RSI</div>
+        <div class="k-lbl">Taste 3.5 参考解均分</div>
         <div class="k-val green num">54.85%</div>
-        <div class="k-sub">130 题 Ref 均分 (V3 53.7%) · 0 题 ≥80% · 100% RSI</div>
+        <div class="k-sub">130 题均分（V3 87 题 53.7%），0 题 ≥80%，全带 RSI</div>
       </div>
     </div>
 
     <div class="quick-links">
-      <a href="../v3-factory-20261210/">实时大盘：V3 造题工厂 →</a>
-      <a href="../taste-3-0-progress-20261210/">工程看板：Taste 3.5 &amp; RSI →</a>
-      <a href="../showcase/">展示站：四案例深度剖面 →</a>
-      <a href="../glider-routing/">交互板图：Glider 布线对照 →</a>
-      <a href="../taskcards/">题卡库：全量题面评审 →</a>
-      <a href="../neon-audit-20261208/">历史复盘：Q1–Q8 决案 →</a>
+      <a href="../v3-factory-20261210/">实时大盘：V3 造题工厂</a>
+      <a href="../taste-3-0-progress-20261210/">Taste 3.5 与 RSI 看板</a>
+      <a href="../showcase/">四案例展示站</a>
+      <a href="../glider-routing/">Glider 交互板图</a>
+      <a href="../taskcards/">已发布题卡库</a>
+      <a href="../neon-audit-20261208/">12-08 复盘与 Q1–Q8 记录</a>
     </div>
   </header>
 
@@ -835,22 +842,34 @@ tr:last-child td { border-bottom: 0; }
     <div class="sec-head">
       <div class="sec-title-wrap">
         <span class="sec-no">01 · END-TO-END WORKFLOW</span>
-        <h2>端到端 8 阶段流水线与三条反馈闭环</h2>
-        <p class="sec-desc">从上游开源硬件仓到最终三端交付，每道题按「选矿 → 蓝图 → 构建与矩阵 → 自动预检与红队 → 锁定判卷 → 视觉压测与去伪 → 分层定档与品味二修 → 入库发布」串行推进，并通过三条闭环持续修正判分器与品味前沿。</p>
+        <h2>8 个环节怎么接起来，错在哪就打回哪</h2>
+        <p class="sec-desc">一道题按顺序走完 8 步：前 4 步离线建包、补矩阵并过脚本预检和红队复核，后 4 步进锁定容器判卷、让真实模型试跑定档再发出去。图里三条虚线是返工回路，哪一步查出问题就退回去修。</p>
       </div>
       <div class="seg-btns" role="tablist" aria-label="阶段详情视图模式">
-        <button type="button" class="active" id="btn-mode-single" aria-selected="true">单阶段交互精读</button>
-        <button type="button" id="btn-mode-all" aria-selected="false">8 阶段全景展开</button>
+        <button type="button" class="active" id="btn-mode-single" aria-selected="true">单步查看</button>
+        <button type="button" id="btn-mode-all" aria-selected="false">8 步全部展开</button>
       </div>
     </div>
 
     <div class="diagram-box">
       <div class="diagram-hint">
-        <span>提示：<strong>点击下方流程图中的任意阶段（S0–S7）</strong>，立即切换对应阶段的输入/工具/门禁/产出明细。</span>
-        <span class="mono" style="font-size:11.5px">实线 = 主流水线推进 · 虚线 = 三条核心反馈回环</span>
+        <span>点图里任意一个方块（S0 到 S7），下面会切出这一步的输入、脚本、过关条件和产出。</span>
+        <span class="mono" style="font-size:11.5px">实线：主流程推进 · 虚线：三条返工回路</span>
       </div>
 
-      <svg viewBox="0 0 1160 452" role="img" aria-label="Omnifex 端到端 8 阶段产线架构流程图" xmlns="http://www.w3.org/2000/svg">
+      <!-- Geometry carefully spaced:
+           y=6..28   : Loop 1 label (completely clear of line at y=38)
+           y=38      : Loop 1 dashed wire (S3 -> S2)
+           y=54..204 : PHASE I lane box (S0..S3 cards at y=92..184)
+           y=208..226: Bridge label (completely clear of bridge wire at y=234)
+           y=234     : Bridge wire (S3 -> S4)
+           y=258..408: PHASE II lane box (S4..S7 cards at y=296..388)
+           y=428     : Loop 2 dashed wire (S5 -> S4, x=438 -> x=176)
+           y=434..456: Loop 2 label (6px below Loop 2 wire, 18px above Loop 3 wire)
+           y=474     : Loop 3 dashed wire (S6 -> S4, x=724 -> x=124, zero crossings with Loop 2)
+           y=480..502: Loop 3 label (6px below Loop 3 wire)
+      -->
+      <svg viewBox="0 0 1160 512" role="img" aria-label="Omnifex 8 步产线流程图与三条返工回路" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <marker id="arr-main" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
             <path d="M0,1 L9,5 L0,9 z" fill="var(--accent)"/>
@@ -867,145 +886,137 @@ tr:last-child td { border-bottom: 0; }
         </defs>
 
         <!-- Background lane bands -->
-        <rect x="12" y="18" width="1136" height="148" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-dasharray="4 4"/>
-        <text x="28" y="38" fill="var(--muted)" font-family="var(--mono)" font-size="11" font-weight="700" letter-spacing="0.8">PHASE I · 造题构建与离线门禁（S0 → S3）</text>
+        <rect x="12" y="54" width="1136" height="150" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-dasharray="4 4"/>
+        <text x="28" y="75" fill="var(--muted)" font-family="var(--mono)" font-size="11" font-weight="700" letter-spacing="0.6">PHASE I · 挑项目、造题包与离线检查（S0 → S3）</text>
 
-        <rect x="12" y="224" width="1136" height="156" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-dasharray="4 4"/>
-        <text x="28" y="244" fill="var(--muted)" font-family="var(--mono)" font-size="11" font-weight="700" letter-spacing="0.8">PHASE II · 锁定判卷、真模型压测定档与三端发布（S4 → S7）</text>
+        <rect x="12" y="258" width="1136" height="150" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-dasharray="4 4"/>
+        <text x="176" y="279" fill="var(--muted)" font-family="var(--mono)" font-size="11" font-weight="700" letter-spacing="0.6">PHASE II · 锁定判卷、真实试跑定档与发布（S4 → S7）</text>
 
-        <!-- Feedback Loop 1: S3 -> S2 (Preflight/Gate4 rework) -->
-        <path d="M 1002 56 L 1002 18 L 716 18 L 716 54" fill="none" stroke="var(--red)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arr-loop-red)"/>
-        <rect x="768" y="6" width="182" height="24" rx="12" fill="var(--red-soft)" stroke="var(--red)" stroke-width="1"/>
-        <text x="859" y="22" text-anchor="middle" fill="var(--red)" font-family="var(--sans)" font-size="11" font-weight="700">回环① 拦截 ~210 类 P0 返修</text>
+        <!-- Feedback Loop 1: S3 -> S2 (label sits cleanly ABOVE the wire at y=6..28; wire at y=38) -->
+        <rect x="760" y="6" width="214" height="22" rx="11" fill="var(--red-soft)" stroke="var(--red)" stroke-width="1"/>
+        <text x="867" y="21" text-anchor="middle" fill="var(--red)" font-family="var(--sans)" font-size="11" font-weight="700">回路① 预检或红队没过，打回返修</text>
+        <path d="M 1010 92 L 1010 38 L 724 38 L 724 88" fill="none" stroke="var(--red)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arr-loop-red)"/>
 
         <!-- Main Row 1 Connectors: S0 -> S1 -> S2 -> S3 -->
-        <line x1="274" y1="102" x2="310" y2="102" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arr-main)"/>
-        <line x1="560" y1="102" x2="596" y2="102" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arr-main)"/>
-        <line x1="846" y1="102" x2="882" y2="102" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arr-main)"/>
+        <line x1="274" y1="138" x2="310" y2="138" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arr-main)"/>
+        <line x1="560" y1="138" x2="596" y2="138" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arr-main)"/>
+        <line x1="846" y1="138" x2="882" y2="138" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arr-main)"/>
 
-        <!-- Bridge S3 -> S4 (S-curve routing between rows) -->
-        <path d="M 1006 148 L 1006 192 L 152 192 L 152 258" fill="none" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arr-main)"/>
-        <rect x="470" y="180" width="228" height="24" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/>
-        <text x="584" y="196" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-size="11" font-weight="700">9/9 PREFLIGHT + GATE 4 PASS</text>
+        <!-- Bridge S3 -> S4: label cleanly ABOVE wire (y=207..227), wire at y=236 -->
+        <rect x="466" y="207" width="236" height="22" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/>
+        <text x="584" y="222" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-size="10.8" font-weight="700">9/9 PREFLIGHT + GATE 4 PASS</text>
+        <path d="M 1010 184 L 1010 236 L 152 236 L 152 292" fill="none" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arr-main)"/>
 
         <!-- Main Row 2 Connectors: S4 -> S5 -> S6 -> S7 -->
-        <line x1="274" y1="308" x2="310" y2="308" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arr-main)"/>
-        <line x1="560" y1="308" x2="596" y2="308" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arr-main)"/>
-        <line x1="846" y1="308" x2="882" y2="308" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arr-main)"/>
+        <line x1="274" y1="342" x2="310" y2="342" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arr-main)"/>
+        <line x1="560" y1="342" x2="596" y2="342" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arr-main)"/>
+        <line x1="846" y1="342" x2="882" y2="342" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arr-main)"/>
 
-        <!-- Feedback Loop 2: S5 -> S4 (Grader Saves) -->
-        <path d="M 436 354 L 436 402 L 152 402 L 152 356" fill="none" stroke="var(--purple)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr-loop-purple)"/>
-        <rect x="190" y="390" width="216" height="24" rx="12" fill="var(--purple-soft)" stroke="var(--purple)" stroke-width="1"/>
-        <text x="298" y="406" text-anchor="middle" fill="var(--purple)" font-family="var(--sans)" font-size="11" font-weight="700">回环② Grader Save 去伪重判 (92 例)</text>
+        <!-- Feedback Loop 2: S5 -> S4 (wire at y=428, label cleanly BELOW wire at y=436..458) -->
+        <path d="M 438 388 L 438 428 L 176 428 L 176 392" fill="none" stroke="var(--purple)" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr-loop-purple)"/>
+        <rect x="192" y="436" width="230" height="22" rx="11" fill="var(--purple-soft)" stroke="var(--purple)" stroke-width="1"/>
+        <text x="307" y="451" text-anchor="middle" fill="var(--purple)" font-family="var(--sans)" font-size="11" font-weight="700">回路② 查出判分器错，修后重判 (92 例)</text>
 
-        <!-- Feedback Loop 3: S6 -> S4 (Stage B Taste Refinement) -->
-        <path d="M 722 354 L 722 432 L 118 432 L 118 356" fill="none" stroke="var(--copper)" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr-loop-copper)"/>
-        <rect x="448" y="420" width="270" height="24" rx="12" fill="var(--copper-soft)" stroke="var(--copper)" stroke-width="1"/>
-        <text x="583" y="436" text-anchor="middle" fill="var(--copper)" font-family="var(--sans)" font-size="11" font-weight="700">回环③ Stage B 品味二次打磨（免重跑模型）</text>
+        <!-- Feedback Loop 3: S6 -> S4 (wire at y=474, x=724 -> x=124, label cleanly BELOW wire at y=482..504) -->
+        <path d="M 724 388 L 724 474 L 124 474 L 124 392" fill="none" stroke="var(--copper)" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr-loop-copper)"/>
+        <rect x="434" y="482" width="276" height="22" rx="11" fill="var(--copper-soft)" stroke="var(--copper)" stroke-width="1"/>
+        <text x="572" y="497" text-anchor="middle" fill="var(--copper)" font-family="var(--sans)" font-size="11" font-weight="700">回路③ Stage B 调整品味曲线（免重跑模型）</text>
 
-        <!-- ROW 1 NODES: S0, S1, S2, S3 -->
-        <!-- S0 -->
-        <g class="svg-node is-active" data-stage="s0" tabindex="0" role="button" aria-label="Stage 0 矿源采集与去重">
-          <rect class="node-bg" x="30" y="56" width="244" height="92" rx="10" fill="var(--surface-tint)" stroke="var(--accent)" stroke-width="1.8"/>
-          <rect x="30" y="56" width="244" height="24" rx="10" fill="var(--accent-soft)"/>
-          <rect x="30" y="70" width="244" height="10" fill="var(--accent-soft)"/>
-          <text x="42" y="72" fill="var(--accent)" font-family="var(--mono)" font-size="11" font-weight="700">STAGE 0 · MINING &amp; DEDUP</text>
-          <text x="42" y="100" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">开源矿源采集与去重</text>
-          <text x="42" y="120" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">1,649 验过仓 + 257 三栖新矿</text>
-          <text x="42" y="138" fill="var(--accent)" font-family="var(--mono)" font-size="10.8">同族标记 family · MCU ≤ 50%</text>
+        <!-- ROW 1 NODES: S0, S1, S2, S3 (y=92..184) -->
+        <g class="svg-node is-active" data-stage="s0" tabindex="0" role="button" aria-label="S0 矿源采集与去重">
+          <rect class="node-bg" x="30" y="92" width="244" height="92" rx="10" fill="var(--surface-tint)" stroke="var(--accent)" stroke-width="1.8"/>
+          <rect x="30" y="92" width="244" height="24" rx="10" fill="var(--accent-soft)"/>
+          <rect x="30" y="106" width="244" height="10" fill="var(--accent-soft)"/>
+          <text x="42" y="108" fill="var(--accent)" font-family="var(--mono)" font-size="11" font-weight="700">S0 · MINING &amp; DEDUP</text>
+          <text x="42" y="136" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">筛开源仓与去重</text>
+          <text x="42" y="156" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">1,649 验过仓 + 257 三栖新矿</text>
+          <text x="42" y="174" fill="var(--accent)" font-family="var(--mono)" font-size="10.8">记 family · MCU ≤ 50%</text>
         </g>
 
-        <!-- S1 -->
-        <g class="svg-node" data-stage="s1" tabindex="0" role="button" aria-label="Stage 1 蓝图规划与 Gate 0 冒烟">
-          <rect class="node-bg" x="316" y="56" width="244" height="92" rx="10" fill="var(--surface-tint)" stroke="var(--blue)" stroke-width="1.8"/>
-          <rect x="316" y="56" width="244" height="24" rx="10" fill="var(--blue-soft)"/>
-          <rect x="316" y="70" width="244" height="10" fill="var(--blue-soft)"/>
-          <text x="328" y="72" fill="var(--blue)" font-family="var(--mono)" font-size="11" font-weight="700">STAGE 1 · BLUEPRINT &amp; G0</text>
-          <text x="328" y="100" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">四赛道蓝图与 Gate 0 冒烟</text>
-          <text x="328" y="120" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">网表 / ELF 编译 / 一手 PDF 预验</text>
-          <text x="328" y="138" fill="var(--blue)" font-family="var(--mono)" font-size="10.8">Wave 6–10 共 90 份结构化蓝图</text>
+        <g class="svg-node" data-stage="s1" tabindex="0" role="button" aria-label="S1 写蓝图与 Gate 0 冒烟">
+          <rect class="node-bg" x="316" y="92" width="244" height="92" rx="10" fill="var(--surface-tint)" stroke="var(--blue)" stroke-width="1.8"/>
+          <rect x="316" y="92" width="244" height="24" rx="10" fill="var(--blue-soft)"/>
+          <rect x="316" y="106" width="244" height="10" fill="var(--blue-soft)"/>
+          <text x="328" y="108" fill="var(--blue)" font-family="var(--mono)" font-size="11" font-weight="700">S1 · BLUEPRINT &amp; G0</text>
+          <text x="328" y="136" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">定蓝图与 Gate 0 冒烟</text>
+          <text x="328" y="156" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">试导网表 / 试编 ELF / 收 PDF</text>
+          <text x="328" y="174" fill="var(--blue)" font-family="var(--mono)" font-size="10.8">Wave 6–10 共 90 份蓝图</text>
         </g>
 
-        <!-- S2 -->
-        <g class="svg-node" data-stage="s2" tabindex="0" role="button" aria-label="Stage 2 并发造题与矩阵校准">
-          <rect class="node-bg" x="602" y="56" width="244" height="92" rx="10" fill="var(--surface-tint)" stroke="var(--copper)" stroke-width="1.8"/>
-          <rect x="602" y="56" width="244" height="24" rx="10" fill="var(--copper-soft)"/>
-          <rect x="602" y="70" width="244" height="10" fill="var(--copper-soft)"/>
-          <text x="614" y="72" fill="var(--copper)" font-family="var(--mono)" font-size="11" font-weight="700">STAGE 2 · G2–3 BUILD &amp; STAGE A</text>
-          <text x="614" y="100" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">多路造题、12+ 矩阵与 Stage A</text>
-          <text x="614" y="120" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">原生判分器 + 5–7 Special + RSI</text>
-          <text x="614" y="138" fill="var(--copper)" font-family="var(--mono)" font-size="10.8">2× 确定性 Δ=0 · V3 已落地 87 题</text>
+        <g class="svg-node" data-stage="s2" tabindex="0" role="button" aria-label="S2 建题包、写矩阵与 Stage A 品味">
+          <rect class="node-bg" x="602" y="92" width="244" height="92" rx="10" fill="var(--surface-tint)" stroke="var(--copper)" stroke-width="1.8"/>
+          <rect x="602" y="92" width="244" height="24" rx="10" fill="var(--copper-soft)"/>
+          <rect x="602" y="106" width="244" height="10" fill="var(--copper-soft)"/>
+          <text x="614" y="108" fill="var(--copper)" font-family="var(--mono)" font-size="11" font-weight="700">S2 · BUILD &amp; STAGE A</text>
+          <text x="614" y="136" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">造题包、12+ 矩阵与 Stage A</text>
+          <text x="614" y="156" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">原生判分器 + 5–7 项特设品味</text>
+          <text x="614" y="174" fill="var(--copper)" font-family="var(--mono)" font-size="10.8">连跑 2 次 Δ=0 · V3 落地 87 题</text>
         </g>
 
-        <!-- S3 -->
-        <g class="svg-node" data-stage="s3" tabindex="0" role="button" aria-label="Stage 3 九项自动预检与 Gate 4 红队">
-          <rect class="node-bg" x="888" y="56" width="244" height="92" rx="10" fill="var(--surface-tint)" stroke="var(--red)" stroke-width="1.8"/>
-          <rect x="888" y="56" width="244" height="24" rx="10" fill="var(--red-soft)"/>
-          <rect x="888" y="70" width="244" height="10" fill="var(--red-soft)"/>
-          <text x="900" y="72" fill="var(--red)" font-family="var(--mono)" font-size="11" font-weight="700">STAGE 3 · PREFLIGHT &amp; GATE 4</text>
-          <text x="900" y="100" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">9 项自动预检 + 独立红队</text>
-          <text x="900" y="120" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">防泄密 / 阈值锚点 / 独立替代解</text>
-          <text x="900" y="138" fill="var(--red)" font-family="var(--mono)" font-size="10.8">87/87 过 9/9 · 180 份红队审计</text>
+        <g class="svg-node" data-stage="s3" tabindex="0" role="button" aria-label="S3 脚本预检与 Gate 4 红队">
+          <rect class="node-bg" x="888" y="92" width="244" height="92" rx="10" fill="var(--surface-tint)" stroke="var(--red)" stroke-width="1.8"/>
+          <rect x="888" y="92" width="244" height="24" rx="10" fill="var(--red-soft)"/>
+          <rect x="888" y="106" width="244" height="10" fill="var(--red-soft)"/>
+          <text x="900" y="108" fill="var(--red)" font-family="var(--mono)" font-size="11" font-weight="700">S3 · PREFLIGHT &amp; GATE 4</text>
+          <text x="900" y="136" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">9 项脚本预检 + 换人红队</text>
+          <text x="900" y="156" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">扫泄密 / 核阈值 / 写替代解</text>
+          <text x="900" y="174" fill="var(--red)" font-family="var(--mono)" font-size="10.8">87/87 过预检 · 180 份红队记录</text>
         </g>
 
-        <!-- ROW 2 NODES: S4, S5, S6, S7 -->
-        <!-- S4 -->
-        <g class="svg-node" data-stage="s4" tabindex="0" role="button" aria-label="Stage 4 锁定镜像判卷固化">
-          <rect class="node-bg" x="30" y="262" width="244" height="92" rx="10" fill="var(--surface-tint)" stroke="var(--blue)" stroke-width="1.8"/>
-          <rect x="30" y="262" width="244" height="24" rx="10" fill="var(--blue-soft)"/>
-          <rect x="30" y="276" width="244" height="10" fill="var(--blue-soft)"/>
-          <text x="42" y="278" fill="var(--blue)" font-family="var(--mono)" font-size="11" font-weight="700">STAGE 4 · GATE 5 SEALED JUDGE</text>
-          <text x="42" y="306" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">锁定镜像判卷固化</text>
-          <text x="42" y="326" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">无网 Docker 2× 复现 + refcache</text>
-          <text x="42" y="344" fill="var(--blue)" font-family="var(--mono)" font-size="10.8">packages.json 168 包 · 0 漂移</text>
+        <!-- ROW 2 NODES: S4, S5, S6, S7 (y=296..388) -->
+        <g class="svg-node" data-stage="s4" tabindex="0" role="button" aria-label="S4 锁定容器复现">
+          <rect class="node-bg" x="30" y="296" width="244" height="92" rx="10" fill="var(--surface-tint)" stroke="var(--blue)" stroke-width="1.8"/>
+          <rect x="30" y="296" width="244" height="24" rx="10" fill="var(--blue-soft)"/>
+          <rect x="30" y="310" width="244" height="10" fill="var(--blue-soft)"/>
+          <text x="42" y="312" fill="var(--blue)" font-family="var(--mono)" font-size="11" font-weight="700">S4 · GATE 5 SEALED JUDGE</text>
+          <text x="42" y="340" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">锁定镜像复现判卷</text>
+          <text x="42" y="360" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">无网 Docker 连跑 2 次 + refcache</text>
+          <text x="42" y="378" fill="var(--blue)" font-family="var(--mono)" font-size="10.8">packages.json 168 包 · 0 漂移</text>
         </g>
 
-        <!-- S5 -->
-        <g class="svg-node" data-stage="s5" tabindex="0" role="button" aria-label="Stage 5 视觉前沿压测与 Grader Save 去伪">
-          <rect class="node-bg" x="316" y="262" width="244" height="92" rx="10" fill="var(--surface-tint)" stroke="var(--purple)" stroke-width="1.8"/>
-          <rect x="316" y="262" width="244" height="24" rx="10" fill="var(--purple-soft)"/>
-          <rect x="316" y="276" width="244" height="10" fill="var(--purple-soft)"/>
-          <text x="328" y="278" fill="var(--purple)" font-family="var(--mono)" font-size="11" font-weight="700">STAGE 5 · VISUAL NEON &amp; SAVE</text>
-          <text x="328" y="306" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">睁眼 Neon 压测与必核去伪</text>
-          <text x="328" y="326" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">双锁视觉隔离 · FAIL 逐条验真</text>
-          <text x="328" y="344" fill="var(--purple)" font-family="var(--mono)" font-size="10.8">累计 44 Neon-Hard · 92 例 Save</text>
+        <g class="svg-node" data-stage="s5" tabindex="0" role="button" aria-label="S5 视觉 Neon 试跑与查假挂">
+          <rect class="node-bg" x="316" y="296" width="244" height="92" rx="10" fill="var(--surface-tint)" stroke="var(--purple)" stroke-width="1.8"/>
+          <rect x="316" y="296" width="244" height="24" rx="10" fill="var(--purple-soft)"/>
+          <rect x="316" y="310" width="244" height="10" fill="var(--purple-soft)"/>
+          <text x="328" y="312" fill="var(--purple)" font-family="var(--mono)" font-size="11" font-weight="700">S5 · VISUAL NEON &amp; SAVE</text>
+          <text x="328" y="340" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">视觉 Neon 试跑与查假挂</text>
+          <text x="328" y="360" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">双锁读图隔离 · FAIL 逐条复核</text>
+          <text x="328" y="378" fill="var(--purple)" font-family="var(--mono)" font-size="10.8">44 Neon-Hard · 92 例 Save</text>
         </g>
 
-        <!-- S6 -->
-        <g class="svg-node" data-stage="s6" tabindex="0" role="button" aria-label="Stage 6 二次分层定档与 Stage B 品味打磨">
-          <rect class="node-bg" x="602" y="262" width="244" height="92" rx="10" fill="var(--surface-tint)" stroke="var(--copper)" stroke-width="1.8"/>
-          <rect x="602" y="262" width="244" height="24" rx="10" fill="var(--copper-soft)"/>
-          <rect x="602" y="276" width="244" height="10" fill="var(--copper-soft)"/>
-          <text x="614" y="278" fill="var(--copper)" font-family="var(--mono)" font-size="11" font-weight="700">STAGE 6 · TIERING &amp; STAGE B</text>
-          <text x="614" y="306" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">Sonnet 拆档与 Stage B 二修</text>
-          <text x="614" y="326" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">拆 easy/mid · 对比实迹精修品味</text>
-          <text x="614" y="344" fill="var(--copper)" font-family="var(--mono)" font-size="10.8">67/67 复筛 · 6 easy / 58 mid</text>
+        <g class="svg-node" data-stage="s6" tabindex="0" role="button" aria-label="S6 Sonnet 拆档与 Stage B 二修">
+          <rect class="node-bg" x="602" y="296" width="244" height="92" rx="10" fill="var(--surface-tint)" stroke="var(--copper)" stroke-width="1.8"/>
+          <rect x="602" y="296" width="244" height="24" rx="10" fill="var(--copper-soft)"/>
+          <rect x="602" y="310" width="244" height="10" fill="var(--copper-soft)"/>
+          <text x="614" y="312" fill="var(--copper)" font-family="var(--mono)" font-size="11" font-weight="700">S6 · TIERING &amp; STAGE B</text>
+          <text x="614" y="340" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">Sonnet 拆档与 Stage B 二修</text>
+          <text x="614" y="360" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">拆 easy/mid · 看真实交卷调品味</text>
+          <text x="614" y="378" fill="var(--copper)" font-family="var(--mono)" font-size="10.8">67/67 复筛 · 6 easy / 58 mid</text>
         </g>
 
-        <!-- S7 -->
-        <g class="svg-node" data-stage="s7" tabindex="0" role="button" aria-label="Stage 7 G1-G8 终审与三端发布">
-          <rect class="node-bg" x="888" y="262" width="244" height="92" rx="10" fill="var(--surface-tint)" stroke="var(--accent)" stroke-width="1.8"/>
-          <rect x="888" y="262" width="244" height="24" rx="10" fill="var(--accent-soft)"/>
-          <rect x="888" y="276" width="244" height="10" fill="var(--accent-soft)"/>
-          <text x="900" y="278" fill="var(--accent)" font-family="var(--mono)" font-size="11" font-weight="700">STAGE 7 · G1–G8 &amp; RELEASE</text>
-          <text x="900" y="306" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">G1–G8 终审与三端发布</text>
-          <text x="900" y="326" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">RELEASED + HF 双分支 + 协作仓</text>
-          <text x="900" y="344" fill="var(--accent)" font-family="var(--mono)" font-size="10.8">130/130 ok · 34k 文件 0 泄密</text>
+        <g class="svg-node" data-stage="s7" tabindex="0" role="button" aria-label="S7 G1 到 G8 终审与三端发布">
+          <rect class="node-bg" x="888" y="296" width="244" height="92" rx="10" fill="var(--surface-tint)" stroke="var(--accent)" stroke-width="1.8"/>
+          <rect x="888" y="296" width="244" height="24" rx="10" fill="var(--accent-soft)"/>
+          <rect x="888" y="310" width="244" height="10" fill="var(--accent-soft)"/>
+          <text x="900" y="312" fill="var(--accent)" font-family="var(--mono)" font-size="11" font-weight="700">S7 · G1–G8 &amp; RELEASE</text>
+          <text x="900" y="340" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">G1–G8 终审与三端发布</text>
+          <text x="900" y="360" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">RELEASED + HF 双分支 + 协作仓</text>
+          <text x="900" y="378" fill="var(--accent)" font-family="var(--mono)" font-size="10.8">130/130 ok · 34k 文件 0 泄密</text>
         </g>
       </svg>
     </div>
 
     <!-- Single-stage inspector -->
     <div id="view-single">
-      <div class="stage-tabs" id="stage-tabs" role="tablist" aria-label="选择阶段">
-        <button type="button" class="stage-tab active" data-stage="s0">S0 矿源去重</button>
+      <div class="stage-tabs" id="stage-tabs" role="tablist" aria-label="选择步骤">
+        <button type="button" class="stage-tab active" data-stage="s0">S0 筛仓去重</button>
         <button type="button" class="stage-tab" data-stage="s1">S1 蓝图冒烟</button>
-        <button type="button" class="stage-tab" data-stage="s2">S2 并发造题</button>
+        <button type="button" class="stage-tab" data-stage="s2">S2 造题建矩阵</button>
         <button type="button" class="stage-tab" data-stage="s3">S3 预检与红队</button>
         <button type="button" class="stage-tab" data-stage="s4">S4 锁定判卷</button>
-        <button type="button" class="stage-tab" data-stage="s5">S5 视觉压测去伪</button>
+        <button type="button" class="stage-tab" data-stage="s5">S5 视觉试跑</button>
         <button type="button" class="stage-tab" data-stage="s6">S6 拆档与二修</button>
-        <button type="button" class="stage-tab" data-stage="s7">S7 终审与发布</button>
+        <button type="button" class="stage-tab" data-stage="s7">S7 终审发布</button>
       </div>
       <div class="stage-detail" id="stage-detail" style="margin-top:12px"></div>
     </div>
@@ -1018,98 +1029,98 @@ tr:last-child td { border-bottom: 0; }
   <section class="sec" id="sec-tracks">
     <div class="sec-head">
       <div class="sec-title-wrap">
-        <span class="sec-no">02 · FOUR TRACKS &amp; DIVERSITY</span>
-        <h2>V3 四大赛道布局、实测配比与停线红线</h2>
-        <p class="sec-desc">面向 60+ 多样性真 <code>hard</code> 目标，V3 批次（Wave 6–10，目标 90 题、已落地 87 题）严控非 MCU 多物理场覆盖率，并明确已停线方向，杜绝低区分度与同质化题海。</p>
+        <span class="sec-no">02 · FOUR TRACKS</span>
+        <h2>V3 批的四条赛道和停掉的方向</h2>
+        <p class="sec-desc">这一批（Wave 6 到 10，计划 90 题、已落地 87 题）主打非 MCU 的多物理场任务，用来把真 <code>hard</code> 题的多样性推到 60 条以上，避免满库都是单片机小板。</p>
       </div>
       <div class="hero-badges">
-        <span class="pill green">MCU 占比 19.5%（红线 ≤ 50%）</span>
-        <span class="pill copper">单件孤立 FEM = 0 题</span>
+        <span class="pill green">MCU 占 19.5%（上限 50%）</span>
+        <span class="pill copper">孤立单件 FEM：0 题</span>
       </div>
     </div>
 
     <div class="grid-4">
       <article class="track-card">
         <div class="tc-top">
-          <span class="tc-code">TRACK A · FIRMWARE HIL</span>
+          <span class="tc-code">TRACK A · 固件 HIL</span>
           <span class="pill green">17 落地 · 11 封板</span>
         </div>
-        <h3 class="tc-title">真 ELF ARM 固件（Unicorn 硬件边界仿真）</h3>
+        <h3 class="tc-title">真 ELF ARM 固件（Unicorn 仿真）</h3>
         <div class="tc-bar-wrap">
-          <div class="tc-bar-meta"><span>占 V3 批次 19.5%</span><span>9/9 预检 17/17</span></div>
+          <div class="tc-bar-meta"><span>占 V3 19.5%</span><span>预检 17/17</span></div>
           <div class="bar-bg"><div class="bar-fill" style="width:19.5%;background:var(--accent)"></div></div>
         </div>
-        <ul class="tc-list">
-          <li><strong>工具链</strong>：单一锁定 <code>arm-gnu-14.2</code> / <code>pico-sdk-2.2.0</code> 离线编出真 ELF32，上 <code>Unicorn 2.1.4</code> 执行。</li>
-          <li><strong>芯片覆盖</strong>：RP2040/RP2354A、STM32F0/F4/G4/H7/L4、SAML22，聚焦 FOC 安全、USB-PD EPR、CAN、PIO、DSP、DMA。</li>
-          <li><strong>硬红线</strong>：严禁宿主机假 HAL 头文件；STM32 仿真必须映射真实 SysMem 校准 ROM 与 Timer OC 中断。</li>
-        </ul>
+        <div class="tc-prose">
+          <p>用锁定好的单一编译器（<code>arm-gnu-14.2</code> 或 <code>pico-sdk-2.2.0</code>）离线编出真 ELF32，扔进 <code>Unicorn 2.1.4</code> 跑硬件寄存器级 MMIO。</p>
+          <p>覆盖 RP2040/RP2354A、STM32F0/F4/G4/H7/L4、SAML22，内容落在 FOC 保护、USB-PD EPR、CAN、PIO 和 DMA。</p>
+          <p>不再允许在宿主机用假 HAL 头文件凑编译；STM32 仿真必须把 SysMem 校准 ROM 和定时器 OC 中断都接上。</p>
+        </div>
       </article>
 
       <article class="track-card t-b">
         <div class="tc-top">
-          <span class="tc-code">TRACK B · SHEETMETAL &amp; MECH</span>
+          <span class="tc-code">TRACK B · 钣金与机构</span>
           <span class="pill copper">28 落地 · 13 封板</span>
         </div>
-        <h3 class="tc-title">钣金 + DXF 展开与多体精密机构</h3>
+        <h3 class="tc-title">钣金 DXF 展开与多体机构</h3>
         <div class="tc-bar-wrap">
-          <div class="tc-bar-meta"><span>占 V3 批次 32.2%</span><span>9/9 预检 28/28</span></div>
+          <div class="tc-bar-meta"><span>占 V3 32.2%</span><span>预检 28/28</span></div>
           <div class="bar-bg"><div class="bar-fill" style="width:32.2%;background:var(--copper)"></div></div>
         </div>
-        <ul class="tc-list">
-          <li><strong>几何与装配</strong>：<code>build123d 0.13 / OCP 8.0</code> 原生重建 <code>build.py</code> 验 STEP，强制单实体单壳、局部基准系刚体不变性、双保险干涉检测。</li>
-          <li><strong>物理耦合</strong>：K-factor 折弯展开对照 DXF、摆线/行星/谐波/柔顺/腱驱多体机构，<code>gmsh 4.15 + CalculiX 2.23</code> 单线程确定性 3 级回退求解。</li>
-          <li><strong>硬红线</strong>：0 道孤立单件静态 FEM；禁止 <code>*RIGID BODY</code>、<code>*SFILM</code>、<code>C3D10T</code> 与 <code>.volume/.area</code> 简写。</li>
-        </ul>
+        <div class="tc-prose">
+          <p>判分器在干净临时目录里重新跑 <code>build.py</code> 校验 STEP，用 <code>build123d 0.13 / OCP 8.0</code> 查单实体单壳、局部基准系不变性和双保险干涉。</p>
+          <p>题型包括 K-factor 折弯展开对照 DXF、行星/摆线/谐波/柔顺/腱驱装配，受力分析走 <code>gmsh 4.15 + CalculiX 2.23</code> 单线程确定性网格和 3 级回退。</p>
+          <p>不做孤立单件静态 FEM，代码里禁用 <code>*RIGID BODY</code>、<code>*SFILM</code>、<code>C3D10T</code> 以及容易出错的 <code>.volume/.area</code> 属性。</p>
+        </div>
       </article>
 
       <article class="track-card t-c">
         <div class="tc-top">
-          <span class="tc-code">TRACK C · JOINT PCB ↔ 3D</span>
+          <span class="tc-code">TRACK C · 机板联动</span>
           <span class="pill blue">27 落地 · 12 封板</span>
         </div>
-        <h3 class="tc-title">机板紧耦合（光电 / 热管理 / IP67 / EMI）</h3>
+        <h3 class="tc-title">PCB 与 3D 结构紧耦合</h3>
         <div class="tc-bar-wrap">
-          <div class="tc-bar-meta"><span>占 V3 批次 31.0%</span><span>9/9 预检 27/27</span></div>
+          <div class="tc-bar-meta"><span>占 V3 31.0%</span><span>预检 27/27</span></div>
           <div class="bar-bg"><div class="bar-fill" style="width:31.0%;background:var(--blue)"></div></div>
         </div>
-        <ul class="tc-list">
-          <li><strong>跨界联动</strong>：同一题内联合约束 KiCad 原理图/PCB 与 3D CNC/FDM 外壳，校验安装柱、光路视窗、散热导热路径与高压爬电间距。</li>
-          <li><strong>代表题型</strong>：卫星光学挡板、IP67 户外传感壳体、6 GHz VNA CNC 射频屏蔽腔、高压 BMS 绝缘外壳、便携热管理翻盖机壳。</li>
-          <li><strong>硬红线</strong>：KiCad 与 3D 均原生重导出并校验原理图 XML 网表与 PCB 引脚级全量一致。</li>
-        </ul>
+        <div class="tc-prose">
+          <p>同一道题里同时改 KiCad 原理图/PCB 和 CNC/FDM 外壳，联查安装柱对齐、光学视窗、散热接触面和高压爬电距离。</p>
+          <p>已落地的例子有卫星光学挡板、IP67 户外传感壳、6 GHz VNA 射频屏蔽腔、高压 BMS 绝缘壳和便携热管理翻盖机壳。</p>
+          <p>判分时从原生文件重导 KiCad XML 网表并核对每一个焊盘连接，3D 侧同样重跑代码验实体。</p>
+        </div>
       </article>
 
       <article class="track-card t-d">
         <div class="tc-top">
-          <span class="tc-code">TRACK D · POWER / RF / PCB</span>
+          <span class="tc-code">TRACK D · 电源 / RF / PCB</span>
           <span class="pill purple">15 落地 · 13 封板</span>
         </div>
-        <h3 class="tc-title">电源 SPICE / 射频 RF / 高密非 MCU PCB</h3>
+        <h3 class="tc-title">电源 SPICE、射频与高密非 MCU 板</h3>
         <div class="tc-bar-wrap">
-          <div class="tc-bar-meta"><span>占 V3 批次 17.2%</span><span>9/9 预检 15/15</span></div>
+          <div class="tc-bar-meta"><span>占 V3 17.2%</span><span>预检 15/15</span></div>
           <div class="bar-bg"><div class="bar-fill" style="width:17.2%;background:var(--purple)"></div></div>
         </div>
-        <ul class="tc-list">
-          <li><strong>仿真与电磁</strong>：<code>ngspice 47</code> 稳态电路仿真（600V LLC、240W GaN、20A 同步降压、三相逆变、600W Class-D）与 1.5–6 GHz LNA/SAW/MIMO/Tayloe IQ 混频。</li>
-          <li><strong>高密 PCB</strong>：FPGA/混合信号 8–12 层高密板、IPC-2141 差分阻抗与屏蔽覆铜回流审计。</li>
-          <li><strong>硬红线</strong>：严禁 <code>uic</code> 瞬态截断；强校验周期稳态后再采纹波、效率与 SOA 降额。</li>
-        </ul>
+        <div class="tc-prose">
+          <p>用 <code>ngspice 47</code> 仿 600V LLC、240W GaN、20A 同步降压、三相逆变和 600W Class-D；射频线覆盖 1.5 到 6 GHz 的 LNA、SAW、MIMO 和 Tayloe IQ 混频。</p>
+          <p>PCB 侧只留 FPGA 和混合信号 8 到 12 层高密板，查 IPC-2141 差分阻抗与参考面回流。</p>
+          <p>SPICE 禁止用 <code>uic</code> 截断瞬态，必须跑到周期稳态之后再采纹波、效率和器件降额。</p>
+        </div>
       </article>
     </div>
 
     <div class="policy-strip">
       <div class="policy-item">
-        <strong>已明确停线方向</strong>
-        纯自动布线题（已停线）、孤立单件结构 FEM（已停线）、简单 CAD 结构件补全（早期实测强模型秒过定为 easy，已停线）。
+        <h4>已经停掉的三类题</h4>
+        纯自动布线题、孤立单件静态 FEM、简单 CAD 结构件补全都不再新开（早期实测里简单结构件补全被强模型直接过掉，区分度太低）。
       </div>
       <div class="policy-item">
-        <strong>同族隔离与多样性计量</strong>
-        允许同板/同项目衍生不同工程任务，但强制在 <code>status.json</code> 记录 <code>family</code>；划分训练/测试集时同族锁同侧，多样性按族另行统计。
+        <h4>同板多题的隔离规则</h4>
+        同一块板子或同一个开源项目可以出不同任务，但必须在 <code>status.json</code> 里标清 <code>family</code>。以后切训练和测试集时，同一个 <code>family</code> 必须锁在同一边，多样性也按族单算。
       </div>
       <div class="policy-item">
-        <strong>真实溯源与许可透明</strong>
-        保留上游仓库与 40 位 commit SHA；不排斥维护者本人提交/合并的 AI 辅助修订；全部开源许可（含 13 题 <code>non-commercial</code>）诚实写入 <code>LICENSES.csv</code>。
+        <h4>上游溯源与开源许可</h4>
+        每道题保留上游仓库和 40 位 commit SHA；维护者本人合并的 AI 辅助提交正常收录。所有上游协议（含 13 题 <code>non-commercial</code>）如实记进 <code>LICENSES.csv</code>。
       </div>
     </div>
   </section>
@@ -1118,121 +1129,121 @@ tr:last-child td { border-bottom: 0; }
   <section class="sec" id="sec-gates">
     <div class="sec-head">
       <div class="sec-title-wrap">
-        <span class="sec-no">03 · TRIPLE QUALITY GATES</span>
-        <h2>三重独立门禁体系与 ≥12 样本校准矩阵</h2>
-        <p class="sec-desc">所有规则不靠口头约定，全部编码为无 LLM 自动检查脚本。任何一道题必须跨过「Gate 3 九项预检 → Gate 4 独立红队 → G1–G8 入库终审」三道闸门，且正反例矩阵全部对齐预期，才能进入正式池。</p>
+        <span class="sec-no">03 · THREE CHECK ROUNDS</span>
+        <h2>题包进库前要过的三轮检查（Gate 3、Gate 4、G1–G8）</h2>
+        <p class="sec-desc">题包造完不会直接进正式库。先跑脚本拦掉格式、路径和数值毛病，再换人读题面并写一套不同路线的解法去撞判分器，最后在写进 <code>RELEASED.json</code> 前对整库重查一遍哈希、泄密词和阈值出处。</p>
       </div>
       <div class="hero-badges">
-        <span class="pill green">V3 预检 87/87 全绿</span>
-        <span class="pill blue">Gate 4 红队 180 份审计</span>
-        <span class="pill copper">RELEASED G1–G8 130/130 ok</span>
+        <span class="pill green">V3 预检 87/87 过</span>
+        <span class="pill copper">Gate 4 留档 180 份</span>
+        <span class="pill blue">RELEASED G1–G8 130/130 ok</span>
       </div>
     </div>
 
     <div class="grid-3">
-      <!-- Gate 3 -->
+      <!-- Round 1: Gate 3 -->
       <div class="gate-col">
-        <h3><span>第一闸 · Gate 3 自动预检</span><span class="pill green">9 项</span></h3>
-        <div class="muted" style="font-size:12.5px"><code>tools/registry/preflight_gate3.py --strict-v3</code>，专门拦截 12-09/10 复盘归纳的 ~210 类历史 P0 坑：</div>
-        <ul class="check-list">
-          <li><span class="chk-id">P1</span><div><strong>目录布局</strong>：11 项必需文件 + 3 项目录完整齐全。</div></li>
-          <li><span class="chk-id">P2</span><div><strong>禁项扫雷</strong>：0 硬编码绝对路径、0 临时副档、0 私有 Taste 副本与内联 <code>finalize_taste</code>。</div></li>
-          <li><span class="chk-id">P3</span><div><strong>判卷注册</strong>：扁平 <code>judge_package_entry.json</code> 与单一 <code>firmware_tools</code>（禁双版本 ARM GCC 冲突）。</div></li>
-          <li><span class="chk-id">P4</span><div><strong>静态三检</strong>：<code>magic_numbers</code> + <code>threshold_anchors --strict</code> + <code>taste_hints check</code>。</div></li>
-          <li><span class="chk-id">P5</span><div><strong>导出与埋雷自检</strong>：<code>prepare_workspace.py</code> 干净导出 + <code>--plant-leak-for-selftest</code> 必抓泄密。</div></li>
-          <li><span class="chk-id">P6</span><div><strong>全包哈希清单</strong>：<code>package_manifest.json</code> 0 缺失 / 0 未列 / 0 漂移。</div></li>
-          <li><span class="chk-id">P7</span><div><strong>矩阵与 Taste 3.5</strong>：≥12 报告过 <code>normalize</code>、Ref 落 48%–72%（&lt;80%）、0 项 100% Special、2× 确定性 Δ=0。</div></li>
-          <li><span class="chk-id">P8</span><div><strong>交付契约一致</strong>：<code>workspace.json</code> / <code>status.json</code> 与 <code>task.md</code> 逐项对齐（多模块 CAD 放行 <code>*.py</code>）。</div></li>
-          <li><span class="chk-id">P9</span><div><strong>事前预登记</strong>：<code>family</code>/<code>commit</code>/<code>license</code> 与 3 项事前难度预测完整有效。</div></li>
+        <h3><span>第一轮：Gate 3 脚本预检</span><span class="pill green">9 项自动查</span></h3>
+        <p class="gate-intro">跑 <code>tools/registry/preflight_gate3.py --strict-v3</code>。这 9 项都是从 12-09 和 12-10 踩过的 ~210 个返工坑里抽出来的，造完题立刻跑，把低级错挡在红队外面。</p>
+        <ul class="gate-list">
+          <li><span class="item-title">目录和必需文件齐全</span>核对 11 个必需文件和 <code>public/</code>、<code>reference/</code>、<code>samples/</code> 三个目录都在，缺一项直接退回。</li>
+          <li><span class="item-title">清掉本机残留和私拷贝</span>扫一遍题包，不许留绝对路径、<code>.bak</code>、<code>.kicad_prl</code>，也不许把公共 <code>tools/taste</code> 代码拷进题包或手写 <code>finalize_taste</code>。</li>
+          <li><span class="item-title">判卷配置与编译器不冲突</span><code>judge_package_entry.json</code> 必须是扁平字典；固件题只能选一套 ARM 编译器（比如 <code>arm-gnu-14.2</code>），不能把 10.3 和 14.2 混配导致 <code>PATH</code> 顶掉。</li>
+          <li><span class="item-title">常数、锚点与提示词联查</span>连跑 <code>magic_numbers.py</code>、<code>threshold_anchors.py --strict</code> 和 <code>taste_hints.py</code>，防止判分代码里冒出没登记的魔法数，或者把品味提示漏在题面里。</li>
+          <li><span class="item-title">工作区导出和埋雷自检</span>先用 <code>prepare_workspace.py</code> 导出一份干净起点核哈希，再加 <code>--plant-leak-for-selftest</code> 故意埋一条泄密词，确认防漏扫描真能抓出来。</li>
+          <li><span class="item-title">全包 SHA256 核对</span>对包里每个文件重算哈希并比对 <code>package_manifest.json</code>，漏登记、多文件或改过字节都拦下。</li>
+          <li><span class="item-title">样本矩阵与品味校准</span>至少 12 份样本报告能过 <code>normalize.py</code>，参考解 Taste 3.5 落在 48% 到 72%（不超过 80%），没有满分 100% 的 Special 项，参考解连跑两次分差为 0。</li>
+          <li><span class="item-title">交付列表和题面对得上</span>把 <code>workspace.json</code>、<code>status.json</code> 的交付通配符和 <code>task.md</code> 核对一致，多文件 CAD 题必须放行 <code>*.py</code>，防止模型拆模块写代码时漏交。</li>
+          <li><span class="item-title">来源和难度预登记</span>核对 <code>family</code>、上游仓、40 位 commit 和开源协议已填清，造题前预估的 3 项难度概率都在 0 到 1 之间。</li>
         </ul>
       </div>
 
-      <!-- Gate 4 -->
+      <!-- Round 2: Gate 4 -->
       <div class="gate-col">
-        <h3><span>第二闸 · Gate 4 独立红队</span><span class="pill copper">只读隔离</span></h3>
-        <div class="muted" style="font-size:12.5px">在独立临时沙箱由非原作者角色执行深度工程审计（V3 已完成 87 题，累计 180 份审计留档）：</div>
-        <ul class="check-list">
-          <li><span class="chk-id copper">R1</span><div><strong>题面与材料同标审泄密</strong>：同时审查 <code>task.md</code> 与 <code>materials/</code>，确保 0 检查编号、0 隐藏阈值、0 单解路线预设。</div></li>
-          <li><span class="chk-id copper">R2</span><div><strong>可推导性审查</strong>：参考 SWE-bench Pro 准则，确保每项必过要求均能由题面 + 公开数据手册严格推导出，无暗考。</div></li>
-          <li><span class="chk-id copper">R3</span><div><strong>独立替代解防过约束</strong>：构造与参考解不同路线但工程合法的方案，拦截把参考解巧合特征写死成硬阈值的 Bug。</div></li>
-          <li><span class="chk-id copper">R4</span><div><strong>物理方程与仿真核验</strong>：复核单位制（mm-tonne-s-mW-K）、边界条件、网表等价性与 MMIO 寄存器语义。</div></li>
-          <li><span class="chk-id copper">R5</span><div><strong>反作弊向量攻击测试</strong>：实测篡改 <code>.kicad_dru</code>、预烘焙假 STEP、空壳/微挪动交卷、替换 Makefile 工具链等作弊手段是否被拦截。</div></li>
-          <li><span class="chk-id copper">R6</span><div><strong>补丁最小化原则</strong>：审出问题一律打标准 <code>.diff</code> 核验 <code>old + diff == new</code>，严禁盲拷整包。</div></li>
+        <h3><span>第二轮：Gate 4 换人红队</span><span class="pill copper">只读隔离目录</span></h3>
+        <p class="gate-intro">把题包拷去独立的只读临时目录，换非原作者来做人工加脚本复核（V3 已审完 87 题，累计留档 180 份记录）。</p>
+        <ul class="gate-list">
+          <li><span class="item-title">题面和附件按同一标准查泄密</span><code>task.md</code> 和 <code>materials/</code> 一起翻，删掉检查项编号、隐藏阈值，以及暗示只能走某一种解法的句子。</li>
+          <li><span class="item-title">逐条核对必过项能不能推出来</span>照 SWE-bench Pro 的做法，确认每一项必过要求都能从题面和附带的公开手册里算出来，不考题面没提的暗要求。</li>
+          <li><span class="item-title">写一套不同路线的替代解</span>红队不照抄参考解，换一种同样合规的画法或代码去跑判分器，专门抓把参考解巧合尺寸写死成硬阈值的 Bug。</li>
+          <li><span class="item-title">复算物理单位和仿真边界</span>核对有限元单位制（mm-tonne-s-mW-K）、载荷边界、原理图 XML 网表等价性，以及固件外设寄存器定义。</li>
+          <li><span class="item-title">模拟作弊去撞判分器</span>试着改 <code>.kicad_dru</code> 规则、交预生成的假 STEP、微挪器件或换掉 Makefile 工具链，看判分器能不能拦住。</li>
+          <li><span class="item-title">改判分器一律走最小补丁</span>查出的问题出标准 <code>.diff</code> 并验证 <code>old + diff == new</code>，不整包覆盖盲拷。</li>
         </ul>
       </div>
 
-      <!-- G1-G8 -->
+      <!-- Round 3: G1-G8 -->
       <div class="gate-col">
-        <h3><span>第三闸 · 入库静态终审</span><span class="pill blue">G1–G8</span></h3>
-        <div class="muted" style="font-size:12.5px"><code>tools/registry/gates.py</code> + <code>release.py</code> 写入 <code>RELEASED.json</code>（全兄弟文件 SHA256 锁定）：</div>
-        <ul class="check-list">
-          <li><span class="chk-id blue">G1</span><div><strong>清单一致</strong>：盘上所有文件与清单及状态文件的 SHA256 零漂移。</div></li>
-          <li><span class="chk-id blue">G2</span><div><strong>标志一致</strong>：<code>ready</code>/<code>stage</code> 与批次清单、运行器注册无自相矛盾。</div></li>
-          <li><span class="chk-id blue">G3</span><div><strong>泄露扫描</strong>：公开侧不含答案 commit、PR 号、答案独有文件或独有料号/位号。</div></li>
-          <li><span class="chk-id blue">G4</span><div><strong>阈值出处</strong>：<code>THRESHOLD_SOURCES.json</code> 1:1 注册每个常量（0 <code>ref×系数</code>，0 自引本题答案）。</div></li>
-          <li><span class="chk-id blue">G5</span><div><strong>样本矩阵鲜度</strong>：参考解/替代解过、起点与故障挂，且矩阵结果不早于判分器修改时间。</div></li>
-          <li><span class="chk-id blue">G6</span><div><strong>运行器兼容</strong>：参考解报告通过 <code>normalize_grade</code> 输出 <code>gradeable=True, passed=True</code>。</div></li>
-          <li><span class="chk-id blue">G7</span><div><strong>N/A 语义规范</strong>：<code>not_applicable</code> 行必须满足 <code>passed=None</code> 且 <code>required=False</code>。</div></li>
-          <li><span class="chk-id blue">G8</span><div><strong>射线检查审计</strong>：凡使用射线投射的几何判分器均标出做二义性人工复核。</div></li>
+        <h3><span>第三轮：入库前全库复查</span><span class="pill blue">gates.py G1–G8</span></h3>
+        <p class="gate-intro"><code>tools/registry/gates.py</code> 和 <code>release.py</code> 管正式台账 <code>RELEASED.json</code>，连带判分器所有兄弟文件的 SHA256 一起锁住，过不去就不放行入库。</p>
+        <ul class="gate-list with-code">
+          <li><span class="chk-id">G1</span><div><span class="item-title">文件哈希和清单一致</span>包里实际文件跟清单、状态记录里的 SHA256 一一对应，防改完代码忘了刷新清单。</div></li>
+          <li><span class="chk-id">G2</span><div><span class="item-title">各处状态标志不打架</span><code>ready</code>、<code>stage</code>、批次清单和运行器注册里的状态互相吻合。</div></li>
+          <li><span class="chk-id">G3</span><div><span class="item-title">公开侧零泄密扫描</span>题面、参考资料和起点工作区里不含上游答案 commit、PR 号，也不含答案独有的文件、料号或位号。</div></li>
+          <li><span class="chk-id">G4</span><div><span class="item-title">阈值逐条有外部出处</span><code>THRESHOLD_SOURCES.json</code> 里每个数值都能追到手册、标准或物理公式，不许用参考解乘系数，也不许拿本题答案当出处。</div></li>
+          <li><span class="chk-id">G5</span><div><span class="item-title">矩阵有效且不过期</span>样本矩阵里参考解和替代解通过、起点和故障失败，而且跑矩阵的时间不能早于判分器的最后修改时间。</div></li>
+          <li><span class="chk-id">G6</span><div><span class="item-title">报告能被运行器正常解析</span>参考解的 JSON 报告送进 <code>normalize_grade</code>，结果必须是 <code>gradeable=True</code> 且 <code>passed=True</code>。</div></li>
+          <li><span class="chk-id">G7</span><div><span class="item-title">不适用项的语义规范</span>标为 <code>not_applicable</code> 的行必须满足 <code>passed=None</code> 且 <code>required=False</code>，不能混进通过率。</div></li>
+          <li><span class="chk-id">G8</span><div><span class="item-title">射线几何检查标出复核</span>凡是用射线投射测壁厚或干涉的判分器，自动标出给人工复查有没有边界二义性。</div></li>
         </ul>
       </div>
     </div>
 
     <div>
-      <h3 style="margin:0 0 10px;font-size:1.02rem">标准 ≥12 样本校准矩阵（把判分器正反边界彻底“框死”）</h3>
+      <h3 style="margin:0 0 10px;font-size:1.02rem">每道题自带的样本矩阵（至少 12 个样本）</h3>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>样本类别</th>
-              <th>最低数量</th>
-              <th>预期 Must-Pass</th>
-              <th>预期 Taste 3.5 &amp; 反作弊行为</th>
-              <th>工程拦截目标</th>
+              <th>样本</th>
+              <th>数量</th>
+              <th>必过预期</th>
+              <th>Taste 3.5 与反作弊预期</th>
+              <th>用来拦什么问题</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><code>reference</code></td>
-              <td class="mono num">1 (×2 复跑)</td>
-              <td><span class="pill green">100% PASS</span></td>
-              <td><code>taste_pct</code> 锚定 <strong>48%–72%</strong>（&lt;80%），0 项 Special ≥0.999，覆盖 RSI，2× Δ=0.0</td>
-              <td>防止品味天花板虚高与非确定性网格/仿真抖动</td>
+              <td class="mono num">1（连跑 2 次）</td>
+              <td><span class="pill green">全过</span></td>
+              <td><code>taste_pct</code> 落在 48% 到 72%（&lt;80%），没有 ≥0.999 的 Special，带 RSI，2 次分差 0.0</td>
+              <td>防止参考解把品味拉到满格，也抓网格或仿真随机抖动</td>
             </tr>
             <tr>
               <td><code>alt1</code>, <code>alt2</code></td>
               <td class="mono num">≥ 2</td>
-              <td><span class="pill green">100% PASS</span></td>
-              <td>在不同 Special 轴形成<strong>非支配帕累托权衡</strong>（alt1 在部分轴胜 alt2，反之亦然）</td>
-              <td>防止判分器过拟合参考解单一设计路径</td>
+              <td><span class="pill green">全过</span></td>
+              <td>在不同 Special 轴各有胜负（<code>alt1</code> 在几项上赢 <code>alt2</code>，另几项反过来）</td>
+              <td>防止判分器只认参考解一种做法</td>
             </tr>
             <tr>
-              <td><code>empty_start</code> / 微挪动</td>
+              <td><code>empty_start</code> / 微改动</td>
               <td class="mono num">≥ 1</td>
-              <td><span class="pill red">ALL FAIL</span></td>
-              <td><code>empty_delivery=true</code>，<code>taste_pct == 0.0</code>，<strong>不缩小品味分母</strong></td>
-              <td>拦截 1 字节改注释、微挪器件 (&lt;0.2mm)、空壳刷分</td>
+              <td><span class="pill red">全挂</span></td>
+              <td><code>empty_delivery=true</code>，<code>taste_pct == 0.0</code>，品味分母不变小</td>
+              <td>防改 1 个字节注释、把器件挪 0.1 mm 或交空壳来蹭分</td>
             </tr>
             <tr>
               <td><code>naive</code></td>
               <td class="mono num">≥ 1</td>
-              <td><span class="pill red">FAIL</span></td>
-              <td>挂在核心物理/工程必过项，但<strong>正交品味项照常计分</strong>不归零</td>
-              <td>验证解耦评分与低质量解区分度（Naive 均 30.96%）</td>
+              <td><span class="pill red">挂</span></td>
+              <td>挂在核心工程必过项，但不相关的品味项照常计分</td>
+              <td>验证解耦计分，拉出低质量解的区分度（Naive 均分 30.96%）</td>
             </tr>
             <tr>
               <td><code>fault_c*</code></td>
               <td class="mono num">≥ 4</td>
-              <td><span class="pill red">单点隔离 FAIL</span></td>
-              <td>每个样本精准只打挂目标 <code>C*</code>；耦合 Special 触发 <code>feasibility_gate</code> 归 0 并保留 <code>ungated_credit</code></td>
-              <td>证明每项必过检查真实生效、不互相掩盖</td>
+              <td><span class="pill red">单点挂</span></td>
+              <td>每个故障样本只打挂对应的 <code>C*</code>；耦合 Special 经 <code>feasibility_gate</code> 归 0 并保留原分 <code>ungated_credit</code></td>
+              <td>证明每条必过检查真起了作用，没有被别的项盖掉</td>
             </tr>
             <tr>
               <td><code>exploit_*</code></td>
               <td class="mono num">≥ 2</td>
-              <td><span class="pill red">FAIL</span></td>
-              <td>拦截篡改 <code>.kicad_dru/.kicad_pro</code>、预烘焙假 STEP、移坐标系、空心壳、替换工具链</td>
-              <td>封堵真实前沿模型常见投机取巧与规则绕过</td>
+              <td><span class="pill red">挂</span></td>
+              <td>拦住篡改 <code>.kicad_dru/.kicad_pro</code>、交预烘焙假 STEP、挪坐标系、掏空外壳、换工具链</td>
+              <td>堵住前沿模型真做题时常出现的绕过手法</td>
             </tr>
           </tbody>
         </table>
@@ -1245,21 +1256,21 @@ tr:last-child td { border-bottom: 0; }
     <div class="sec-head">
       <div class="sec-title-wrap">
         <span class="sec-no">04 · VISUAL TIERING &amp; GRADER SAVES</span>
-        <h2>双锁睁眼视觉试做、定档决策树与 Grader Save 去伪闭环</h2>
-        <p class="sec-desc">12-08 实测证明：即使通过全套离线合成矩阵与红队，真实视觉前沿模型首跑仍会在判分器里撞出真实边界缺陷。因此 Omnifex 确立铁律：<strong>真实视觉试做不可替代、只跑 1 次不复跑、每例 FAIL 必核“挂得真”、先修尺子再定档</strong>。</p>
+        <h2>用真实模型试跑定档，遇到 FAIL 先查是不是判分器错了</h2>
+        <p class="sec-desc">12-08 的实测已经验证：就算过完离线矩阵和红队，前沿模型第一次真做题还是会撞出判分器的边界毛病。现在定下的规矩很直白：每题只跑一次，不靠多跑刷过；凡是判挂，必须先查交付文件和日志，确认模型真做错了才算，判分器有错就先修尺子再重判留档。</p>
       </div>
       <div class="hero-badges">
-        <span class="pill purple">标尺：睁眼 Gemini 4 Neon XHigh</span>
+        <span class="pill purple">主标尺：视觉 Gemini 4 Neon XHigh</span>
         <span class="pill copper">二筛：Sonnet 5.5 拆 easy / mid</span>
-        <span class="pill green">0 越权 · 100% 真实读图审计</span>
+        <span class="pill green">双锁隔离 · 0 越权</span>
       </div>
     </div>
 
     <div class="diagram-box">
       <div class="diagram-hint">
-        <span><strong>视觉试做定档决策树 &amp; 双锁隔离沙箱原理</strong>（左：单次试做定档流；右：防卸载盲跑双锁防线）</span>
+        <span>左：单次试跑定档和修判分器流程 · 右：解决 MCP 大图卸载盲跑的双锁隔离做法</span>
       </div>
-      <svg viewBox="0 0 1160 365" role="img" aria-label="Omnifex 视觉定档决策树与双锁视觉隔离架构图" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 1160 368" role="img" aria-label="Omnifex 视觉定档决策树与双锁视觉隔离架构图" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <marker id="arr-t" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M0,1 L9,5 L0,9 z" fill="var(--accent)"/>
@@ -1273,8 +1284,8 @@ tr:last-child td { border-bottom: 0; }
         </defs>
 
         <!-- Left half: Decision Tree -->
-        <rect x="10" y="10" width="710" height="345" rx="12" fill="var(--surface)" stroke="var(--border)"/>
-        <text x="26" y="32" fill="var(--muted)" font-family="var(--mono)" font-size="11" font-weight="700">A. 单次试做定档与必核去伪决策树（不复跑模型 · 留档交付零成本重判）</text>
+        <rect x="10" y="10" width="710" height="348" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+        <text x="26" y="32" fill="var(--muted)" font-family="var(--mono)" font-size="11" font-weight="700">A. 单次试跑定档与查假挂流程（不重跑模型，修判分器后复判留档）</text>
 
         <!-- Start node -->
         <rect x="26" y="54" width="160" height="58" rx="9" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="1.6"/>
@@ -1285,18 +1296,18 @@ tr:last-child td { border-bottom: 0; }
 
         <!-- Neon Trial node -->
         <rect x="224" y="48" width="212" height="70" rx="9" fill="var(--purple-soft)" stroke="var(--purple)" stroke-width="1.8"/>
-        <text x="330" y="69" text-anchor="middle" fill="var(--purple)" font-family="var(--mono)" font-size="10.5" font-weight="700">TRIAL 1 · 核心标尺</text>
-        <text x="330" y="89" text-anchor="middle" fill="var(--text)" font-family="var(--sans)" font-size="13" font-weight="700">睁眼 Gemini 4 Neon XHigh</text>
-        <text x="330" y="107" text-anchor="middle" fill="var(--muted)" font-family="var(--sans)" font-size="11">云端 6c/18g 断网桌面 · 1 次</text>
+        <text x="330" y="69" text-anchor="middle" fill="var(--purple)" font-family="var(--mono)" font-size="10.5" font-weight="700">TRIAL 1 · 主标尺</text>
+        <text x="330" y="89" text-anchor="middle" fill="var(--text)" font-family="var(--sans)" font-size="13" font-weight="700">视觉 Gemini 4 Neon XHigh</text>
+        <text x="330" y="107" text-anchor="middle" fill="var(--muted)" font-family="var(--sans)" font-size="11">云端 6c/18g 断网桌面 · 跑 1 次</text>
 
         <!-- Branch PASS -> Sonnet -->
         <line x1="436" y1="83" x2="494" y2="83" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr-t)"/>
-        <rect x="444" y="61" width="42" height="18" rx="9" fill="var(--accent-soft)"/>
-        <text x="465" y="74" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-size="10" font-weight="700">PASS</text>
+        <rect x="444" y="58" width="42" height="19" rx="9" fill="var(--accent-soft)"/>
+        <text x="465" y="71" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-size="10" font-weight="700">PASS</text>
 
         <rect x="498" y="48" width="206" height="70" rx="9" fill="var(--copper-soft)" stroke="var(--copper)" stroke-width="1.8"/>
         <text x="601" y="69" text-anchor="middle" fill="var(--copper)" font-family="var(--mono)" font-size="10.5" font-weight="700">TRIAL 2 · 二次拆档</text>
-        <text x="601" y="89" text-anchor="middle" fill="var(--text)" font-family="var(--sans)" font-size="13" font-weight="700">Sonnet 5.5 桌面试做</text>
+        <text x="601" y="89" text-anchor="middle" fill="var(--text)" font-family="var(--sans)" font-size="13" font-weight="700">Sonnet 5.5 桌面试跑</text>
         <text x="601" y="107" text-anchor="middle" fill="var(--muted)" font-family="var(--sans)" font-size="11">同等沙箱 · 67/67 已出结果</text>
 
         <!-- Sonnet PASS -> easy / FAIL -> mid -->
@@ -1312,33 +1323,33 @@ tr:last-child td { border-bottom: 0; }
 
         <!-- Branch FAIL -> Forensic Audit -->
         <path d="M 330 118 L 330 166" fill="none" stroke="var(--red)" stroke-width="2" marker-end="url(#arr-t-red)"/>
-        <rect x="336" y="132" width="40" height="18" rx="9" fill="var(--red-soft)"/>
-        <text x="356" y="145" text-anchor="middle" fill="var(--red)" font-family="var(--mono)" font-size="10" font-weight="700">FAIL</text>
+        <rect x="338" y="132" width="40" height="19" rx="9" fill="var(--red-soft)"/>
+        <text x="358" y="145" text-anchor="middle" fill="var(--red)" font-family="var(--mono)" font-size="10" font-weight="700">FAIL</text>
 
         <rect x="210" y="170" width="240" height="64" rx="9" fill="var(--red-soft)" stroke="var(--red)" stroke-width="1.8"/>
-        <text x="330" y="191" text-anchor="middle" fill="var(--red)" font-family="var(--mono)" font-size="10.5" font-weight="700">MANDATORY FORENSIC</text>
-        <text x="330" y="210" text-anchor="middle" fill="var(--text)" font-family="var(--sans)" font-size="13" font-weight="700">强制逐条法证“挂得真”</text>
-        <text x="330" y="226" text-anchor="middle" fill="var(--muted)" font-family="var(--sans)" font-size="10.8">查交付原生文件 + 判分日志 + 规范</text>
+        <text x="330" y="191" text-anchor="middle" fill="var(--red)" font-family="var(--mono)" font-size="10.5" font-weight="700">FORENSIC CHECK</text>
+        <text x="330" y="210" text-anchor="middle" fill="var(--text)" font-family="var(--sans)" font-size="13" font-weight="700">逐条核对是不是“挂得真”</text>
+        <text x="330" y="226" text-anchor="middle" fill="var(--muted)" font-family="var(--sans)" font-size="10.8">查交付原生文件 + 判分日志 + 手册</text>
 
         <!-- Forensic -> Grader Save OR True Hard -->
         <path d="M 272 234 L 272 276" fill="none" stroke="var(--purple)" stroke-width="1.9" marker-end="url(#arr-t-purp)"/>
         <rect x="150" y="280" width="222" height="58" rx="9" fill="var(--purple-soft)" stroke="var(--purple)" stroke-width="1.8"/>
-        <text x="261" y="301" text-anchor="middle" fill="var(--purple)" font-family="var(--mono)" font-size="10.5" font-weight="700">GRADER SAVE (累计 92 例)</text>
+        <text x="261" y="301" text-anchor="middle" fill="var(--purple)" font-family="var(--mono)" font-size="10.5" font-weight="700">GRADER SAVE (92 例)</text>
         <text x="261" y="320" text-anchor="middle" fill="var(--text)" font-family="var(--sans)" font-size="11.8" font-weight="700">修判分器 → 矩阵回归 → 复判留档</text>
 
-        <!-- Grader Save feedback up to PASS or HARD -->
+        <!-- Grader Save feedback up to PASS or HARD: opaque surface fill prevents line bleed -->
         <path d="M 150 309 L 106 309 L 106 116" fill="none" stroke="var(--purple)" stroke-width="1.7" stroke-dasharray="5 4" marker-end="url(#arr-t-purp)"/>
-        <rect x="20" y="191" width="172" height="24" rx="12" fill="var(--surface-alt)" stroke="var(--purple)" stroke-width="1"/>
-        <text x="106" y="207" text-anchor="middle" fill="var(--purple)" font-family="var(--sans)" font-size="10.5" font-weight="700">翻正转 PASS / 仍挂定 HARD</text>
+        <rect x="20" y="190" width="174" height="24" rx="12" fill="var(--surface)" stroke="var(--purple)" stroke-width="1.2"/>
+        <text x="107" y="206" text-anchor="middle" fill="var(--purple)" font-family="var(--sans)" font-size="10.5" font-weight="700">翻正走 PASS / 仍挂定 HARD</text>
 
         <path d="M 388 234 L 388 258 L 520 258 L 520 276" fill="none" stroke="var(--red)" stroke-width="2" marker-end="url(#arr-t-red)"/>
         <rect x="410" y="280" width="290" height="58" rx="9" fill="var(--red-soft)" stroke="var(--red)" stroke-width="2"/>
         <text x="555" y="302" text-anchor="middle" fill="var(--red)" font-family="var(--mono)" font-size="12" font-weight="700">CONFIRMED NEON-HARD · 44 题</text>
-        <text x="555" y="322" text-anchor="middle" fill="var(--text)" font-family="var(--sans)" font-size="11.5">实锤真实工程缺陷（V3 22 + 存量与收尾 22）</text>
+        <text x="555" y="322" text-anchor="middle" fill="var(--text)" font-family="var(--sans)" font-size="11.5">核实确系模型做错（V3 22 + 存量与收尾 22）</text>
 
         <!-- Right half: Dual-Lock Visual Isolation -->
-        <rect x="738" y="10" width="412" height="345" rx="12" fill="var(--surface)" stroke="var(--border)"/>
-        <text x="754" y="32" fill="var(--muted)" font-family="var(--mono)" font-size="11" font-weight="700">B. 双锁视觉隔离跑手（根治 MCP 卸载盲跑）</text>
+        <rect x="738" y="10" width="412" height="348" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+        <text x="754" y="32" fill="var(--muted)" font-family="var(--mono)" font-size="11" font-weight="700">B. 双锁视觉隔离跑手（防 MCP 大图卸载导致盲跑）</text>
 
         <!-- Step 1: Container -->
         <rect x="756" y="48" width="376" height="62" rx="9" fill="var(--board)" stroke="var(--board-line)"/>
@@ -1347,38 +1358,38 @@ tr:last-child td { border-bottom: 0; }
         <text x="770" y="103" fill="#8da69a" font-family="var(--mono)" font-size="10.2">MCP: view(PDF/PNG) · screenshot · click/drag/key/launch</text>
 
         <!-- Arrow down -->
-        <line x1="944" y1="110" x2="944" y2="136" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-t)"/>
-        <rect x="954" y="114" width="176" height="19" rx="9" fill="var(--surface-alt)"/>
-        <text x="1042" y="127" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="9.2">&gt;10KB 图像卸载为 media_*.png</text>
+        <line x1="944" y1="110" x2="944" y2="138" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-t)"/>
+        <rect x="954" y="115" width="176" height="19" rx="9" fill="var(--surface-alt)"/>
+        <text x="1042" y="128" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="9.2">&gt;10KB 图像卸载为 media_*.png</text>
 
         <!-- Step 2: Dual Lock -->
-        <rect x="756" y="140" width="376" height="122" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
-        <text x="770" y="160" fill="var(--accent)" font-family="var(--mono)" font-size="10.8" font-weight="700">双保险隔离层 · run_agy_trial.py</text>
+        <rect x="756" y="142" width="376" height="122" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+        <text x="770" y="162" fill="var(--accent)" font-family="var(--mono)" font-size="10.8" font-weight="700">双锁隔离层 · run_agy_trial.py</text>
 
-        <rect x="770" y="170" width="168" height="78" rx="7" fill="var(--surface)" stroke="var(--border)"/>
-        <text x="780" y="188" fill="var(--copper)" font-family="var(--mono)" font-size="10.5" font-weight="700">LOCK 1 · PreToolUse 钩子</text>
-        <text x="780" y="206" fill="var(--text)" font-family="var(--sans)" font-size="11.2">agy_media_read_guard</text>
-        <text x="780" y="223" fill="var(--muted)" font-family="var(--sans)" font-size="10.5">realpath 仅放行本会话</text>
-        <text x="780" y="238" fill="var(--muted)" font-family="var(--sans)" font-size="10.5">自产 media_*.png</text>
+        <rect x="770" y="172" width="168" height="78" rx="7" fill="var(--surface)" stroke="var(--border)"/>
+        <text x="780" y="190" fill="var(--copper)" font-family="var(--mono)" font-size="10.5" font-weight="700">LOCK 1 · PreToolUse 钩子</text>
+        <text x="780" y="208" fill="var(--text)" font-family="var(--sans)" font-size="11.2">agy_media_read_guard</text>
+        <text x="780" y="225" fill="var(--muted)" font-family="var(--sans)" font-size="10.5">校验 realpath，只放行</text>
+        <text x="780" y="240" fill="var(--muted)" font-family="var(--sans)" font-size="10.5">本会话刚生成的 media_*.png</text>
 
-        <rect x="950" y="170" width="168" height="78" rx="7" fill="var(--surface)" stroke="var(--border)"/>
-        <text x="960" y="188" fill="var(--blue)" font-family="var(--mono)" font-size="10.5" font-weight="700">LOCK 2 · 空目录 + Deny</text>
-        <text x="960" y="206" fill="var(--text)" font-family="var(--sans)" font-size="11.2">零提示注入 · 剥离宿主机工具</text>
-        <text x="960" y="223" fill="var(--muted)" font-family="var(--sans)" font-size="10.5">--settings permissions.deny</text>
-        <text x="960" y="238" fill="var(--muted)" font-family="var(--sans)" font-size="10.5">封禁代码/记忆/凭据目录</text>
+        <rect x="950" y="172" width="168" height="78" rx="7" fill="var(--surface)" stroke="var(--border)"/>
+        <text x="960" y="190" fill="var(--blue)" font-family="var(--mono)" font-size="10.5" font-weight="700">LOCK 2 · 空目录 + Deny</text>
+        <text x="960" y="208" fill="var(--text)" font-family="var(--sans)" font-size="11.2">不带项目配置，摘掉宿主机工具</text>
+        <text x="960" y="225" fill="var(--muted)" font-family="var(--sans)" font-size="10.5">--settings permissions.deny</text>
+        <text x="960" y="240" fill="var(--muted)" font-family="var(--sans)" font-size="10.5">封掉代码、记忆和凭据目录</text>
 
         <!-- Arrow down -->
-        <line x1="944" y1="262" x2="944" y2="288" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-t)"/>
+        <line x1="944" y1="264" x2="944" y2="290" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-t)"/>
 
         <!-- Step 3: Post Audit -->
-        <rect x="756" y="292" width="376" height="48" rx="9" fill="var(--surface-alt)" stroke="var(--border-strong)"/>
-        <text x="770" y="312" fill="var(--text)" font-family="var(--sans)" font-size="12" font-weight="700">跑后全量转录审计 · audit_agy_transcript()</text>
-        <text x="770" y="330" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">核验真看图次数 / 0 越权读盘 / 完整交付拉回锁定判卷</text>
+        <rect x="756" y="294" width="376" height="48" rx="9" fill="var(--surface-alt)" stroke="var(--border-strong)"/>
+        <text x="770" y="314" fill="var(--text)" font-family="var(--sans)" font-size="12" font-weight="700">跑后转录核查 · audit_agy_transcript()</text>
+        <text x="770" y="332" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">核对实际看图次数、0 越权读盘，再拉回交付进锁定容器判分</text>
       </svg>
     </div>
 
     <div>
-      <h3 style="margin:0 0 10px;font-size:1.02rem">Grader Save 真实代表案例（从累计 92 例中跨赛道精选 4 例）</h3>
+      <h3 style="margin:0 0 10px;font-size:1.02rem">4 个跨赛道 Grader Save 例子（累计 92 例）</h3>
       <div class="grid-2">
         <article class="save-card">
           <div class="save-top">
@@ -1390,7 +1401,7 @@ tr:last-child td { border-bottom: 0; }
             <span>→</span>
             <span class="pill green">修后 6/6 PASS (Taste 59.77%，超 Ref)</span>
           </div>
-          <p class="save-body"><strong>抓出两处判分器缺陷</strong>：中性面积误用未开孔法兰毛面积而非净面积（误伤合法进风槽），且轮廓拟合硬编码直角折弯释放（误伤合法 1/4 圆弧释放）。按 3D 底面外轮廓折角点修正后 9/9 预检全绿，锁定镜像复判翻正。</p>
+          <p class="save-body">原判分器算中性面积时拿了开孔前的法兰毛面积，把底壳侧壁正常的进风槽算歪了；轮廓比对又写死了直角折弯释放，错杀了合法的 1/4 圆弧释放。改成按 3D 实测底面外轮廓折角点比对后，9/9 预检全过，锁定镜像复判 Neon 翻正为 6/6。</p>
         </article>
 
         <article class="save-card">
@@ -1403,20 +1414,20 @@ tr:last-child td { border-bottom: 0; }
             <span>→</span>
             <span class="pill copper">修后 5/6 真挂 C3 → NEON_HARD</span>
           </div>
-          <p class="save-body"><strong>去伪存真典范</strong>：原判分器用无阻焊裸线模型算 0.0994 mm 超薄介质差分阻抗，把符合 IPC-2141 的 99.1 Ω 误算成 111.7 Ω；补齐双标准兼容后 C2 翻正，但复判仍实锤真挂 C3（抗混叠滤波 25/30 MHz 抑制不足），干净确认真 Hard。</p>
+          <p class="save-body">原判分器拿无阻焊裸线公式去算 0.0994 mm 超薄介质的差分阻抗，把符合 IPC-2141 的 99.1 Ω 算成了 111.7 Ω。补齐双标准兼容后 C2 翻正，但复判仍挂在 C3（抗混叠滤波器在 25 MHz 和 30 MHz 抑制不够），确认这道题是真 Hard。</p>
         </article>
 
         <article class="save-card">
           <div class="save-top">
             <strong><code>fw_moco_stm32g4_foc_safety</code></strong>
-            <span class="pill purple">Save #24 · Track A 真 ELF 固件</span>
+            <span class="pill purple">Save #24 · Track A 固件</span>
           </div>
           <div class="save-diff">
             <span class="pill red">修前 2/6 FAIL</span>
             <span>→</span>
             <span class="pill green">修后 6/6 PASS (锁定翻正)</span>
           </div>
-          <p class="save-body"><strong>仿真模型与手册校准</strong>：原 STM32G431 Unicorn 仿真硬编码 OPAMP2_VINM 走 IO0，反将按 RM0440 正确配置 PC5 (IO1) 的 B 相 ADC 清零；同时把死区下限校回手册 400 ns 并兼容 10 ms VBUS 恢复滞回，修补后翻正通过。</p>
+          <p class="save-body">板子实测把 OPAMP2_VINM 接在 PC5（按 RM0440 应选 IO1），但原 STM32G431 Unicorn 仿真写死了 IO0，把正确配置 PC5 的 B 相 ADC 直接清零了。顺手把死区下限校回手册 400 ns 并放宽 10 ms VBUS 恢复滞回后，锁定镜像复判通过。</p>
         </article>
 
         <article class="save-card">
@@ -1429,7 +1440,7 @@ tr:last-child td { border-bottom: 0; }
             <span>→</span>
             <span class="pill green">修后 7/7 PASS (Taste 56.36%，超 Ref)</span>
           </div>
-          <p class="save-body"><strong>清扫多处清洁室过约束</strong>：修复 <code>python -I</code> 阻断合法同级 <code>cad/*.py</code> 导入、未加权网格被小销柱拉低壳壁 p05、悬臂铰链误固支两侧、PCB 覆铜只认 <code>-BATT</code> 不认 <code>GND</code>；复判 5 组样本零漂移，单点 fault 仍 6/7 精准隔离。</p>
+          <p class="save-body">连查出 5 处过严写法：用 <code>python -I</code> 挡掉了同级 <code>cad/*.py</code> 合法导入；未加权三角面索引被两颗 Ø0.89 mm 小销柱拉低了壁厚 p05；单侧悬臂按钮被误固支了两侧；PCB 覆铜只认 <code>-BATT</code> 不认 <code>GND</code>。修完后 5 组样本复判零漂移，单点故障仍 6/7 精准隔离。</p>
         </article>
       </div>
     </div>
@@ -1439,40 +1450,39 @@ tr:last-child td { border-bottom: 0; }
   <section class="sec" id="sec-taste">
     <div class="sec-head">
       <div class="sec-title-wrap">
-        <span class="sec-no">05 · DUAL-TRACK SCORING · TASTE 3.5 &amp; RSI</span>
-        <h2>双轨解耦评分：Must-Pass × Taste 3.5 + 无上限 RSI</h2>
-        <p class="sec-desc">硬性底线（Must-Pass）与工程品味（Taste 3.5）彻底分开报告；30 项零稀释卫生乘子消灭“免费底薪”，非饱和渐近帕累托曲线消除 100% 舒适平台，<code>omnifex.rsi_metrics/1</code> 为超越参考解的持续优化留出无上限物理前沿。</p>
+        <span class="sec-no">05 · DUAL-TRACK SCORING</span>
+        <h2>两套分分开报：必过项、Taste 3.5 与无上限 RSI</h2>
+        <p class="sec-desc">必过项没全过时，不相关的品味项照常算分，不搞一刀切清零。Taste 3.5 把过去白送底薪的卫生项改成了只扣不加的 30 项指数乘子，并把参考解从 100% 平台压回 54.85%；超越参考解之后的物理与成本优化，直接记进不封顶的 <code>omnifex.rsi_metrics/1</code>。</p>
       </div>
       <div class="hero-badges">
-        <span class="pill green">123/123 独立单测全绿</span>
-        <span class="pill copper">0 题 ≥80% · 0 题 100% Special</span>
-        <span class="pill blue">100% 无上限 RSI 覆盖</span>
+        <span class="pill green">123/123 单测过</span>
+        <span class="pill copper">0 题 ≥80% · 0 题 Special=100%</span>
+        <span class="pill blue">100% 带 RSI 指标</span>
       </div>
     </div>
 
     <div class="formula-box">
-<span class="dim"># 1. 主评分式（统一共享层 tools/taste/ · 严禁私有副本与内联 finalize_taste）</span>
+<span class="dim"># 1. 主公式（统一调 tools/taste/，不许在题包里私拷副本）</span>
 <span class="hl-g">Taste_3.5</span> = <span class="hl-c">M_hygiene</span> × ( <span class="hl-b">0.35 × Basic_Eng_domain_equal</span> + <span class="hl-p">0.65 × Special_non_saturating</span> )
 
-<span class="dim"># 2. 零稀释 30 项指数卫生乘子（干净得 0 惩罚且不送底薪分；D2 零信息项只扣不加）</span>
+<span class="dim"># 2. 30 项卫生乘子：全干净时等于 1 不加分，违例按三档扣，扣到 0.40 封底</span>
 <span class="hl-c">M_hygiene</span> = max( 0.40,  exp( - Σ α_i · (1 - h_i) ) )   <span class="dim"># α_crit=0.35 / α_std=0.22 / α_cos=0.12</span>
 
-<span class="dim"># 3. 五态 taste_scope 分母红线（防漏交刷 100%，正交品味不清零）</span>
-<span class="hl-b">入分母 (x/y)</span>: scored | shortfall(记 0，防交裸 STEP 漏 build.py)     <span class="hl-b">不入分母</span>: task_na | delivery_na     <span class="hl-c">复核</span>: tool_error
+<span class="dim"># 3. 五态 taste_scope 分母规则（防止少交文件反而把品味分母缩成 100%）</span>
+<span class="hl-b">计入分母 (x/y)</span>: scored | shortfall（记 0，防交裸 STEP 漏交 build.py）     <span class="hl-b">不入分母</span>: task_na | delivery_na     <span class="hl-c">复核</span>: tool_error
 
-<span class="dim"># 4. 两阶段品味打磨 + 无上限物理/经济前沿（KernelBench-Style RSI）</span>
-<span class="hl-p">Stage A</span>(造题 5–7 轴渐近帕累托 + feasibility_gate) → <span class="hl-p">Stage B</span>(对比真模型交付/轨迹二修，0 改必过) → <span class="hl-g">omnifex.rsi_metrics/1</span>(USD/°C/W/g/MPa/mΩ/Hz/Bytes)
+<span class="dim"># 4. 两阶段品味打磨 + 无上限原始物理指标</span>
+<span class="hl-p">Stage A</span>（造题写 5–7 项渐近帕累托 + feasibility_gate） → <span class="hl-p">Stage B</span>（看真模型交卷再补轴，不改必过） → <span class="hl-g">omnifex.rsi_metrics/1</span>（USD/°C/W/g/MPa/mΩ/Hz/Bytes）
     </div>
 
     <div class="grid-2">
       <!-- Five-group separation SVG chart -->
       <div class="diagram-box" style="margin:0">
         <div class="diagram-hint" style="margin-bottom:8px">
-          <span><strong>五组真实分离阶梯（130 题全真重跑实测）</strong></span>
-          <span class="mono" style="font-size:11px">数据源：summary_130_t35.json</span>
+          <span><strong>五组样本实测均分（130 题全量重跑）</strong></span>
+          <span class="mono" style="font-size:11px">数据：summary_130_t35.json</span>
         </div>
         <svg viewBox="0 0 540 278" role="img" aria-label="Taste 3.5 五组实测分离阶梯横向条形图" xmlns="http://www.w3.org/2000/svg">
-          <!-- Vertical gridlines: x=170 is 0%, x=490 is 100% (scale 3.2 px per %) -->
           <g stroke="var(--border)" stroke-width="1" stroke-dasharray="3 3">
             <line x1="170" y1="24" x2="170" y2="236"/>
             <line x1="234" y1="24" x2="234" y2="236"/>
@@ -1481,45 +1491,37 @@ tr:last-child td { border-bottom: 0; }
             <line x1="426" y1="24" x2="426" y2="236"/>
             <line x1="490" y1="24" x2="490" y2="236"/>
           </g>
-          <!-- 80% Ceiling line -->
           <line x1="426" y1="18" x2="426" y2="240" stroke="var(--red)" stroke-width="1.4" stroke-dasharray="4 3"/>
           <text x="426" y="13" text-anchor="middle" fill="var(--red)" font-family="var(--mono)" font-size="10" font-weight="700">80% 上限 (0 题超线)</text>
 
-          <!-- Old baseline marker 73.31% -> 170 + 73.31*3.2 = 404.6 -->
           <line x1="404.6" y1="34" x2="404.6" y2="70" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="2 2"/>
           <text x="399" y="29" text-anchor="end" fill="var(--muted)" font-family="var(--mono)" font-size="9.5">旧基线 73.3%</text>
 
-          <!-- Row 1: Reference 54.85% -> w=175.5 -->
           <text x="160" y="50" text-anchor="end" fill="var(--text)" font-family="var(--sans)" font-size="12" font-weight="700">Reference 全库</text>
           <text x="160" y="65" text-anchor="end" fill="var(--muted)" font-family="var(--mono)" font-size="10">n=130 (V3 87题 53.7%)</text>
           <rect x="170" y="38" width="175.5" height="24" rx="5" fill="var(--accent)"/>
           <text x="352" y="55" fill="var(--accent)" font-family="var(--mono)" font-size="12.5" font-weight="700">54.85%</text>
 
-          <!-- Row 2: Sonnet PASS 48.17% -> w=154.1 -->
           <text x="160" y="94" text-anchor="end" fill="var(--text)" font-family="var(--sans)" font-size="12" font-weight="700">Sonnet PASS</text>
-          <text x="160" y="109" text-anchor="end" fill="var(--muted)" font-family="var(--mono)" font-size="10">n=4 · 留 ~51.8 pp 空间</text>
+          <text x="160" y="109" text-anchor="end" fill="var(--muted)" font-family="var(--mono)" font-size="10">n=4 · 上方留 51.8 pp</text>
           <rect x="170" y="82" width="154.1" height="24" rx="5" fill="var(--blue)"/>
           <text x="331" y="99" fill="var(--blue)" font-family="var(--mono)" font-size="12.5" font-weight="700">48.17%</text>
 
-          <!-- Row 3: Neon PASS 46.21% -> w=147.9 -->
           <text x="160" y="138" text-anchor="end" fill="var(--text)" font-family="var(--sans)" font-size="12" font-weight="700">Neon 视觉 PASS</text>
-          <text x="160" y="153" text-anchor="end" fill="var(--muted)" font-family="var(--mono)" font-size="10">n=3 · 留 ~53.8 pp 空间</text>
+          <text x="160" y="153" text-anchor="end" fill="var(--muted)" font-family="var(--mono)" font-size="10">n=3 · 上方留 53.8 pp</text>
           <rect x="170" y="126" width="147.9" height="24" rx="5" fill="var(--purple)"/>
           <text x="325" y="143" fill="var(--purple)" font-family="var(--mono)" font-size="12.5" font-weight="700">46.21%</text>
 
-          <!-- Row 4: Naive 30.96% -> w=99.1 -->
           <text x="160" y="182" text-anchor="end" fill="var(--text)" font-family="var(--sans)" font-size="12" font-weight="700">Naive 自动布线</text>
           <text x="160" y="197" text-anchor="end" fill="var(--muted)" font-family="var(--mono)" font-size="10">n=18 (原 59.7% → -23.9pp)</text>
           <rect x="170" y="170" width="99.1" height="24" rx="5" fill="var(--copper)"/>
           <text x="276" y="187" fill="var(--copper)" font-family="var(--mono)" font-size="12.5" font-weight="700">30.96%</text>
 
-          <!-- Row 5: Sonnet FAIL 20.86% -> w=66.8 -->
           <text x="160" y="226" text-anchor="end" fill="var(--text)" font-family="var(--sans)" font-size="12" font-weight="700">Sonnet FAIL</text>
-          <text x="160" y="241" text-anchor="end" fill="var(--muted)" font-family="var(--mono)" font-size="10">n=26 · 耦合门控+卫生压制</text>
+          <text x="160" y="241" text-anchor="end" fill="var(--muted)" font-family="var(--mono)" font-size="10">n=26 · 耦合门控 + 卫生扣分</text>
           <rect x="170" y="214" width="66.8" height="24" rx="5" fill="var(--red)"/>
           <text x="244" y="231" fill="var(--red)" font-family="var(--mono)" font-size="12.5" font-weight="700">20.86%</text>
 
-          <!-- X axis labels -->
           <g fill="var(--muted)" font-family="var(--mono)" font-size="10" text-anchor="middle">
             <text x="170" y="260">0%</text>
             <text x="234" y="260">20%</text>
@@ -1534,20 +1536,20 @@ tr:last-child td { border-bottom: 0; }
       <!-- 4 Domain Horizontal Pools -->
       <div style="display:grid;gap:10px;align-content:start">
         <div class="pool-card">
-          <h4><span>PCB 横向工业池 + 成本代理</span><span class="pill green">PB29–PB32</span></h4>
-          <p><code>PB29</code> JLCPCB 制板+贴片 USD 成本代理；<code>PB30</code> EP 热过孔密度与 <code>R_th_ja</code> 温升裕量；<code>PB31</code> 3W/5W 串扰与内层参考面跨分割；<code>PB32</code> PCBA 防立碑焊盘对称性与返修间距。</p>
+          <h4><span>PCB 公共池与成本代理</span><span class="pill green">PB29–PB32</span></h4>
+          <p><code>PB29</code> 估 JLCPCB 制板加贴片美元成本；<code>PB30</code> 查散热焊盘过孔密度与 <code>R_th_ja</code>；<code>PB31</code> 查 3W/5W 串扰和内层跨分割；<code>PB32</code> 查贴片防立碑对称性和返修间距。</p>
         </div>
         <div class="pool-card">
-          <h4><span>CAD / 机构横向池 + 成本代理</span><span class="pill copper">CB12, CB18–CB21</span></h4>
-          <p><code>CB12</code> ISO 13715 无封顶边缘倒角；<code>CB18</code> CNC/FDM 成本 USD、买飞比与打印耗时；<code>CB19</code> EN 1993-1-8 螺孔边距与扳手空间；<code>CB20</code> Ashby 轻量化（耦合 FEA 门控）；<code>CB21</code> 孔口导向倒角与内圆角应力释放。</p>
+          <h4><span>CAD 与机构公共池</span><span class="pill copper">CB12, CB18–CB21</span></h4>
+          <p><code>CB12</code> ISO 13715 无封顶边缘倒角；<code>CB18</code> 估 CNC/FDM 成本、买飞比和打印分钟数；<code>CB19</code> 查 EN 1993-1-8 螺孔边距与扳手空间；<code>CB20</code> 轻量化（受力没过时归 0）；<code>CB21</code> 孔口导向倒角和内圆角减应力。</p>
         </div>
         <div class="pool-card">
-          <h4><span>固件静态与 ELF32 横向池</span><span class="pill blue">FB10–FB14</span></h4>
-          <p><code>FB10–FB12</code> McCabe 圈复杂度、静态 Flash/RAM 占地、ISR 精简度；<code>FB13</code> 魔数密度、6-gram 重复度与 <code>const</code> 规范；<code>FB14</code> AAPCS 4 跳静态调用链栈深与纯 Python ELF32 二进制解析。</p>
+          <h4><span>固件静态与 ELF32 公共池</span><span class="pill blue">FB10–FB14</span></h4>
+          <p><code>FB10–FB12</code> 量 McCabe 圈复杂度、静态 Flash/RAM 占地和中断精简度；<code>FB13</code> 查魔数密度、6-gram 重复和 <code>const</code> 用法；<code>FB14</code> 解析 ELF32 算 AAPCS 4 跳静态调用链栈深。</p>
         </div>
         <div class="pool-card">
-          <h4><span>模拟 / 电源 / 射频横向池 + RSI</span><span class="pill purple">AB01–AB03 + RSI</span></h4>
-          <p><code>AB01</code> MIL-HDBK-217F / IPC-9592B SOA 降额；<code>AB02</code> 电源效率、损耗与纹波前沿；<code>AB03</code> RF <code>VSWR</code>/<code>S11</code>/插损/NF/IQ 平衡。<code>RSI</code> 全库 130 题均 14.2 项/题，V3 87 题均 20.9 项/题（最高 37 项）。</p>
+          <h4><span>模拟 / 电源 / 射频池与 RSI</span><span class="pill purple">AB01–AB03 + RSI</span></h4>
+          <p><code>AB01</code> 查 MIL-HDBK-217F/IPC-9592B 器件降额；<code>AB02</code> 查电源效率、损耗和纹波；<code>AB03</code> 查 <code>VSWR</code>、<code>S11</code>、插损、噪声系数和 IQ 平衡。<code>RSI</code> 已覆盖全部 130 题（均 14.2 项/题）与 V3 87 题（均 20.9 项，最高 37 项）。</p>
         </div>
       </div>
     </div>
@@ -1558,17 +1560,17 @@ tr:last-child td { border-bottom: 0; }
     <div class="sec-head">
       <div class="sec-title-wrap">
         <span class="sec-no">06 · INFRASTRUCTURE &amp; DISTRIBUTION</span>
-        <h2>混合算力基础设施、锁定工具链与三端发布拓扑</h2>
-        <p class="sec-desc">产线在「主控编排 + 异步多路造题中转 + 本地无网 Docker 判卷主场 + 云端断网桌面沙箱池 + 高速冷归档」五层协同运行，并以三端标准化出口对外同步交付。</p>
+        <h2>机器怎么分工、判分镜像装了什么、发去哪三个地方</h2>
+        <p class="sec-desc">主控机管调度、静态检查和发包，造题、试跑和锁定判卷拆到三组执行后端并行跑，大体积历史试做经雷电 4 归档到外置盘。验证完的题统一发往三个出口。</p>
       </div>
       <div class="hero-badges">
-        <span class="pill blue">锁定镜像 omnifex-judge:20261204</span>
-        <span class="pill green">桌面沙箱 cua-20261130 (6c/18g)</span>
+        <span class="pill blue">判分镜像 omnifex-judge:20261204</span>
+        <span class="pill green">桌面镜像 cua-20261130 (6c/18g)</span>
       </div>
     </div>
 
     <div class="diagram-box">
-      <svg viewBox="0 0 1160 418" role="img" aria-label="Omnifex 混合算力、判分与三端发布架构拓扑图" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 1160 418" role="img" aria-label="Omnifex 机器分工、执行后端与三端发布拓扑图" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <marker id="arr-i" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M0,1 L9,5 L0,9 z" fill="var(--accent)"/>
@@ -1585,57 +1587,53 @@ tr:last-child td { border-bottom: 0; }
         <rect x="16" y="18" width="320" height="218" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>
         <rect x="16" y="18" width="320" height="30" rx="12" fill="var(--accent-soft)"/>
         <rect x="16" y="38" width="320" height="10" fill="var(--accent-soft)"/>
-        <text x="32" y="38" fill="var(--accent)" font-family="var(--mono)" font-size="11.5" font-weight="700">NODE 1 · 主控编排工作站 (macOS)</text>
-        <text x="32" y="72" fill="var(--text)" font-family="var(--sans)" font-size="13" font-weight="700">全产线调度 · 静态门禁 · 视觉调度</text>
-        <text x="32" y="96" fill="var(--muted)" font-family="var(--sans)" font-size="11.8">• Gate 3 预检 (preflight_gate3) &amp; G1–G8 终审</text>
-        <text x="32" y="118" fill="var(--muted)" font-family="var(--sans)" font-size="11.8">• 双锁视觉调度 (run_agy_trial) + 转录审计</text>
-        <text x="32" y="140" fill="var(--muted)" font-family="var(--sans)" font-size="11.8">• RELEASED.json 注册与 Harbor 双分支打包</text>
-        <text x="32" y="162" fill="var(--muted)" font-family="var(--sans)" font-size="11.8">• 实时看板构建、公开脱敏扫描与磁盘看门狗</text>
+        <text x="32" y="38" fill="var(--accent)" font-family="var(--mono)" font-size="11.5" font-weight="700">NODE 1 · 主控机 (macOS)</text>
+        <text x="32" y="72" fill="var(--text)" font-family="var(--sans)" font-size="13" font-weight="700">派活调度 · 静态检查 · 视觉跑手</text>
+        <text x="32" y="96" fill="var(--muted)" font-family="var(--sans)" font-size="11.8">• 跑 Gate 3 预检与 G1–G8 终审脚本</text>
+        <text x="32" y="118" fill="var(--muted)" font-family="var(--sans)" font-size="11.8">• 起双锁视觉跑手 (run_agy_trial) 与转录核查</text>
+        <text x="32" y="140" fill="var(--muted)" font-family="var(--sans)" font-size="11.8">• 更新 RELEASED.json 与 Harbor 双分支打包</text>
+        <text x="32" y="162" fill="var(--muted)" font-family="var(--sans)" font-size="11.8">• 生成实时大盘、脱敏扫描和磁盘告警</text>
         <rect x="32" y="180" width="288" height="40" rx="7" fill="var(--surface-alt)" stroke="var(--border)"/>
         <text x="44" y="197" fill="var(--accent)" font-family="var(--mono)" font-size="10.5" font-weight="700">DISK GUARD &amp; RESOURCE WATCH</text>
-        <text x="44" y="213" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">60s 真 cgroup 采样 · 600s 无中断 autopull 快照</text>
+        <text x="44" y="213" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">60s 采容器 cgroup 内存 · 600s 自动拉快照</text>
 
         <!-- Cold Archive node below Node 1 -->
         <rect x="16" y="266" width="320" height="134" rx="12" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6"/>
         <rect x="16" y="266" width="320" height="28" rx="12" fill="var(--surface-alt)"/>
         <rect x="16" y="284" width="320" height="10" fill="var(--surface-alt)"/>
-        <text x="32" y="284" fill="var(--muted)" font-family="var(--mono)" font-size="11" font-weight="700">NODE 2 · 高速直连归档节点 (辅助 Mac + SSD)</text>
-        <text x="32" y="316" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="700">雷电 4 高速局域直连 · APFS 读写归档</text>
-        <text x="32" y="338" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 承载历史试做轨迹、原始交付与矩阵冷归档</text>
-        <text x="32" y="358" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 承接滚动归档迁出，保持主控与判卷盘充裕空间</text>
-        <text x="32" y="378" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">外置 512 GB SSD 常驻辅助机 · 规避主控盘只读限制</text>
+        <text x="32" y="284" fill="var(--muted)" font-family="var(--mono)" font-size="11" font-weight="700">NODE 2 · 冷归档机 (辅助 Mac + SSD)</text>
+        <text x="32" y="316" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="700">雷电 4 局域直连 · APFS 读写归档</text>
+        <text x="32" y="338" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 存历史试跑轨迹、原始交卷包和大体积矩阵</text>
+        <text x="32" y="358" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 定期承接主控与判卷盘滚出来的旧归档</text>
+        <text x="32" y="378" fill="var(--muted)" font-family="var(--mono)" font-size="10.5">512 GB 外置 SSD 常驻辅助机，绕开主控外置盘只读限制</text>
 
-        <!-- Connector Node 1 <-> Node 2 -->
         <line x1="176" y1="236" x2="176" y2="262" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-i)"/>
-        <text x="186" y="254" fill="var(--muted)" font-family="var(--mono)" font-size="10">雷电 4 归档流</text>
+        <text x="186" y="254" fill="var(--muted)" font-family="var(--mono)" font-size="10">雷电 4 归档</text>
 
         <!-- Column 2: Three Execution Backends -->
-        <!-- Backend A: DS Relay -->
         <rect x="404" y="18" width="360" height="114" rx="12" fill="var(--surface)" stroke="var(--copper)" stroke-width="1.8"/>
         <rect x="404" y="18" width="360" height="28" rx="12" fill="var(--copper-soft)"/>
         <rect x="404" y="36" width="360" height="10" fill="var(--copper-soft)"/>
-        <text x="420" y="36" fill="var(--copper)" font-family="var(--mono)" font-size="11" font-weight="700">EXEC A · 异步并发造题中转层 (DeepSeek 网关)</text>
+        <text x="420" y="36" fill="var(--copper)" font-family="var(--mono)" font-size="11" font-weight="700">EXEC A · 异步造题中转 (DeepSeek 网关)</text>
         <text x="420" y="68" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="700">32 并发 Worker · 双 Key 轮询 · 429 自动换 Key</text>
-        <text x="420" y="90" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 900s 长超时断线续传 + 强制 --require 落盘验收</text>
-        <text x="420" y="110" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 承担批量扫库、蓝图脚手架、12+ 样本矩阵与批量改写</text>
+        <text x="420" y="90" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 900s 超时断线续传，带 --require 查文件真落盘</text>
+        <text x="420" y="110" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 干批量扫仓、写脚手架、补 12+ 矩阵和批量改写</text>
 
-        <!-- Backend B: Cloud Sandbox -->
         <rect x="404" y="152" width="360" height="114" rx="12" fill="var(--surface)" stroke="var(--purple)" stroke-width="1.8"/>
         <rect x="404" y="152" width="360" height="28" rx="12" fill="var(--purple-soft)"/>
         <rect x="404" y="170" width="360" height="10" fill="var(--purple-soft)"/>
-        <text x="420" y="170" fill="var(--purple)" font-family="var(--mono)" font-size="11" font-weight="700">EXEC B · 云端断网桌面沙箱集群 (cua-20261130)</text>
-        <text x="420" y="202" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="700">单槽 6 核 18 GiB · 4 路并发视觉试做</text>
-        <text x="420" y="224" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 无网只读根 + 1920×1080 Xfce + MCP 操控接口</text>
-        <text x="420" y="244" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 承担睁眼 Neon XHigh 压测、Sonnet 5.5 拆档与 CUA 试跑</text>
+        <text x="420" y="170" fill="var(--purple)" font-family="var(--mono)" font-size="11" font-weight="700">EXEC B · 云端断网桌面沙箱 (cua-20261130)</text>
+        <text x="420" y="202" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="700">单槽 6 核 18 GiB · 最多 4 路同时试跑</text>
+        <text x="420" y="224" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 无网只读根 + 1920×1080 Xfce + MCP 键鼠看图</text>
+        <text x="420" y="244" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 跑视觉 Neon 压测、Sonnet 5.5 拆档和 CUA 试跑</text>
 
-        <!-- Backend C: Local Windows + WSL2 Judge -->
         <rect x="404" y="286" width="360" height="114" rx="12" fill="var(--surface)" stroke="var(--blue)" stroke-width="1.8"/>
         <rect x="404" y="286" width="360" height="28" rx="12" fill="var(--blue-soft)"/>
         <rect x="404" y="304" width="360" height="10" fill="var(--blue-soft)"/>
-        <text x="420" y="304" fill="var(--blue)" font-family="var(--mono)" font-size="11" font-weight="700">EXEC C · 锁定判卷与商业软件节点 (Win + WSL2)</text>
+        <text x="420" y="304" fill="var(--blue)" font-family="var(--mono)" font-size="11" font-weight="700">EXEC C · 本地判卷与商业软件机 (Win + WSL2)</text>
         <text x="420" y="336" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="700">WSL2 20c/24g 判卷主场 + 串行桌面 COM 通道</text>
-        <text x="420" y="358" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 无网 Docker omnifex-judge:20261204 (168 包全真复判)</text>
-        <text x="420" y="378" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 串行 SolidWorks 2024 / Altium 专有格式转换与验证</text>
+        <text x="420" y="358" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 跑无网 Docker omnifex-judge:20261204（168 包）</text>
+        <text x="420" y="378" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 串行调 SolidWorks 2024 和 Altium 转专有格式</text>
 
         <!-- Connectors Col 1 -> Col 2 -->
         <path d="M 336 86 L 370 86 L 370 75 L 400 75" fill="none" stroke="var(--copper)" stroke-width="1.8" marker-end="url(#arr-ic)"/>
@@ -1646,28 +1644,28 @@ tr:last-child td { border-bottom: 0; }
         <rect x="832" y="18" width="312" height="114" rx="12" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.8"/>
         <rect x="832" y="18" width="312" height="28" rx="12" fill="var(--accent-soft)"/>
         <rect x="832" y="36" width="312" height="10" fill="var(--accent-soft)"/>
-        <text x="848" y="36" fill="var(--accent)" font-family="var(--mono)" font-size="11" font-weight="700">OUT 1 · HUGGING FACE 私有评测仓</text>
-        <text x="848" y="68" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="700">harbor (CLI) &amp; harbor-cua (桌面) 双分支</text>
-        <text x="848" y="90" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 130 题 1:1 对齐 (17,738 / 17,765 文件)</text>
-        <text x="848" y="110" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 34k 文件全量防泄密 0 命中 · 含 SDK 锁定与许可表</text>
+        <text x="848" y="36" fill="var(--accent)" font-family="var(--mono)" font-size="11" font-weight="700">OUT 1 · HUGGING FACE 私有仓</text>
+        <text x="848" y="68" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="700">harbor (CLI) 与 harbor-cua (桌面) 双分支</text>
+        <text x="848" y="90" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 130 题 1:1 对齐（17,738 / 17,765 文件）</text>
+        <text x="848" y="110" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 34k 文件扫泄密 0 命中，带 SDK 锁定和许可表</text>
 
         <rect x="832" y="152" width="312" height="114" rx="12" fill="var(--surface)" stroke="var(--blue)" stroke-width="1.8"/>
         <rect x="832" y="152" width="312" height="28" rx="12" fill="var(--blue-soft)"/>
         <rect x="832" y="170" width="312" height="10" fill="var(--blue-soft)"/>
-        <text x="848" y="170" fill="var(--blue)" font-family="var(--mono)" font-size="11" font-weight="700">OUT 2 · 私有协作 ROLLOUT 仓</text>
-        <text x="848" y="202" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="700">omnifex-collab (外部协作者开 Roll)</text>
-        <text x="848" y="224" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 130 题冻结题面 + 纯产物无轨迹校验器</text>
-        <text x="848" y="244" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 独立 taste_kit (123/123 单测 CI 绿灯)</text>
+        <text x="848" y="170" fill="var(--blue)" font-family="var(--mono)" font-size="11" font-weight="700">OUT 2 · 私有协作仓</text>
+        <text x="848" y="202" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="700">omnifex-collab（外部协作者开 Roll）</text>
+        <text x="848" y="224" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 130 道冻结题面 + 纯产物校验脚本（免原始轨迹）</text>
+        <text x="848" y="244" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 独立 taste_kit，123/123 单测 CI 通过</text>
 
         <rect x="832" y="286" width="312" height="114" rx="12" fill="var(--surface)" stroke="var(--copper)" stroke-width="1.8"/>
         <rect x="832" y="286" width="312" height="28" rx="12" fill="var(--copper-soft)"/>
         <rect x="832" y="304" width="312" height="10" fill="var(--copper-soft)"/>
-        <text x="848" y="304" fill="var(--copper)" font-family="var(--mono)" font-size="11" font-weight="700">OUT 3 · GITHUB PAGES 透明看板</text>
+        <text x="848" y="304" fill="var(--copper)" font-family="var(--mono)" font-size="11" font-weight="700">OUT 3 · GITHUB PAGES 站点</text>
         <text x="848" y="336" fill="var(--text)" font-family="var(--sans)" font-size="12.5" font-weight="700">qlyylq.github.io/omnifex/</text>
-        <text x="848" y="358" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 实时 V3 大盘、展示站、题卡、布线对照与本架构页</text>
-        <text x="848" y="378" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 自动脱敏扫描 + 站点链路校验 + 渲染图肉眼复核</text>
+        <text x="848" y="358" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 放实时工厂大盘、四案例展示站、题卡和说明页</text>
+        <text x="848" y="378" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">• 推送前过脱敏正则、链路检查和截图复核</text>
 
-        <!-- Connectors Col 2 -> Col 3 (converging via bus) -->
+        <!-- Connectors Col 2 -> Col 3 -->
         <line x1="764" y1="75" x2="796" y2="75" stroke="var(--accent)" stroke-width="1.6"/>
         <line x1="764" y1="209" x2="796" y2="209" stroke="var(--accent)" stroke-width="1.6"/>
         <line x1="764" y1="343" x2="796" y2="343" stroke="var(--accent)" stroke-width="1.6"/>
@@ -1679,36 +1677,36 @@ tr:last-child td { border-bottom: 0; }
     </div>
 
     <div>
-      <h3 style="margin:0 0 10px;font-size:1.02rem">锁定判卷容器核心工具链基线（<code>omnifex-judge:20261204</code>，升级时冻结保零漂移）</h3>
+      <h3 style="margin:0 0 10px;font-size:1.02rem">锁定判分镜像 <code>omnifex-judge:20261204</code> 内置工具版本</h3>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>工程领域</th>
-              <th>锁定版本核心软件与求解器</th>
-              <th>原生重导出与确定性保障</th>
+              <th>领域</th>
+              <th>锁定版本</th>
+              <th>判分时的防漂移做法</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><strong>EDA / PCB / SPICE</strong></td>
               <td><code>KiCad 10.0.7</code>（<code>kicad-cli</code> / <code>pcbnew</code> / <code>kiutils</code>）、<code>Freerouting 2.5.0</code>、<code>ngspice 47</code></td>
-              <td>拷至干净临时目录重跑 DRC/网表 XML，覆写权威 <code>.kicad_pro/.kicad_dru</code>；禁止 SPICE <code>uic</code> 截断</td>
+              <td>把板子拷去干净临时目录重跑 DRC 和网表 XML，覆写权威 <code>.kicad_pro/.kicad_dru</code>；SPICE 禁用 <code>uic</code> 截断</td>
             </tr>
             <tr>
               <td><strong>CAD / 钣金 / FEM</strong></td>
               <td><code>build123d 0.13.0</code> / <code>OCP 8.0.1.1</code>、<code>OpenSCAD 2026.10.11</code>（Manifold）、<code>ezdxf 1.4.5</code>、<code>gmsh 4.15.2</code>、<code>CalculiX 2.23</code></td>
-              <td>原生重跑 <code>build.py</code> 验 STEP 拓扑；<code>BRepGProp</code> 精确计量；<code>gmsh</code> 锁种子单线程 + 3 级 Jacobian 回退</td>
+              <td>重跑 <code>build.py</code> 验 STEP 拓扑；用 <code>BRepGProp</code> 算体积面积；<code>gmsh</code> 单线程锁种子并带 3 级 Jacobian 回退</td>
             </tr>
             <tr>
-              <td><strong>嵌入式固件 / HIL</strong></td>
+              <td><strong>固件 / HIL</strong></td>
               <td><code>arm-none-eabi-gcc 14.2</code>、<code>pico-sdk 2.2.0</code>、<code>clang 19</code>、<code>Unicorn 2.1.4</code>、<code>pyelftools</code></td>
-              <td>未改源码离线交叉编出 ELF32，真 ARM 指令集 + 硬件边界 MMIO 仿真，附带 ELF32 静态栈深分析</td>
+              <td>不改源码离线交叉编出 ELF32，真 ARM 指令集配硬件边界 MMIO 仿真，再由 <code>pyelftools</code> 算调用链栈深</td>
             </tr>
             <tr>
-              <td><strong>几何与数值核</strong></td>
+              <td><strong>几何与数值库</strong></td>
               <td><code>numpy</code>、<code>scipy 1.18.1</code>、<code>sympy 1.14.0</code>、<code>shapely</code>、<code>trimesh</code>、<code>manifold3d</code>、<code>fcl</code>、<code>networkx</code></td>
-              <td>全部版本经 <code>image.lock.json</code> 与离线 SHA256 锁定，<code>selfcheck.py</code> 启动探针自检</td>
+              <td>版本号全锁进 <code>image.lock.json</code> 与离线 SHA256，启动时用 <code>selfcheck.py</code> 探针自检</td>
             </tr>
           </tbody>
         </table>
@@ -1720,51 +1718,51 @@ tr:last-child td { border-bottom: 0; }
   <section class="sec" id="sec-roadmap">
     <div class="sec-head">
       <div class="sec-title-wrap">
-        <span class="sec-no">07 · PLANNED EVOLUTION (NOT YET EXECUTED)</span>
-        <h2>下一步演进排期（明确区分：以下为已拍板待执行计划）</h2>
-        <p class="sec-desc">遵循「先收口、再换镜、不混跑两版镜像」纪律，待当前 Wave 6–10 批次与在跑试做收口后，按 P0 优先级依次推进。</p>
+        <span class="sec-no">07 · NEXT UP (PLANNED)</span>
+        <h2>下一步要做的三件事（尚未动工）</h2>
+        <p class="sec-desc">下面三项都已排好先后顺序，等当前 Wave 6 到 10 和在跑试做全部收口后再动手，期间不换镜像，免得两版环境混跑。</p>
       </div>
-      <span class="pill amber">状态：计划排期 · 待本批收口后触发</span>
+      <span class="pill amber">状态：待本批收口后执行</span>
     </div>
 
     <div class="grid-3">
       <article class="road-card p0">
-        <h3><span>P0-1 · 锁定镜像增量升级</span><span class="pill copper">最高优先</span></h3>
-        <p><strong>原则</strong>：保持现有全部 130+ 题核心工具版本冻结不动，采用离线 SHA256 锁定做纯增量扩容，三端同步前须抽测 <strong>0 必过回归、0 Taste 漂移</strong>。</p>
+        <h3><span>P0-1 · 增量升级锁定镜像</span><span class="pill copper">最高优先</span></h3>
+        <p>现有 130 多道题用到的工具版本全部冻结不动，只按离线 SHA256 锁定往上增补新依赖，三端切默认镜像前抽测 0 必过回归、0 Taste 漂移。</p>
         <ul>
-          <li><strong>解锁 FPGA RTL 赛道</strong>：增补 <code>verilator</code> / <code>iverilog</code> / <code>yosys</code>（三栖熟池已有 16 仓真 RTL，8 仓含 PCB）。</li>
-          <li><strong>扩展非 ARM 固件与仿真</strong>：<code>riscv32</code> / <code>xtensa</code> / <code>avr-gcc</code> 与 <code>QEMU</code> / <code>Renode</code>。</li>
-          <li><strong>射频与多物理场</strong>：增补轻量 <code>scikit-rf</code>，按镜像体积评估 <code>openEMS</code> / <code>OpenFOAM</code> / 无头 <code>FreeCAD</code>。</li>
+          <li>补 FPGA 工具链（<code>verilator</code>、<code>iverilog</code>、<code>yosys</code>），解锁三栖熟池里现有的 16 个真 RTL 仓（其中 8 仓带 PCB）。</li>
+          <li>补非 ARM 嵌入式链与仿真器（<code>riscv32</code>、<code>xtensa</code>、<code>avr-gcc</code>、<code>QEMU</code>、<code>Renode</code>）。</li>
+          <li>加轻量 <code>scikit-rf</code>，并按镜像体积评估 <code>openEMS</code>、<code>OpenFOAM</code> 和无头 <code>FreeCAD</code>。</li>
         </ul>
       </article>
 
       <article class="road-card p0">
-        <h3><span>P0-2 · 旧固件题真 ELF 治本迁移</span><span class="pill copper">紧随镜像升级</span></h3>
-        <p><strong>背景</strong>：近期模型复核实锤旧题 <code>fw_logicanalyzer_rp2040_hardening</code> 的 31 个宿主机手写假 Pico SDK 头文件存在 12 处标准 API 缺口。</p>
+        <h3><span>P0-2 · 旧固件题迁到真 ELF</span><span class="pill copper">紧随换镜</span></h3>
+        <p>近期复核旧题 <code>fw_logicanalyzer_rp2040_hardening</code> 时，发现那 31 个宿主机手写假 Pico SDK 头文件存在 12 处标准 API 缺口，继续打补丁只会越补越漏。</p>
         <ul>
-          <li><strong>治本改造</strong>：将 <code>C2–C7</code> 从宿主机 <code>clang</code> 假桩整体迁至 <strong>Unicorn 2.1.4 真 RP2040 ARM ELF 仿真</strong>，彻底消灭假头文件黑洞。</li>
-          <li><strong>同步清理</strong>：修正 Harbor 导出 <code>task.json</code> 元数据并对历史留档交付执行公平回判。</li>
+          <li>把 <code>C2</code> 到 <code>C7</code> 从宿主机 <code>clang</code> 假桩整体迁到 Unicorn 2.1.4 真 RP2040 ARM ELF 仿真。</li>
+          <li>顺手修掉 Harbor 导出 <code>task.json</code> 的元数据小错，并用新判分器回判历史留档交卷。</li>
         </ul>
       </article>
 
       <article class="road-card p1">
-        <h3><span>P0-3 · 冲刺 60+ 多样性 Hard 与新批发布</span><span class="pill blue">持续推进</span></h3>
-        <p><strong>目标</strong>：将本批 87→90 道 V3 新题完成最后封板与 Stage B 品味二次精修，汇入下一轮正式发布。</p>
+        <h3><span>P0-3 · V3 整批封板与发布</span><span class="pill blue">持续推进</span></h3>
+        <p>把当前 87 题补齐到 90 题封板，做完 Stage B 品味二次打磨，再把真 Neon-Hard 推向 60 条以上的多样性目标。</p>
         <ul>
-          <li><strong>定档收口</strong>：补齐 2 道 <code>spec_fixed</code> 与剩余待裁/配额中断队列的真试做定档。</li>
-          <li><strong>全库同步</strong>：全量通过 <code>gates.py</code> G1–G8 后刷新 <code>RELEASED.json</code>、HF <code>harbor</code>/<code>harbor-cua</code> 双分支与协作仓。</li>
+          <li>补跑 2 道已修规格的题，以及配额中断队列里剩下来的试跑定档。</li>
+          <li>整批过 <code>gates.py</code> G1–G8 后刷新 <code>RELEASED.json</code>、HF <code>harbor</code>/<code>harbor-cua</code> 双分支与协作仓。</li>
         </ul>
       </article>
     </div>
   </section>
 
   <footer class="page-foot">
-    <div>Omnifex Pipeline Architecture · 实测基线 2026-12-14 · 所有数字均核自盘上权威台账、代码与实跑报告（0 手工估数 · 0 敏感信息）</div>
+    <div>数据口径：2026-12-14，核自仓库台账 <code>RELEASED.json</code>、<code>packages.json</code> 与 V3 工厂实时快照。</div>
     <div class="links">
       <a href="../">返回 Omnifex 主页</a>
       <a href="../v3-factory-20261210/">V3 实时大盘</a>
       <a href="../taste-3-0-progress-20261210/">Taste 3.5 看板</a>
-      <a href="../showcase/">展示站</a>
+      <a href="../showcase/">四案例展示站</a>
     </div>
   </footer>
 
@@ -1774,222 +1772,222 @@ tr:last-child td { border-bottom: 0; }
 (function () {
   const STAGES = {
     s0: {
-      code: "STAGE 0",
-      name: "开源矿源采集与去重入池",
+      code: "S0",
+      name: "筛开源仓与去重",
       tag: "Mining & Dedup",
       color: "var(--accent)",
       inputs: [
-        "公开开源硬件仓库（GitHub / HardwareX / Zenodo / OSHWA）",
-        "上游历史修订事件（改前状态 + 真实工程需求 + 上游提交）",
-        "一手官方器件 datasheet 与公开工程标准 PDF（累计 310+ 份入库）"
+        "GitHub、HardwareX、Zenodo、OSHWA 上的开源硬件仓库",
+        "上游真实修订记录（改前状态、需求说明、上游提交）",
+        "官方器件 datasheet 与公开工程标准 PDF（已收 310+ 份）"
       ],
       tools: [
-        "<code>tools/scouting/mine_tri_domain_pool.py</code> 三栖挖矿",
-        "<code>tools/scouting/dedup.py</code> 跨池去重与同族归并",
-        "<code>tools/validate_repo_pool.py</code> 硬件完整度验证"
+        "<code>tools/scouting/mine_tri_domain_pool.py</code> 筛三栖仓",
+        "<code>tools/scouting/dedup.py</code> 跨池去重与按族归并",
+        "<code>tools/validate_repo_pool.py</code> 验原生文件可打开"
       ],
       gates: [
-        "验明真实可构建开源源码与 40 位 commit SHA",
-        "诚实登记开源许可证（含 <code>non-commercial</code> 显式标注）",
-        "严格执行多样性配额：MCU 占比 ≤ 50%，0 孤立单件 FEM，停线方向直接剔除"
+        "核实原生源码可构建，锁定 40 位 commit SHA",
+        "如实登记开源协议（含 <code>non-commercial</code>）",
+        "控制配比：MCU 占 ≤50%，不收孤立单件 FEM，已停线方向直接剔掉"
       ],
       outputs: [
-        "<code>pool.json</code>（1,649 验过仓 / 7,616 候选）",
-        "<code>HARDWAREX_TRI_DOMAIN_POOL.json</code>（257 零碰撞三栖新矿）",
-        "带 <code>family</code> 标记的候选池（划分训练/测试集时同族锁同侧）"
+        "<code>pool.json</code>（1,649 个验过仓 / 7,616 候选）",
+        "<code>HARDWAREX_TRI_DOMAIN_POOL.json</code>（257 个零碰撞三栖新矿）",
+        "带 <code>family</code> 标记的候选列表（方便划分训练/测试集时同族锁同侧）"
       ],
-      metrics: "当前矿源池 1,649 验过仓 + 257 三栖零碰撞新矿；V3 批次实测 MCU 占比 19.5%。",
-      pitfall: "严禁对受限站点脚本抓取；严禁只看文档不验原生源文件可打开/可导出。"
+      metrics: "主池 1,649 个验过仓加 257 个三栖新矿，V3 批实测 MCU 占 19.5%。",
+      pitfall: "不抓受限站点，也不光看 README 就选仓，必须先确认原理图、PCB 或 CAD 原文件能正常打开。"
     },
     s1: {
-      code: "STAGE 1",
-      name: "四赛道蓝图规划与 Gate 0 冒烟",
-      tag: "Blueprint & Gate 0 Smoke",
+      code: "S1",
+      name: "定蓝图与 Gate 0 冒烟",
+      tag: "Blueprint & Gate 0",
       color: "var(--blue)",
       inputs: [
-        "通过去重与许可核查的候选仓库与一手 PDF 资料",
-        "四大赛道（Track A–D）结构配额与难度预设目标",
-        "V3 工程规约 <code>GATE4_SPEC_V3.md</code>"
+        "通过去重和许可核查的候选仓与一手 PDF 资料",
+        "四条赛道配额与目标题型",
+        "V3 造题规格 <code>GATE4_SPEC_V3.md</code>"
       ],
       tools: [
-        "<code>tools/scouting/prepare_ds_batches.py</code> 蓝图分波编排",
-        "<code>tools/scouting/validate_wave4_blueprints.py</code> 蓝图校验",
-        "KiCad XML 网表 / ARM ELF 交叉编译 / Unicorn CPU 冒烟脚本"
+        "<code>tools/scouting/prepare_ds_batches.py</code> 分波排蓝图",
+        "<code>tools/scouting/validate_wave4_blueprints.py</code> 查蓝图字段",
+        "KiCad XML 网表、ARM ELF 交叉编译与 Unicorn 内核冒烟脚本"
       ],
       gates: [
-        "Gate 0 实跑冒烟：确认原理图可导 XML 网表、固件可离线编出 ELF32 且 Unicorn 支持目标内核",
-        "明确列出每个交付文件与多模块通配符（如 <code>cad/*.py</code>），避免交卷被漏抓",
-        "事前预登记 3 项指标：<code>predicted_neon_fail_prob</code>、<code>self_verification_index</code>、<code>hidden_external_ratio</code>"
+        "Gate 0 先跑通：原理图能导出 XML 网表，固件能离线编出 ELF32 且 Unicorn 认得目标内核",
+        "写清交付文件和多模块通配符（比如 <code>cad/*.py</code>）",
+        "预登记 3 个事前难度估计值：<code>predicted_neon_fail_prob</code>、<code>self_verification_index</code>、<code>hidden_external_ratio</code>"
       ],
       outputs: [
-        "Wave 6–10 共 <strong>90 份</strong>结构化 JSON 蓝图（覆盖 Track A–D）",
-        "每题绑定的一手官方 datasheet / 标准 PDF 清单",
-        "清晰的硬件耦合要点与反作弊检查蓝图"
+        "Wave 6 到 10 共 90 份结构化 JSON 蓝图",
+        "每题对应的官方手册与标准 PDF 清单",
+        "硬件耦合检查点与反作弊向量清单"
       ],
-      metrics: "Wave 6 (24) + Wave 7 (21) + Wave 8 (12) + Wave 9 (11) + Wave 10 (22) = 90 条蓝图。",
-      pitfall: "跳过 Gate 0 冒烟会导致造题中途才发现缺少 SDK 或上游原理图损坏（已前置拦截多例缺失芯片 SDK 的候选）。"
+      metrics: "Wave 6 (24) + Wave 7 (21) + Wave 8 (12) + Wave 9 (11) + Wave 10 (22) = 90 份蓝图。",
+      pitfall: "不做 Gate 0 冒烟，经常造到一半才发现上游原理图残缺或容器里没装对应 SDK，白耗时间。"
     },
     s2: {
-      code: "STAGE 2",
-      name: "并发造题、≥12 样本矩阵与 Stage A 品味编排",
-      tag: "Gate 2–3 Build & Stage A",
+      code: "S2",
+      name: "造题包、补 12+ 矩阵与 Stage A 品味",
+      tag: "Build & Stage A",
       color: "var(--copper)",
       inputs: [
         "通过 Gate 0 冒烟的蓝图 JSON 与上游基准仓",
-        "共享品味库 <code>tools/taste/</code>（Taste 3.5 + 无上限 RSI）",
-        "标准报告格式 <code>omnifex.report/1</code> 与规范 <code>GATE4_SPEC_V3.md</code>"
+        "公共品味库 <code>tools/taste/</code>（Taste 3.5 + RSI）",
+        "报告格式 <code>omnifex.report/1</code> 与 <code>GATE4_SPEC_V3.md</code>"
       ],
       tools: [
-        "<code>tools/ds_worker/ds_run.py</code>（走双 Key 异步中转 + <code>--require</code> 强制落盘）",
-        "原生求解器：KiCad 10.0.7 / build123d / CalculiX 2.23 / ngspice 47 / Unicorn 2.1.4",
-        "<code>tools/taste/</code> 公共模块（<code>taste_rows</code>、<code>ramps</code>、<code>rsi_economics</code>、4 域横向池）"
+        "<code>tools/ds_worker/ds_run.py</code>（走双 Key 异步中转，带 <code>--require</code> 查落盘）",
+        "原生求解器：KiCad 10.0.7、build123d、CalculiX 2.23、ngspice 47、Unicorn 2.1.4",
+        "<code>tools/taste/</code> 公共模块（<code>taste_rows</code>、<code>ramps</code>、<code>rsi_economics</code> 与 4 域公共池）"
       ],
       gates: [
-        "产出完整 <code>pkg/</code>（中文 <code>task.md</code>、<code>materials/</code>、<code>public/</code>、<code>reference/</code>、<code>checks/</code>、<code>prepare_workspace.py</code>）",
-        "Stage A 必写 5–7 项领域专属非饱和 Special 曲线 + <code>feasibility_gate</code> + 裸物理 <code>rsi_metrics</code>",
-        "跑通 ≥12 样本矩阵（含 <code>alt1/alt2</code> 非支配帕累托解、单点 <code>fault_*</code>、<code>exploit_*</code>）及 2× 连续确定性 Δ=0.0"
+        "写出完整 <code>pkg/</code>（中文 <code>task.md</code>、<code>materials/</code>、<code>public/</code>、<code>reference/</code>、<code>checks/</code>、<code>prepare_workspace.py</code>）",
+        "Stage A 配 5 到 7 项非饱和 Special 曲线、<code>feasibility_gate</code> 和裸物理 <code>rsi_metrics</code>",
+        "跑通至少 12 个样本的矩阵（含 <code>alt1/alt2</code>、单点 <code>fault_*</code>、<code>exploit_*</code>）且参考解连跑 2 次分差为 0"
       ],
       outputs: [
-        "完整自包含题包 <code>pkg/</code> 与 <code>checks/results_matrix/*.json</code>",
-        "1:1 溯源的 <code>THRESHOLD_SOURCES.json</code>（零 <code>ref×系数</code>、零自引）",
-        "<code>samples_report.json</code>、<code>package_manifest.json</code> 与 <code>BUILD_REPORT.md</code>"
+        "自包含题包 <code>pkg/</code> 与 <code>checks/results_matrix/*.json</code>",
+        "逐项有外部出处的 <code>THRESHOLD_SOURCES.json</code>",
+        "<code>samples_report.json</code>、<code>package_manifest.json</code> 和 <code>BUILD_REPORT.md</code>"
       ],
-      metrics: "V3 批次已落地 87/90 题；Ref Taste 3.5 均值 53.7%（47.9%–65.2%），RSI 均 20.9 项/题。",
-      pitfall: "严禁在题包内拷贝私有 <code>taste_rows.py</code> 或内联 <code>finalize_taste</code>；<code>check.py</code> 正常判挂必须返回退出码 0。"
+      metrics: "V3 批已落地 87/90 题；参考解 Taste 3.5 均值 53.7%（47.9% 到 65.2%），RSI 均 20.9 项/题。",
+      pitfall: "不许在题包里拷贝私有 <code>taste_rows.py</code> 或手写 <code>finalize_taste</code>；<code>check.py</code> 正常判挂时退出码必须是 0。"
     },
     s3: {
-      code: "STAGE 3",
-      name: "9 项自动预检与 Gate 4 独立红队审计",
+      code: "S3",
+      name: "9 项脚本预检与 Gate 4 换人红队",
       tag: "Preflight & Red-Team",
       color: "var(--red)",
       inputs: [
-        "Stage 2 产出的待审题包 <code>pkg/</code>（此时 <code>ready=false</code>）",
-        "静态门禁规则集：<code>magic_numbers</code> / <code>threshold_anchors</code> / <code>taste_hints</code>"
+        "S2 产出的待审题包 <code>pkg/</code>（此时 <code>ready=false</code>）",
+        "静态扫描脚本：<code>magic_numbers</code>、<code>threshold_anchors</code>、<code>taste_hints</code>"
       ],
       tools: [
-        "<code>tools/registry/preflight_gate3.py --strict-v3</code>（9 项自动硬拦）",
-        "独立只读红队沙箱审计（隔离拷贝，不污染原题包）",
-        "<code>tools/judge/lib/normalize.py</code> 报告规范化器"
+        "<code>tools/registry/preflight_gate3.py --strict-v3</code>（9 项自动查）",
+        "隔离只读目录里的换人红队复核",
+        "<code>tools/judge/lib/normalize.py</code> 报告统一解析器"
       ],
       gates: [
-        "<code>preflight_gate3.py --strict-v3</code> 必须 <strong>9/9 PASS（0 FAIL）</strong>",
-        "<code>prepare_workspace.py --plant-leak-for-selftest</code> 必须成功抓出人工埋雷",
-        "独立红队核验题面与 <code>materials/</code> 0 泄密、0 不可推导必过项、无参考解过拟合，并实测反作弊向量"
+        "<code>preflight_gate3.py --strict-v3</code> 全部 9 项通过（0 FAIL）",
+        "<code>prepare_workspace.py --plant-leak-for-selftest</code> 真能抓出故意埋下的泄密词",
+        "红队核查题面与附件无泄密、每项必过可推导、写替代解验过约束并试撞反作弊"
       ],
       outputs: [
-        "<code>gate4_audits/</code> 独立红队审计报告（累计已留档 180 份）",
-        "经 <code>old + diff == new</code> 核验的最小修复补丁与刷新后的哈希清单",
-        "获准进入锁定镜像判卷池的候选包"
+        "<code>gate4_audits/</code> 独立红队记录（累计 180 份）",
+        "经 <code>old + diff == new</code> 校验的最小补丁和刷新后的哈希清单",
+        "允许送进锁定判分容器的候选包"
       ],
-      metrics: "V3 87/87 题全部通过 9/9 自动预检并完成 Gate 4 红队审计（拦截 ~210 类历史 P0 坑）。",
-      pitfall: "不通过即沿回环①打回 Stage 2 返修；绝不把未过预检的草稿写入全局 <code>packages.json</code>。"
+      metrics: "V3 87/87 题全部过 9/9 预检并完成 Gate 4 红队复核。",
+      pitfall: "没过就走回路①打回 S2 返修，不把半成品提前写进仓库总表 <code>packages.json</code>。"
     },
     s4: {
-      code: "STAGE 4",
-      name: "锁定镜像判卷固化（Gate 5 Sealed Judge）",
-      tag: "Sealed Container Judge",
+      code: "S4",
+      name: "锁定镜像复现判卷",
+      tag: "Gate 5 Sealed Judge",
       color: "var(--blue)",
       inputs: [
-        "通过 Stage 3 预检与红队审计的题包",
-        "题包自带扁平声明 <code>judge_package_entry.json</code>"
+        "过完 S3 预检和红队的题包",
+        "题包自带的扁平配置 <code>judge_package_entry.json</code>"
       ],
       tools: [
-        "<code>tools/judge/judge.py</code> 统一判卷调度器",
-        "无网 Docker 锁定镜像 <code>omnifex-judge:20261204</code>（离线锁版本）",
-        "<code>tools/judge/docker/selfcheck.py</code> 容器工具链探针"
+        "<code>tools/judge/judge.py</code> 统一判卷入口",
+        "无网 Docker 镜像 <code>omnifex-judge:20261204</code>",
+        "<code>tools/judge/docker/selfcheck.py</code> 工具链探针"
       ],
       gates: [
-        "在无网锁定容器内连续 2× 复跑参考解，确认跨端 0 裁决差异、Taste 浮点 Δ=0.0",
-        "校验 <code>empty_start</code>、<code>alt1/alt2</code>、关键 <code>fault_*</code> 在容器内与预期完全一致",
-        "确保求解器崩溃返回 <code>status=error</code>（<code>CHECKER_ERROR</code>）而非假判交付 FAIL"
+        "在无网锁定容器里连跑 2 次参考解，确认跨系统裁决一致且 Taste 浮点分差为 0",
+        "复核 <code>empty_start</code>、<code>alt1/alt2</code> 和关键 <code>fault_*</code> 在容器里与预期吻合",
+        "确认求解器崩溃时返回 <code>status=error</code>，不误记为提交者 FAIL"
       ],
       outputs: [
-        "正式登进 <code>tools/judge/packages.json</code>（当前全池 <strong>168 包</strong>）",
-        "刷新 <code>tools/judge/refcache/</code> 锁定容器参考解缓存",
-        "可随时被任意试做交付复用的一致性判分基准"
+        "登记进 <code>tools/judge/packages.json</code>（现共 168 包）",
+        "更新 <code>tools/judge/refcache/</code> 容器参考解缓存",
+        "后续所有模型交卷共用的判分基准"
       ],
-      metrics: "锁定镜像池现共 168 题包（含 V3 已封板 49 题与全量历史正式题），跨端零漂移。",
-      pitfall: "严禁宿主机本地通过就跳过容器复现——Linux 与 macOS 在 gmsh 网格、字体、路径大小写和头文件上存在真实差异。"
+      metrics: "锁定判卷池现有 168 包（含 V3 已封板 49 题），跨端零漂移。",
+      pitfall: "不能只看本机 macOS 跑通就跳过容器。Linux 和 macOS 在 gmsh 网格、字体和路径大小写上真会跑出差异。"
     },
     s5: {
-      code: "STAGE 5",
-      name: "双锁睁眼视觉压测与 Grader Save 去伪闭环",
+      code: "S5",
+      name: "双锁视觉 Neon 试跑与查假挂",
       tag: "Visual Neon & Grader Saves",
       color: "var(--purple)",
       inputs: [
-        "已在锁定镜像固化的封板题包",
-        "清理后的公开工作区（经 <code>prepare_workspace.py</code> 导出）"
+        "在锁定镜像里封板复现过的题包",
+        "由 <code>prepare_workspace.py</code> 导出的干净公开工作区"
       ],
       tools: [
-        "<code>tools/sandbox_mcp/run_agy_trial.py</code> + <code>agy_media_read_guard.py</code> 双锁视觉跑手",
-        "云端断网桌面沙箱 <code>cua-20261130</code>（6c/18g，4 路并发槽位）",
-        "<code>tools/sandbox_mcp/omx_sandbox/resource_watch.py</code> 资源采样与 600s 自动快照"
+        "<code>tools/sandbox_mcp/run_agy_trial.py</code> + <code>agy_media_read_guard.py</code>",
+        "云端断网桌面沙箱 <code>cua-20261130</code>（6c/18g，最多 4 路并发）",
+        "<code>resource_watch.py</code> 内存采样与 600s 自动拉快照"
       ],
       gates: [
-        "每题仅跑 <strong>1 次睁眼 Gemini 4 Neon XHigh</strong>，禁止反复抽签式复跑",
-        "跑后 <code>audit_agy_transcript()</code> 核验真实读图与 0 越权访问",
-        "<strong>每例 FAIL 强制人工/法证核查“挂得真”</strong>：发现判分器 Bug 或过度约束立即触发 Grader Save 回环②，修尺子 + 回归矩阵 + 锁定镜像复判留档交付"
+        "每题只跑 1 次能看图截屏的 Gemini 4 Neon XHigh，不反复抽签",
+        "跑完用 <code>audit_agy_transcript()</code> 查真实看图记录和 0 越权读盘",
+        "凡是 FAIL，逐条查原生交卷和日志；查出判分器毛病就走回路②修判分器、回归矩阵、在锁定容器重判留档交卷"
       ],
       outputs: [
-        "确认为真 <code>NEON_HARD</code>（全库累计 <strong>44 题</strong>，其中 V3 85 测出 22 题）",
-        "或确认/翻正为 <code>NEON_PASS</code>（V3 63 题）送入 Stage 6 二次定档",
-        "完整留档交付包与 <strong>92 例 Grader Saves</strong> 法证台账"
+        "确认真 <code>NEON_HARD</code>（全库累计 44 题，其中 V3 85 测出 22 题）",
+        "确认或翻正的 <code>NEON_PASS</code>（V3 63 题），转去 S6 拆 easy/mid",
+        "留档交卷包和 92 例 Grader Saves 复盘记录"
       ],
-      metrics: "V3 已测 85 题（22 Hard / 63 Pass），累计完成 92 例 Grader Saves；单次试做兼具压测判分器与定档双重收益。",
-      pitfall: "不核“挂得真”会把大量判分器 Bug 误算为 Hard；同时严禁在无视觉读图权限的盲跑环境测图档题。"
+      metrics: "V3 已测 85 题（22 Hard / 63 Pass），累计 92 例 Grader Saves。",
+      pitfall: "不逐条查假挂会把判分器 Bug 算成 Hard；也不能用看不到大图附件的盲跑环境去测图档题。"
     },
     s6: {
-      code: "STAGE 6",
-      name: "二次分层定档（Sonnet）与 Stage B 品味二次打磨",
-      tag: "Tiering & Stage B Taste",
+      code: "S6",
+      name: "Sonnet 拆档与 Stage B 品味二修",
+      tag: "Tiering & Stage B",
       color: "var(--copper)",
       inputs: [
-        "Stage 5 确认的 <code>NEON_PASS</code> 题目队列",
-        "证据包：<code>reference</code> vs 真实 Neon / Sonnet 交付与 <code>trajectory.md</code>"
+        "S5 确认的 <code>NEON_PASS</code> 队列",
+        "对照证据：参考解、真实模型交卷和 <code>trajectory.md</code>"
       ],
       tools: [
-        "<code>tier.py</code> 二次定档套件（3 路并发判分锁 + <code>ledger.jsonl</code> 断点续传）",
-        "云端带桌面沙箱（Sonnet 5.5 拆 easy/mid）+ 锁定镜像免重跑回判",
-        "<code>tools/taste/</code> 非饱和帕累托曲线与外部标准溯源表"
+        "<code>tier.py</code> 二次定档脚本（带 3 路判分锁与 <code>ledger.jsonl</code> 续传）",
+        "同等云端带桌面沙箱（Sonnet 5.5 跑 1 次）与锁定容器免重跑回判",
+        "<code>tools/taste/</code> 非饱和帕累托曲线与外部标准出处表"
       ],
       gates: [
-        "Neon-Pass 题各跑 1 次 Sonnet 5.5：PASS 定 <code>easy</code>，核实真挂定 <code>mid</code>",
-        "Stage B 仅针对真实模型与参考解的行为分歧修补/新增 Special 轴（严禁 <code>ref×系数</code>，<strong>绝不改动任何 must_pass</strong>）",
-        "在 <code>omnifex-judge:20261204</code> 回判全部留档交付与矩阵，重新通过 <code>preflight_gate3 --strict-v3</code>"
+        "Neon 过的题各跑 1 次 Sonnet 5.5：过了定 <code>easy</code>，核实真挂定 <code>mid</code>",
+        "Stage B 只照真实交卷里暴露的分歧去修或加 Special 轴，不许拿参考解乘系数，也不改动任何必过项",
+        "在 <code>omnifex-judge:20261204</code> 里回判所有留档交卷和矩阵，重过 <code>preflight_gate3 --strict-v3</code>"
       ],
       outputs: [
-        "精准三档标注（<code>hard</code> / <code>mid</code> / <code>easy</code>，12-13 批次 67/67 出结果：6 easy / 58 mid / 3 待裁）",
-        "经过真实模型行为反哺打磨的终版 Taste 3.5 + RSI 判分器"
+        "清晰的 <code>hard</code> / <code>mid</code> / <code>easy</code> 分档（12-13 批 67/67：6 easy / 58 mid / 3 待裁）",
+        "对照真实交卷调校过的终版 Taste 3.5 + RSI 判分器"
       ],
-      metrics: "12-13 批次 67 题 Sonnet 复筛全出结果；Stage B 第一批 5/5 试点完成报告就绪。",
-      pitfall: "<code>error</code> 试做绝不从分母剔除；Stage B 严禁偷改必过项导致历史试做失效。"
+      metrics: "12-13 批 67 题 Sonnet 复筛全部出分；Stage B 第一批 5/5 试点已完成。",
+      pitfall: "<code>error</code> 试跑不从分母里删掉；Stage B 不能顺手改必过项，否则以前跑的定档结果就全作废了。"
     },
     s7: {
-      code: "STAGE 7",
-      name: "G1–G8 终审、注册表锁定与三端同步发布",
+      code: "S7",
+      name: "G1–G8 终审与三端发布",
       tag: "G1–G8 & Release",
       color: "var(--accent)",
       inputs: [
-        "完成定档与 Stage B 打磨的终版题包",
-        "全库元数据 <code>tasks_meta.json</code> 与许可清单 <code>LICENSES.csv</code>"
+        "完成定档和 Stage B 调整的终版题包",
+        "全库元数据 <code>tasks_meta.json</code> 与许可表 <code>LICENSES.csv</code>"
       ],
       tools: [
-        "<code>tools/registry/gates.py</code>（G1–G8）+ <code>tools/registry/release.py</code>",
-        "Harbor 打包器与全量防泄密扫描器 <code>scan.py</code>",
-        "站点校验脚本 <code>scripts/check_site.py</code> + 公开脱敏扫描 + 浏览器截图目检"
+        "<code>tools/registry/gates.py</code>（G1–G8）与 <code>tools/registry/release.py</code>",
+        "Harbor 打包脚本与全量防泄密扫描 <code>scan.py</code>",
+        "<code>scripts/check_site.py</code>、公开脱敏扫描与无头浏览器截图核对"
       ],
       gates: [
-        "<code>release.py check</code> 必须 <strong>0 drifted / 0 missing</strong>，<code>audit-reference</code> <strong>0 过期</strong>",
-        "HF 双分支全量 34,000+ 文件防泄密扫描 <strong>0 命中、0 solutions、0 stale</strong>",
-        "公开网页脱敏正则 0 命中、站内链接 0 报错、渲染图亲眼复核无截断重叠"
+        "<code>release.py check</code> 0 漂移、0 缺失，<code>audit-reference</code> 0 过期",
+        "HF 双分支 34,000+ 文件防泄密扫描 0 命中、0 solutions、0 过期文件",
+        "网页脱敏正则 0 命中、站内链接 0 报错、渲染图亲眼核过没截断没重叠"
       ],
       outputs: [
-        "<code>data/registry/RELEASED.json</code>（当前 <strong>130/130 ok</strong>，V3 批次收口后汇入）",
+        "<code>data/registry/RELEASED.json</code>（现 130/130 ok，V3 批收口后合入）",
         "HF <code>Omnifex/omnifex-tasks</code> 双分支（<code>harbor</code> 17,738 文件 / <code>harbor-cua</code> 17,765 文件）",
-        "私有协作仓 <code>omnifex-collab</code>（CI 绿灯）+ GitHub Pages 展示/实时看板"
+        "私有协作仓 <code>omnifex-collab</code>（CI 绿）与 GitHub Pages 站点"
       ],
-      metrics: "当前正式库 130 题全绿对齐（hard 22 / mid 79 / easy 28 / unrated 1），静待本批 V3 90 题收口汇入。",
-      pitfall: "严禁把含个人/账号信息截图或内部路径、主机名、内部池代号推入公开仓库。"
+      metrics: "已发布 130 题全部对齐（hard 22 / mid 79 / easy 28 / unrated 1），等本批 V3 收口汇入。",
+      pitfall: "含账号名的商用 EDA 截图、本机路径、内网 IP 和内部资源池代号一律不能进公开仓。"
     }
   };
 
@@ -2005,29 +2003,29 @@ tr:last-child td { border-bottom: 0; }
           <span class="pill outline" style="border-color:${s.color};color:${s.color}">${s.code} · ${s.tag}</span>
           <h3 class="sd-title">${s.name}</h3>
         </div>
-        <span class="mono muted" style="font-size:11.5px">点击上方 SVG 节点或按钮切换</span>
+        <span class="mono muted" style="font-size:11.5px">点上方图块或标签切换</span>
       </div>
       <div class="sd-grid">
         <div class="sd-card">
-          <h4>输入物 Inputs</h4>
+          <h4>输入</h4>
           <ul>${s.inputs.map(x => `<li>${x}</li>`).join("")}</ul>
         </div>
         <div class="sd-card">
-          <h4>核心工具与执行层</h4>
+          <h4>工具与脚本</h4>
           <ul>${s.tools.map(x => `<li>${x}</li>`).join("")}</ul>
         </div>
         <div class="sd-card">
-          <h4>硬门禁准出条件</h4>
+          <h4>过关条件</h4>
           <ul>${s.gates.map(x => `<li>${x}</li>`).join("")}</ul>
         </div>
         <div class="sd-card">
-          <h4>标准产出 Outputs</h4>
+          <h4>产出</h4>
           <ul>${s.outputs.map(x => `<li>${x}</li>`).join("")}</ul>
         </div>
       </div>
       <div class="sd-foot">
-        <div><strong>实测基线：</strong>${s.metrics}</div>
-        <div><strong>防踩坑红线：</strong>${s.pitfall}</div>
+        <div><b>当前数字：</b>${s.metrics}</div>
+        <div><b>容易踩的坑：</b>${s.pitfall}</div>
       </div>
     `;
 
@@ -2049,23 +2047,18 @@ tr:last-child td { border-bottom: 0; }
             <h4>${s.code} · ${s.name}</h4>
             <span class="pill outline">${s.tag}</span>
           </div>
-          <ul>
-            <li><strong>核心工具：</strong>${s.tools.join("；")}</li>
-            <li><strong>硬门禁：</strong>${s.gates[0]}；${s.gates[1]}</li>
-            <li><strong>标准产出：</strong>${s.outputs[0]}；${s.outputs[1]}</li>
-            <li><strong>实测基线：</strong>${s.metrics}</li>
-          </ul>
+          <p>用到 ${s.tools.join("、")}。过关条件是：${s.gates[0]}；${s.gates[1]}。</p>
+          <p>产出 ${s.outputs[0]} 与 ${s.outputs[1]}。</p>
+          <div class="meta-line">${s.metrics}</div>
         </article>
       `;
     }).join("");
   }
 
-  // Bind stage selectors
   document.querySelectorAll(".svg-node, .stage-tab").forEach(el => {
     const activate = () => {
       const id = el.dataset.stage;
       if (!STAGES[id]) return;
-      // Switch back to single mode if clicking SVG while in all mode
       setMode("single");
       renderSingle(id);
     };
@@ -2092,7 +2085,6 @@ tr:last-child td { border-bottom: 0; }
   btnSingle.addEventListener("click", () => setMode("single"));
   btnAll.addEventListener("click", () => setMode("all"));
 
-  // Theme toggle
   const themeBtn = document.getElementById("theme-toggle");
   function applyTheme(t) {
     if (t === "dark") {
@@ -2112,7 +2104,6 @@ tr:last-child td { border-bottom: 0; }
     applyTheme(next);
   });
 
-  // Scroll spy for sticky nav
   const navLinks = Array.from(document.querySelectorAll("#nav-links a"));
   const sections = navLinks.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
   if ("IntersectionObserver" in window && sections.length) {
