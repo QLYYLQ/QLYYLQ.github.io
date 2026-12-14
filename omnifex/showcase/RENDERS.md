@@ -28,29 +28,48 @@ PY="$PROJECT/.venv/bin/python"
 
 CAD 图由 `render/studio.py` 读取 STEP 或 STL、三角化并渲染。脚本使用 OCP、build123d、NumPy、SciPy 和 Pillow，有限元演示另需 gmsh 和 CalculiX。页面上的仿真数据均标明出处和测量条件。
 
-## 案例 1 · relay_hackberry_layer2b（hard，灵巧手 / 承重结构）
+## 案例 1 · relay_hackberry_layer2b（hard，HACKberry 义手）
 
-| 文件 | 尺寸 | 内容 | 类型 |
-|---|---|---|---|
-| `hackberry-01-ref-vs-opus.png` | 1600×1300 | 左参考解 15 件、右 Opus 5.5 交付 33 件，同一相机同一比例；下面是各自传动舱的等比例放大。同一画布，橙标为参考解新增/替换的 8 件。 | 3D 渲染 |
-| `hackberry-02-section-pin.png` | 1600×1100 | 在 z = −11.0 mm 处对 Opus 交付的整手做水平剖切（build123d 真截面，非示意）：pin_guide 这颗销两端到掌壁只有 0.05 / 0.30 mm，四周 0.75 mm，2 mm 镊子伸不进。右侧列出这份交付未通过的四项（C6 3.27×、C9 264.5 MPa、C10 取不出、C11 份额 0.0）。 | 剖面几何 + 数据 |
-| `hackberry-03-fea.png` | 1600×1150 | 对 `hand/lever_l1.step` 做线弹性静力：gmsh C3D4 0.42 mm（3 042 节点 / 9 683 单元）→ CalculiX 2.23，E = 3160 MPa、ν = 0.38。枢轴孔壁全约束，中间销孔壁余弦分布 50 N 沿 +Y（距枢轴 4.5 mm）。峰值 239.9 MPa 在孔边 (23.7, −99.6, 4.0)，最大位移 1.37 mm。 | 有限元仿真（演示工况） |
+`assets/case-dexterous.json` 保留原分和输入校验值。页面用交回的 STEP、姿势表和绳路渲染。上游是 exiii Inc. 设计、Mission ARM Japan 维护的 [HACKberry 左手](https://github.com/mission-arm/HACKberry/tree/de1e6d2e)，相关派生内容沿用 CC BY-NC-SA 4.0。题包内的署名说明见 `public/ATTRIBUTION.md`。
 
-命令与输入：
+| 检查 | 图片和数据 | 怎么读 |
+|---|---|---|
+| C6 | `hb-grip-*.webp`、`assets/hb-grip.json` | 六张图对应六个交付姿势。判分计算了 27 组角度下的三指净力矩。 |
+| C9 | `hb-stress*.png`、`hb-stress.glb`、`assets/hb-stress.json` | 三指都伸直，舵机向合拢方向堵转。按 C9 原载荷重算最大主拉应力。旧的 50 N 示意图没有用于本页。 |
+| C10 | `hb-view-*.webp`、`hb-view-cut.svg` | 整手、零件、同视角对照和 z = −11 毫米的掌壁剖面。 |
+| C11 | `hb-break-*.webp`、`assets/hb-break.json` | 完好和三种断绳姿势。复算的最小张力下限只用于解释平衡条件。 |
+| Astra | `hb-astra-*.webp`、`assets/hb-astra.json` | 对照销在槽内的滑动和导向销的真实倾角。单销复核不改变原始成绩。 |
 
+在与归档判分器一致的 CAD 环境中运行。有限元求解还需要 CalculiX，渲染器使用 macOS 字体。在工程外建临时目录，避免写入已发布的题包。
+
+```sh
+PKG="$PROJECT/data/hard_tasks_20261204/relay_hackberry/layer2b"
+WORK=$(mktemp -d)
+cp -R "$PKG/checks" "$PKG/grader_only/samples/opus_layer2b_new" "$WORK/"
+rsync -a --exclude=/public "$PKG/public/" "$WORK/public/"
+mkdir "$WORK/tools"
+cp -R "$PROJECT/tools/taste" "$WORK/tools/"
+cp "$PROJECT/data/continuation_20261214/showcase_regrade_t35/dexterous/opus.json" "$WORK/"
+export OMNIFEX_TASTE_DIR="$WORK/tools/taste"
+"$PY" -B render/hb_explorer.py "$PROJECT"
+"$PY" -B render/hb_cut.py "$PROJECT"
+"$PY" -B render/hb_grip_data.py "$WORK"
+"$PY" -B render/hb_grip.py "$WORK"
+"$PY" -B render/hb_break_probe.py "$WORK" "$WORK/opus_layer2b_new" "$WORK/opus.json"
+"$PY" -B render/hb_break_render.py "$WORK/opus_layer2b_new"
+"$PY" -I -B render/hb_stress_solve.py "$PROJECT" "$WORK/stress"
+"$PY" -I -B render/hb_stress.py "$WORK/stress"
 ```
-$PY -B render/c1_hand_split.py "$PROJECT"      # -> hackberry-01
-$PY -B render/c1_hand_section.py "$PROJECT"    # -> hackberry-02
-$PY -B render/fea_hand.py           # 网格 + 求解，写 render/_fea_hand/{vm.npy,X.npy,job.frd}
-$PY -B render/c1_hand_fea.py "$PROJECT"        # -> hackberry-03
+
+Astra 的两份脚本另需解压后的原始工作区 `ASTRA`。复核时只保留导向销和题目规定不能拆的零件。
+
+```sh
+REPORT="$PROJECT/data/continuation_20261212/astra63_hard/results/relay_hackberry_layer2b/release/verifier/report.json"
+"$PY" -B render/hb_astra_probe.py "$ASTRA" "$WORK" "$REPORT"
+"$PY" -B render/hb_astra.py "$ASTRA"
 ```
 
-输入（只读）：
-
-- `data/hard_tasks_20261204/relay_hackberry/layer2b/grader_only/reference/hand/*.step`（15 件）
-- `…/grader_only/samples/opus_layer2b_new/hand/*.step`（33 件）
-- 判分见 `assets/case-dexterous.json`。50 N 静力演示和 C9 的舵机堵转测试使用不同载荷，两组应力分开报告。
-- 射线求交（0.05 / 0.30 / 0.75 / 2.35 mm）：`IntCurvesFace_ShapeIntersector` 对交付的 `palm.step`，结果写进 `hackberry-02` 的图注
+交互图的 GLB 保留了毫米坐标、原始着色和每个顶点的应力与判分掩码。滑杆在固定接触条件下按比例缩放线弹性解，随后按原色标着色。100% 对应归档工况。网页不预测裂纹扩展或寿命。
 
 ## 案例 2 · epaper_logger_213_18650（mid，PCB + 外壳）
 
