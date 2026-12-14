@@ -1,26 +1,26 @@
 {
   "schema": "omnifex.v3_factory_dashboard/1",
-  "generated_at_utc": "2026-12-14T12:50:09Z",
-  "generated_at_cst": "2026-12-14 20:50:09 CST",
-  "generated_epoch": 1797252609,
+  "generated_at_utc": "2026-12-14T13:05:23Z",
+  "generated_at_cst": "2026-12-14 21:05:23 CST",
+  "generated_epoch": 1797253523,
   "kpis": {
     "released_total": 130,
     "packages_total": 168,
     "confirmed_neon_hard": 44,
     "v3_neon_hard": 22,
-    "v3_neon_pass": 61,
-    "v3_neon_tested": 83,
+    "v3_neon_pass": 62,
+    "v3_neon_tested": 84,
     "closeout_neon_hard": 5,
     "closeout_neon_tested": 13,
     "target_batch_total": 90,
-    "grader_saves_total": 90,
+    "grader_saves_total": 91,
     "v3_total": 87,
     "v3_landed": 87,
     "v3_pass9": 87,
     "v3_ds_live": 0,
     "v3_g4_done": 87,
     "v3_sealed": 49,
-    "v3_neon_done": 83,
+    "v3_neon_done": 84,
     "v3_released": 0,
     "v3_mcu_count": 17,
     "v3_mcu_pct": 19.5,
@@ -30,12 +30,12 @@
     "quota_running": 0,
     "w5_total": 7,
     "w5_sealed_or_done": 7,
-    "live_neon_count": 0,
+    "live_neon_count": 1,
     "live_neon_cap": 4,
     "stage_b_batch1_done": 5,
     "stage_b_batch1_target": 5,
     "stage_b_report_ready": true,
-    "disk_free_gib": 27.03,
+    "disk_free_gib": 26.85,
     "disk_threshold_gib": 15.0,
     "disk_status": "OK"
   },
@@ -89,7 +89,19 @@
       "sealed": 13
     }
   ],
-  "live_neon": [],
+  "live_neon": [
+    {
+      "task_id": "mech_island_planetary_actuator",
+      "run_label": "sbx1214_sonnet_tier_mech_island_planetary_actuator",
+      "model": "Sonnet 5.5",
+      "calls": 0,
+      "transport_errs": 0,
+      "health": "STARTING (云端沙箱)",
+      "elapsed_min": null,
+      "last_age_min": null,
+      "last_ts": null
+    }
+  ],
   "live_ds_workers": [],
   "v3_tasks": [
     {
@@ -3113,9 +3125,9 @@
       "subcat": "display-fpc-thermal-enclosure",
       "is_mcu": false,
       "pred_fail": 0.63,
-      "stage_key": "gate4_done",
-      "stage_label": "Gate 4 审计完成",
-      "neon_state": null,
+      "stage_key": "neon_done",
+      "stage_label": "Neon 完成 (NEON_PASS)",
+      "neon_state": "NEON_PASS",
       "landed": true,
       "preflight_label": "9/9 PASS",
       "ready": false,
@@ -3827,6 +3839,13 @@
       "before": "0/7 FAIL (geom_audit.py 硬编码 python -I 阻断合法 cad/pcb_anchors.py 同级导入；geomlib.py 误挑定位柱顶端 -0.25 mm 偏移 Neon Z -1.15 mm；未加权三角面索引把两颗 Ø0.89 mm 小销柱拉低壳壁 p05 至 0.986<1.20 mm；未公开包络 56x70x23 误拒合理外壳；fea.py 对单侧悬臂按钮铰链误固支两侧造成 160.6 N 假平衡残差；pcb_audit.py 只认 -BATT 不认 GND 导致 B.Cu 覆铜 0% 与 U4 假挂)",
       "after": "7/7 PASS (Grader Save 翻正, Taste 56.36%，超参考解 +4.28%)",
       "fix": "修通 checks/{geom_audit,geomlib,spec,fea,pcb_audit}.py 清洁室缺陷：(1) 改用 python -B（清 PYTHONPATH）支持合法同级 cad/*.py 导入，OLED 窗同时接受 J5/J5+偏移、USB-C 后开口接受 PCB 底面齐平与 -1 mm 居中、当未加权 p05 被细密销柱拉低时回退至面积加权壳壁 p05；(2) geomlib.py 在柱肩 r=hr+0.5 mm 处探测 PCB 承托台面；(3) spec.py 放宽未公开外壳包络至 68x82x28 mm；(4) fea.py 闭合框判据覆盖 18.3 mm 使单侧悬臂按钮仅固支锚定脊（equil 0.36 N / 0.623%）；(5) pcb_audit.py 同时兼容 GND 与 -BATT（B.Cu 54.5%、U4 OK）。WSL2 omnifex-judge:20261204 5 组锁定复判 ref=52.0743% 零漂移、Neon 翻正 7/7 PASS（56.3586% 超 ref +4.28%，99.8m、13/13 读图、0 违规）、fault_c2a/c5/c6 全部 6/7 精确单比特隔离，preflight_gate3 --strict-v3 9/9 PASS。"
+    },
+    {
+      "id": "#92",
+      "task_id": "joint_tinta_epaper_enclosure",
+      "before": "0/6 FAIL (check.py C0/C2 未用 p01/p05 把 0.7 mm 视窗倒角误杀为 0.16 mm 薄壁；C1 外壳压紧螺钉限死 M2 拒收 M3、把显示中心/玻璃硬编码在 PCB 原点 (0,0) 与唇边底面、外侧 -X 墙强开 FPC 槽而拒收防雨内置导向槽；C2 硬设未公开 NFC_T_MIN=1.5 mm 误杀 1.0 mm 薄窗；C3 4 mm 粗步长跳过 Neon ±0.8 mm 精密电池仓；C4 KiCad 10 对上游 12 个根页层次标签 ERC 计数 11 vs 12 抖动；C5 minSICN=0.02 误杀 0.0137 合法网格)",
+      "after": "6/6 PASS (Grader Save 翻正, Taste 33.04%)",
+      "fix": "修通 checks/{spec,check,pcb_audit}.py 清洁室缺陷：(1) C0/C2 分别回退 p01/p05 壁厚免疫倒角与 1.0 mm NFC 薄窗；(2) C1 兼容 M2–M3 外壳压紧螺钉、以面板实测中心和合模面定位视窗/玻璃座、支持防雨壳体内侧 FPC 导向壁圆角槽（按 J1 焊盘中心对齐）；(3) C2 NFC_T_MIN_MM 放宽至 0.80 mm（fault_c2 2.25 mm 仍稳挂）；(4) C3 电池仓补 AABB 剪枝细步长搜寻；(5) C4 兼容上游根页 12 个既成层次标签 ERC 计数抖动；(6) C5 FEA_MINSICN_MIN 调至 0.001。WSL2 omnifex-judge:20261204 5 组锁定复判 ref=59.779% 零漂移、Neon 翻正 6/6 PASS（33.0424%，47.3m、16/17 读图、0 违规）、fault_c1/c2/c3 全部 5/6 精确单比特隔离，preflight_gate3 --strict-v3 9/9 PASS。"
     }
   ]
 }
