@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSG-48 机械夹爪 · 底座上 0.0434 毫米的薄边 · Omnifex</title>
+<meta name="description" content="拖动滑块，看 Neon 和参考解的两副夹爪如何张开。再把底座剖开，找出唯一没过的壁厚检查。">
+<meta name="theme-color" content="#f2f0e9">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Instrument+Sans:wght@400..700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/site.css?v=glider2">
+<link rel="stylesheet" href="assets/case-gripper.css">
+<script defer src="assets/site.js"></script>
+<script defer src="assets/case-gripper.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">OMNIFEX</span><span class="brand-sub">工程档案</span></a>
+    <nav class="nav-links" aria-label="本页导航">
+      <a href="#overview" data-nav-link>夹爪</a>
+      <a href="#motion" data-nav-link>开合对照</a>
+      <a href="#wall" data-nav-link>底座剖面</a>
+      <a href="#score" data-nav-link>必过项</a>
+      <a href="#taste" data-nav-link>品味分</a>
+    </nav>
+    <div class="nav-meta">CASE 06 · 2026.12</div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="band hero" id="overview" data-section>
+    <div class="wrap hero-grid">
+      <div class="hero-main">
+        <div class="hero-kicker">
+          <span class="kicker">案例 06 / HARD</span>
+          <span class="hero-kicker-rule" aria-hidden="true"></span>
+          <a class="label" href="index.html#cases">全部案例</a>
+        </div>
+        <h1>SSG-48 机械夹爪</h1>
+        <p class="hero-lead">Neon 设计的夹爪能张开 85 毫米。模拟侧面撞击时，指尖只弯了 0.015 毫米。唯一没过关的是底座的壁厚。给机械臂留的安装孔切进支架根部，留下了一道极薄的铝边。</p>
+        <div class="hero-meta">
+          <span>Neon 必过 <b>5 / 6</b></span>
+          <span>参考解必过 <b>6 / 6</b></span>
+          <a href="#wall">看薄边在哪儿</a>
+        </div>
+      </div>
+      <aside class="hero-plate" aria-label="案例信息">
+        <div class="plate-head"><span>工程档案 / CASE 06</span><span>CAD · 机构</span></div>
+        <dl class="plate-list">
+          <div><dt>上游</dt><dd><a href="https://github.com/Source-Robotics/SSG-48-adaptive-electric-gripper/tree/6a4d6d23f4b61b91a3cba636d24583fad70a1abd">Source Robotics · SSG-48</a></dd></div>
+          <div><dt>交付</dt><dd>四种 STEP 零件和参数化建模脚本</dd></div>
+          <div><dt>模型</dt><dd>Gemini 4 Neon XHigh</dd></div>
+          <div><dt>许可</dt><dd>CERN-OHL-S-2.0</dd></div>
+        </dl>
+        <p class="plate-note">V3 单次试做。这里的尺寸来自模型文件，受力结果来自有限元仿真，未做实物测试。</p>
+      </aside>
+    </div>
+
+    <div class="wrap">
+      <figure id="motion" class="figure" data-section aria-label="两副夹爪的开合对照">
+        <div class="pair">
+          <div>
+            <div class="pair-label"><b>Neon</b><span id="neon-gap">2.00 mm</span></div>
+            <img id="neon-view" width="800" height="720" src="assets/img/cases/gripper-neon-0.webp" alt="Neon 的夹爪，橙色夹指立在圆形底座上">
+          </div>
+          <div>
+            <div class="pair-label"><b>参考解</b><span id="ref-gap">4.00 mm</span></div>
+            <img id="ref-view" width="800" height="720" src="assets/img/cases/gripper-ref-0.webp" alt="参考解的夹爪，矩形底座支撑两根橙色夹指">
+          </div>
+        </div>
+        <div id="controls" hidden>
+          <button type="button" data-pose="0">合拢</button>
+          <input type="range" id="pose" min="0" max="10" step="1" value="0" aria-label="对照两副夹爪的开合位置">
+          <button type="button" data-pose="10">张开</button>
+          <output for="pose" id="position">位置 1 / 11</output>
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 01</span>
+          <div class="figcap-body">
+            <b>橙色的是夹指，数字是两指夹持面中心的间距。</b>
+            <p>合拢时最多留 4 毫米，张开时至少有 85 毫米。图中呈现判分器检查的 11 个位置，左右两图分别缩放，省略了销轴和电机。</p>
+          </div>
+          <span class="figcap-credit">STEP / 11 POSES</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band band--sunk" id="wall" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">02 / CUT</div>
+        <div><div class="section-kicker">底座剖面</div><h2>孔开得太深，铝边只剩 0.0434 毫米</h2></div>
+        <div class="section-meta">C2 · 未通过</div>
+      </div>
+      <p class="explain">圆底座中央的孔直径 32 毫米，给机械臂上的凸台让位。Neon 在模型里把这个孔往上多切了 1 毫米，连支架根部的圆角也削掉了一部分。放大图里，橙色短线标出这道薄边的厚度，只有最低要求的约 5%。</p>
+      <figure class="figure">
+        <div class="pair cut-pair">
+          <img src="assets/img/cases/gripper-cut.webp" width="900" height="600" loading="lazy" alt="沿薄边剖开 Neon 的圆底座，圈出中央孔和支架根部相交处">
+          <img src="assets/img/cases/gripper-section.svg" width="600" height="400" loading="lazy" alt="放大局部剖面，橙色线长 0.0434 毫米，底部标尺为最低要求 0.80 毫米">
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 02</span>
+          <div class="figcap-body">
+            <b>最薄处的厚度要求是 0.80 毫米。</b>
+            <p>判分器在底座上量了 1,863 处，厚度中位数约 6 毫米。最薄的一处就藏在圈内。放大图取自判分器测量时使用的三角网格。</p>
+          </div>
+          <span class="figcap-credit">NEON / C2</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band" id="score" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">03 / TEST</div>
+        <div><div class="section-kicker">六项必过检查</div><h2>指尖受得住冲击，底座没留够料</h2></div>
+        <div class="section-meta">Neon 5 / 6 · 参考解 6 / 6</div>
+      </div>
+      <dl class="checklist">
+        <div><dt>C0　重建零件</dt><dd>用交卷脚本重建，四种零件都和提交的 STEP 文件一致，每个零件都是封闭的实体。</dd><dd>通过</dd></div>
+        <div><dt>C1　装配孔位</dt><dd>底座四个安装孔的中心落在直径 50 毫米的圆上。连杆销孔能对齐，杆长也满足曲柄转动的条件。</dd><dd>通过</dd></div>
+        <div class="miss"><dt>C2　开合和壁厚</dt><dd>两指间距从 2 毫米增至 85.02 毫米，最小传动角为 42.47°，超过 25° 的下限。底座最薄处只有 <a href="#wall">0.0434 毫米</a>，低于 0.80 毫米。参考解的底座最薄处为 4.46 毫米。</dd><dd>未通过</dd></div>
+        <div><dt>C3　运动碰撞</dt><dd>从合拢到张开，判分器在 11 个位置分别检查 30 对零件或预留空间。两种方案都没有查出碰撞。</dd><dd>通过</dd></div>
+        <div><dt>C4　手指强度</dt><dd>模拟 40 牛的夹持力和 100 牛的侧向冲击。冲击下指尖弯曲 0.0151 毫米，低于 0.35 毫米上限。两种材料的安全系数都超过 2。</dd><dd>通过</dd></div>
+        <div><dt>C5　底座受力</dt><dd>电机卡住时按 3.5 牛米扭矩计算。轴承孔径向变形 0.0118 毫米，低于 0.05 毫米上限。曲柄和底座的安全系数都超过 2。</dd><dd>通过</dd></div>
+      </dl>
+      <p class="note">初判时，判分器只认沿底板平面开合的夹爪，没认出 Neon 朝前伸的手指。修正坐标方向、双侧铰孔和安装面的识别方法后，同一份交卷从一项通过变成了五项通过。复判记录见<a href="../v3-factory-20261210/">进度页</a>「收尾队列」里的 #65。</p>
+    </div>
+  </section>
+
+  <section class="band" id="taste" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">04 / TASTE</div>
+        <div><div class="section-kicker">品味分</div><h2>为什么五项通过，品味分只有 18.73？</h2></div>
+        <div class="section-meta">Neon · 18.73 / 100</div>
+      </div>
+      <p class="explain">这道题把 65% 的品味分留给通过全部必过项的方案。C2 没过，六项专项得分一起归零。比如 Neon 的指尖刚度原本能拿满分，这次也没有计入。基础工程分仍保留，按 35% 的权重折算后，再乘上加工检查给出的系数 0.9963。</p>
+      <div class="formula" aria-label="Neon 品味分计算">
+        <span>基础工程 <b>53.70 × 35%</b></span><span>专项 <b>0 × 65%</b></span><span>修正后 <b>18.73</b></span>
+      </div>
+      <details open>
+        <summary>基础工程和加工检查逐项扣分</summary>
+        <table>
+          <thead><tr><th>检查项</th><th>单项得分</th><th>Neon 交卷中的失分原因</th></tr></thead>
+          <tbody>
+            <tr><th>CB01 内圆角</th><td>41.33</td><td>刀具切不出尖锐的内角。判分器在底座找到 12 处这样的尖角，在指节找到 1 处。</td></tr>
+            <tr><th>CB12 棱边</th><td>77.67</td><td>底座约 906.8 毫米、指节约 245.4 毫米长的棱边仍然锋利。</td></tr>
+            <tr><th>CB15 壁厚</th><td>90.00</td><td>底座大部分位置都够厚，只有最薄处失分。底座得 60 分，其余三种零件各得 100 分。</td></tr>
+            <tr><th>CB17 凹槽</th><td>0.00</td><td>指节上的凹槽深度最多达到宽度的 41 倍，底座上也有近 14 倍。两处都超过了 5 的零分线，刀具伸进去容易振动。</td></tr>
+            <tr><th>CB18 加工成本</th><td>60.99</td><td>加工底座要切掉约 322 立方厘米的铝。按估价模型，光底座就占了约 237 美元。</td></tr>
+            <tr><th>CB19 孔边余量</th><td>40.02</td><td>曲柄上有个孔离边缘很近。孔中心到边缘的距离只有孔径的 1.12 倍，留给螺栓承力的材料较少。</td></tr>
+            <tr><th>CB20 减重</th><td>47.80</td><td>把连杆装进刚好容得下它的长方体盒子，材料占了盒子体积的 84.4%。这项鼓励用更少的材料做出支撑。</td></tr>
+            <tr><th>CB21 应力集中</th><td>71.79</td><td>底座的十个孔都做了导入斜面，内凹棱边还有约 217 毫米没做圆角，应力容易集中在尖角处。</td></tr>
+            <tr><th>CB16 装夹</th><td>98.33</td><td>按判分器的估算，底座和连杆各要装夹三次，比目标多一次。这项影响修正系数。</td></tr>
+          </tbody>
+        </table>
+        <p class="note">表中各项折成百分制，前八项取平均。CB16 和另外四项满分检查一起决定修正系数。满分的四项是实体有效、参数可调、改动范围和装配间隙。</p>
+      </details>
+      <details>
+        <summary>六项专项的原始分和测量值</summary>
+        <table>
+          <thead><tr><th>专项</th><th>原始分</th><th>测量值与优选目标</th></tr></thead>
+          <tbody>
+            <tr><th>S1 行程</th><td>48.79</td><td>从合拢到张开相差 83.02 毫米，目标 95 毫米。</td></tr>
+            <tr><th>S2 传动角</th><td>35.47</td><td>最小角度 42.47°，离 60° 还有一段距离。</td></tr>
+            <tr><th>S3 指尖刚度</th><td>100.00</td><td>冲击下弯曲 0.0151 毫米，优于 0.02 毫米的目标。</td></tr>
+            <tr><th>S4 强度余量</th><td>15.07</td><td>最低安全系数 3.44，超过必过线 2，目标为 6。</td></tr>
+            <tr><th>S5 重量</th><td>100.00</td><td>按判分器统计的四种零件合计约 230 克，低于 250 克的目标。</td></tr>
+            <tr><th>S6 成本</th><td>4.47</td><td>四种零件的加工估价合计约 370 美元，目标为 160 美元。</td></tr>
+          </tbody>
+        </table>
+        <p class="note">每项按 100 分展示，最终六项均计 0 分。质量和成本各按四种零件每种一件计算。</p>
+      </details>
+      <p class="note">Neon 的数据取自复判报告，参考解取自题包里的校验记录。<a href="assets/case-gripper.json">查看逐项数据与文件哈希</a>，或阅读 <a href="taste.html">Taste 3.5 的计算方法</a>。</p>
+    </div>
+  </section>
+  <nav class="pager wrap" aria-label="案例翻页">
+    <a class="pager-prev" href="case-glider.html"><span class="label">上一页 / PREV</span><span class="pager-title">← 案例 05 · Glider 布线</span></a>
+    <a class="pager-next" href="case-enclosure.html"><span class="label">下一页 / NEXT</span><span class="pager-title">案例 07 · BekantX 外壳 →</span></a>
+  </nav>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-legal">
+    <a href="index.html#cases">返回全部案例</a>
+    <span>OMNIFEX · SSG-48 · 2026.12</span>
+    <a href="#overview">回到页首</a>
+  </div>
+</footer>
+</body>
+</html>

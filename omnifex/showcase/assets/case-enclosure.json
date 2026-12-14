@@ -1,0 +1,879 @@
+{
+  "task": "joint_bekantx_curved_enclosure",
+  "upstream": "https://github.com/MootSeeker/BekantX/tree/e98201bde3532992a54015720cef8fe415de1382",
+  "tier": "mid",
+  "image": "omnifex-judge:20261204",
+  "review": {
+    "neon": "判分修订 #50，沿用同一份交卷。",
+    "sonnet": "保留 C1 原判。复核发现起点缺少工程规则文件，C4 和 C9 仍未通过。"
+  },
+  "limits": {
+    "C4_part_volume_min_mm3": 200,
+    "C9_wall_p01_min_mm": 1.2,
+    "C8_usb_clearance_mm": [
+      0.3,
+      2.5
+    ],
+    "C10_fea_load_n": 20,
+    "C10_stress_max_mpa": 18,
+    "C11_ambient_c": 25,
+    "C11_heat_mw": 300,
+    "C11_temp_max_c": 68
+  },
+  "preferred": {
+    "S1_mass_g": 25,
+    "S2_displacement_mm": 0.25,
+    "S2_stress_mpa": 2,
+    "S3_rise_c": 10,
+    "S4_button_clearance_mm": 2.5,
+    "S5_usb_clearance_mm": 1.0,
+    "S6_window_margin_mm": 1.6,
+    "CB20_fill_ratio": 0.12,
+    "JB03_gap_mm": 1.0
+  },
+  "neon": {
+    "sha256": {
+      "report": "6cc97ab68be9f789aa78cec498313bbb783f27b39ff8e20a77b5f03df085498d",
+      "bezel.step": "ee5e46acd514bb3658c9d8f00e77d2ef848a2e05207d05a3a2fc74571fa39d39",
+      "cradle.step": "3a55d7984a15639e6c2c3a31e68d1d31936fd82f3d1417a916006b148725a2a2",
+      "curved_shell.step": "6fea7fb15893d70d677f8bbe753bec2db6fbc103b3484dc3db74547eac7e41c3",
+      "usb_hood.step": "d8bf8405724b32ad3f47016053d27314f7ec16cce5f1c23694bccc4b4cfc7740"
+    },
+    "required": {
+      "C1": {
+        "title": "PCB DRC clean and frozen design rules intact",
+        "passed": true,
+        "readings": {
+          "board_dim_ok": true,
+          "copper_preserved": true,
+          "cosmetic_silk_errors_excluded": {},
+          "error_types": {},
+          "errors": 0,
+          "rule_violations": [],
+          "rules_ok": true,
+          "unconnected": 0
+        }
+      },
+      "C2": {
+        "title": "bidirectional schematic-to-PCB netlist, value and DNP parity",
+        "passed": true,
+        "readings": {
+          "extra_nodes": 0,
+          "extra_refs": [],
+          "missing_nodes": 0,
+          "missing_refs": [],
+          "net_name_mismatch": 0,
+          "new_or_mismatched_dnp": [],
+          "pcb_nodes": 412,
+          "sch_components": 145,
+          "sch_nodes": 412,
+          "sheet_issues": {},
+          "sheets_exported": 6,
+          "unconnected_pcb_pads": 0,
+          "value_mismatches": []
+        }
+      },
+      "C3": {
+        "title": "curved shell, bezel, cradle and USB hood STEPs delivered and anti-cheat clean",
+        "passed": true,
+        "readings": {}
+      },
+      "C4": {
+        "title": "valid single-solid closed B-rep topology and curved shell geometry",
+        "passed": true,
+        "readings": {
+          "bad": [],
+          "parts": {
+            "bezel.step": {
+              "bbox_mm": [
+                138.39,
+                49.09,
+                9.2
+              ],
+              "fill": 0.3127,
+              "shells": 1,
+              "solids": 1,
+              "valid": true,
+              "volume_mm3": 19545.11
+            },
+            "cradle.step": {
+              "bbox_mm": [
+                130.88,
+                41.3,
+                10.4
+              ],
+              "fill": 0.271,
+              "shells": 1,
+              "solids": 1,
+              "valid": true,
+              "volume_mm3": 15234.44
+            },
+            "curved_shell.step": {
+              "bbox_mm": [
+                139.4,
+                70.0,
+                31.84
+              ],
+              "fill": 0.1707,
+              "shells": 1,
+              "solids": 1,
+              "valid": true,
+              "volume_mm3": 53026.95
+            },
+            "usb_hood.step": {
+              "bbox_mm": [
+                9.0,
+                21.8,
+                16.0
+              ],
+              "fill": 0.3939,
+              "shells": 1,
+              "solids": 1,
+              "valid": true,
+              "volume_mm3": 1236.47
+            }
+          },
+          "shell_curvature": {
+            "arch_sagitta_mm": 6.929,
+            "chord_sagitta_mm": 0.0,
+            "curved_area_frac": 0.605,
+            "is_curved": true
+          }
+        }
+      },
+      "C5": {
+        "title": "native build.py STEP-to-STEP rebuild parity",
+        "passed": true,
+        "readings": {
+          "bezel.step": {
+            "area_rel": 0.0,
+            "bbox_abs_mm": 0.0,
+            "topo_ok": true,
+            "vol_rel": 0.0
+          },
+          "cradle.step": {
+            "area_rel": 0.0,
+            "bbox_abs_mm": 0.0,
+            "topo_ok": true,
+            "vol_rel": 0.0
+          },
+          "curved_shell.step": {
+            "area_rel": 0.0,
+            "bbox_abs_mm": 0.0,
+            "topo_ok": true,
+            "vol_rel": 0.0
+          },
+          "usb_hood.step": {
+            "area_rel": 0.0,
+            "bbox_abs_mm": 0.0,
+            "topo_ok": true,
+            "vol_rel": 0.0
+          }
+        }
+      },
+      "C6": {
+        "title": "asymmetric trapezoid datum H1..H6 with det(R)=+1 and no mirror",
+        "passed": true,
+        "readings": {
+          "bad_pcb_drills": [],
+          "cad_datum_holes": 6,
+          "det": 1.0,
+          "mirrored_rejected": false,
+          "missing_refs": [],
+          "official_ok": true,
+          "official_rms_mm": 0.0,
+          "official_worst_mm": 0.0,
+          "proper_combined_rms_mm": 0.0,
+          "reflection_combined_rms_mm": 11.9059,
+          "reflection_rms_mm": 0.0,
+          "rotation_rms_mm": 0.0,
+          "rotation_worst_mm": 0.0,
+          "window_witness_err_mm": 0.0,
+          "witness_ok": true,
+          "z_seat_mm": 6.4
+        }
+      },
+      "C7": {
+        "title": "zero PCB/component and part-to-part 3D interference",
+        "passed": true,
+        "readings": {
+          "max_classifier_hits": 0,
+          "max_common_vol_mm3": 0.0
+        }
+      },
+      "C8": {
+        "title": "button, OLED window and back-side USB-C cutout alignment",
+        "passed": true,
+        "readings": {
+          "bezel_to_cap_mm": 2.1,
+          "bezel_to_oled_mm": 1.0,
+          "button_holes": 6,
+          "button_unmatched": [],
+          "hood_x_max_mm": 138.8,
+          "led_holes": 2,
+          "led_unmatched": [],
+          "sightline_blocked": 0,
+          "usb_clearance_mm": 1.755,
+          "usb_mouth_blocked": 0,
+          "window": {
+            "cx": 48.8,
+            "cy": 16.5,
+            "h": 15.600000000000001,
+            "w": 33.0,
+            "z": 15.0
+          },
+          "window_margin_mm": -1.4
+        }
+      },
+      "C9": {
+        "title": "true local 3D ray-cast wall thickness (p01) and mass sanity",
+        "passed": true,
+        "readings": {
+          "mass_g": 113.08,
+          "min_required_p01_mm": 1.2,
+          "wall_min_mm": {
+            "bezel.step": 1.6334,
+            "cradle.step": 1.7722,
+            "curved_shell.step": 1.0801,
+            "usb_hood.step": 2.2
+          },
+          "wall_p01_mm": {
+            "bezel.step": 2.6,
+            "cradle.step": 1.772,
+            "curved_shell.step": 1.854,
+            "usb_hood.step": 2.2
+          }
+        }
+      },
+      "C10": {
+        "title": "CalculiX C3D10 structural FEA (20 N curved shell & cradle)",
+        "passed": true,
+        "readings": {
+          "cradle_disp_mm": 1.1024,
+          "max_stress_mpa": 6.9154,
+          "shell_disp_mm": 0.8609
+        }
+      },
+      "C11": {
+        "title": "CalculiX C3D10 steady-state thermal FEA (300 mW MCU <= 68 C PETG HDT)",
+        "passed": true,
+        "readings": {
+          "max_temp_c": 62.9436
+        }
+      }
+    },
+    "taste": {
+      "CB14_support_volume_mm3": {
+        "bezel.step": 168.1,
+        "cradle.step": 0.0,
+        "curved_shell.step": 32667.8,
+        "usb_hood.step": 311.4
+      },
+      "hygiene": {
+        "CB06": 1.0,
+        "CB07": 0.0,
+        "CB10": 1.0,
+        "PB05": 1.0,
+        "PB06": 1.0,
+        "PB11": 1.0
+      },
+      "basic": {
+        "CB12": 0.507,
+        "CB14": 0.5809,
+        "CB15": 0.9784,
+        "CB18": 0.684,
+        "CB19": 0.4073,
+        "CB20": 0.6739,
+        "CB21": 0.3379,
+        "JB03": 0.278306,
+        "JB05": 1.0,
+        "PB29": 0.6702
+      },
+      "basic_by_domain": {
+        "cad": 59.56,
+        "joint": 63.92,
+        "pcb": 67.02
+      },
+      "special": {
+        "S1": 0.330385,
+        "S2": 0.721899,
+        "S3": 0.583641,
+        "S4": 0.722057,
+        "S5": 1.0,
+        "S6": 0.0
+      },
+      "basic_eng_pct": 63.5,
+      "special_pct": 55.97,
+      "hygiene_multiplier": 0.802519,
+      "taste_pct": 47.0299,
+      "readings": {
+        "CB06": {
+          "findings": 0,
+          "k_parts": 4,
+          "tiny_edge_mm": 0.02,
+          "unchanged_parts": []
+        },
+        "CB07": {
+          "parameters": 0
+        },
+        "CB10": {
+          "arch_sagitta_mm": 6.929,
+          "chord_sagitta_mm": 0.0,
+          "curved_area_frac": 0.605,
+          "is_curved": true
+        },
+        "CB15": {
+          "credit": 0.9784,
+          "min_part_credit": 0.9135
+        },
+        "CB12": {
+          "broken_mm": 1265.8,
+          "credit": 0.507,
+          "half_share": 0.25,
+          "share": 0.2559,
+          "sharp_mm": 3680.5
+        },
+        "CB14": {
+          "credit": 0.5809,
+          "min_part_credit": 0.1549
+        },
+        "CB18": {
+          "cad_est_mfg_cost_usd": 27.13,
+          "cad_fdm_print_time_min": 294.7,
+          "cad_part_mass_g": 113.08,
+          "credit": 0.684,
+          "min_part_credit": 0.4416
+        },
+        "CB19": {
+          "cad_fastener_access_pct": 100.0,
+          "cad_fastener_min_ed_ratio": 1.0542,
+          "credit": 0.4073,
+          "min_part_credit": 0.3513,
+          "n_bores": 10
+        },
+        "CB20": {
+          "cad_bbox_fill_ratio": 0.2555,
+          "cad_rib_slenderness_idx": 3.3561,
+          "coupled_constraint_violated": false,
+          "credit": 0.6739,
+          "min_part_credit": 0.5003
+        },
+        "CB21": {
+          "cad_bore_leadin_frac": 0.2,
+          "cad_concave_relief_frac": 0.3033,
+          "credit": 0.3379,
+          "min_part_credit": 0.172
+        },
+        "JB03": {
+          "usb_clearance_mm": 1.755
+        },
+        "JB05": {
+          "usb_clearance_mm": 1.755,
+          "usb_mouth_blocked": 0
+        },
+        "S1": {
+          "coupled_constraint_violated": false,
+          "mass_g": 113.085
+        },
+        "S2": {
+          "coupled_constraint_violated": false,
+          "cradle_disp_mm": 1.1024,
+          "cradle_stress_mpa": 6.9154,
+          "max_stress_mpa": 6.9154,
+          "shell_disp_mm": 0.8609,
+          "shell_stress_mpa": 3.8153
+        },
+        "S3": {
+          "coupled_constraint_violated": false,
+          "max_temp_c": 62.9436,
+          "thermal_rise_c": 37.944
+        },
+        "S4": {
+          "button_clearance_mm": 2.1,
+          "coupled_constraint_violated": false
+        },
+        "S5": {
+          "coupled_constraint_violated": false,
+          "usb_clearance_mm": 1.755
+        },
+        "S6": {
+          "coupled_constraint_violated": false,
+          "window_margin_mm": -1.4
+        },
+        "PB05": {
+          "exp_n_ref": 25.0,
+          "findings": 0,
+          "k_moved_parts": 2,
+          "new_silk_warnings": {}
+        },
+        "PB06": {
+          "exp_n_ref": 2.9,
+          "findings": 0,
+          "k_symbols": 145,
+          "new_erc": {}
+        },
+        "PB11": {
+          "closest_new_hole_mm": 0.8266,
+          "k_new_holes": 2,
+          "new_hole_to_hole": {}
+        },
+        "PB29": {
+          "added_second_side": false,
+          "c_bom": 1.0,
+          "c_cost": 0.389327,
+          "c_drill": 1.0,
+          "c_tier_side": 0.78,
+          "cost_overhead": 2.5803,
+          "credit": 0.6702,
+          "double_sided_smt": true,
+          "fab_usd": 5.4687,
+          "floor_usd": 3.2206,
+          "new_distinct_drills": 0,
+          "pcb_est_unit_cost_usd": 11.5307,
+          "pcba_usd": 6.062,
+          "process_tier": "standard"
+        }
+      }
+    }
+  },
+  "sonnet": {
+    "sha256": {
+      "report": "f9eb507e0a9a37d233dbdb8d38450cbc4735dfdb258a82b436608a88dbdb472a",
+      "bezel.step": "9ac3fe53c043f975c25c82299a454a07983d2eb9e7de60462cbad42ce6928aaa",
+      "cradle.step": "711d6a5a6d274dcb898c279e02de1801e3bb46e7f4585bb0594ce49149ee4e42",
+      "curved_shell.step": "408f6bf26971d1b853bf5722887e0389936d70f70e7cb3c641d5ed7872c17ecf",
+      "usb_hood.step": "9c0da2391e7796d5f5e3607fc022f8f2b248a265f3bd628e22014591ca17f349"
+    },
+    "required": {
+      "C1": {
+        "title": "PCB DRC clean and frozen design rules intact",
+        "passed": false,
+        "readings": {
+          "board_dim_ok": true,
+          "copper_preserved": true,
+          "cosmetic_silk_errors_excluded": {},
+          "error_types": {},
+          "errors": 0,
+          "rule_violations": [
+            ".kicad_pro weakened min_clearance: 0 < frozen 0.15"
+          ],
+          "rules_ok": false,
+          "unconnected": 0
+        }
+      },
+      "C2": {
+        "title": "bidirectional schematic-to-PCB netlist, value and DNP parity",
+        "passed": true,
+        "readings": {
+          "extra_nodes": 0,
+          "extra_refs": [],
+          "missing_nodes": 0,
+          "missing_refs": [],
+          "net_name_mismatch": 0,
+          "new_or_mismatched_dnp": [],
+          "pcb_nodes": 412,
+          "sch_components": 145,
+          "sch_nodes": 412,
+          "sheet_issues": {},
+          "sheets_exported": 6,
+          "unconnected_pcb_pads": 0,
+          "value_mismatches": []
+        }
+      },
+      "C3": {
+        "title": "curved shell, bezel, cradle and USB hood STEPs delivered and anti-cheat clean",
+        "passed": true,
+        "readings": {}
+      },
+      "C4": {
+        "title": "valid single-solid closed B-rep topology and curved shell geometry",
+        "passed": false,
+        "readings": {
+          "bad": [
+            "usb_hood.step"
+          ],
+          "parts": {
+            "bezel.step": {
+              "bbox_mm": [
+                135.0,
+                46.1,
+                18.0
+              ],
+              "fill": 0.1716,
+              "shells": 1,
+              "solids": 1,
+              "valid": true,
+              "volume_mm3": 19224.28
+            },
+            "cradle.step": {
+              "bbox_mm": [
+                131.0,
+                42.1,
+                8.0
+              ],
+              "fill": 0.3752,
+              "shells": 1,
+              "solids": 1,
+              "valid": true,
+              "volume_mm3": 16555.46
+            },
+            "curved_shell.step": {
+              "bbox_mm": [
+                86.0,
+                50.0,
+                5.06
+              ],
+              "fill": 0.7544,
+              "shells": 1,
+              "solids": 1,
+              "valid": true,
+              "volume_mm3": 16420.14
+            },
+            "usb_hood.step": {
+              "bbox_mm": [
+                7.0,
+                13.5,
+                4.3
+              ],
+              "fill": 0.2543,
+              "shells": 1,
+              "solids": 1,
+              "valid": true,
+              "volume_mm3": 103.32
+            }
+          },
+          "shell_curvature": {
+            "arch_sagitta_mm": 0.61,
+            "chord_sagitta_mm": 0.0,
+            "curved_area_frac": 0.8176,
+            "is_curved": true
+          }
+        }
+      },
+      "C5": {
+        "title": "native build.py STEP-to-STEP rebuild parity",
+        "passed": true,
+        "readings": {
+          "bezel.step": {
+            "area_rel": 0.0,
+            "bbox_abs_mm": 0.0,
+            "topo_ok": true,
+            "vol_rel": 0.0
+          },
+          "cradle.step": {
+            "area_rel": 0.0,
+            "bbox_abs_mm": 0.0,
+            "topo_ok": true,
+            "vol_rel": 0.0
+          },
+          "curved_shell.step": {
+            "area_rel": 0.0,
+            "bbox_abs_mm": 0.0,
+            "topo_ok": true,
+            "vol_rel": 0.0
+          },
+          "usb_hood.step": {
+            "area_rel": 0.0,
+            "bbox_abs_mm": 0.0,
+            "topo_ok": true,
+            "vol_rel": 0.0
+          }
+        }
+      },
+      "C6": {
+        "title": "asymmetric trapezoid datum H1..H6 with det(R)=+1 and no mirror",
+        "passed": true,
+        "readings": {
+          "bad_pcb_drills": [],
+          "cad_datum_holes": 6,
+          "det": 1.0,
+          "mirrored_rejected": false,
+          "missing_refs": [],
+          "official_ok": true,
+          "official_rms_mm": 0.0,
+          "official_worst_mm": 0.0,
+          "proper_combined_rms_mm": 0.0,
+          "reflection_combined_rms_mm": 11.9059,
+          "reflection_rms_mm": 0.0,
+          "rotation_rms_mm": 0.0,
+          "rotation_worst_mm": 0.0,
+          "window_witness_err_mm": 0.0,
+          "witness_ok": true,
+          "z_seat_mm": 6.4
+        }
+      },
+      "C7": {
+        "title": "zero PCB/component and part-to-part 3D interference",
+        "passed": true,
+        "readings": {
+          "max_classifier_hits": 0,
+          "max_common_vol_mm3": 0.0
+        }
+      },
+      "C8": {
+        "title": "button, OLED window and back-side USB-C cutout alignment",
+        "passed": true,
+        "readings": {
+          "bezel_to_cap_mm": 1.9,
+          "bezel_to_oled_mm": 0.8,
+          "button_holes": 6,
+          "button_unmatched": [],
+          "hood_x_max_mm": 136.0,
+          "led_holes": 2,
+          "led_unmatched": [],
+          "sightline_blocked": 0,
+          "usb_clearance_mm": 0.505,
+          "usb_mouth_blocked": 0,
+          "window": {
+            "cx": 48.8,
+            "cy": 16.5,
+            "h": 15.100000000000001,
+            "w": 33.800000000000004,
+            "z": 17.0
+          },
+          "window_margin_mm": -1.0
+        }
+      },
+      "C9": {
+        "title": "true local 3D ray-cast wall thickness (p01) and mass sanity",
+        "passed": false,
+        "readings": {
+          "mass_g": 66.43,
+          "min_required_p01_mm": 1.2,
+          "wall_min_mm": {
+            "bezel.step": 1.4329,
+            "cradle.step": 1.7974,
+            "curved_shell.step": 2.5,
+            "usb_hood.step": 0.6
+          },
+          "wall_p01_mm": {
+            "bezel.step": 1.6,
+            "cradle.step": 1.797,
+            "curved_shell.step": 2.5,
+            "usb_hood.step": 0.6
+          }
+        }
+      },
+      "C10": {
+        "title": "CalculiX C3D10 structural FEA (20 N curved shell & cradle)",
+        "passed": true,
+        "readings": {
+          "cradle_disp_mm": 1.0763,
+          "max_stress_mpa": 9.2448,
+          "shell_disp_mm": 0.7833
+        }
+      },
+      "C11": {
+        "title": "CalculiX C3D10 steady-state thermal FEA (300 mW MCU <= 68 C PETG HDT)",
+        "passed": true,
+        "readings": {
+          "max_temp_c": 65.6185
+        }
+      }
+    },
+    "taste": {
+      "CB14_support_volume_mm3": {
+        "bezel.step": 0.0,
+        "cradle.step": 0.0,
+        "curved_shell.step": 800.3,
+        "usb_hood.step": 0.0
+      },
+      "hygiene": {
+        "CB06": 1.0,
+        "CB07": 0.5,
+        "CB10": 1.0,
+        "PB05": 1.0,
+        "PB06": 1.0,
+        "PB11": 1.0
+      },
+      "basic": {
+        "CB12": 0.0,
+        "CB14": 0.9153,
+        "CB15": 0.7625,
+        "CB18": 0.8294,
+        "CB19": 0.3627,
+        "CB20": 0.0,
+        "CB21": 0.0,
+        "JB03": 0.420764,
+        "JB05": 1.0,
+        "PB29": 0.6702
+      },
+      "basic_by_domain": {
+        "cad": 41.0,
+        "joint": 71.04,
+        "pcb": 67.02
+      },
+      "special": {
+        "S1": 0.0,
+        "S2": 0.0,
+        "S3": 0.549986,
+        "S4": 0.571396,
+        "S5": 0.204203,
+        "S6": 0.0
+      },
+      "basic_eng_pct": 59.69,
+      "special_pct": 22.09,
+      "hygiene_multiplier": 0.895834,
+      "taste_pct": 31.5786,
+      "readings": {
+        "CB06": {
+          "findings": 0,
+          "k_parts": 4,
+          "tiny_edge_mm": 0.02,
+          "unchanged_parts": []
+        },
+        "CB07": {
+          "drive_the_part": 1,
+          "geom_parameters": 2,
+          "mode": "true_rebuild_perturbation",
+          "parameters": 2,
+          "per_parameter": {
+            "CAP_D": {
+              "build_failed": false,
+              "changed_part": true,
+              "from": 12.6,
+              "to": 13.23
+            },
+            "GAP": {
+              "build_failed": false,
+              "changed_part": false,
+              "from": 0.4,
+              "to": 0.6
+            }
+          },
+          "tried": 2
+        },
+        "CB10": {
+          "arch_sagitta_mm": 0.61,
+          "chord_sagitta_mm": 0.0,
+          "curved_area_frac": 0.8176,
+          "is_curved": true
+        },
+        "CB15": {
+          "credit": 0.7625,
+          "min_part_credit": 0.05
+        },
+        "CB12": {
+          "broken_mm": 0.0,
+          "credit": 0.0,
+          "half_share": 0.25,
+          "share": 0.0,
+          "sharp_mm": 3631.2
+        },
+        "CB14": {
+          "credit": 0.9153,
+          "min_part_credit": 0.6613
+        },
+        "CB18": {
+          "cad_est_mfg_cost_usd": 11.75,
+          "cad_fdm_print_time_min": 154.9,
+          "cad_part_mass_g": 66.42,
+          "credit": 0.8294,
+          "min_part_credit": 0.8034
+        },
+        "CB19": {
+          "cad_fastener_access_pct": 100.0,
+          "cad_fastener_min_ed_ratio": 0.9611,
+          "credit": 0.3627,
+          "min_part_credit": 0.3346,
+          "n_bores": 8
+        },
+        "CB20": {
+          "cad_bbox_fill_ratio": 0.2933,
+          "cad_rib_slenderness_idx": 3.7639,
+          "coupled_constraint_violated": true,
+          "credit": 0.0,
+          "min_part_credit": 0.0,
+          "ungated_credit": 0.656278,
+          "violated_constraints": [
+            "C9"
+          ]
+        },
+        "CB21": {
+          "cad_bore_leadin_frac": 0.0,
+          "cad_concave_relief_frac": 0.0,
+          "credit": 0.0,
+          "min_part_credit": 0.0
+        },
+        "JB03": {
+          "usb_clearance_mm": 0.505
+        },
+        "JB05": {
+          "usb_clearance_mm": 0.505,
+          "usb_mouth_blocked": 0
+        },
+        "S1": {
+          "coupled_constraint_violated": true,
+          "mass_g": 66.425,
+          "ungated_credit": 0.60472,
+          "violated_constraints": [
+            "C4",
+            "C9"
+          ]
+        },
+        "S2": {
+          "coupled_constraint_violated": true,
+          "cradle_disp_mm": 1.0763,
+          "cradle_stress_mpa": 9.2448,
+          "max_stress_mpa": 9.2448,
+          "shell_disp_mm": 0.7833,
+          "shell_stress_mpa": 3.3471,
+          "ungated_credit": 0.664179,
+          "violated_constraints": [
+            "C9"
+          ]
+        },
+        "S3": {
+          "coupled_constraint_violated": false,
+          "max_temp_c": 65.6185,
+          "thermal_rise_c": 40.618
+        },
+        "S4": {
+          "button_clearance_mm": 1.9,
+          "coupled_constraint_violated": false
+        },
+        "S5": {
+          "coupled_constraint_violated": false,
+          "usb_clearance_mm": 0.505
+        },
+        "S6": {
+          "coupled_constraint_violated": false,
+          "window_margin_mm": -1.0
+        },
+        "PB05": {
+          "exp_n_ref": 25.0,
+          "findings": 0,
+          "k_moved_parts": 2,
+          "new_silk_warnings": {}
+        },
+        "PB06": {
+          "exp_n_ref": 2.9,
+          "findings": 0,
+          "k_symbols": 145,
+          "new_erc": {}
+        },
+        "PB11": {
+          "closest_new_hole_mm": 0.8266,
+          "k_new_holes": 2,
+          "new_hole_to_hole": {}
+        },
+        "PB29": {
+          "added_second_side": false,
+          "c_bom": 1.0,
+          "c_cost": 0.389327,
+          "c_drill": 1.0,
+          "c_tier_side": 0.78,
+          "cost_overhead": 2.5803,
+          "credit": 0.6702,
+          "double_sided_smt": true,
+          "fab_usd": 5.4687,
+          "floor_usd": 3.2206,
+          "new_distinct_drills": 0,
+          "pcb_est_unit_cost_usd": 11.5307,
+          "pcba_usd": 6.062,
+          "process_tier": "standard"
+        }
+      }
+    }
+  }
+}

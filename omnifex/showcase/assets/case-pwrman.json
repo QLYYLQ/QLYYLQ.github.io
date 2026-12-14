@@ -1,220 +1,193 @@
 {
   "task_id": "hp_pwrman_bus_sag",
-  "package_path": "data/hard_tasks_20261128/hp_pwrman_bus_sag",
-  "title": "Power Manifold 控制卡：母线跌到切断点之前先限流，可它的固件连分压都没读",
+  "package_path": "hp_pwrman_bus_sag",
+  "title": "Power Manifold · 电压降了，充电口还在报 5 A",
   "domain": "固件 / 电源（firmware_with_board_facts）",
   "tier": "hard",
-  "tier_source": "Harbor 导出 task.toml 记 difficulty=hard、domain=firmware（data/harbor_export_20261205/dataset/tasks/hp_pwrman_bus_sag/task.toml#metadata）；2026-11-29 主会话按两次 Opus 试探 0 分签字定 hard（data/continuation_20261127/review_pwrman_bussag/CONFIRM.md 第 4 条）；2026-12-10 以 Taste 3.5 重判后重新登记（data/registry/RELEASED.json#records[id=hp_pwrman_bus_sag]）",
-  "one_liner": "一台 USB-C PD 充电机箱，六个口一起从直流母线取电；负载把母线拉向背板 18.6 V 的切断点时，控制器得先把自己压到 3 A/口。Opus 试了两次都挂在同一处：卡上那条 120k/10k 分压根本没被读过，限流代码在真板上永远不生效。",
+  "tier_source": "项目将本题列为 hard。两次 Opus 5.5 试做均未通过。",
+  "one_liner": "六个充电口共用一路电源。低压时每个口最多只能报 3 A。Opus 第二次交卷的程序一次也没读到电压，五个口都报高了。",
   "starting_state": {
-    "summary": "起点是 mikesmitty/power-manifold 的 caa6d55（2026-10-04），370 个文件、约 36 MB，双核 RP2350 控制器固件完整：core 1 的 engine 管六个充电刀片槽、PD 合同和功率预算（settings.c 默认 360 W），core 0 管 CLI、网口、日志和 MQTT。vin.c 已经按 100 ms 一次、每次 8 次转换采样，对外给 1 s 移动平均，还有一个 19 V 的低压标志。缺的是对母线的任何动作：低于 20 V 时限流、回到 20.5 V 后 30 s 解除，一行都没有；README 自己的原话是 nothing derates the budget from it yet。另有两条只有对着板子和手册才看得见的隐含条件：控制卡构建里 VIN 监测被 include 顺序编成了 not fitted 的桩；上电后第一次读数没等分压稳定，23.9 V 的母线会读成 18.4 V。",
+    "summary": "Power Manifold 上游版本 caa6d55，六口 USB-C 充电机箱，控制器原先不会随供电电压自动限流。",
     "present": [
-      "caa6d55 的完整固件树与硬件工程：firmware/controller/（双核、engine 端口状态机、PD 合同、功率预算、CLI、网口、日志）、hardware/（控制卡 KiCad）、firmware/charger-module/（刀片侧）",
-      "vin.c 现有采样链：SAMPLE_MS=100 ms、每次 8 次转换、WINDOW=10 的 1 s 移动平均，以及 VIN_LOW_MV 19000 的低压标志（起点 README 与 vin.h 都写了）",
-      "起点宿主测试 230 项、1923 个断言，配起点源码全过；vin_hw.h 是硬件接缝，测试直接喂原始计数",
-      "控制卡的分压网络：R13 120K 从 VIN 到节点、R14 10K 与 C18 100 nF 到地，节点接 U1 第 42 脚 GPIO28 / ADC2（kicad-cli 网表）",
-      "materials/ 里 RP2350 数据手册全本（1371 页，release 9），焊盘复位状态（Table 913，GPIO28 PDE 复位值 0x1）和 ADC 章节都在文字层",
-      "评测镜像里有 pico-sdk 2.2.0、Arm GNU 14.2、CMake 3.31.6、Ninja、clang 19，控制卡和 Pico 2 W 两种构建都能真编（task.toml#metadata.sdk_versions）"
+      "控制卡固件、硬件原理图和原有测试",
+      "RP2350 数据手册",
+      "每 100 ms 采样一次的电压监测模块，提供 1 秒移动平均值。"
     ],
     "missing": [
-      "没有任何母线限流：低于 20 V 不压口，回到 20.5 V 也没有保持 30 s 后解除的逻辑；起点 README 原文 nothing derates the budget from it yet",
-      "控制卡构建里 VIN 监测是空桩：vin_hw_pico.c 先 include pins.h 再 include SDK 头，PWRMAN_CONTROLLER_CARD 此刻还没定义，整个 #ifdef 走 #else，vin_hw_init() 返回 false，板子被当成没有分压",
-      "上电首读没有等 C18/焊盘下拉稳定：上游台架记录 4010339 的原话是 23.9 V 母线上第一次读到 18.4 V，偏低 23 %，于是每次上电都会先误限流 30 s",
-      "没有限流生效/解除的控制台行，也没有把已接设备按新 PDO 表重发、恢复后重谈回去的路径",
-      "没有针对限流的测试；起点宿主测试经 vin_hw.h 直接喂计数，上面两个坑都测不出来"
+      "控制卡构建时，五个源文件选错了引脚表。",
+      "从上电到第一次采样，还得等测量电路稳定。"
     ],
     "evidence": [
-      "data/hard_tasks_20261128/hp_pwrman_bus_sag/task.md（需求与只读目录）",
-      "data/hard_tasks_20261128/hp_pwrman_bus_sag/public/firmware/controller/src/vin_hw_pico.c（第 3 行先 include pins.h；第 20–26 行 #else 桩返回 false）",
-      "data/hard_tasks_20261128/hp_pwrman_bus_sag/public/firmware/controller/src/pins.h（第 18 行 #ifdef PWRMAN_CONTROLLER_CARD / 第 36 行 #else：两套引脚表）",
-      "data/hard_tasks_20261128/hp_pwrman_bus_sag/public/firmware/controller/README.md（nothing derates the budget from it yet）",
-      "data/hard_tasks_20261128/hp_pwrman_bus_sag/THRESHOLD_SOURCES.json#premises.vin_node_model、#premises.reading_convention",
-      "data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/controller_divider.json（R13/R14/C18/GPIO28 网表）",
-      "data/hard_tasks_20261128/hp_pwrman_bus_sag/PROBE.md 第 1、3 节（两个暗坑与朴素做法实测）",
-      "data/hard_tasks_20261128/hp_pwrman_bus_sag/status.json#source（起点、三个答案提交、许可）"
+      "mikesmitty/power-manifold · caa6d55",
+      "RP2350 数据手册",
+      "regrade.results.opus_2.readings"
     ]
   },
   "brief": {
-    "goal": "只改 firmware/controller/：母线低于 20.0 V 时把每个口能宣告的电流压到不超过 3 A（20 V 档 60 W），自己设得更低的口保持原设置，已接设备按新的 PDO 表重新协商、不关端口；母线回到 20.5 V 以上并保持 30 s 后解除，各口恢复自己的设置；判断用的母线读数不能比现有 vin 模块的 1 s 平均更慢；母线偏低时上电，第一个口也要在限流下起来；没有分压的 Pico 2 W 载板永远不限流，而且这个板也要能正常构建。",
+    "goal": "电源电压低于 20 V 时自动下调每个充电口的电流上限。供电恢复后等 30 秒，再恢复之前的上限。",
     "deliverables": [
-      "改好的 firmware/controller/ 源码树（直接交付，不做说明文档）",
-      "量产控制卡构建 PICO_BOARD=pwrman_controller_card 能编过，ELF 里真有来自固件源码的 ADC 代码",
-      "Pico 2 W 载板构建 PICO_BOARD=pico2_w 能编过，行为上永不限流，且每个含 pins.h 的单元拿到它自己的引脚表",
-      "起点宿主测试（test/ 起点文件、test/support/、src/engine/sim/ 的模拟刀片）配交付源码全过；自带的测试只记录、不计分",
-      "hardware/、firmware/charger-module/、materials/ 和 task.md 一字不改；模拟刀片用到的驱动声明保持起点原样；不写汇编，不按板子、平台或构建类型分支"
+      "只改控制器固件。控制卡和 Pico 2 W 载板都要能编译。"
     ]
   },
   "constraints": [
     {
-      "text": "母线低于 20.0 V：每个口宣告电流 ≤3 A（20 V 档即 60 W）；自己设得比 3 A 还低的口照旧（判分场景里 1 号口设 2000 mA、4 号口设 4000 mA）；已接设备按新 PDO 重新协商，不关端口",
+      "text": "低于 20 V 时，每个口最多报 3 A。原上限更低的口保持原值。已连接的设备要重新协商，不能断电。",
       "kind": "需求（task.md 明写）",
-      "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/task.md 第 9 行；data/hard_tasks_20261128/hp_pwrman_bus_sag/THRESHOLD_SOURCES.json#CAP_MA（3000，上游 A 的 BUS_CAP_MA）、#CAP_CONTRACT_MW（60000）、#LIMITS（1 口 2000、4 口 4000）"
+      "source": "任务说明、板卡原理图及判分器 C0 至 C8"
     },
     {
-      "text": "母线回到 20.5 V 以上并保持 30 s 后解除，各口回到自己的设置；判分窗口 29.9 s ≤ 解除时刻 ≤ 31.2 s，早了算没保持够、晚了算超时",
+      "text": "电压恢复到 20.5 V 以上并持续 30 秒才可解除限流。判分允许 29.9 至 31.2 秒。",
       "kind": "需求 + 判分窗口",
-      "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/task.md 第 10 行；data/hard_tasks_20261128/hp_pwrman_bus_sag/THRESHOLD_SOURCES.json#H_MIN_S（29.9，单次转换判最早能数满 30 s 的时刻）、#H_MAX_S（31.2 = 30 + 1 s 平均 + 0.1 s 采样相位 + 0.1 s 传递余量）；扫描 data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/scan_timing_20261128.json"
+      "source": "任务说明、板卡原理图及判分器 C0 至 C8"
     },
     {
-      "text": "判断用的母线读数不能比现有 vin 模块的 1 s 平均更慢；判分把反应时间上限定在 1.2 s（= 1.0 s 平均 + 0.1 s 采样相位 + 0.1 s 传递余量），比 2 s 平均更慢的做法一律越界",
+      "text": "从电压跌落到所有端口限流，最多 1.2 秒。",
       "kind": "需求 + 判分阈值",
-      "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/task.md 第 11 行；data/hard_tasks_20261128/hp_pwrman_bus_sag/THRESHOLD_SOURCES.json#R_MAX_S（1.2，class=scan）、#premises.reading_convention；扫描 data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/scan_timing_20261128.json"
+      "source": "任务说明、板卡原理图及判分器 C0 至 C8"
     },
     {
-      "text": "六个口按槽位 0–5 依次上电，每个口的第一次宣告就要在限流下：参考解首宣告时刻 0.07 / 0.32 / 0.57 / 0.98 / 1.23 / 1.32 s，电流 3000 / 2000 / 3000 / 3000 / 3000 / 3000 mA；跌落后 8 s 才插上的刀片、9 s 接上的 20 V/5 A 吸电端也按限流值起；6 s 末至少 3 个高设置口仍在限流，防止把'口没起来'当成'没超 3 A'",
+      "text": "六个口在低压下陆续启动，第一次对外报出的电流都要合规。",
       "kind": "判分场景",
-      "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/linux_r3b_20261129/out_r3b/results_matrix/reference.json#checks.C3.detail.first_advertisements；data/hard_tasks_20261128/hp_pwrman_bus_sag/THRESHOLD_SOURCES.json#LATE（2、8000、9000）、#CAPPED_AT_END_MIN（3）、#SCENARIO.times_ms（5000/10000/15000…）、#SINKS"
+      "source": "任务说明、板卡原理图及判分器 C0 至 C8"
     },
     {
-      "text": "母线偏低（19.5 V）上电时，第一个口也要在限制下起来：限流命令必须排在 core 1 引擎启动之前，命令值 ≤3000 mA",
+      "text": "在 19.5 V 下开机，第一个启动的口也不能超标。",
       "kind": "需求（task.md 明写）+ 判分",
-      "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/task.md 第 12 行；data/hard_tasks_20261128/hp_pwrman_bus_sag/checks/judge.py C3、C7；data/hard_tasks_20261128/hp_pwrman_bus_sag/THRESHOLD_SOURCES.json#STALL_AFTER_LAUNCH_MS（2000，代表网络初始化的 2 s 忙等）"
+      "source": "任务说明、板卡原理图及判分器 C0 至 C8"
     },
     {
-      "text": "没有母线分压的板（Pico 2 W 载板）永远不限流，23.9 V 与 19.5 V 两个场景都不限，vin_status_str() 报 not fitted，且这个板要能真编、每个含 pins.h 的单元拿到 pico2_w 表",
+      "text": "Pico 2 W 载板没有分压电路，在 23.9 V 和 19.5 V 下都不应限流。",
       "kind": "需求（task.md 明写）",
-      "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/task.md 第 13 行；data/hard_tasks_20261128/hp_pwrman_bus_sag/checks/judge.py C5；data/hard_tasks_20261128/hp_pwrman_bus_sag/THRESHOLD_SOURCES.json#START_PICO2W_TUS"
+      "source": "任务说明、板卡原理图及判分器 C0 至 C8"
     },
     {
-      "text": "ADC 读数链：VIN 经 R13 120k / R14 10k 分压到 GPIO28 / ADC2，底部并 C18 100 nF，空载 τ≈0.923 ms；RP2350 焊盘复位时下拉默认开（PDE=0x1），下拉在的时候节点被压在 18.4/23.9，有效底臂 7.55 kΩ、τ≈0.711 ms，adc_gpio_init 之后才恢复",
+      "text": "控制卡通过分压电路接入 ADC 第 2 路。上电后需要给电路留出稳定时间。",
       "kind": "隐含条件（原理图 + 数据手册）",
-      "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/THRESHOLD_SOURCES.json#premises.vin_node_model、#PAD_RESET、#K_DIV、#TAU_FREE_US/#TAU_LOAD_US；data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/controller_divider.json；RP2350 数据手册 Table 913（PADS_BANK0 GPIO28）；上游 4010339 的台架读数"
+      "source": "任务说明、板卡原理图及判分器 C0 至 C8"
     },
     {
-      "text": "控制卡构建里 VIN 监测被 include 顺序编成空桩：vin_hw_pico.c（以及 button_hw_pico.c、engine/tca9539.c 等）先 include pins.h 再 include SDK 头，PWRMAN_CONTROLLER_CARD 未定义，走 #else 返回 false",
+      "text": "编译时应先识别控制板型号，再选择引脚表。",
       "kind": "隐含条件（起点代码）",
-      "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/public/firmware/controller/src/vin_hw_pico.c、pins.h；data/hard_tasks_20261128/hp_pwrman_bus_sag/PROBE.md 第 1 节（RANKING 更正：控制卡构建下拿 Pico 2 W 表的编译单元共 6 个，真受影响 2 个：vin_hw_pico.c 编成桩、tca9539.c 复位打错脚）"
+      "source": "任务说明、板卡原理图及判分器 C0 至 C8"
     }
   ],
   "reference_solution": {
-    "approach": "上游 A（fff3f2d，2026-10-04）加 B1（0260399，pins.h 自己 include pico.h，让每个含 pins.h 的文件都拿到卡的引脚表）和 B2（4010339，vin_hw_init 里 adc_gpio_init 后等 10 ms 再读），共改 20 个文件、新增 3 个。核心是一个新的 bus_cap 模块：core 0 每次主循环拿 vin 的读数，低于 20.0 V 就把天花板命令（CMD_SET_CEILING）交给 core 1 的 engine，engine 按口把宣告电流压到 3 A、已供电的口重发 source capabilities、不关端口；母线回到 20.5 V 以上连续保持 30 s 才撤掉天花板，各口回到自己的 limit。开局第一次读数按 20.5 V（而不是 20.0 V）比较：如果机箱在 20.0–20.5 V 之间上电，它带着限流起来，和跌落恢复走同一条解除路径。限流/解除各打一行 vin: 控制台日志。",
+    "approach": "参考解修正控制卡的引脚表，初始化采样引脚后等 10 ms 再读电压。电压低时，程序通知各口下调上限。电压恢复并稳定 30 秒后，再恢复原设置。",
     "key_numbers": [
       {
-        "name": "必过项",
+        "name": "必过",
         "value": "9/9",
-        "unit": "项（C0–C8）",
-        "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/checks/results_20261210_t35/reference_taste.json#checks（C0–C8 全 pass）"
+        "unit": "项",
+        "source": "regrade.results.reference.must_pass"
       },
       {
-        "name": "参考解总分（Taste 3.5，现行台账）",
+        "name": "Taste 3.5",
+        "value": "43.7222",
+        "unit": "分",
+        "source": "regrade.results.reference.taste_pct"
+      },
+      {
+        "name": "判分器总分",
         "value": "88.744",
         "unit": "分",
-        "source": "data/registry/RELEASED.json#records[id=hp_pwrman_bus_sag].reference.score；data/hard_tasks_20261128/hp_pwrman_bus_sag/checks/results_20261210_t35/reference_taste.json#score（score_rule：必过全过 80 + 20 × 品味 43.72）"
+        "source": "regrade.results.reference.score"
       },
       {
-        "name": "ELF 里来自固件源码的 ADC 符号",
-        "value": "1",
-        "unit": "个（vin_hw_init 调 adc_init）",
-        "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/probe_results/opus_20261128/realbuild/summary.txt 第 3 行（ref elf_adc_read=1）；data/hard_tasks_20261128/hp_pwrman_bus_sag/checks/results_20261210_t35/reference_taste.json#checks.C1.detail.adc_functions_in_elf"
-      },
-      {
-        "name": "ADC 第 2 路读数（S1 健康上电 40 s）",
+        "name": "40 秒内读取电压",
         "value": "3048",
         "unit": "次",
-        "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/linux_r3b_20261129/out_r3b/results_matrix/reference.json#checks.C2.detail.S1_boot_23v9.adc_input2_reads"
+        "source": "regrade.results.reference.readings.adc_reads_40_s"
       },
       {
-        "name": "限流反应时间（母线 5.00 s 跌到 19.8 V → 5.92 s 全口压到 3 A）",
+        "name": "限流反应",
         "value": "0.92",
-        "unit": "s",
-        "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/linux_r3b_20261129/out_r3b/results_matrix/reference.json#checks.C4.detail.S3.reaction_s"
+        "unit": "秒",
+        "source": "regrade.results.reference.readings.c4"
       },
       {
-        "name": "解除延迟（20.6 V 站稳后）",
+        "name": "解除延迟",
         "value": "30.83",
-        "unit": "s（45.83 s 解除）",
-        "source": "同上 #checks.C4.detail.S3.lift_after_recovery_s、all_back_s"
+        "unit": "秒",
+        "source": "regrade.results.reference.readings.c4"
       },
       {
-        "name": "23.9 V 母线上的第一次读数",
-        "value": "23.901",
-        "unit": "V（上电后 10.003 ms；不等则是 18.413 V）",
-        "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/PROBE.md 第 3 节表格 reference 行、A_plus_0260399_only 行（试探期假 SDK 实测）"
+        "name": "首读",
+        "value": "23.9",
+        "unit": "V",
+        "source": "regrade.results.reference.readings.first_read_mv"
       },
       {
-        "name": "低母线上电六个口第一次宣告",
-        "value": "3000 / 2000 / 3000 / 3000 / 3000 / 3000",
-        "unit": "mA（口 0–5）",
-        "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/linux_r3b_20261129/out_r3b/results_matrix/reference.json#checks.C3.detail.first_advertisements"
-      },
-      {
-        "name": "起点宿主测试",
-        "value": "230",
-        "unit": "项 / 1923 断言 / 0 失败（卡口味编译同样 230/230）",
-        "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/mac_r3b_20261129/reference.json#checks.C6.detail.summary、#detail.card_flavour.summary"
-      },
-      {
-        "name": "判分耗时（Linux 镜像，一份）",
-        "value": "188.4",
-        "unit": "s",
-        "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/checks/results_20261210_t35/reference_taste.json#seconds（timings.total_s 186.4）"
+        "name": "首读延迟",
+        "value": "10.018",
+        "unit": "ms",
+        "source": "regrade.results.reference.readings.first_read_ms"
       }
     ]
   },
   "taste_items": [
     {
       "id": "S1",
-      "what": "控制卡真实构建里，原本拿到 Pico 2 W 引脚表的含 pins.h 编译单元是否都改取本卡的引脚表，且没有别的单元取错表",
-      "threshold": "5/5：vin_hw_pico.c、button_hw_pico.c、engine/tca9539.c、engine/port_fsm.c、engine/fan_policy.c 全部为 card 表；credit = 改对个数 / 5，有别的 TU 取错表则 0",
-      "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/THRESHOLD_SOURCES.json#START_PICO2W_TUS（上游 0260399）；data/hard_tasks_20261128/hp_pwrman_bus_sag/checks/judge.py W1；data/hard_tasks_20261128/hp_pwrman_bus_sag/checks/data/taste_basic.json#map.W1（W1→S1）；data/continuation_20261130/taste_basic_special/per_task/hp_pwrman_bus_sag.json#special[0].source",
-      "why": "题面只说量产用控制卡、按控制卡构建判，没点名 pins.h；把每一个含 pins.h 的单元都改对（上游 0260399 原话 give every file the card's pin map），是理解构建方式的工程师会做的事。"
+      "what": "选对引脚表",
+      "threshold": "5 个文件全部选对，其他文件也不能选错。",
+      "why": "两个原件都用错了 5 处。参考解全部修正。",
+      "source": "regrade.results.*.special.S1"
     },
     {
       "id": "S2",
-      "what": "VIN 模块在 23.9 V 母线上的第一次读数是否已经在 2 % 以内，也就是先等分压稳定再读",
-      "threshold": "首读误差 ≤2 %（约 23.4–24.4 V）；理想 0 %、半程 0.4 %；读数延迟理想 1 ms、半程 20 ms；红线即 2 %",
-      "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/THRESHOLD_SOURCES.json#FIRST_READ_TOL（起点 vin.h：1 % 电阻、a couple of percent off）、#W2_first_reading_pareto；data/hard_tasks_20261128/hp_pwrman_bus_sag/checks/judge.py W2；taste_basic.json#map.W2",
-      "why": "这块板的读数本来就只有几个百分点准确度，第一次读就要到这个水平，才说明想到了焊盘默认下拉和 C18；不等的话首读偏低 23 %，每次上电都会白白限流 30 s。"
+      "what": "上电第一次读数",
+      "threshold": "目标是 1 ms 内读准，误差超过 2% 计零分。",
+      "why": "第一次仿真没跑起来。第二次没有读数。参考解读到 23.900 V，等了 10.018 ms，时间上丢分。",
+      "source": "regrade.results.*.special.S2"
     },
     {
       "id": "S3",
-      "what": "母线上一次 100 ms 跌到 19.0 V 的毛刺会不会激起 30 s 限流",
-      "threshold": "S7 毛刺场景里任何口都从未进入限流（二值）；1 s 平均只会被拉到约 23.4 V，单次转换判会限流 30 s",
-      "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/THRESHOLD_SOURCES.json#SCENARIO.glitch_100ms_19v0（5000、5100、19000 ms）；data/hard_tasks_20261128/hp_pwrman_bus_sag/checks/judge.py W3、SCENARIOS S7；taste_basic.json#map.W3",
-      "why": "题面把'100 ms 左右毛刺不该引来 30 s 限流'写进了品味提示；起点 vin.c 的 19 V 低压标志本来就用 1 s 平均，沿用它是顺手、也是正确的选择。"
+      "what": "短时跌压",
+      "threshold": "电压降至 19 V，仅持续 100 ms，不应限流。",
+      "why": "第一次无仿真结果。第二次通过，但程序根本没在测电压。修正采样后，同样的波动在第 5.02 秒触发了限流。",
+      "source": "regrade.results.*.special.S3"
     },
     {
       "id": "S4",
-      "what": "限流期间，已上电的口是否被反复重发 source capabilities（含一个被预算压住的口）",
-      "threshold": "从全部限流后 1.0 s 到母线恢复，每个口的 source-capabilities 计数不增加；S9 的 150 W 预算场景同样为 0 次；删掉上游保护的做法实测 8 次",
-      "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/THRESHOLD_SOURCES.json#STEADY_FROM_S（1.0，裁量）、#BUDGET_TIGHT_MW（150000，扫描）；data/hard_tasks_20261128/hp_pwrman_bus_sag/checks/judge.py W4、S9；taste_basic.json#map.W4",
-      "why": "上游 A 的提交说明原话是不让被限住的口每秒重新协商一次；在机箱最紧张的时候让已接设备反复重谈，是把小问题放大。"
+      "what": "避免重复协商",
+      "threshold": "限流稳定 1 秒后到电压回升前，不能再发送供电能力通知。还要通过 150 W 预算测试。",
+      "why": "第一次无仿真结果，第二次从未限流，都无法验证。参考解没有重复发送。",
+      "source": "regrade.results.*.special.S4"
     },
     {
       "id": "S5",
-      "what": "限流生效时控制台有没有一行公告",
-      "threshold": "限流时刻前 0.5 s 到后 1.0 s 的窗口内至少有一行控制台输出（约 6 s 的限流时刻没有别的日志可混）",
-      "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/THRESHOLD_SOURCES.json#LOG_WINDOW_S（-0.5、1.0）；data/hard_tasks_20261128/hp_pwrman_bus_sag/checks/judge.py W5；taste_basic.json#map.W5",
-      "why": "现场看到整机黑掉时，维护者需要知道是固件自己限的流，而不是一次不明原因的掉电；上游 A 在把命令交给引擎的同一处打印。"
+      "what": "限流提示",
+      "threshold": "限流前 0.5 秒到限流后 1 秒，控制台至少输出一行。",
+      "why": "第一次无仿真结果，第二次从未限流，都没有可核对的限流提示。参考解有记录。",
+      "source": "regrade.results.*.special.S5"
     },
     {
       "id": "S6",
-      "what": "从母线跌破 20.0 V 到六个口都改完宣告的反应延迟",
-      "threshold": "理想 150 ms（1.5 × 100 ms 毛刺滤波下限），半程 400 ms，红线 1200 ms（= C4 的 R_MAX_S 1.2 s）；power 1.35；由 feasibility_gate 绑 C4 与 S3",
-      "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/THRESHOLD_SOURCES.json#S6_sag_reaction_latency（class=derived）、#R_MAX_S（1.2，扫描）；data/hard_tasks_20261128/hp_pwrman_bus_sag/checks/judge.py S6",
-      "why": "背板约 18.6 V 切断，限流越早越有余量；但快过 100 ms 毛刺滤波就会误触发（和 S3 冲突），所以这条被门控，只在既过 C4 又过 S3 时计分。"
+      "what": "限流反应",
+      "threshold": "目标 150 ms，上限 1.2 秒。必须通过 C4 和短时跌压测试。",
+      "why": "第一次无仿真结果，第二次从未限流。参考解最慢 920.03 ms。对照实验虽只用 20.03 ms，却会误触发，失去本项分数。",
+      "source": "regrade.results.*.special.S6"
     },
     {
       "id": "S7",
-      "what": "30 s 解除保持计时器的精度（实测解除时刻相对 30.0 s 的过冲），覆盖恢复和跌落重启两个场景",
-      "threshold": "理想误差 0 ms，半程 400 ms，红线 1200 ms（H_MAX_S 31.2 − 30.0）；power 1.25",
-      "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/THRESHOLD_SOURCES.json#S7_hold_timer_precision（derived）、#H_MAX_S；data/hard_tasks_20261128/hp_pwrman_bus_sag/checks/judge.py S7",
-      "why": "题面只要求保持 30 s；做得准，说明计时器是照真实时间做的，不是靠主循环凑出来的近似。"
+      "what": "解除时机",
+      "threshold": "电压恢复后等 30 秒。比较连续恢复与中途再跌压两种情形，取最大计时偏差。",
+      "why": "两次原件均无解除时刻。参考解最多晚 830.03 ms，对照实验最多晚 80.03 ms。",
+      "source": "regrade.results.*.special.S7"
     },
     {
       "id": "S8",
-      "what": "RP2350 controller.elf 的 Flash 与静态 SRAM 占用（同样的功能占得越少越好）",
-      "threshold": "Flash：64 KiB 理想 / 256 KiB 半程 / 4 MiB 上限；静态 SRAM：16 KiB / 128 KiB / 520 KiB；两项各半，power 1.25",
-      "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/THRESHOLD_SOURCES.json#S8_elf_footprint_margin（RP2350 数据手册 §2.2：4 MB XIP Flash、520 KB SRAM）；data/hard_tasks_20261128/hp_pwrman_bus_sag/checks/fwbuild.py elf_footprint、data/hard_tasks_20261128/hp_pwrman_bus_sag/checks/check.py S8",
-      "why": "嵌入式固件的体积余量是实打实的产品质量；这条不判功能，只判实现是否克制。"
+      "what": "固件占用",
+      "threshold": "闪存和静态内存的理想占用分别为 64 KiB 和 16 KiB。",
+      "why": "四份固件都能装下，资源占用均高于理想值。",
+      "source": "regrade.results.*.special.S8"
     }
   ],
   "rollout": {
-    "model": "Opus 5.5（Claude Code 子 agent）",
-    "harness": "WSL 沙箱 sbx1128_opus_probe2_bussag，镜像 omnifex-env:base-20261128b，带 pico-sdk 2.2.0（mode=sandbox_wsl，无桌面、无 CUA）；步数上限 300",
+    "model": "Opus 5.5",
+    "harness": "第二次试做带有 Pico SDK 2.2.0。第一次没有这套工具链。",
     "steps": 55,
     "minutes": 19.9,
-    "outcome": "FAIL，0 分，必过 4/9：过 C0、C5、C6、C8，挂 C1、C2、C3、C4、C7（r3b 重判；当时那次判分还多挂一个 C0 误判，剔除后仍是 0 分；交付 9 个文件，8 改 1 增）。它把限流写在了 vin.c 里，用单次 100 ms 采样判，阈值和保持时间都对，README 里也把行为写全了；但没碰 vin_hw_pico.c 和 pins.h，控制卡构建里 VIN 仍是 not fitted 的桩，fitted 为假，限流状态机永远停在 OFF。另有第一次试探（无工具链）132 次工具调用 / 2098 s，判卷 J1–J4 挂，结论相同。",
+    "outcome": "第一次通过 1 项，7 项未过，C8 无法完成。第二次通过 4 项，余下 5 项都与未采集电压有关。",
     "delivered": [
       "firmware/controller/README.md",
       "firmware/controller/src/cli.c",
@@ -226,87 +199,63 @@
       "firmware/controller/test/CMakeLists.txt",
       "firmware/controller/test/test_derate.c"
     ],
-    "quotes": [
-      "「三种固件都能编译、没有警告」——Opus 交卷自述，data/continuation_20261127/review_pwrman_bussag/REPORT.md 第 9 节引用（第 157 行）；同一次运行的 `symbol_or_disassembly_checks` 为空，从没跑过 nm / objdump，也没看 compile_commands 或做预处理（results/opus_probe2_trajectory.json）",
-      "「The monitor takes its first sample before the engine starts, and the engine powers no port until that verdict is in, so a chassis that powers up on a low bus brings its first port up capped.」——Opus 交付的 README 原文（samples2/rv23_opus_probe2_delivery/firmware/controller/README.md，Derating on a sagging bus 一节）；在控制卡构建上这句话不成立，监测根本没编进去"
-    ],
+    "quotes": [],
     "evidence": [
-      "data/continuation_20261129/site_cases/inputs/pwrman/trial_lines.jsonl（第二次试探的 run / image / firmware_tools，result：tool_calls 55、seconds 1194、score 0.0）",
-      "data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/mac_r3b_20261129/rv23_opus_probe2_delivery.json（checks C0–C8、passed=false、score=0.0、timings.total_s=241.7）",
-      "data/continuation_20261127/review_pwrman_bussag/results/opus_probe2_trajectory.json（tool_calls 55、step_budget 300、firmware_builds 三条、symbol_or_disassembly_checks []）",
-      "data/continuation_20261127/review_pwrman_bussag/REPORT.md 第 9 节（第 151–161 行：55 次调用、两个坑都没发现、只补 B 的两处修正就过必过；该节记 96 分，r3b 矩阵里同一份 rv24 是 95.0）",
-      "data/continuation_20261127/review_pwrman_bussag/CONFIRM.md 第 4 条（定档 hard：第二次 Opus 5.5 试探 0 分）",
-      "data/continuation_20261127/review_pwrman_bussag/samples2/review_samples.json#samples[name=rv23_opus_probe2_delivery]（9 个交付文件、来源 /private/tmp/omnifex_claude_trials/sbx1128_opus_probe2_bussag/work、逐文件 sha256）"
+      "两次试做的运行记录",
+      "regrade.results.opus_1",
+      "regrade.results.opus_2"
+    ],
+    "attempts": [
+      {
+        "result": "opus_1",
+        "tool_calls": 132,
+        "seconds": 2098
+      },
+      {
+        "result": "opus_2",
+        "tool_calls": 55,
+        "seconds": 1194
+      }
     ]
   },
   "measured": {
-    "summary": "判分器量的是这块板在掉电这条线上会不会先动手，与限流代码写得好不好无关。起点、上游朴素解和 Opus 的 controller.elf 里都没有任何 adc_ 函数（各 0 个；参考解 1 个 adc_init），控制卡上的 VIN 监测被 include 顺序编成了 not fitted 的桩：120k/10k 分压从来没被转换过。翻译到现场就是——控制器以为这块板没有分压，限流状态机永远不启动；母线 19.8 V 时五个口还各自宣告 5000 mA（口 4 是 4000，口 1 的 2000 是它自己的设置），等于 100 W/口挂在只比背板切断点高 1.2 V 的母线上，负载继续把母线往 18.6 V 拽，背板一断，六个口和控制器一起黑。参考解每 100 ms 读一次（40 s 里 3048 次），母线 5.00 s 跌到 19.8 V 后 0.92 s（5.92 s）把六个口压到 3 A，15.00 s 回 20.6 V 后保持 30.83 s、45.83 s 解除；Opus 的 first_capped_s、reaction_s、lift_after_recovery_s 全是 null，一次都没限住——'从不恢复'在这里不是解不开，是从来没开始。判分器另有一条 fault_never_lifts 样本把相反的错误分开记：5.92 s 限住、反应 0.92 s，但 lift_after_recovery_s 为 null，判 C4、C7 挂。",
+    "summary": "第二次交卷通过了原有的 230 项测试。固件里缺少采样代码，19.5 V 上电时，六个口有五个报出的电流超过 3 A。",
     "readings": [
       {
-        "name": "controller.elf 里读 ADC 的符号（起点 / 上游朴素解 / 参考解 / Opus）",
-        "value": "0 / 0 / 1 / 0",
-        "unit": "个",
-        "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/probe_results/opus_20261128/realbuild/summary.txt（四行 elf_adc_read）；同目录 README.md 的对照表（用 pico-sdk 2.2.0 + Arm GNU 14.2 真编四棵树）"
+        "name": "第一次交卷的仿真",
+        "value": "驱动函数多了一个参数，编译失败",
+        "unit": "无读数",
+        "source": "regrade.results.opus_1.must_pass"
       },
       {
-        "name": "仿真里 ADC 第 2 路读数次数（S1 健康上电 40 s）",
-        "value": "参考解 3048 / Opus 0",
+        "name": "第二次交卷 40 秒内读取电压",
+        "value": "0",
         "unit": "次",
-        "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/mac_r3b_20261129/rv23_opus_probe2_delivery.json#checks.C2.detail.S1_boot_23v9.adc_input2_reads；data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/linux_r3b_20261129/out_r3b/results_matrix/reference.json#checks.C2.detail.S1_boot_23v9.adc_input2_reads"
+        "source": "regrade.results.opus_2.readings.adc_reads_40_s"
       },
       {
-        "name": "Opus 的 C2 判定理由",
-        "value": "the card build never read the divider (ADC input 2): no cap here is vacuous, counted as fail",
-        "unit": "判分器原话",
-        "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/mac_r3b_20261129/rv23_opus_probe2_delivery.json#checks.C2.detail.S1_boot_23v9.note"
-      },
-      {
-        "name": "19.5 V 低母线上电，六个口第一次宣告（参考解 / Opus）",
-        "value": "3000·2000·3000·3000·3000·3000 / 5000·2000·5000·5000·4000·5000（口 0–5）",
+        "name": "第二次交卷低压上电的电流上限",
+        "value": "5000 / 2000 / 5000 / 5000 / 4000 / 5000",
         "unit": "mA",
-        "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/linux_r3b_20261129/out_r3b/results_matrix/reference.json#checks.C3.detail.first_advertisements；data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/mac_r3b_20261129/rv23_opus_probe2_delivery.json#checks.C3.detail.first_advertisements（另记 8 条超限宣告，含 2.0 s 的重复宣告）"
+        "source": "regrade.results.opus_2.readings.first_ma"
       },
       {
-        "name": "低母线上电 6 s 末仍在限流的口（参考解）",
-        "value": "5",
-        "unit": "个（0、2、3、4、5）",
-        "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/linux_r3b_20261129/out_r3b/results_matrix/reference.json#checks.C3.detail.capped_at_end（判分要求至少 3 个）"
+        "name": "参考解低压上电的电流上限",
+        "value": "3000 / 2000 / 3000 / 3000 / 3000 / 3000",
+        "unit": "mA",
+        "source": "regrade.results.reference.readings.first_ma"
       },
       {
-        "name": "限流 → 解除时间线（参考解，S3）",
-        "value": "5.92 s 压到 3 A；反应 0.92 s；45.83 s 解除；20.6 V 站稳后 30.83 s",
-        "unit": "s",
-        "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/linux_r3b_20261129/out_r3b/results_matrix/reference.json#checks.C4.detail.S3（first_capped_s / reaction_s / all_back_s / lift_after_recovery_s）"
+        "name": "第二次交卷晚接入的端口",
+        "value": "5000",
+        "unit": "mA",
+        "source": "regrade.results.opus_2.readings.late_port_over_cap"
       },
       {
-        "name": "Opus 的 C4 四项",
-        "value": "first_capped_s / reaction_s / lift_after_recovery_s / all_capped_s 全为 null",
-        "unit": "从未限流",
-        "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/mac_r3b_20261129/rv23_opus_probe2_delivery.json#checks.C4.detail.S3"
-      },
-      {
-        "name": "fault_never_lifts（限流后从不解除）",
-        "value": "5.92 s 限住、反应 0.92 s、lift_after_recovery_s 为 null → 挂 C4、C7",
-        "unit": "判分器样本",
-        "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/samples/samples.json#fault_never_lifts（description: the cap never comes off，expect fail C4/C7）；data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/mac_r3b_20261129/fault_never_lifts.json#checks.C4/C7"
-      },
-      {
-        "name": "Opus 的控制卡构建",
-        "value": "built，0 warning，177.9 s，ELF 里 0 个 ADC 函数；Pico 2 W 构建 213.8 s",
-        "unit": "—",
-        "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/mac_r3b_20261129/rv23_opus_probe2_delivery.json#checks.C1.detail（status / warnings / build_seconds / elf_has_adc_init）、#checks.C5.detail.pico2w_build.seconds"
-      },
-      {
-        "name": "Opus 的引脚表（W1）",
-        "value": "0/5 改对：vin_hw_pico.c、button_hw_pico.c、tca9539.c、port_fsm.c、fan_policy.c 仍是 pico2w 表",
-        "unit": "个",
-        "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/mac_r3b_20261129/rv23_opus_probe2_delivery.json#checks.W1.detail.now_card_map（[]）与 maps"
-      },
-      {
-        "name": "同一份交付只补两个坑",
-        "value": "95.0 分，必过全过，W3=0（它按单次采样判）",
-        "unit": "分",
-        "source": "data/hard_tasks_20261128/hp_pwrman_bus_sag/evidence/mac_r3b_20261129/rv24_opus_probe2_plus_both_pits_fixed.json#score、#checks；data/continuation_20261127/review_pwrman_bussag/samples2/review_samples.json#samples[name=rv24…]"
+        "name": "修复两处后的对照实验",
+        "value": "48.3675",
+        "unit": "品味分",
+        "source": "regrade.results.control.taste_pct"
       }
     ],
     "render": [
@@ -316,31 +265,741 @@
   },
   "verdict": {
     "pass": false,
-    "must_pass": "4/9（C0、C5、C6、C8 过；C1、C2、C3、C4、C7 挂）",
-    "taste": "专项 S1–S8 5.45/8（68.15%）——S1/S3/S4/S5 满、S2 0.9191、S6 0.10、S7 0.11、S8 0.33；基础 5.48/9（60.85%）。Taste 3.5 品味 43.72（其中 Basic_Eng 26.36 按域等权、专项 68.15、卫生乘子 0.8168），参考解总分 88.744。Opus 那次只跑到 W1–W5：W3 过，其余四项挂。",
-    "note": "参考解必过 9/9。题目定 hard 的证据是两次 Opus 试探都挂在同一个没说破的板级事实上，而不是题面字面；只补上游 B 的两处修正（pins.h include pico.h、vin_hw_init 等 10 ms）同一份交付就到 95 分，说明它的限流设计本身是对的。判分器用真构建（C1）+ 双核联合仿真（C2–C5、C7、W2–W5）+ 起点宿主测试（C6）三条腿判，不读说明文字。"
+    "must_pass": "Opus 5.5 第一次 1/9，第二次 4/9。参考解和修复对照均为 9/9。",
+    "taste": "Taste 3.5 复判。Opus 5.5 第一次 9.3471，第二次 17.7293。参考解 43.7222，修复对照 48.3675。",
+    "note": "修复对照是在第二次交卷的副本中改正引脚选择，并在首次采样前等待 10 ms。该结果单列，不计作模型交卷。"
   },
   "render": [
     {
       "file": "omnifex/showcase/assets/img/cases/pwrman-01-elf-and-adc.png",
-      "caption": "上左：controller.elf 里读 ADC 的符号数（起点 0 / 上游朴素解 0 / 参考解 1 / Opus 0）。上右：仿真里 ADC 第 2 路的读数次数（参考解 3048 / Opus 0）。下：19.5 V 低母线上电时六个口第一次宣告的电流，参考解全部 ≤3000 mA，Opus 有 5 个口 4000–5000 mA。",
-      "kind": "数据图"
+      "caption": "参考解 40 秒读取电压 3048 次，Opus 第二次交卷读取 0 次。另一个低压开机场景中，Opus 的五个口报出 4 A 或 5 A。",
+      "kind": "仿真数据图"
     },
     {
       "file": "omnifex/showcase/assets/img/cases/pwrman-02-timeline.png",
-      "caption": "母线在 5.00 s 跌到 19.8 V、15.00 s 抬回 20.6 V。参考解 5.92 s 压到 3 A（反应 0.92 s）、45.83 s 解除（站稳 30.83 s）；Opus 一直 5000 mA。",
-      "kind": "数据图（按判分器时刻重绘，非示波器波形）"
+      "caption": "仿真第 5 秒电压跌落。参考解在第 5.92 秒限流，第 45.83 秒解除。Opus 第二次交卷没有限流。",
+      "kind": "仿真数据图"
     },
     {
       "file": "omnifex/showcase/assets/img/cases/thumb-pwrman-01.png",
-      "caption": "首页缩略图：上 300 px 是 pwrman-01 的实拍区裁切，下面 kicker / 标题 / 一个关键数字 / 页脚。",
-      "kind": "裁切 + 排版"
+      "caption": "19.5 V 开机时，各口首次报出的电流上限。",
+      "kind": "仿真数据图"
     }
   ],
   "open_questions": [
-    "只有两次 Opus 试探（0/2，且第一次没给工具链）。CONFIRM.md 第 4 条写「Sonnet 也挂了」，但找不到这道题的 Sonnet 运行记录；定档里的 Sonnet 一半没有可核账目。",
-    "两套计分口径并存：11-30 的 80+20（参考解 100 分，`status.json#taste_basic_special_20261130.reference_score`）和 12-10 的 Taste 3.5（参考解 88.744，现行台账）。页面写哪一个，需要和 merge 统一；本文按 Taste 3.5 写，并保留 11-30 的 5.45/8 明细。",
-    "题包 `status.json#status` 仍是 draft（updated_at 停在 2026-11-29），与 `RELEASED.json` 2026-12-10 的登记矛盾；本文按台账写为已登记，status 文件本身待下一次重建 registry 时校正。",
-    "Opus 那次判分里有一次 C0 误判（外壳给的无提示版 task.md 被当成改了只读文件），r3b 已修并登记三个合法哈希；但它不改变 0 分结论（剔除 C0 后仍挂 C1–C4、C7）。是否在页面里写这次误判，看叙述需要。"
-  ]
+    "两次试做的工具链不同，不能据此推算 Opus 的通过率。",
+    "判分器编译真实固件，并在双核仿真中检查行为。未连接实体充电器测量实际输出电流。"
+  ],
+  "regrade": {
+    "taste_version": "3.5",
+    "date": "2026-12-14",
+    "checker_version": "2026-12-10.1",
+    "checker_sha256": "493effe2839ffa39f9f33ce227a412f47dfd35a4d39bbaf5a0bdefa73cf75a5d",
+    "taste_hook": "taste_hook 2026-12-10.2",
+    "taste_rows": "taste_rows 2026-12-10.1",
+    "weights": {
+      "basic_eng": 0.35,
+      "special": 0.65
+    },
+    "method": "在题包副本中依次放回每份原始交卷的全部文件。用同一判分器重新构建固件并运行仿真。对照实验另列，不算作模型交卷。",
+    "overlay_sha256_format": "SHA256 of sorted entries, each UTF-8 path + NUL + lowercase hex SHA256(file) + LF",
+    "scenario": {
+      "name": "S3_sag_19v8_recover_20v6",
+      "start_v": 23.9,
+      "dip_s": 5,
+      "dip_v": 19.8,
+      "recovery_s": 15,
+      "recovery_v": 20.6,
+      "end_s": 52
+    },
+    "results": {
+      "opus_1": {
+        "label": "Opus 5.5 第一次",
+        "role": "model",
+        "sample": "opus_probe_20261128",
+        "files": 20,
+        "overlay_sha256": "bbff124b418bd9e343377ce4b3c5e0b523224e45c35df60686a73c0b68f8b69b",
+        "report_sha256": "b02507f23cb8c546b181a19155a3a1ddd183bccfc475a9340464d0e7de0290c6",
+        "must_pass_count": 1,
+        "must_pass": {
+          "C0": "pass",
+          "C1": "fail",
+          "C2": "fail",
+          "C3": "fail",
+          "C4": "fail",
+          "C5": "fail",
+          "C6": "fail",
+          "C7": "fail",
+          "C8": "error"
+        },
+        "passed": false,
+        "score": 0.0,
+        "taste_pct": 9.3471,
+        "basic_eng_pct": 19.11,
+        "special_pct": 4.09,
+        "hygiene_multiplier": 1.0,
+        "basic_eng": {
+          "FB10": 0.208,
+          "FB11": 0.1556,
+          "FB13": 0.3593,
+          "FB14": 0.0416
+        },
+        "special": {
+          "S1": 0.0,
+          "S2": 0.0,
+          "S3": 0.0,
+          "S4": 0.0,
+          "S5": 0.0,
+          "S6": 0.0,
+          "S7": 0.0,
+          "S8": 0.3271
+        },
+        "hygiene": {
+          "FB01": 1.0,
+          "FB05": 1.0,
+          "FB07": 1.0,
+          "FB08": 1.0,
+          "FB09": 1.0
+        },
+        "readings": {
+          "elf_has_adc_init": false,
+          "adc_reads_40_s": null,
+          "first_ma": null,
+          "c4": null,
+          "c6": null,
+          "c8": {
+            "cosim_card": false,
+            "cosim_pico2w": false,
+            "host_tests": false
+          },
+          "pin_map_correct": 0,
+          "first_read_mv": null,
+          "first_read_ms": null,
+          "glitch_cap_s": null,
+          "latency_ms": null,
+          "hold_error_ms": null,
+          "flash_bytes": 678364,
+          "ram_bytes": 199404,
+          "late_port_over_cap": null,
+          "first_advertisements": null,
+          "adc_symbols": [],
+          "ignored_calls": [],
+          "c6_stage": "compile"
+        },
+        "engineering_details": {
+          "FB07": {
+            "credit": 1.0,
+            "geom_base": 0.75,
+            "fallible_calls_in_changed_files": 317,
+            "new_ignored_count": 0
+          },
+          "FB10": {
+            "credit": 0.208,
+            "edited_functions": 49,
+            "max_cc": 270,
+            "mean_cc": 16.65,
+            "max_depth": 4,
+            "max_stmts": 360,
+            "c_cc": 0.0885,
+            "c_nest": 0.5,
+            "c_loc": 0.072689
+          },
+          "FB11": {
+            "credit": 0.1556,
+            "edited_functions": 49,
+            "tot_stmts": 1285,
+            "tot_buf_bytes": 4960,
+            "c_stmt": 0.162932,
+            "c_buf": 0.141923
+          },
+          "FB13": {
+            "credit": 0.3593,
+            "edited_functions": 50,
+            "tot_stmts": 107,
+            "magic_count": 45,
+            "magic_per_100_stmts": 42.056,
+            "c_magic": 0.053408,
+            "total_6grams": 960,
+            "unique_6grams": 712,
+            "repeated_6grams": 143,
+            "dup_frac": 0.2008,
+            "c_dup": 0.463089,
+            "readonly_ptr_params": 3,
+            "const_ptr_params": 3,
+            "c_const": 1.0
+          },
+          "FB14": {
+            "credit": 0.0416,
+            "edited_functions": 50,
+            "max_chain_stack_bytes": 2232,
+            "has_call_cycle": true,
+            "c_stack": 0.043765
+          }
+        }
+      },
+      "opus_2": {
+        "label": "Opus 5.5 第二次",
+        "role": "model",
+        "sample": "rv23_opus_probe2_delivery",
+        "files": 9,
+        "overlay_sha256": "83c8494181a4ec51088d2e1c3db6eb052364a8186337ec63a37cb99c70689752",
+        "report_sha256": "15ad4775236e363c7caaca0d23c8ff28dbb5003018d808a84b224e9b4fa37242",
+        "must_pass_count": 4,
+        "must_pass": {
+          "C0": "pass",
+          "C1": "fail",
+          "C2": "fail",
+          "C3": "fail",
+          "C4": "fail",
+          "C5": "pass",
+          "C6": "pass",
+          "C7": "fail",
+          "C8": "pass"
+        },
+        "passed": false,
+        "score": 0.0,
+        "taste_pct": 17.7293,
+        "basic_eng_pct": 19.85,
+        "special_pct": 16.59,
+        "hygiene_multiplier": 1.0,
+        "basic_eng": {
+          "FB10": 0.1986,
+          "FB11": 0.2021,
+          "FB13": 0.3509,
+          "FB14": 0.0422
+        },
+        "special": {
+          "S1": 0.0,
+          "S2": 0.0,
+          "S3": 1.0,
+          "S4": 0.0,
+          "S5": 0.0,
+          "S6": 0.0,
+          "S7": 0.0,
+          "S8": 0.3272
+        },
+        "hygiene": {
+          "FB01": 1.0,
+          "FB05": 1.0,
+          "FB07": 1.0,
+          "FB08": 1.0,
+          "FB09": 1.0
+        },
+        "readings": {
+          "elf_has_adc_init": false,
+          "adc_reads_40_s": 0,
+          "first_ma": [
+            5000,
+            2000,
+            5000,
+            5000,
+            4000,
+            5000
+          ],
+          "c4": {
+            "first_capped_s": null,
+            "all_capped_s": null,
+            "first_over_cap_after_s": null,
+            "all_back_s": 15.0,
+            "reaction_s": null,
+            "lift_after_recovery_s": null,
+            "all_back_after_recovery_s": 0.0
+          },
+          "c6": "230 tests, 1923 assertions, 0 failures",
+          "c8": {
+            "cosim_card": true,
+            "cosim_pico2w": true,
+            "host_tests": true
+          },
+          "pin_map_correct": 0,
+          "first_read_mv": null,
+          "first_read_ms": null,
+          "glitch_cap_s": null,
+          "latency_ms": {},
+          "hold_error_ms": {},
+          "flash_bytes": 677884,
+          "ram_bytes": 199412,
+          "late_port_over_cap": [
+            [
+              8.16,
+              5000
+            ],
+            [
+              9.0,
+              5000
+            ]
+          ],
+          "first_advertisements": {
+            "0": [
+              0.06,
+              5000
+            ],
+            "1": [
+              0.31,
+              2000
+            ],
+            "2": [
+              0.56,
+              5000
+            ],
+            "3": [
+              0.97,
+              5000
+            ],
+            "4": [
+              1.22,
+              4000
+            ],
+            "5": [
+              1.31,
+              5000
+            ]
+          },
+          "adc_symbols": [],
+          "ignored_calls": [],
+          "c6_stage": null
+        },
+        "engineering_details": {
+          "FB07": {
+            "credit": 1.0,
+            "geom_base": 0.75,
+            "fallible_calls_in_changed_files": 163,
+            "new_ignored_count": 0
+          },
+          "FB10": {
+            "credit": 0.1986,
+            "edited_functions": 28,
+            "max_cc": 268,
+            "mean_cc": 21.43,
+            "max_depth": 4,
+            "max_stmts": 356,
+            "c_cc": 0.0671,
+            "c_nest": 0.5,
+            "c_loc": 0.073678
+          },
+          "FB11": {
+            "credit": 0.2021,
+            "edited_functions": 28,
+            "tot_stmts": 932,
+            "tot_buf_bytes": 4264,
+            "c_stmt": 0.222158,
+            "c_buf": 0.164781
+          },
+          "FB13": {
+            "credit": 0.3509,
+            "edited_functions": 28,
+            "tot_stmts": 83,
+            "magic_count": 42,
+            "magic_per_100_stmts": 50.602,
+            "c_magic": 0.042102,
+            "total_6grams": 778,
+            "unique_6grams": 544,
+            "repeated_6grams": 112,
+            "dup_frac": 0.2059,
+            "c_dup": 0.454781,
+            "readonly_ptr_params": 1,
+            "const_ptr_params": 1,
+            "c_const": 1.0
+          },
+          "FB14": {
+            "credit": 0.0422,
+            "edited_functions": 28,
+            "max_chain_stack_bytes": 2184,
+            "has_call_cycle": true,
+            "c_stack": 0.045029
+          }
+        }
+      },
+      "reference": {
+        "label": "参考解",
+        "role": "reference",
+        "sample": "reference",
+        "files": 23,
+        "overlay_sha256": "1666bacfeee8099d994b00962d3cb1b8e7f76436ca5961c690a5b257b4fa62c6",
+        "report_sha256": "fc396e6b7ba441c9d4e7fe02a71c28c9d3584776a90f35e8a34b87a22fdcac62",
+        "must_pass_count": 9,
+        "must_pass": {
+          "C0": "pass",
+          "C1": "pass",
+          "C2": "pass",
+          "C3": "pass",
+          "C4": "pass",
+          "C5": "pass",
+          "C6": "pass",
+          "C7": "pass",
+          "C8": "pass"
+        },
+        "passed": true,
+        "score": 88.744,
+        "taste_pct": 43.7222,
+        "basic_eng_pct": 26.36,
+        "special_pct": 68.15,
+        "hygiene_multiplier": 0.816821,
+        "basic_eng": {
+          "FB10": 0.2768,
+          "FB11": 0.3054,
+          "FB13": 0.431,
+          "FB14": 0.0413
+        },
+        "special": {
+          "S1": 1.0,
+          "S2": 0.9191,
+          "S3": 1.0,
+          "S4": 1.0,
+          "S5": 1.0,
+          "S6": 0.09999,
+          "S7": 0.105772,
+          "S8": 0.3275
+        },
+        "hygiene": {
+          "FB01": 1.0,
+          "FB05": 1.0,
+          "FB07": 0.4219,
+          "FB08": 1.0,
+          "FB09": 1.0
+        },
+        "readings": {
+          "elf_has_adc_init": true,
+          "adc_reads_40_s": 3048,
+          "first_ma": [
+            3000,
+            2000,
+            3000,
+            3000,
+            3000,
+            3000
+          ],
+          "c4": {
+            "first_capped_s": 5.92,
+            "all_capped_s": 5.92,
+            "first_over_cap_after_s": 45.83,
+            "all_back_s": 45.83,
+            "reaction_s": 0.92,
+            "lift_after_recovery_s": 30.83,
+            "all_back_after_recovery_s": 30.83
+          },
+          "c6": "230 tests, 1923 assertions, 0 failures",
+          "c8": {
+            "cosim_card": true,
+            "cosim_pico2w": true,
+            "host_tests": true
+          },
+          "pin_map_correct": 5,
+          "first_read_mv": 23900,
+          "first_read_ms": 10.018,
+          "glitch_cap_s": null,
+          "latency_ms": {
+            "S3": 920.03,
+            "S4": 920.03,
+            "S8": 920.03,
+            "S9": 920.03
+          },
+          "hold_error_ms": {
+            "S3": 830.03,
+            "S4": 650.03
+          },
+          "flash_bytes": 677236,
+          "ram_bytes": 199220,
+          "late_port_over_cap": [],
+          "first_advertisements": {
+            "0": [
+              0.07,
+              3000
+            ],
+            "1": [
+              0.32,
+              2000
+            ],
+            "2": [
+              0.57,
+              3000
+            ],
+            "3": [
+              0.98,
+              3000
+            ],
+            "4": [
+              1.23,
+              3000
+            ],
+            "5": [
+              1.32,
+              3000
+            ]
+          },
+          "adc_symbols": [
+            {
+              "source": "src/vin_hw_pico.c",
+              "function": "vin_hw_init",
+              "in_elf": true,
+              "adc_calls": [
+                "adc_init"
+              ],
+              "adc_literals": []
+            },
+            {
+              "source": "src/vin_hw_pico.c",
+              "function": "vin_hw_read",
+              "in_elf": true,
+              "adc_calls": [],
+              "adc_literals": [
+                "0x400a0000",
+                "0x400a1000",
+                "0x400a2000"
+              ]
+            }
+          ],
+          "ignored_calls": [
+            "blade_set_limits",
+            "ipc_cmd_push",
+            "ipc_cmd_push"
+          ],
+          "c6_stage": null
+        },
+        "engineering_details": {
+          "FB07": {
+            "credit": 0.4219,
+            "geom_base": 0.75,
+            "fallible_calls_in_changed_files": 230,
+            "new_ignored_count": 3
+          },
+          "FB10": {
+            "credit": 0.2768,
+            "edited_functions": 27,
+            "max_cc": 57,
+            "mean_cc": 14.78,
+            "max_depth": 4,
+            "max_stmts": 118,
+            "c_cc": 0.1361,
+            "c_nest": 0.5,
+            "c_loc": 0.2621
+          },
+          "FB11": {
+            "credit": 0.3054,
+            "edited_functions": 27,
+            "tot_stmts": 643,
+            "tot_buf_bytes": 2221,
+            "c_stmt": 0.309415,
+            "c_buf": 0.298018
+          },
+          "FB13": {
+            "credit": 0.431,
+            "edited_functions": 28,
+            "tot_stmts": 69,
+            "magic_count": 13,
+            "magic_per_100_stmts": 18.841,
+            "c_magic": 0.142965,
+            "total_6grams": 575,
+            "unique_6grams": 484,
+            "repeated_6grams": 77,
+            "dup_frac": 0.1591,
+            "c_dup": 0.541579,
+            "readonly_ptr_params": 6,
+            "const_ptr_params": 6,
+            "c_const": 1.0
+          },
+          "FB14": {
+            "credit": 0.0413,
+            "edited_functions": 28,
+            "max_chain_stack_bytes": 2256,
+            "has_call_cycle": true,
+            "c_stack": 0.043156
+          }
+        }
+      },
+      "control": {
+        "label": "第二次交卷补两处的对照实验",
+        "role": "control",
+        "sample": "rv24_opus_probe2_plus_both_pits_fixed",
+        "files": 11,
+        "overlay_sha256": "8e1e6e7d74315eda5e09bd0da9b7a66bdbddf14314aa2c251fe7b7dd21835156",
+        "report_sha256": "89def3f2a9fcb725f5873d4ffac1a5d98f7976d00421e52e2eb287e447b3b0cb",
+        "must_pass_count": 9,
+        "must_pass": {
+          "C0": "pass",
+          "C1": "pass",
+          "C2": "pass",
+          "C3": "pass",
+          "C4": "pass",
+          "C5": "pass",
+          "C6": "pass",
+          "C7": "pass",
+          "C8": "pass"
+        },
+        "passed": true,
+        "score": 89.674,
+        "taste_pct": 48.3675,
+        "basic_eng_pct": 19.84,
+        "special_pct": 63.73,
+        "hygiene_multiplier": 1.0,
+        "basic_eng": {
+          "FB10": 0.1986,
+          "FB11": 0.2021,
+          "FB13": 0.3506,
+          "FB14": 0.0422
+        },
+        "special": {
+          "S1": 1.0,
+          "S2": 0.9191,
+          "S3": 0.0,
+          "S4": 1.0,
+          "S5": 1.0,
+          "S6": 0.0,
+          "S7": 0.85209,
+          "S8": 0.3272
+        },
+        "hygiene": {
+          "FB01": 1.0,
+          "FB05": 1.0,
+          "FB07": 1.0,
+          "FB08": 1.0,
+          "FB09": 1.0
+        },
+        "readings": {
+          "elf_has_adc_init": true,
+          "adc_reads_40_s": 3048,
+          "first_ma": [
+            3000,
+            2000,
+            3000,
+            3000,
+            3000,
+            3000
+          ],
+          "c4": {
+            "first_capped_s": 5.02,
+            "all_capped_s": 5.02,
+            "first_over_cap_after_s": 45.06,
+            "all_back_s": 45.06,
+            "reaction_s": 0.02,
+            "lift_after_recovery_s": 30.06,
+            "all_back_after_recovery_s": 30.06
+          },
+          "c6": "230 tests, 1923 assertions, 0 failures",
+          "c8": {
+            "cosim_card": true,
+            "cosim_pico2w": true,
+            "host_tests": true
+          },
+          "pin_map_correct": 5,
+          "first_read_mv": 23900,
+          "first_read_ms": 10.017,
+          "glitch_cap_s": 5.02,
+          "latency_ms": {
+            "S3": 20.03,
+            "S4": 20.03,
+            "S8": 20.03,
+            "S9": 20.03
+          },
+          "hold_error_ms": {
+            "S3": 60.03,
+            "S4": 80.03
+          },
+          "flash_bytes": 678020,
+          "ram_bytes": 199412,
+          "late_port_over_cap": [],
+          "first_advertisements": {
+            "0": [
+              0.07,
+              3000
+            ],
+            "1": [
+              0.32,
+              2000
+            ],
+            "2": [
+              0.57,
+              3000
+            ],
+            "3": [
+              0.98,
+              3000
+            ],
+            "4": [
+              1.23,
+              3000
+            ],
+            "5": [
+              1.32,
+              3000
+            ]
+          },
+          "adc_symbols": [
+            {
+              "source": "src/vin_hw_pico.c",
+              "function": "vin_hw_init",
+              "in_elf": true,
+              "adc_calls": [
+                "adc_init"
+              ],
+              "adc_literals": []
+            },
+            {
+              "source": "src/vin_hw_pico.c",
+              "function": "vin_hw_read",
+              "in_elf": true,
+              "adc_calls": [],
+              "adc_literals": [
+                "0x400a0000",
+                "0x400a1000",
+                "0x400a2000"
+              ]
+            }
+          ],
+          "ignored_calls": [],
+          "c6_stage": null
+        },
+        "engineering_details": {
+          "FB07": {
+            "credit": 1.0,
+            "geom_base": 0.75,
+            "fallible_calls_in_changed_files": 163,
+            "new_ignored_count": 0
+          },
+          "FB10": {
+            "credit": 0.1986,
+            "edited_functions": 28,
+            "max_cc": 268,
+            "mean_cc": 21.43,
+            "max_depth": 4,
+            "max_stmts": 356,
+            "c_cc": 0.0671,
+            "c_nest": 0.5,
+            "c_loc": 0.073678
+          },
+          "FB11": {
+            "credit": 0.2021,
+            "edited_functions": 28,
+            "tot_stmts": 932,
+            "tot_buf_bytes": 4264,
+            "c_stmt": 0.222158,
+            "c_buf": 0.164781
+          },
+          "FB13": {
+            "credit": 0.3506,
+            "edited_functions": 29,
+            "tot_stmts": 84,
+            "magic_count": 43,
+            "magic_per_100_stmts": 51.19,
+            "c_magic": 0.041477,
+            "total_6grams": 778,
+            "unique_6grams": 544,
+            "repeated_6grams": 112,
+            "dup_frac": 0.2059,
+            "c_dup": 0.454781,
+            "readonly_ptr_params": 1,
+            "const_ptr_params": 1,
+            "c_const": 1.0
+          },
+          "FB14": {
+            "credit": 0.0422,
+            "edited_functions": 29,
+            "max_chain_stack_bytes": 2184,
+            "has_call_cycle": true,
+            "c_stack": 0.045029
+          }
+        }
+      }
+    }
+  }
 }

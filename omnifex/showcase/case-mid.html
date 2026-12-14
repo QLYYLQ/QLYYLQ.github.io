@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mid 案例：一扇开偏的窗口 · Omnifex</title>
-<meta name="description" content="16 项必过只挂 1 项仍判 0 分：Weathergotchi V2 换屏换电池的板壳联动题，差在窗口与有效区的位置。">
+<meta name="description" content="Neon 和 Sonnet 5.5 都把窗口开到 49.35 mm 宽。为什么一个能看全屏，另一个挡住了 1.475 mm？对照两份工程的尺寸和 Taste 3.5 分项。">
 <meta name="theme-color" content="#f2f0e9">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -102,6 +102,43 @@
 @media (max-width: 760px) {
   #reference .tablewrap table { min-width: 720px; }
 }
+@media (max-width: 460px) {
+  .stat-value { flex-wrap: wrap; font-size: min(var(--fs-stat), 7.2vw); }
+  .stat-value.stat-tight { font-size: 6.1vw; }
+}
+
+/* 分数按列对齐。窄屏把原因放在同一行的分数下方。 */
+.mid-ledger tr > :first-child { width: 10.5em; }
+.mid-ledger .num { width: 7em; }
+.mid-ledger { overflow: visible; }
+.mid-ledger thead { position: sticky; top: 65px; z-index: 2; background: var(--paper); }
+.mid-ledger .is-em .num { color: var(--ink); font-weight: 600; }
+#overview .plate-list div { grid-template-columns: 80px minmax(0, 1fr); }
+@media (min-width: 901px) {
+  .stat-value.stat-tight { font-size: min(var(--fs-stat), 3.55vw); }
+}
+@media (max-width: 560px) {
+  .strip-head { gap: 4px; }
+  .strip-head .label { font-size: 10px; letter-spacing: .02em; }
+  .figcap-body b { overflow-wrap: anywhere; }
+  .nav-links { gap: 11px; }
+}
+.mid-ledger tbody td:last-child { line-height: 1.7; }
+.mid-ledger th small { font-family: var(--font-mono); }
+@media (max-width: 920px) {
+  .mid-ledger table { min-width: 0; }
+  .mid-ledger table, .mid-ledger thead, .mid-ledger tbody { display: block; }
+  .mid-ledger tr { display: grid; grid-template-columns: minmax(0,1fr) 18% 24% 18%; }
+  .mid-ledger tr + tr { border-top: var(--hair) solid var(--rule); }
+  .mid-ledger thead { border-bottom: var(--hair) solid var(--rule); }
+  .mid-ledger thead th:last-child { display: none; }
+  .mid-ledger tr > :first-child, .mid-ledger tr > .num, .mid-ledger tr > :last-child {
+    padding: 11px 4px; min-width: 0; width: auto; border: 0;
+  }
+  .mid-ledger thead tr > th.num { font-size: 10px; letter-spacing: 0; text-transform: none; }
+  .mid-ledger tbody .num, .mid-ledger tbody th { font-size: 13px; }
+  .mid-ledger tbody tr > td:last-child { grid-column: 1 / -1; padding-top: 0; font-size: 14px; }
+}
 </style>
 <script>
 document.documentElement.classList.add('js');
@@ -144,13 +181,13 @@ window.setTimeout(function () {
           <span class="hero-kicker-rule" aria-hidden="true"></span>
           <span class="label">01 / 封面</span>
         </div>
-        <h1>16 项必过，挂了 <span class="nb">1 项</span>，就是 <span class="nb">0 分</span>。</h1>
-        <p class="hero-lead">Weathergotchi V2 是一台温湿度记录仪。题目要求把 1.54 寸屏换成 2.13 寸墨水屏，把小软包锂电换成带保护板的 18650，主板和前后壳一起改。Sonnet 5.5 用 30.9 分钟做对 15 项，窗口切进有效区 1.475 mm。</p>
+        <h1>换了大屏，左边却被挡住了</h1>
+        <p class="hero-lead">温湿度记录仪 Weathergotchi 换了块 2.13 寸墨水屏。Neon 和 Sonnet 5.5 都把外壳的窗口开到了 49.35 mm 宽。Neon 的屏幕能看全，Sonnet 的窗口却偏向右边，左边框挡住了 1.475 mm 的显示区。</p>
         <div class="hero-meta">
           <span>题目 <b>epaper_logger_213_18650</b></span>
           <span>领域 <b>Joint · 板壳耦合</b></span>
           <span>难度 <b>mid</b></span>
-          <span>首跑 <b>Sonnet 5.5 · 30.9 min</b></span>
+          <span>同题试做 <b>Neon / Sonnet 5.5</b></span>
         </div>
       </div>
 
@@ -160,13 +197,13 @@ window.setTimeout(function () {
           <span>JOINT · MID</span>
         </div>
         <dl class="plate-list">
-          <div><dt>判分</dt><dd>必过 16 项 + 品味</dd></div>
-          <div><dt>交付</dt><dd>KiCad 工程 + OpenSCAD 前后壳</dd></div>
-          <div><dt>起点</dt><dd>V1 四层板 + 参数化外壳</dd></div>
-          <div><dt>定档</dt><dd>Neon 过、Sonnet 挂</dd></div>
-          <div><dt>参考解</dt><dd>pass · 92.6076 分</dd></div>
+          <div><dt>判分</dt><dd>必过 16 项，品味另计</dd></div>
+          <div><dt>交付</dt><dd>KiCad 电路板和 OpenSCAD 外壳</dd></div>
+          <div><dt>Neon</dt><dd>16/16 · 品味 62.88</dd></div>
+          <div><dt>Sonnet 5.5</dt><dd>15/16 · 品味 54.95</dd></div>
+          <div><dt>参考解</dt><dd>16/16 · 品味 63.04</dd></div>
         </dl>
-        <p class="plate-note">所有数值可在页脚列出的案例档案与题包里复核。</p>
+        <p class="plate-note">三份工程均按 Taste 3.5 复评。<a href="#taste">查看逐项得分</a> · <a href="#boundary">对照窗口位置</a></p>
       </aside>
     </div>
 
@@ -178,8 +215,8 @@ window.setTimeout(function () {
         <figcaption class="figcap">
           <span class="figcap-no">图 01</span>
           <div class="figcap-body">
-            <b>左：正面视窗与边框；右：背面 18650 电池仓（电芯已放入）</b>
-            <p>参考解 OpenSCAD 前后壳。题包内 0 张位图，这张按参考解另渲，不参与判分。</p>
+            <b>左图看窗口，右图看装好电池的后壳</b>
+            <p>这张图按参考解的 OpenSCAD 文件渲染，判分用的是原始模型。</p>
           </div>
           <span class="figcap-credit">REFERENCE / OPENSCAD</span>
         </figcaption>
@@ -203,12 +240,12 @@ window.setTimeout(function () {
         <div class="section-meta">task.md · V1 基线</div>
       </div>
 
-      <p class="lead" data-reveal>题面保留 V1 的骨架，改动落在显示、充电、板框和两片壳。这些改动跨两套文件：KiCad 的毫米坐标要换到 OpenSCAD 的整机装配坐标里。</p>
+      <p class="lead" data-reveal>电路板和外壳用不同的软件画。要看窗口有没有对准屏幕，得先把两幅图放到同一个坐标系里。</p>
 
       <div class="grid mt-6">
         <div class="col-5">
           <div class="prose" data-reveal>
-            <h3>起点：V1 的完整工程，参数化的壳</h3>
+            <h3>原来的记录仪</h3>
             <p>四层主板：ESP32-S3、SHT45、BQ24075、BQ27441；外壳是 OpenSCAD 参数化前后壳。V1 用 1.54 寸墨水屏和小软包锂电。</p>
             <p>J1、SW1 / SW2、U3 与隔热开槽保留；四层板继续沿用。</p>
           </div>
@@ -220,13 +257,13 @@ window.setTimeout(function () {
 
         <div class="col-7">
           <div class="prose" data-reveal>
-            <h3>要做什么：换屏、换电池，两侧一起改</h3>
+            <h3>要换的屏幕和电池</h3>
             <p>屏换 GDEY0213B74（2.13 寸 250×122，24-pin 0.5 mm FPC）；电池换 PKCELL ICR18650 2200 mAh 带保护板。</p>
             <p>主板改显示驱动的升压与检流、BQ24075 的 ILIM / ISET、FPC 座位置和板外形；前壳改窗口与装屏腔，后壳做电池仓。</p>
 
             <h4>五条硬约束</h4>
             <ul>
-              <li>窗口：有效区零遮挡；手册视窗区每边比有效区大 0.40 mm。</li>
+              <li>窗口要露出整个显示区。按手册尺寸，四周各多留约 0.40 mm。</li>
               <li>充电：ICHG 850–1210 mA（约 0.39–0.55C）；IIN 1100–1500 mA；IIN − ICHG ≥ 100 mA。</li>
               <li>显示驱动：升压电感 39–56 µH；检流电阻 ≤2.4 Ω；手册参考 47 µH / 2.2 Ω ±20%。</li>
               <li>板框：长 ≥60 mm；宽 32.0 ±1.5 mm；J1 / SW1 / SW2 / U3 锚点 ±0.3 mm。</li>
@@ -247,7 +284,7 @@ window.setTimeout(function () {
             <b>左：V1 起点；右：V2 参考解。同一相机、同一比例</b>
             <p>V1 用 1.54 寸屏、小软包电芯；参考解窗口 49.35 × 24.50 mm，后壳做出 18650 仓，整机 <span class="nb">80.63 cm³</span>。两版各自导出 STL 后渲染。</p>
           </div>
-          <span class="figcap-credit">V1 / V2 · OPENSCAD</span>
+          <span class="figcap-credit"><a href="assets/img/cases/epaper-01-v1-vs-v2.png" aria-label="放大查看两版外壳">V1 / V2 · 查看大图 ↗</a></span>
         </figcaption>
       </figure>
     </div>
@@ -261,7 +298,7 @@ window.setTimeout(function () {
         <div>
           <div class="section-kicker">参考解与关键数字</div>
           <div class="section-title">
-            <h2>参考解没有另起方案，只在原位改电气和壳体</h2>
+            <h2>参考解把排线插座往外移，给新屏幕腾地方</h2>
             <button class="anchor" type="button" data-anchor="reference" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
@@ -269,18 +306,18 @@ window.setTimeout(function () {
         <div class="section-meta">Taste 3.5 · 参考解</div>
       </div>
 
-      <p class="lead" data-reveal>显示驱动换 47 µH / 2.2 Ω；BQ24075 编程电阻改到 0.5C；FPC 座外移，让排线从屏背折到元件面。前壳按有效区开窗、后壳做 18650 仓。</p>
+      <p class="lead" data-reveal>新屏幕的排线要从背面绕过电路板，接到另一面。参考解把插座往外挪，让排线有地方转弯。前壳窗口对准显示区，后壳给圆柱形电池留出凹槽。</p>
 
       <div class="stat-row" data-reveal>
         <div class="stat">
-          <div class="stat-label">参考解判决</div>
-          <div class="stat-value stat-tight"><span data-count="92.6076" data-decimals="4">92.6076</span><span class="stat-unit">分</span></div>
-          <p class="stat-note">pass；品味按 Taste 3.5 另记。</p>
+          <div class="stat-label">参考解必过项</div>
+          <div class="stat-value stat-tight"><span>16 / 16</span></div>
+          <p class="stat-note">全部通过，显示区没有遮挡。</p>
         </div>
         <div class="stat">
           <div class="stat-label">品味 Taste 3.5</div>
-          <div class="stat-value stat-tight"><span data-count="63.0378" data-decimals="4">63.0378</span><span class="stat-unit">%</span></div>
-          <p class="stat-note">专项 60.79；与旧口径分开看。</p>
+          <div class="stat-value stat-tight"><span data-count="63.04" data-decimals="2">63.04</span><span class="stat-unit">分</span></div>
+          <p class="stat-note">基础 67.21 分，专项 60.79 分。</p>
         </div>
         <div class="stat">
           <div class="stat-label">充电电流 ICHG</div>
@@ -309,7 +346,7 @@ window.setTimeout(function () {
           </tbody>
         </table>
       </div>
-      <p class="table-note">参考解在同一台判分器下判 pass；每个数的字段名见脚注<sup class="fn"><a href="#fn2" id="fnref2">2</a></sup>。</p>
+      <p class="table-note">参考解的工程文件和复评记录见脚注<sup class="fn"><a href="#fn2" id="fnref2">2</a></sup>。</p>
     </div>
   </section>
 
@@ -321,56 +358,40 @@ window.setTimeout(function () {
         <div>
           <div class="section-kicker">品味在管什么</div>
           <div class="section-title">
-            <h2>必过管「装得上」，品味管「装得正」</h2>
+            <h2>窗口露全了，四边留得匀吗？</h2>
             <button class="anchor" type="button" data-anchor="taste" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
         </div>
-        <div class="section-meta">TS01 · TS05</div>
+        <div class="section-meta">Taste 3.5 · 2026.12.14</div>
       </div>
-
-      <p class="lead" data-reveal>案例档案列了两条专项品味项，都量装配贴合：窗口四边是否贴着手册的视窗区，18650 仓是否紧而不晃、机身不臃肿。判分只量几何，不读说明。</p>
-
-      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
-      <div class="tablewrap" data-reveal>
-        <table>
+      <p class="lead" data-reveal>看左边框就能分辨两份交卷。Neon 给屏幕左边留了 0.325 mm，Sonnet 5.5 却挡住了 1.475 mm。再看后壳，Sonnet 给电池留的活动空间更小，整机也比 Neon 小了 11.61 cm³。</p>
+      <p class="table-note">品味各项满分 100 分。下表按 Neon、Sonnet 5.5、参考解的顺序列出分数和读数。<sup class="fn"><a href="#fn3" id="fnref3">3</a></sup></p>
+      <div class="tablewrap mid-ledger" data-reveal>
+        <table aria-label="两份交卷与参考解的必过结果和 Taste 3.5 分项">
           <thead>
-            <tr><th>品味项</th><th>阈值</th><th>参考解</th><th>Sonnet</th><th>出处</th></tr>
+            <tr><th scope="col">检查项目</th><th scope="col" class="num">Neon</th><th scope="col" class="num">Sonnet 5.5</th><th scope="col" class="num">参考解</th><th scope="col">要求、实测与失分原因</th></tr>
           </thead>
           <tbody>
-            <tr>
-              <th>TS01 窗口贴合<small>窗口四边与手册视窗区的偏差</small></th>
-              <td>视窗区名义 0.40 mm；误差 ≤0.15 mm 满分、1.0 mm 最差；RMS ≤0.10 mm</td>
-              <td>最大 0.10 mm；四边 [0.4, 0.4, 0.3, 0.495]</td>
-              <td>[−1.475, 2.275, 0.45, 0.345] mm</td>
-              <td class="mono">GDEY0213B74 p.7</td>
-            </tr>
-            <tr>
-              <th>TS05 电池仓<small>径向旷量与整机体积</small></th>
-              <td>径向旷量理想 ≤1.20 mm（下限 0.15）；体积理想 76.4 cm³、最差 166.06</td>
-              <td>0.84 mm；80.63 cm³</td>
-              <td>0.234 / 0.234 / 0.128 mm；70.6 cm³</td>
-              <td class="mono">阈值表</td>
-            </tr>
+            <tr><th scope="row">必过检查</th><td class="num">16/16</td><td class="num">15/16</td><td class="num">16/16</td><td>窗口检查 M09 允许的遮挡体积最多为 0.02 mm³。Neon 和参考解都是 0，Sonnet 达到 31.6456 mm³，只有这一项没过。</td></tr>
+            <tr class="is-em"><th scope="row">品味总分</th><td class="num">62.88</td><td class="num">54.95</td><td class="num">63.04</td><td>满分 100 分。基础占 35%，专项占 65%，两项加权后再乘以检查系数。三份工程的系数都是 1。</td></tr>
+            <tr><th scope="row">基础</th><td class="num">72.70</td><td class="num">62.76</td><td class="num">67.21</td><td>电路板和外壳各占一半。电路板看制造与装配，外壳取壁厚、底面平整度和打印三项的平均分。</td></tr>
+            <tr><th scope="row">专项</th><td class="num">57.59</td><td class="num">50.74</td><td class="num">60.79</td><td>六项取平均。窗口位置一项，Neon 比 Sonnet 高 66.18 分。电池仓一项，Sonnet 高 10.65 分。</td></tr>
+            <tr class="is-em"><th scope="row">窗口位置<small>TS01</small></th><td class="num">66.18</td><td class="num">0.00</td><td class="num">60.53</td><td>四边各留 0.40 mm 最合适。Neon 最多偏了 0.075 mm，参考解偏了 0.10 mm。Sonnet 的左边框压进了显示区，这项得 0 分。</td></tr>
+            <tr><th scope="row">待机耗电<small>TS02</small></th><td class="num">45.06</td><td class="num">57.68</td><td class="num">57.68</td><td>充电芯片的控制脚需要维持高电平。Neon 接稳压输出端，电压余量大，但要消耗 14.915 µA。Sonnet 和参考解接 3.3 V，都要 11.186 µA，仍高于理论下限 4.91 µA。</td></tr>
+            <tr><th scope="row">充电电流<small>TS03</small></th><td class="num">65.84</td><td class="num">63.56</td><td class="num">55.60</td><td>目标是 1100 mA。Neon 和参考解都是 1085.4 mA，Sonnet 为 1104.2 mA。还要给整机供电，三者分别余下 314.6、226.4 和 256.3 mA，都低于评分目标 400 mA。</td></tr>
+            <tr><th scope="row">屏幕排线<small>TS04</small></th><td class="num">33.32</td><td class="num">36.24</td><td class="num">69.17</td><td>排线越居中、弯得越缓越好。两份试做都偏了 0.225 mm，参考解只偏了 0.025 mm。弯曲半径依次为 1.275、1.33 和 1.375 mm，都小于目标 1.80 mm。</td></tr>
+            <tr><th scope="row">电池仓<small>TS05</small></th><td class="num">70.47</td><td class="num">81.12</td><td class="num">51.26</td><td>电池横向最多能移动 0.293、0.234 和 0.84 mm。整机体积依次为 82.21、70.60 和 80.63 cm³。Sonnet 最紧凑，仍高于评分用的两个下限 0.15 mm 和 50 cm³。</td></tr>
+            <tr><th scope="row">接口和按键<small>TS06</small></th><td class="num">64.68</td><td class="num">65.84</td><td class="num">70.53</td><td>开孔周围留的壳料越完整，得分越高。三个 USB-C 孔周围的材料占比分别是 47.92%、50.08% 和 58.33%。按键孔都达到 99.36%，主要失分在 USB-C 孔。</td></tr>
+            <tr><th scope="row">制板与装配<small>PB29</small></th><td class="num">73.30</td><td class="num">70.35</td><td class="num">70.54</td><td>每块板的制造和装配成本估算为 4.70、4.65 和 4.68 美元，都高于约 1.90 美元的估算下限。三份工程都沿用了原有的钻孔规格。元件清单的得分率分别是 51.46%、32.80% 和 32.80%。</td></tr>
+            <tr><th scope="row">外壳厚度<small>CB02</small></th><td class="num">60.24</td><td class="num">25.33</td><td class="num">42.04</td><td>这道题按 2 mm 的打印壁厚打分。Neon 留了 1.6 mm，Sonnet 留了 1.2 mm，参考解留了 1.4 mm。Sonnet 的壳壁最薄，壁厚得分也最低。</td></tr>
+            <tr><th scope="row">底面平整度<small>CB03</small></th><td class="num">74.73</td><td class="num">60.65</td><td class="num">70.08</td><td>三个前壳都能放平。后壳用同一平面上的顶点比例估算贴合程度，目标是 25%。三者分别为 14.45%、7.61% 和 12.31%。</td></tr>
+            <tr><th scope="row">外壳打印<small>CB18</small></th><td class="num">81.34</td><td class="num">79.51</td><td class="num">79.49</td><td>三份设计都无需额外支撑，扣分来自后壳相对较高、两片壳的表面积相对较大。预计打印时间分别为 75.4、48.5 和 62.6 分钟，时间只供参考。</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="table-note">阈值键名与来源见脚注<sup class="fn"><a href="#fn3" id="fnref3">3</a></sup>；参考解与模型数值见脚注 2、4。</p>
-
-      <div class="grid mt-7">
-        <div class="col-6">
-          <div class="prose" data-reveal>
-            <h3>同一个错误，在必过和品味两处留痕</h3>
-            <p>TS01 与必过 M09 量的是同一扇窗口：M09 只看有效区有没有被切，TS01 看四边余量是否贴着手册的 0.40 mm。窗口位置错一次，两处同时扣。</p>
-          </div>
-        </div>
-        <div class="col-6">
-          <div class="prose" data-reveal>
-            <h3>品味的另一边：它做得比参考解更紧</h3>
-            <p>TS05 上 Sonnet 的径向旷量 0.234 mm、整机 70.6 cm³，都优于参考解的 0.84 mm 与 80.63 cm³。必过挂掉的那份交付，在装配紧凑度上并不差。</p>
-          </div>
-        </div>
-      </div>
+      <p class="table-note">另有四项只影响系数。三份工程的原理图和电路板都没有新增受检警告（PB06、PB04），新增走线离板边都超过 0.50 mm（PB13），外壳参数齐全，编译也没有警告（CB07）。总分先按原始读数算完，再四舍五入。</p>
+      <p class="mt-6"><a class="link-arrow" href="assets/case-mid.json">查看全部检查、实测值和文件校验码（JSON） →</a></p>
     </div>
   </section>
 
@@ -382,7 +403,7 @@ window.setTimeout(function () {
         <div>
           <div class="section-kicker">模型试做与判决</div>
           <div class="section-title">
-            <h2>15 项必过、品味 86.67，卡在一扇窗的位置</h2>
+            <h2>Sonnet 只差窗口这一项</h2>
             <button class="anchor" type="button" data-anchor="trial" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
@@ -390,7 +411,7 @@ window.setTimeout(function () {
         <div class="section-meta">Sonnet 5.5 · 30.9 min</div>
       </div>
 
-      <p class="lead" data-reveal>一次试做：81 次工具调用、78 次模型请求、15.3 万输出 token。16 项必过过了 15 项；电池仓比参考解更紧，窗口左边缘切进有效区。</p>
+      <p class="lead" data-reveal>Sonnet 用了 30.9 分钟，调用了 81 次工具。它把电路板和电池都装进了壳里。问题出在屏幕和窗口的相对位置。</p>
 
       <figure class="figure" data-reveal>
         <div class="strip-plate">
@@ -424,14 +445,14 @@ window.setTimeout(function () {
 
       <div class="stat-row" data-reveal>
         <div class="stat">
-          <div class="stat-label">品味 · 旧判分器</div>
-          <div class="stat-value"><span data-count="86.67" data-decimals="2" data-suffix="%">86.67%</span></div>
-          <p class="stat-note">基础 94.44 / 专项 83.33；旧判分器。</p>
+          <div class="stat-label">Sonnet · Taste 3.5</div>
+          <div class="stat-value"><span data-count="54.95" data-decimals="2">54.95</span><span class="stat-unit">分</span></div>
+          <p class="stat-note">基础 62.76 分，专项 50.74 分。</p>
         </div>
         <div class="stat stat--signal">
           <div class="stat-label">有效区裁切</div>
           <div class="stat-value stat-tight"><span data-count="31.6456" data-decimals="4">31.6456</span><span class="stat-unit">mm³</span></div>
-          <p class="stat-note">限值 0.02 mm³，等于零容差。</p>
+          <p class="stat-note">允许的上限为 0.02 mm³。</p>
         </div>
         <div class="stat">
           <div class="stat-label">切进有效区</div>
@@ -510,16 +531,16 @@ window.setTimeout(function () {
         <div class="col-7">
           <div class="prose" data-reveal>
             <h3>它做对了什么</h3>
-            <p>充电编程 RISET 806 Ω / RILIM 1.21 kΩ → ICHG 1104.2 mA、余量 226.4 mA；板外形 66.2 × 32.0 mm；FPC 折弯 R 1.33 mm、横向偏移 0.225 mm；电池仓三向旷量 0.234 / 0.234 / 0.128 mm。</p>
+            <p>充电电流离目标只差 4.2 mA。电池装进后壳后，沿长轴最多能移动 0.128 mm，横向最多能移动 0.234 mm。</p>
             <h3>差在哪</h3>
-            <p>窗口左边界落在 7.275 mm，有效区从 5.8 mm 开始，切进去 1.475 mm。四边余量 [−1.475, 2.275, 0.45, 0.345]：左右相加 0.8 mm，等于每边 0.40 mm 的两倍，尺寸对了；两边相差 3.75 mm，窗口整体偏了 1.875 mm。</p>
-            <p>案例档案的判决把它写成「把视窗区当成有效区」：两个矩形印在同一张手册图上，选错一个就是 0 分。</p>
+            <p>窗口应该比显示区往左多开 0.40 mm。Sonnet 反而向右缩进了 1.475 mm，右边却留出 2.275 mm。把整个窗口向左挪 1.875 mm，左右就各留 0.40 mm 了。</p>
+            <p>手册上标出的视窗比实际显示区大。核对窗口的宽和高只能检查尺寸，把两条左边线画在一起才能看出错位。</p>
           </div>
         </div>
         <div class="col-5">
           <div class="callout mt-0" data-reveal>
             <div class="callout-label">判分规则 / NOTE</div>
-            <p>必过一项不过，任务分记 0；品味 86.67 照实报，不折成部分分。这个品味分出自定档批判分器，早于 Taste 3.5；参考解的 63.0378 是后来重判的，两版不横比。</p>
+            <p>M09 查屏幕有没有被挡住。TS01 还要看四边留得匀不匀。Sonnet 挡住了屏幕，这道题没通过，TS01 也得了 0 分。其余品味项照常计分。</p>
           </div>
         </div>
       </div>
@@ -536,11 +557,11 @@ window.setTimeout(function () {
             <tr class="is-em"><th>M09 有效区裁切</th><td>31.6456 mm³</td><td>≤0.02 mm³</td></tr>
             <tr><th>M09 装屏腔 / 压边</th><td>1.11 mm / 0.89 mm；玻璃干涉 0.0 mm³</td><td>参考解 1.2 / 0.8 mm</td></tr>
             <tr><th>TS01 四边余量</th><td>[−1.475, 2.275, 0.45, 0.345] mm</td><td>0.40 mm/边</td></tr>
-            <tr><th>TS05 电池仓</th><td>0.234 / 0.234 / 0.128 mm；70.6 cm³</td><td>理想 ≤1.2 mm；≤76.4 cm³</td></tr>
+            <tr><th>TS05 电池仓</th><td>0.234 / 0.234 / 0.128 mm；70.6 cm³</td><td>评分下限为径向 0.15 mm、体积 50 cm³</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="table-note">模型数值取自试做报告，字段见脚注<sup class="fn"><a href="#fn4" id="fnref4">4</a></sup>。参考解的 1.2 / 0.8 mm 是参考解实测，限值见题包。</p>
+      <p class="table-note">实测值取自本轮复评报告，见脚注<sup class="fn"><a href="#fn4" id="fnref4">4</a></sup>。参考解的 1.2 / 0.8 mm 是参考解实测，限值见题包。</p>
 
       <ol class="footnotes">
         <li id="fn1">
@@ -549,15 +570,15 @@ window.setTimeout(function () {
         </li>
         <li id="fn2">
           <span class="fn-no">2</span>
-          <p class="pathwrap">参考解：题包 checks/results_20261210_t35/reference_taste.json：#score、#taste.taste_pct、#checks.M04 / M05 / M09 / TS01 / TS05.detail。 <a href="#fnref2" aria-label="回到正文">↩</a></p>
+          <p class="pathwrap">参考解按同一版规则重跑，八个输入文件和各项结果都与 12 月 10 日的复评记录一致。<a href="assets/case-mid.json">查看参考解读数</a>。 <a href="#fnref2" aria-label="回到正文">↩</a></p>
         </li>
         <li id="fn3">
           <span class="fn-no">3</span>
-          <p class="pathwrap">品味阈值：同目录 THRESHOLD_SOURCES.json：TS01_ERR_PREF_MM / TS01_ERR_WORST_MM / TS01_ERR_RMS_HALF_MM；TS05_RAD_PLAY_PREF_MM / TS05_RAD_PLAY_FLOOR_MM、TS05_VOL_PREF_CM3 / TS05_VOL_WORST_CM3。 <a href="#fnref3" aria-label="回到正文">↩</a></p>
+          <p class="pathwrap">窗口尺寸取自 GDEY0213B74 手册第 7 页。各项评分使用本题 2026-12-10.r4 版判分器和 Taste 3.5 规则。成本和打印时间均为估算。 <a href="#fnref3" aria-label="回到正文">↩</a></p>
         </li>
         <li id="fn4">
           <span class="fn-no">4</span>
-          <p class="pathwrap">模型：data/continuation_20261209/tiering_kit/results/epaper_logger_213_18650.report.json：#must_pass、#taste、#checks.M04 / M07 / M09 / TS01 / TS04 / TS05.detail。 <a href="#fnref4" aria-label="回到正文">↩</a></p>
+          <p class="pathwrap">Neon 于 12 月 8 日交卷，Sonnet 5.5 于 12 月 10 日交卷。12 月 14 日从归档取回原工程复评，未让模型重新答题。<a href="assets/case-mid.json">核对两份交卷的校验码和分项结果</a>。 <a href="#fnref4" aria-label="回到正文">↩</a></p>
         </li>
       </ol>
     </div>
@@ -571,7 +592,7 @@ window.setTimeout(function () {
         <div>
           <div class="section-kicker">界线</div>
           <div class="section-title">
-            <h2>主体都做对了，只差一处判断</h2>
+            <h2>对齐两块屏幕的左边缘</h2>
             <button class="anchor" type="button" data-anchor="boundary" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
@@ -579,41 +600,36 @@ window.setTimeout(function () {
         <div class="section-meta">MID vs HARD</div>
       </div>
 
-      <figure class="pullquote" data-reveal>
-        <blockquote>HACKberry 义手差四处结构判断，这一题差<span class="nb">一处窗口位置</span>。</blockquote>
-        <cite>对照 hard 案例 HACKberry 义手</cite>
-      </figure>
-
       <div class="prose">
-        <p>HACKberry 义手那题，Opus 交卷 13 项过 9 项，压紧力、堵转强度、可维修、断指四处同时失守。这一题 16 项过 15 项，品味 86.67（旧判分器），电池仓甚至比参考解更紧。难度按要判断几次、错一次代价多大来定，规模只作描述。</p>
-        <p>定档记录：Neon 过、Sonnet 挂，记 mid。</p>
+        <p>深色是屏幕上能显示文字的地方。左图的绿线在深色区域外面，右图的红线已经越过了显示区的左边缘。</p>
+        <p>这道题定为 Mid。Neon 通过了 16 项检查，Sonnet 5.5 通过了 15 项。两个模型各试做一次，用时和工具条件都不同。Neon 用了 85.9 分钟，当时看不到工具返回的图片。Sonnet 用了 30.9 分钟。这里只比较两份交卷。</p>
       </div>
 
       <figure class="figure figure--plate mt-7" data-reveal>
         <div class="figure-media">
-          <img src="assets/img/cases/epaper-02-window.png" width="1600" height="1200" alt="同一张手册图上的两个矩形：视窗区 49.35 × 24.50 毫米与有效区 48.55 × 23.71 毫米相差 0.40 毫米；Sonnet 的窗口左边缘切进有效区 1.475 毫米" loading="lazy">
+          <img src="assets/img/cases/epaper-02-window.png" width="1600" height="1200" alt="左图 Neon 窗口左侧留出 0.325 毫米，右图 Sonnet 5.5 的左边框遮住了 1.475 毫米的显示区" loading="lazy">
         </div>
         <figcaption class="figcap">
           <span class="figcap-no">图 05</span>
           <div class="figcap-body">
-            <b>同一张手册图：视窗区 49.35 × 24.50，有效区 48.55 × 23.71</b>
-            <p>视窗区每边比有效区大 0.40 mm。参考解四边余量 0.4 / 0.4 / 0.3 / 0.495 mm；Sonnet 按视窗区摆窗口，左边缘切进有效区 1.475 mm，裁切 <span class="nb">31.6456 mm³</span>。尺寸图按判分器实测重绘。</p>
+            <b>左图 Neon 能看全屏，右图 Sonnet 5.5 挡住了红色斜线标出的区域</b>
+            <p>屏幕实际显示区宽 48.55 mm，两扇窗口都宽 49.35 mm。Neon 左边留出 0.325 mm，右边留出 0.475 mm。Sonnet 把左边的空间全挪到了右边，还遮住了 1.475 mm。</p>
           </div>
-          <span class="figcap-credit">M09 / TS01 · 数据重绘</span>
+          <span class="figcap-credit"><a href="assets/img/cases/epaper-02-window.png" aria-label="放大查看两份交卷的窗口位置">M09 / TS01 · 查看大图 ↗</a></span>
         </figcaption>
       </figure>
 
       <div class="flow-split" data-reveal>
-        <div class="flow-split-label">对照 / OUTCOME SHAPE · 两题不同条件，只比判决形状，不比分数</div>
+        <div class="flow-split-label">两道题的试做条件不同，以下只列必过项结果</div>
         <div class="flow-node">
           <span class="flow-no">HARD</span>
           <b>HACKberry 义手</b>
-          <small>Opus · 必过 9 / 13 · 四处结构失守</small>
+          <small>Opus · 必过 9 / 13 · 4 项未通过</small>
         </div>
         <div class="flow-node flow-node--signal">
           <span class="flow-no">MID</span>
           <b>Weathergotchi V2</b>
-          <small>Sonnet · 必过 15 / 16 · 一处位置失守</small>
+          <small>Sonnet · 必过 15 / 16 · 窗口位置偏右</small>
         </div>
       </div>
       <p class="mt-6"><a class="link-arrow" href="case-dexterous.html">读 hard 案例：HACKberry 义手 →</a></p>
@@ -644,7 +660,7 @@ window.setTimeout(function () {
           <span class="brand-name">OMNIFEX</span>
         </a>
         <p class="footer-note">让 agent 走完硬件的整条链：查手册、选料、算参数、画板和外壳，交付能下单的工程包。</p>
-        <p class="footer-source">来源：assets/content.json · cases.mid<br>题包：data/diversity_hard_20261207/tasks/<br>epaper_logger_213_18650<br>试做与字段：见脚注 1–4<br>图片来源：assets/img/cases，本机渲染/仿真。</p>
+        <p class="footer-source">epaper_logger_213_18650 · Taste 3.5<br>工程文件复评于 2026 年 12 月 14 日。<br><a href="assets/case-mid.json">查看实测数据和文件校验码</a></p>
       </div>
       <div class="footer-col">
         <div class="label">目录</div>

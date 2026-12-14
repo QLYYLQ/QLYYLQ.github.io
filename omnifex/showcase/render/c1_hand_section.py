@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 import panel as P
 import studio
 
-ROOT = Path('/Users/qly/QLY/code/pcb_cad_gym_research')
+ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else '.').resolve()
 OPUS = ROOT / 'data/hard_tasks_20261204/relay_hackberry/layer2b/grader_only/samples/opus_layer2b_new/hand'
 
 W, H = 1600, 1100
@@ -81,10 +81,10 @@ draw_shape(sec, L_pin, PIN, None, 4)
 
 im, d = P.canvas(W, H)
 y = P.header(d, W, 'CASE 1 / hard / relay_hackberry_layer2b',
-             '问题在哪：这颗销，装进去了就再也拿不出来',
-             '沿 Opus 交付的 hand/ 实际几何在 z = −11.0 mm 处水平剖开（整手剖切，非示意），剖面线为树脂实体。'
-             '销轴长 4.5 mm，两端离掌壁只有 0.05 / 0.30 mm；四周留 0.75 mm。'
-             '题面要求只开手背盖、用 2 mm 直镊子就能换传动件——这两条都做不到（C10：no way out）。')
+             '只打开手背盖，这根销怎么取出来？',
+             '把 Opus 的模型沿 z = −11.0 mm 水平剖开，斜线标出树脂。'
+             '导向销长 4.5 mm，两端离掌壁只有 0.05 mm 和 0.30 mm，四周留了 0.75 mm。'
+             '按题目要求，只能打开手背盖。直径 2 mm 的镊子伸不进去，没法把销夹出来。')
 P.panel(im, (PX, PY, PW, PH))
 im.paste(sec, (PX, PY))
 
@@ -138,12 +138,12 @@ P.note(d, (LOX + 8, LOY + 6), ['剖切位置 · 红框 = 上图范围'], 16, P.M
 
 # ---- right ledger
 LX = 1090
-P.text(d, (LX, PY + 2), '同一份交付挂掉的四项', 24, P.INK)
+P.text(d, (LX, PY + 2), 'Opus 没通过的四项检查', 24, P.INK)
 rows = [
-    ('C6 压紧力比', '3.27×', '(0,80,80) 小指挡死、另两根 80°；红线 1.30，27 组里 6 组超'),
-    ('C9 堵转强度', '264.8 MPa', 'lever_l1 树脂杠杆，上限 53.7 MPa（4.93 倍）'),
-    ('C10 可维修', '取不出', 'pin_guide 封在盲孔里；后部滑轮 91–100% 压在掌下'),
-    ('C11 断一处', '0.0', '断无名指绳后摆动鼓空转，另两根的力矩份额 0.0'),
+    ('C6 压紧力比', '3.27×', '小指被挡住，另外两指弯到 80° 时最不均匀。27 组里有 6 组超过 1.30。'),
+    ('C9 堵转强度', '264.5 MPa', '树脂上限是 53.7 MPa。电机卡住时，杠杆应力接近这个数的五倍。'),
+    ('C10 可维修', '取不出', '销的两端紧挨着掌壁，镊子伸不进去。'),
+    ('C11 断一处', '0.0', '无名指或中指断绳时，机构卡死。剩下两指的有效力矩按零计。'),
 ]
 ry = PY + 50
 for k, v, note in rows:
@@ -153,11 +153,11 @@ for k, v, note in rows:
     d.line([LX, ry - 8, LX + 440, ry - 8], fill=P.LINE, width=1)
     ry += 8
 
-P.text(d, (LX, ry + 8), '同一判分器给参考解 13/13、95.49 分。', 19, P.GREEN)
+P.text(d, (LX, ry + 8), '参考解通过 13 项，总分 90.85。', 19, P.GREEN)
 
 P.footer(d, W, H, [
-    '剖面几何：build123d 对交付 STEP 求 BRepAlgoAPI 截面，多边形由线框直接离散，无手工描图；剖面线只表示实体。',
-    '判定：evidence/hb2b_opus_20261206_new_v7/delivery/report.json（判分器 2026-12-05.7 重判）；0.05 / 0.30 / 0.75 / 2.35 mm 为对交付 palm.step 的射线求交结果。',
+    '剖面来自 Opus 的 STEP 文件，用 build123d 切出掌壁和导向销。图中尺寸以毫米为单位。',
+    '逐项检查见 assets/case-dexterous.json。销两侧和四周的间隙按 palm.step 的几何形状计算。',
 ])
 
 P.save(im, 'hackberry-02-section-pin.png')

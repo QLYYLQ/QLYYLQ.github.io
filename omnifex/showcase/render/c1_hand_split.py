@@ -8,7 +8,7 @@ import numpy as np
 import studio
 import panel as P
 
-ROOT = Path('/Users/qly/QLY/code/pcb_cad_gym_research')
+ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else '.').resolve()
 PKG = ROOT / 'data/hard_tasks_20261204/relay_hackberry/layer2b'
 REF = PKG / 'grader_only/reference/hand'
 OPUS = PKG / 'grader_only/samples/opus_layer2b_new/hand'
@@ -70,13 +70,13 @@ z_op = studio.render(om, oe, VIEW, ZW, ZH, zb_o, color=oc, ss=2, margin=0.03, **
 
 im, d = P.canvas(W, H)
 y = P.header(d, W, 'CASE 1 / hard / relay_hackberry_layer2b',
-             '三根手指被一根推杆绑在一起：改完要各自停住，还得压得匀',
-             'HACKberry 开源义手（mission-arm/HACKberry de1e6d2e，CC BY-NC-SA 4.0）的某一版完整装配。'
-             '只改 hand/ 里的 16 个零件，fixed/ 的 12 件不动；小指、无名指、中指共用一只 ES08MD II 舵机'
-             '（6 V 堵转 196 N·mm）。同一相机、同一比例、同一画布；下面是各自传动舱的等比例放大。')
+             '一根手指碰到杯子，另外两根还能继续握紧吗？',
+             'HACKberry 开源义手的小指、无名指和中指共用一只舵机。原来的推杆让三指一起动，改完要能各自停下。'
+             '两种方案都沿用原来的小舵机和外壳。'
+             '上排对比整手，下排放大同一块区域，两边的比例相同。')
 
 lx, rx, py = 44, 44 + PW + 28, y + 26
-P.label(d, (lx, py), '参考解', 26, P.GREEN, '必过 13/13 · 95.49 分 · 15 件，橙标 8 件新增')
+P.label(d, (lx, py), '参考解', 26, P.GREEN, '必过 13/13 · 90.85 分 · 15 件，橙色为新增的 8 件')
 P.label(d, (rx, py), 'Opus 5.5 交付', 26, P.RED, '必过 9/13 · 0 分 · 33 件')
 P.text(d, (rx + 470, py + 3), '传动舱塞满惰轮、摇摆杆、绳鼓', 19, P.MUT)
 
@@ -90,8 +90,13 @@ P.paste(im, z_ref, (lx, ry + 26))
 P.paste(im, z_op, (rx, ry + 26))
 
 P.footer(d, W, H, [
-    '3D 渲染（OCP 读 STEP 三角化 + 自写 z-buffer 光栅器的着色与轮廓；没有仿真，判定另由判分器给出）；等轴测视角，自 +X/−Y/+Z，单位 mm。',
-    '数字出处：checks/results_20261206a/ok_reference.json（13/13、95.4923、285.3 s）；evidence/hb2b_opus_20261206_new_v7/delivery/report.json（C6 3.265、C9 264.8 MPa、C10、C11）。',
+    'HACKberry · mission-arm/HACKberry de1e6d2e · CC BY-NC-SA 4.0。两图都从 STEP 文件渲染，视角为 +X/−Y/+Z。',
+    '按 Taste 3.5 计分。13 项必过检查全部通过后，总分为 80 分加上品味分的 20%。逐项结果见 assets/case-dexterous.json。',
 ])
 
-P.save(im, 'hackberry-01-ref-vs-opus.png')
+out = P.save(im, 'hackberry-01-ref-vs-opus.png')
+im.save(out.with_suffix('.jpg'), 'JPEG', quality=85, optimize=True)
+
+thumb = studio.render(rm, re_, VIEW, 800, 500, studio.project_bounds(rm, re_, xa, ya),
+                      color=rc, ss=2, margin=.055, bg_top=(249, 248, 244), bg_bot=(229, 232, 226))
+P.save(thumb, 'thumb-hackberry-01.png', 800)

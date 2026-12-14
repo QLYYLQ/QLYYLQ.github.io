@@ -9,7 +9,7 @@ import panel as P
 from PIL import Image, ImageDraw
 from scipy.spatial import cKDTree
 
-ROOT = Path('/Users/qly/QLY/code/pcb_cad_gym_research')
+ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else '.').resolve()
 STEP = ROOT / 'data/hard_tasks_20261204/relay_hackberry/layer2b/grader_only/samples/opus_layer2b_new/hand/lever_l1.step'
 WORK = Path(__file__).resolve().parent / '_fea_hand'
 vm = np.load(WORK / 'vm.npy')
@@ -44,10 +44,10 @@ im = studio.render(meshes, E, VIEW, VW, VH, bounds,
 
 imf, dr = P.canvas(W, H)
 y = P.header(dr, W, 'CASE 1 / hard / relay_hackberry_layer2b',
-             '真做一次线弹性静力分析：50 N 演示载荷，杠杆孔边到 240 MPa',
-             '对 Opus 交付的 hand/lever_l1.step 直接做 FEA：gmsh 四面体网格（C3D4，0.42 mm，3 042 节点、9 683 单元）'
-             '→ CalculiX 2.23 线弹性静力，E = 3160 MPa、ν = 0.38（与判分器 checks/strength.py 同一组树脂参数）。'
-             '这是演示工况，不是原题的判据；原题判据是舵机堵转下按 0.3 mm 球量得的 264.8 MPa。')
+             '在杠杆上施加 50 N 的力，应力集中在销孔边缘',
+             '用 Opus 的杠杆模型演示受力情况。把一端固定，在中间的销孔上施加 50 N 的力。红色区域的应力最高，达到 239.9 MPa。'
+             '判分时改用舵机卡住时的载荷，'
+             '在半径 0.3 mm 的范围内测得应力为 264.5 MPa。')
 
 PX, PY = 44, int(y) + 24
 P.panel(imf, (PX, PY, VW, VH))

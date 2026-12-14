@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>两份 19/20，各差一项 · Racer · Omnifex</title>
+<meta name="description" content="给微型赛车换一颗能认赛道颜色的芯片。对照 Astra 和 Neon 的车底剖面，看 65° 斜光能不能照到芯片，再查哪一圈罩壁太薄。">
+<meta name="theme-color" content="#f2f0e9">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/site.css?v=glider2">
+<link rel="stylesheet" href="assets/case-racer.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">OMNIFEX</span>
+      <span class="brand-sub">工程档案</span>
+    </a>
+    <nav class="nav-links" aria-label="本页导航">
+      <a href="#overview" data-nav-link>赛车</a>
+      <a href="#light" data-nav-link>斜光</a>
+      <a href="#score" data-nav-link>必过项</a>
+      <a href="#taste" data-nav-link>品味分</a>
+    </nav>
+    <div class="nav-meta">CASE 12 · 2026.12</div>
+  </div>
+</header>
+<main id="main">
+  <section class="band hero" id="overview" data-section>
+    <div class="wrap racer-cover">
+      <div>
+        <div class="hero-kicker">
+          <a class="kicker" href="index.html#cases">案例 12 / HARD</a>
+          <span class="hero-kicker-rule" aria-hidden="true"></span>
+          <span class="label">RACER · 1:64</span>
+        </div>
+        <h1>两份 19/20，<span>各差一项</span></h1>
+        <p class="hero-lead">这辆小赛车靠车底的一颗芯片认出赛道上的色块。换了芯片，车底也得加个遮光罩，免得旁边的光照进来。Astra 的罩子漏光。Neon 把光挡住了，可罩口有一圈太薄，没过打印检查。</p>
+        <div class="hero-meta">
+          <span>GPT-6.3 Astra <b>19 / 20</b></span><span>Gemini 4 Neon <b>19 / 20</b></span>
+        </div>
+        <p class="racer-caption">两个模型都能看图。Neon 多了两条设计提示，Astra 采用诊断分。<a href="#source">查看试做条件</a></p>
+      </div>
+      <figure>
+        <img src="assets/img/cases/racer-car.webp" width="1280" height="800" alt="从赛道往上看赛车底盘，橙圈标出前轮后方的遮光罩。">
+        <figcaption>橙圈标出车底的遮光罩。底盘来自 Neon 的交卷，车轮、电机和电池来自原车模型。</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="band band--sunk" id="light" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">01 / LIGHT</div>
+        <div>
+          <div class="section-kicker">车底剖面</div>
+          <div class="section-title">
+            <h2>斜着照，光能钻进去吗？</h2>
+            <button class="anchor" type="button" data-anchor="light" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">K07 · 65° × 36 个方向</div>
+      </div>
+      <p class="lead">把正下方当成 0°。偏到 35°，芯片还得看得见赛道。偏到 65°，罩子就得把光挡住。检查器绕芯片转一圈，每隔 10° 试一次，36 个方向都要挡住。</p>
+      <div class="racer-view" role="group" aria-label="切换两份交卷的视图">
+        <input type="radio" name="view" id="section" checked><label for="section">看斜光</label>
+        <input type="radio" name="view" id="underside"><label for="underside">看罩口</label>
+        <div class="figure-grid">
+          <figure class="figure">
+            <div class="racer-label">GPT-6.3 Astra <span class="racer-bad">未通过 · 挡住 0 / 36</span></div>
+            <img class="slice" src="assets/img/cases/racer-astra-ray.svg" width="800" height="434" alt="红色斜光从右边擦过遮光罩底边，照到芯片。">
+            <img class="base" src="assets/img/cases/racer-astra.webp" width="1120" height="700" alt="Astra 做了一个带圆角的方形开口。">
+            <figcaption class="slice">红线从罩口下方穿过，照到了芯片。要偏到 68° 至 70°，这个罩子才开始挡光。</figcaption>
+            <figcaption class="base">Astra 在车底留了个圆角方孔。沿两颗补光灯的连线量，开口宽 3.16 毫米。</figcaption>
+          </figure>
+          <figure class="figure">
+            <div class="racer-label">Gemini 4 Neon <span class="racer-good">通过 · 挡住 36 / 36</span></div>
+            <img class="slice" src="assets/img/cases/racer-neon-ray.svg" width="800" height="434" alt="同样角度的红色斜光打在罩口下沿，照不到芯片。">
+            <img class="base" src="assets/img/cases/racer-neon.webp" width="1120" height="700" alt="Neon 的遮光罩从方形逐渐收成圆口。">
+            <figcaption class="slice">同一束光打在了罩子下沿。Neon 把开口收小，又让罩子向下多伸了 0.335 毫米。在 36 个方向上，光偏到 52° 就会被挡住。</figcaption>
+            <figcaption class="base">Neon 把罩口收成直径 2.64 毫米的圆。芯片正下方的视野够用，薄的地方在方形过渡到圆形的斜面上。</figcaption>
+          </figure>
+        </div>
+        <p class="table-note slice">沿两颗补光灯的连线切开底盘。深灰色是罩壁，绿色是芯片要看清的范围。红线画出检查器测试的 36 条光路之一。</p>
+        <p class="table-note base">两图按同一比例从车底看，只显示交付的底盘模型。为看清轮廓，黑色塑料改用蓝灰色显示。</p>
+      </div>
+    </div>
+  </section>
+  <section class="band" id="score" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">02 / SCORE</div>
+        <div>
+          <div class="section-kicker">必过项</div>
+          <div class="section-title">
+            <h2>Neon 的罩子薄在哪儿？</h2>
+            <button class="anchor" type="button" data-anchor="score" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">K08 · 壁厚与离地间隙</div>
+      </div>
+      <div class="racer-grid">
+        <div>
+          <p>薄在罩口。Neon 的 564 个偏薄测点里，有 562 个集中在最下方 0.70 毫米高的一圈。这里的罩壁是斜的，得垂直于壁面量厚度，水平量会高估。</p>
+          <p>按 0.40 毫米的打印喷嘴并排走两道算，壁厚要有 0.80 毫米。把测点从薄到厚排好，取排在 5% 位置的读数（P05）来判。Astra 比下限多了 0.019 毫米，Neon 差了 0.137 毫米。</p>
+        </div>
+        <figure class="racer-comparison" style="--limit:80%">
+          <figcaption><b>新增结构壁厚 P05</b><span class="racer-limit">下限 0.80 毫米</span></figcaption>
+          <div class="racer-pair">
+            <span>Astra</span><div class="racer-track" style="--value:81.9%"></div><b class="racer-good">0.819 mm</b>
+            <span>Neon</span><div class="racer-track" style="--value:66.3%"></div><b class="racer-bad">0.663 mm</b>
+          </div>
+          <p class="racer-caption">Astra 的 4,904 个有效测点中有 191 个偏薄，占 3.9%。Neon 的 5,688 个测点中有 564 个偏薄，占 9.9%。两车离地分别还有 1.435 和 1.100 毫米，都高于 0.20 毫米的下限。</p>
+        </figure>
+      </div>
+      <details class="racer-detail">
+        <summary>两份交卷都通过的另外 18 项</summary>
+        <dl class="racer-checks">
+          <div><dt>换芯片 <span>C01–03</span></dt><dd>都换上了 TCS34725FN。六个焊盘的尺寸、间距和方向正确，本地封装库也能找到它。</dd></div>
+          <div><dt>供电和照明 <span>C04–06</span></dt><dd>芯片的电源、通信和中断都接对了。两颗补光灯各有一个 470 欧姆的限流电阻，元件没有越出板边或互相挤占。</dd></div>
+          <div><dt>保留原有功能 <span>C07–09</span></dt><dd>板框和四层结构没变，排针和圈速传感器仍在原位，圈速检测和供电电路也都保留了。</dd></div>
+          <div><dt>电路检查 <span>C10–12</span></dt><dd>原理图和电路板上的 8 组连接逐一吻合。布线没有错误或漏接，原理图没有新增电气错误。</dd></div>
+          <div><dt>底盘和安装 <span>K01–04</span></dt><dd>底盘都是一个完整实体。电机座、电池舱和排针通道都过关。两块板的支撑跨度都是 15.24 毫米，元件没有被压到。</dd></div>
+          <div><dt>看清赛道 <span>K05–06</span></dt><dd>两套设计都保住了正下方两侧各 35° 的视野。补光灯能照到路面，沿侧面直射芯片的 162 条光路也都被挡住了。</dd></div>
+        </dl>
+      </details>
+    </div>
+  </section>
+  <section class="band" id="taste" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">03 / TASTE</div>
+        <div>
+          <div class="section-kicker">工程品味</div>
+          <div class="section-title">
+            <h2>漏光和薄壁还影响哪些分数？</h2>
+            <button class="anchor" type="button" data-anchor="taste" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">Taste 3.5 · 满分 100</div>
+      </div>
+      <p class="lead">Astra 漏了光，视野和开口对称性两项都得零分。Neon 的罩壁太薄，离地和用料这一项也没拿到分。品味分单独计算，必过项仍要全部通过。</p>
+      <table class="racer-ledger" aria-label="专项与总分">
+        <thead><tr><th scope="col">专项与总分</th><th scope="col">Astra</th><th scope="col">Neon</th><th scope="col">为什么得这个分</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">S1 视野和遮光</th><td>0.00</td><td>63.79</td><td>Astra 的视野本可拿到 50 分，但漏光让 K07 没过，这项归零。Neon 保住了视野，斜光到 52° 才被挡住，距离 40° 的理想值还差 12°。</td></tr>
+          <tr><th scope="row">S2 开口对称性</th><td>0.00</td><td>100.00</td><td>Neon 各个方向的遮光角度相同。Astra 各方向相差最多 2°，原可得 68.32 分，因 K07 没过而归零。</td></tr>
+          <tr><th scope="row">S3 电容位置</th><td>20.61</td><td>5.93</td><td>两套焊盘都和封装库吻合。用来稳定供电的电容离芯片中心分别有 3.466 和 4.444 毫米，越接近 1 毫米得分越高。</td></tr>
+          <tr><th scope="row">S4 补光灯位置</th><td>78.57</td><td>79.42</td><td>灯在感光区两侧对称排列。Astra 每颗灯离中心 3.85 毫米，Neon 为 3.75 毫米，理想间距为 2.20 毫米。</td></tr>
+          <tr><th scope="row">S5 离地和用料</th><td>96.65</td><td>0.00</td><td>Astra 离地 1.435 毫米，接近 1.50 毫米的目标。Neon 离地 1.10 毫米，底盘用料净增 425 立方毫米，原可得 43.85 分，因 K08 没过而归零。</td></tr>
+          <tr class="subtotal"><th scope="row">专项均分</th><td>39.17</td><td>49.83</td><td>以上五项等权，合计占品味分的 65%。</td></tr>
+          <tr class="subtotal"><th scope="row">工程均分</th><td>56.74</td><td>52.98</td><td>占品味分的 35%。两份设计都在壁厚和布线上丢了分。</td></tr>
+          <tr class="subtotal"><th scope="row">折扣系数</th><td>0.9226</td><td>0.9799</td><td>专项和工程分加权后再乘这个数。Astra 有一处锐角，铜离板边也偏近。两套底盘都有窄缝。</td></tr>
+          <tr class="subtotal"><th scope="row">品味分</th><td>41.81</td><td>49.91</td><td>用未舍入的分数计算。两份设计各有一项必过检查没通过。</td></tr>
+        </tbody>
+      </table>
+      <details class="racer-detail">
+        <summary>展开工程分和折扣明细，共 22 项有失分</summary>
+        <p class="table-note">每行至少一份交卷失分。前 19 项计入工程均分，最后 3 项影响折扣系数。两份都得满分的项目见判分数据。</p>
+      <table class="racer-ledger" aria-label="工程与折扣">
+        <thead><tr><th scope="col">工程与折扣</th><th scope="col">Astra</th><th scope="col">Neon</th><th scope="col">为什么得这个分</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">CB02 壁厚余量</th><td>2.68</td><td>0.00</td><td>P05 分别为 0.819 和 0.663 毫米，从 0.80 毫米起计分，到 1.50 毫米才给满分。两份设计的中位壁厚都够。</td></tr>
+          <tr><th scope="row">CB03 打印支撑</th><td>45.78</td><td>0.00</td><td>按指定方向打印，新增朝下表面需要支撑的面积分别占 32.53% 和 64.53%。达到 60% 这项就归零。</td></tr>
+          <tr><th scope="row">CB18 打印经济性</th><td>82.75</td><td>83.13</td><td>两套底盘主要都扣在形状不够紧凑，打印高度也扣了少量分。估算耗材分别为 5.67 和 6.27 克。</td></tr>
+          <tr><th scope="row">CB19 孔边留量</th><td>30.00</td><td>30.00</td><td>检查器各识别出一个直径 3 毫米的孔。工具能伸进去，但孔边只剩 1.119 毫米材料。</td></tr>
+          <tr><th scope="row">CB20 底盘重量</th><td>77.79</td><td>75.68</td><td>用长方体框住底盘，塑料分别占盒子体积的 27.29% 和 29.07%。用料占比和加强筋的形状都影响分数。</td></tr>
+          <tr><th scope="row">CB21 倒角和圆角</th><td>37.35</td><td>34.06</td><td>两个孔口都没检测到引导倒角。底盘内侧还剩 17.42 和 118.40 毫米的尖角边。</td></tr>
+          <tr><th scope="row">PB01 绕路</th><td>52.55</td><td>58.90</td><td>Astra 的数据线绕到基准长度的 1.98 倍。Neon 的时钟线绕到 2.44 倍。</td></tr>
+          <tr><th scope="row">PB02 过孔</th><td>62.41</td><td>67.58</td><td>在 6 组连接中，Astra 平均每组新增 1 个换层孔，Neon 为 0.83 个。孔少的得分高。</td></tr>
+          <tr><th scope="row">PB03 短线段</th><td>57.10</td><td>56.16</td><td>Astra 的 67 段新线里有 9 段过短，Neon 的 65 段里有 10 段，各自只允许 2 段不扣分。</td></tr>
+          <tr><th scope="row">PB08 孔到焊盘</th><td>35.54</td><td>50.25</td><td>两份设计各有 12 个间距小于建议的 0.60 毫米，最近分别只有 0.203 和 0.241 毫米。</td></tr>
+          <tr><th scope="row">PB14 电源线宽</th><td>90.06</td><td>89.66</td><td>新电源线最窄处分别为 0.3048 和 0.3000 毫米。都超过了建议的 0.25 毫米，再宽些还能多拿余量分。</td></tr>
+          <tr><th scope="row">PB16 电容到引脚</th><td>52.56</td><td>42.82</td><td>按焊盘间距复核，C1 离供电引脚分别有 2.82 和 3.13 毫米。越远越难就近稳定电压。</td></tr>
+          <tr><th scope="row">PB18 沿用原尺寸</th><td>100.00</td><td>56.54</td><td>Astra 沿用了原有线宽和孔径。Neon 保留了原孔径，但按长度算，新走线中只有 13.08% 沿用了原线宽。</td></tr>
+          <tr><th scope="row">PB21 元件间距</th><td>58.56</td><td>52.26</td><td>时钟线连接的焊盘分布偏散。包住这些焊盘的矩形长宽之和分别为 6.17 和 8.03 毫米，参考值是 4.91 毫米。</td></tr>
+          <tr><th scope="row">PB29 制板成本</th><td>61.72</td><td>61.88</td><td>两块板都需要双面贴装，估算每块制板加装配分别约 3.21 和 3.18 美元。工艺和元件成本都影响得分。</td></tr>
+          <tr><th scope="row">PB30 散热余量</th><td>44.07</td><td>43.39</td><td>两份交卷的电源线都只有约 0.30 毫米宽。这项用线宽估算铜箔散热余量，没测实际温升。</td></tr>
+          <tr><th scope="row">PB31 信号线间距</th><td>68.48</td><td>85.17</td><td>两份设计的参考铜层都连续。看间距最小的一成，分界线分别为线宽的 1.98 和 3.91 倍，间隔越大越好。</td></tr>
+          <tr><th scope="row">PB32 焊接和返修</th><td>33.51</td><td>53.29</td><td>Astra 的补光灯两端连接的铜量之比约为 8.63 倍，Neon 各元件两端的最大比值为 3.60 倍。留给返修的最小间隙分别为 0.53 和 0.65 毫米。</td></tr>
+          <tr><th scope="row">PB09 锐角</th><td>97.44</td><td>100.00</td><td>Astra 在 39 个接点里有一个 45° 锐角。Neon 的 40 个接点都没有锐角。</td></tr>
+          <tr><th scope="row">PB13 铜到板边</th><td>69.40</td><td>100.00</td><td>建议至少留 0.30 毫米。Astra 最近为 0.2694 毫米，Neon 为 0.722 毫米。</td></tr>
+          <tr><th scope="row">CB06 窄缝</th><td>97.84</td><td>94.19</td><td>新增表面的测点中，缝隙小于 0.60 毫米的占比分别为 0.22% 和 0.58%。</td></tr>
+        </tbody>
+      </table>
+      </details>
+      <aside class="callout callout--ink racer-source mt-7" id="source">
+        <div class="callout-label">试做和复判 / 2026.12</div>
+        <p>原项目是 <a href="https://github.com/StuckAtPrototype/Racer/tree/846dd3e61d09326e859afb4a6e73fecdc2f2f016">StuckAtPrototype 的 Racer</a>（Apache-2.0）。两份题面的交付要求相同。逐一核对过电路板、底盘和手册等 14 份起始文件，内容都一致。</p>
+        <p>Gemini 4 Neon XHigh 开启看图功能后又做了一次，这一卷用时 41 分 42 秒。题面额外提醒它注意电路布局、遮光和打印壁厚。GPT-6.3 Astra 用时 24 分 39 秒，题面没有这两条提示。这里只比较两份交卷，不能据此给模型排名。</p>
+        <p>发布版判分程序没能读取 Astra 这道题的评分报告，所以这里只列诊断结果。我们用同一版检查器重新评了两份原交卷，Astra 的必过项和品味分与诊断报告一致。Neon 的壁厚 P05 原记录是 0.667 毫米，本次复判为 0.663 毫米，两次都没过。结果来自设计文件，未打印装车实测。</p>
+        <p><a href="assets/case-racer.json">查看判分数据和文件哈希</a>　<a href="taste.html">品味分怎么算</a></p>
+      </aside>
+    </div>
+  </section>
+  <nav class="pager wrap" aria-label="翻页">
+    <a class="pager-prev" href="case-watch.html"><span class="label">上一页 / PREV</span><span class="pager-title">← 案例 11 · 计步手表</span></a>
+    <a class="pager-next" href="rollouts.html"><span class="label">下一页 / NEXT</span><span class="pager-title">模型实测 →</span></a>
+  </nav>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">OMNIFEX</span></a>
+        <p class="footer-note">在真实硬件工程上改需求，用交付的原生文件判分。</p>
+      </div>
+      <nav class="footer-col" aria-label="本页">
+        <div class="label">本页</div>
+        <a href="#overview">赛车</a>
+        <a href="#light">斜光</a>
+        <a href="#score">必过项</a>
+        <a href="#taste">品味分</a>
+      </nav>
+      <nav class="footer-col" aria-label="站点页面">
+        <div class="label">站点</div>
+        <a href="index.html">首页</a>
+        <a href="index.html#cases">全部案例</a>
+        <a href="taste.html">Taste 3.5</a>
+        <a href="rollouts.html">模型实测</a>
+        <a href="../">Omnifex 主页</a>
+      </nav>
+    </div>
+    <div class="footer-legal">
+      <span>Omnifex · 工程档案 · 2026.12</span>
+      <span>工具包 MIT · 数据集按各项目许可</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

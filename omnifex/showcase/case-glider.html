@@ -299,17 +299,71 @@
           <p>89.58% 和 63.12% 是 7 项布线指标的均值。两份交卷的过孔用量都拿满分，差距主要出现在多余折角、电源线宽和成束走线。布线分不会再加一次到任务总分里。</p>
         </div>
       </div>
+      <div class="prose mt-7">
+        <h3>两份交卷各在哪些地方丢分？</h3>
+        <p>展开下表查看至少一份交卷没拿满分的项目。百分比是每项的得分率，成对出现的读数先列 Astra，再列 Opus 5.5。</p>
+      </div>
+      <details class="data-disclosure">
+        <summary>布线和制造成本 · 11 项</summary>
+        <p class="table-note">两份交卷的基础工程检查各有 12 项。过孔用量 PB02 都拿满分，其余 11 项列在下面。</p>
+        <table class="table-mini">
+          <thead><tr><th scope="col">项目</th><th scope="col" class="num">Astra</th><th scope="col" class="num">Opus</th><th scope="col">判分依据</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" class="mono">PB01</th><td class="num">99.8%</td><td class="num">96.8%</td><td>有些线绕了路。Astra 的复位线绕行比例最高，Opus 则是有两条路径的 B6。</td></tr>
+            <tr><th scope="row" class="mono">PB03</th><td class="num">90.7%</td><td class="num">59.6%</td><td>短线段太多。Astra 有 42 段，Opus 有 207 段，后者另有一段偏离常用走线角度。</td></tr>
+            <tr><th scope="row" class="mono">PB08</th><td class="num">15.9%</td><td class="num">19.0%</td><td>过孔离贴片焊盘偏近。两块板上最近的间隙分别为 0.170 和 0.0095 mm，满分目标为 0.60 mm。</td></tr>
+            <tr><th scope="row" class="mono">PB14</th><td class="num">93.3%</td><td class="num">48.8%</td><td>3.3 V 电源线应尽量沿用 0.30 mm 或更宽的线。Astra 最窄处为 0.25 mm，Opus 为 0.20 mm。</td></tr>
+            <tr><th scope="row" class="mono">PB16</th><td class="num">78.0%</td><td class="num">73.1%</td><td>部分电容离供电脚较远。例如 C138 在 Astra 板上相距 2.30 mm，C139 在 Opus 板上相距 2.45 mm，手册给出的参考距离都是 1.45 mm。</td></tr>
+            <tr><th scope="row" class="mono">PB18</th><td class="num">94.8%</td><td class="num">98.5%</td><td>新线有一部分用了原板不常用的宽度，按走线长度计算，分别占 10.41% 和 2.95%。</td></tr>
+            <tr><th scope="row" class="mono">PB24</th><td class="num">72.9%</td><td class="num">28.4%</td><td>同一起点和终点的线没有一直并排走。Astra 并排走线占 79.82%，Opus 占 49.55%。</td></tr>
+            <tr><th scope="row" class="mono">PB29</th><td class="num">77.7%</td><td class="num">77.7%</td><td>制板加装配，单块成本估算分别为 16.87 和 16.83 美元，均高于估算下限 7.70 美元。</td></tr>
+            <tr><th scope="row" class="mono">PB30</th><td class="num">24.4%</td><td class="num">37.6%</td><td>Astra 没在 U15 焊盘内打散热孔。Opus 在这里得分较高，但部分电源线变窄。此项同时考虑散热和供电。</td></tr>
+            <tr><th scope="row" class="mono">PB31</th><td class="num">38.8%</td><td class="num">48.2%</td><td>相邻信号线靠得较近，间距中位数分别是线宽的 1.03 倍和 1.69 倍。Astra 另有两个采样点下方缺少连续的参考铜面。</td></tr>
+            <tr><th scope="row" class="mono">PB32</th><td class="num">52.7%</td><td class="num">46.4%</td><td>小元件两端的铜量不对称，返修空间也有限。相邻焊盘的最小返修间隙分别为 0.51 和 0.46 mm。</td></tr>
+          </tbody>
+        </table>
+      </details>
+      <details class="data-disclosure">
+        <summary>影响卫生系数的 4 项</summary>
+        <p class="table-note">这四项会下调加权后的品味分。其余八项两份交卷都拿满分。</p>
+        <table class="table-mini">
+          <thead><tr><th scope="col">项目</th><th scope="col" class="num">Astra</th><th scope="col" class="num">Opus</th><th scope="col">判分依据</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" class="mono">PB07</th><td class="num">100%</td><td class="num">82.7%</td><td>Opus 在普通焊盘内留有 14 个未保护的过孔，不包括 U15 的散热孔。</td></tr>
+            <tr><th scope="row" class="mono">PB09</th><td class="num">98.4%</td><td class="num">97.7%</td><td>走线交接处出现锐角，两块板分别有 8 处和 15 处。</td></tr>
+            <tr><th scope="row" class="mono">PB17</th><td class="num">95.4%</td><td class="num">100%</td><td>Astra 在内层电源平面走了 61.55 mm 的信号线，Opus 没有。</td></tr>
+            <tr><th scope="row" class="mono">PB23</th><td class="num">72.0%</td><td class="num">10.5%</td><td>两块板分别多出 19 和 205 个折角，超过各自允许的 11 和 17 个。</td></tr>
+          </tbody>
+        </table>
+      </details>
+      <details class="data-disclosure">
+        <summary>信号和供电 · 8 项专项</summary>
+        <p class="table-note">九项专项里，S1 两份交卷均得满分。SE07a 专门看散热过孔，和同时考虑电源线的 PB30 分开计分。</p>
+        <table class="table-mini">
+          <thead><tr><th scope="col">项目</th><th scope="col" class="num">Astra</th><th scope="col" class="num">Opus</th><th scope="col">判分依据</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" class="mono">SE01</th><td class="num">66.4%</td><td class="num">51.7%</td><td>供电脚经过电容再回到地的路径越短越好。两块板平均为 6.32 和 9.08 mm。</td></tr>
+            <tr><th scope="row" class="mono">SE02</th><td class="num">80.0%</td><td class="num">68.7%</td><td>晶振连线偏长，平均为 13.98 和 19.74 mm。Opus 还用了两个过孔。</td></tr>
+            <tr><th scope="row" class="mono">SE03</th><td class="num">100%</td><td class="num">75.2%</td><td>Astra 四对 HDMI 线都等长。Opus 的 D2 负线中断，已有的正负两段铜长相差 9.13 mm。</td></tr>
+            <tr><th scope="row" class="mono">SE04</th><td class="num">85.5%</td><td class="num">87.3%</td><td>时钟线隔离均得满分。判分器抽取的 27 条视频连线中，最长和最短的长度差分别为 4.07 和 3.39 mm。</td></tr>
+            <tr><th scope="row" class="mono">SE05</th><td class="num">62.0%</td><td class="num">59.6%</td><td>信号换层后，附近的接地过孔能缩短电流返回的路径。到最近接地过孔的平均距离分别为 2.25 和 2.31 mm。</td></tr>
+            <tr><th scope="row" class="mono">SE06</th><td class="num">79.4%</td><td class="num">49.3%</td><td>电源到各芯片引脚的平均直流电阻分别为 16.50 和 28.24 毫欧，越低得分越高。</td></tr>
+            <tr><th scope="row" class="mono">SE07a</th><td class="num">0%</td><td class="num">100%</td><td>U15 焊盘内，Astra 没有散热孔，Opus 有 18 个且四个区域都有。</td></tr>
+            <tr><th scope="row" class="mono">SE07d</th><td class="num">91.5%</td><td class="num">90.3%</td><td>部分串联电阻离驱动芯片偏远。以 RN10 为例，两块板分别相距 2.81 和 2.59 mm。</td></tr>
+          </tbody>
+        </table>
+      </details>
       <aside class="callout callout--ink mt-7" aria-label="比较条件和证据">
         <div class="callout-label">比较条件 / SCOPE</div>
         <p>Astra 是 12 月 12 日的发布版运行，Opus 是 12 月 5 日的早期试做。两次使用的初始板文件和预算不同。两份原始交卷均由 KiCad 10.0.7 和判分器 2026-12-09.23 复核。这组结果只说明两份交卷的差异，不能据此给模型排名。</p>
-        <p><a href="assets/case-glider.json">判分明细 ↗</a>　<a href="../glider-routing/evidence.json">逐网读数与文件哈希 ↗</a>　<a href="taste.html">Taste 3.5 口径 →</a></p>
+        <p><a href="assets/case-glider.json">判分节选 ↗</a>　<a href="../glider-routing/evidence.json">逐网读数与文件哈希 ↗</a>　<a href="taste.html">Taste 3.5 口径 →</a></p>
       </aside>
     </div>
   </section>
 
-  <nav class="pager wrap" aria-label="翻页">
-    <a class="pager-prev" href="case-pwrman.html"><span class="label">上一页 / PREV</span><span class="pager-title">← 案例 04 · Power Manifold</span></a>
-    <a class="pager-next" href="rollouts.html"><span class="label">下一页 / NEXT</span><span class="pager-title">模型实测 →</span></a>
+  <nav class="pager wrap" aria-label="案例翻页">
+    <a class="pager-prev" href="case-pwrman.html"><span class="label">上一页 / PREV</span><span class="pager-title">← 案例 04 · 控制卡</span></a>
+    <a class="pager-next" href="case-gripper.html"><span class="label">下一页 / NEXT</span><span class="pager-title">案例 06 · SSG-48 机械夹爪 →</span></a>
   </nav>
 </main>
 

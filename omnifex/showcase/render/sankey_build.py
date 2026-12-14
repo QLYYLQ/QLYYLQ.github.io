@@ -1,245 +1,265 @@
 #!/usr/bin/env python3
-"""Build the static taxonomy Sankey SVG for showcase/index.html.
-
-Reads ../assets/content.json (the single fact source), writes sankey.svg next
-to this script. Geometry only; no data is invented.
-"""
+"""Rebuild the responsive mix charts and headline totals from the public snapshot."""
+from collections import Counter
+from html import escape
 import json
-import os
+from pathlib import Path
+import re
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
-with open(os.path.join(ROOT, "assets", "content.json"), encoding="utf-8") as fh:
-    DATA = json.load(fh)
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / 'assets'
+DATA = json.loads((ASSETS / 'mix.json').read_text())
+CONTENT = json.loads((ASSETS / 'content.json').read_text())
+DOMAINS = {'PCB': 'PCB', 'CAD': 'CAD', 'Joint': '联合', 'Firmware': '固件', 'SPICE-RF': 'SPICE/RF'}
+NAMES = {'elf_behavior': '固件行为', 'dfm_manufacturing': '制造与下单', 'fem_stiffness': '结构强度与刚度',
+         'board_enclosure': '电路板与外壳', 'high_speed_rf': '高速与射频', 'board_firmware': '电路板与固件'}
+LABELS = {'hard': 'Hard', 'mid': 'Mid', 'easy': 'Easy', 'pending': '待定'}
+COLORS = {'hard': '#b7410e', 'mid': '#206ba5', 'easy': '#09764e', 'pending': '#737873'}
+CASES = {'natb_hx_glider_hdmirx': 'glider', 'relay_hackberry_layer2b': 'dexterous',
+         'epaper_logger_213_18650': 'mid', 'joint_pifinder_optics_baffle': 'pifinder',
+         'hp_pwrman_bus_sag': 'pwrman', 'mech_ssg48_adaptive_gripper': 'gripper',
+         'joint_bekantx_curved_enclosure': 'enclosure', 'joint_mrf2_tof_rangefinder': 'rangefinder',
+         'joint_lgal_peristaltic_doser': 'doser', 'fw_guitarpedal_stm32h7_sai_dsp': 'pedal',
+         'fw_sensorwatch_saml22_slcd_rtc': 'watch', 'racer_tcs3472_optical_shroud': 'racer'}
+ROWS = DATA['rows']
+TOTALS = Counter(r['verdict'] for r in ROWS)
+LEVELS = list(LABELS)
+assert len({r['id'] for r in ROWS}) == len(ROWS)
+assert set(CASES).issubset(r['id'] for r in ROWS if r['verdict'] != 'pending')
 
-SANKEY = DATA["taxonomy"]["sankey"]
-NODES = {n["id"]: n for n in SANKEY["nodes"]}
-LINKS = SANKEY["links"]
+def groups():
+    result = []
+    for domain in CONTENT['taxonomy']['domains']:
+        parts = []
+        for sub in domain['subs']:
+            key = sub['key']
+            counts = Counter(r['verdict'] for r in ROWS if r['type'] == key)
+            sub['name'] = NAMES.get(key, sub['name'].replace('/', '与'))
+            sub.update(count=sum(counts.values()), tier_split={k:counts[k] for k in LEVELS})
+            sub.pop('hard', None)
+            if counts:
+                parts.append((sub['name'], counts))
+        counts = sum((c for _,c in parts), Counter())
+        domain.update(count=sum(counts.values()), tier_split={k:counts[k] for k in LEVELS})
+        if parts:
+            result.append((DOMAINS[domain['name']], parts))
+    assert sum(sum(c.values()) for _, parts in result for _, c in parts) == len(ROWS)
+    return result
 
-L1_IDS = ["L1:PCB", "L1:CAD", "L1:Joint", "L1:Firmware", "L1:SPICE-RF"]
-TIER_IDS = ["T:hard", "T:mid", "T:easy", "T:unrated"]
+def sankey(grouped, totals, small):
+    # The middle labels have their own gutter. All three columns use one unit per
+    # task. Closed ribbons, unlike thick strokes, never overrun the node faces.
+    w, unit, pad, gap = (350, 1.25, 26, 18) if small else (1032, 2, 31, 16)
+    left, middle, split, end, bar = (103, 0, 103, 257, 5) if small else (136, 320, 525, 883, 8)
+    y = pad
+    domains, rows = [], []
+    for name, parts in grouped:
+        start = y
+        if small:
+            parts = [(name, sum((c for _,c in parts), Counter()))]
+        for label, counts in parts:
+            height = sum(counts.values()) * unit
+            slot = max(height, 22 if small else 23)
+            rows.append((label, counts, y + (slot-height)/2))
+            y += slot + (0 if small else 7)
+        if not small:
+            y -= 7
+        size = sum(sum(c.values()) for _,c in parts)
+        domains.append((name, size, (start+y-size*unit)/2, len(parts)))
+        y += gap
+    bottom = y - gap
+    height = bottom + (12 if small else 18)
+    tiers = [t for t in LABELS if totals[t]]
+    tier_gap = (bottom-pad-sum(totals.values())*unit)/(len(tiers)-1)
+    cursor = {}
+    start = pad
+    for tier in tiers:
+        cursor[tier] = start
+        start += totals[tier]*unit + tier_gap
 
-COLOR = {
-    "L1:PCB": "var(--s1)",
-    "L1:CAD": "var(--s2)",
-    "L1:Joint": "var(--s3)",
-    "L1:Firmware": "var(--chart-deemph)",
-    "L1:SPICE-RF": "var(--chart-deemph)",
-}
+    paths, bars, words = [], [], []
+    def ribbon(x, y, ex, ey, h, label, tier):
+        mid = (x+ex)/2
+        shape = (f'M{x},{y:g}C{mid:g},{y:g} {mid:g},{ey:g} {ex},{ey:g}v{h:g}'
+                 f'C{mid:g},{ey+h:g} {mid:g},{y+h:g} {x},{y+h:g}Z')
+        kind = "branch" if ex == middle else "ribbon"
+        attrs = f'class="{kind}" data-grade="{tier}" fill="{COLORS[tier]}"'
+        paths.append(f'<path {attrs} d="{shape}"><title>{escape(label)}</title></path>')
+    def node(x, y, h, tier):
+        attr = f' data-grade="{tier}"' if tier else ''
+        if x < split:
+            attr += ' class="branch-node"'
+        color = COLORS[tier]
+        bars.append(f'<rect{attr} x="{x}" y="{y:g}" width="{bar}" height="{h:g}" fill="{color}"/>')
+    def text(x, cy, label, kind='', anchor='start', color='#161917', counts=None):
+        attr = ''
+        if counts is not None:
+            numbers = [label] + [counts[t] for t in LEVELS]
+            attr = ' data-counts="' + ' '.join(map(str, numbers)) + '"'
+        words.append(f'<text{attr} x="{x}" y="{cy:g}" text-anchor="{anchor}" class="{kind}" fill="{color}">{label}</text>')
+    text(0, 10, '领域', 'axis')
+    if not small:
+        text(middle+22, 10, '题型', 'axis')
+    text(end+bar+(9 if small else 16), 10, '难度', 'axis')
+    text(left-8 if small else left-15, 10, '题数', 'axis', 'end')
+    if not small:
+        text(split-15, 10, '题数', 'axis', 'end')
+    text(w-1, 10, '题数', 'axis', 'end')
+    ri = 0
+    for name, size, cy, n in domains:
+        center = cy + size*unit/2
+        text(0, center, name, 'domain')
+        text(left-8 if small else left-15, center, size, 'amount', 'end', counts=sum((c for _, c, _ in rows[ri:ri+n]), Counter()))
+        if not small:
+            for label, counts, ry in rows[ri:ri+n]:
+                amount = sum(counts.values())
+                h = amount*unit
+                offset = 0
+                for tier in tiers:
+                    if counts[tier]:
+                        thick = counts[tier]*unit
+                        desc = f'{name} · {label} · {LABELS[tier]} {counts[tier]} 道'
+                        ribbon(left+bar, cy+offset, middle, ry+offset, thick, desc, tier)
+                        node(left, cy+offset, thick, tier)
+                        node(middle, ry+offset, thick, tier)
+                        offset += thick
+                assert abs(offset - h) < 1e-5
+                text(middle+22, ry+h/2, label)
+                text(split-15, ry+h/2, amount, 'amount', 'end', counts=counts)
+                cy += h
+        ri += n
+    initial = cursor.copy()
+    for label, counts, ry in rows:
+        for tier in tiers:
+            if counts[tier]:
+                n = counts[tier]
+                h = n*unit
+                ribbon(split+bar, ry, end, cursor[tier], h, f'{label} · {LABELS[tier]} {n} 道', tier)
+                node(split, ry, h, tier)
+                cursor[tier] += h
+                ry += h
+    for tier in tiers:
+        y = initial[tier]
+        h = totals[tier]*unit
+        assert abs(cursor[tier]-y-h) < 1e-5
+        words.append(f'<g data-grade="{tier}">')
+        node(end, y, h, tier)
+        text(end+bar+(9 if small else 16), y+h/2, LABELS[tier], 'domain', color=COLORS[tier])
+        text(w-1, y+h/2, totals[tier], 'amount', 'end', COLORS[tier])
+        words.append('</g>')
+    summary = '，'.join(f'{LABELS[t]} {totals[t]} 道' for t in tiers)
+    css = 'flow-mobile' if small else 'flow-wide'
+    return '\n'.join([f'<svg xmlns="http://www.w3.org/2000/svg" class="mix-flow {css}" viewBox="0 0 {w} {height:g}" role="img" aria-label="{summary}">',
+                      '<g dominant-baseline="central">', *paths, *bars, *words, '</g></svg>'])
 
+def panel():
+    grouped = groups()
+    totals = TOTALS
+    tiers = [t for t in LABELS if totals[t]]
+    wide = sankey(grouped, totals, False)
+    style = ('<style>text{font:15px sans-serif}.amount{font-family:monospace}'
+             '.axis{font-size:13px;fill:#535b52}.domain{font-weight:600}'
+             '.branch{fill:#dae0db}.branch-node{fill:#65736c}.ribbon{fill-opacity:.4}</style>')
+    (ROOT/'render/sankey.svg').write_text(wide.replace('</svg>', style + '</svg>')+'\n')
+    def cells(counts):
+        return ''.join(f'<td class="tier-{t}">{counts[t]}</td>' for t in tiers)+f'<td>{sum(counts.values())}</td>'
+    table = []
+    for domain, parts in grouped:
+        for i,(name, counts) in enumerate(parts):
+            header = f'<th scope="rowgroup" rowspan="{len(parts)}">{domain}</th>' if i == 0 else ''
+            table.append(f'<tr>{header}<th scope="row">{name}</th>{cells(counts)}</tr>')
+    headings = ''.join(f'<th scope="col" class="tier-{t}">{LABELS[t]}</th>' for t in tiers)
+    legend = ''.join(f'<button type="button" data-grade="{t}" aria-pressed="false" class="tier-{t}"><i></i>{LABELS[t]} <b>{totals[t]}</b></button>' for t in tiers)
+    return f'''<div class="mix-view">
+  <div class="mix-caption">
+    <h3>题目分布</h3>
+    <div class="mix-key" role="group" aria-label="突出显示某档难度">
+      <button type="button" data-grade="" aria-pressed="true">全部 <b>{len(ROWS)}</b></button>{legend}
+    </div>
+  </div>
+  <p class="mix-description" aria-live="polite">色带越宽，题目越多。<span hidden id="mix-hint">选一个难度，就能看到它在各领域的题数。</span></p>
+  <div class="flow-frame">{wide}
+  {sankey(grouped, totals, True)}</div>
+  <details class="mix-data"><summary>按题型查看数量</summary>
+    <table aria-label="各题型的难度分布">
+      <thead><tr><th scope="col">领域</th><th scope="col">题型</th>{headings}<th scope="col">合计</th></tr></thead>
+      <tbody>{''.join(table)}</tbody>
+      <tfoot><tr><th colspan="2">合计</th>{cells(totals)}</tr></tfoot>
+    </table>
+  </details>
+{directory()}
+</div>'''
 
-def short(label):
-    """Drop the machine key parenthesis; keep the human name."""
-    return label.split(" (")[0]
+def directory():
+    names = {s['key']: d['name'] for d in CONTENT['taxonomy']['domains'] for s in d['subs']}
+    tasks = []
+    for row in ROWS:
+        key = row['id']
+        title = escape(row['title'])
+        if key in CASES:
+            title = f'<a href="case-{CASES[key]}.html">{title} →</a>'
+        domain = DOMAINS[names[row['type']]]
+        tier = row['verdict']
+        tasks.append(f'<li data-level="{tier}"><span>{domain}</span><div>{title}<code>{key}</code></div><b class="tier-{tier}">{LABELS[tier]}</b></li>')
+    listing = '\n'.join(tasks)
+    return f'''<details id="task-list" class="mix-data task-directory">
+      <summary>查看题目清单 <span id="task-total">· {len(ROWS)} 道</span></summary>
+      <div class="task-filters" hidden>
+        <input type="search" placeholder="搜题名、题号或领域" aria-label="搜索归档题目">
+        <select aria-label="按难度筛选题目">
+          <option value="">全部难度</option><option value="hard">Hard</option>
+          <option value="mid">Mid</option><option value="easy">Easy</option><option value="pending">待定</option>
+        </select>
+        <output aria-live="polite">{len(ROWS)} 道</output>
+      </div>
+      <ul tabindex="0" aria-label="逐题定档">{listing}</ul>
+    </details>'''
 
+def render():
+    output = panel() + '''
+    <p class="mix-foot">每道题只统计一次，复核期间沿用已确认的难度。灰色表示尚未定档。<a href="assets/mix.json" download>下载题目清单（JSON）</a>　<a href="render/sankey.svg" download>构成图（SVG）</a>　<a href="assets/img/cases/taxonomy.png" download>分布条形图（PNG）</a></p>'''
+    values = dict(total=len(ROWS), graded=len(ROWS)-TOTALS['pending'],
+                  when=DATA['as_of'].replace(' CST', ''), **TOTALS)
+    sample = json.loads((ASSETS/'rollouts.json').read_text())['sample']
+    count = len(sample)
+    passed = sum(r['tier']=='easy' for r in sample)
+    short = sum(r['total'] - r['passed'] == 1 for r in sample)
+    values.update(pairs=count, passed=passed, failed=count-passed, short=short,
+                  passpct=f'{100*passed/count:.1f}%', failpct=f'{100*(count-passed)/count:.1f}%')
+    CONTENT['rollouts'].update(n=count, passed=passed, one_short=short)
+    for item in CONTENT['taxonomy']['domains']:
+        values[item['name'].lower()] = item['count']
+    for page in ('index.html', 'novelty.html'):
+        target = ROOT/page
+        html = target.read_text()
+        if page == 'index.html':
+            start, end = '<!-- mix:begin -->', '<!-- mix:end -->'
+            a, tail = html.split(start)
+            _, b = tail.split(end)
+            bars = []
+            names = ['电路板', '机械设计', '联合设计', '固件', '电路仿真']
+            for name, domain in zip(names, CONTENT['taxonomy']['domains']):
+                n = domain['count']
+                bars.append(f'<div><span>{name}</span><meter aria-label="{name}" min="0" max="{len(ROWS)}" value="{n}"></meter><b>{n}</b></div>')
+            a = re.sub(r'<!-- domain-bars -->.*?</figure>', '<!-- domain-bars -->\n          '+'\n          '.join(bars)+'\n        </figure>', a, flags=re.S)
+            for kind in ('passed','failed'):
+                b = re.sub(f'(<div aria-hidden="true" data-ratio="{kind}" style="--share:)[.0-9]+%',
+                           lambda m: m[1] + f'{100*values[kind]/count:.2f}%', b)
+            html = a + start + '\n' + output + '\n' + end + b
+        html = re.sub(r'(<(?:span|b|time) data-mix="([a-z0-9-]+)">)[^<]*',lambda x:x[1]+str(values[x[2]]),html)
+        target.write_text(html)
+    CONTENT['taxonomy'] = dict(total=len(ROWS), tiers=[dict(name=k, count=TOTALS[k]) for k in LABELS],
+                               domains=CONTENT['taxonomy']['domains'], source='assets/mix.json')
+    CONTENT['scale'] = dict(as_of=DATA['as_of'], total=len(ROWS), graded=values['graded'], pending=TOTALS['pending'])
+    CONTENT['hero']['numbers'] = [dict(label=name, value=n, unit=unit) for name,n,unit in
+                                  [('归档题目',len(ROWS),'道'), ('已定档',values['graded'],'道'), ('案例',len(CASES),'个')]]
+    for c in CONTENT['cases']['list']:
+        assert CASES[c['task_id']] == c['id']
+        assert any(r['id']==c['task_id'] and r['verdict']==c['tier'] for r in ROWS)
+    assert len(CONTENT['cases']['list']) == len(CASES)
+    print(values)
+    (ASSETS/'content.json').write_text(json.dumps(CONTENT,ensure_ascii=False,indent=1)+'\n')
+    (ASSETS/'content.js').write_text('window.OMNIFEX = '+json.dumps(CONTENT,ensure_ascii=False)+';')
 
-# ---- graph ----------------------------------------------------------------
-out = {src: [] for src in L1_IDS}          # L1 -> [L2 ids]
-val = {}                                    # (src, dst) -> count
-for link in LINKS:
-    val[(link["source"], link["target"])] = link["value"]
-    if link["source"] in out:
-        out[link["source"]].append(link["target"])
-
-for src in L1_IDS:
-    out[src].sort(key=lambda d: (-val[(src, d)], SANKEY["nodes"].index(NODES[d])))
-
-l2_order = [l2 for src in L1_IDS for l2 in out[src]]
-
-l1_total = {src: sum(val[(src, d)] for d in out[src]) for src in L1_IDS}
-tier_total = {t: sum(val[(l2, t)] for l2 in l2_order if (l2, t) in val) for t in TIER_IDS}
-
-TOTAL = sum(l1_total.values())
-assert TOTAL == 130, TOTAL
-l2_total = {l2: sum(val[(l2, t)] for t in TIER_IDS if (l2, t) in val) for l2 in l2_order}
-assert sum(l2_total.values()) == TOTAL
-
-# ---- geometry -------------------------------------------------------------
-H = 772
-PAD_T, PAD_B = 14, 14
-GROUP_GAP = 11
-SCALE = (H - PAD_T - PAD_B - GROUP_GAP * (len(L1_IDS) - 1)) / TOTAL
-
-X_L1, W = 12, 10
-X_L2 = 466
-X_T = 872
-NAME_DX = 12
-LABEL_GAP_L2 = 15.5
-
-# L1 vertical bands
-l1_band = {}
-y = PAD_T
-for src in L1_IDS:
-    h = l1_total[src] * SCALE
-    l1_band[src] = (y, h)
-    y += h + GROUP_GAP
-
-# L2 vertical positions, contiguous inside each band
-l2_band = {}
-for src in L1_IDS:
-    y = l1_band[src][0]
-    for l2 in out[src]:
-        h = l2_total[l2] * SCALE
-        l2_band[l2] = (y, h)
-        y += h
-
-# tier column, contiguous
-t_band = {}
-y = PAD_T
-for t in TIER_IDS:
-    h = tier_total[t] * SCALE
-    t_band[t] = (y, h)
-    y += h
-
-
-def esc(text):
-    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-
-
-parts = []
-add = parts.append
-
-# ---- link ribbons ---------------------------------------------------------
-# L1 -> L2
-for src in L1_IDS:
-    cur = l1_band[src][0]
-    for l2 in out[src]:
-        v = val[(src, l2)]
-        h = v * SCALE
-        y0, y1 = cur, l2_band[l2][0]
-        mid = (X_L2 - (X_L1 + W)) * 0.5 + X_L1 + W
-        add(
-            f'<path d="M{X_L1 + W},{y0:.1f} C{mid:.0f},{y0:.1f} {mid:.0f},{y1:.1f} '
-            f'{X_L2},{y1:.1f}" fill="none" stroke="{COLOR[src]}" stroke-opacity=".18" '
-            f'stroke-width="{h:.1f}"><title>{esc(short(NODES[src]["label"]))} → '
-            f'{esc(short(NODES[l2]["label"]))}：{v} 道</title></path>'
-        )
-        cur += h
-
-# L2 -> tier
-t_cursor = {t: t_band[t][0] for t in TIER_IDS}
-for l2 in l2_order:
-    src_color = COLOR[[s for s in L1_IDS if l2 in out[s]][0]]
-    cur = l2_band[l2][0]
-    mid = (X_T - (X_L2 + W)) * 0.5 + X_L2 + W
-    for t in TIER_IDS:
-        if (l2, t) not in val:
-            continue
-        v = val[(l2, t)]
-        h = v * SCALE
-        y0 = cur
-        y1 = t_cursor[t]
-        add(
-            f'<path d="M{X_L2 + W},{y0:.1f} C{mid:.0f},{y0:.1f} {mid:.0f},{y1:.1f} '
-            f'{X_T},{y1:.1f}" fill="none" stroke="{src_color}" stroke-opacity=".18" '
-            f'stroke-width="{h:.1f}"><title>{esc(short(NODES[l2]["label"]))} → '
-            f'{esc(NODES[t]["label"])}：{v} 道</title></path>'
-        )
-        cur += h
-        t_cursor[t] += h
-
-# ---- nodes ----------------------------------------------------------------
-for src in L1_IDS:
-    yy, hh = l1_band[src]
-    add(f'<rect x="{X_L1}" y="{yy:.1f}" width="{W}" height="{hh:.1f}" fill="{COLOR[src]}"/>')
-for l2 in l2_order:
-    yy, hh = l2_band[l2]
-    src_color = COLOR[[s for s in L1_IDS if l2 in out[s]][0]]
-    add(f'<rect x="{X_L2}" y="{yy:.1f}" width="{W}" height="{hh:.1f}" fill="{src_color}"/>')
-for t in TIER_IDS:
-    yy, hh = t_band[t]
-    add(f'<rect x="{X_T}" y="{yy:.1f}" width="{W}" height="{hh:.1f}" fill="var(--ink)"/>')
-
-# ---- labels ---------------------------------------------------------------
-FONT = "Instrument Sans, PingFang SC, Noto Sans SC, sans-serif"
-MONO = "IBM Plex Mono, monospace"
-STROKE = "var(--paper)"
-
-
-def text(x, y, body, size=12.5, weight="500", fill="var(--ink)", anchor="start", mono=False):
-    fam = MONO if mono else FONT
-    return (
-        f'<text x="{x:.1f}" y="{y:.1f}" font-family="{fam}" font-size="{size}" '
-        f'font-weight="{weight}" fill="{fill}" text-anchor="{anchor}" stroke="{STROKE}" '
-        f'stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">{body}</text>'
-    )
-
-
-# L1: two lines, name above count
-for src in L1_IDS:
-    yy, hh = l1_band[src]
-    cy = yy + hh / 2
-    add(text(X_L1 + W + NAME_DX, cy - 1, esc(short(NODES[src]["label"])), size=14, weight="600"))
-    add(text(X_L1 + W + NAME_DX, cy + 14, f'{l1_total[src]} 道', size=11, weight="400",
-             fill="var(--ink-3)", mono=True))
-
-# L2: single line name + count, pushed apart to avoid collisions
-labels = []
-cur = 20.0
-for l2 in l2_order:
-    yy, hh = l2_band[l2]
-    cy = yy + hh / 2 + 4.2
-    ly = max(cy, cur)
-    labels.append((l2, cy, ly))
-    cur = ly + LABEL_GAP_L2
-
-# if the last label runs past the frame, push the whole stack up
-overflow = labels[-1][2] - (H - 6)
-if overflow > 0:
-    labels = [(l2, cy, ly - overflow) for l2, cy, ly in labels]
-    for i in range(len(labels) - 2, -1, -1):
-        l2, cy, ly = labels[i]
-        nxt = labels[i + 1][2]
-        if ly > nxt - LABEL_GAP_L2:
-            labels[i] = (l2, cy, nxt - LABEL_GAP_L2)
-
-for l2, cy, ly in labels:
-    if abs(ly - 4.2 - cy) > 1.2:
-        add(
-            f'<line x1="{X_L2 + W}" y1="{cy - 4.2:.1f}" x2="{X_L2 + W + 6:.1f}" '
-            f'y2="{ly - 4.2:.1f}" stroke="{STROKE}" stroke-width="1"/>'
-        )
-    add(
-        text(
-            X_L2 + W + NAME_DX,
-            ly,
-            f'{esc(short(NODES[l2]["label"]))}<tspan fill="var(--ink-3)" '
-            f'font-family="{MONO}" font-size="11" dx="7">{l2_total[l2]}</tspan>',
-            size=12.5,
-        )
-    )
-
-# tiers: name + count
-for t in TIER_IDS:
-    yy, hh = t_band[t]
-    cy = yy + hh / 2 + 4.2
-    add(
-        text(
-            X_T + W + NAME_DX,
-            cy,
-            f'{esc(NODES[t]["label"])}<tspan fill="var(--ink-3)" font-family="{MONO}" '
-            f'font-size="11" dx="7">{tier_total[t]}</tspan>',
-            size=12.5,
-        )
-    )
-
-# column headers
-add(text(X_L1, 10, "领域", size=10.5, weight="500", fill="var(--ink-3)", mono=True))
-add(text(X_L2, 10, "题型 / 二级类型", size=10.5, weight="500", fill="var(--ink-3)", mono=True))
-add(text(X_T, 10, "难度", size=10.5, weight="500", fill="var(--ink-3)", mono=True))
-
-SVG = (
-    f'<svg class="sankey" viewBox="0 0 1000 {H}" role="img" aria-label="桑基图：130 道题从'
-    "五个领域经十八类题型流向四档难度；PCB 40、CAD 34、联合 31、固件 17、SPICE 与 RF 8；"
-    'hard 22、mid 79、easy 28、未定 1">'
-    + "".join(parts)
-    + "</svg>"
-)
-
-with open(os.path.join(HERE, "sankey.svg"), "w", encoding="utf-8") as fh:
-    fh.write(SVG)
-
-print(f"total={TOTAL} scale={SCALE:.4f} size={len(SVG)} bytes")
-print("labels:")
-for l2, cy, ly in labels:
-    print(f"  {short(NODES[l2]['label']):<22} center={cy:7.1f} label={ly:7.1f} drift={ly-cy:6.1f}")
+if __name__ == '__main__':
+    render()

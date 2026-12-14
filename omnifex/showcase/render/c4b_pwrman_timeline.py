@@ -1,106 +1,53 @@
-# -*- coding: utf-8 -*-
-"""Case 4 figure B: the sag / recovery timeline, drawn from the judge's own timestamps."""
-import sys
-from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+"""C4 event timeline. Reconstruct interval limits from adjudicated events."""
+import json
 import panel as P
-from PIL import ImageDraw
 
+report = json.loads((P.ROOT / 'assets/case-pwrman.json').read_text())['regrade']
+timeline = report['scenario']
+ref, opus = (report['results'][k]['readings']['c4'] for k in ('reference', 'opus_2'))
+dip, recovery = timeline['dip_s'], timeline['recovery_s']
+cap, lift = ref['all_capped_s'], ref['all_back_s']
+assert opus['first_capped_s'] is None
 W, H = 1600, 1050
-INK, MUT, GREEN, RED = P.INK, P.MUT, P.GREEN, P.RED
-
-# reference.json C4/S3: first_capped 5.92, reaction 0.92 -> dip starts 5.00; all_back 45.83,
-# lift_after_recovery 30.83 -> bus back above 20.5 at 15.00. Opus: never capped (rv23 C4).
-T_DIP, T_UP = 5.00, 15.00
-T_CAP, T_LIFT = 5.92, 45.83
-T_END = 55.0
-
 im, d = P.canvas(W, H)
-y = P.header(d, W, 'CASE 4 / hard / hp_pwrman_bus_sag',
-             '同一条母线上，两个固件的差别是 0.92 s 与从不',
-             '判分器的仿真脚本把母线在 5.00 s 拉到 19.8 V、15.00 s 抬回 20.6 V。参考解 5.92 s 就把每个口压到 3 A（反应 0.92 s），'
-             '母线站稳 30.83 s 后于 45.83 s 解除；Opus 交付（判分 0 分）一次都没限住，因为它的固件根本没在读电压。')
-
-X0, X1 = 150, 1420
-TMAX = 55.0
+P.text(d, (53, 39), 'CASE 04   /   POWER MANIFOLD     ·     C4', 22, P.MUT, 'lat')
+P.text(d, (51, 84), f"电压跌下去 {ref['reaction_s']} 秒后，参考解开始限流", 48)
+P.text(d, (52, 164), '电压回升后，还得再等 30 秒才可以解除限制。Opus 第二次交卷的程序全程没有限流。', 28, P.MUT)
+P.panel(im, (50, 242, 1500, 742))
+x0, x1 = 297, 1485
 
 
 def tx(t):
-    return X0 + (X1 - X0) * t / TMAX
+    return round(x0 + (x1-x0)*t/timeline['end_s'])
 
 
-# ---- bus voltage row
-by, bh = int(y) + 40, 112
-P.panel(im, (44, by, W - 88, bh + 46))
-d = ImageDraw.Draw(im)
-P.text(d, (64, by + 6), '母线电压（判分器场景脚本）', 17, MUT)
-v0 = by + 40
-d.line([X0, v0 + 18, tx(T_DIP), v0 + 18], fill=INK, width=3)             # 23.9
-d.line([tx(T_DIP), v0 + 18, tx(T_DIP), v0 + 74], fill=INK, width=3)
-d.line([tx(T_DIP), v0 + 74, tx(T_UP), v0 + 74], fill=INK, width=3)       # 19.8
-d.line([tx(T_UP), v0 + 74, tx(T_UP), v0 + 46], fill=INK, width=3)
-d.line([tx(T_UP), v0 + 46, X1, v0 + 46], fill=INK, width=3)              # 20.6
-d.line([X0, v0 + 46, X1, v0 + 46], fill=(214, 218, 223), width=1)
-P.text(d, (X0 + 6, v0 - 2), '23.9 V', 15, INK, 'mono')
-P.text(d, (tx(T_DIP) + 6, v0 + 76), '19.8 V（背板约 18.6 V 切断）', 15, INK)
-P.text(d, (tx(T_UP) + 6, v0 + 28), '20.6 V', 15, INK, 'mono')
-P.text(d, (tx(T_DIP) - 24, v0 + 96), '5.00 s', 14, MUT, 'mono')
-P.text(d, (tx(T_UP) - 24, v0 + 96), '15.00 s', 14, MUT, 'mono')
-
-# ---- current rows
-cy = by + bh + 60
-chh = 452
-P.panel(im, (44, cy, W - 88, chh))
-d = ImageDraw.Draw(im)
-P.text(d, (64, cy + 6), '第一个口宣告的电流（mA）', 17, MUT)
-
-gy0 = cy + chh - 84
-gh = chh - 190
-ymax = 5600
+def mark(x, y, color):
+    d.ellipse((x-9, y-9, x+9, y+9), fill=color)
 
 
-def yy(v):
-    return gy0 - v / ymax * gh
+d.rectangle((tx(dip), 276, tx(recovery), 875), fill=(245, 228, 216))
+for time in (0, 5, 15, 25, 35, 45, 52):
+    x = tx(time)
+    d.line((x, 276, x, 879), fill=P.LINE, width=2)
+    P.text(d, (x, 902), f'{time} s', 24, P.MUT, 'mono', 'ma')
 
+P.text(d, (84, 345), '电源电压', 29)
+P.text(d, (84, 393), '仿真设定', 23, P.MUT)
+d.line([(x0, 345), (tx(dip), 345), (tx(dip), 436), (tx(recovery), 436), (tx(recovery), 418), (x1, 418)], fill=P.INK, width=5)
+for x, y, label in ((x0-3, 297, '23.9 V'), (tx(dip)+24, 387, '19.8 V'), (tx(recovery)+24, 369, '20.6 V')):
+    P.text(d, (x, y), label, 26, P.INK, 'mono')
 
-for v in (0, 1000, 2000, 3000, 4000, 5000):
-    d.line([X0, yy(v), X1, yy(v)], fill=(226, 229, 233), width=1)
-    P.text(d, (X0 - 56, yy(v) - 10), '%d' % v, 14, MUT, 'mono')
-d.line([X0, yy(3000), X1, yy(3000)], fill=RED, width=2)
-P.text(d, (X1 - 110, yy(3000) - 24), '3000 mA 上限', 15, RED)
-
-# dip shading
-d.rectangle([tx(T_DIP), cy + 30, tx(T_UP), gy0 + 30], fill=(246, 240, 236))
-
-for row, (name, col, y_off) in enumerate((('参考解', GREEN, 0.0), ('Opus 交付', RED, 0.0))):
-    pass
-
-
-def step(pts, col, width=4):
-    for (t0, v0_), (t1, v1_) in zip(pts[:-1], pts[1:]):
-        d.line([tx(t0), yy(v0_), tx(t1), yy(v1_)], fill=col, width=width)
-
-
-# reference: 5000 -> 3000 at 5.92 -> 5000 at 45.83
-step([(0, 5000), (T_CAP, 5000), (T_CAP, 3000), (T_LIFT, 3000), (T_LIFT, 5000), (T_END, 5000)], GREEN)
-# opus: flat 5000, never capped
-step([(0, 5000), (T_END, 5000)], RED)
-
-P.text(d, (tx(30), yy(3000) + 12), '参考解 0.92 s 内压到 3 A，30.83 s 后解除', 17, GREEN)
-P.text(d, (tx(20), yy(5000) - 30), 'Opus 交付：一直 5000 mA', 17, RED)
-
-# x axis ticks
-for t in (0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55):
-    d.line([tx(t), gy0 + 4, tx(t), gy0 + 12], fill=MUT, width=1)
-    P.text(d, (tx(t) - 12, gy0 + 16), str(t), 13, MUT, 'mono')
-P.text(d, (X1 - 40, gy0 + 40), 's', 14, MUT, 'mono')
-d.line([tx(T_CAP), yy(3000) - 16, tx(T_CAP), gy0], fill=GREEN, width=1)
-P.text(d, (tx(T_CAP) - 90, gy0 - 6), '5.92 s', 14, GREEN, 'mono')
-d.line([tx(T_LIFT), yy(3000) - 16, tx(T_LIFT), gy0], fill=GREEN, width=1)
-P.text(d, (tx(T_LIFT) - 90, gy0 - 6), '45.83 s', 14, GREEN, 'mono')
-
-P.footer(d, W, H, [
-    '按判分器读数重绘的时序图，不是示波器波形：时刻全部取自 reference.json C4/S3 与 rv23_opus_probe2_delivery.json C4，母线形状取自同一场景脚本。',
-    '参考解 reaction_s 0.92、lift_after_recovery_s 30.83；Opus 的 C4 四项 first_capped_s / reaction_s 全为 null，即从未限流。',
-])
+for y, label, col in ((557, '参考解', P.GREEN), (803, 'Opus 5.5', P.RED)):
+    P.text(d, (84, y-24), label, 30, col)
+    P.text(d, (84, y+23), '口 0 的上限', 23, P.MUT)
+    P.text(d, (x0+12, y-45), '5 A', 28, col, 'mono')
+d.line([(x0, 557), (tx(cap), 557), (tx(cap), 655), (tx(lift), 655), (tx(lift), 557), (x1, 557)], fill=P.GREEN, width=7)
+mark(tx(cap), 655, P.GREEN)
+mark(tx(lift), 557, P.GREEN)
+P.text(d, (tx(cap)+16, 597), f'{cap:.2f} s   降到 3 A', 28, P.GREEN)
+P.text(d, (tx(lift)-16, 549), f'{lift:.2f} s   恢复 5 A', 28, P.GREEN, 'cjk', 'ra')
+P.text(d, (tx(recovery)+20, 686), f"电压回升后继续限流 {ref['lift_after_recovery_s']:.2f} 秒", 26, P.MUT)
+d.line((x0, 803, x1, 803), fill=P.RED, width=7)
+P.text(d, (x1-15, 755), '全程没有下调上限', 27, P.RED, 'cjk', 'ra')
+P.text(d, (52, 1000), '按仿真记录的事件时刻绘制。电流一栏表示端口承诺的上限，设备实际取电可能更少。', 23, P.MUT)
 P.save(im, 'pwrman-02-timeline.png')

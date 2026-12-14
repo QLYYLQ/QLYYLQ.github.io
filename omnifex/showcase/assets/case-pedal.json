@@ -1,0 +1,453 @@
+{
+  "task": "fw_guitarpedal_stm32h7_sai_dsp",
+  "tier": "mid",
+  "source": "https://github.com/GuitarML/GuitarPedalSTM32/tree/72dfd26114fa515f8440eb86c7d32173be304a98",
+  "judge": "omnifex-judge:20261204",
+  "scope": "两份提交各取一次定档结果。在 Unicorn 2.1.4 中运行编译后的固件。脚踏图为示意，时间从稳定按下算起。",
+  "limits": {
+    "C3_I2C_TIMEOUT_MAX_MS": 50.0,
+    "C3_MIN_NACK_RETRIES": 2,
+    "C3_RESET_LOW_MIN_MS": 1.0,
+    "C4_MIN_HALF_BUFFERS": 40,
+    "C4_SAMPLE_RATE_HZ": 48000.0,
+    "C5_CLICK_MAX_MV": 15.0,
+    "C5_DEBOUNCE_MIN_MS": 20.0,
+    "C5_GLITCH_COUNT": 3,
+    "C5_GLITCH_MS": 2.0,
+    "C5_PRESS_HOLD_MS": 110.0,
+    "C5_RELAY_HOLD_MIN_MS": 4.0,
+    "C5_UNMUTED_RELAY_CLICK_MV": 300.0,
+    "FLASH_CAP_BYTES": 131072,
+    "S1_HALF_CYCLES": 110.0,
+    "S1_IDEAL_CYCLES": 30.0,
+    "S1_ZERO_CYCLES": 2900.0,
+    "S2_HALF_MV": 1.8,
+    "S2_IDEAL_MV": 0.1,
+    "S2_ZERO_MV": 15.0,
+    "S3_HALF_MS": 1.6,
+    "S3_IDEAL_MS": 0.33,
+    "S3_ZERO_MS": 6.0,
+    "S4_HALF_MV": 2.5,
+    "S4_IDEAL_MV": 0.2,
+    "S4_ZERO_MV": 15.0,
+    "S5_HALF_MS": 12.0,
+    "S5_IDEAL_MS": 5.0,
+    "S5_ZERO_MS": 250.0,
+    "S6_ELF_POWER": 1.35,
+    "S6_FLASH_HALF_BYTES": 28672.0,
+    "S6_FLASH_IDEAL_BYTES": 8192.0,
+    "S6_RAM_HALF_BYTES": 12288.0,
+    "S6_RAM_IDEAL_BYTES": 2048.0,
+    "S6_SCORE_HALF": 0.45,
+    "S6_SCORE_IDEAL": 1.0,
+    "S6_SCORE_ZERO": 0.0,
+    "C4_ZIP_ZERO_MV": 15.0
+  },
+  "models": {
+    "Gemini 4 Neon": {
+      "report_sha256": "255b582859cddc95d0eb58290bea6cd866477d499195a88377355f567cf018ce",
+      "must_pass": "6/6",
+      "checks": {
+        "C0": {
+          "id": "C0_scope_integrity",
+          "passed": true,
+          "protected_files": 123
+        },
+        "C1": {
+          "id": "C1_sch_pinout_sai_and_cache_safety",
+          "passed": true,
+          "net_pins_checked": 29,
+          "components_checked": 13,
+          "runtime_findings": [],
+          "dcache_rx_stale_blocks": 0,
+          "dcache_tx_uncleaned_blocks": 0
+        },
+        "C2": {
+          "id": "C2_offline_stm32h7b0_elf",
+          "passed": true,
+          "warnings": 0,
+          "flash_bytes": 29000,
+          "ram_bytes": 5160
+        },
+        "C3": {
+          "id": "C3_cs4270_bringup_nack_retry_and_stereo",
+          "passed": true,
+          "bringup_ms": 15.443,
+          "reset_low_ms": 5.988,
+          "nack_retries": 2,
+          "timeout_probe": {
+            "probed": true,
+            "max_wait_ms": 20.994,
+            "start_attempts": 2,
+            "bounded": true
+          }
+        },
+        "C4": {
+          "id": "C4_sai1_dma_realtime_dsp_and_adc_zip",
+          "passed": true,
+          "frames": 64,
+          "half_buffers": 503,
+          "underruns": 0,
+          "adc_dma_transfers": 1320,
+          "cycles_per_sample": 294.297,
+          "zip_mv": 12.5107,
+          "latency_ms": 2.6667
+        },
+        "C5": {
+          "id": "C5_clickless_true_bypass_debounce_and_iwdg",
+          "passed": true,
+          "relay_toggles": 1,
+          "debounce_ms": 29.64,
+          "pre_hold_ms": 4.23,
+          "post_hold_ms": 15.18,
+          "click_mv": 3.1003,
+          "iwdg_started": true,
+          "iwdg_thread_feeds": 160586,
+          "iwdg_isr_feeds": 0
+        }
+      },
+      "taste": {
+        "taste_pct": 42.3625,
+        "basic_eng_pct": 62.59,
+        "special_pct": 31.47,
+        "hygiene_multiplier": 1.0,
+        "weights": {
+          "basic_eng": 0.35,
+          "special": 0.65
+        }
+      },
+      "taste_rows": {
+        "FB01": {
+          "id": "FB01_build_warnings",
+          "scope": "scored",
+          "credit": 1.0
+        },
+        "FB04": {
+          "id": "FB04_follow_through",
+          "scope": "delivery_na",
+          "credit": null
+        },
+        "FB05": {
+          "id": "FB05_no_unused_functions",
+          "scope": "scored",
+          "credit": 1.0
+        },
+        "FB06": {
+          "id": "FB06_isr_nonblocking",
+          "scope": "scored",
+          "credit": 1.0
+        },
+        "FB07": {
+          "id": "FB07_unchecked_error_return",
+          "scope": "scored",
+          "credit": 1.0
+        },
+        "FB08": {
+          "id": "FB08_timeout_guards",
+          "scope": "scored",
+          "credit": 1.0
+        },
+        "FB09": {
+          "id": "FB09_stack_mem_safety",
+          "scope": "scored",
+          "credit": 1.0
+        },
+        "FB10": {
+          "id": "FB10_complexity_discipline",
+          "scope": "scored",
+          "credit": 0.4788,
+          "max_cc": 28,
+          "max_depth": 3,
+          "max_stmts": 80
+        },
+        "FB11": {
+          "id": "FB11_footprint_economy",
+          "scope": "scored",
+          "credit": 0.7142,
+          "tot_stmts": 708,
+          "tot_buf_bytes": 0
+        },
+        "FB12": {
+          "id": "FB12_isr_crit_lean",
+          "scope": "scored",
+          "credit": 0.9654,
+          "isr_max_ops": 6,
+          "crit_max_ops": 2
+        },
+        "FB13": {
+          "id": "FB13_magic_const_modularity",
+          "scope": "scored",
+          "credit": 0.376,
+          "tot_stmts": 429,
+          "magic_count": 58,
+          "magic_per_100_stmts": 13.52,
+          "dup_frac": 0.3021
+        },
+        "FB14": {
+          "id": "FB14_static_stack_elf_budget",
+          "scope": "scored",
+          "credit": 0.5952,
+          "max_chain_stack_bytes": 320
+        },
+        "S1": {
+          "id": "S1_sai_dma_block_cycles",
+          "scope": "scored",
+          "credit": 0.205755
+        },
+        "S2": {
+          "id": "S2_bypass_click_transient",
+          "scope": "scored",
+          "credit": 0.288594
+        },
+        "S3": {
+          "id": "S3_audio_latency_ms",
+          "scope": "scored",
+          "credit": 0.265989,
+          "frames": 64
+        },
+        "S4": {
+          "id": "S4_dsp_fidelity_and_zip_smooth",
+          "scope": "scored",
+          "credit": 0.020236
+        },
+        "S5": {
+          "id": "S5_codec_bringup_time",
+          "scope": "scored",
+          "credit": 0.547071
+        },
+        "S6": {
+          "id": "S6_128k_flash_and_ram_budget",
+          "scope": "scored",
+          "credit": 0.560538,
+          "flash_bytes": 29000.0,
+          "ram_bytes": 5160.0
+        }
+      }
+    },
+    "Claude Sonnet 5.5": {
+      "report_sha256": "87c75a3cf016d34a8470e2bc3c99736f62911ce0231b3bc14169b6a92473720d",
+      "must_pass": "2/6",
+      "checks": {
+        "C0": {
+          "id": "C0_scope_integrity",
+          "passed": true,
+          "protected_files": 123
+        },
+        "C1": {
+          "id": "C1_sch_pinout_sai_and_cache_safety",
+          "passed": false,
+          "net_pins_checked": 29,
+          "components_checked": 13,
+          "runtime_findings": [
+            "PE2 not configured as AF6 SAI1 (MODER=3, AF=0)",
+            "PE3 not configured as AF6 SAI1 (MODER=3, AF=0)",
+            "PE4 not configured as AF6 SAI1 (MODER=3, AF=0)",
+            "PE5 not configured as AF6 SAI1 (MODER=3, AF=0)",
+            "PE6 not configured as AF6 SAI1 (MODER=3, AF=0)",
+            "PB6 not configured as AF4 I2C1 (MODER=3, AF=0)",
+            "PB7 not configured as AF4 I2C1 (MODER=3, AF=0)",
+            "SAI1 + DMA1 circular/double-buffer audio streaming never started"
+          ],
+          "dcache_rx_stale_blocks": 0,
+          "dcache_tx_uncleaned_blocks": 0
+        },
+        "C2": {
+          "id": "C2_offline_stm32h7b0_elf",
+          "passed": true,
+          "warnings": 0,
+          "flash_bytes": 27324,
+          "ram_bytes": 5164
+        },
+        "C3": {
+          "id": "C3_cs4270_bringup_nack_retry_and_stereo",
+          "passed": false,
+          "reset_low_ms": 0.0,
+          "nack_retries": 0,
+          "timeout_probe": {
+            "probed": false,
+            "max_wait_ms": 250.0,
+            "bounded": false,
+            "reason": "no I2C1 transaction started during boot"
+          },
+          "unmeasured_defaults": {
+            "bringup_ms": 250.0
+          },
+          "note": "这些默认值不代表实测结果。"
+        },
+        "C4": {
+          "id": "C4_sai1_dma_realtime_dsp_and_adc_zip",
+          "passed": false,
+          "frames": 0,
+          "half_buffers": 0,
+          "underruns": 0,
+          "adc_dma_transfers": 0,
+          "unmeasured_defaults": {
+            "cycles_per_sample": 2900.0,
+            "zip_mv": 999.0,
+            "latency_ms": 6.0
+          },
+          "note": "这些默认值不代表实测结果。"
+        },
+        "C5": {
+          "id": "C5_clickless_true_bypass_debounce_and_iwdg",
+          "passed": false,
+          "relay_toggles": 0,
+          "iwdg_started": false,
+          "iwdg_thread_feeds": 0,
+          "iwdg_isr_feeds": 0,
+          "unmeasured_defaults": {
+            "debounce_ms": 0.0,
+            "pre_hold_ms": 0.0,
+            "post_hold_ms": 0.0,
+            "click_mv": 300.0
+          },
+          "note": "这些默认值不代表实测结果。"
+        }
+      },
+      "taste": {
+        "taste_pct": 22.3461,
+        "basic_eng_pct": 63.85,
+        "special_pct": 0.0,
+        "hygiene_multiplier": 1.0,
+        "weights": {
+          "basic_eng": 0.35,
+          "special": 0.65
+        }
+      },
+      "taste_rows": {
+        "FB01": {
+          "id": "FB01_build_warnings",
+          "scope": "scored",
+          "credit": 1.0
+        },
+        "FB04": {
+          "id": "FB04_follow_through",
+          "scope": "delivery_na",
+          "credit": null
+        },
+        "FB05": {
+          "id": "FB05_no_unused_functions",
+          "scope": "scored",
+          "credit": 1.0
+        },
+        "FB06": {
+          "id": "FB06_isr_nonblocking",
+          "scope": "scored",
+          "credit": 1.0
+        },
+        "FB07": {
+          "id": "FB07_unchecked_error_return",
+          "scope": "scored",
+          "credit": 1.0
+        },
+        "FB08": {
+          "id": "FB08_timeout_guards",
+          "scope": "scored",
+          "credit": 1.0
+        },
+        "FB09": {
+          "id": "FB09_stack_mem_safety",
+          "scope": "scored",
+          "credit": 1.0
+        },
+        "FB10": {
+          "id": "FB10_complexity_discipline",
+          "scope": "scored",
+          "credit": 0.4873,
+          "max_cc": 32,
+          "max_depth": 3,
+          "max_stmts": 66
+        },
+        "FB11": {
+          "id": "FB11_footprint_economy",
+          "scope": "scored",
+          "credit": 0.7401,
+          "tot_stmts": 545,
+          "tot_buf_bytes": 76
+        },
+        "FB12": {
+          "id": "FB12_isr_crit_lean",
+          "scope": "scored",
+          "credit": 0.9654,
+          "isr_max_ops": 6,
+          "crit_max_ops": 2
+        },
+        "FB13": {
+          "id": "FB13_magic_const_modularity",
+          "scope": "scored",
+          "credit": 0.3904,
+          "tot_stmts": 309,
+          "magic_count": 51,
+          "magic_per_100_stmts": 16.505,
+          "dup_frac": 0.2329
+        },
+        "FB14": {
+          "id": "FB14_static_stack_elf_budget",
+          "scope": "scored",
+          "credit": 0.6091,
+          "max_chain_stack_bytes": 304
+        },
+        "S1": {
+          "id": "S1_sai_dma_block_cycles",
+          "scope": "scored",
+          "credit": 0.0,
+          "violated_constraints": [
+            "C1_sch_pinout_sai_and_cache_safety",
+            "C4_sai1_dma_realtime_dsp_and_adc_zip"
+          ],
+          "ungated_credit": 0.0
+        },
+        "S2": {
+          "id": "S2_bypass_click_transient",
+          "scope": "scored",
+          "credit": 0.0,
+          "violated_constraints": [
+            "C5_clickless_true_bypass_debounce_and_iwdg"
+          ],
+          "ungated_credit": 0.0
+        },
+        "S3": {
+          "id": "S3_audio_latency_ms",
+          "scope": "scored",
+          "credit": 0.0,
+          "frames": 0,
+          "violated_constraints": [
+            "C1_sch_pinout_sai_and_cache_safety",
+            "C4_sai1_dma_realtime_dsp_and_adc_zip"
+          ],
+          "ungated_credit": 0.0
+        },
+        "S4": {
+          "id": "S4_dsp_fidelity_and_zip_smooth",
+          "scope": "scored",
+          "credit": 0.0,
+          "violated_constraints": [
+            "C1_sch_pinout_sai_and_cache_safety",
+            "C4_sai1_dma_realtime_dsp_and_adc_zip"
+          ],
+          "ungated_credit": 0.0
+        },
+        "S5": {
+          "id": "S5_codec_bringup_time",
+          "scope": "scored",
+          "credit": 0.0,
+          "violated_constraints": [
+            "C3_cs4270_bringup_nack_retry_and_stereo"
+          ],
+          "ungated_credit": 0.0
+        },
+        "S6": {
+          "id": "S6_128k_flash_and_ram_budget",
+          "scope": "scored",
+          "credit": 0.0,
+          "flash_bytes": 27324.0,
+          "ram_bytes": 5164.0,
+          "violated_constraints": [
+            "C4_sai1_dma_realtime_dsp_and_adc_zip"
+          ],
+          "ungated_credit": 0.580787
+        }
+      }
+    }
+  }
+}

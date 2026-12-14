@@ -7,9 +7,9 @@ import numpy as np
 import studio
 import panel as P
 
-ROOT = Path('/Users/qly/QLY/code/pcb_cad_gym_research')
+ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else '.').resolve()
 REF = ROOT / 'data/new_tasks_20261210/joint_pifinder_optics_baffle/reference/cad'
-NEON = Path('/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/work/cad')
+NEON = Path(sys.argv[2] if len(sys.argv) > 2 else '/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/work/cad')
 
 W, H = 1600, 1216
 VIEW = (0.60, -0.78, 0.44)
@@ -70,3 +70,7 @@ P.footer(d, W, H, [
 ])
 
 P.save(im, 'pifinder-01-ref-vs-neon.png')
+
+thumb = studio.render(nm, ne, VIEW, 800, 500, studio.project_bounds(nm, ne, xa, ya),
+                      color=nc, ss=2, margin=.055, bg_top=(249, 248, 244), bg_bot=(229, 232, 226))
+P.save(thumb, 'thumb-pifinder-01.png', 800)

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MRF2 相机的测距罩 · Neon 与 Sonnet 5.5 · Omnifex</title>
+<meta name="description" content="给相机加装测距传感器，两份遮光罩都能装上。看 Sonnet 5.5 在哪里挖薄了 0.30 mm，再对照 Neon 的设计和逐项得分。">
+<meta name="theme-color" content="#f2f0e9">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Instrument+Sans:wght@400..700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/site.css?v=glider2">
+<link rel="stylesheet" href="assets/case-rangefinder.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">OMNIFEX</span><span class="brand-sub">工程档案</span></a>
+    <nav class="nav-links" aria-label="本页导航">
+      <a href="#overview" data-nav-link>相机</a>
+      <a href="#compare" data-nav-link>看薄壁</a>
+      <a href="#score" data-nav-link>必过项</a>
+      <a href="#taste" data-nav-link>品味分</a>
+    </nav>
+    <div class="nav-meta">CASE 08 · 2026.12</div>
+  </div>
+</header>
+<main id="main">
+  <section class="band hero" id="overview" data-section>
+    <div class="wrap hero-grid">
+      <div class="hero-main">
+        <div class="hero-kicker"><span class="kicker">案例 08 / MID</span><span class="hero-kicker-rule" aria-hidden="true"></span><span class="label">相机 · 电路与结构</span></div>
+        <h1><span>测距罩</span><span>薄了 0.30 mm</span></h1>
+        <p class="hero-lead">给 MRF2 相机装上测距传感器，要改两块电路板，还得做一个遮光罩。罩子里有两个孔，一个发光，一个接收反射光。中间要有一道隔墙，免得光还没照到目标就直接进了接收孔。</p>
+        <p class="hero-lead">两份设计都把光隔开了。Sonnet 5.5 在罩子背面挖了个槽，刚好避开板上的电容。槽底却只剩 0.50 mm，按这道题的打印要求，至少要留 0.80 mm。</p>
+        <div class="hero-meta">
+          <span>Gemini 4 Neon <b>5 / 5 通过</b></span>
+          <span>Claude Sonnet 5.5 <b>4 / 5 未通过</b></span>
+        </div>
+      </div>
+      <figure class="rf-camera">
+        <img src="assets/img/cases/rangefinder-thumb.png" width="800" height="500" alt="灰色的 MRF2 相机机身，橙色的测距遮光罩紧挨取景器窗口。">
+        <figcaption>取景器左边的橙色零件是 Neon 设计的遮光罩。机身按原工程渲染，图中省略了镜头和电路板。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band band--ink" id="compare" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">02 / CAD</div>
+        <div><div class="section-kicker">两份交卷 · 同一比例</div><h2>凹槽就在下方螺丝孔旁边</h2></div>
+        <div class="section-meta">STEP · mm</div>
+      </div>
+      <div class="rf-gallery">
+        <div class="rf-comparison" role="group" aria-label="同步切换两件遮光罩的视角">
+          <input type="radio" name="face" id="back" checked><label for="back">背面 · 朝电路板</label>
+          <input type="radio" name="face" id="front"><label for="front">正面 · 朝外</label>
+          <div class="rf-pair">
+            <figure>
+              <figcaption>Neon <strong>0.87 mm</strong></figcaption>
+              <img class="rf-back" src="assets/img/cases/rangefinder-neon-back.png" width="700" height="850" alt="Neon 遮光罩背面，两个圆孔之间有一道隔墙。">
+              <img class="rf-front" src="assets/img/cases/rangefinder-neon-front.png" width="700" height="850" alt="Neon 遮光罩正面，罩口较宽，向前伸出。">
+            </figure>
+            <figure>
+              <figcaption>Sonnet 5.5 <strong class="signal">0.50 mm</strong></figcaption>
+              <img class="rf-back" src="assets/img/cases/rangefinder-sonnet-back.png" width="700" height="850" alt="Sonnet 5.5 遮光罩背面，右下角的橙色矩形标出薄壁位置。">
+              <img class="rf-front" src="assets/img/cases/rangefinder-sonnet-front.png" width="700" height="850" alt="Sonnet 5.5 遮光罩正面，罩口较小，上下各有一个安装座。">
+            </figure>
+          </div>
+          <p class="rf-caption">两图都标出了整件壁厚的第 5 百分位，算法见下图。两份模型按相机安装孔对齐。</p>
+        </div>
+        <figure class="rf-detail">
+          <div class="rf-zoom">
+            <img src="assets/img/cases/rangefinder-pocket.png" alt="放大 Sonnet 零件背面。支架上开了一个小槽，橙色标出槽底。" width="960" height="640">
+            <svg viewBox="0 0 960 640" aria-hidden="true">
+              <path d="M487 320L670 211H915" stroke="#98360e" stroke-width="4" fill="none"/>
+              <circle cx="487" cy="320" r="9" fill="#fff" stroke="#98360e" stroke-width="4"/>
+              <text x="907" y="189" font-size="49" fill="#98360e" font-family="monospace" text-anchor="end">0.50 mm</text>
+            </svg>
+          </div>
+          <figcaption>
+            <h3>橙色这块是槽底</h3>
+            <p>连接螺丝座和罩身的支架原本有 0.80 mm 厚。Sonnet 从背面削掉 0.30 mm，给一颗 4.7 µF 的电容让了位。沿着槽底往里量，有 12 个采样点的厚度都是 0.50 mm。</p>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="score" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">03 / TEST</div>
+        <div><div class="section-kicker">五项必过检查</div><h2>中位数有 1.70 mm，薄处还剩多少？</h2></div>
+        <div class="section-meta">Neon 5/5 · Sonnet 4/5</div>
+      </div>
+      <p class="lead">题目按 0.40 mm 喷嘴算，薄处也要能排下两道线。判分程序把测得的壁厚从薄到厚排序，排到 5% 的位置时，读数就得达到 0.80 mm。</p>
+      <div class="rf-bars">
+        <div class="rf-axis"><span>壁厚第 5 百分位</span><span>下限 0.80 mm</span></div>
+        <div class="rf-line"><span>Neon</span><div><i style="width:86.7666%"></i></div><b>0.87 mm</b></div>
+        <div class="rf-line rf-miss"><span>Sonnet 5.5</span><div><i style="width:50%"></i></div><b>0.50 mm</b></div>
+      </div>
+      <p class="rf-caption">程序在 Neon 的模型上量了 1,255 个点，在 Sonnet 的模型上量了 952 个点。这里只检查设计文件，未实际打印。</p>
+      <div class="rf-grid" role="list" aria-label="五项必过检查">
+        <div role="listitem"><h3>C1　电路接对了吗？</h3><strong>两份都通过</strong><p>两块板都没有断线，原理图和板上的接线一致。连接两块板的排线，8 根线顺序全对。</p></div>
+        <div role="listitem"><h3>C2　两个光孔会串光吗？</h3><strong>两份都通过</strong><p>两个孔都没挡住测距光束。程序模拟了 841 条直射路径和 4,225 条反射路径，没发现光从发射孔串进接收孔。</p></div>
+        <div role="listitem"><h3>C3　挡得住斜射光吗？</h3><strong>两份都通过</strong><p>偏离正前方 62° 的 72 条光线全部被挡住。玻璃和传感器之间的间隙分别是 0.45 和 0.40 mm，都在允许范围内。</p></div>
+        <div role="listitem"><h3>C4　装得上吗？</h3><strong>两份都通过</strong><p>按脚本重建的零件与交卷一致。两处螺丝孔都对得上，零件与机身没有碰撞。支架接触电路板的面积分别为 52.3 和 25.9 mm²，都超过了 25 mm² 的下限。</p></div>
+        <div role="listitem" class="rf-miss"><h3>C5　适合打印吗？</h3><strong>仅 Neon 通过</strong><p>Sonnet 只差薄壁这一项。两件的壁厚中位数分别为 2.45 和 1.70 mm，均超过 1.00 mm。平面壁厚、两孔之间的隔墙厚度和零件重量也都合格。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--ink" id="taste" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">04 / TASTE</div>
+        <div><div class="section-kicker">设计细节 · 满分 100</div><h2>罩子短一些，还能挡住斜射光吗？</h2></div>
+        <div class="section-meta">Neon 43.00 · Sonnet 33.17</div>
+      </div>
+      <p class="lead">Neon 的罩子比 Sonnet 的多伸出 5.20 mm，在紧凑性上没拿到分。Sonnet 把罩子做短，挡斜光的表现还略好一点。下表每项单独计分，100% 表示拿满这一项。</p>
+      <table class="rf-ledger" aria-label="专项设计得分率">
+        <thead><tr><th>专项设计</th><th>Neon</th><th>Sonnet 5.5</th><th>得分原因</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">S1　挡杂光</th><td>79.5%</td><td>87.2%</td><td>沿不同方向试射，光线还能进入的最大角度分别是 37° 和 36°。这项的满分标准是 34° 以内。</td></tr>
+          <tr><th scope="row">S2　光束与罩壁的距离</th><td>10.0%</td><td>0%</td><td>两个罩子给光束留的余量都偏小。Neon 留了 0.127 mm，Sonnet 只有 0.047 mm，低于给分起点 0.05 mm。即便壁厚合格，Sonnet 这项仍得零分。</td></tr>
+          <tr><th scope="row">S3　玻璃位置</th><td>65.6%</td><td>69.3%</td><td>两份设计的玻璃座都没有倾斜。间隙分别是 0.45 和 0.40 mm，离这项评分偏好的 0.15 mm 还有距离。</td></tr>
+          <tr><th scope="row">S4　壁厚和重量</th><td>90.3%</td><td>0%</td><td>Neon 的罩子约 0.804 g，比优选的 0.30 g 重。Sonnet 在重量上拿满分，前端的壁厚第 5 百分位只有 0.59 mm。两项平均原可得 50%，但 C5 没过，这一项归零。</td></tr>
+          <tr><th scope="row">S5　电容位置与走线</th><td>18.3%</td><td>20.4%</td><td>电容离供电引脚最远分别有 2.73 和 2.15 mm，都超过优选的 1 mm。两条通信线的长度分别相差 0.875 和 10.317 mm，后者在线长这一半拿不到分。</td></tr>
+          <tr><th scope="row">S6　向前突出多少</th><td>0%</td><td>30.2%</td><td>从判分使用的基准面算，Neon 向前伸了 7.59 mm，超过 4 mm 就没有分。Sonnet 伸出 2.39 mm，也超过了优选的 1.20 mm。</td></tr>
+        </tbody>
+      </table>
+      <details class="data-disclosure">
+        <summary>展开 8 项基础工程分和 5 项文件检查</summary>
+        <table class="rf-ledger" aria-label="基础工程得分率">
+          <thead><tr><th>基础工程</th><th>Neon</th><th>Sonnet 5.5</th><th>得分原因</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">CB15　极薄处</th><td>0%</td><td>0%</td><td>这里另取一组点，专看最薄的 1%。两份的第 1 百分位分别是 0.41 和 0.36 mm，都低于 0.80 mm。必过项 C5 看的是第 5 百分位。</td></tr>
+            <tr><th scope="row">CB18　打印成本</th><td>83.6%</td><td>85.4%</td><td>两件都不需要额外支撑。按零件高度和形状估算，打印分别要 4.46 和 1.90 分钟。Sonnet 的罩子打印更快，形状却没那么紧凑。</td></tr>
+            <tr><th scope="row">CB20　用料效率</th><td>61.5%</td><td>0%</td><td>按零件占用的空间和表面积算，Neon 的结构仍有减重余地。Sonnet 原得 63.1%，由于 C5 没过，不能再靠少用材料得分。</td></tr>
+            <tr><th scope="row">CB21　内角处理</th><td>2.4%</td><td>0%</td><td>Neon 只有约 2.1% 的内角长度做了圆角，Sonnet 没有。尖锐的内角容易集中受力。</td></tr>
+            <tr><th scope="row">PB29　电路板成本</th><td>48.6%</td><td>83.8%</td><td>Neon 要在板的两面贴元件，还多了一种钻孔尺寸。Sonnet 只需单面贴装。两份的估算单价分别为 2.53 和 1.27 美元，都高于各自的成本下限。</td></tr>
+            <tr><th scope="row">PB30　供电线宽</th><td>37.4%</td><td>36.0%</td><td>电池供电线最窄处分别为 0.22 和 0.25 mm。Neon 有些段加宽到了 0.35 mm，Sonnet 全程用 0.25 mm。</td></tr>
+            <tr><th scope="row">PB31　信号线间距</th><td>42.5%</td><td>44.7%</td><td>间距最小处只有线宽的 1.14 倍和 0.91 倍，都没达到 3 倍线宽的优选值。相邻信号线靠得越近，越容易互相干扰。</td></tr>
+            <tr><th scope="row">PB32　焊接和返修</th><td>54.1%</td><td>59.3%</td><td>有些元件两端接的铜线宽窄不一，焊接时两头受热不均。留给返修的最小间隔也只有 0.56 和 0.58 mm。</td></tr>
+            <tr><th scope="row">PB05　印字</th><td>100%</td><td>32.6%</td><td>Neon 没有印字警告，Sonnet 有 28 条。印字问题会降低整份设计的品味分。</td></tr>
+            <tr><th scope="row">其余 4 项文件检查</th><td>100%</td><td>100%</td><td>两份零件的几何、脚本重建和曲线都合格，电路板也没触发铜线警告。</td></tr>
+          </tbody>
+        </table>
+        <p class="rf-caption">螺丝操作空间（CB19）没有可计分的新内容，两份都不计入分母。</p>
+      </details>
+      <aside class="callout">
+        <div class="callout-label">品味分怎么算</div>
+        <p>基础工程占 35%，专项设计占 65%，加权后再乘以文件检查系数。Neon 基础 41.28，专项 43.93，系数为 1。Sonnet 基础 38.64，专项 34.52，板上印字的警告把系数降到了 0.9223。最终分数按未取整的读数计算。</p>
+      </aside>
+      <p class="rf-caption">两款模型各试做一次。初版判分程序把 Neon 的隔墙背面认成了玻璃座，连带误判了间隙和壁厚。表中采用修正后的结果，两份交卷用的是同一版判分程序。这里展示的是这道 Mid 题的开发期记录，不能据此推算模型的整体通过率。</p>
+      <p class="rf-links"><a href="assets/case-rangefinder.json">判分明细与文件哈希</a><a href="../v3-factory-20261210/">进度页 · 收尾队列 #53</a><a href="https://github.com/acornelissen/IDENTIDEM.design-MRF2">MRF2 原工程 · GPL-3.0</a><a href="taste.html">品味分说明</a></p>
+    </div>
+  </section>
+  <nav class="pager wrap" aria-label="案例翻页">
+    <a class="pager-prev" href="case-enclosure.html"><span class="label">上一页 / PREV</span><span class="pager-title">← 案例 07 · BekantX 外壳</span></a>
+    <a class="pager-next" href="case-doser.html"><span class="label">下一页 / NEXT</span><span class="pager-title">案例 09 · 鱼缸加药泵 →</span></a>
+  </nav>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">OMNIFEX</span></a>
+        <p class="footer-note">Omnifex 用真实工程出题，从最终交卷重新导出文件判分。</p>
+      </div>
+      <nav class="footer-col" aria-label="本页">
+        <div class="label">本页</div>
+        <a href="#overview">MRF2 相机</a>
+        <a href="#compare">看薄壁</a>
+        <a href="#score">必过项</a>
+        <a href="#taste">品味分</a>
+      </nav>
+      <nav class="footer-col" aria-label="站点页面">
+        <div class="label">站点</div>
+        <a href="index.html#cases">全部案例</a>
+        <a href="taste.html">Taste 3.5</a>
+        <a href="rollouts.html">模型实测</a>
+        <a href="../">Omnifex 主页</a>
+      </nav>
+    </div>
+    <div class="footer-legal"><span>Omnifex · 工程档案 · 2026.12</span><span>工具包 MIT · 数据集按各项目许可</span></div>
+  </div>
+</footer>
+</body>
+</html>

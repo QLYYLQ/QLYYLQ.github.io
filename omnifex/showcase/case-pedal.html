@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>踩一脚，吉他音效能打开吗？ · Neon 与 Sonnet 5.5 · Omnifex</title>
+<meta name="description" content="吉他效果器的两份固件都能编译。模拟踩下开关，Neon 的继电器切换一次，Sonnet 5.5 的没动。回放这次切换，逐项看两份交卷的得分。">
+<meta name="theme-color" content="#f2f0e9">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/site.css?v=glider2">
+<link rel="stylesheet" href="assets/case-pedal.css">
+<script defer src="assets/site.js"></script>
+<script defer src="assets/case-pedal.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">OMNIFEX</span><span class="brand-sub">工程档案</span></a>
+    <nav class="nav-links" aria-label="本页导航">
+      <a href="index.html#cases">全部案例</a>
+      <a href="#overview" data-nav-link>脚踏开关</a>
+      <a href="#checks" data-nav-link>必过项</a>
+      <a href="#score" data-nav-link>品味分</a>
+    </nav>
+    <div class="nav-meta">CASE 10 · 2026.12</div>
+  </div>
+</header>
+<main id="main">
+  <section class="band hero" id="overview" data-section>
+    <div class="wrap">
+      <div class="hero-grid">
+        <div class="hero-main">
+          <div class="hero-kicker"><span class="kicker">案例 10 / MID</span><span class="hero-kicker-rule" aria-hidden="true"></span><span class="label">吉他效果器 · 固件</span></div>
+          <h1>踩一脚，<br>吉他音效能打开吗？</h1>
+          <p class="hero-lead">吉他手踩下开关，盒子里的继电器就该把原声切到音效电路。两份程序都编译通过。在仿真里，Neon 的继电器切换了一次，Sonnet 5.5 的没动。</p>
+        </div>
+        <aside class="hero-plate" aria-label="两份交卷的成绩">
+          <div class="plate-head"><span>同题试做</span><span>必过项 / 品味分</span></div>
+          <dl class="plate-list">
+            <div><dt>Gemini 4 Neon</dt><dd>6 / 6　42.36</dd></div>
+            <div><dt>Claude Sonnet 5.5</dt><dd>2 / 6　22.35</dd></div>
+          </dl>
+          <p class="plate-note">两个模型各试做一次。判分器在仿真器里运行编译好的程序，记录电路的控制信号。这次没有接吉他试听。</p>
+        </aside>
+      </div>
+      <figure class="figure mt-7">
+        <div class="pedal-lab" id="replay">
+          <div class="pedal-image">
+            <img src="assets/img/cases/pedal-thumb.svg" alt="橙色吉他效果器示意图。六个旋钮下方是银色的脚踏开关。" width="800" height="500">
+            <button id="pedal-switch" type="button" hidden aria-label="踩下开关，回放两份固件的仿真结果"></button>
+          </div>
+          <div class="pedal-readout">
+            <div class="pedal-bar">
+              <h2>踩下后的 60 毫秒</h2>
+              <button id="pedal-play" type="button" hidden>踩一下</button>
+            </div>
+            <div class="pedal-graph">
+              <div class="pedal-bar"><b>Neon</b><span id="pedal-state">已接入音效</span></div>
+              <div class="pedal-strip" aria-label="Neon 在 29.64 毫秒开始静音，33.87 毫秒切换继电器，49.05 毫秒解除静音。" role="img">
+                <span class="dry">原声</span><span class="mute">静音</span><span class="wet">音效</span>
+                <i class="relay-pin"></i>
+              </div>
+              <div class="pedal-bar"><b>Sonnet 5.5</b><span>未切换</span></div>
+              <div class="pedal-strip idle">未检测到继电器动作</div>
+              <div class="pedal-bar ticks" aria-hidden="true"><span>0</span><span>15</span><span>30</span><span>45</span><span>60 ms</span></div>
+            </div>
+            <p class="pedal-caption">Neon 在第 29.64 毫秒静音，等了 4.23 毫秒才切换继电器。再过 15.18 毫秒，静音解除。切换时的电压跳变为 3.10 mV，低于 15 mV 的上限。</p>
+          </div>
+        </div>
+        <figcaption class="figcap">
+          <span class="figcap-no">图 01</span>
+          <div class="figcap-body"><b>开关刚踩下去，金属触点会抖几下。</b><p>判分器先模拟三次短促的抖动，再持续按住 110 毫秒。从稳定按下开始计时，橙线标出 Neon 切换继电器的时刻。回放把过程放慢了 50 倍。踏板外观为示意。</p></div>
+          <span class="figcap-credit">C5 / K1</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band" id="checks" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">02 / TEST</div>
+        <div><div class="section-kicker">必过项</div>
+          <div class="section-title"><h2>踩下去之前，音频就没启动</h2>
+            <button class="anchor" type="button" data-anchor="checks" aria-label="复制本节链接">#</button><span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">Neon 6 / 6 · Sonnet 5.5 2 / 6</div>
+      </div>
+      <p class="lead">题目给了现成的电路设计，只准改控制它的程序。运行 Sonnet 5.5 的程序时，负责传声音和发指令的 7 个引脚都没切到指定模式。后面几项检查也缺少信号，所以这四项失败可能有共同的原因。</p>
+      <table class="pedal-rows mt-6" aria-label="六项必过检查">
+        <thead><tr><th scope="col">要求</th><th scope="col">Gemini 4 Neon</th><th scope="col">Claude Sonnet 5.5</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><small>C0</small>只改允许的文件</th><td><b>通过</b>123 个受保护的文件都没动。</td><td><b>通过</b>同样保留了全部受保护的文件。</td></tr>
+          <tr><th scope="row"><small>C1</small>按原理图接通音频</th><td><b>通过</b>引脚配置正确。两块缓冲区轮流收发音频，没读到过期的数据。</td><td><b class="miss">未过</b>5 个音频引脚和 2 个控制引脚都没切到指定模式，音频传输没有启动。</td></tr>
+          <tr><th scope="row"><small>C2</small>程序能编译，也装得下</th><td><b>通过</b>零警告，程序占 29,000 字节。芯片能放下 131,072 字节。</td><td><b>通过</b>零警告，占 27,324 字节，比 Neon 的程序还小。</td></tr>
+          <tr><th scope="row"><small>C3</small>启动音频芯片，没收到应答就重试</th><td><b>通过</b>两次重试后，左右声道都启用了。另测总线无响应的情况，最长等待 20.99 毫秒，上限为 50 毫秒。</td><td><b class="miss">未过</b>没检测到复位脉冲，也没读到芯片编号。程序没有发起通信，重试次数为 0，无法验证超时处理。</td></tr>
+          <tr><th scope="row"><small>C4</small>连续处理至少 40 个音频块，转旋钮时音量平滑变化</th><td><b>通过</b>连续处理了 503 个音频块。快速转动旋钮时，输出电压跳变 12.51 mV，低于 15 mV 的上限。</td><td><b class="miss">未过</b>处理了 0 个音频块，也没读到旋钮位置。没有足够的声音样本来判断音效和调节是否平滑。</td></tr>
+          <tr><th scope="row"><small>C5</small>踩一次只切一次，切换时先静音</th><td><b>通过</b>按下后等了 29.64 毫秒才静音，超过 20 毫秒的防抖要求。继电器只切换了一次。监控程序卡死的看门狗也正常工作。</td><td><b class="miss">未过</b>继电器没动，看门狗也没启动。报告中的 300 mV 是缺少切换记录时填入的默认值，无法据此判断爆音有多响。</td></tr>
+        </tbody>
+      </table>
+      <p class="table-note">这里把每次处理的半个缓冲区叫作一个音频块。C4 统计整轮音频仿真，图 01 只画了 C5 的一段。</p>
+    </div>
+  </section>
+
+  <section class="band" id="score" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">03 / TASTE</div>
+        <div><div class="section-kicker">品味分</div>
+          <div class="section-title"><h2>Neon 过了六项，为什么只拿到 42.36 分？</h2>
+            <button class="anchor" type="button" data-anchor="score" aria-label="复制本节链接">#</button><span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">Taste 3.5 · 满分 100</div>
+      </div>
+      <p class="lead">旋钮调得太快，声音可能会一格一格地跳。Neon 的电压跳变是 12.51 mV，低于 15 mV 的上限。要拿满这项品味分，跳变得控制在 0.20 mV 以内。Neon 只拿到了这一项的 2.02%。</p>
+      <figure class="pedal-peaks mt-6" aria-label="Neon 在两种操作中的电压跳变">
+        <div class="pedal-bar"><b>踩脚踏开关</b><span class="mono">3.10 mV</span></div>
+        <div class="peak-track"><span class="switch-peak"></span></div>
+        <div class="pedal-bar"><b>快速转旋钮</b><span class="mono">12.51 mV</span></div>
+        <div class="peak-track"><span class="dial-peak"></span></div>
+        <div class="pedal-bar ticks"><span>0</span><span>上限 15 mV</span></div>
+        <figcaption>两项都看电压瞬间跳了多少，越小越好。Sonnet 5.5 的程序没有完成这两次操作，没法画出对应的读数。</figcaption>
+      </figure>
+      <div class="pedal-total mt-6">
+        <div><span>模型</span><span>基础工程</span><span>专项</span><span>品味分</span></div>
+        <div><b>Neon</b><span>62.59</span><span>31.47</span><b>42.36</b></div>
+        <div><b>Sonnet 5.5</b><span>63.85</span><span>0.00</span><b>22.35</b></div>
+      </div>
+      <p class="table-note">基础工程占 35%，专项占 65%。两份程序的六项代码卫生检查都通过，系数都是 1。下表列出各项得分率。</p>
+      <h3 class="mt-7">音效和资源开销</h3>
+      <table class="pedal-rows mt-4" aria-label="六项专项品味得分率与失分原因">
+        <thead><tr><th scope="col">专项</th><th scope="col">Gemini 4 Neon</th><th scope="col">Claude Sonnet 5.5</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><small>S1</small>处理一个立体声样本</th><td><b>20.58%</b>最忙时要用 294.30 个处理器周期，满分目标是 30 个。</td><td><b class="miss">0%</b>C1、C4 未过。没有音频样本可供计时。</td></tr>
+          <tr><th scope="row"><small>S2</small>踩下时的电压跳变</th><td><b>28.86%</b>3.10 mV 低于必过上限，离满分的 0.10 mV 还有距离。</td><td><b class="miss">0%</b>C5 未过。继电器没动作，测不到切换时的电压跳变。</td></tr>
+          <tr><th scope="row"><small>S3</small>音频往返延迟</th><td><b>26.60%</b>缓冲区每块装 64 帧，往返需 2.67 毫秒，满分目标为 0.33 毫秒。</td><td><b class="miss">0%</b>C1、C4 未过。程序没收发音频，无法算出延迟。</td></tr>
+          <tr><th scope="row"><small>S4</small>转旋钮时的平滑度</th><td><b>2.02%</b>把旋钮从 10% 拧到 90%，跳变达 12.51 mV，远高于满分目标 0.20 mV。</td><td><b class="miss">0%</b>C1、C4 未过。没有旋钮读数，也没有对应的音频输出。</td></tr>
+          <tr><th scope="row"><small>S5</small>音频芯片启动时间</th><td><b>54.71%</b>重试并完成启动用了 15.44 毫秒，满分目标是 5 毫秒。</td><td><b class="miss">0%</b>C3 未过。通信没开始，没法给启动计时。</td></tr>
+          <tr><th scope="row"><small>S6</small>存储空间</th><td><b>56.05%</b>程序占 29,000 字节，静态内存占 5,160 字节。满分目标分别为 8,192 和 2,048 字节。</td><td><b class="miss">0%</b>只看占用能拿 58.08%。这项要求音频先跑起来，C4 未过，这部分就不计分。</td></tr>
+        </tbody>
+      </table>
+      <details class="data-disclosure">
+        <summary>展开基础工程的五项得分和扣分原因</summary>
+        <table class="pedal-rows" aria-label="五项基础工程得分率与失分原因">
+          <thead><tr><th scope="col">基础工程</th><th scope="col">Gemini 4 Neon</th><th scope="col">Claude Sonnet 5.5</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><small>FB10</small>函数复杂度</th><td><b>47.88%</b>最复杂的函数圈复杂度为 28，最长的有 80 条语句。分支和语句越多，越难检查。</td><td><b>48.73%</b>最高圈复杂度为 32，最长的函数有 66 条语句。两份程序最深都嵌套了三层。</td></tr>
+            <tr><th scope="row"><small>FB11</small>代码量与存储开销</th><td><b>71.42%</b>改动涉及 708 条语句，编译后占用的闪存也更多。</td><td><b>74.01%</b>改动涉及 545 条语句，还用了 76 字节的固定数组缓冲区。</td></tr>
+            <tr><th scope="row"><small>FB12</small>中断处理</th><td><b>96.54%</b>最长的中断处理有 6 条语句，关中断期间有 2 条。两段越短，其他任务等待的时间就越少。</td><td><b>96.54%</b>同样是 6 条和 2 条。</td></tr>
+            <tr><th scope="row"><small>FB13</small>代码重复和常数</th><td><b>37.60%</b>每百条语句有 13.52 个直接写进代码的数字，短片段重复率为 30.21%。</td><td><b>39.04%</b>每百条语句有 16.5 个直接写进代码的数字，短片段重复率较低，为 23.29%。</td></tr>
+            <tr><th scope="row"><small>FB14</small>运行时的内存余量</th><td><b>59.52%</b>估算最长调用链占用 320 字节的栈空间。栈和程序用掉的存储都会影响余量。</td><td><b>60.91%</b>估算最长调用链占用 304 字节，程序也更小。</td></tr>
+          </tbody>
+        </table>
+      </details>
+      <aside class="callout callout--ink mt-7">
+        <div class="callout-label">判分依据</div>
+        <p>题目来自 <a href="https://github.com/GuitarML/GuitarPedalSTM32/tree/72dfd26114fa515f8440eb86c7d32173be304a98">GuitarML / GuitarPedalSTM32</a>，版本 72dfd26，MIT 许可。判分器用 Arm GNU 14.2 重新编译，在 Unicorn 2.1.4 中模拟芯片和外设。</p>
+        <p>Neon 通过了全部必过项，Sonnet 5.5 未通过。按 12 月 13 日的定档规则，这道题归入 Mid。单题结果只说明这两份交卷的差别。</p>
+        <p><a href="assets/case-pedal.json">逐项读数和报告哈希</a>　<a href="taste.html">品味分怎么算</a></p>
+      </aside>
+    </div>
+  </section>
+  <nav class="pager wrap" aria-label="案例翻页">
+    <a class="pager-prev" href="case-doser.html"><span class="label">上一页 / PREV</span><span class="pager-title">← 案例 09 · 鱼缸加药泵</span></a>
+    <a class="pager-next" href="case-watch.html"><span class="label">下一页 / NEXT</span><span class="pager-title">案例 11 · 计步手表 →</span></a>
+  </nav>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">OMNIFEX</span></a>
+        <p class="footer-note">硬件工程的 SWE-bench。判分器直接检查模型交付的工程文件。</p>
+      </div>
+      <nav class="footer-col" aria-label="本页"><div class="label">本页</div><a href="#overview">脚踏开关</a><a href="#checks">必过项</a><a href="#score">品味分</a></nav>
+      <nav class="footer-col" aria-label="站点页面"><div class="label">站点</div><a href="index.html">首页</a><a href="index.html#cases">全部案例</a><a href="taste.html">Taste 3.5</a><a href="rollouts.html">模型实测</a></nav>
+    </div>
+    <div class="footer-legal"><span>Omnifex · 工程档案 · 2026.12</span><span>工具包 MIT · 数据集按各项目许可</span></div>
+  </div>
+</footer>
+</body>
+</html>

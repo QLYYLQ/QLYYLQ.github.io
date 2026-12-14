@@ -55,7 +55,14 @@
   max-width: var(--measure-note);
 }
 .taste-slope { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.taste-break { overflow-wrap: break-word; }
+.taste-break, .table-note { overflow-wrap: anywhere; }
+.data-disclosure { overflow-x: auto; }
+@media (max-width: 400px) {
+  .hero-kicker { flex-wrap: wrap; gap: 8px; }
+  .hero-kicker-rule { min-width: 0; }
+  .stat-value { font-size: 25px; }
+  .stat-value .stat-unit { font-size: 11px; }
+}
 .taste-wide-body { width: 100%; min-width: 960px; }
 @media (max-width: 980px) {
   .taste-hint { display: flex; }
@@ -106,8 +113,8 @@ window.setTimeout(function () {
         <h1>每个阈值都有出处</h1>
         <p class="hero-lead">Taste 3.5 把卫生、基础工程和本题专项拆开算，再乘一个只往下调的卫生因子。分数之外还有一条不封顶的物理量迭代空间，记在 RSI 里。卫生检查 30 项，横向池 11 项，阈值来源分六类。</p>
         <div class="hero-meta">
-          <span>题目 <b>130</b></span>
-          <span>必过行 <b>1,568</b></span>
+          <span>参考解样本 <b>130</b> 份</span>
+          <span>必过检查 <b>1,568</b> 项</span>
           <span>卫生项 <b>30</b></span>
           <span>横向池 <b>11</b></span>
           <span>更新 <b>2026.12.11</b></span>
@@ -120,7 +127,7 @@ window.setTimeout(function () {
           <span>OX-T35</span>
         </div>
         <dl class="plate-list">
-          <div><dt>范围</dt><dd>130 题 · 5 个领域</dd></div>
+          <div><dt>样本</dt><dd>130 份参考解 · 5 个领域</dd></div>
           <div><dt>公式</dt><dd>M × (0.35 B + 0.65 S)</dd></div>
           <div><dt>卫生</dt><dd>30 项 · 下限 0.40</dd></div>
           <div><dt>台账</dt><dd>6 类来源</dd></div>
@@ -139,7 +146,7 @@ window.setTimeout(function () {
         <div>
           <div class="section-kicker">公式与权重</div>
           <div class="section-title">
-            <h2>分数先乘卫生，再分基础和专项</h2>
+            <h2>先加权，再乘卫生系数</h2>
             <button class="anchor" type="button" data-anchor="formula" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
@@ -147,7 +154,7 @@ window.setTimeout(function () {
         <div class="section-meta">taste_rows.py</div>
       </div>
 
-      <p class="lead" data-reveal>Taste 3.5 的输出是 0–100 的百分比。它先乘一个只往下调、不会大于 1 的卫生因子，再按 0.35 / 0.65 把基础工程与本题专项合起来。三项的取值都能指到文件或条款。</p>
+      <p class="lead" data-reveal>基础工程占 35%，本题专项占 65%。两部分加权后，再乘上卫生系数。设计没有这类问题时系数为 1，发现问题后最低可降到 0.40。</p>
 
       <div class="taste-formula" data-reveal role="img" aria-label="taste_pct 百分比等于卫生乘子乘以 0.35 倍基础工程加 0.65 倍专项；卫生乘子等于 max 0.40 与 exp(−Σ αᵢ (1 − hᵢ)) 中的较大者">
         <div class="taste-eq" aria-hidden="true">
@@ -539,7 +546,7 @@ window.setTimeout(function () {
           <table class="table-mini">
             <thead><tr><th>组</th><th class="num">n</th><th class="num">品味分</th><th>口径</th></tr></thead>
             <tbody>
-              <tr><td>参考解</td><td class="num">130</td><td class="num">54.85</td><td>Taste 3.5 全量重跑</td></tr>
+              <tr><td>参考解</td><td class="num">130</td><td class="num">54.85</td><td>Taste 3.5 复评</td></tr>
               <tr><td>Sonnet 5.5 一次通过</td><td class="num">4</td><td class="num">48.17</td><td>真实模型首过解</td></tr>
               <tr><td>Neon 视觉一次通过</td><td class="num">3</td><td class="num">46.21</td><td>Gemini 4 Neon XHigh</td></tr>
               <tr><td>朴素自动布线</td><td class="num">18</td><td class="num">30.96</td><td>naive_greedy_freerouting</td></tr>
@@ -553,27 +560,27 @@ window.setTimeout(function () {
         <div class="stat">
           <div class="stat-label">参考解均值</div>
           <div class="stat-value"><span data-count="54.85" data-decimals="2">54.85</span><span class="stat-unit">/ 100</span></div>
-          <p class="stat-note">130 题全量重跑。</p>
+          <p class="stat-note">复核 130 份参考解。</p>
         </div>
         <div class="stat">
           <div class="stat-label">参考解最高</div>
           <div class="stat-value"><span data-count="79.82" data-decimals="2">79.82</span><span class="stat-unit">/ 100</span></div>
-          <p class="stat-note">中位 54.99。</p>
+          <p class="stat-note">满分为 100 分。</p>
         </div>
         <div class="stat stat--signal">
           <div class="stat-label">达到 80 分</div>
           <div class="stat-value">0<span class="stat-unit">/ 130</span></div>
-          <p class="stat-note">没有一道参考解满分。</p>
+          <p class="stat-note">按品味分统计。</p>
         </div>
         <div class="stat">
-          <div class="stat-label">3.5 之前均值</div>
-          <div class="stat-value"><span data-count="73.31" data-decimals="2">73.31</span><span class="stat-unit">/ 100</span></div>
-          <p class="stat-note">同一批参考解。</p>
+          <div class="stat-label">参考解中位数</div>
+          <div class="stat-value"><span data-count="54.99" data-decimals="2">54.99</span><span class="stat-unit">/ 100</span></div>
+          <p class="stat-note">130 份参考解。</p>
         </div>
       </div>
 
       <div class="prose" data-reveal>
-        <p>参考解没有满分：最高 79.82、中位 54.99，130 题里没有一道到 80。同一批参考解在 3.5 之前按旧口径是 73.31 分，重跑后降到 54.85。判据比参考解自己的做法更严，多出来的空间留给下一节<sup class="fn"><a href="#fn2" id="fnref2">2</a></sup>。</p>
+        <p>130 份参考解的最高分是 79.82。参考解能完成任务，具体设计仍有改进余地，比如让装配更方便，或让电路板散热更好<sup class="fn"><a href="#fn2" id="fnref2">2</a></sup>。</p>
         <p>五组跑的不是同一批题：参考解覆盖 130 题，模型组只覆盖各自尝试过的子集，所以条长只在图内比较，不跨组排名。分离度要回答的是，好设计和凑合能用的做法能不能被同一把尺子分开。</p>
       </div>
     </div>
@@ -595,7 +602,7 @@ window.setTimeout(function () {
         <div class="section-meta">130 / 130 · 14.2 项/题</div>
       </div>
 
-      <p class="lead" data-reveal>130 道题都有 RSI 项，平均 14.2 项/题，最高 29。它记录还能继续优化的物理量：成本、温升、损耗、质量、应力、Flash/RAM、周期数。RSI 只做记录，不加分。</p>
+      <p class="lead" data-reveal>抽查的 130 份参考解都有 RSI 记录，平均 14.2 项，最多 29 项。它记录还能继续优化的物理量：成本、温升、损耗、质量、应力、Flash/RAM、周期数。RSI 只做记录，不加分。</p>
 
       <div class="stat-row" data-reveal>
         <div class="stat">
@@ -677,7 +684,7 @@ window.setTimeout(function () {
         <div>
           <div class="section-kicker">判分流程</div>
           <div class="section-title">
-            <h2>必过全过拿 80 分底，品味分乘进 20 分</h2>
+            <h2>通过全部检查得 80 分，工程质量再占 20 分</h2>
             <button class="anchor" type="button" data-anchor="flow" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
@@ -685,7 +692,7 @@ window.setTimeout(function () {
         <div class="section-meta">4 步 · 2 分支</div>
       </div>
 
-      <p class="lead" data-reveal>主链只有四步：必过项全过，才有 80 分底；再加 20 分品味池；RSI 单独记录。必过挂一项，任务分是 0，明细仍然照报。</p>
+      <p class="lead" data-reveal>只要一项必过检查没通过，任务分就是 0。分项读数仍保留，方便找出问题。下图统计的是 130 份参考解。</p>
 
       <div class="flow" role="group" aria-label="判分主流程" data-reveal>
         <div class="flow-node">
@@ -773,7 +780,7 @@ window.setTimeout(function () {
               <td><span class="chip chip--pass"><i></i>有记录</span></td>
             </tr>
             <tr>
-              <th scope="row">全库重跑</th>
+              <th scope="row">参考解重跑</th>
               <td>130 题 × Taste 3.5，0 例必过回归</td>
               <td>summary_130_t35.json；CONFIRM_TASTE_3_5_20261210.md</td>
               <td><span class="chip chip--pass"><i></i>有记录</span></td>
@@ -818,7 +825,7 @@ window.setTimeout(function () {
 
       <ol class="footnotes">
         <li id="fn1"><span class="fn-no">1</span><p class="taste-break">公式、卫生门与 0.35 / 0.65 权重：tools/taste/taste_rows.py（Taste 3.0 Architecture）；content.json 的 taste35.source 同指此文件。 <a href="#fnref1" aria-label="回到正文">↩</a></p></li>
-        <li id="fn2"><span class="fn-no">2</span><p class="taste-break">130 题全量重跑与五组分数：data/continuation_20261210/taste_3_0/summary_130_t35.json；快照见 data/deck_20261211/research/status.json#taste_35。 <a href="#fnref2" aria-label="回到正文">↩</a></p></li>
+        <li id="fn2"><span class="fn-no">2</span><p class="taste-break">复核 130 份参考解与五组分数：data/continuation_20261210/taste_3_0/summary_130_t35.json；快照见 data/deck_20261211/research/status.json#taste_35。 <a href="#fnref2" aria-label="回到正文">↩</a></p></li>
         <li id="fn3"><span class="fn-no">3</span><p class="taste-break">11 项横向池的取值、条款与落点：tools/taste/THRESHOLD_SOURCES_taste_3_5.json（2026-12-10）。 <a href="#fnref3" aria-label="回到正文">↩</a></p></li>
         <li id="fn4"><span class="fn-no">4</span><p class="taste-break">题包级台账样例：data/hard_tasks_20261204/relay_hackberry/layer2b/checks/THRESHOLD_SOURCES.json（2026-12-07），class 字段含题面 / 手册 / 上游 / 标准 / 推出 / 扫描 / 裁量 / 技术。 <a href="#fnref4" aria-label="回到正文">↩</a></p></li>
       </ol>
@@ -848,7 +855,7 @@ window.setTimeout(function () {
           <span class="brand-mark" aria-hidden="true"></span>
           <span class="brand-name">OMNIFEX</span>
         </a>
-        <p class="footer-note taste-break">来源：数字取自 assets/content.json（2026-12-11 快照）；公式与卫生门见 tools/taste/taste_rows.py，11 项阈值见 THRESHOLD_SOURCES_taste_3_5.json，全量重跑见 data/continuation_20261210/taste_3_0/summary_130_t35.json。</p>
+        <p class="footer-note taste-break">来源：参考解统计见 assets/content.json 的 taste35。公式与卫生门见 tools/taste/taste_rows.py，11 项阈值见 THRESHOLD_SOURCES_taste_3_5.json，参考解复评见 data/continuation_20261210/taste_3_0/summary_130_t35.json。</p>
       </div>
       <div class="footer-col">
         <div class="label">目录</div>

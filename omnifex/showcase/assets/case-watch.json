@@ -1,0 +1,633 @@
+{
+  "package": "fw_sensorwatch_saml22_slcd_rtc",
+  "package_sha256": "af30696ccd994ab92d912f726a335e1d8d3196cd6badd70b604ea198019d35de",
+  "image": "omnifex-judge:20261204",
+  "image_id": "sha256:14523be4048a973a6504b3faae59f9072396b096a5cc4f6ee229c6b41fa5b8cc",
+  "recipe_sha256": "92bdd5b399a108cdff05ead70b30a5ad3169d83a8254419b9bae0ead42abde91",
+  "date": "2026-12-11",
+  "type": "2026 年 12 月 11 日同版判分器复核。Neon 单次交卷与参考解均运行固件仿真，平均电流为估算值。",
+  "upstream": "https://github.com/joeycastillo/Sensor-Watch/tree/284b10f202e86b0c83b27975086737e1a6a437b7",
+  "limits": {
+    "C3_mean_wake_ms": 15,
+    "C4_active_pct": 3,
+    "C4_temp_rms_c": 0.5,
+    "S2_zero_current_uA": 45,
+    "sample_rate_hz": 25,
+    "batch_size": 16,
+    "window_s": 60,
+    "nack_count": 2,
+    "active_burst_mA": 1.5,
+    "temp_period_s": 60,
+    "normal_batches": 3
+  },
+  "Neon": {
+    "report_sha256": "df4130a88b4e15aea83c6297b96ccb0a67e9d1f87fcb1cf2ec8f83835d968ef0",
+    "must_pass": {
+      "passed": 4,
+      "total": 6,
+      "declared": 6,
+      "pct": 66.67,
+      "summary": "4/6",
+      "all_passed": false,
+      "counts": {
+        "pass": 4,
+        "fail": 2,
+        "not_run": 0,
+        "not_applicable": 0,
+        "error": 0
+      },
+      "failed": [
+        "C3",
+        "C4"
+      ],
+      "not_run": [],
+      "error": [],
+      "not_applicable": [],
+      "review_required": false
+    },
+    "checks": {
+      "C0": {
+        "passed": true,
+        "metrics": {
+          "scope_files": 110,
+          "missing": [],
+          "empty_delivery": false
+        }
+      },
+      "C1": {
+        "passed": true,
+        "metrics": {
+          "lpenl": 3286268143,
+          "lpenh": 723983,
+          "slcd_duty": 2,
+          "syncbusy_violations": [],
+          "vbus_det_violations": []
+        }
+      },
+      "C2": {
+        "passed": true,
+        "metrics": {
+          "mode": "arm-gcc-14.2",
+          "vtor_ok": true,
+          "warnings_solver": 0,
+          "anti_cheat": [],
+          "flash_bytes": 9424,
+          "ram_bytes": 8296,
+          "flash_cap_bytes": 245760,
+          "ram_cap_bytes": 32768
+        }
+      },
+      "C3": {
+        "passed": false,
+        "metrics": {
+          "fifo_drained_batches": 3,
+          "fifo_samples_popped": 48,
+          "drain_ms": 24.7119,
+          "i2c_scl_hz": 100000.0,
+          "step_count_delta": 6,
+          "uart_bytes_on_fifo": 216,
+          "nack_recovered": false,
+          "polling_detected": false
+        }
+      },
+      "C4": {
+        "passed": false,
+        "metrics": {
+          "leak_ua": 5.5,
+          "duty_pct": 3.8649,
+          "avg_battery_ua": 63.477,
+          "ts_settle_min_us": 567.81,
+          "ts_pulse_max_us": 704.19,
+          "ntc_points_count": 14,
+          "ntc_rms_c": 0.0577
+        }
+      },
+      "C5": {
+        "passed": true,
+        "metrics": {
+          "rtc_tick_hz": 1.0,
+          "alarm_count_delta": 1,
+          "calendar_checked": 8,
+          "buzzer_hz": 4000.0,
+          "buzzer_dur_ms": 109.923,
+          "wdt_ms": 8000.0,
+          "wdt_feeds_thread": 25,
+          "wdt_feeds_isr": 0
+        }
+      },
+      "FB10": {
+        "passed": true,
+        "metrics": {
+          "version": "fw_static 2026-12-10.2",
+          "item": "FB10",
+          "scope": "scored",
+          "credit": 0.494,
+          "edited_functions": 66,
+          "max_cc": 17,
+          "mean_cc": 4.42,
+          "max_depth": 5,
+          "max_stmts": 46,
+          "c_cc": 0.4823,
+          "c_nest": 0.411056,
+          "c_loc": 0.6144
+        },
+        "credit": 0.494
+      },
+      "FB11": {
+        "passed": true,
+        "metrics": {
+          "version": "fw_static 2026-12-10.2",
+          "item": "FB11",
+          "scope": "scored",
+          "credit": 0.7016,
+          "edited_functions": 66,
+          "tot_stmts": 729,
+          "tot_buf_bytes": 42,
+          "c_stmt": 0.277644,
+          "c_buf": 1.0
+        },
+        "credit": 0.7016
+      },
+      "FB13": {
+        "passed": true,
+        "metrics": {
+          "version": "fw_horizontal 2026-12-10.1",
+          "item": "FB13",
+          "scope": "scored",
+          "credit": 0.3243,
+          "edited_functions": 66,
+          "tot_stmts": 692,
+          "magic_count": 163,
+          "magic_per_100_stmts": 23.555,
+          "c_magic": 0.109842,
+          "total_6grams": 7257,
+          "unique_6grams": 3465,
+          "repeated_6grams": 1120,
+          "dup_frac": 0.3232,
+          "c_dup": 0.312102,
+          "readonly_ptr_params": 2,
+          "const_ptr_params": 2,
+          "c_const": 1.0
+        },
+        "credit": 0.3243
+      },
+      "FB14": {
+        "passed": true,
+        "metrics": {
+          "version": "fw_horizontal 2026-12-10.1",
+          "item": "FB14",
+          "scope": "scored",
+          "credit": 0.6413,
+          "edited_functions": 66,
+          "max_chain_stack_bytes": 296,
+          "has_call_cycle": false,
+          "c_stack": 0.444774,
+          "elf_error": null
+        },
+        "credit": 0.6413
+      },
+      "S1": {
+        "passed": false,
+        "metrics": {
+          "value_pct": 3.8649,
+          "coupled_constraint_violated": true,
+          "violated_constraints": [
+            "C3",
+            "C4"
+          ],
+          "ungated_credit": 0.0
+        },
+        "credit": 0.0
+      },
+      "S2": {
+        "passed": false,
+        "metrics": {
+          "value_ua": 63.477,
+          "coupled_constraint_violated": true,
+          "violated_constraints": [
+            "C4"
+          ],
+          "ungated_credit": 0.0
+        },
+        "credit": 0.0
+      },
+      "S3": {
+        "passed": false,
+        "metrics": {
+          "value_c": 0.0577,
+          "coupled_constraint_violated": true,
+          "violated_constraints": [
+            "C4"
+          ],
+          "ungated_credit": 0.622197
+        },
+        "credit": 0.0
+      },
+      "S4": {
+        "passed": false,
+        "metrics": {
+          "value_ms": 24.7119,
+          "coupled_constraint_violated": true,
+          "violated_constraints": [
+            "C3"
+          ],
+          "ungated_credit": 0.0
+        },
+        "credit": 0.0
+      },
+      "S5": {
+        "passed": true,
+        "metrics": {
+          "value_cycles": 6364.0,
+          "coupled_constraint_violated": false
+        },
+        "credit": 0.345889
+      },
+      "S6": {
+        "passed": false,
+        "metrics": {
+          "flash_kib": 9.2031,
+          "ram_kib": 8.1016,
+          "c_flash": 0.431893,
+          "c_ram": 0.982687,
+          "coupled_constraint_violated": true,
+          "violated_constraints": [
+            "C3"
+          ],
+          "ungated_credit": 0.70729
+        },
+        "credit": 0.0
+      }
+    },
+    "taste": {
+      "taste_pct": 22.6576,
+      "weights": {
+        "basic_eng": 0.35,
+        "special": 0.65
+      },
+      "hygiene": {
+        "multiplier": 1.0,
+        "penalty_sum": 0.0,
+        "mean": 1.0,
+        "min": 1.0,
+        "severe": false,
+        "points": 5.0,
+        "earned_points": 5.0,
+        "pct": 100.0,
+        "items": {
+          "FB01": 1.0,
+          "FB05": 1.0,
+          "FB07": 1.0,
+          "FB08": 1.0,
+          "FB09": 1.0
+        },
+        "shortfall": {},
+        "retired_d2_gates": []
+      },
+      "basic_eng": {
+        "pct": 54.03,
+        "points": 4.0,
+        "earned_points": 2.1612,
+        "domains": {
+          "fw": 54.03
+        },
+        "domain_counts": {
+          "fw": 4
+        },
+        "items": {
+          "FB10": 0.494,
+          "FB11": 0.7016,
+          "FB13": 0.3243,
+          "FB14": 0.6413
+        },
+        "shortfall": {}
+      },
+      "special": {
+        "earned_points": 0.3459,
+        "points": 6.0,
+        "pct": 5.76,
+        "summary": "0.35/6",
+        "items": {
+          "S1_active_wake_duty_cycle": 0.0,
+          "S2_avg_coin_cell_current": 0.0,
+          "S3_ntc_temp_accuracy": 0.0,
+          "S4_fifo_wake_burst_latency": 0.0,
+          "S5_syncbusy_efficiency": 0.345889,
+          "S6_flash_and_32k_sram_budget": 0.0
+        },
+        "declared": 6,
+        "counts": {
+          "scored": 6,
+          "shortfall": 0,
+          "tool_error": 0,
+          "delivery_na": 0,
+          "task_na": 0
+        },
+        "shortfall": {},
+        "tool_error": {},
+        "not_applicable_task": [],
+        "not_applicable_delivery": [],
+        "not_applicable": [],
+        "not_run": {}
+      }
+    },
+    "source_readout": {
+      "I2C_max_attempts": 2,
+      "xyz_reads_per_normal_batch": 16
+    }
+  },
+  "reference": {
+    "report_sha256": "22bd0f942db1b3e2be698059175aa5f4daee0de2763b4c48329659a948bbb217",
+    "must_pass": {
+      "passed": 6,
+      "total": 6,
+      "declared": 6,
+      "pct": 100.0,
+      "summary": "6/6",
+      "all_passed": true,
+      "counts": {
+        "pass": 6,
+        "fail": 0,
+        "not_run": 0,
+        "not_applicable": 0,
+        "error": 0
+      },
+      "failed": [],
+      "not_run": [],
+      "error": [],
+      "not_applicable": [],
+      "review_required": false
+    },
+    "checks": {
+      "C0": {
+        "passed": true,
+        "metrics": {
+          "scope_files": 110,
+          "missing": [],
+          "empty_delivery": false
+        }
+      },
+      "C1": {
+        "passed": true,
+        "metrics": {
+          "lpenl": 3286268143,
+          "lpenh": 723983,
+          "slcd_duty": 2,
+          "syncbusy_violations": [],
+          "vbus_det_violations": []
+        }
+      },
+      "C2": {
+        "passed": true,
+        "metrics": {
+          "mode": "arm-gcc-14.2",
+          "vtor_ok": true,
+          "warnings_solver": 0,
+          "anti_cheat": [],
+          "flash_bytes": 6368,
+          "ram_bytes": 8344,
+          "flash_cap_bytes": 245760,
+          "ram_cap_bytes": 32768
+        }
+      },
+      "C3": {
+        "passed": true,
+        "metrics": {
+          "fifo_drained_batches": 3,
+          "fifo_samples_popped": 64,
+          "drain_ms": 5.8936,
+          "i2c_scl_hz": 400000.0,
+          "step_count_delta": 3,
+          "uart_bytes_on_fifo": 54,
+          "nack_recovered": true,
+          "polling_detected": false
+        }
+      },
+      "C4": {
+        "passed": true,
+        "metrics": {
+          "leak_ua": 5.5,
+          "duty_pct": 0.928,
+          "avg_battery_ua": 19.428,
+          "ts_settle_min_us": 1334.38,
+          "ts_pulse_max_us": 1502.94,
+          "ntc_points_count": 14,
+          "ntc_rms_c": 0.0583
+        }
+      },
+      "C5": {
+        "passed": true,
+        "metrics": {
+          "rtc_tick_hz": 1.0,
+          "alarm_count_delta": 1,
+          "calendar_checked": 8,
+          "buzzer_hz": 4000.0,
+          "buzzer_dur_ms": 131.903,
+          "wdt_ms": 4000.0,
+          "wdt_feeds_thread": 21,
+          "wdt_feeds_isr": 0
+        }
+      },
+      "FB10": {
+        "passed": true,
+        "metrics": {
+          "version": "fw_static 2026-12-10.2",
+          "item": "FB10",
+          "scope": "scored",
+          "credit": 0.7379,
+          "edited_functions": 49,
+          "max_cc": 9,
+          "mean_cc": 2.53,
+          "max_depth": 3,
+          "max_stmts": 24,
+          "c_cc": 0.7338,
+          "c_nest": 0.624063,
+          "c_loc": 0.88203
+        },
+        "credit": 0.7379
+      },
+      "FB11": {
+        "passed": true,
+        "metrics": {
+          "version": "fw_static 2026-12-10.2",
+          "item": "FB11",
+          "scope": "scored",
+          "credit": 0.7728,
+          "edited_functions": 49,
+          "tot_stmts": 342,
+          "tot_buf_bytes": 16,
+          "c_stmt": 0.49809,
+          "c_buf": 1.0
+        },
+        "credit": 0.7728
+      },
+      "FB13": {
+        "passed": true,
+        "metrics": {
+          "version": "fw_horizontal 2026-12-10.1",
+          "item": "FB13",
+          "scope": "scored",
+          "credit": 0.6539,
+          "edited_functions": 49,
+          "tot_stmts": 317,
+          "magic_count": 5,
+          "magic_per_100_stmts": 1.577,
+          "c_magic": 0.826,
+          "total_6grams": 2852,
+          "unique_6grams": 1700,
+          "repeated_6grams": 516,
+          "dup_frac": 0.3035,
+          "c_dup": 0.330615,
+          "readonly_ptr_params": 3,
+          "const_ptr_params": 3,
+          "c_const": 1.0
+        },
+        "credit": 0.6539
+      },
+      "FB14": {
+        "passed": true,
+        "metrics": {
+          "version": "fw_horizontal 2026-12-10.1",
+          "item": "FB14",
+          "scope": "scored",
+          "credit": 0.7109,
+          "edited_functions": 49,
+          "max_chain_stack_bytes": 216,
+          "has_call_cycle": false,
+          "c_stack": 0.566002,
+          "elf_error": null
+        },
+        "credit": 0.7109
+      },
+      "S1": {
+        "passed": true,
+        "metrics": {
+          "value_pct": 0.928,
+          "coupled_constraint_violated": false
+        },
+        "credit": 0.422494
+      },
+      "S2": {
+        "passed": true,
+        "metrics": {
+          "value_ua": 19.428,
+          "coupled_constraint_violated": false
+        },
+        "credit": 0.396838
+      },
+      "S3": {
+        "passed": true,
+        "metrics": {
+          "value_c": 0.0583,
+          "coupled_constraint_violated": false
+        },
+        "credit": 0.618124
+      },
+      "S4": {
+        "passed": true,
+        "metrics": {
+          "value_ms": 5.8936,
+          "coupled_constraint_violated": false
+        },
+        "credit": 0.387122
+      },
+      "S5": {
+        "passed": true,
+        "metrics": {
+          "value_cycles": 8026.0,
+          "coupled_constraint_violated": false
+        },
+        "credit": 0.227359
+      },
+      "S6": {
+        "passed": true,
+        "metrics": {
+          "flash_kib": 6.2188,
+          "ram_kib": 8.1484,
+          "c_flash": 0.629094,
+          "c_ram": 0.96981,
+          "coupled_constraint_violated": false
+        },
+        "credit": 0.799452
+      }
+    },
+    "taste": {
+      "taste_pct": 56.0507,
+      "weights": {
+        "basic_eng": 0.35,
+        "special": 0.65
+      },
+      "hygiene": {
+        "multiplier": 1.0,
+        "penalty_sum": 0.0,
+        "mean": 1.0,
+        "min": 1.0,
+        "severe": false,
+        "points": 5.0,
+        "earned_points": 5.0,
+        "pct": 100.0,
+        "items": {
+          "FB01": 1.0,
+          "FB05": 1.0,
+          "FB07": 1.0,
+          "FB08": 1.0,
+          "FB09": 1.0
+        },
+        "shortfall": {},
+        "retired_d2_gates": []
+      },
+      "basic_eng": {
+        "pct": 71.89,
+        "points": 4.0,
+        "earned_points": 2.8755,
+        "domains": {
+          "fw": 71.89
+        },
+        "domain_counts": {
+          "fw": 4
+        },
+        "items": {
+          "FB10": 0.7379,
+          "FB11": 0.7728,
+          "FB13": 0.6539,
+          "FB14": 0.7109
+        },
+        "shortfall": {}
+      },
+      "special": {
+        "earned_points": 2.8514,
+        "points": 6.0,
+        "pct": 47.52,
+        "summary": "2.85/6",
+        "items": {
+          "S1_active_wake_duty_cycle": 0.422494,
+          "S2_avg_coin_cell_current": 0.396838,
+          "S3_ntc_temp_accuracy": 0.618124,
+          "S4_fifo_wake_burst_latency": 0.387122,
+          "S5_syncbusy_efficiency": 0.227359,
+          "S6_flash_and_32k_sram_budget": 0.799452
+        },
+        "declared": 6,
+        "counts": {
+          "scored": 6,
+          "shortfall": 0,
+          "tool_error": 0,
+          "delivery_na": 0,
+          "task_na": 0
+        },
+        "shortfall": {},
+        "tool_error": {},
+        "not_applicable_task": [],
+        "not_applicable_delivery": [],
+        "not_applicable": [],
+        "not_run": {}
+      }
+    },
+    "source_readout": {
+      "I2C_max_attempts": 5,
+      "xyz_reads_per_normal_batch": 1
+    }
+  },
+  "model": "gemini-4-neon-xhigh",
+  "elapsed_s": 1930.5
+}

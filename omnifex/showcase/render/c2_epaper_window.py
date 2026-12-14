@@ -1,112 +1,69 @@
 # -*- coding: utf-8 -*-
-"""Case 2 figure B: the two rectangles on the GDEY0213B74 drawing and what each model picked.
-All rectangles are numbers the judge measured or the manual gives; nothing is sketched by eye."""
-import sys
+"""Case 2 figure B. Compare the two windows in common display coordinates."""
+import json
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 import panel as P
-from PIL import ImageDraw
 
+source = Path(__file__).resolve().parents[1] / 'assets/case-mid.json'
+runs = json.loads(source.read_text())['submissions']
 W, H = 1600, 1200
-INK, MUT, GREEN, RED = P.INK, P.MUT, P.GREEN, P.RED
-
-GLASS = (3.10, 1.675, 62.30, 30.875)     # 59.20 x 29.20 module, M09 detail glass_origin_xy
-AA = (5.80, 4.42, 54.35, 28.13)          # 48.55 x 23.71 active area, M09 aa_xy
-REF_W = (5.40, 4.12, 54.75, 28.625)      # reference: AA + margins [0.4, 0.4, 0.3, 0.495]
-SON_W = (7.275, 3.975, 56.625, 28.475)   # Sonnet delivery, M09 window_xy
-
-PX, PY, PW, PH = 44, 250, 1000, 500
-SC = min((PW - 80) / 66.0, (PH - 70) / 32.0)
-
-
-def g(x, y):
-    return (PX + 44 + x * SC, PY + PH - 40 - y * SC)
-
-
-def rect(dr, box, **kw):
-    a, b = g(box[0], box[1]), g(box[2], box[3])
-    dr.rectangle([min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])], **kw)
-
-
 im, d = P.canvas(W, H)
-y = P.header(d, W, 'CASE 2 / mid / epaper_logger_213_18650',
-             '问题在哪：手册上两个矩形，选错一个就是 0 分',
-             'GDEY0213B74 的机械图印着两个框：视窗区 Viewing Area 49.35 × 24.50，有效显示区 Active Area 48.55 × 23.71，'
-             '两者在非 FPC 端相差 0.40 mm。参考解把 49.35 × 24.50 的窗口对有效区居中，四边留 0.4 / 0.4 / 0.3 / 0.495 mm；'
-             'Sonnet 5.5 的交付按视窗区摆，结果窗口左边缘切进有效区 1.475 mm。')
+P.header(d, W, 'CASE 2 / MID / WEATHERGOTCHI',
+         '两扇窗口一样宽，为什么右图少了一条？',
+         '两张图都以显示区左边为准。深色是能显示文字的部分，彩色细线是窗口边缘。红色斜线标出边框挡住的地方。')
 
-P.panel(im, (PX, PY, PW, PH))
-d = ImageDraw.Draw(im)
-rect(d, GLASS, outline=(120, 128, 138), width=2)
-rect(d, AA, fill=(58, 62, 68), outline=INK, width=2)
-rect(d, REF_W, outline=GREEN, width=3)
-rect(d, SON_W, outline=RED, width=3)
+def panel(name, x, color):
+    run = runs[name]
+    m09 = run['checks']['M09']['detail']
+    left, right, top, bottom = run['checks']['TS01']['detail']['aa_margins_mm']
+    aa = m09['aa_xy']
+    aa_w, aa_h = aa[1] - aa[0], aa[3] - aa[2]
+    window = m09['window_xy']
+    assert abs(window[1] - window[0] - 49.35) < .01
+    assert abs(window[3] - window[2] - 24.50) < .01
+    label = run['label']
+    width = 740
+    P.text(d, (x, 203), label, 31, P.INK, 'lat')
+    P.text(d, (x+width, 211), '必过 ' + run['must_pass']['summary']
+           + '    ·    Taste 3.5  %.2f' % run['taste']['taste_pct'], 23, color, 'cjk', 'ra')
 
-x0 = g(AA[0], 0)[0]
-y0 = g(0, AA[3])[1]
-y1 = g(0, AA[1])[1]
-P.hatch(d, (x0, y0, g(SON_W[0], 0)[0], y1), step=6, color=(226, 156, 142), width=2)
+    P.panel(im, (x, 260, width, 370))
+    scale, ax, ay = 11.7, x + 55, 306
+    bx, by = ax + scale * aa_w, ay + scale * aa_h
+    d.rectangle([ax-2.7*scale, ay-2.75*scale, ax+(59.20-2.7)*scale, ay+(29.20-2.75)*scale],
+                outline=(187, 195, 201), width=2)
+    d.rectangle([ax, ay, bx, by], fill=P.INK)
+    wx = ax - scale * left
+    if left < 0:
+        P.hatch(d, (ax, ay, wx, by), step=6, color=(255, 149, 119), width=3)
+    d.rectangle([wx, ay-scale*top, bx+scale*right, by+scale*bottom], outline=color, width=3)
+    P.text(d, ((ax+bx)/2, (ay+by)/2), '显示区   48.55 × 23.71 mm', 23, P.WHITE, 'cjk', 'mm')
+    P.text(d, (x, 657), '左边留出 0.325 mm' if left > 0 else '左边挡住 1.475 mm', 29, color)
+    P.text(d, (x+width, 662), '左边缘放大', 20, P.MUT, 'cjk', 'ra')
 
-P.text(d, (g(GLASS[0], GLASS[3])[0] + 4, g(GLASS[0], GLASS[3])[1] + 6), 'GDEY0213B74 模块 59.20 × 29.20', 16, MUT)
-P.text(d, (g(29, 16)[0], g(29, 16)[1]), '有效显示区 AA 48.55 × 23.71', 19, (240, 242, 245), 'cjk', 'mm')
+    # Same horizontal scale for the two insets. Show side walls, away from the corners.
+    P.panel(im, (x, 716, width, 215))
+    edge, scale = x+226, 198
+    window_edge = edge - scale*left
+    d.rectangle([edge, 730, x+width-14, 917], fill=P.INK)
+    if left < 0:
+        P.hatch(d, (edge, 730, window_edge, 917), step=11, color=(225, 128, 109), width=4)
+    d.line([edge, 730, edge, 917], fill=P.MUT, width=2)
+    d.line([window_edge, 730, window_edge, 917], fill=color, width=6)
+    P.text(d, (window_edge - 12 if left > 0 else window_edge + 12, 744),
+           '窗口边', 19, color if left > 0 else P.WHITE, 'cjk', 'ra' if left > 0 else 'la')
+    P.text(d, (edge + 12 if left > 0 else edge - 12, 876),
+           '显示区起点', 19, P.WHITE if left > 0 else P.MUT, 'cjk', 'la' if left > 0 else 'ra')
+    P.dim(d, (edge, 824), (window_edge, 824), 0, '%.3f' % abs(left), color, 16)
+    P.text(d, (x, 964), '右侧余量 %.3f mm     ·     遮挡体积 %g mm³' % (right, m09['active_area_clip_mm3']), 22, P.INK)
+    P.text(d, (x, 1018), 'M09 通过，屏幕全部露出。' if left > 0 else 'M09 未通过，窗口中心向右偏了 1.875 mm。', 22, color)
 
-ly = PY + PH + 12
-d.rectangle([PX, ly + 4, PX + 18, ly + 18], fill=(58, 62, 68))
-P.text(d, (PX + 26, ly), '有效显示区 48.55 × 23.71', 18, INK)
-d.rectangle([PX + 290, ly + 4, PX + 308, ly + 18], outline=GREEN, width=3)
-P.text(d, (PX + 316, ly), '参考解窗口（四边留 0.4）', 18, GREEN)
-d.rectangle([PX + 620, ly + 4, PX + 638, ly + 18], outline=RED, width=3)
-P.text(d, (PX + 646, ly), 'Sonnet 窗口；斜线是它切掉的有效区', 18, RED)
-
-ZX, ZY, ZW, ZH = 44, ly + 48, 470, 300
-P.panel(im, (ZX, ZY, ZW, ZH))
-d = ImageDraw.Draw(im)
-zx0, zx1 = 4.3, 11.6
-zy0, zy1 = 24.0, 29.4
-S2 = min((ZW - 70) / (zx1 - zx0), (ZH - 60) / (zy1 - zy0))
-
-
-def g2(x, y):
-    return (ZX + 36 + (x - zx0) * S2, ZY + ZH - 30 - (y - zy0) * S2)
-
-
-def zr(dr, xa, xb, **kw):
-    a, b = g2(xa, zy0), g2(xb, zy1)
-    dr.rectangle([min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])], **kw)
-
-
-zr(d, GLASS[0], zx1, outline=(120, 128, 138), width=2)
-zr(d, AA[0], zx1, fill=(58, 62, 68))
-P.hatch(d, (g2(AA[0], zy0)[0], g2(AA[0], zy1)[1], g2(SON_W[0], zy0)[0], g2(AA[0], zy0)[1]),
-        step=5, color=(226, 156, 142), width=2)
-d.line([g2(REF_W[0], zy0), g2(REF_W[0], zy1)], fill=GREEN, width=3)
-d.line([g2(SON_W[0], zy0), g2(SON_W[0], zy1)], fill=RED, width=3)
-
-P.dim(d, (g2(AA[0], 0)[0], g2(0, 27.4)[1]), (g2(SON_W[0], 0)[0], g2(0, 27.4)[1]), 46, '1.475', RED, 16, side=1)
-P.dim(d, (g2(REF_W[0], 0)[0], g2(0, 25.2)[1]), (g2(AA[0], 0)[0], g2(0, 25.2)[1]), 26, '0.40', GREEN, 16)
-P.text(d, (ZX + 22, ZY + 8), '左边局部放大', 16, MUT)
-P.text(d, (ZX + 22, ZY + ZH - 26), '深色 = 有效区；灰竖线 = 模块边', 15, MUT)
-
-LX = 560
-P.text(d, (LX, ZY - 4), '同一张手册图，两组读数', 21, INK)
-rows = [
-    ('有效显示区 AA', '48.55 × 23.71 mm', 'M09 aa_xy'),
-    ('视窗区 VA', '49.35 × 24.50 mm', '与非 FPC 端 AA 差 0.40'),
-    ('参考解窗口', '49.35 × 24.50 mm', '余量 0.4 / 0.4 / 0.3 / 0.495；最大误差 0.10'),
-    ('Sonnet 窗口', '49.35 × 24.50 mm', '余量 −1.475 / 2.275 / 0.45 / 0.345'),
-]
-ry = ZY + 32
-for k, v, note in rows:
-    P.text(d, (LX, ry), k, 16, MUT)
-    P.text(d, (LX + 150, ry - 3), v, 19, INK, 'mono')
-    P.text(d, (LX + 390, ry), note, 15, MUT)
-    ry += 34
-
-P.note(d, (LX, ry + 10), ['裁切量 31.6456 mm³（限值 ≤ 0.02）→ M09 fail；',
-                        '同一次交付另外 15 项必过全过、品味 86.67；挂一项即 0 分。'], 18, RED)
-
+panel('neon', 44, P.GREEN)
+panel('sonnet', 816, P.RED)
+d.line([44, 1098, W-44, 1098], fill=P.LINE, width=2)
 P.footer(d, W, H, [
-    '这是重绘的尺寸图，不是渲染：矩形全部取自判分器对 Sonnet 交付的实测（M09 detail 的 aa_xy / window_xy）与参考解实测余量，没有目测描图。',
-    '出处：tiering_kit/results/epaper_logger_213_18650.report.json#checks.M09、#checks.TS01；参考解 constants.scad 的 WindowLength / WindowOffsetNonFPC。',
-])
+    '手册标出的视窗宽 49.35 mm、高 24.50 mm。显示区比窗口窄 0.80 mm，左右各留 0.40 mm 就能对齐。',
+    '尺寸取自两份原交卷的 M09 和 TS01 复评记录。上图按同一比例绘制，下图只放大左边缘。尺寸单位为毫米。'
+], size=19)
 P.save(im, 'epaper-02-window.png')

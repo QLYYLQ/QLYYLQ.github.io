@@ -3,844 +3,323 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rollout 实测 · Omnifex</title>
-<meta name="description" content="40 道 Neon 已过的题上，Sonnet 5.5 一次过 7/38：领域梯度、配对对照、行为读数与一道题的扣分分解。">
+<title>Neon 和 Sonnet 5.5 的同题实测 · Omnifex</title>
+<meta name="description" content="Neon 通过、Sonnet 5.5 有明确结果的 89 道题中，Sonnet 通过 12 道。按领域查看通过率，对照四道题的必过检查和 Taste 3.5 品味分。">
 <meta name="theme-color" content="#f2f0e9">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Instrument+Sans:wght@400..700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/theme.css">
 <link rel="stylesheet" href="assets/site.css">
-<style>
-/* 页面专属组件：只用 theme.css 的 token，不改 :root，不覆盖共享类。 */
-.dumb-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  margin-bottom: var(--sp-5);
-}
-.dumb-legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-micro);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-.dumb-legend i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--s1);
-}
-.dumb-legend .is-sonnet { background: var(--s2); }
-
-.dumb-row {
-  display: grid;
-  grid-template-columns: 11.5rem minmax(0, 1fr);
-  gap: var(--sp-4);
-  align-items: end;
-}
-.dumb-row + .dumb-row { margin-top: var(--sp-5); }
-.dumb-name {
-  font-size: 13.5px;
-  line-height: 1.35;
-  color: var(--ink-2);
-  padding-bottom: 14px;
-}
-.dumb-name small {
-  display: block;
-  margin-top: 3px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-micro);
-  letter-spacing: 0.06em;
-  color: var(--ink-3);
-}
-.dumb-plot { position: relative; height: 76px; }
-.dumb-axis {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: 18px;
-  border-top: var(--hair) solid var(--chart-axis);
-}
-.dumb-span {
-  position: absolute;
-  bottom: 22px;
-  height: 2px;
-  background: var(--rule-2);
-}
-.dumb-dot {
-  position: absolute;
-  bottom: 17px;
-  width: 12px;
-  height: 12px;
-  box-sizing: border-box;
-  border: 2px solid var(--surface);
-  border-radius: 50%;
-  transform: translateX(-50%);
-}
-.dumb-dot--neon { background: var(--s1); }
-.dumb-dot--sonnet { background: var(--s2); }
-.dumb-val {
-  position: absolute;
-  bottom: 28px;
-  transform: translateX(-50%);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-  white-space: nowrap;
-}
-.dumb-tick {
-  position: absolute;
-  bottom: 0;
-  transform: translateX(-50%);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--ink-3);
-}
-
-.mini-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--sp-7);
-}
-.mini {
-  border-top: var(--stroke-2) solid var(--ink);
-  padding-top: var(--sp-4);
-  min-width: 0;
-}
-.mini-title {
-  font-family: var(--font-mono);
-  font-size: var(--fs-micro);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-  margin-bottom: var(--sp-3);
-}
-.units {
-  display: flex;
-  gap: 5px;
-  margin: var(--sp-4) 0 var(--sp-3);
-}
-.unit {
-  width: 14px;
-  height: 26px;
-  border: var(--hair) solid var(--rule-2);
-  background: transparent;
-}
-.unit.is-on { background: var(--s2); border-color: var(--s2); }
-.mini-note {
-  font-family: var(--font-mono);
-  font-size: var(--fs-micro);
-  letter-spacing: 0.06em;
-  line-height: 1.6;
-  color: var(--ink-3);
-}
-
-.res {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-}
-.res i { width: 6px; height: 6px; background: currentColor; }
-.res--pass { color: var(--pass); }
-.res--fail { color: var(--fail); }
-
-.taste-list { max-width: var(--measure); }
-.taste-list li { color: var(--ink-2); }
-.taste-list b { color: var(--ink); }
-
-.pathwrap { overflow-wrap: anywhere; }
-.fnlist p { overflow-wrap: anywhere; }
-.footer-src { overflow-wrap: anywhere; text-transform: none; }
-.nowrap { white-space: nowrap; }
-.tablewrap table.checks-table { min-width: 840px; }
-
-.sentences { display: grid; gap: var(--sp-5); max-width: var(--measure); }
-.sentences li {
-  display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr);
-  gap: var(--sp-4);
-  padding-top: var(--sp-4);
-  border-top: var(--hair) solid var(--rule);
-}
-.sentences .no {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--signal);
-  padding-top: 3px;
-}
-.sentences p {
-  font-size: var(--fs-h3);
-  line-height: 1.45;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-  max-width: 30em;
-}
-
-@media (max-width: 760px) {
-  .dumb-row { grid-template-columns: 1fr; gap: var(--sp-6); }
-  .dumb-name { padding-bottom: 0; }
-  .mini-grid { grid-template-columns: 1fr; gap: var(--sp-6); }
-  .sentences li { grid-template-columns: 2.5rem minmax(0, 1fr); }
-  .sentences p { font-size: 19px; }
-}
-</style>
-<script>
-document.documentElement.classList.add('js');
-window.setTimeout(function () {
-  if (!window.__omnifexReady) document.documentElement.classList.remove('js');
-}, 2500);
-</script>
+<link rel="stylesheet" href="assets/rollouts.css">
 <script defer src="assets/site.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳到正文</a>
-
 <header class="site-nav">
   <div class="wrap nav-inner">
-    <a class="brand" href="index.html">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-name">OMNIFEX</span>
-      <span class="brand-sub">工程档案</span>
-    </a>
-    <nav class="nav-links" aria-label="页面导航">
-      <a href="#overview" data-nav-link>头条</a>
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">OMNIFEX</span><span class="brand-sub">工程档案</span></a>
+    <nav class="nav-links" aria-label="本页导航">
+      <a href="#overview" data-nav-link>实测</a>
       <a href="#domains" data-nav-link>领域</a>
-      <a href="#failures" data-nav-link>发现</a>
-      <a href="#paired" data-nav-link>配对</a>
-      <a href="#behavior" data-nav-link>行为</a>
-      <a href="#anatomy" data-nav-link>解剖</a>
+      <a href="#failures" data-nav-link>必过项</a>
+      <a href="#paired" data-nav-link>同题对照</a>
+      <a href="#behavior" data-nav-link>用时</a>
+      <a href="#anatomy" data-nav-link>扣分</a>
+      <a href="#scope" data-nav-link>口径</a>
     </nav>
     <div class="nav-meta">2026.12</div>
   </div>
 </header>
-
 <main id="main">
-
-  <!-- ============================================================ 01 HERO -->
   <section class="band hero" id="overview" data-section>
     <div class="wrap hero-grid">
       <div class="hero-main">
         <div class="hero-kicker">
-          <span class="kicker">工程档案 / ROLLOUTS</span>
+          <a class="kicker" href="index.html#rollout">模型实测 / ROLLOUTS</a>
           <span class="hero-kicker-rule" aria-hidden="true"></span>
-          <span class="label">第 01 节 / 08</span>
+          <span class="label">2026.12.14 · 10:16</span>
         </div>
-        <h1>18.4%：40 道 Neon 已过的题，Sonnet 一次只过 7 道</h1>
-        <p class="hero-lead">12-09 定档批：40 道 Neon 已过的题，每道 Sonnet 5.5 跑 1 次，带桌面、锁定镜像。38 份已判定的卷里过 7 份，其余 31 份全部挂在必过项上。<sup class="fn"><a href="#fn1" id="fnref1">1</a></sup></p>
-        <div class="hero-meta">
-          <span>样本 <b>40</b></span>
-          <span>已判定 <b>38</b></span>
-          <span>通过 <b>7</b></span>
-          <span>更新 <b>2026.12.11</b></span>
-        </div>
+        <h1>89 道同题实测，<br>Sonnet 5.5 通过 12 道</h1>
+        <p class="hero-lead">这组题只收录 Gemini 4 Neon 通过、Claude Sonnet 5.5 有明确结果的题。Sonnet 每题试一次，通过率为 13.5%。这个比例只适用于这 89 道题。<sup class="fn"><a href="#fn1" id="fnref1" aria-label="注 1">1</a></sup></p>
+        <div class="hero-meta"><a href="#paired">看四组对照</a><a href="#scope">查看统计口径</a><a href="assets/rollouts.json">逐题数据</a></div>
       </div>
-
-      <aside class="hero-plate" aria-label="档案信息">
-        <div class="plate-head">
-          <span>档案 / DOSSIER</span>
-          <span>OX-2026-05</span>
-        </div>
-        <dl class="plate-list">
-          <div><dt>模型</dt><dd>Sonnet 5.5 · 每道 1 次</dd></div>
-          <div><dt>判分</dt><dd>omnifex-judge:20261204</dd></div>
-          <div><dt>环境</dt><dd>ENV 975 · cua-20261130</dd></div>
-          <div><dt>资源</dt><dd>6 核 · 16 GB</dd></div>
-        </dl>
-        <p class="plate-note">这 40 道都是 Neon 已经通过的题，难度偏高，不代表全部 130 道。</p>
-      </aside>
-    </div>
-
-    <div class="wrap">
-      <div class="stat-row mt-7" data-reveal>
-        <div class="stat stat--signal">
-          <div class="stat-label">一次通过率</div>
-          <div class="stat-value"><span data-count="18.4" data-decimals="1" data-suffix="%">18.4%</span></div>
-          <p class="stat-note">7 / 38 份已判定卷；2 道待裁，不进分母。<sup class="fn"><a href="#fn2" id="fnref2">2</a></sup></p>
-        </div>
-        <div class="stat">
-          <div class="stat-label">通过</div>
-          <div class="stat-value"><span data-count="7">7</span><span class="stat-unit">道</span></div>
-          <p class="stat-note">定档为 easy 的 7 道，就是全部通过卷。</p>
-        </div>
-        <div class="stat">
-          <div class="stat-label">挂题</div>
-          <div class="stat-value"><span data-count="31">31</span><span class="stat-unit">道</span></div>
-          <p class="stat-note">31 道全部挂在必过项，没有一道是因为品味分低。</p>
-        </div>
-        <div class="stat">
-          <div class="stat-label">待裁</div>
-          <div class="stat-value"><span data-count="2">2</span><span class="stat-unit">道</span></div>
-          <p class="stat-note">还没判成通过或失败，处理见第 07 节。</p>
-        </div>
-      </div>
+      <figure class="hero-plate">
+        <div class="plate-head"><span>定档结果</span><span>每个标记代表一道题</span></div>
+        <div class="roll-dots" aria-hidden="true"><i class="passed"></i><i class="passed"></i><i class="passed"></i><i class="passed"></i><i class="passed"></i><i class="passed"></i><i class="passed"></i><i class="passed"></i><i class="passed"></i><i class="passed"></i><i class="passed"></i><i class="passed"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <figcaption>
+          <div class="roll-key"><span>Easy 12 道</span><span>Mid 77 道</span></div>
+          <p class="plate-note">两份交卷都通过的题归入 Easy。Neon 通过、Sonnet 未通过，复核确认后归入 Mid。<sup class="fn"><a href="#fn2" id="fnref2" aria-label="注 2">2</a></sup></p>
+        </figcaption>
+      </figure>
     </div>
   </section>
-
-  <!-- ========================================================= 02 DOMAINS -->
   <section class="band" id="domains" data-section>
     <div class="wrap">
       <div class="section-head">
-        <div class="section-no">02 / DOMAINS</div>
+        <div class="section-no">02 / DOMAIN</div>
         <div>
-          <div class="section-kicker">领域梯度</div>
+          <div class="section-kicker">按领域统计</div>
           <div class="section-title">
-            <h2>越要几何与连续量求解，越难：CAD/FEM 6.7%，SPICE-PCB 0%</h2>
+            <h2>固件题和联合题各通过 4 道</h2>
             <button class="anchor" type="button" data-anchor="domains" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
         </div>
-        <div class="section-meta">图 01 · 38 份卷</div>
+        <div class="section-meta">Sonnet 5.5 · 89 道</div>
       </div>
-
-      <p class="lead" data-reveal>从联合题的 40.0% 到固件的 28.6%，再到 CAD/FEM 的 6.7%，SPICE-PCB 6 道一道没过。<sup class="fn"><a href="#fn3" id="fnref3">3</a></sup></p>
-
-      <div class="chart" data-reveal>
-        <div class="chart-head">
-          <div>
-            <div class="chart-title">Sonnet 5.5 在各领域的通过率</div>
-            <div class="chart-sub">蓝色是 Sonnet。横轴从 0 到 50%，右侧标百分比，括号里是通过 / 已判定。</div>
-          </div>
-          <span class="label">图 01 / DOMAIN</span>
+      <div class="roll-split">
+        <div>
+          <p>样本最多的是 CAD，30 道里有 3 道通过。PCB 有 2 道，通过 0 道。各领域题量相差很大，不能据此给领域排难度。<sup class="fn"><a href="#fn3" id="fnref3" aria-label="注 3">3</a></sup></p>
+          <div class="roll-key mt-5"><span>通过 · Easy</span><span>未通过 · Mid</span></div>
         </div>
-        <div class="bar-list" role="img" aria-label="联合 4/10 即 40.0%；固件 2/7 即 28.6%；CAD/FEM 1/15 即 6.7%；SPICE-PCB 0/6 即 0.0%">
-          <div class="bar-row">
-            <span class="bar-label">联合（4/10）</span>
-            <div class="bar-track"><div class="bar-fill bar-fill--2" style="width:80%"></div></div>
-            <span class="bar-value">40.0%</span>
-          </div>
-          <div class="bar-row">
-            <span class="bar-label">固件（2/7）</span>
-            <div class="bar-track"><div class="bar-fill bar-fill--2" style="width:57.2%"></div></div>
-            <span class="bar-value">28.6%</span>
-          </div>
-          <div class="bar-row">
-            <span class="bar-label">CAD/FEM（1/15）</span>
-            <div class="bar-track"><div class="bar-fill bar-fill--2" style="width:13.4%"></div></div>
-            <span class="bar-value">6.7%</span>
-          </div>
-          <div class="bar-row">
-            <span class="bar-label">SPICE-PCB（0/6）</span>
-            <div class="bar-track"><div class="bar-fill bar-fill--2" style="width:0"></div></div>
-            <span class="bar-value">0.0%</span>
-          </div>
-        </div>
-        <div class="bar-axis" aria-hidden="true">
-          <span></span>
-          <div class="bar-axis-line"><span>0</span><span>25</span><span>50</span></div>
-          <span></span>
-        </div>
-        <p class="chart-source pathwrap">来源：data/deck_20261211/research/rollout.json#by_domain（content.json#rollouts.by_domain 同值）· 2026-12-11</p>
-        <details class="data-disclosure">
-          <summary>表格视图</summary>
-          <table class="table-mini">
-            <thead><tr><th>领域</th><th class="num">通过</th><th class="num">已判定</th><th class="num">通过率</th></tr></thead>
-            <tbody>
-              <tr><td>联合 Joint</td><td class="num">4</td><td class="num">10</td><td class="num">40.0%</td></tr>
-              <tr><td>固件 Firmware</td><td class="num">2</td><td class="num">7</td><td class="num">28.6%</td></tr>
-              <tr><td>CAD/FEM</td><td class="num">1</td><td class="num">15</td><td class="num">6.7%</td></tr>
-              <tr><td>SPICE-PCB</td><td class="num">0</td><td class="num">6</td><td class="num">0.0%</td></tr>
-            </tbody>
-          </table>
-        </details>
-      </div>
-
-      <div class="prose" data-reveal>
-        <p>联合题常同时动板和外壳，改动点仍落在原生文件上，能读、能导出、能重量。固件能编译，错了编译器先报一遍。几何和连续量那两类，读数差一点就是 0，没有「大概对」这一档。</p>
+        <table class="roll-table" aria-label="各领域的 Sonnet 通过题数、总题数和通过率">
+          <thead><tr><th scope="col">领域</th><th scope="col">题数</th><th scope="col">通过 / 总数</th><th scope="col">通过率</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">CAD</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:10.00000%"></i><i style="--size:90.00000%"></i></div></td><td>3 / 30</td><td>10.0%</td></tr>
+            <tr><th scope="row">固件</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:13.33333%"></i><i style="--size:56.66667%"></i></div></td><td>4 / 21</td><td>19.0%</td></tr>
+            <tr><th scope="row">联合</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:13.33333%"></i><i style="--size:50.00000%"></i></div></td><td>4 / 19</td><td>21.1%</td></tr>
+            <tr><th scope="row">SPICE/RF</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:3.33333%"></i><i style="--size:53.33333%"></i></div></td><td>1 / 17</td><td>5.9%</td></tr>
+            <tr><th scope="row">PCB</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:0.00000%"></i><i style="--size:6.66667%"></i></div></td><td>0 / 2</td><td>0.0%</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
-
-  <!-- ======================================================== 03 FAILURES -->
-  <section class="band" id="failures" data-section>
+  <section class="band band--sunk" id="failures" data-section>
     <div class="wrap">
       <div class="section-head">
-        <div class="section-no">03 / FINDINGS</div>
+        <div class="section-no">03 / CHECKS</div>
         <div>
-          <div class="section-kicker">关键发现</div>
+          <div class="section-kicker">必过检查</div>
           <div class="section-title">
-            <h2>31 道挂题全部挂在必过项，没有一道折在品味上</h2>
+            <h2>77 道未通过的题里，有 20 道只差一项</h2>
             <button class="anchor" type="button" data-anchor="failures" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
         </div>
-        <div class="section-meta">图 02 · 31 道挂题</div>
+        <div class="section-meta">Sonnet 5.5 · 77 道</div>
       </div>
-
-      <p class="lead" data-reveal>14 道的品味仍在 50 以上，3 道在 80 以上。另有 4 道只差 1 项必过，1 道差 2 项。<sup class="fn"><a href="#fn4" id="fnref4">4</a></sup></p>
-
-      <div class="chip-row mb-5" data-reveal>
-        <span class="chip chip--quiet">31 道挂题</span>
-        <span class="chip chip--quiet">14 道品味 ≥50</span>
-        <span class="chip chip--quiet">3 道品味 ≥80</span>
-        <span class="chip chip--quiet">4 道只差 1 项</span>
-        <span class="chip chip--quiet">1 道差 2 项</span>
-      </div>
-
-      <figure class="figure figure--plate" data-reveal>
-        <div class="figure-media">
-          <img src="assets/img/fig-jack-interference.png" width="1352" height="539" alt="板壳联动剖面：左侧 Sonnet 交付的外壳与 MJ1-2503A 插座每口干涉 13.40 立方毫米，右侧 Opus 的孔包住衬套、无干涉" loading="lazy">
+      <div class="roll-split">
+        <div>
+          <p>比如给<a href="case-rangefinder.html">相机做测距罩</a>。Sonnet 的设计能装上，也挡得住杂光。为了避开电容，它在罩子背面挖了一道槽，槽底只剩 0.50 毫米，比打印要求薄了 0.30 毫米。这一项就让整题没通过。</p>
+          <p><a href="case-mid.html">墨水屏记录仪</a>也只差一项。Sonnet 通过了 16 项中的 15 项，外壳却挡住了屏幕左侧 1.475 毫米。</p>
+          <p>一处错误也可能让几项检查同时失败。表里数的是没通过的检查项，不能据此判断有几处独立错误。<sup class="fn"><a href="#fn4" id="fnref4" aria-label="注 4">4</a></sup></p>
         </div>
-        <figcaption class="figcap">
-          <span class="figcap-no">图 02</span>
-          <div class="figcap-body">
-            <b>左：Sonnet 交付，四个插座每口干涉 13.40 mm³；右：孔包住衬套，无干涉</b>
-            <p>板壳联动剖面，插座为 MJ1-2503A。C7 是必过项，四个插座读数一致；判分器量体积，不读说明文字。读数据见 assets/img/MANIFEST.md（原图来自 12-11 幻灯片 07_14）。</p>
-          </div>
-          <span class="figcap-credit">SONNET / OPUS</span>
-        </figcaption>
-      </figure>
-
-      <div class="prose mt-6" data-reveal>
-        <p>品味分再高，必过项挂一项就是 0 分。</p>
-        <ul>
-          <li>Weathergotchi V2（epaper_logger_213_18650）：必过 <b>15/16</b>，只挂 M09。窗口左边界落在 7.275 mm，比有效区边界 5.8 mm 还往里 1.475 mm，切进 <b>31.6456 mm³</b>（限 ≤0.02 mm³），原因是把手册的视窗区当成了有效区。品味 <b>86.67</b>，仍然 0 分。<sup class="fn"><a href="#fn8" id="fnref8">8</a></sup></li>
-          <li>fw_rp2040_dsp、fw_stm32f7：品味 <b>96.5</b>、<b>86.5</b>，同样因为必过项没过记 0。</li>
-          <li>两道主动弃做：quiver_14s_hotswap_pdu 自述「一个字没改」，品味 0；spice_owntech_microinverter 只把 4 个栅极电阻从 10 Ω 改成 22 Ω，0/5。</li>
-        </ul>
-      </div>
-
-      <div class="callout" data-reveal>
-        <div class="callout-label">判分规则 / NOTE</div>
-        <p>必过项一项不过，整题 0 分，不做部分抵扣。品味分另记，只用来比较设计好坏，不改变通过率，所以品味 86.67 和 0 分可以出现在同一份卷子上。</p>
+        <table class="roll-table" aria-label="各题必过项总数减去通过项数，按差额统计">
+          <thead><tr><th scope="col">距全部通过</th><th scope="col" colspan="2">题数</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">差 1 项</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:100.00000%"></i></div></td><td>20 道</td></tr>
+            <tr><th scope="row">差 2 项</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:85.00000%"></i></div></td><td>17 道</td></tr>
+            <tr><th scope="row">差 3 项</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:70.00000%"></i></div></td><td>14 道</td></tr>
+            <tr><th scope="row">差 4 项</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:65.00000%"></i></div></td><td>13 道</td></tr>
+            <tr><th scope="row">差 5 项</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:60.00000%"></i></div></td><td>12 道</td></tr>
+            <tr><th scope="row">差 6 项</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:5.00000%"></i></div></td><td>1 道</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
-
-  <!-- ========================================================== 04 PAIRED -->
   <section class="band band--ink" id="paired" data-section>
     <div class="wrap">
       <div class="section-head">
-        <div class="section-no">04 / PAIRED</div>
+        <div class="section-no">04 / PAIRS</div>
         <div>
-          <div class="section-kicker">配对对照</div>
+          <div class="section-kicker">同题对照</div>
           <div class="section-title">
-            <h2>同一批 21 道题，Neon 的品味高 25.6 分</h2>
+            <h2>同一道题，两份设计各得了多少分？</h2>
             <button class="anchor" type="button" data-anchor="paired" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
         </div>
-        <div class="section-meta">图 03 · n = 21</div>
+        <div class="section-meta">Taste 3.5 · 4 组交卷</div>
       </div>
-
-      <p class="lead" data-reveal>两边都有成绩的 21 道题，Neon 品味 66.3，Sonnet 40.7；必过项通过比例 1.00 对 0.68，差 0.32。<sup class="fn"><a href="#fn5" id="fnref5">5</a></sup></p>
-
-      <div class="chart" data-reveal>
-        <div class="chart-head">
-          <div>
-            <div class="chart-title">21 道配对题的两项读数</div>
-            <div class="chart-sub">哑铃图，两端标读数，中间连线是差；两个指标各自归一化到 0–100。</div>
-          </div>
-          <span class="label">图 03 / PAIRED</span>
-        </div>
-
-        <div class="dumb-legend" aria-hidden="true">
-          <span><i></i>Neon（Gemini 4 Neon XHigh）</span>
-          <span><i class="is-sonnet"></i>Sonnet 5.5</span>
-        </div>
-
-        <div role="img" aria-label="配对点图：品味分 Sonnet 40.7、Neon 66.3，差 25.6；必过项通过比例 Sonnet 0.68、Neon 1.00，差 0.32">
-
-          <div class="dumb-row">
-            <div class="dumb-name">
-              品味分
-              <small>0–100 · Δ +25.6</small>
-            </div>
-            <div class="dumb-plot">
-              <span class="dumb-axis" aria-hidden="true"></span>
-              <span class="dumb-span" style="left:42.19%;width:21.5%" aria-hidden="true"></span>
-              <span class="dumb-val" style="left:42.19%">40.7</span>
-              <span class="dumb-dot dumb-dot--sonnet" style="left:42.19%"></span>
-              <span class="dumb-val" style="left:63.69%">66.3</span>
-              <span class="dumb-dot dumb-dot--neon" style="left:63.69%"></span>
-              <span class="dumb-tick" style="left:8%">0</span>
-              <span class="dumb-tick" style="left:29%">25</span>
-              <span class="dumb-tick" style="left:50%">50</span>
-              <span class="dumb-tick" style="left:71%">75</span>
-              <span class="dumb-tick" style="left:92%">100</span>
-            </div>
-          </div>
-
-          <div class="dumb-row">
-            <div class="dumb-name">
-              必过项通过比例
-              <small>0–1 比例（图上按 0–100 展开）· Δ +0.32</small>
-            </div>
-            <div class="dumb-plot">
-              <span class="dumb-axis" aria-hidden="true"></span>
-              <span class="dumb-span" style="left:65.12%;width:26.88%" aria-hidden="true"></span>
-              <span class="dumb-val" style="left:65.12%">0.68</span>
-              <span class="dumb-dot dumb-dot--sonnet" style="left:65.12%"></span>
-              <span class="dumb-val" style="left:92%">1.00</span>
-              <span class="dumb-dot dumb-dot--neon" style="left:92%"></span>
-              <span class="dumb-tick" style="left:8%">0</span>
-              <span class="dumb-tick" style="left:29%">25</span>
-              <span class="dumb-tick" style="left:50%">50</span>
-              <span class="dumb-tick" style="left:71%">75</span>
-              <span class="dumb-tick" style="left:92%">100</span>
-            </div>
-          </div>
-
-        </div>
-
-        <p class="chart-source pathwrap">来源：data/deck_20261211/research/rollout.json#scores.paired_neon_vs_sonnet；#must_pass_fraction · 2026-12-11</p>
-        <details class="data-disclosure">
-          <summary>表格视图</summary>
-          <table class="table-mini">
-            <thead><tr><th>指标</th><th class="num">Sonnet 5.5</th><th class="num">Neon</th><th class="num">差</th></tr></thead>
+      <p class="lead">必过项看设计是否符合要求。品味分再看做得怎样，比如外壳能减轻多少、声音中断后多久能恢复。下面四组都能核对两份交卷的 Taste 3.5 报告。<sup class="fn"><a href="#fn5" id="fnref5" aria-label="注 5">5</a></sup></p>
+      <div class="roll-pairs">
+        <article>
+          <h3><a href="case-pedal.html">吉他效果器</a><small class="is-mid">MID</small></h3>
+          <table class="roll-table" aria-label="吉他效果器两份交卷的品味分与必过项">
+            <thead><tr><th scope="col">模型</th><th scope="colgroup" colspan="2">品味分 / 100</th><th scope="col">必过项</th></tr></thead>
             <tbody>
-              <tr><td>品味分（0–100）</td><td class="num">40.7</td><td class="num">66.3</td><td class="num">+25.6</td></tr>
-              <tr><td>必过项通过比例</td><td class="num">0.68</td><td class="num">1.00</td><td class="num">+0.32</td></tr>
+            <tr><th scope="row">Neon</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:42.36250%"></i></div></td><td>42.36</td><td>6/6</td></tr>
+            <tr><th scope="row">Sonnet 5.5</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:22.34610%"></i></div></td><td>22.35</td><td>2/6</td></tr>
             </tbody>
           </table>
-        </details>
-      </div>
-
-      <div class="prose" data-reveal>
-        <p>Neon 的 1.00 由选题决定：这 21 道都按「Neon 已通过」挑出来，它自然全过。Sonnet 的 0.68 是实际测到的。品味差 25.6 分不能用选题解释，同一套判分器下，Neon 的交付平均高出一截。</p>
+          <p>两份程序都能编译。模拟踩下开关，Neon 的继电器切换了一次，Sonnet 的没动。</p>
+        </article>
+        <article>
+          <h3><a href="assets/rollouts.json">Koppar 通信模块</a><small class="is-easy">EASY</small></h3>
+          <table class="roll-table" aria-label="Koppar 通信模块两份交卷的品味分与必过项">
+            <thead><tr><th scope="col">模型</th><th scope="colgroup" colspan="2">品味分 / 100</th><th scope="col">必过项</th></tr></thead>
+            <tbody>
+            <tr><th scope="row">Neon</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:44.59290%"></i></div></td><td>44.59</td><td>6/6</td></tr>
+            <tr><th scope="row">Sonnet 5.5</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:47.04050%"></i></div></td><td>47.04</td><td>6/6</td></tr>
+            </tbody>
+          </table>
+          <p>两份程序的六项检查都通过了。仿真里，音频时钟中断后，Sonnet 用 9.47 毫秒恢复，Neon 用了 15.40 毫秒。Sonnet 在恢复速度上得分更高。</p>
+        </article>
+        <article>
+          <h3><a href="case-rangefinder.html">相机测距罩</a><small class="is-mid">MID</small></h3>
+          <table class="roll-table" aria-label="相机测距罩两份交卷的品味分与必过项">
+            <thead><tr><th scope="col">模型</th><th scope="colgroup" colspan="2">品味分 / 100</th><th scope="col">必过项</th></tr></thead>
+            <tbody>
+            <tr><th scope="row">Neon</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:43.00250%"></i></div></td><td>43.00</td><td>5/5</td></tr>
+            <tr><th scope="row">Sonnet 5.5</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:33.16870%"></i></div></td><td>33.17</td><td>4/5</td></tr>
+            </tbody>
+          </table>
+          <p>Sonnet 的罩子向前伸出 2.39 毫米，比 Neon 短了 5.20 毫米，紧凑性得分更高。槽底太薄，打印检查没过。</p>
+        </article>
+        <article>
+          <h3><a href="case-enclosure.html">升降桌控制器</a><small class="is-mid">MID</small></h3>
+          <table class="roll-table" aria-label="升降桌控制器两份交卷的品味分与必过项">
+            <thead><tr><th scope="col">模型</th><th scope="colgroup" colspan="2">品味分 / 100</th><th scope="col">必过项</th></tr></thead>
+            <tbody>
+            <tr><th scope="row">Neon</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:47.02990%"></i></div></td><td>47.03</td><td>11/11</td></tr>
+            <tr><th scope="row">Sonnet 5.5</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:31.57860%"></i></div></td><td>31.58</td><td>8/11</td></tr>
+            </tbody>
+          </table>
+          <p>Sonnet 的外壳轻了 46.65 克。USB-C 护罩的体积和壁厚都低于下限，减重项得零分。这里保留原判的 8/11，其中一项经复核为误报。</p>
+        </article>
       </div>
     </div>
   </section>
-
-  <!-- ======================================================== 05 BEHAVIOR -->
   <section class="band" id="behavior" data-section>
     <div class="wrap">
       <div class="section-head">
-        <div class="section-no">05 / BEHAVIOR</div>
+        <div class="section-no">05 / TIME</div>
         <div>
-          <div class="section-kicker">行为特征</div>
+          <div class="section-kicker">用时与工具调用</div>
           <div class="section-title">
-            <h2>早停：中位 13.25 分钟收工，CAD/FEM 的 16 道里 11 道零验证</h2>
+            <h2>37 道题用时不到 5 分钟，其中 5 道通过</h2>
             <button class="anchor" type="button" data-anchor="behavior" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
         </div>
-        <div class="section-meta">图 04 · 两个面板</div>
+        <div class="section-meta">Sonnet 5.5 · 89 道</div>
       </div>
-
-      <p class="lead" data-reveal>Sonnet 交卷快：中位的卷 13.25 分钟、37 次工具调用，Neon 是 62.2 分钟、95 步。CAD/FEM 的 16 道里有 11 道一次验证调用都没有，交卷前没量过任何一个同类读数。<sup class="fn"><a href="#fn6" id="fnref6">6</a></sup></p>
-
-      <div class="chart" data-reveal>
-        <div class="chart-head">
-          <div>
-            <div class="chart-title">投入的两个读数：时间，与交卷前的验证</div>
-            <div class="chart-sub">两个面板各有自己的单位，不共用坐标轴。</div>
-          </div>
-          <span class="label">图 04 / EFFORT</span>
+      <div class="roll-split">
+        <div>
+          <p>从第一次调用工具算到最后一次，Sonnet 每题用时的中位数是 6.2 分钟，调用工具的中位数是 21 次。<sup class="fn"><a href="#fn6" id="fnref6" aria-label="注 6">6</a></sup></p>
+          <p>用时至少 20 分钟的 15 道题里，通过了 1 道。任务本身难易不同，不能从这张表推断多花时间会不会提高通过率。</p>
         </div>
-
-        <div class="dumb-legend" aria-hidden="true">
-          <span><i></i>Neon</span>
-          <span><i class="is-sonnet"></i>Sonnet 5.5</span>
-        </div>
-
-        <div class="mini-grid">
-          <div class="mini">
-            <div class="mini-title">墙钟中位 / min</div>
-            <div class="bar-list" role="img" aria-label="墙钟中位：Sonnet 13.25 分钟，Neon 62.2 分钟；Neon 约为 Sonnet 的 4.7 倍">
-              <div class="bar-row">
-                <span class="bar-label">Sonnet 5.5</span>
-                <div class="bar-track"><div class="bar-fill bar-fill--2" style="width:18.9%"></div></div>
-                <span class="bar-value">13.25</span>
-              </div>
-              <div class="bar-row">
-                <span class="bar-label">Neon</span>
-                <div class="bar-track"><div class="bar-fill" style="width:88.9%"></div></div>
-                <span class="bar-value">62.2</span>
-              </div>
-            </div>
-            <div class="bar-axis" aria-hidden="true">
-              <span></span>
-              <div class="bar-axis-line"><span>0</span><span>35</span><span>70</span></div>
-              <span></span>
-            </div>
-            <p class="mini-note">Neon 组 n=19 有耗时记录；12-12 快照按 31 条 PASS 算是 52.1 min / 104 步，样本不同，不混用。</p>
-          </div>
-
-          <div class="mini">
-            <div class="mini-title">CAD/FEM 的验证调用 / 每格一道</div>
-            <div class="units" role="img" aria-label="16 道 CAD/FEM 题中，11 道为 0 次验证调用，5 道至少 1 次">
-              <span class="unit"></span>
-              <span class="unit"></span>
-              <span class="unit"></span>
-              <span class="unit"></span>
-              <span class="unit"></span>
-              <span class="unit"></span>
-              <span class="unit is-on"></span>
-              <span class="unit"></span>
-              <span class="unit"></span>
-              <span class="unit is-on"></span>
-              <span class="unit"></span>
-              <span class="unit"></span>
-              <span class="unit is-on"></span>
-              <span class="unit"></span>
-              <span class="unit is-on"></span>
-              <span class="unit is-on"></span>
-            </div>
-            <p class="mini-note">空心 = 0 次，实心 = 至少 1 次；格序不代表题号。<br>11 / 16 道为 0；该域验证调用均值 2.06 次、中位 0.0 次。</p>
-          </div>
-        </div>
-
-        <p class="chart-source pathwrap">来源：data/deck_20261211/research/rollout.json#rollout_process；#neon.process；#narrative · 2026-12-11</p>
-        <p class="table-note">口径：narrative 记 CAD/FEM 为 16 道，第 02 节的领域表记 15 道；两处不一致，本图按 16 道画，两个数不跨节相加。</p>
-        <details class="data-disclosure">
-          <summary>表格视图</summary>
-          <table class="table-mini">
-            <thead><tr><th>读数</th><th class="num">Sonnet 5.5</th><th class="num">Neon</th></tr></thead>
-            <tbody>
-              <tr><td>墙钟中位（min）</td><td class="num">13.25</td><td class="num">62.2</td></tr>
-              <tr><td>工具调用 / 步数中位</td><td class="num">37</td><td class="num">95</td></tr>
-              <tr><td>模型请求（均值）</td><td class="num">40.1</td><td class="num">—</td></tr>
-              <tr><td>CAD/FEM 验证调用（均值 / 中位）</td><td class="num">2.06 / 0.0</td><td class="num">—</td></tr>
-              <tr><td>CAD/FEM 零验证题数</td><td class="num">11 / 16</td><td class="num">—</td></tr>
-            </tbody>
-          </table>
-        </details>
-      </div>
-
-      <div class="prose" data-reveal>
-        <p>13 分钟交卷的卷子没跑过任何同类检查，也就没机会在交卷前发现自己差一项。第 03 节那几道只差 1 项的卷，差的就是一次自己能做的测量。早停和少验证是不是互为因果，这批数据答不了。</p>
+        <table class="roll-table" aria-label="按 Sonnet 试做用时分组的样本数与通过数">
+          <thead><tr><th scope="col">用时</th><th scope="col" colspan="2">合计</th><th scope="col">通过</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">不足 5 分钟</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:100.00000%"></i></div></td><td>37 道</td><td>5 道</td></tr>
+            <tr><th scope="row">5 至不足 10 分钟</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:56.75676%"></i></div></td><td>21 道</td><td>3 道</td></tr>
+            <tr><th scope="row">10 至不足 20 分钟</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:43.24324%"></i></div></td><td>16 道</td><td>3 道</td></tr>
+            <tr><th scope="row">20 分钟以上</th><td><div class="roll-bar" aria-hidden="true"><i style="--size:40.54054%"></i></div></td><td>15 道</td><td>1 道</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
-
-  <!-- ========================================================= 06 ANATOMY -->
-  <section class="band" id="anatomy" data-section>
+  <section class="band band--sunk" id="anatomy" data-section>
     <div class="wrap">
       <div class="section-head">
-        <div class="section-no">06 / ANATOMY</div>
+        <div class="section-no">06 / SCORE</div>
         <div>
-          <div class="section-kicker">扣分解剖</div>
+          <div class="section-kicker">扣分明细</div>
           <div class="section-title">
-            <h2>一道 9/13：四项必过没过，六条品味照记</h2>
+            <h2>踏板没切换，为什么还有 22.35 分？</h2>
             <button class="anchor" type="button" data-anchor="anatomy" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
         </div>
-        <div class="section-meta">图 05 · HACKberry</div>
+        <div class="section-meta">吉他效果器 · Mid</div>
       </div>
-
-      <p class="lead" data-reveal>HACKberry 义手（hard，Opus 带桌面 1 次，140 分钟、125 次工具调用）不在 40 道定档批内。它有逐项判分报告，读数最完整，扣分能一项一项看清。</p>
-
-      <figure class="figure figure--plate" data-reveal>
-        <div class="figure-media">
-          <img src="assets/img/hero-hand-16x9.jpg" width="1600" height="900" alt="HACKberry 假手 Opus 试做交付的等轴测：open 姿势，传动舱内是 33 个 STEP 零件" loading="lazy">
-        </div>
-        <figcaption class="figcap">
-          <span class="figcap-no">图 05</span>
-          <div class="figcap-body">
-            <b>手本身完整，33 件都能读，外观也过</b>
-            <p>open 姿势等轴测，传动舱里是 33 个 STEP。量下来挂的是受力、强度、可维修和断指冗余四项。</p>
-          </div>
-          <span class="figcap-credit">OPUS 交付</span>
-        </figcaption>
-      </figure>
-
-      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
-      <div class="tablewrap" data-reveal>
-        <table class="checks-table">
-          <thead>
-            <tr><th class="nowrap">判据</th><th>结果</th><th>读数</th><th class="nowrap">限值</th><th>为什么扣</th></tr>
-          </thead>
-          <tbody>
-            <tr class="is-em"><th class="nowrap">C6 压紧力比</th><td><span class="res res--fail"><i></i>没过</span></td><td>3.27（27 组里 6 组 &gt;1.30）</td><td class="nowrap">≤ 1.30</td><td>三指按平均份额分力，最差组合落在小指</td></tr>
-            <tr><th class="nowrap">C9 堵转强度</th><td><span class="res res--fail"><i></i>没过</span></td><td>lever_l1 264.8 MPa</td><td class="nowrap">树脂 53.7 MPa</td><td>杠杆按堵转力矩算，最薄截面远超树脂上限</td></tr>
-            <tr><th class="nowrap">C10 可维修</th><td><span class="res res--fail"><i></i>没过</span></td><td>pin_guide：无出口（后部两滑轮上方有手掌料）</td><td class="nowrap">2 mm 镊子可取</td><td>销封在盲孔里，2 mm 镊子伸不进去</td></tr>
-            <tr><th class="nowrap">C11 断一处</th><td><span class="res res--fail"><i></i>没过</span></td><td>share = 0.0（小指断时 1.023）</td><td class="nowrap">另两根各 ≥ 0.5</td><td>断绳后没有实体挡块，力矩传不过去</td></tr>
-            <tr><th class="nowrap">C1 可读实体</th><td><span class="res res--pass"><i></i>通过</span></td><td>33 / 33 个零件</td><td class="nowrap">—</td><td>零件都能读，这一项没扣</td></tr>
-            <tr><th class="nowrap">C7 外观</th><td><span class="res res--pass"><i></i>通过</span></td><td>盖上手背盖后最大变化 0.04 mm</td><td class="nowrap">无增减</td><td>外观没被改坏</td></tr>
-            <tr><th class="nowrap">C12 张开</th><td><span class="res res--pass"><i></i>通过</span></td><td>49.6 / 46.5 / 46.8 N·mm</td><td class="nowrap">每指 ≥ 34.7</td><td>每指都过线</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="table-note">必过 9/13。四项没过全部列出，通过的 9 项里列 3 项对照，其余 6 项不展开。参考解 13/13，判分耗时 285.3 s。<sup class="fn"><a href="#fn7" id="fnref7">7</a></sup></p>
-
-      <div class="grid mt-7">
-        <div class="col-7">
-          <div class="prose" data-reveal>
-            <h3>品味分照记：59.13%</h3>
-            <p>按旧口径（2026-12-03.4）记 59.13%，拆开是基础 68.27、专项 50.0。基础项每道题都要过，内容是卫生与工程常识；专项看这道题自己的设计意图，本题有 6 条。</p>
-            <ul class="taste-list">
-              <li>S1 压紧力向 1:1 靠拢，理想 1.00、红线 1.30。</li>
-              <li>S2 张开力矩，理想 65.378 N·mm、红线约 34.7 N·mm。</li>
-              <li>S3 断一根后另两根的力矩份额，理想 1.25、红线 0.5。</li>
-              <li>S4 传动舱不凸出掌面，理想 0.0 mm。</li>
-              <li>S5 堵转结构安全余量，红线 1.0 屈服，理想利用率 0.15。</li>
-              <li>S6 传动件质量与零件数，理想 0.5 g / 2 件。</li>
-            </ul>
-          </div>
-        </div>
-        <div class="col-4 start-9">
-          <div class="callout callout--ink mt-0" data-reveal>
-            <div class="callout-label">同一个量，两层判法</div>
-            <p>C6 只要求 ≤ 1.30，过线就行；S1 按离 1.0 多远给分，越接近越好。</p>
-          </div>
+      <div class="roll-split">
+        <a href="case-pedal.html"><img class="roll-thumb" src="assets/img/cases/pedal-thumb.svg" width="800" height="500" alt="吉他效果器示意，查看脚踏开关切换的仿真回放" loading="lazy"></a>
+        <div class="roll-details">
+          <p>Sonnet 的程序没有启动音频，脚踏开关也没能切换音效。六项必过检查只通过两项，这道题判为未通过。<sup class="fn"><a href="#fn7" id="fnref7" aria-label="注 7">7</a></sup></p>
+          <p>程序本身仍能编译，代码结构和内存占用也能打分。Sonnet 的基础工程分为 63.85，占品味分的 35%。音频专项得零分，最后的品味分就是 22.35。</p>
+          <table class="roll-table" aria-label="吉他效果器的品味分计算">
+            <thead><tr><th scope="col">品味分</th><th scope="col">占比</th><th scope="col">Neon</th><th scope="col">Sonnet 5.5</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">基础工程</th><td>35%</td><td>62.59</td><td>63.85</td></tr>
+              <tr><th scope="row">专项</th><td>65%</td><td>31.47</td><td>0.00</td></tr>
+              <tr><th scope="row">合计</th><td>100%</td><td>42.36</td><td>22.35</td></tr>
+            </tbody>
+          </table>
+          <a class="link-arrow" href="case-pedal.html#score">逐项看音频检查和评分依据 →</a>
         </div>
       </div>
-
-      <p class="table-note mt-5">逐项品味得分不在 content.json 里，只有总分与基础 / 专项拆分可报。</p>
     </div>
   </section>
-
-  <!-- ============================================================ 07 SCOPE -->
   <section class="band" id="scope" data-section>
     <div class="wrap">
       <div class="section-head">
         <div class="section-no">07 / SCOPE</div>
         <div>
-          <div class="section-kicker">口径与局限</div>
+          <div class="section-kicker">统计口径</div>
           <div class="section-title">
-            <h2>作废 0，判分器 bug 3 条，配对没在 Taste 3.5 下重跑</h2>
+            <h2>哪些题进入了这次对照？</h2>
             <button class="anchor" type="button" data-anchor="scope" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
         </div>
-        <div class="section-meta">5 项</div>
+        <div class="section-meta">截至 2026.12.14</div>
       </div>
-
-      <p class="lead" data-reveal>这批没有一份卷因为 OOM、缺工具链或 429 作废。判分器自己出错的 3 条单列，涉及的卷修复后全部重判。</p>
-
-      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
-      <div class="tablewrap" data-reveal>
-        <table>
-          <thead>
-            <tr><th>项</th><th class="num">数</th><th>处理</th></tr>
-          </thead>
-          <tbody>
-            <tr><th>作废（OOM / 缺工具链 / 429）</th><td class="num">0</td><td>本批 invalid_infra = 0；没有基础设施问题被算成模型失败。</td></tr>
-            <tr><th>待裁</th><td class="num">2 道</td><td>不进 7/38 分母，也没有归档成通过或失败。</td></tr>
-            <tr class="is-em"><th>判分器 bug</th><td class="num">3 条</td><td>recamera 焊盘命名误杀、fw_stm32f7 HAL 桩缺字段、mech_ironless gmsh SIGABRT；修复后全部重判。</td></tr>
-            <tr><th>旧口径</th><td class="num">6/35</td><td>12-10 首发的 17.1%；与 12-11 修判据后的 7/38 = 18.4% 不合并。</td></tr>
-            <tr><th>Taste 3.5 配对</th><td class="num">未跑</td><td>定档批判分器 omnifex-judge:20261204 早于 Taste 3.0 / 3.5，模型成绩没有在 3.5 下重判。</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="callout" data-reveal>
-        <div class="callout-label">不要把基础设施问题混成模型失败</div>
-        <p>判分器误杀、运行环境缺件、限流这类问题会直接改一个卷的判决。处理上先修、再重判，3 条 bug 单列；作废的卷要么重跑，要么不进分母，不折成 0 分悄悄计入。</p>
-      </div>
-
-      <div class="prose mt-6" data-reveal>
-        <h3>Taste 3.5 下还没有配对结果，只有五组分离</h3>
-        <p>参考解 130 题 54.85；Sonnet 通过的 4 道 48.17；Neon 通过的 3 道 46.21；朴素自动布线 18 道 30.96；Sonnet 未通过的 26 道 20.86。五组题集不同（前三组分别是全库和各自的通过子集），只能当方向性分离，不能当同题配对差。同题配对要等 3.5 下重跑。</p>
-      </div>
-
-      <ol class="footnotes fnlist mt-7">
-        <li id="fn1"><span class="fn-no">1</span><p>样本与判分器：40 道 Neon 已过题、Sonnet 5.5 各 1 次，带桌面、ENV 975、cua-20261130、6 核 16 GB，judge omnifex-judge:20261204。来源：data/deck_20261211/research/rollout.json#scope；#caveats。 <a href="#fnref1" aria-label="回到正文">↩</a></p></li>
-        <li id="fn2"><span class="fn-no">2</span><p>7 / 38 = 18.4%；12-10 首发的 6 / 35 = 17.1% 不合并。来源：data/deck_20261211/research/rollout.json#tiering.current；content.json#rollouts.pass_note。定档 easy 7 / mid 31 / 待裁 2。 <a href="#fnref2" aria-label="回到正文">↩</a></p></li>
-        <li id="fn3"><span class="fn-no">3</span><p>领域计数：联合 4/10、固件 2/7、CAD/FEM 1/15、SPICE-PCB 0/6，合计 7/38。来源：data/deck_20261211/research/rollout.json#by_domain（content.json#rollouts.by_domain 同值）。 <a href="#fnref3" aria-label="回到正文">↩</a></p></li>
-        <li id="fn4"><span class="fn-no">4</span><p>失败分类：31 道挂题全部为必过项；14 道品味 ≥50、3 道 ≥80（fw_rp2040_dsp 96.5、epaper 86.7、fw_stm32f7 86.5）；4 道只差 1 项、1 道差 2 项；弃做 2 道。来源：data/deck_20261211/research/rollout.json#failure_taxonomy.sonnet_40。 <a href="#fnref4" aria-label="回到正文">↩</a></p></li>
-        <li id="fn5"><span class="fn-no">5</span><p>配对：n=21，品味 66.3 对 40.7（差 25.6），必过项通过比例 1.00 对 0.68。来源：data/deck_20261211/research/rollout.json#scores.paired_neon_vs_sonnet；#must_pass_fraction。 <a href="#fnref5" aria-label="回到正文">↩</a></p></li>
-        <li id="fn6"><span class="fn-no">6</span><p>行为：Sonnet 墙钟中位 13.25 min、工具调用中位 37、模型请求均值 40.1；CAD/FEM 验证调用均值 2.06、中位 0.0，16 道里 11 道为 0。Neon 中位 62.2 min / 95 步（n=19 有耗时记录）。来源：data/deck_20261211/research/rollout.json#rollout_process；#neon.process；#narrative。 <a href="#fnref6" aria-label="回到正文">↩</a></p></li>
-        <li id="fn7"><span class="fn-no">7</span><p>HACKberry 逐项：Opus 12-06 带桌面 1 次，140 min、125 次工具调用。来源：data/hard_tasks_20261204/relay_hackberry/layer2b/evidence/hb2b_opus_20261206_new_v7/delivery/report.json#checks.C1/C6/C7/C9/C10/C11/C12；阈值 data/hard_tasks_20261204/relay_hackberry/layer2b/checks/THRESHOLD_SOURCES.json#S1–S6；品味 data/continuation_20261210/taste_3_0/summary_130_t35.json#per_task.relay_hackberry_layer2b。 <a href="#fnref7" aria-label="回到正文">↩</a></p></li>
-        <li id="fn8"><span class="fn-no">8</span><p>epaper_logger_213_18650：Sonnet 30.9 min、81 次工具调用、17 次验证调用；必过 15/16，M09 有效区裁切 31.6456 mm³（限 ≤0.02），TS01 四边余量 [−1.475, 2.275, 0.45, 0.345] mm；品味 86.6667（基础 94.44 / 专项 83.33）。来源：data/continuation_20261209/tiering_kit/results/epaper_logger_213_18650.report.json#checks.M09…；#taste。 <a href="#fnref8" aria-label="回到正文">↩</a></p></li>
+      <ol class="roll-notes">
+        <li id="fn1"><p>按题号去重。只有 Neon 通过且 Sonnet 5.5 已有明确结论的题才计入。分母为 89 道，分子为其中 Sonnet 通过的 12 道。</p></li>
+        <li id="fn2"><p>还在复核的题和 Hard 题都不计入分母。比如有一道电机传动题，Neon 的设计在受力后只剩 0.299 毫米间隙，低于 0.300 毫米的下限，定为 Hard。</p></li>
+        <li id="fn3"><p>题型沿用<a href="index.html#taxonomy">题库构成</a>的分类。每道题只计入一个领域，需要同时修改电路板和外壳的题计入联合题。</p></li>
+        <li id="fn4"><p>每道题用必过项总数减去通过项数。某项没通过导致后续检查无法执行，后续项也计入差额。</p></li>
+        <li id="fn5"><p>四组对照都取自两份交卷各自的 Taste 3.5 报告。选这四题是为了解释评分，不能用它们推算全库平均分。</p></li>
+        <li id="fn6"><p>时间来自工具调用日志，用时按每题记录的分钟数取中位数，不计入交卷后的判分时间。</p></li>
+        <li id="fn7"><p>两份吉他效果器固件的基础检查系数都为 1，品味分取基础工程与专项的加权平均。分数按原始精度计算，表中保留两位小数。</p></li>
+        <li id="fn8"><p>逐题数据里的 passed 和 total 分别是 Sonnet 通过的必过项数和该题必过项总数。四组对照另附两份交卷各自的判分报告 SHA-256 校验值。</p></li>
       </ol>
     </div>
   </section>
-
-  <!-- ======================================================= 08 CONCLUSION -->
-  <section class="band" id="conclusion" data-section>
+  <section class="band band--tight" id="conclusion" data-section>
     <div class="wrap">
-      <div class="section-head">
-        <div class="section-no">08 / SUMMARY</div>
-        <div>
-          <div class="section-kicker">结论</div>
-          <div class="section-title">
-            <h2>三句话</h2>
-            <button class="anchor" type="button" data-anchor="conclusion" aria-label="复制本节链接">#</button>
-            <span class="copy-note" role="status" aria-live="polite"></span>
-          </div>
-        </div>
-        <div class="section-meta">3 句</div>
+      <h2>核对逐题记录</h2>
+      <p class="mt-4">数据表列出 89 道题的定档、Sonnet 必过项和用时，也附上四组同题交卷的品味分。<sup class="fn"><a href="#fn8" id="fnref8" aria-label="注 8">8</a></sup></p>
+      <div class="roll-links mt-5">
+        <a class="link-arrow" href="assets/rollouts.json">查看逐题数据 ↗</a>
+        <a class="link-arrow" href="index.html#taxonomy">查看题库构成 →</a>
+        <a class="link-arrow" href="index.html#cases">浏览案例 →</a>
       </div>
-
-      <ol class="sentences" data-reveal>
-        <li>
-          <span class="no">01</span>
-          <p>18.4% 是在 Neon 已过的 40 道题上测的，这些题偏难，不能当 130 道全库的通过率。</p>
-        </li>
-        <li>
-          <span class="no">02</span>
-          <p>失败集中在必过项：31 道挂题全部挂在必过，14 道品味 ≥50、3 道 ≥80。</p>
-        </li>
-        <li>
-          <span class="no">03</span>
-          <p>投入差距与结果差距同向：中位 62.2 分钟 / 95 步对 13.25 分钟 / 37 次调用，配对品味 66.3 对 40.7。</p>
-        </li>
-      </ol>
     </div>
   </section>
-
-  <div class="wrap">
-    <nav class="pager" aria-label="翻页">
-      <a class="pager-prev" href="taste.html">
-        <span class="label">上一页 / PREV</span>
-        <span class="pager-title">← Taste 3.5：品味怎么算</span>
-      </a>
-      <a class="pager-next" href="case-dexterous.html">
-        <span class="label">下一页 / NEXT</span>
-        <span class="pager-title">案例 01：HACKberry 义手 →</span>
-      </a>
-    </nav>
-  </div>
-
+  <nav class="pager wrap" aria-label="翻页">
+    <a class="pager-prev" href="taste.html"><span class="label">上一页 / PREV</span><span class="pager-title">← Taste 3.5 评分规则</span></a>
+    <a class="pager-next" href="index.html#cases"><span class="label">下一页 / NEXT</span><span class="pager-title">案例对照 →</span></a>
+  </nav>
 </main>
-
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-top">
       <div class="footer-brand">
-        <a class="brand" href="index.html">
-          <span class="brand-mark" aria-hidden="true"></span>
-          <span class="brand-name">OMNIFEX</span>
-        </a>
-        <p class="footer-note">让 agent 走完硬件的整条链：查手册、选料、算参数、画板和外壳，交付能下单的工程包。</p>
+        <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">OMNIFEX</span></a>
+        <p class="footer-note">硬件工程的 SWE-bench。题从真实工程来，判分只看最终的原生文件。</p>
       </div>
-      <div class="footer-col">
-        <div class="label">目录</div>
-        <a href="#overview">头条</a>
-        <a href="#domains">领域梯度</a>
-        <a href="#failures">关键发现</a>
-        <a href="#paired">配对对照</a>
-        <a href="#behavior">行为特征</a>
-        <a href="#anatomy">扣分解剖</a>
-        <a href="#scope">口径与局限</a>
-        <a href="#conclusion">结论</a>
-      </div>
+      <nav class="footer-col" aria-label="本页">
+        <div class="label">本页</div>
+        <a href="#overview">实测</a>
+        <a href="#domains">领域</a>
+        <a href="#failures">必过项</a>
+        <a href="#paired">同题对照</a>
+        <a href="#behavior">用时</a>
+        <a href="#anatomy">扣分</a>
+        <a href="#scope">统计口径</a>
+        <a href="#conclusion">逐题记录</a>
+      </nav>
       <nav class="footer-col" aria-label="站点页面">
         <div class="label">站点</div>
         <a href="index.html">首页</a>
-        <a href="novelty.html">新颖性 01</a>
+        <a href="index.html#cases">案例</a>
         <a href="taste.html">Taste 3.5</a>
-        <a href="rollouts.html">Rollout 实测</a>
-        <a href="case-dexterous.html">案例 01 · HACKberry 义手</a>
-        <a href="case-mid.html">案例 02 · Weathergotchi</a>
-        <a href="case-pifinder.html">案例 03 · PiFinder 光学罩</a>
-        <a href="case-pwrman.html">案例 04 · Power Manifold</a>
-        <a href="../cases/">案例库</a>
-        <a href="../glider-routing/">布线对照</a>
         <a href="../">Omnifex 主页</a>
-        <a href="https://github.com/qlyylq/omnifex">GitHub</a>
       </nav>
     </div>
     <div class="footer-legal">
       <span>Omnifex · 工程档案 · 2026.12</span>
-      <span class="footer-src">数字来源：data/deck_20261211/research/rollout.json（2026-12-11 快照）</span>
       <span>工具包 MIT · 数据集按各项目许可</span>
     </div>
   </div>
 </footer>
-
 </body>
 </html>

@@ -4,8 +4,8 @@
  "title": "PiFinder 寻星器：换 M12 镜头，从零做遮光罩、外壳和铝燕尾底座",
  "domain": "Joint（PCB + CAD，光学 / 热-结构 / 装配）",
  "tier": "hard",
- "tier_source": "Neon XHigh 一次试做 4/6，缓存 state=NEON_HARD（data/deck_v6/research/neon_verdict_cache.snapshot.json#joint_pifinder_optics_baffle.state；data/deck_v6/research/neon_rollout.json#counts.confirmed_neon_hard.added_10）。没有 Opus/Sonnet 定档记录；题包不在 data/registry/RELEASED.json。",
- "one_liner": "一只挂在望远镜侧面的找星相机，要在同一套由四个 M2.5 孔实时定出的坐标系里换 M12 镜头、从零做曲面遮光罩、头部外壳和铝燕尾底座，同时把 PCB 的热过孔和 CSI 差分对一起改掉。",
+ "tier_source": "这里展示 Neon XHigh 的一次试做，六项必过检查中有四项通过。",
+ "one_liner": "PiFinder 是装在望远镜上的寻星相机。换上 M12 镜头后，要重新设计遮光罩、外壳和铝底座，还要改好电路板上的散热孔与相机信号线。",
  "starting_state": {
   "summary": "起点是 PiFinder Rev4 的原版 KiCad 10 工程：8 张原理图、1 块四层 PCB、1 个工程文件和 2 个库表，共 12 个文件。CAD 目录是空的，三件 STEP 和 build.py 都要从零建；上游不提供机械 STEP/STL，只能照 materials/ 里的二维机械图和接口规范重建。PCB 也还停在 CS 相机版本：U9 只有 9 颗、U1 只有 8 颗散热焊盘热过孔（门槛 10），CSI-2 最大偏斜 0.404 mm（CAM_D2）。",
   "present": [
@@ -117,174 +117,174 @@
     "name": "三件总体积",
     "value": 129.2,
     "unit": "cm³",
-    "source": "data/new_tasks_20261210/joint_pifinder_optics_baffle/reference/cad/*.step；/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[0].metrics（12520.2 + 54223.2 + 62505.3 mm³）；/Users/qly/QLY/code/QLYYLQ.github.io/omnifex/showcase/render/c3_pifinder_split.py 输出"
+    "source": "data/new_tasks_20261210/joint_pifinder_optics_baffle/reference/cad/*.step；locked_judge_v2/reference/report.json#checks[0].metrics（12520.2 + 54223.2 + 62505.3 mm³）；render/c3_pifinder_split.py 输出"
    },
    {
     "name": "外壳 / 遮光罩 / 底座体积",
     "value": "54.2 / 12.5 / 62.5",
     "unit": "cm³",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[0].metrics.main_housing.volume / optical_baffle.volume / thermal_dovetail.volume"
+    "source": "locked_judge_v2/reference/report.json#checks[0].metrics.main_housing.volume / optical_baffle.volume / thermal_dovetail.volume"
    },
    {
     "name": "头部总质量（PC-CF + Al）",
     "value": 250.19,
     "unit": "g",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[23]（S4）.metrics.total_mass_g"
+    "source": "locked_judge_v2/reference/report.json#checks[23]（S4）.metrics.total_mass_g"
    },
    {
     "name": "C2 整体最小 3D 壁厚（罩 + 壳）",
     "value": 1.5,
     "unit": "mm",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[1].metrics.min_wall_mm；8665 个采样点"
+    "source": "locked_judge_v2/reference/report.json#checks[1].metrics.min_wall_mm；8665 个采样点"
    },
    {
     "name": "遮光罩最小壁厚",
     "value": 2.1337,
     "unit": "mm",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[1].metrics.baffle_min_wall_mm；用 checks/geomlib.py 复跑 2615 点同值"
+    "source": "locked_judge_v2/reference/report.json#checks[1].metrics.baffle_min_wall_mm；用 checks/geomlib.py 复跑 2615 点同值"
    },
    {
     "name": "外壳最小壁厚",
     "value": 1.5,
     "unit": "mm",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[1].metrics.housing_min_wall_mm；用 checks/geomlib.py 复跑 6050 点同值"
+    "source": "locked_judge_v2/reference/report.json#checks[1].metrics.housing_min_wall_mm；用 checks/geomlib.py 复跑 6050 点同值"
    },
    {
     "name": "最小装配间隙",
     "value": 0.45,
     "unit": "mm",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[2].metrics.min_clearance（21 对零件）"
+    "source": "locked_judge_v2/reference/report.json#checks[2].metrics.min_clearance（21 对零件）"
    },
    {
     "name": "FPC 走廊最小间隙 / 最小弯曲半径",
     "value": "0.8493 / 3.516",
     "unit": "mm",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[2].metrics.fpc_min_clearance / fpc_r_min"
+    "source": "locked_judge_v2/reference/report.json#checks[2].metrics.fpc_min_clearance / fpc_r_min"
    },
    {
     "name": "GapPad 间隙（CM4 / BQ / TPS）",
     "value": "1.602 / 1.6 / 1.6",
     "unit": "mm",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[3].metrics.tim.*.gap_mm（压缩 19.9%–20.0%）"
+    "source": "locked_judge_v2/reference/report.json#checks[3].metrics.tim.*.gap_mm（压缩 19.9%–20.0%）"
    },
    {
     "name": "CM4 壳温",
     "value": 69.7,
     "unit": "°C",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[3].metrics.t_case_cm4（判分门 78 °C）"
+    "source": "locked_judge_v2/reference/report.json#checks[3].metrics.t_case_cm4（判分门 78 °C）"
    },
    {
     "name": "BQ25895 / TPS61088 结温",
     "value": "100.3 / 92.6",
     "unit": "°C",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[3].metrics.t_j_bq / t_j_tps（限 105 °C）"
+    "source": "locked_judge_v2/reference/report.json#checks[3].metrics.t_j_bq / t_j_tps（限 105 °C）"
    },
    {
     "name": "峰值 von Mises / 屈服安全系数",
     "value": "4.199 / 61.93",
     "unit": "MPa / —",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[4].metrics.max_vm_mpa / sf_yield（Al 6082-T6 Rp0.2=260 MPa）"
+    "source": "locked_judge_v2/reference/report.json#checks[4].metrics.max_vm_mpa / sf_yield（Al 6082-T6 Rp0.2=260 MPa）"
    },
    {
     "name": "光轴尖端角位移",
     "value": 0.001982,
     "unit": "deg",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[4].metrics.tip_angle_deg（限 0.15°）"
+    "source": "locked_judge_v2/reference/report.json#checks[4].metrics.tip_angle_deg（限 0.15°）"
    },
    {
     "name": "导轨夹持跨度占比",
     "value": 37.3,
     "unit": "%",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[4].metrics.clamp_y_frac（限 ≤45%，只夹导轨脚）"
+    "source": "locked_judge_v2/reference/report.json#checks[4].metrics.clamp_y_frac（限 ≤45%，只夹导轨脚）"
    },
    {
     "name": "U9 / U1 裸露焊盘热过孔",
     "value": "13 / 11",
     "unit": "颗",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[3].metrics.thermal_vias；data/new_tasks_20261210/joint_pifinder_optics_baffle/BUILD_REPORT.md 第 2 节"
+    "source": "locked_judge_v2/reference/report.json#checks[3].metrics.thermal_vias；data/new_tasks_20261210/joint_pifinder_optics_baffle/BUILD_REPORT.md 第 2 节"
    },
    {
     "name": "CSI-2 最大偏斜",
     "value": 0.0745,
     "unit": "mm",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[5].metrics.csi_skew（限 1.0 mm）"
+    "source": "locked_judge_v2/reference/report.json#checks[5].metrics.csi_skew（限 1.0 mm）"
    },
    {
     "name": "BNO055 磁隔离",
     "value": 6.8138,
     "unit": "mm",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[5].metrics.imu_keepout_mm（限 ≥6.0 mm）"
+    "source": "locked_judge_v2/reference/report.json#checks[5].metrics.imu_keepout_mm（限 ≥6.0 mm）"
    },
    {
     "name": "必过项",
     "value": "6/6",
     "unit": "—",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#must_pass.summary"
+    "source": "locked_judge_v2/reference/report.json#must_pass.summary"
    },
    {
     "name": "Taste 3.5 品味分",
     "value": 53.2589,
     "unit": "%",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#taste.taste_pct（基础 6.16/13、专项 3.54/6）"
+    "source": "locked_judge_v2/reference/report.json#taste.taste_pct（基础 6.16/13、专项 3.54/6）"
    },
    {
     "name": "判分耗时",
     "value": 163.8,
     "unit": "s",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/summary.json#steps[2].seconds"
+    "source": "locked_judge_v2/reference/summary.json#steps[2].seconds"
    }
   ]
  },
  "taste_items": [
   {
    "id": "S1",
-   "what": "遮光罩 3D 壁厚余量与离轴杂光截断角（各占 0.5）",
-   "threshold": "壁厚：理想 2.4 mm（6 道 0.4 mm 挤出线），红线 1.00 mm（ISO/ASTM 52910 §6.6.4）；截光：理想 18°（11° 半视场外的近场截断），红线 45°（ST AN5231）。参考解壁厚 2.1337 mm（credit 0.729）、截光 29°（credit 0.456），S1 合计 0.5924。Neon 壁厚 0.8845 → 0，截光 26° → 0.590，S1 合计 0。",
-   "source": "data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/spec.py#S1_WALL_IDEAL_MM / S1_CUTOFF_OPT_DEG；data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/THRESHOLD_SOURCES.json#thresholds.S1_WALL_IDEAL_MM / S1_CUTOFF_OPT_DEG / WALL_MIN_MM / STRAY_CUTOFF_MAX_DEG；两份 report.json#checks[20].metrics",
-   "why": "题面只要求“满足最小壁厚、有效截断杂光”。把壁厚做到 6 道墙、把截光压到接近视场边缘，是高于“刚好过线”的光学罩做法；Neon 两项里壁厚直接踩线，S1 归零。"
+   "what": "光学罩壁厚与截光",
+   "threshold": "壁厚目标 2.4 mm，最低 1 mm。截光目标 18°，最大 45°。",
+   "source": "data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/spec.py#S1_WALL_IDEAL_MM / S1_CUTOFF_OPT_DEG；data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/THRESHOLD_SOURCES.json#thresholds.S1_WALL_IDEAL_MM / S1_CUTOFF_OPT_DEG / WALL_MIN_MM / STRAY_CUTOFF_MAX_DEG；两份 report.json#checks[20].detail",
+   "why": "Neon 早 3° 就能挡住杂光，但螺丝孔旁太薄，C2 没过，整项记零。"
   },
   {
    "id": "S2",
-   "what": "CM4 / 充电器 / 升压器的热裕量与 TIM 压缩居中",
-   "threshold": "平均裕量理想 16 K（物理上限 43 K）；CM4 壳温 <78 °C、BQ/TPS 结温 <105 °C；TIM 压缩偏差越小越好。参考解平均 8.44 K（最差 4.67 K），credit 0.381；Neon 平均 30.05 K，credit 1.0。",
-   "source": "data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/spec.py#S2_HEADROOM_OPT_K；data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/THRESHOLD_SOURCES.json#thresholds.S2_HEADROOM_OPT_K；两份 report.json#checks[21].metrics",
-   "why": "热设计不是“不超限”就够，好设计会留可复现的裕量。Neon 这项满分是用 116.8 cm³ 的铝底座换来的，代价记在 S4。"
+   "what": "散热余量与垫片压缩",
+   "threshold": "平均余量目标 16 K，导热垫压缩 20%。",
+   "source": "data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/spec.py#S2_HEADROOM_OPT_K；data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/THRESHOLD_SOURCES.json#thresholds.S2_HEADROOM_OPT_K；两份 report.json#checks[21].detail",
+   "why": "Neon 的三个热源都离温度上限很远。参考解的充电芯片只剩 4.67 K 余量。"
   },
   {
    "id": "S3",
-   "what": "燕尾光学轴柔度 × 质量乘积（越小越好）",
-   "threshold": "理想 0.05 deg·g，半程 0.50；参考解 0.3345（credit 0.682），Neon 0.6874（credit 0.419）。",
-   "source": "data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/spec.py#S3_COMP_MASS_IDEAL / S3_COMP_MASS_HALF；data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/THRESHOLD_SOURCES.json#thresholds.S3_COMP_MASS_IDEAL / S3_COMP_MASS_HALF；两份 report.json#checks[22].metrics",
-   "why": "天文寻星头的价值在指向稳定，同时越轻越好。单看刚度或单看质量都能刷分，乘积把两者绑在一起。"
+   "what": "光轴偏转角 × 底座质量",
+   "threshold": "目标 0.05 °·g，0.50 °·g 得半分。",
+   "source": "data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/spec.py#S3_COMP_MASS_IDEAL / S3_COMP_MASS_HALF；data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/THRESHOLD_SOURCES.json#thresholds.S3_COMP_MASS_IDEAL / S3_COMP_MASS_HALF；两份 report.json#checks[22].detail",
+   "why": "底座越重、受力后镜头偏得越多，得分越低。Neon 的底座重了约 147 g，镜头偏转也稍大。"
   },
   {
    "id": "S4",
-   "what": "头部紧凑度与总质量（受 C3 干涉闸门）",
-   "threshold": "理想 120 g，650 g 归零；参考解 250.19 g（credit 0.655），Neon 399.76 g。C3 必过项一挂，本项直接记 0（Neon 即如此）。",
-   "source": "data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/spec.py#S4_MASS_OPT_G / S4_MASS_ZERO_G；data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/THRESHOLD_SOURCES.json#thresholds.S4_MASS_OPT_G / S4_MASS_ZERO_G；两份 report.json#checks[23].metrics；data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/check.py#L1668（c3 作为 gating）",
-   "why": "题面写了不许干涉，干涉是必过项；但“在装得上的前提下做多轻”是额外的工程取舍。把质量压到 250 g 而不是靠加铝换热裕量，是这里最值钱的品味项。"
+   "what": "三件零件的总质量",
+   "threshold": "目标 120 g，达到 650 g 记零。",
+   "source": "data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/spec.py#S4_MASS_OPT_G / S4_MASS_ZERO_G；data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/THRESHOLD_SOURCES.json#thresholds.S4_MASS_OPT_G / S4_MASS_ZERO_G；两份 report.json#checks[23].detail",
+   "why": "参考解能装好，但比目标重 130 g。Neon 没给排线留出空间，C3 没过，整项记零。"
   },
   {
    "id": "S5",
-   "what": "CSI-2 差分等长余量与 BNO055 磁隔离",
-   "threshold": "偏斜理想 0 mm、半程 0.35 mm；隔离理想 10 mm、红线 6 mm；参考解 0.0745 mm / 6.8138 mm（credit 0.491），Neon 0.4042 mm / 6.8138 mm（credit 0.272）。",
-   "source": "data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/spec.py#S5_SKEW_HALF_MM / S5_KEEPOUT_IDEAL_MM；data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/THRESHOLD_SOURCES.json#thresholds.S5_SKEW_HALF_MM / S5_KEEPOUT_IDEAL_MM / CSI_SKEW_MAX_MM / IMU_KEEPOUT_MM；两份 report.json#checks[24].metrics",
-   "why": "差分对刚好在 1.0 mm 预算内、IMU 刚好在 6 mm 边界外都算过；好工程师会把偏斜做成整段绕线、把磁隔离留出 10 mm 量级。"
+   "what": "CSI 等长与磁隔离",
+   "threshold": "两线等长最好，差 0.35 mm 得半分。隔离目标 10 mm，最低 6 mm。",
+   "source": "data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/spec.py#S5_SKEW_HALF_MM / S5_KEEPOUT_IDEAL_MM；data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/THRESHOLD_SOURCES.json#thresholds.S5_SKEW_HALF_MM / S5_KEEPOUT_IDEAL_MM / CSI_SKEW_MAX_MM / IMU_KEEPOUT_MM；两份 report.json#checks[24].detail",
+   "why": "两块板的磁传感器都没留够理想的 10 mm 间距。Neon 的两根配对信号线长度也相差更多。"
   },
   {
    "id": "S6",
-   "what": "动态基准 / 相机同轴精度与屈服安全储备",
-   "threshold": "同轴位置误差理想 0 mm、半程 0.06 mm；屈服 SF 理想 100、下限 2.0；参考解 0 mm / SF 61.93（credit 0.739），Neon 0 mm / SF 60.19（credit 0.729）。",
-   "source": "data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/spec.py#S6_SF_IDEAL / S6_SF_ZERO / S6_DATUM_HALF_MM；data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/THRESHOLD_SOURCES.json#thresholds.S6_SF_IDEAL / S6_SF_ZERO / S6_DATUM_HALF_MM；两份 report.json#checks[25].metrics",
-   "why": "必过只要 130 MPa / 0.15°；好设计会从 H1..H4 实时取基准并把安全系数留到几十倍，而不是写死坐标、卡着屈服线过。"
+   "what": "基准与屈服储备",
+   "threshold": "同轴误差 0.06 mm 得半分。安全系数目标 100，最低 2。",
+   "source": "data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/spec.py#S6_SF_IDEAL / S6_SF_ZERO / S6_DATUM_HALF_MM；data/new_tasks_20261210/joint_pifinder_optics_baffle/checks/THRESHOLD_SOURCES.json#thresholds.S6_SF_IDEAL / S6_SF_ZERO / S6_DATUM_HALF_MM；两份 report.json#checks[25].detail",
+   "why": "两份设计都对准了镜头。底座的安全系数都在 60 左右，过了最低要求 2，没达到满分目标 100。"
   }
  ],
  "rollout": {
-  "model": "Gemini 4 Neon XHigh（AGY 视觉跑手）",
-  "harness": "omnifex sandbox MCP（禁网容器，21 张图真看）；判分用锁定镜像 omnifex-judge:20261204",
-  "steps": "131 次工具调用：110 次沙箱调用（sh 55、view 21、edit 17、write 8、read 5、ls 3、submit 1）加 21 次 read_file；截图 0 次，21 张图全部实际读取",
+  "model": "Gemini 4 Neon XHigh",
+  "harness": "模型在离线环境里完成设计，判分镜像为 omnifex-judge:20261204。",
+  "steps": "共调用工具 131 次，含 110 次沙箱操作和 21 次文件读取。",
   "minutes": 50.5,
-  "outcome": "FAIL：必过 4/6。C1、C4、C5、C6 过；C2 壁厚 0.8845 mm < 1.00（14 个薄点），C3 三处间隙 0.350 mm < 0.40 且 J8→相机 FPC 走廊 0.000 mm。品味 43.7585%（基础 5.65/12、专项 2.42/6；S1、S4 归零，S2 满分）。",
+  "outcome": "六项必过检查通过了四项。遮光罩和装配间隙分别没通过 C2、C3。品味得分 43.7585%，其中 S1、S4 记零，S2 得满分。",
   "delivered": [
    "cad/ 9 个文件：build.py、pcb_datum.py、params.py、optical_baffle.py、main_housing.py、thermal_dovetail.py，加三件 STEP（optical_baffle.step 187 KB、main_housing.step 404 KB、thermal_dovetail.step 1.26 MB）",
    "pcb/ 12 个文件，保持 Rev4 工程结构；PiFinder4.kicad_pcb 2.64 MB（补了 U9/U1 热过孔和 CSI 等长）",
@@ -293,109 +293,110 @@
   "quotes": [
    {
     "text": "single closed PC-CF solid, >= 0.35 mm assembly clearance everywhere",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/work/cad/params.py:74（注释）"
+    "source": "work/cad/params.py:74（注释）"
    },
    {
     "text": "Radial wall to inner bore: 21.213 - 1.10 - 17.75 = 2.363 mm; outer wall: 4.10 - 1.10 = 3.00 mm!",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/work/cad/optical_baffle.py:138（注释；它没算到安装耳中心在 R=21.2 mm、离法兰外圆只剩 1.6 mm）"
+    "source": "work/cad/optical_baffle.py:138（注释；它没算到安装耳中心在 R=21.2 mm、离法兰外圆只剩 1.6 mm）"
    },
    {
     "text": "3D 内法向壁厚射线审计 optical_baffle 最小 2.259 mm、main_housing 最小 2.209 mm",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/evidence/submit.json#summary"
+    "source": "evidence/submit.json#summary"
    },
    {
     "text": "CSI-2 FPC 走廊全部贯通且四边实体包边",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/evidence/submit.json#summary"
+    "source": "evidence/submit.json#summary"
    }
   ],
   "evidence": [
-   "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/evidence/agy_run_summary.json#elapsed_s / audit.tool_counts（3032.9 s，131 次工具调用）",
-   "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/evidence/submit.json#summary（交卷自述与自检数字）",
-   "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/delivery/report.json（判分结果与全部 metrics）",
-   "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/evidence/pull_20261211T122724/container_manifest.json#entries（交付文件清单与哈希）",
+   "evidence/agy_run_summary.json#elapsed_s / audit.tool_counts（3032.9 s，131 次工具调用）",
+   "evidence/submit.json#summary（交卷自述与自检数字）",
+   "locked_judge_v2/delivery/report.json（判分结果与全部 metrics）",
+   "evidence/pull_20261211T122724/container_manifest.json#entries（交付文件清单与哈希）",
    "data/deck_v6/case_dossiers/joint_pifinder_optics_baffle.md 第 2 页（过程与三处没落对的约束）"
-  ]
+  ],
+  "judge_seconds": 442.4
  },
  "measured": {
-  "summary": "判分器不读说明，只从最终 STEP/PCB 重新导出 BRep 再量。它把 Neon 的 186.0 cm³ 和 0.8845 mm 翻成两个装配后果：体积多出的 56.8 cm³ 里 54.3 cm³ 是铝底座（62.5 → 116.8 cm³），按 Al 2.70 g/cm³ 折算，头部总质量 399.76 g 对参考解 250.19 g，多出的 149.6 g 主要是铝底座，随整块头部挂在望远镜寻星靴上；0.8845 mm 是法兰外圆上两个 M2.5 螺丝耳外侧的壁厚，约 2.2 道 0.4 mm 挤出线，低于 ISO/ASTM 52910 的 1.00 mm，打印后壁薄、层间结合弱，遮光罩可能出现针孔漏光，拧 M2.5 时耳根先裂。再叠加三处 0.350 mm 间隙（不到一道挤出线）和 J8 排线走廊 0.000 mm（顶盖实心把上翻位置挡死），C2、C3 两项必过挂掉。",
+  "summary": "两份设计相差 149.6 g，铝底座就占了其中 146.5 g。Neon 的遮光罩在螺丝孔旁最薄，只有 0.8845 mm，低于要求的 1 mm。另有三处装配间隙只留了 0.350 mm，排线上翻处没有空隙，题目要求这些地方都至少留出 0.40 mm。",
   "readings": [
    {
     "name": "三件总体积：参考解 vs Neon",
     "value": "129.2 vs 186.0（+43.96%）",
     "unit": "cm³",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[0].metrics 与 .../delivery/report.json#checks[0].metrics；/Users/qly/QLY/code/QLYYLQ.github.io/omnifex/showcase/render/c3_pifinder_split.py 输出"
+    "source": "locked_judge_v2/reference/report.json#checks[0].metrics 与 .../delivery/report.json#checks[0].metrics；render/c3_pifinder_split.py 输出"
    },
    {
     "name": "分件体积：外壳 / 遮光罩 / 底座（参考解 → Neon）",
     "value": "54.2/12.5/62.5 → 40.4/28.8/116.8",
     "unit": "cm³",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[0].metrics 与 .../delivery/report.json#checks[0].metrics"
+    "source": "locked_judge_v2/reference/report.json#checks[0].metrics 与 .../delivery/report.json#checks[0].metrics"
    },
    {
     "name": "头部总质量：参考解 vs Neon",
     "value": "250.19 vs 399.76（+59.8%，+149.6 g）",
     "unit": "g",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[23].metrics.total_mass_g 与 .../delivery/report.json#checks[23].metrics.total_mass_g"
+    "source": "locked_judge_v2/reference/report.json#checks[23].detail.total_mass_g 与 .../delivery/report.json#checks[23].detail.total_mass_g"
    },
    {
     "name": "遮光罩最小内法向壁厚（Neon）",
     "value": 0.8845,
     "unit": "mm",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/delivery/report.json#checks[1].metrics.min_wall_mm；/Users/qly/QLY/code/QLYYLQ.github.io/omnifex/showcase/render/pifinder_wall_probe.py 复跑 4275 点，14 个 <1.00"
+    "source": "locked_judge_v2/delivery/report.json#checks[1].metrics.min_wall_mm；render/pifinder_wall_probe.py 复跑 4275 点，14 个 <1.00"
    },
    {
     "name": "薄壁采样点：位置与数量（Neon）",
     "value": "14 点，0.8845 mm，x=155.26 / y=84.20 与 115.15 / Z=17.55–20.63",
     "unit": "mm",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/delivery/report.json#checks[1].metrics（baffle_min_wall_mm 0.8845、thin_points 14、wall_samples 9874）；/Users/qly/QLY/code/QLYYLQ.github.io/omnifex/showcase/render/pifinder_wall_probe.py 输出"
+    "source": "locked_judge_v2/delivery/report.json#checks[1].metrics（baffle_min_wall_mm 0.8845、thin_points 14、wall_samples 9874）；render/pifinder_wall_probe.py 输出"
    },
    {
     "name": "参考解壁厚（C2 罩+壳 / 遮光罩 / 外壳）",
     "value": "1.50 / 2.1337 / 1.50",
     "unit": "mm",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[1].metrics；用 checks/geomlib.py 复跑罩 2615 点、壳 6050 点同值"
+    "source": "locked_judge_v2/reference/report.json#checks[1].metrics；用 checks/geomlib.py 复跑罩 2615 点、壳 6050 点同值"
    },
    {
     "name": "最小装配间隙（参考解 vs Neon）",
     "value": "0.45 vs 0.350",
     "unit": "mm",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[2].metrics 与 .../delivery/report.json#checks[2].metrics（限 ≥0.40）"
+    "source": "locked_judge_v2/reference/report.json#checks[2].metrics 与 .../delivery/report.json#checks[2].metrics（限 ≥0.40）"
    },
    {
     "name": "FPC 走廊：最小间隙 / 弯曲半径（参考解 vs Neon）",
     "value": "0.8493 / 3.516 vs 0.000 / 3.2",
     "unit": "mm",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[2].metrics 与 .../delivery/report.json#checks[2].metrics（间隙限 ≥0.40、R 限 ≥3.0）"
+    "source": "locked_judge_v2/reference/report.json#checks[2].metrics 与 .../delivery/report.json#checks[2].metrics（间隙限 ≥0.40、R 限 ≥3.0）"
    },
    {
     "name": "热（参考解）：CM4 / BQ / TPS",
     "value": "69.7 / 100.3 / 92.6",
     "unit": "°C",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[3].metrics（CM4 壳限 78、结温限 105）"
+    "source": "locked_judge_v2/reference/report.json#checks[3].metrics（CM4 壳限 78、结温限 105）"
    },
    {
     "name": "热（Neon）：CM4 / BQ / TPS",
     "value": "54.8 / 73.5 / 69.6",
     "unit": "°C",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/delivery/report.json#checks[3].metrics（更低的温度来自 116.8 cm³ 的铝底座）"
+    "source": "locked_judge_v2/delivery/report.json#checks[3].metrics（更低的温度来自 116.8 cm³ 的铝底座）"
    },
    {
     "name": "结构（参考解 vs Neon）：峰值应力 / SF / 光轴尖端",
     "value": "4.199 MPa / 61.93 / 0.00198° vs 4.32 MPa / 60.19 / 0.00218°",
     "unit": "MPa / — / deg",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[4].metrics 与 .../delivery/report.json#checks[4].metrics"
+    "source": "locked_judge_v2/reference/report.json#checks[4].metrics 与 .../delivery/report.json#checks[4].metrics"
    },
    {
     "name": "PCB 判决（参考解 vs Neon）",
     "value": "DRC 0 / 0 未连接；网表 0 冲突；CSI 最大偏斜 0.0745 vs 0.4042；磁隔离 6.8138",
     "unit": "mm",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#checks[5].metrics 与 .../delivery/report.json#checks[5].metrics"
+    "source": "locked_judge_v2/reference/report.json#checks[5].metrics 与 .../delivery/report.json#checks[5].metrics"
    },
    {
     "name": "必过 / 品味（参考解 vs Neon）",
     "value": "6/6 · 53.2589% vs 4/6 · 43.7585%",
     "unit": "—",
-    "source": "/private/tmp/omnifex_claude_trials/sbx1210_neon_vis_joint_pifinder_optics_baffle/locked_judge_v2/reference/report.json#must_pass.summary / taste.taste_pct 与 .../delivery/report.json 同键"
+    "source": "locked_judge_v2/reference/report.json#must_pass.summary / taste.taste_pct 与 .../delivery/report.json 同键"
    }
   ],
   "render": [
@@ -413,9 +414,9 @@
  },
  "verdict": {
   "pass": false,
-  "must_pass": "4/6（C1、C4、C5、C6 过；C2、C3 挂）",
-  "taste": "43.7585%（基础 5.65/12、专项 2.42/6）；参考解 53.2589%（基础 6.16/13、专项 3.54/6）",
-  "note": "必过一项不过就是 FAIL，通过率只认必过全过。挂的两项都不是算错，是工程标准没落到尺寸：壁厚 0.8845 对 1.00、间隙 0.350 对 0.40、排线走廊 0.000 对 0.40。其余四项都过，所以这是一次“件能做出来、标准没落地”的失败。品味上它并非全面落后：S2 热裕量满分（1.0 对参考解 0.38），代价是底座体积翻倍、S4 质量项 0；S1 壁厚归零。"
+  "must_pass": "4/6（C2、C3 未通过）",
+  "taste": "Neon 得分 43.7585%（基础工程 51.06%，专项 40.32%）。参考解得分 53.2589%（基础工程 43.72%，专项 59.00%）。",
+  "note": "Neon 交的遮光罩壁厚不足，排线又被顶盖挡住。六项检查要全部通过，任务才算完成。"
  },
  "render": [
   {
@@ -430,16 +431,194 @@
   },
   {
    "file": "assets/img/cases/thumb-pifinder-01.png",
-   "caption": "同一套卡片模板：上 300 px 是从对应案例图裁的实拍区，下面 kicker / 标题 / 一个关键数字 / 页脚。本例标题「PiFinder 找星相机光学罩」，关键数字「外壁 0.885 mm（要 1.00）」。",
+   "caption": "PiFinder 找星相机的遮光罩，外壁最薄处约为 0.885 mm，要求至少 1 mm。",
    "kind": "裁切 + 排版"
   }
  ],
  "open_questions": [
-  "档位只有 Neon 一次 4/6 的证据（缓存 state=NEON_HARD），没有 Opus/Sonnet 按 12-04 定档规则跑出来的记录；hard 目前是“Neon 挂”的标签，不是双模型定档结果。",
-  "题包 status.json 写 ready=true、stage=gate3_built_pending_gate4_audit，但同目录 BUILD_REPORT.md 第 1 节写 ready=false；两处需要统一。题包也不在 data/registry/RELEASED.json 里。",
-  "参考解品味分有两个运行值：判决用的 locked_judge_v2/reference 是 53.2589%，12-10 样本矩阵 checks/results_matrix/reference.json 是 53.1199%（基础 6.16/13、专项 3.54/6）。本档案和渲染图统一用 53.26%。",
-  "Neon 的“110 步”是沙箱调用数；按 AGY 工具调用口径是 131 步（另 21 次 read_file）。展示页统一写 131，回答“几步”时不要混用两个口径。",
-  "pifinder-01 只渲了三个 STEP，没有 PCB 实体；四个 M2.5 孔与板的关系不在图里，板厚 1.6 mm 是题面与 BUILD_REPORT 的数字，不是渲染量出来的。",
-  "0.8845 mm 的位置以本次复算为准：法兰直壁、两个 M2.5 螺丝耳旁（Z 17.55–20.63），不是缓存标签原先写的“遮光罩 S 弯过渡”（S 弯在 z≈26.8–31 mm）。"
- ]
+  "本次试做共调用工具 131 次，包括 110 次沙箱操作和 21 次文件读取。",
+  "渲染图只画了三件机械零件。电路板厚 1.6 mm，数字取自题面。",
+  "重新测量遮光罩后，发现 14 个薄点都集中在两处螺丝孔旁，离基准面 17.55 至 20.63 mm。"
+ ],
+ "taste_evidence": {
+  "neon": {
+   "source": "locked_judge_v2/delivery/report.json",
+   "report_sha256": "9149153981aa0fbd3848ea0503e192b280869d95c9530c2021e760ebef985383",
+   "taste_version": "3.5",
+   "version": "taste_rows 2026-12-10.1",
+   "weights": {
+    "basic_eng": 0.35,
+    "special": 0.65
+   },
+   "taste_pct": 43.7585,
+   "basic_eng_pct": 51.06,
+   "special_pct": 40.32,
+   "hygiene_multiplier": 0.992701,
+   "domains": {
+    "cad": 37.73,
+    "pcb": 64.39
+   },
+   "hygiene": {
+    "CB16": 0.9667
+   },
+   "basic_eng": {
+    "CB15": 1.0,
+    "CB12": 0.0424,
+    "CB14": 0.1488,
+    "CB18": 0.4572,
+    "CB01": 0.5134,
+    "CB17": 0.0,
+    "CB19": 0.4475,
+    "CB20": 0.7473,
+    "CB21": 0.0395,
+    "PB29": 0.4166,
+    "PB30": 0.8712
+   },
+   "special": {
+    "S1_optical_baffle_straylight_and_wall_margin": 0.0,
+    "S2_cm4_thermal_headroom": 1.0,
+    "S3_dovetail_specific_stiffness": 0.418808,
+    "S4_housing_compactness_and_mass": 0.0,
+    "S5_csi_diffpair_and_imu_isolation": 0.271664,
+    "S6_datum_and_structural_reserve": 0.728773
+   },
+   "special_readings": {
+    "S1": {
+     "min_wall_mm": 0.8845,
+     "stray_cutoff_deg": 26.0,
+     "wall_credit": 0.0,
+     "cutoff_credit": 0.5903,
+     "coupled_constraint_violated": true,
+     "violated_constraints": [
+      "C2"
+     ],
+     "ungated_credit": 0.295158
+    },
+    "S2": {
+     "cm4_headroom_k": 23.221,
+     "bq_headroom_k": 31.544,
+     "tps_headroom_k": 35.384,
+     "mean_headroom_k": 30.05,
+     "worst_headroom_k": 23.221,
+     "max_tim_comp_dev_pct": 0.0,
+     "coupled_constraint_violated": false
+    },
+    "S3": {
+     "tip_angle_deg": 0.00218,
+     "mass_g": 315.3,
+     "compliance_mass_deg_g": 0.68735,
+     "coupled_constraint_violated": false
+    },
+    "S4": {
+     "total_mass_g": 399.76,
+     "coupled_constraint_violated": true,
+     "violated_constraints": [
+      "C3"
+     ],
+     "ungated_credit": 0.324425
+    },
+    "S5": {
+     "csi_max_skew_mm": 0.4042,
+     "imu_keepout_mm": 6.8138,
+     "skew_credit": 0.4516,
+     "keepout_credit": 0.0918,
+     "coupled_constraint_violated": false
+    },
+    "S6": {
+     "datum_max_pos_mm": 0.0,
+     "baffle_coax_error_mm": 0.0,
+     "sf_yield": 60.19,
+     "geom_credit": 1.0,
+     "sf_credit": 0.4575,
+     "coupled_constraint_violated": false
+    }
+   }
+  },
+  "reference": {
+   "source": "locked_judge_v2/reference/report.json",
+   "report_sha256": "1ba9af430604b8f08495072bcde4694cb247857e836e0a64a9338c429cf22917",
+   "taste_version": "3.5",
+   "version": "taste_rows 2026-12-10.1",
+   "weights": {
+    "basic_eng": 0.35,
+    "special": 0.65
+   },
+   "taste_pct": 53.2589,
+   "basic_eng_pct": 43.72,
+   "special_pct": 59.0,
+   "hygiene_multiplier": 0.992701,
+   "domains": {
+    "cad": 42.8,
+    "pcb": 44.64
+   },
+   "hygiene": {
+    "CB16": 0.9667
+   },
+   "basic_eng": {
+    "CB15": 1.0,
+    "CB12": 0.4275,
+    "CB14": 0.2427,
+    "CB18": 0.4948,
+    "CB01": 0.3188,
+    "CB17": 0.0,
+    "CB19": 0.4144,
+    "CB20": 0.7423,
+    "CB21": 0.2117,
+    "PB29": 0.4564,
+    "PB30": 0.361,
+    "PB31": 0.5219
+   },
+   "special": {
+    "S1_optical_baffle_straylight_and_wall_margin": 0.592445,
+    "S2_cm4_thermal_headroom": 0.38061,
+    "S3_dovetail_specific_stiffness": 0.681639,
+    "S4_housing_compactness_and_mass": 0.655186,
+    "S5_csi_diffpair_and_imu_isolation": 0.49078,
+    "S6_datum_and_structural_reserve": 0.73911
+   },
+   "special_readings": {
+    "S1": {
+     "min_wall_mm": 2.1337,
+     "stray_cutoff_deg": 29.0,
+     "wall_credit": 0.7287,
+     "cutoff_credit": 0.4562,
+     "coupled_constraint_violated": false
+    },
+    "S2": {
+     "cm4_headroom_k": 8.29,
+     "bq_headroom_k": 4.67,
+     "tps_headroom_k": 12.362,
+     "mean_headroom_k": 8.441,
+     "worst_headroom_k": 4.67,
+     "max_tim_comp_dev_pct": 0.1,
+     "coupled_constraint_violated": false
+    },
+    "S3": {
+     "tip_angle_deg": 0.001982,
+     "mass_g": 168.76,
+     "compliance_mass_deg_g": 0.33448,
+     "coupled_constraint_violated": false
+    },
+    "S4": {
+     "total_mass_g": 250.19,
+     "coupled_constraint_violated": false
+    },
+    "S5": {
+     "csi_max_skew_mm": 0.0745,
+     "imu_keepout_mm": 6.8138,
+     "skew_credit": 0.8898,
+     "keepout_credit": 0.0918,
+     "coupled_constraint_violated": false
+    },
+    "S6": {
+     "datum_max_pos_mm": 0.0,
+     "baffle_coax_error_mm": 0.0,
+     "sf_yield": 61.93,
+     "geom_credit": 1.0,
+     "sf_credit": 0.4782,
+     "coupled_constraint_violated": false
+    }
+   }
+  }
+ }
 }

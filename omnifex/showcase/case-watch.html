@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>计步手表为什么费电？ · Sensor Watch · Omnifex</title>
+<meta name="description" content="同一块 Sensor Watch，Neon 和参考解都能计步。对照两份固件每次唤醒的耗时、故障恢复结果和估算电流，逐项查看判分。">
+<meta name="theme-color" content="#f2f0e9">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/site.css?v=glider2">
+<link rel="stylesheet" href="assets/case-watch.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">OMNIFEX</span>
+      <span class="brand-sub">工程档案</span>
+    </a>
+    <nav class="nav-links" aria-label="本页导航">
+      <a href="#overview" data-nav-link>腕表</a>
+      <a href="#power" data-nav-link>耗电</a>
+      <a href="#score" data-nav-link>必过项</a>
+      <a href="#taste" data-nav-link>品味分</a>
+    </nav>
+    <div class="nav-meta">CASE 11 · 2026.12</div>
+  </div>
+</header>
+<main id="main">
+  <section class="band hero" id="overview" data-section>
+    <div class="wrap watch-cover">
+      <div>
+        <div class="hero-kicker">
+          <a class="kicker" href="index.html#cases">案例 11 / HARD</a>
+          <span class="hero-kicker-rule" aria-hidden="true"></span>
+          <span class="label">SENSOR WATCH</span>
+        </div>
+        <h1>同一块计步表，<span>电都花在哪儿了？</span></h1>
+        <p class="hero-lead">给同一块手表换两套程序，待机电流都是 5.50 微安。开始计步后，Neon 每处理一批数据就比参考解多花近 19 毫秒。按一分钟的工作量估算，Neon 的平均电流是参考解的 3.27 倍。</p>
+        <div class="hero-meta">
+          <span>Neon 必过 <b>4 / 6</b></span><span>参考解 <b>6 / 6</b></span>
+          <a href="#score">查看扣分原因</a>
+        </div>
+      </div>
+      <figure>
+        <img src="assets/img/cases/watch-thumb.svg" width="800" height="500" alt="手表与 CR2016 纽扣电池示意。Neon 的估算平均电流为 63.48 微安，参考解为 19.43 微安。">
+        <figcaption>表盘与纽扣电池示意图。电流由固件仿真估算，实表续航未测。</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="band band--sunk" id="power" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">01 / POWER</div>
+        <div>
+          <div class="section-kicker">计步时的耗电</div>
+          <div class="section-title">
+            <h2>每隔 0.64 秒，处理器醒一次</h2>
+            <button class="anchor" type="button" data-anchor="power" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">25 次采样 / 秒</div>
+      </div>
+      <div class="watch-grid">
+        <article>
+          <h3>一批数据分几次读？</h3>
+          <p>传感器攒够 16 条运动记录，就叫醒处理器。处理器读完记录，更新屏幕，发出计步结果，再回到待机。两份程序都读完了三批数据。</p>
+          <figure class="watch-comparison" style="--limit:60%">
+            <figcaption><b>每批平均唤醒时长</b><span class="watch-limit">上限 15 毫秒</span></figcaption>
+            <div class="watch-pair">
+              <span>Neon</span><div class="watch-track" style="--value:98.8476%"></div><b>24.71 ms</b>
+              <span>参考解</span><div class="watch-track" style="--value:23.5744%"></div><b>5.89 ms</b>
+            </div>
+          </figure>
+          <p>参考解一次读完 16 条，Neon 分 16 次读。Neon 的通信时钟频率只有 100 kHz，参考解是 400 kHz。发结果时，Neon 每批平均传 72 字节，参考解只传 18 字节。</p>
+        </article>
+        <article>
+          <h3>一分钟里，处理器醒着多久？</h3>
+          <p>把每批的处理时间加起来，再算上每分钟一次的测温，运行 Neon 程序的处理器每分钟要工作 2.32 秒。判分上限是 1.80 秒。</p>
+          <figure class="watch-comparison" style="--limit:72%">
+            <figcaption><b>每分钟累计工作时长</b><span class="watch-limit">上限 1.80 秒</span></figcaption>
+            <div class="watch-pair">
+              <span>Neon</span><div class="watch-track" style="--value:92.7576%"></div><b>2.32 s</b>
+              <span>参考解</span><div class="watch-track" style="--value:22.272%"></div><b>0.56 s</b>
+            </div>
+          </figure>
+          <p>仿真器把处理器工作时增加的电流设为 1,500 微安。光是每分钟多工作的 1.76 秒，就让 Neon 的平均电流多了约 44 微安。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+  <section class="band" id="score" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">02 / TEST</div>
+        <div>
+          <div class="section-kicker">必过项</div>
+          <div class="section-title">
+            <h2>处理超时，通信出错后还漏了一批数据</h2>
+            <button class="anchor" type="button" data-anchor="score" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">Neon 4 / 6 · 参考解 6 / 6</div>
+      </div>
+      <div class="watch-grid">
+        <article>
+          <div class="watch-result">C3 · 计步与故障恢复 / 未通过</div>
+          <h3>只重试了一次，没读到第四批数据</h3>
+          <p>除了每批平均耗时超过 15 毫秒，Neon 还没能从通信故障中恢复。第四批测试时，仿真器让传感器连续两次拒绝通信。Neon 的程序在第二次失败后就退出了，16 条记录一条也没读到。参考解允许尝试五次，读完了这一批。</p>
+        </article>
+        <article>
+          <div class="watch-result">C4 · 低功耗与测温 / 未通过</div>
+          <h3>温度读得准，处理器醒得太久</h3>
+          <p>在 −10 °C 到 55 °C 之间，Neon 在 14 个温度点上的均方根误差只有 0.0577 °C，低于 0.50 °C 的上限。扣分在工作时长。处理器醒着的时间占 3.865%，超过了 3% 的限值。参考解为 0.928%。</p>
+        </article>
+      </div>
+      <dl class="watch-checks mt-7">
+        <div><dt>C0 · 交付范围<span>两份都通过</span></dt><dd>两份交卷都修改了程序，110 个受保护文件原样保留。</dd></div>
+        <div><dt>C1 · 屏幕与引脚<span>两份都通过</span></dt><dd>屏幕接线与原理图相符。两份程序都等到硬件完成同步才继续写入。</dd></div>
+        <div><dt>C2 · 编译与容量<span>两份都通过</span></dt><dd>程序都能离线编译，能装进芯片。Neon 用了 9,424 字节的闪存，参考解用了 6,368 字节。</dd></div>
+        <div><dt>C5 · 日历与闹钟<span>两份都通过</span></dt><dd>8 组日期测试全对，闹铃能响也能停。两份程序都通过了防卡死检查。</dd></div>
+      </dl>
+    </div>
+  </section>
+  <section class="band band--sunk" id="taste" data-section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-no">03 / TASTE</div>
+        <div>
+          <div class="section-kicker">品味分</div>
+          <div class="section-title">
+            <h2>测温更准，为什么却拿了零分？</h2>
+            <button class="anchor" type="button" data-anchor="taste" aria-label="复制本节链接">#</button>
+            <span class="copy-note" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="section-meta">Neon 22.66 · 参考解 56.05</div>
+      </div>
+      <p class="lead">这道题把测温精度和低功耗放在一起考。单看精度，Neon 能拿 62.22 分。要保留这部分分数，程序还得通过 C4。它超出了工作时长限制，所以这一项记零。</p>
+      <table class="watch-ledger" aria-label="品味分逐项对比，单项与合计均折算为百分制">
+        <thead><tr><th scope="col">检查项 / 满分 100</th><th scope="col">Neon</th><th scope="col">参考解</th><th scope="col">评分依据</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">S1 工作时间占比</th><td>0</td><td>42.25</td><td>Neon 的 3.865% 超过 3%。这一项要求 C3 和 C4 同时通过。</td></tr>
+          <tr><th scope="row">S2 平均电流</th><td>0</td><td>39.68</td><td>平均电流达到 45 微安就得零分。Neon 为 63.48 微安，C4 也未通过。参考解为 19.43 微安。</td></tr>
+          <tr><th scope="row">S3 测温精度</th><td>0</td><td>61.81</td><td>均方根误差分别为 0.0577 和 0.0583 °C。Neon 因 C4 未通过而失去这项分数。</td></tr>
+          <tr><th scope="row">S4 唤醒时长</th><td>0</td><td>38.71</td><td>Neon 每批花 24.71 毫秒，超过 15 毫秒上限，C3 未通过。</td></tr>
+          <tr><th scope="row">S5 同步等待</th><td>34.59</td><td>22.74</td><td>等待硬件同步占用的时钟周期越少越好。Neon 等了 6,364 个周期，参考解等了 8,026 个。</td></tr>
+          <tr><th scope="row">S6 存储占用</th><td>0</td><td>79.95</td><td>按闪存和内存用量，Neon 原可得 70.73 分。这项还要求 C2 和 C3 都通过，Neon 没过 C3。</td></tr>
+          <tr class="subtotal"><th scope="row">专项均分</th><td>5.76</td><td>47.52</td><td>占品味分的 65%。Neon 只有 S5 拿到分。</td></tr>
+          <tr><th scope="row">FB10 代码复杂度</th><td>49.40</td><td>73.79</td><td>Neon 的函数最多嵌套 5 层，参考解最多 3 层。分支多、嵌套深都会扣分。</td></tr>
+          <tr><th scope="row">FB11 代码体量</th><td>70.16</td><td>77.28</td><td>这项看语句数、缓冲区和编译后的程序大小。改动涉及的函数中，Neon 有 729 条语句，参考解有 342 条。</td></tr>
+          <tr><th scope="row">FB13 常量与重复代码</th><td>32.43</td><td>65.39</td><td>检查器在 Neon 的代码中标出了 163 处没有命名的数字常量，在参考解中标出了 5 处。两份程序都有重复片段。</td></tr>
+          <tr><th scope="row">FB14 调用栈</th><td>64.13</td><td>71.09</td><td>函数逐层调用需要临时内存。按代码估算，Neon 最多用 296 字节，参考解用 216 字节。</td></tr>
+          <tr class="subtotal"><th scope="row">工程均分</th><td>54.03</td><td>71.89</td><td>占品味分的 35%。两份程序的 5 项基础检查均通过，折扣系数均为 1。</td></tr>
+          <tr class="subtotal"><th scope="row">品味分</th><td>22.66</td><td>56.05</td><td>用未四舍五入的各项分数计算。是否通过另看 6 项必过检查。</td></tr>
+        </tbody>
+      </table>
+      <aside class="callout callout--ink watch-source mt-7">
+        <div class="callout-label">数据来源 / 2026.12.11</div>
+        <p>题目取自 <a href="https://github.com/joeycastillo/Sensor-Watch/tree/284b10f202e86b0c83b27975086737e1a6a437b7">Joey Castillo 的 Sensor Watch 工程</a>。Gemini 4 Neon XHigh 试做一次，用时 32.2 分钟。按这次结果定为 Hard。</p>
+        <p>修正通信仿真后，我们用同一版判分器重新编译并运行原交卷和参考解。工作时长由三批正常计步和测温测试推算，故障测试单独判分。这些数据只反映这两份固件的表现。</p>
+        <p><a href="assets/case-watch.json">查看判分数据与报告哈希</a>　<a href="taste.html">品味分怎么算</a></p>
+      </aside>
+    </div>
+  </section>
+  <nav class="pager wrap" aria-label="翻页">
+    <a class="pager-prev" href="case-pedal.html"><span class="label">上一页 / PREV</span><span class="pager-title">← 案例 10 · 吉他效果器</span></a>
+    <a class="pager-next" href="case-racer.html"><span class="label">下一页 / NEXT</span><span class="pager-title">案例 12 · 赛车遮光罩 →</span></a>
+  </nav>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">OMNIFEX</span></a>
+        <p class="footer-note">硬件工程的 SWE-bench。题从真实工程来，判分只看最终的原生文件。</p>
+      </div>
+      <nav class="footer-col" aria-label="本页">
+        <div class="label">本页</div>
+        <a href="#overview">计步手表</a>
+        <a href="#power">耗电</a>
+        <a href="#score">必过项</a>
+        <a href="#taste">品味分</a>
+      </nav>
+      <nav class="footer-col" aria-label="站点页面">
+        <div class="label">站点</div>
+        <a href="index.html#cases">案例</a>
+        <a href="taste.html">Taste 3.5</a>
+        <a href="rollouts.html">模型实测</a>
+        <a href="../">Omnifex 主页</a>
+      </nav>
+    </div>
+    <div class="footer-legal">
+      <span>Omnifex · 工程档案 · 2026.12</span>
+      <span>工具包 MIT · 数据集按各项目许可</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

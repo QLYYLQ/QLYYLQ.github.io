@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>硬件工程的 SWE-bench · Omnifex</title>
-<meta name="description" content="在真实开源硬件工程上改需求的 agent 基准：半成品起点、原生文件交付、重新导出判分。130 道在册。">
+<meta name="description" content="Omnifex 让 AI 修改真实的硬件工程。看 12 个案例，比较模型交回的电路板、机械零件和固件，逐项查看哪里失分。">
 <meta name="theme-color" content="#f2f0e9">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,55 +36,9 @@
     overflow-wrap: anywhere;
   }
 
-  /* 案例卡：四列，缩略图 + 一个读数。只用 token。 */
-  .card-grid--four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .card-grid--four .card:nth-child(3n) { padding-right: var(--sp-5); }
-  .card-grid--four .card:nth-child(4n) { padding-right: 0; }
-
-  .card-media { aspect-ratio: 8 / 3; overflow: hidden; background: var(--paper-3); }
-  .card-media img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-
-  .card-metric {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--sp-1) var(--sp-2);
-  }
-  .card-value {
-    font-family: var(--font-mono);
-    font-size: var(--fs-h3);
-    font-weight: 500;
-    line-height: 1.1;
-    letter-spacing: -0.01em;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink);
-  }
-  .card-unit { font-size: var(--fs-micro); color: var(--ink-3); }
-  .card .card-link { margin: 0; max-width: none; }
-  .card .card-link a { font-size: var(--fs-small); }
-
-  @media (max-width: 1180px) {
-    .card-grid--four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .card-grid--four .card:nth-child(4n) { padding-right: var(--sp-5); }
-    .card-grid--four .card:nth-child(2n) { padding-right: 0; }
-    .card-grid--four .card:nth-child(3) { padding-left: 0; }
-  }
-
-  @media (max-width: 900px) {
-    .stat-row--three { grid-template-columns: 1fr; }
-    .stat-row--three .stat { padding-left: 0; padding-right: 0; }
-    .card-grid--four { grid-template-columns: 1fr; }
-    .card-grid--four .card:nth-child(n) { padding: var(--sp-5) 0; }
-  }
-
-  @media (max-width: 430px) {
-    #overview h1 .wrap-ok { white-space: normal; }
-  }
-  @media (max-width: 760px) {
-    .sep-list .bar-row,
-    .sep-axis { grid-template-columns: 8.4rem minmax(0, 1fr) 3.4rem; }
-  }
 </style>
+<link rel="stylesheet" href="assets/showcase.css">
+<script defer src="assets/showcase.js"></script>
 <script>
 document.documentElement.classList.add('js');
 window.setTimeout(function () {
@@ -108,8 +62,9 @@ window.setTimeout(function () {
       <a href="#gap" data-nav-link>缺口</a>
       <a href="#novelty-1" data-nav-link>新颖性</a>
       <a href="#scale" data-nav-link>规模</a>
+      <a href="#taxonomy" data-nav-link>构成</a>
       <a href="#cases" data-nav-link>案例</a>
-      <a href="#rollout" data-nav-link>Rollout</a>
+      <a href="#rollout" data-nav-link>试做</a>
     </nav>
     <div class="nav-meta">2026.12</div>
   </div>
@@ -119,71 +74,36 @@ window.setTimeout(function () {
 
   <!-- ============================================================== 00 HERO -->
   <section class="band hero" id="overview" data-section>
-    <div class="wrap hero-grid">
-      <div class="hero-main">
-        <div class="hero-kicker">
-          <span class="kicker">00 / 封面 · DOSSIER</span>
-          <span class="hero-kicker-rule" aria-hidden="true"></span>
-          <span class="label">2026-12-11 快照</span>
-        </div>
-        <h1>硬件工程的 <span class="nowrap">SWE-bench</span>：<span class="nowrap wrap-ok">在真实工程上改需求。</span></h1>
-        <p class="hero-lead">题从开源项目的真实修订里来：给改前状态和需求，上游的修复作参考解。起点是半成品，交付四类原生文件（KiCad、STEP、ELF、SPICE），判分从最终文件重新导出，不看用了什么工具。</p>
-        <div class="hero-meta">
-          <span>题目 <b>130</b></span>
-          <span>必过行 <b>1,568</b></span>
-          <span>领域 <b>5</b></span>
-          <span>更新 <b>2026.12</b></span>
-          <span>许可 <b>MIT / 各项目</b></span>
-        </div>
-      </div>
-
-      <aside class="hero-plate" aria-label="档案信息">
-        <div class="plate-head">
-          <span>档案 / DOSSIER</span>
-          <span>OX-2026-01</span>
-        </div>
-        <dl class="plate-list">
-          <div><dt>范围</dt><dd>PCB · CAD · 联合 · 固件 · SPICE/RF</dd></div>
-          <div><dt>判分</dt><dd>必过行 + 品味 0 到 100</dd></div>
-          <div><dt>环境</dt><dd>锁定镜像，离线判分</dd></div>
-          <div><dt>版本</dt><dd>2026-12-11</dd></div>
-        </dl>
-      </aside>
-    </div>
-
     <div class="wrap">
-      <p class="plate-note">数值来自 content.json 与各题包文件；首图是模型试做交付的渲染，不是参考解。</p>
-      <div class="stat-row stat-row--three" data-reveal>
-        <div class="stat">
-          <div class="stat-label">在册题</div>
-          <div class="stat-value"><span data-count="130">130</span><span class="stat-unit">道</span></div>
-          <p class="stat-note">release.py check：127 ok / 3 drifted / 0 missing（12-11 快照）。</p>
-        </div>
-        <div class="stat">
-          <div class="stat-label">必过项</div>
-          <div class="stat-value"><span data-count="1568">1,568</span><span class="stat-unit">行</span></div>
-          <p class="stat-note">778 个不同检查名；挂一项即 0 分。</p>
-        </div>
-        <div class="stat">
-          <div class="stat-label">领域</div>
-          <div class="stat-value"><span data-count="5">5</span><span class="stat-unit">个</span></div>
-          <p class="stat-note">PCB 40 · CAD 34 · 联合 31 · 固件 17 · SPICE/RF 8。</p>
-        </div>
-      </div>
-
-      <figure class="figure figure--plate mt-7" data-reveal>
-        <div class="figure-media">
-          <img src="assets/img/hero-hand-16x9.jpg" width="1600" height="900" alt="HACKberry 开源义手的等轴测渲染：open 姿势，传动舱里装着 33 个 STEP 零件，浅色底">
-        </div>
-        <figcaption class="figcap">
-          <span class="figcap-no">图 01</span>
-          <div class="figcap-body">
-            <b>一张可承重的假手，是这道题的交付物</b>
-            <p>HACKberry 某一道 hard 题的模型试做交付（open 姿势，33 个 STEP 零件），原图 3:2，两侧按边缘像素补到 16:9。判分读的是 STEP 和 poses.json，图只用于展示。</p>
+      <div class="cover">
+        <div class="cover-intro">
+          <div class="hero-kicker">
+            <span class="kicker">00 / OMNIFEX</span><span class="hero-kicker-rule"></span>
+            <span class="label">2026.12.14</span>
           </div>
-          <span class="figcap-credit">TRIAL RENDER / OPUS</span>
-        </figcaption>
-      </figure>
+          <h1>硬件工程的<br><span>SWE-bench</span></h1>
+          <p class="hero-lead">这只义手有三根手指共用一根推杆。小指先碰到杯子，另外两根就停了。把设计交给 AI，它能让三根手指各自弯曲，稳稳握住杯子吗？</p>
+          <p class="cover-body">Omnifex 用真实的开源硬件项目评测 AI。模型按新需求修改工程，判分程序从交回的原始设计文件里量尺寸、检查电路，运行仿真。</p>
+          <div class="cover-nav">
+            <a class="cover-start" href="#cases">看 12 个案例 <span aria-hidden="true">↓</span></a>
+            <a class="link-arrow" href="#taxonomy">查看题目构成 →</a>
+          </div>
+        </div>
+        <figure class="cover-hand">
+          <a href="case-dexterous.html">
+            <img src="assets/img/hero-hand-16x9.jpg" width="1600" height="900" alt="HACKberry 义手张开时的装配图。手掌里能看到带动手指的杠杆和连杆。">
+          </a>
+          <figcaption><span class="figcap-no">图 01</span>
+            <span>HACKberry 义手 · Opus 交回的 33 个零件</span>
+            <a href="case-dexterous.html">必过 9/13 →</a>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="overview-counts">
+        <a href="#task-list"><span>归档题目</span><b data-mix="total">231</b><small>道</small><p>查找具体题目，查看它所在的领域和难度。</p></a>
+        <a href="#taxonomy"><span>已定档</span><b data-mix="graded">205</b><small>道</small><p class="cover-tiers"><span class="tier-hard">Hard <b data-mix="hard">57</b></span><span class="tier-mid">Mid <b data-mix="mid">114</b></span><span class="tier-easy">Easy <b data-mix="easy">34</b></span></p></a>
+        <a href="#cases"><span>案例</span><b>12</b><small>个</small><p>对照模型交回的设计，逐项看哪里失分。</p></a>
+      </div>
     </div>
   </section>
 
@@ -237,7 +157,7 @@ window.setTimeout(function () {
         <div>
           <div class="section-kicker">缺口</div>
           <div class="section-title">
-            <h2>缺的是这条闭环</h2>
+            <h2>改完电路板，外壳还装得上吗？</h2>
             <button class="anchor" type="button" data-anchor="gap" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
@@ -245,7 +165,7 @@ window.setTimeout(function () {
         <div class="section-meta">25 条相关工作</div>
       </div>
 
-      <p class="lead" data-reveal>没有一篇同时要「真实改前状态 + 跨 PCB 与外壳的耦合修改 + 原生文件交付 + 重新导出判分」。</p>
+      <p class="lead" data-reveal>我们查了 25 项相关工作。还没有一项同时要求模型在真实工程上改电路板和外壳、交回原始设计文件，再由判分程序重新导出并检查。</p>
 
       <div class="prose mt-6" data-reveal>
         <ol>
@@ -256,8 +176,8 @@ window.setTimeout(function () {
       </div>
 
       <div class="callout" data-reveal>
-        <div class="callout-label">所谓“前 SWE 时代” / NOTE</div>
-        <p>缺的是「真实工程的改前状态 + 跨工件耦合 + 原生交付物 + 重新导出判分」这条闭环。单域的闭环 2026 已经有人做完；板、壳、固件、光学进同一个验证器的，还是 0 条。</p>
+        <div class="callout-label">举个例子 / EXAMPLE</div>
+        <p>把接线口移到电路板的背面，原来的外壳就可能堵住插头。即使两份图纸单独检查都合格，装在一起也未必能用。</p>
       </div>
 
       <p class="scroll-hint mb-2">横向滑动查看全部列</p>
@@ -385,15 +305,15 @@ window.setTimeout(function () {
         <div>
           <div class="section-kicker">新颖性二 · Taste 3.5</div>
           <div class="section-title">
-            <h2>每个阈值都有出处，没有魔法数字</h2>
+            <h2>工程质量怎么打分？</h2>
             <button class="anchor" type="button" data-anchor="novelty-2" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
         </div>
-        <div class="section-meta">图 03 · 833 行品味项</div>
+        <div class="section-meta">图 03 · 130 份参考解</div>
       </div>
 
-      <p class="lead" data-reveal>品味分不用评委。判据由标准条款、手册推荐或扫描出的可行区间定下；判分时只看最终文件，不读说明，也不调 LLM。</p>
+      <p class="lead" data-reveal>以螺栓孔为例，螺栓能穿过去只是第一步。孔离板边太近，受力后就容易撕裂。Taste 3.5 从设计文件中量出这段距离，再按工程标准、手册或试验结果打分。</p>
 
       <div class="flow mt-6" role="group" aria-label="从标准到权重的链条">
         <div class="flow-node">
@@ -442,13 +362,13 @@ window.setTimeout(function () {
           </tbody>
         </table>
       </div>
-      <p class="table-note">11 项横向条的 weight 都是 1，这里列三条；出处逐条登记在 tools/taste/THRESHOLD_SOURCES_taste_3_5.json。</p>
+      <p class="table-note">11 项通用判据的权重均为 1。表中列出三项，其余见 <a href="taste.html#ledger">阈值来源</a>。</p>
 
       <div class="chart sep-list mt-7" data-reveal>
         <div class="chart-head">
           <div>
             <div class="chart-title">五组交付的品味分（0 到 100）</div>
-            <div class="chart-sub">题组不同：参考解是 130 题全库，其余是各自子集。只作方向性分离，不做同题配对差。</div>
+            <div class="chart-sub">参考解取自 130 道题。其余各组的题目不同，均分不能用来给模型排名。</div>
           </div>
           <span class="label">图 03 / SEPARATION</span>
         </div>
@@ -507,7 +427,7 @@ window.setTimeout(function () {
               <li>30 项卫生乘子，只向下稀释。干净项贡献 0；红线 0.40。</li>
               <li>Basic_Eng 按物理域等权，Special 是本题自己的设计意图，两者 0.35 / 0.65。</li>
               <li>无平台渐近帕累托斜坡（gamma = 1.50）。到红线归零，过了红线仍连续爬升到物理理想值。</li>
-              <li>8 套单测 123/123，130 题全量重跑，0 例必过回归。</li>
+              <li>8 套单测 123/123，用 130 份参考解重跑，必过项结果全部一致。</li>
             </ul>
           </div>
         </div>
@@ -519,133 +439,47 @@ window.setTimeout(function () {
             <span class="chip">30 项卫生</span>
             <span class="chip">11 项横向</span>
           </div>
-          <p class="prose mt-4">RSI 不封顶。USD 成本、°C 温升、W 损耗、g 质量、MPa 应力、Flash/RAM 字节、周期数都作为连续量记录；130/130 题有 RSI 项，均值 14.2、最高 29。它只作遥测，不加分。</p>
+          <p class="prose mt-4">每份参考解还记录了成本、温升、损耗或内存占用等读数。130 份参考解平均每份有 14.2 项，最多 29 项。这些记录称为 RSI，供后续优化时对照，不计入总分。</p>
           <p class="mt-4"><a class="link-arrow" href="taste.html">看 Taste 3.5 的完整口径 →</a></p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ========================================================= 05 规模 -->
   <section class="band" id="scale" data-section>
     <div class="wrap">
       <div class="section-head">
         <div class="section-no">05 / SCALE</div>
         <div>
-          <div class="section-kicker">规模与产能</div>
+          <div class="section-kicker">规模与进度</div>
           <div class="section-title">
-            <h2>130 在册，300 是计划目标</h2>
+            <h2>题库里都有哪些工程？</h2>
             <button class="anchor" type="button" data-anchor="scale" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
         </div>
-        <div class="section-meta">图 04 · 2026-12-11</div>
+        <div class="section-meta">图 04 · <time data-mix="when">2026-12-14 10:16</time></div>
       </div>
 
-      <div class="stat-row" data-reveal>
-        <div class="stat">
-          <div class="stat-label">在册题</div>
-          <div class="stat-value"><span data-count="130">130</span><span class="stat-unit">道</span></div>
-          <p class="stat-note">127 ok / 3 drifted（12-11）。</p>
+      <div class="progress-split">
+        <div>
+          <p class="lead">共归档 <b data-mix="total">231</b> 道题。<b data-mix="graded">205</b> 道已定档，<b data-mix="pending">26</b> 道待定。</p>
+          <p>有些题只要改一个零件，有些题得同时改几份设计。比如给温湿度计换屏幕，电路板上的插座要对得上，外壳的窗口还要露出整块显示区。</p>
+          <div class="progress-links"><a class="link-arrow" href="#task-list">查找题目 →</a><a class="link-arrow" href="../v3-factory-20261210/">查看试做进度 →</a></div>
         </div>
-        <div class="stat">
-          <div class="stat-label">目标规模</div>
-          <div class="stat-value"><span data-count="300">300</span><span class="stat-unit">道目标</span></div>
-          <p class="stat-note">文档写“约 150 到 300 道”；300 取上界作目标，是计划。</p>
-        </div>
-        <div class="stat">
-          <div class="stat-label">必过行</div>
-          <div class="stat-value"><span data-count="1568">1,568</span><span class="stat-unit">行</span></div>
-          <p class="stat-note">778 个不同检查名。</p>
-        </div>
-        <div class="stat">
-          <div class="stat-label">品味行</div>
-          <div class="stat-value"><span data-count="833">833</span><span class="stat-unit">行</span></div>
-          <p class="stat-note">759 行是本题专项。</p>
-        </div>
-      </div>
-
-      <div class="chart sep-list" data-reveal>
-        <div class="chart-head">
-          <div>
-            <div class="chart-title">下一批 39 道的状态（批次目标 90）</div>
-            <div class="chart-sub">五个状态互斥，合计 39：在建 26、封存 11、verified 1、gate 3 未完成 1。</div>
-          </div>
-          <span class="label">图 04 / PIPELINE</span>
-        </div>
-        <div class="bar-list" role="img" aria-label="下一批已建 39 道；等 gate 4 26 道；gate 5 封存 11 道；verified 1 道；gate 3 未完成 1 道">
-          <div class="bar-row">
-            <span class="bar-label">已建（合计）</span>
-            <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
-            <span class="bar-value">39</span>
-          </div>
-          <div class="bar-row">
-            <span class="bar-label">通过 gate 3 · 等 gate 4</span>
-            <div class="bar-track"><div class="bar-fill" style="width:66.7%"></div></div>
-            <span class="bar-value">26</span>
-          </div>
-          <div class="bar-row">
-            <span class="bar-label">gate 5 已封存</span>
-            <div class="bar-track"><div class="bar-fill" style="width:28.2%"></div></div>
-            <span class="bar-value">11</span>
-          </div>
-          <div class="bar-row">
-            <span class="bar-label">gate 5 verified</span>
-            <div class="bar-track"><div class="bar-fill" style="width:2.6%"></div></div>
-            <span class="bar-value">1</span>
-          </div>
-          <div class="bar-row">
-            <span class="bar-label">gate 3 未完成</span>
-            <div class="bar-track"><div class="bar-fill" style="width:2.6%"></div></div>
-            <span class="bar-value">1</span>
-          </div>
-        </div>
-        <div class="bar-axis sep-axis" aria-hidden="true">
-          <span></span>
-          <div class="bar-axis-line"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span></div>
-          <span></span>
-        </div>
-        <p class="chart-source">来源：data/deck_20261211/research/status.json#next_batch_20261210 · data/new_tasks_20261210</p>
-        <details class="data-disclosure">
-          <summary>表格视图</summary>
-          <table class="table-mini">
-            <thead><tr><th>状态</th><th class="num">道数</th></tr></thead>
-            <tbody>
-              <tr><td>已建（合计）</td><td class="num">39</td></tr>
-              <tr><td>通过 gate 3、等 gate 4</td><td class="num">26</td></tr>
-              <tr><td>gate 5 已封存</td><td class="num">11</td></tr>
-              <tr><td>gate 5 verified</td><td class="num">1</td></tr>
-              <tr><td>gate 3 未完成</td><td class="num">1</td></tr>
-            </tbody>
-          </table>
-        </details>
-      </div>
-
-      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
-      <div class="tablewrap" data-reveal>
-        <table>
-          <thead>
-            <tr><th>下一批分轨</th><th class="num">目标</th><th class="num">已建</th><th class="num">过 9 关</th></tr>
-          </thead>
-          <tbody>
-            <tr><th>A 真 ELF 固件</th><td class="num">11</td><td class="num">11</td><td class="num">10</td></tr>
-            <tr><th>B 钣金 / 机构</th><td class="num">23</td><td class="num">9</td><td class="num">7</td></tr>
-            <tr><th>C PCB ↔ CAD</th><td class="num">23</td><td class="num">9</td><td class="num">6</td></tr>
-            <tr><th>D 电源 SPICE / RF / 高密 PCB</th><td class="num">11</td><td class="num">10</td><td class="num">6</td></tr>
-            <tr class="is-em"><th>合计</th><td class="num">68</td><td class="num">39</td><td class="num">29</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="table-note">分轨目标是本批 68 道，批次目标是 90 道；两个数口径不同。</p>
-
-      <div class="callout callout--ink" data-reveal>
-        <div class="callout-label">节拍 / NOTE</div>
-        <p>Gemini 造题记录：单日 80 题；造题节拍，不是发布量。</p>
+        <figure class="progress-chart">
+          <figcaption><span>归档题目按领域分布</span><span>单位 · 道</span></figcaption>
+          <!-- domain-bars -->
+          <div><span>电路板</span><meter aria-label="电路板" min="0" max="231" value="44"></meter><b>44</b></div>
+          <div><span>机械设计</span><meter aria-label="机械设计" min="0" max="231" value="72"></meter><b>72</b></div>
+          <div><span>联合设计</span><meter aria-label="联合设计" min="0" max="231" value="59"></meter><b>59</b></div>
+          <div><span>固件</span><meter aria-label="固件" min="0" max="231" value="35"></meter><b>35</b></div>
+          <div><span>电路仿真</span><meter aria-label="电路仿真" min="0" max="231" value="21"></meter><b>21</b></div>
+        </figure>
       </div>
     </div>
   </section>
 
-  <!-- ========================================================= 06 构成 -->
   <section class="band band--ink" id="taxonomy" data-section>
     <div class="wrap">
       <div class="section-head">
@@ -653,87 +487,676 @@ window.setTimeout(function () {
         <div>
           <div class="section-kicker">构成</div>
           <div class="section-title">
-            <h2>五个领域、十八类题型、四档难度</h2>
+            <h2>五个领域，三档难度</h2>
             <button class="anchor" type="button" data-anchor="taxonomy" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
         </div>
-        <div class="section-meta">图 05 · n = 130</div>
+        <div class="section-meta">图 05 · 按题号去重</div>
       </div>
 
-      <figure class="sankey-frame" data-reveal>
-        <div class="sankey-head">
-          <span class="sankey-title">130 道 · 领域 → 题型 → 难度</span>
-          <div class="legend" aria-label="图例">
-            <span class="legend-item"><span class="legend-swatch legend-swatch--1"></span>PCB</span>
-            <span class="legend-item"><span class="legend-swatch legend-swatch--2"></span>CAD</span>
-            <span class="legend-item"><span class="legend-swatch legend-swatch--3"></span>联合</span>
-            <span class="legend-item"><span class="legend-swatch legend-swatch--other"></span>其他（固件 · SPICE/RF）</span>
-          </div>
-        </div>
-        <div class="scroll-hint scroll-hint--inset">左右滑动查看完整图版</div>
-        <div class="sankey-body">
-<svg class="sankey" viewBox="0 0 1000 772" role="img" aria-label="桑基图：130 道题从五个领域经十八类题型流向四档难度；PCB 40、CAD 34、联合 31、固件 17、SPICE 与 RF 8；hard 22、mid 79、easy 28、未定 1"><path d="M22,14.0 C244,14.0 244,14.0 466,14.0" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="96.9"><title>PCB → 原生板补全：18 道</title></path><path d="M22,110.9 C244,110.9 244,110.9 466,110.9" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="70.0"><title>PCB → 电路/原理图：13 道</title></path><path d="M22,180.9 C244,180.9 244,180.9 466,180.9" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="32.3"><title>PCB → 布局布线：6 道</title></path><path d="M22,213.2 C244,213.2 244,213.2 466,213.2" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="10.8"><title>PCB → 高速/RF：2 道</title></path><path d="M22,224.0 C244,224.0 244,224.0 466,224.0" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="5.4"><title>PCB → 制造/DFM/下单：1 道</title></path><path d="M22,240.4 C244,240.4 244,240.4 466,240.4" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="64.6"><title>CAD → 零件设计：12 道</title></path><path d="M22,305.0 C244,305.0 244,305.0 466,305.0" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="59.2"><title>CAD → 机构/传动：11 道</title></path><path d="M22,364.2 C244,364.2 244,364.2 466,364.2" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="43.1"><title>CAD → FEM/刚度：8 道</title></path><path d="M22,407.3 C244,407.3 244,407.3 466,407.3" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="10.8"><title>CAD → 钣金/外壳：2 道</title></path><path d="M22,418.1 C244,418.1 244,418.1 466,418.1" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="5.4"><title>CAD → 装配/干涉：1 道</title></path><path d="M22,434.5 C244,434.5 244,434.5 466,434.5" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="59.2"><title>Joint → 板壳耦合：11 道</title></path><path d="M22,493.7 C244,493.7 244,493.7 466,493.7" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="43.1"><title>Joint → 板+固件：8 道</title></path><path d="M22,536.8 C244,536.8 244,536.8 466,536.8" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="37.7"><title>Joint → 光学/热：7 道</title></path><path d="M22,574.5 C244,574.5 244,574.5 466,574.5" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="26.9"><title>Joint → 其他多域：5 道</title></path><path d="M22,612.4 C244,612.4 244,612.4 466,612.4" fill="none" stroke="var(--chart-deemph)" stroke-opacity=".18" stroke-width="53.8"><title>Firmware → 真 ELF 行为：10 道</title></path><path d="M22,666.2 C244,666.2 244,666.2 466,666.2" fill="none" stroke="var(--chart-deemph)" stroke-opacity=".18" stroke-width="37.7"><title>Firmware → 驱动/时序：7 道</title></path><path d="M22,714.9 C244,714.9 244,714.9 466,714.9" fill="none" stroke="var(--chart-deemph)" stroke-opacity=".18" stroke-width="32.3"><title>SPICE / RF → 电源/模拟：6 道</title></path><path d="M22,747.2 C244,747.2 244,747.2 466,747.2" fill="none" stroke="var(--chart-deemph)" stroke-opacity=".18" stroke-width="10.8"><title>SPICE / RF → 射频：2 道</title></path><path d="M476,14.0 C674,14.0 674,14.0 872,14.0" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="64.6"><title>原生板补全 → hard：12 道</title></path><path d="M476,78.6 C674,78.6 674,132.5 872,132.5" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="26.9"><title>原生板补全 → mid：5 道</title></path><path d="M476,105.5 C674,105.5 674,557.8 872,557.8" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="5.4"><title>原生板补全 → easy：1 道</title></path><path d="M476,110.9 C674,110.9 674,78.6 872,78.6" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="5.4"><title>电路/原理图 → hard：1 道</title></path><path d="M476,116.3 C674,116.3 674,159.4 872,159.4" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="59.2"><title>电路/原理图 → mid：11 道</title></path><path d="M476,175.5 C674,175.5 674,563.2 872,563.2" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="5.4"><title>电路/原理图 → easy：1 道</title></path><path d="M476,180.9 C674,180.9 674,84.0 872,84.0" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="5.4"><title>布局布线 → hard：1 道</title></path><path d="M476,186.3 C674,186.3 674,218.6 872,218.6" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="10.8"><title>布局布线 → mid：2 道</title></path><path d="M476,197.1 C674,197.1 674,568.6 872,568.6" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="16.2"><title>布局布线 → easy：3 道</title></path><path d="M476,213.2 C674,213.2 674,89.4 872,89.4" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="5.4"><title>高速/RF → hard：1 道</title></path><path d="M476,218.6 C674,218.6 674,229.4 872,229.4" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="5.4"><title>高速/RF → mid：1 道</title></path><path d="M476,224.0 C674,224.0 674,234.8 872,234.8" fill="none" stroke="var(--s1)" stroke-opacity=".18" stroke-width="5.4"><title>制造/DFM/下单 → mid：1 道</title></path><path d="M476,240.4 C674,240.4 674,240.2 872,240.2" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="21.5"><title>零件设计 → mid：4 道</title></path><path d="M476,261.9 C674,261.9 674,584.8 872,584.8" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="43.1"><title>零件设计 → easy：8 道</title></path><path d="M476,305.0 C674,305.0 674,94.8 872,94.8" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="5.4"><title>机构/传动 → hard：1 道</title></path><path d="M476,310.4 C674,310.4 674,261.7 872,261.7" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="43.1"><title>机构/传动 → mid：8 道</title></path><path d="M476,353.5 C674,353.5 674,627.8 872,627.8" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="5.4"><title>机构/传动 → easy：1 道</title></path><path d="M476,358.8 C674,358.8 674,708.6 872,708.6" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="5.4"><title>机构/传动 → unrated：1 道</title></path><path d="M476,364.2 C674,364.2 674,304.8 872,304.8" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="43.1"><title>FEM/刚度 → mid：8 道</title></path><path d="M476,407.3 C674,407.3 674,347.8 872,347.8" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="10.8"><title>钣金/外壳 → mid：2 道</title></path><path d="M476,418.1 C674,418.1 674,358.6 872,358.6" fill="none" stroke="var(--s2)" stroke-opacity=".18" stroke-width="5.4"><title>装配/干涉 → mid：1 道</title></path><path d="M476,434.5 C674,434.5 674,100.2 872,100.2" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="5.4"><title>板壳耦合 → hard：1 道</title></path><path d="M476,439.8 C674,439.8 674,364.0 872,364.0" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="32.3"><title>板壳耦合 → mid：6 道</title></path><path d="M476,472.2 C674,472.2 674,633.2 872,633.2" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="21.5"><title>板壳耦合 → easy：4 道</title></path><path d="M476,493.7 C674,493.7 674,396.3 872,396.3" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="16.2"><title>板+固件 → mid：3 道</title></path><path d="M476,509.8 C674,509.8 674,654.8 872,654.8" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="26.9"><title>板+固件 → easy：5 道</title></path><path d="M476,536.8 C674,536.8 674,105.5 872,105.5" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="5.4"><title>光学/热 → hard：1 道</title></path><path d="M476,542.2 C674,542.2 674,412.5 872,412.5" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="32.3"><title>光学/热 → mid：6 道</title></path><path d="M476,574.5 C674,574.5 674,444.8 872,444.8" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="10.8"><title>其他多域 → mid：2 道</title></path><path d="M476,585.2 C674,585.2 674,681.7 872,681.7" fill="none" stroke="var(--s3)" stroke-opacity=".18" stroke-width="16.2"><title>其他多域 → easy：3 道</title></path><path d="M476,612.4 C674,612.4 674,110.9 872,110.9" fill="none" stroke="var(--chart-deemph)" stroke-opacity=".18" stroke-width="16.2"><title>真 ELF 行为 → hard：3 道</title></path><path d="M476,628.5 C674,628.5 674,455.5 872,455.5" fill="none" stroke="var(--chart-deemph)" stroke-opacity=".18" stroke-width="37.7"><title>真 ELF 行为 → mid：7 道</title></path><path d="M476,666.2 C674,666.2 674,127.1 872,127.1" fill="none" stroke="var(--chart-deemph)" stroke-opacity=".18" stroke-width="5.4"><title>驱动/时序 → hard：1 道</title></path><path d="M476,671.6 C674,671.6 674,493.2 872,493.2" fill="none" stroke="var(--chart-deemph)" stroke-opacity=".18" stroke-width="21.5"><title>驱动/时序 → mid：4 道</title></path><path d="M476,693.2 C674,693.2 674,697.8 872,697.8" fill="none" stroke="var(--chart-deemph)" stroke-opacity=".18" stroke-width="10.8"><title>驱动/时序 → easy：2 道</title></path><path d="M476,714.9 C674,714.9 674,514.8 872,514.8" fill="none" stroke="var(--chart-deemph)" stroke-opacity=".18" stroke-width="32.3"><title>电源/模拟 → mid：6 道</title></path><path d="M476,747.2 C674,747.2 674,547.1 872,547.1" fill="none" stroke="var(--chart-deemph)" stroke-opacity=".18" stroke-width="10.8"><title>射频 → mid：2 道</title></path><rect x="12" y="14.0" width="10" height="215.4" fill="var(--s1)"/><rect x="12" y="240.4" width="10" height="183.1" fill="var(--s2)"/><rect x="12" y="434.5" width="10" height="166.9" fill="var(--s3)"/><rect x="12" y="612.4" width="10" height="91.5" fill="var(--chart-deemph)"/><rect x="12" y="714.9" width="10" height="43.1" fill="var(--chart-deemph)"/><rect x="466" y="14.0" width="10" height="96.9" fill="var(--s1)"/><rect x="466" y="110.9" width="10" height="70.0" fill="var(--s1)"/><rect x="466" y="180.9" width="10" height="32.3" fill="var(--s1)"/><rect x="466" y="213.2" width="10" height="10.8" fill="var(--s1)"/><rect x="466" y="224.0" width="10" height="5.4" fill="var(--s1)"/><rect x="466" y="240.4" width="10" height="64.6" fill="var(--s2)"/><rect x="466" y="305.0" width="10" height="59.2" fill="var(--s2)"/><rect x="466" y="364.2" width="10" height="43.1" fill="var(--s2)"/><rect x="466" y="407.3" width="10" height="10.8" fill="var(--s2)"/><rect x="466" y="418.1" width="10" height="5.4" fill="var(--s2)"/><rect x="466" y="434.5" width="10" height="59.2" fill="var(--s3)"/><rect x="466" y="493.7" width="10" height="43.1" fill="var(--s3)"/><rect x="466" y="536.8" width="10" height="37.7" fill="var(--s3)"/><rect x="466" y="574.5" width="10" height="26.9" fill="var(--s3)"/><rect x="466" y="612.4" width="10" height="53.8" fill="var(--chart-deemph)"/><rect x="466" y="666.2" width="10" height="37.7" fill="var(--chart-deemph)"/><rect x="466" y="714.9" width="10" height="32.3" fill="var(--chart-deemph)"/><rect x="466" y="747.2" width="10" height="10.8" fill="var(--chart-deemph)"/><rect x="872" y="14.0" width="10" height="118.5" fill="var(--ink)"/><rect x="872" y="132.5" width="10" height="425.4" fill="var(--ink)"/><rect x="872" y="557.8" width="10" height="150.8" fill="var(--ink)"/><rect x="872" y="708.6" width="10" height="5.4" fill="var(--ink)"/><text x="34.0" y="120.7" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">PCB</text><text x="34.0" y="135.7" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="400" fill="var(--ink-3)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">40 道</text><text x="34.0" y="330.9" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">CAD</text><text x="34.0" y="345.9" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="400" fill="var(--ink-3)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">34 道</text><text x="34.0" y="516.9" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">Joint</text><text x="34.0" y="531.9" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="400" fill="var(--ink-3)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">31 道</text><text x="34.0" y="657.2" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">Firmware</text><text x="34.0" y="672.2" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="400" fill="var(--ink-3)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">17 道</text><text x="34.0" y="735.5" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">SPICE / RF</text><text x="34.0" y="750.5" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="400" fill="var(--ink-3)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">8 道</text><line x1="476" y1="62.5" x2="482.0" y2="62.5" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="66.7" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">原生板补全<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">18</tspan></text><line x1="476" y1="145.9" x2="482.0" y2="145.9" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="150.1" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">电路/原理图<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">13</tspan></text><line x1="476" y1="197.1" x2="482.0" y2="197.1" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="201.3" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">布局布线<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">6</tspan></text><line x1="476" y1="218.6" x2="482.0" y2="218.6" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="222.8" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">高速/RF<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">2</tspan></text><line x1="476" y1="226.7" x2="482.0" y2="234.1" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="238.3" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">制造/DFM/下单<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">1</tspan></text><line x1="476" y1="272.7" x2="482.0" y2="272.7" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="276.9" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">零件设计<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">12</tspan></text><line x1="476" y1="334.6" x2="482.0" y2="334.6" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="338.8" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">机构/传动<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">11</tspan></text><line x1="476" y1="385.8" x2="482.0" y2="385.8" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="390.0" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">FEM/刚度<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">8</tspan></text><line x1="476" y1="412.7" x2="482.0" y2="412.7" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="416.9" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">钣金/外壳<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">2</tspan></text><line x1="476" y1="420.8" x2="482.0" y2="428.2" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="432.4" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">装配/干涉<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">1</tspan></text><line x1="476" y1="464.1" x2="482.0" y2="464.1" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="468.3" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">板壳耦合<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">11</tspan></text><line x1="476" y1="515.2" x2="482.0" y2="515.2" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="519.4" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">板+固件<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">8</tspan></text><line x1="476" y1="555.6" x2="482.0" y2="555.6" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="559.8" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">光学/热<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">7</tspan></text><line x1="476" y1="587.9" x2="482.0" y2="587.9" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="592.1" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">其他多域<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">5</tspan></text><line x1="476" y1="639.3" x2="482.0" y2="639.3" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="643.5" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">真 ELF 行为<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">10</tspan></text><line x1="476" y1="685.1" x2="482.0" y2="685.1" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="689.3" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">驱动/时序<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">7</tspan></text><line x1="476" y1="731.1" x2="482.0" y2="731.1" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="735.3" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">电源/模拟<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">6</tspan></text><line x1="476" y1="752.6" x2="482.0" y2="752.6" stroke="var(--paper)" stroke-width="1"/><text x="488.0" y="756.8" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">射频<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">2</tspan></text><text x="894.0" y="77.4" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">hard<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">22</tspan></text><text x="894.0" y="349.4" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">mid<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">79</tspan></text><text x="894.0" y="637.4" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">easy<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">28</tspan></text><text x="894.0" y="715.5" font-family="Instrument Sans, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" font-weight="500" fill="var(--ink)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">unrated<tspan fill="var(--ink-3)" font-family="IBM Plex Mono, monospace" font-size="11" dx="7">1</tspan></text><text x="12.0" y="10.0" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="500" fill="var(--ink-3)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">领域</text><text x="466.0" y="10.0" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="500" fill="var(--ink-3)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">题型 / 二级类型</text><text x="872.0" y="10.0" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="500" fill="var(--ink-3)" text-anchor="start" stroke="var(--paper)" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">难度</text></svg>
-        </div>
-        <figcaption class="figcap">
-          <span class="figcap-no">图 05</span>
-          <div class="figcap-body">
-            <b>条宽表示题数</b>
-            <p>前三类用色相区分，固件与 SPICE/RF 并为灰色「其他」，每个节点都有文字和计数；难度节点用墨色。</p>
-          </div>
-          <span class="figcap-credit">TAXONOMY / 2026-12-11</span>
-        </figcaption>
-        <div class="sankey-body pt-0">
-          <details class="data-disclosure">
-            <summary>表格视图</summary>
-            <table class="table-mini">
-              <thead><tr><th>题型</th><th class="num">hard</th><th class="num">mid</th><th class="num">easy</th><th class="num">未定</th><th class="num">合计</th></tr></thead>
-              <tbody>
-                <tr><td>原生板补全</td><td class="num">12</td><td class="num">5</td><td class="num">1</td><td class="num">0</td><td class="num">18</td></tr>
-                <tr><td>电路 / 原理图</td><td class="num">1</td><td class="num">11</td><td class="num">1</td><td class="num">0</td><td class="num">13</td></tr>
-                <tr><td>零件设计</td><td class="num">0</td><td class="num">4</td><td class="num">8</td><td class="num">0</td><td class="num">12</td></tr>
-                <tr><td>机构 / 传动</td><td class="num">1</td><td class="num">8</td><td class="num">1</td><td class="num">1</td><td class="num">11</td></tr>
-                <tr><td>板壳耦合</td><td class="num">1</td><td class="num">6</td><td class="num">4</td><td class="num">0</td><td class="num">11</td></tr>
-                <tr><td>真 ELF 行为</td><td class="num">3</td><td class="num">7</td><td class="num">0</td><td class="num">0</td><td class="num">10</td></tr>
-                <tr><td>FEM / 刚度</td><td class="num">0</td><td class="num">8</td><td class="num">0</td><td class="num">0</td><td class="num">8</td></tr>
-                <tr><td>板 + 固件</td><td class="num">0</td><td class="num">3</td><td class="num">5</td><td class="num">0</td><td class="num">8</td></tr>
-                <tr><td>光学 / 热</td><td class="num">1</td><td class="num">6</td><td class="num">0</td><td class="num">0</td><td class="num">7</td></tr>
-                <tr><td>驱动 / 时序</td><td class="num">1</td><td class="num">4</td><td class="num">2</td><td class="num">0</td><td class="num">7</td></tr>
-                <tr><td>布局布线</td><td class="num">1</td><td class="num">2</td><td class="num">3</td><td class="num">0</td><td class="num">6</td></tr>
-                <tr><td>电源 / 模拟</td><td class="num">0</td><td class="num">6</td><td class="num">0</td><td class="num">0</td><td class="num">6</td></tr>
-                <tr><td>其他多域</td><td class="num">0</td><td class="num">2</td><td class="num">3</td><td class="num">0</td><td class="num">5</td></tr>
-                <tr><td>钣金 / 外壳</td><td class="num">0</td><td class="num">2</td><td class="num">0</td><td class="num">0</td><td class="num">2</td></tr>
-                <tr><td>高速 / RF</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">2</td></tr>
-                <tr><td>射频</td><td class="num">0</td><td class="num">2</td><td class="num">0</td><td class="num">0</td><td class="num">2</td></tr>
-                <tr><td>装配 / 干涉</td><td class="num">0</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">1</td></tr>
-                <tr><td>制造 / DFM / 下单</td><td class="num">0</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">1</td></tr>
-                <tr><td><b>合计</b></td><td class="num">22</td><td class="num">79</td><td class="num">28</td><td class="num">1</td><td class="num">130</td></tr>
-              </tbody>
-            </table>
-          </details>
-        </div>
-      </figure>
-
-      <div class="grid mt-7">
-        <div class="col-4">
-          <div class="prose" data-reveal>
-            <h3>板是真的</h3>
-            <p>40 道 PCB 里 18 道是原生板补全，其中 12 道 hard。改的是真实工程里的同一块板，约束来自原板本身。</p>
-          </div>
-        </div>
-        <div class="col-4">
-          <div class="prose" data-reveal>
-            <h3>联合题占近四分之一</h3>
-            <p>31 道联合：板壳耦合 11、板 + 固件 8、光学 / 热 7、其他多域 5。一个需求同时牵动两个交付物，改一边就要对另一边。</p>
-          </div>
-        </div>
-        <div class="col-4">
-          <div class="prose" data-reveal>
-            <h3>难度目前是导出标签</h3>
-            <p>hard 22 / mid 79 / easy 28 / 未定 1 由 Harbor 导出。实测定档只覆盖 40 道 Neon 已过题：easy 7、mid 31、待裁 2。</p>
-          </div>
-        </div>
+      <p class="guide-label">模型试做时，按必过项的结果定档。</p>
+      <dl class="tier-guide">
+        <div class="tier-hard"><dt>Hard</dt><dd>Gemini 4 Neon 未通过，复核后确认题目有效。</dd></div>
+        <div class="tier-mid"><dt>Mid</dt><dd>同一道题，Neon 通过，Sonnet 5.5 没通过。</dd></div>
+        <div class="tier-easy"><dt>Easy</dt><dd>两个模型都通过了全部必过检查。</dd></div>
+      </dl>
+      <!-- mix:begin -->
+<div class="mix-view">
+  <div class="mix-caption">
+    <h3>题目分布</h3>
+    <div class="mix-key" role="group" aria-label="突出显示某档难度">
+      <button type="button" data-grade="" aria-pressed="true">全部 <b>231</b></button><button type="button" data-grade="hard" aria-pressed="false" class="tier-hard"><i></i>Hard <b>57</b></button><button type="button" data-grade="mid" aria-pressed="false" class="tier-mid"><i></i>Mid <b>114</b></button><button type="button" data-grade="easy" aria-pressed="false" class="tier-easy"><i></i>Easy <b>34</b></button><button type="button" data-grade="pending" aria-pressed="false" class="tier-pending"><i></i>待定 <b>26</b></button>
+    </div>
+  </div>
+  <p class="mix-description" aria-live="polite">色带越宽，题目越多。<span hidden id="mix-hint">选一个难度，就能看到它在各领域的题数。</span></p>
+  <div class="flow-frame"><svg xmlns="http://www.w3.org/2000/svg" class="mix-flow flow-wide" viewBox="0 0 1032 768" role="img" aria-label="Hard 57 道，Mid 114 道，Easy 34 道，待定 26 道">
+<g dominant-baseline="central">
+<path class="branch" data-grade="hard" fill="#b7410e" d="M144,68.5C232,68.5 232,31 320,31v24C232,55 232,92.5 144,92.5Z"><title>PCB · 原生板补全 · Hard 12 道</title></path>
+<path class="branch" data-grade="mid" fill="#206ba5" d="M144,92.5C232,92.5 232,55 320,55v10C232,65 232,102.5 144,102.5Z"><title>PCB · 原生板补全 · Mid 5 道</title></path>
+<path class="branch" data-grade="easy" fill="#09764e" d="M144,102.5C232,102.5 232,65 320,65v2C232,67 232,104.5 144,104.5Z"><title>PCB · 原生板补全 · Easy 1 道</title></path>
+<path class="branch" data-grade="hard" fill="#b7410e" d="M144,104.5C232,104.5 232,74 320,74v4C232,78 232,108.5 144,108.5Z"><title>PCB · 电路与原理图 · Hard 2 道</title></path>
+<path class="branch" data-grade="mid" fill="#206ba5" d="M144,108.5C232,108.5 232,78 320,78v24C232,102 232,132.5 144,132.5Z"><title>PCB · 电路与原理图 · Mid 12 道</title></path>
+<path class="branch" data-grade="easy" fill="#09764e" d="M144,132.5C232,132.5 232,102 320,102v2C232,104 232,134.5 144,134.5Z"><title>PCB · 电路与原理图 · Easy 1 道</title></path>
+<path class="branch" data-grade="hard" fill="#b7410e" d="M144,134.5C232,134.5 232,116.5 320,116.5v2C232,118.5 232,136.5 144,136.5Z"><title>PCB · 布局布线 · Hard 1 道</title></path>
+<path class="branch" data-grade="mid" fill="#206ba5" d="M144,136.5C232,136.5 232,118.5 320,118.5v4C232,122.5 232,140.5 144,140.5Z"><title>PCB · 布局布线 · Mid 2 道</title></path>
+<path class="branch" data-grade="easy" fill="#09764e" d="M144,140.5C232,140.5 232,122.5 320,122.5v6C232,128.5 232,146.5 144,146.5Z"><title>PCB · 布局布线 · Easy 3 道</title></path>
+<path class="branch" data-grade="hard" fill="#b7410e" d="M144,146.5C232,146.5 232,148.5 320,148.5v4C232,152.5 232,150.5 144,150.5Z"><title>PCB · 高速与射频 · Hard 2 道</title></path>
+<path class="branch" data-grade="mid" fill="#206ba5" d="M144,150.5C232,150.5 232,152.5 320,152.5v2C232,154.5 232,152.5 144,152.5Z"><title>PCB · 高速与射频 · Mid 1 道</title></path>
+<path class="branch" data-grade="pending" fill="#737873" d="M144,152.5C232,152.5 232,154.5 320,154.5v2C232,156.5 232,154.5 144,154.5Z"><title>PCB · 高速与射频 · 待定 1 道</title></path>
+<path class="branch" data-grade="mid" fill="#206ba5" d="M144,154.5C232,154.5 232,181.5 320,181.5v2C232,183.5 232,156.5 144,156.5Z"><title>PCB · 制造与下单 · Mid 1 道</title></path>
+<path class="branch" data-grade="mid" fill="#206ba5" d="M144,237C232,237 232,210 320,210v8C232,218 232,245 144,245Z"><title>CAD · 零件设计 · Mid 4 道</title></path>
+<path class="branch" data-grade="easy" fill="#09764e" d="M144,245C232,245 232,218 320,218v18C232,236 232,263 144,263Z"><title>CAD · 零件设计 · Easy 9 道</title></path>
+<path class="branch" data-grade="hard" fill="#b7410e" d="M144,263C232,263 232,243 320,243v18C232,261 232,281 144,281Z"><title>CAD · 机构与传动 · Hard 9 道</title></path>
+<path class="branch" data-grade="mid" fill="#206ba5" d="M144,281C232,281 232,261 320,261v26C232,287 232,307 144,307Z"><title>CAD · 机构与传动 · Mid 13 道</title></path>
+<path class="branch" data-grade="easy" fill="#09764e" d="M144,307C232,307 232,287 320,287v4C232,291 232,311 144,311Z"><title>CAD · 机构与传动 · Easy 2 道</title></path>
+<path class="branch" data-grade="pending" fill="#737873" d="M144,311C232,311 232,291 320,291v16C232,307 232,327 144,327Z"><title>CAD · 机构与传动 · 待定 8 道</title></path>
+<path class="branch" data-grade="hard" fill="#b7410e" d="M144,327C232,327 232,316.5 320,316.5v2C232,318.5 232,329 144,329Z"><title>CAD · 结构强度与刚度 · Hard 1 道</title></path>
+<path class="branch" data-grade="mid" fill="#206ba5" d="M144,329C232,329 232,318.5 320,318.5v16C232,334.5 232,345 144,345Z"><title>CAD · 结构强度与刚度 · Mid 8 道</title></path>
+<path class="branch" data-grade="hard" fill="#b7410e" d="M144,345C232,345 232,344 320,344v6C232,350 232,351 144,351Z"><title>CAD · 钣金与外壳 · Hard 3 道</title></path>
+<path class="branch" data-grade="mid" fill="#206ba5" d="M144,351C232,351 232,350 320,350v16C232,366 232,367 144,367Z"><title>CAD · 钣金与外壳 · Mid 8 道</title></path>
+<path class="branch" data-grade="easy" fill="#09764e" d="M144,367C232,367 232,366 320,366v2C232,368 232,369 144,369Z"><title>CAD · 钣金与外壳 · Easy 1 道</title></path>
+<path class="branch" data-grade="pending" fill="#737873" d="M144,369C232,369 232,368 320,368v10C232,378 232,379 144,379Z"><title>CAD · 钣金与外壳 · 待定 5 道</title></path>
+<path class="branch" data-grade="mid" fill="#206ba5" d="M144,379C232,379 232,395.5 320,395.5v2C232,397.5 232,381 144,381Z"><title>CAD · 装配与干涉 · Mid 1 道</title></path>
+<path class="branch" data-grade="hard" fill="#b7410e" d="M144,444.5C232,444.5 232,424 320,424v14C232,438 232,458.5 144,458.5Z"><title>联合 · 电路板与外壳 · Hard 7 道</title></path>
+<path class="branch" data-grade="mid" fill="#206ba5" d="M144,458.5C232,458.5 232,438 320,438v22C232,460 232,480.5 144,480.5Z"><title>联合 · 电路板与外壳 · Mid 11 道</title></path>
+<path class="branch" data-grade="easy" fill="#09764e" d="M144,480.5C232,480.5 232,460 320,460v8C232,468 232,488.5 144,488.5Z"><title>联合 · 电路板与外壳 · Easy 4 道</title></path>
+<path class="branch" data-grade="pending" fill="#737873" d="M144,488.5C232,488.5 232,468 320,468v14C232,482 232,502.5 144,502.5Z"><title>联合 · 电路板与外壳 · 待定 7 道</title></path>
+<path class="branch" data-grade="mid" fill="#206ba5" d="M144,502.5C232,502.5 232,492.5 320,492.5v6C232,498.5 232,508.5 144,508.5Z"><title>联合 · 电路板与固件 · Mid 3 道</title></path>
+<path class="branch" data-grade="easy" fill="#09764e" d="M144,508.5C232,508.5 232,498.5 320,498.5v10C232,508.5 232,518.5 144,518.5Z"><title>联合 · 电路板与固件 · Easy 5 道</title></path>
+<path class="branch" data-grade="hard" fill="#b7410e" d="M144,518.5C232,518.5 232,519 320,519v12C232,531 232,530.5 144,530.5Z"><title>联合 · 光学与热 · Hard 6 道</title></path>
+<path class="branch" data-grade="mid" fill="#206ba5" d="M144,530.5C232,530.5 232,531 320,531v14C232,545 232,544.5 144,544.5Z"><title>联合 · 光学与热 · Mid 7 道</title></path>
+<path class="branch" data-grade="pending" fill="#737873" d="M144,544.5C232,544.5 232,545 320,545v8C232,553 232,552.5 144,552.5Z"><title>联合 · 光学与热 · 待定 4 道</title></path>
+<path class="branch" data-grade="mid" fill="#206ba5" d="M144,552.5C232,552.5 232,566.5 320,566.5v4C232,570.5 232,556.5 144,556.5Z"><title>联合 · 其他多域 · Mid 2 道</title></path>
+<path class="branch" data-grade="easy" fill="#09764e" d="M144,556.5C232,556.5 232,570.5 320,570.5v6C232,576.5 232,562.5 144,562.5Z"><title>联合 · 其他多域 · Easy 3 道</title></path>
+<path class="branch" data-grade="hard" fill="#b7410e" d="M144,602.5C232,602.5 232,599 320,599v12C232,611 232,614.5 144,614.5Z"><title>固件 · 固件行为 · Hard 6 道</title></path>
+<path class="branch" data-grade="mid" fill="#206ba5" d="M144,614.5C232,614.5 232,611 320,611v24C232,635 232,638.5 144,638.5Z"><title>固件 · 固件行为 · Mid 12 道</title></path>
+<path class="branch" data-grade="easy" fill="#09764e" d="M144,638.5C232,638.5 232,635 320,635v4C232,639 232,642.5 144,642.5Z"><title>固件 · 固件行为 · Easy 2 道</title></path>
+<path class="branch" data-grade="pending" fill="#737873" d="M144,642.5C232,642.5 232,639 320,639v2C232,641 232,644.5 144,644.5Z"><title>固件 · 固件行为 · 待定 1 道</title></path>
+<path class="branch" data-grade="hard" fill="#b7410e" d="M144,644.5C232,644.5 232,648 320,648v8C232,656 232,652.5 144,652.5Z"><title>固件 · 驱动与时序 · Hard 4 道</title></path>
+<path class="branch" data-grade="mid" fill="#206ba5" d="M144,652.5C232,652.5 232,656 320,656v16C232,672 232,668.5 144,668.5Z"><title>固件 · 驱动与时序 · Mid 8 道</title></path>
+<path class="branch" data-grade="easy" fill="#09764e" d="M144,668.5C232,668.5 232,672 320,672v4C232,676 232,672.5 144,672.5Z"><title>固件 · 驱动与时序 · Easy 2 道</title></path>
+<path class="branch" data-grade="hard" fill="#b7410e" d="M144,700C232,700 232,692 320,692v6C232,698 232,706 144,706Z"><title>SPICE/RF · 电源与模拟 · Hard 3 道</title></path>
+<path class="branch" data-grade="mid" fill="#206ba5" d="M144,706C232,706 232,698 320,698v20C232,718 232,726 144,726Z"><title>SPICE/RF · 电源与模拟 · Mid 10 道</title></path>
+<path class="branch" data-grade="easy" fill="#09764e" d="M144,726C232,726 232,718 320,718v2C232,720 232,728 144,728Z"><title>SPICE/RF · 电源与模拟 · Easy 1 道</title></path>
+<path class="branch" data-grade="hard" fill="#b7410e" d="M144,728C232,728 232,731.5 320,731.5v2C232,733.5 232,730 144,730Z"><title>SPICE/RF · 射频 · Hard 1 道</title></path>
+<path class="branch" data-grade="mid" fill="#206ba5" d="M144,730C232,730 232,733.5 320,733.5v12C232,745.5 232,742 144,742Z"><title>SPICE/RF · 射频 · Mid 6 道</title></path>
+<path class="ribbon" data-grade="hard" fill="#b7410e" d="M533,31C708,31 708,31 883,31v24C708,55 708,55 533,55Z"><title>原生板补全 · Hard 12 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M533,55C708,55 708,230.667 883,230.667v10C708,240.667 708,65 533,65Z"><title>原生板补全 · Mid 5 道</title></path>
+<path class="ribbon" data-grade="easy" fill="#09764e" d="M533,65C708,65 708,544.333 883,544.333v2C708,546.333 708,67 533,67Z"><title>原生板补全 · Easy 1 道</title></path>
+<path class="ribbon" data-grade="hard" fill="#b7410e" d="M533,74C708,74 708,55 883,55v4C708,59 708,78 533,78Z"><title>电路与原理图 · Hard 2 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M533,78C708,78 708,240.667 883,240.667v24C708,264.667 708,102 533,102Z"><title>电路与原理图 · Mid 12 道</title></path>
+<path class="ribbon" data-grade="easy" fill="#09764e" d="M533,102C708,102 708,546.333 883,546.333v2C708,548.333 708,104 533,104Z"><title>电路与原理图 · Easy 1 道</title></path>
+<path class="ribbon" data-grade="hard" fill="#b7410e" d="M533,116.5C708,116.5 708,59 883,59v2C708,61 708,118.5 533,118.5Z"><title>布局布线 · Hard 1 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M533,118.5C708,118.5 708,264.667 883,264.667v4C708,268.667 708,122.5 533,122.5Z"><title>布局布线 · Mid 2 道</title></path>
+<path class="ribbon" data-grade="easy" fill="#09764e" d="M533,122.5C708,122.5 708,548.333 883,548.333v6C708,554.333 708,128.5 533,128.5Z"><title>布局布线 · Easy 3 道</title></path>
+<path class="ribbon" data-grade="hard" fill="#b7410e" d="M533,148.5C708,148.5 708,61 883,61v4C708,65 708,152.5 533,152.5Z"><title>高速与射频 · Hard 2 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M533,152.5C708,152.5 708,268.667 883,268.667v2C708,270.667 708,154.5 533,154.5Z"><title>高速与射频 · Mid 1 道</title></path>
+<path class="ribbon" data-grade="pending" fill="#737873" d="M533,154.5C708,154.5 708,698 883,698v2C708,700 708,156.5 533,156.5Z"><title>高速与射频 · 待定 1 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M533,181.5C708,181.5 708,270.667 883,270.667v2C708,272.667 708,183.5 533,183.5Z"><title>制造与下单 · Mid 1 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M533,210C708,210 708,272.667 883,272.667v8C708,280.667 708,218 533,218Z"><title>零件设计 · Mid 4 道</title></path>
+<path class="ribbon" data-grade="easy" fill="#09764e" d="M533,218C708,218 708,554.333 883,554.333v18C708,572.333 708,236 533,236Z"><title>零件设计 · Easy 9 道</title></path>
+<path class="ribbon" data-grade="hard" fill="#b7410e" d="M533,243C708,243 708,65 883,65v18C708,83 708,261 533,261Z"><title>机构与传动 · Hard 9 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M533,261C708,261 708,280.667 883,280.667v26C708,306.667 708,287 533,287Z"><title>机构与传动 · Mid 13 道</title></path>
+<path class="ribbon" data-grade="easy" fill="#09764e" d="M533,287C708,287 708,572.333 883,572.333v4C708,576.333 708,291 533,291Z"><title>机构与传动 · Easy 2 道</title></path>
+<path class="ribbon" data-grade="pending" fill="#737873" d="M533,291C708,291 708,700 883,700v16C708,716 708,307 533,307Z"><title>机构与传动 · 待定 8 道</title></path>
+<path class="ribbon" data-grade="hard" fill="#b7410e" d="M533,316.5C708,316.5 708,83 883,83v2C708,85 708,318.5 533,318.5Z"><title>结构强度与刚度 · Hard 1 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M533,318.5C708,318.5 708,306.667 883,306.667v16C708,322.667 708,334.5 533,334.5Z"><title>结构强度与刚度 · Mid 8 道</title></path>
+<path class="ribbon" data-grade="hard" fill="#b7410e" d="M533,344C708,344 708,85 883,85v6C708,91 708,350 533,350Z"><title>钣金与外壳 · Hard 3 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M533,350C708,350 708,322.667 883,322.667v16C708,338.667 708,366 533,366Z"><title>钣金与外壳 · Mid 8 道</title></path>
+<path class="ribbon" data-grade="easy" fill="#09764e" d="M533,366C708,366 708,576.333 883,576.333v2C708,578.333 708,368 533,368Z"><title>钣金与外壳 · Easy 1 道</title></path>
+<path class="ribbon" data-grade="pending" fill="#737873" d="M533,368C708,368 708,716 883,716v10C708,726 708,378 533,378Z"><title>钣金与外壳 · 待定 5 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M533,395.5C708,395.5 708,338.667 883,338.667v2C708,340.667 708,397.5 533,397.5Z"><title>装配与干涉 · Mid 1 道</title></path>
+<path class="ribbon" data-grade="hard" fill="#b7410e" d="M533,424C708,424 708,91 883,91v14C708,105 708,438 533,438Z"><title>电路板与外壳 · Hard 7 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M533,438C708,438 708,340.667 883,340.667v22C708,362.667 708,460 533,460Z"><title>电路板与外壳 · Mid 11 道</title></path>
+<path class="ribbon" data-grade="easy" fill="#09764e" d="M533,460C708,460 708,578.333 883,578.333v8C708,586.333 708,468 533,468Z"><title>电路板与外壳 · Easy 4 道</title></path>
+<path class="ribbon" data-grade="pending" fill="#737873" d="M533,468C708,468 708,726 883,726v14C708,740 708,482 533,482Z"><title>电路板与外壳 · 待定 7 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M533,492.5C708,492.5 708,362.667 883,362.667v6C708,368.667 708,498.5 533,498.5Z"><title>电路板与固件 · Mid 3 道</title></path>
+<path class="ribbon" data-grade="easy" fill="#09764e" d="M533,498.5C708,498.5 708,586.333 883,586.333v10C708,596.333 708,508.5 533,508.5Z"><title>电路板与固件 · Easy 5 道</title></path>
+<path class="ribbon" data-grade="hard" fill="#b7410e" d="M533,519C708,519 708,105 883,105v12C708,117 708,531 533,531Z"><title>光学与热 · Hard 6 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M533,531C708,531 708,368.667 883,368.667v14C708,382.667 708,545 533,545Z"><title>光学与热 · Mid 7 道</title></path>
+<path class="ribbon" data-grade="pending" fill="#737873" d="M533,545C708,545 708,740 883,740v8C708,748 708,553 533,553Z"><title>光学与热 · 待定 4 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M533,566.5C708,566.5 708,382.667 883,382.667v4C708,386.667 708,570.5 533,570.5Z"><title>其他多域 · Mid 2 道</title></path>
+<path class="ribbon" data-grade="easy" fill="#09764e" d="M533,570.5C708,570.5 708,596.333 883,596.333v6C708,602.333 708,576.5 533,576.5Z"><title>其他多域 · Easy 3 道</title></path>
+<path class="ribbon" data-grade="hard" fill="#b7410e" d="M533,599C708,599 708,117 883,117v12C708,129 708,611 533,611Z"><title>固件行为 · Hard 6 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M533,611C708,611 708,386.667 883,386.667v24C708,410.667 708,635 533,635Z"><title>固件行为 · Mid 12 道</title></path>
+<path class="ribbon" data-grade="easy" fill="#09764e" d="M533,635C708,635 708,602.333 883,602.333v4C708,606.333 708,639 533,639Z"><title>固件行为 · Easy 2 道</title></path>
+<path class="ribbon" data-grade="pending" fill="#737873" d="M533,639C708,639 708,748 883,748v2C708,750 708,641 533,641Z"><title>固件行为 · 待定 1 道</title></path>
+<path class="ribbon" data-grade="hard" fill="#b7410e" d="M533,648C708,648 708,129 883,129v8C708,137 708,656 533,656Z"><title>驱动与时序 · Hard 4 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M533,656C708,656 708,410.667 883,410.667v16C708,426.667 708,672 533,672Z"><title>驱动与时序 · Mid 8 道</title></path>
+<path class="ribbon" data-grade="easy" fill="#09764e" d="M533,672C708,672 708,606.333 883,606.333v4C708,610.333 708,676 533,676Z"><title>驱动与时序 · Easy 2 道</title></path>
+<path class="ribbon" data-grade="hard" fill="#b7410e" d="M533,692C708,692 708,137 883,137v6C708,143 708,698 533,698Z"><title>电源与模拟 · Hard 3 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M533,698C708,698 708,426.667 883,426.667v20C708,446.667 708,718 533,718Z"><title>电源与模拟 · Mid 10 道</title></path>
+<path class="ribbon" data-grade="easy" fill="#09764e" d="M533,718C708,718 708,610.333 883,610.333v2C708,612.333 708,720 533,720Z"><title>电源与模拟 · Easy 1 道</title></path>
+<path class="ribbon" data-grade="hard" fill="#b7410e" d="M533,731.5C708,731.5 708,143 883,143v2C708,145 708,733.5 533,733.5Z"><title>射频 · Hard 1 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M533,733.5C708,733.5 708,446.667 883,446.667v12C708,458.667 708,745.5 533,745.5Z"><title>射频 · Mid 6 道</title></path>
+<rect data-grade="hard" class="branch-node" x="136" y="68.5" width="8" height="24" fill="#b7410e"/>
+<rect data-grade="hard" class="branch-node" x="320" y="31" width="8" height="24" fill="#b7410e"/>
+<rect data-grade="mid" class="branch-node" x="136" y="92.5" width="8" height="10" fill="#206ba5"/>
+<rect data-grade="mid" class="branch-node" x="320" y="55" width="8" height="10" fill="#206ba5"/>
+<rect data-grade="easy" class="branch-node" x="136" y="102.5" width="8" height="2" fill="#09764e"/>
+<rect data-grade="easy" class="branch-node" x="320" y="65" width="8" height="2" fill="#09764e"/>
+<rect data-grade="hard" class="branch-node" x="136" y="104.5" width="8" height="4" fill="#b7410e"/>
+<rect data-grade="hard" class="branch-node" x="320" y="74" width="8" height="4" fill="#b7410e"/>
+<rect data-grade="mid" class="branch-node" x="136" y="108.5" width="8" height="24" fill="#206ba5"/>
+<rect data-grade="mid" class="branch-node" x="320" y="78" width="8" height="24" fill="#206ba5"/>
+<rect data-grade="easy" class="branch-node" x="136" y="132.5" width="8" height="2" fill="#09764e"/>
+<rect data-grade="easy" class="branch-node" x="320" y="102" width="8" height="2" fill="#09764e"/>
+<rect data-grade="hard" class="branch-node" x="136" y="134.5" width="8" height="2" fill="#b7410e"/>
+<rect data-grade="hard" class="branch-node" x="320" y="116.5" width="8" height="2" fill="#b7410e"/>
+<rect data-grade="mid" class="branch-node" x="136" y="136.5" width="8" height="4" fill="#206ba5"/>
+<rect data-grade="mid" class="branch-node" x="320" y="118.5" width="8" height="4" fill="#206ba5"/>
+<rect data-grade="easy" class="branch-node" x="136" y="140.5" width="8" height="6" fill="#09764e"/>
+<rect data-grade="easy" class="branch-node" x="320" y="122.5" width="8" height="6" fill="#09764e"/>
+<rect data-grade="hard" class="branch-node" x="136" y="146.5" width="8" height="4" fill="#b7410e"/>
+<rect data-grade="hard" class="branch-node" x="320" y="148.5" width="8" height="4" fill="#b7410e"/>
+<rect data-grade="mid" class="branch-node" x="136" y="150.5" width="8" height="2" fill="#206ba5"/>
+<rect data-grade="mid" class="branch-node" x="320" y="152.5" width="8" height="2" fill="#206ba5"/>
+<rect data-grade="pending" class="branch-node" x="136" y="152.5" width="8" height="2" fill="#737873"/>
+<rect data-grade="pending" class="branch-node" x="320" y="154.5" width="8" height="2" fill="#737873"/>
+<rect data-grade="mid" class="branch-node" x="136" y="154.5" width="8" height="2" fill="#206ba5"/>
+<rect data-grade="mid" class="branch-node" x="320" y="181.5" width="8" height="2" fill="#206ba5"/>
+<rect data-grade="mid" class="branch-node" x="136" y="237" width="8" height="8" fill="#206ba5"/>
+<rect data-grade="mid" class="branch-node" x="320" y="210" width="8" height="8" fill="#206ba5"/>
+<rect data-grade="easy" class="branch-node" x="136" y="245" width="8" height="18" fill="#09764e"/>
+<rect data-grade="easy" class="branch-node" x="320" y="218" width="8" height="18" fill="#09764e"/>
+<rect data-grade="hard" class="branch-node" x="136" y="263" width="8" height="18" fill="#b7410e"/>
+<rect data-grade="hard" class="branch-node" x="320" y="243" width="8" height="18" fill="#b7410e"/>
+<rect data-grade="mid" class="branch-node" x="136" y="281" width="8" height="26" fill="#206ba5"/>
+<rect data-grade="mid" class="branch-node" x="320" y="261" width="8" height="26" fill="#206ba5"/>
+<rect data-grade="easy" class="branch-node" x="136" y="307" width="8" height="4" fill="#09764e"/>
+<rect data-grade="easy" class="branch-node" x="320" y="287" width="8" height="4" fill="#09764e"/>
+<rect data-grade="pending" class="branch-node" x="136" y="311" width="8" height="16" fill="#737873"/>
+<rect data-grade="pending" class="branch-node" x="320" y="291" width="8" height="16" fill="#737873"/>
+<rect data-grade="hard" class="branch-node" x="136" y="327" width="8" height="2" fill="#b7410e"/>
+<rect data-grade="hard" class="branch-node" x="320" y="316.5" width="8" height="2" fill="#b7410e"/>
+<rect data-grade="mid" class="branch-node" x="136" y="329" width="8" height="16" fill="#206ba5"/>
+<rect data-grade="mid" class="branch-node" x="320" y="318.5" width="8" height="16" fill="#206ba5"/>
+<rect data-grade="hard" class="branch-node" x="136" y="345" width="8" height="6" fill="#b7410e"/>
+<rect data-grade="hard" class="branch-node" x="320" y="344" width="8" height="6" fill="#b7410e"/>
+<rect data-grade="mid" class="branch-node" x="136" y="351" width="8" height="16" fill="#206ba5"/>
+<rect data-grade="mid" class="branch-node" x="320" y="350" width="8" height="16" fill="#206ba5"/>
+<rect data-grade="easy" class="branch-node" x="136" y="367" width="8" height="2" fill="#09764e"/>
+<rect data-grade="easy" class="branch-node" x="320" y="366" width="8" height="2" fill="#09764e"/>
+<rect data-grade="pending" class="branch-node" x="136" y="369" width="8" height="10" fill="#737873"/>
+<rect data-grade="pending" class="branch-node" x="320" y="368" width="8" height="10" fill="#737873"/>
+<rect data-grade="mid" class="branch-node" x="136" y="379" width="8" height="2" fill="#206ba5"/>
+<rect data-grade="mid" class="branch-node" x="320" y="395.5" width="8" height="2" fill="#206ba5"/>
+<rect data-grade="hard" class="branch-node" x="136" y="444.5" width="8" height="14" fill="#b7410e"/>
+<rect data-grade="hard" class="branch-node" x="320" y="424" width="8" height="14" fill="#b7410e"/>
+<rect data-grade="mid" class="branch-node" x="136" y="458.5" width="8" height="22" fill="#206ba5"/>
+<rect data-grade="mid" class="branch-node" x="320" y="438" width="8" height="22" fill="#206ba5"/>
+<rect data-grade="easy" class="branch-node" x="136" y="480.5" width="8" height="8" fill="#09764e"/>
+<rect data-grade="easy" class="branch-node" x="320" y="460" width="8" height="8" fill="#09764e"/>
+<rect data-grade="pending" class="branch-node" x="136" y="488.5" width="8" height="14" fill="#737873"/>
+<rect data-grade="pending" class="branch-node" x="320" y="468" width="8" height="14" fill="#737873"/>
+<rect data-grade="mid" class="branch-node" x="136" y="502.5" width="8" height="6" fill="#206ba5"/>
+<rect data-grade="mid" class="branch-node" x="320" y="492.5" width="8" height="6" fill="#206ba5"/>
+<rect data-grade="easy" class="branch-node" x="136" y="508.5" width="8" height="10" fill="#09764e"/>
+<rect data-grade="easy" class="branch-node" x="320" y="498.5" width="8" height="10" fill="#09764e"/>
+<rect data-grade="hard" class="branch-node" x="136" y="518.5" width="8" height="12" fill="#b7410e"/>
+<rect data-grade="hard" class="branch-node" x="320" y="519" width="8" height="12" fill="#b7410e"/>
+<rect data-grade="mid" class="branch-node" x="136" y="530.5" width="8" height="14" fill="#206ba5"/>
+<rect data-grade="mid" class="branch-node" x="320" y="531" width="8" height="14" fill="#206ba5"/>
+<rect data-grade="pending" class="branch-node" x="136" y="544.5" width="8" height="8" fill="#737873"/>
+<rect data-grade="pending" class="branch-node" x="320" y="545" width="8" height="8" fill="#737873"/>
+<rect data-grade="mid" class="branch-node" x="136" y="552.5" width="8" height="4" fill="#206ba5"/>
+<rect data-grade="mid" class="branch-node" x="320" y="566.5" width="8" height="4" fill="#206ba5"/>
+<rect data-grade="easy" class="branch-node" x="136" y="556.5" width="8" height="6" fill="#09764e"/>
+<rect data-grade="easy" class="branch-node" x="320" y="570.5" width="8" height="6" fill="#09764e"/>
+<rect data-grade="hard" class="branch-node" x="136" y="602.5" width="8" height="12" fill="#b7410e"/>
+<rect data-grade="hard" class="branch-node" x="320" y="599" width="8" height="12" fill="#b7410e"/>
+<rect data-grade="mid" class="branch-node" x="136" y="614.5" width="8" height="24" fill="#206ba5"/>
+<rect data-grade="mid" class="branch-node" x="320" y="611" width="8" height="24" fill="#206ba5"/>
+<rect data-grade="easy" class="branch-node" x="136" y="638.5" width="8" height="4" fill="#09764e"/>
+<rect data-grade="easy" class="branch-node" x="320" y="635" width="8" height="4" fill="#09764e"/>
+<rect data-grade="pending" class="branch-node" x="136" y="642.5" width="8" height="2" fill="#737873"/>
+<rect data-grade="pending" class="branch-node" x="320" y="639" width="8" height="2" fill="#737873"/>
+<rect data-grade="hard" class="branch-node" x="136" y="644.5" width="8" height="8" fill="#b7410e"/>
+<rect data-grade="hard" class="branch-node" x="320" y="648" width="8" height="8" fill="#b7410e"/>
+<rect data-grade="mid" class="branch-node" x="136" y="652.5" width="8" height="16" fill="#206ba5"/>
+<rect data-grade="mid" class="branch-node" x="320" y="656" width="8" height="16" fill="#206ba5"/>
+<rect data-grade="easy" class="branch-node" x="136" y="668.5" width="8" height="4" fill="#09764e"/>
+<rect data-grade="easy" class="branch-node" x="320" y="672" width="8" height="4" fill="#09764e"/>
+<rect data-grade="hard" class="branch-node" x="136" y="700" width="8" height="6" fill="#b7410e"/>
+<rect data-grade="hard" class="branch-node" x="320" y="692" width="8" height="6" fill="#b7410e"/>
+<rect data-grade="mid" class="branch-node" x="136" y="706" width="8" height="20" fill="#206ba5"/>
+<rect data-grade="mid" class="branch-node" x="320" y="698" width="8" height="20" fill="#206ba5"/>
+<rect data-grade="easy" class="branch-node" x="136" y="726" width="8" height="2" fill="#09764e"/>
+<rect data-grade="easy" class="branch-node" x="320" y="718" width="8" height="2" fill="#09764e"/>
+<rect data-grade="hard" class="branch-node" x="136" y="728" width="8" height="2" fill="#b7410e"/>
+<rect data-grade="hard" class="branch-node" x="320" y="731.5" width="8" height="2" fill="#b7410e"/>
+<rect data-grade="mid" class="branch-node" x="136" y="730" width="8" height="12" fill="#206ba5"/>
+<rect data-grade="mid" class="branch-node" x="320" y="733.5" width="8" height="12" fill="#206ba5"/>
+<rect data-grade="hard" x="525" y="31" width="8" height="24" fill="#b7410e"/>
+<rect data-grade="mid" x="525" y="55" width="8" height="10" fill="#206ba5"/>
+<rect data-grade="easy" x="525" y="65" width="8" height="2" fill="#09764e"/>
+<rect data-grade="hard" x="525" y="74" width="8" height="4" fill="#b7410e"/>
+<rect data-grade="mid" x="525" y="78" width="8" height="24" fill="#206ba5"/>
+<rect data-grade="easy" x="525" y="102" width="8" height="2" fill="#09764e"/>
+<rect data-grade="hard" x="525" y="116.5" width="8" height="2" fill="#b7410e"/>
+<rect data-grade="mid" x="525" y="118.5" width="8" height="4" fill="#206ba5"/>
+<rect data-grade="easy" x="525" y="122.5" width="8" height="6" fill="#09764e"/>
+<rect data-grade="hard" x="525" y="148.5" width="8" height="4" fill="#b7410e"/>
+<rect data-grade="mid" x="525" y="152.5" width="8" height="2" fill="#206ba5"/>
+<rect data-grade="pending" x="525" y="154.5" width="8" height="2" fill="#737873"/>
+<rect data-grade="mid" x="525" y="181.5" width="8" height="2" fill="#206ba5"/>
+<rect data-grade="mid" x="525" y="210" width="8" height="8" fill="#206ba5"/>
+<rect data-grade="easy" x="525" y="218" width="8" height="18" fill="#09764e"/>
+<rect data-grade="hard" x="525" y="243" width="8" height="18" fill="#b7410e"/>
+<rect data-grade="mid" x="525" y="261" width="8" height="26" fill="#206ba5"/>
+<rect data-grade="easy" x="525" y="287" width="8" height="4" fill="#09764e"/>
+<rect data-grade="pending" x="525" y="291" width="8" height="16" fill="#737873"/>
+<rect data-grade="hard" x="525" y="316.5" width="8" height="2" fill="#b7410e"/>
+<rect data-grade="mid" x="525" y="318.5" width="8" height="16" fill="#206ba5"/>
+<rect data-grade="hard" x="525" y="344" width="8" height="6" fill="#b7410e"/>
+<rect data-grade="mid" x="525" y="350" width="8" height="16" fill="#206ba5"/>
+<rect data-grade="easy" x="525" y="366" width="8" height="2" fill="#09764e"/>
+<rect data-grade="pending" x="525" y="368" width="8" height="10" fill="#737873"/>
+<rect data-grade="mid" x="525" y="395.5" width="8" height="2" fill="#206ba5"/>
+<rect data-grade="hard" x="525" y="424" width="8" height="14" fill="#b7410e"/>
+<rect data-grade="mid" x="525" y="438" width="8" height="22" fill="#206ba5"/>
+<rect data-grade="easy" x="525" y="460" width="8" height="8" fill="#09764e"/>
+<rect data-grade="pending" x="525" y="468" width="8" height="14" fill="#737873"/>
+<rect data-grade="mid" x="525" y="492.5" width="8" height="6" fill="#206ba5"/>
+<rect data-grade="easy" x="525" y="498.5" width="8" height="10" fill="#09764e"/>
+<rect data-grade="hard" x="525" y="519" width="8" height="12" fill="#b7410e"/>
+<rect data-grade="mid" x="525" y="531" width="8" height="14" fill="#206ba5"/>
+<rect data-grade="pending" x="525" y="545" width="8" height="8" fill="#737873"/>
+<rect data-grade="mid" x="525" y="566.5" width="8" height="4" fill="#206ba5"/>
+<rect data-grade="easy" x="525" y="570.5" width="8" height="6" fill="#09764e"/>
+<rect data-grade="hard" x="525" y="599" width="8" height="12" fill="#b7410e"/>
+<rect data-grade="mid" x="525" y="611" width="8" height="24" fill="#206ba5"/>
+<rect data-grade="easy" x="525" y="635" width="8" height="4" fill="#09764e"/>
+<rect data-grade="pending" x="525" y="639" width="8" height="2" fill="#737873"/>
+<rect data-grade="hard" x="525" y="648" width="8" height="8" fill="#b7410e"/>
+<rect data-grade="mid" x="525" y="656" width="8" height="16" fill="#206ba5"/>
+<rect data-grade="easy" x="525" y="672" width="8" height="4" fill="#09764e"/>
+<rect data-grade="hard" x="525" y="692" width="8" height="6" fill="#b7410e"/>
+<rect data-grade="mid" x="525" y="698" width="8" height="20" fill="#206ba5"/>
+<rect data-grade="easy" x="525" y="718" width="8" height="2" fill="#09764e"/>
+<rect data-grade="hard" x="525" y="731.5" width="8" height="2" fill="#b7410e"/>
+<rect data-grade="mid" x="525" y="733.5" width="8" height="12" fill="#206ba5"/>
+<rect data-grade="hard" x="883" y="31" width="8" height="114" fill="#b7410e"/>
+<rect data-grade="mid" x="883" y="230.667" width="8" height="228" fill="#206ba5"/>
+<rect data-grade="easy" x="883" y="544.333" width="8" height="68" fill="#09764e"/>
+<rect data-grade="pending" x="883" y="698" width="8" height="52" fill="#737873"/>
+<text x="0" y="10" text-anchor="start" class="axis" fill="#161917">领域</text>
+<text x="342" y="10" text-anchor="start" class="axis" fill="#161917">题型</text>
+<text x="907" y="10" text-anchor="start" class="axis" fill="#161917">难度</text>
+<text x="121" y="10" text-anchor="end" class="axis" fill="#161917">题数</text>
+<text x="510" y="10" text-anchor="end" class="axis" fill="#161917">题数</text>
+<text x="1031" y="10" text-anchor="end" class="axis" fill="#161917">题数</text>
+<text x="0" y="112.5" text-anchor="start" class="domain" fill="#161917">PCB</text>
+<text data-counts="44 17 21 5 1" x="121" y="112.5" text-anchor="end" class="amount" fill="#161917">44</text>
+<text x="342" y="49" text-anchor="start" class="" fill="#161917">原生板补全</text>
+<text data-counts="18 12 5 1 0" x="510" y="49" text-anchor="end" class="amount" fill="#161917">18</text>
+<text x="342" y="89" text-anchor="start" class="" fill="#161917">电路与原理图</text>
+<text data-counts="15 2 12 1 0" x="510" y="89" text-anchor="end" class="amount" fill="#161917">15</text>
+<text x="342" y="122.5" text-anchor="start" class="" fill="#161917">布局布线</text>
+<text data-counts="6 1 2 3 0" x="510" y="122.5" text-anchor="end" class="amount" fill="#161917">6</text>
+<text x="342" y="152.5" text-anchor="start" class="" fill="#161917">高速与射频</text>
+<text data-counts="4 2 1 0 1" x="510" y="152.5" text-anchor="end" class="amount" fill="#161917">4</text>
+<text x="342" y="182.5" text-anchor="start" class="" fill="#161917">制造与下单</text>
+<text data-counts="1 0 1 0 0" x="510" y="182.5" text-anchor="end" class="amount" fill="#161917">1</text>
+<text x="0" y="309" text-anchor="start" class="domain" fill="#161917">CAD</text>
+<text data-counts="72 13 34 12 13" x="121" y="309" text-anchor="end" class="amount" fill="#161917">72</text>
+<text x="342" y="223" text-anchor="start" class="" fill="#161917">零件设计</text>
+<text data-counts="13 0 4 9 0" x="510" y="223" text-anchor="end" class="amount" fill="#161917">13</text>
+<text x="342" y="275" text-anchor="start" class="" fill="#161917">机构与传动</text>
+<text data-counts="32 9 13 2 8" x="510" y="275" text-anchor="end" class="amount" fill="#161917">32</text>
+<text x="342" y="325.5" text-anchor="start" class="" fill="#161917">结构强度与刚度</text>
+<text data-counts="9 1 8 0 0" x="510" y="325.5" text-anchor="end" class="amount" fill="#161917">9</text>
+<text x="342" y="361" text-anchor="start" class="" fill="#161917">钣金与外壳</text>
+<text data-counts="17 3 8 1 5" x="510" y="361" text-anchor="end" class="amount" fill="#161917">17</text>
+<text x="342" y="396.5" text-anchor="start" class="" fill="#161917">装配与干涉</text>
+<text data-counts="1 0 1 0 0" x="510" y="396.5" text-anchor="end" class="amount" fill="#161917">1</text>
+<text x="0" y="503.5" text-anchor="start" class="domain" fill="#161917">联合</text>
+<text data-counts="59 13 23 12 11" x="121" y="503.5" text-anchor="end" class="amount" fill="#161917">59</text>
+<text x="342" y="453" text-anchor="start" class="" fill="#161917">电路板与外壳</text>
+<text data-counts="29 7 11 4 7" x="510" y="453" text-anchor="end" class="amount" fill="#161917">29</text>
+<text x="342" y="500.5" text-anchor="start" class="" fill="#161917">电路板与固件</text>
+<text data-counts="8 0 3 5 0" x="510" y="500.5" text-anchor="end" class="amount" fill="#161917">8</text>
+<text x="342" y="536" text-anchor="start" class="" fill="#161917">光学与热</text>
+<text data-counts="17 6 7 0 4" x="510" y="536" text-anchor="end" class="amount" fill="#161917">17</text>
+<text x="342" y="571.5" text-anchor="start" class="" fill="#161917">其他多域</text>
+<text data-counts="5 0 2 3 0" x="510" y="571.5" text-anchor="end" class="amount" fill="#161917">5</text>
+<text x="0" y="637.5" text-anchor="start" class="domain" fill="#161917">固件</text>
+<text data-counts="35 10 20 4 1" x="121" y="637.5" text-anchor="end" class="amount" fill="#161917">35</text>
+<text x="342" y="620" text-anchor="start" class="" fill="#161917">固件行为</text>
+<text data-counts="21 6 12 2 1" x="510" y="620" text-anchor="end" class="amount" fill="#161917">21</text>
+<text x="342" y="662" text-anchor="start" class="" fill="#161917">驱动与时序</text>
+<text data-counts="14 4 8 2 0" x="510" y="662" text-anchor="end" class="amount" fill="#161917">14</text>
+<text x="0" y="721" text-anchor="start" class="domain" fill="#161917">SPICE/RF</text>
+<text data-counts="21 4 16 1 0" x="121" y="721" text-anchor="end" class="amount" fill="#161917">21</text>
+<text x="342" y="706" text-anchor="start" class="" fill="#161917">电源与模拟</text>
+<text data-counts="14 3 10 1 0" x="510" y="706" text-anchor="end" class="amount" fill="#161917">14</text>
+<text x="342" y="738.5" text-anchor="start" class="" fill="#161917">射频</text>
+<text data-counts="7 1 6 0 0" x="510" y="738.5" text-anchor="end" class="amount" fill="#161917">7</text>
+<g data-grade="hard">
+<text x="907" y="88" text-anchor="start" class="domain" fill="#b7410e">Hard</text>
+<text x="1031" y="88" text-anchor="end" class="amount" fill="#b7410e">57</text>
+</g>
+<g data-grade="mid">
+<text x="907" y="344.667" text-anchor="start" class="domain" fill="#206ba5">Mid</text>
+<text x="1031" y="344.667" text-anchor="end" class="amount" fill="#206ba5">114</text>
+</g>
+<g data-grade="easy">
+<text x="907" y="578.333" text-anchor="start" class="domain" fill="#09764e">Easy</text>
+<text x="1031" y="578.333" text-anchor="end" class="amount" fill="#09764e">34</text>
+</g>
+<g data-grade="pending">
+<text x="907" y="724" text-anchor="start" class="domain" fill="#737873">待定</text>
+<text x="1031" y="724" text-anchor="end" class="amount" fill="#737873">26</text>
+</g>
+</g></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" class="mix-flow flow-mobile" viewBox="0 0 350 398.75" role="img" aria-label="Hard 57 道，Mid 114 道，Easy 34 道，待定 26 道">
+<g dominant-baseline="central">
+<path class="ribbon" data-grade="hard" fill="#b7410e" d="M108,26C182.5,26 182.5,26 257,26v21.25C182.5,47.25 182.5,47.25 108,47.25Z"><title>PCB · Hard 17 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M108,47.25C182.5,47.25 182.5,121.25 257,121.25v26.25C182.5,147.5 182.5,73.5 108,73.5Z"><title>PCB · Mid 21 道</title></path>
+<path class="ribbon" data-grade="easy" fill="#09764e" d="M108,73.5C182.5,73.5 182.5,287.75 257,287.75v6.25C182.5,294 182.5,79.75 108,79.75Z"><title>PCB · Easy 5 道</title></path>
+<path class="ribbon" data-grade="pending" fill="#737873" d="M108,79.75C182.5,79.75 182.5,354.25 257,354.25v1.25C182.5,355.5 182.5,81 108,81Z"><title>PCB · 待定 1 道</title></path>
+<path class="ribbon" data-grade="hard" fill="#b7410e" d="M108,99C182.5,99 182.5,47.25 257,47.25v16.25C182.5,63.5 182.5,115.25 108,115.25Z"><title>CAD · Hard 13 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M108,115.25C182.5,115.25 182.5,147.5 257,147.5v42.5C182.5,190 182.5,157.75 108,157.75Z"><title>CAD · Mid 34 道</title></path>
+<path class="ribbon" data-grade="easy" fill="#09764e" d="M108,157.75C182.5,157.75 182.5,294 257,294v15C182.5,309 182.5,172.75 108,172.75Z"><title>CAD · Easy 12 道</title></path>
+<path class="ribbon" data-grade="pending" fill="#737873" d="M108,172.75C182.5,172.75 182.5,355.5 257,355.5v16.25C182.5,371.75 182.5,189 108,189Z"><title>CAD · 待定 13 道</title></path>
+<path class="ribbon" data-grade="hard" fill="#b7410e" d="M108,207C182.5,207 182.5,63.5 257,63.5v16.25C182.5,79.75 182.5,223.25 108,223.25Z"><title>联合 · Hard 13 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M108,223.25C182.5,223.25 182.5,190 257,190v28.75C182.5,218.75 182.5,252 108,252Z"><title>联合 · Mid 23 道</title></path>
+<path class="ribbon" data-grade="easy" fill="#09764e" d="M108,252C182.5,252 182.5,309 257,309v15C182.5,324 182.5,267 108,267Z"><title>联合 · Easy 12 道</title></path>
+<path class="ribbon" data-grade="pending" fill="#737873" d="M108,267C182.5,267 182.5,371.75 257,371.75v13.75C182.5,385.5 182.5,280.75 108,280.75Z"><title>联合 · 待定 11 道</title></path>
+<path class="ribbon" data-grade="hard" fill="#b7410e" d="M108,298.75C182.5,298.75 182.5,79.75 257,79.75v12.5C182.5,92.25 182.5,311.25 108,311.25Z"><title>固件 · Hard 10 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M108,311.25C182.5,311.25 182.5,218.75 257,218.75v25C182.5,243.75 182.5,336.25 108,336.25Z"><title>固件 · Mid 20 道</title></path>
+<path class="ribbon" data-grade="easy" fill="#09764e" d="M108,336.25C182.5,336.25 182.5,324 257,324v5C182.5,329 182.5,341.25 108,341.25Z"><title>固件 · Easy 4 道</title></path>
+<path class="ribbon" data-grade="pending" fill="#737873" d="M108,341.25C182.5,341.25 182.5,385.5 257,385.5v1.25C182.5,386.75 182.5,342.5 108,342.5Z"><title>固件 · 待定 1 道</title></path>
+<path class="ribbon" data-grade="hard" fill="#b7410e" d="M108,360.5C182.5,360.5 182.5,92.25 257,92.25v5C182.5,97.25 182.5,365.5 108,365.5Z"><title>SPICE/RF · Hard 4 道</title></path>
+<path class="ribbon" data-grade="mid" fill="#206ba5" d="M108,365.5C182.5,365.5 182.5,243.75 257,243.75v20C182.5,263.75 182.5,385.5 108,385.5Z"><title>SPICE/RF · Mid 16 道</title></path>
+<path class="ribbon" data-grade="easy" fill="#09764e" d="M108,385.5C182.5,385.5 182.5,329 257,329v1.25C182.5,330.25 182.5,386.75 108,386.75Z"><title>SPICE/RF · Easy 1 道</title></path>
+<rect data-grade="hard" x="103" y="26" width="5" height="21.25" fill="#b7410e"/>
+<rect data-grade="mid" x="103" y="47.25" width="5" height="26.25" fill="#206ba5"/>
+<rect data-grade="easy" x="103" y="73.5" width="5" height="6.25" fill="#09764e"/>
+<rect data-grade="pending" x="103" y="79.75" width="5" height="1.25" fill="#737873"/>
+<rect data-grade="hard" x="103" y="99" width="5" height="16.25" fill="#b7410e"/>
+<rect data-grade="mid" x="103" y="115.25" width="5" height="42.5" fill="#206ba5"/>
+<rect data-grade="easy" x="103" y="157.75" width="5" height="15" fill="#09764e"/>
+<rect data-grade="pending" x="103" y="172.75" width="5" height="16.25" fill="#737873"/>
+<rect data-grade="hard" x="103" y="207" width="5" height="16.25" fill="#b7410e"/>
+<rect data-grade="mid" x="103" y="223.25" width="5" height="28.75" fill="#206ba5"/>
+<rect data-grade="easy" x="103" y="252" width="5" height="15" fill="#09764e"/>
+<rect data-grade="pending" x="103" y="267" width="5" height="13.75" fill="#737873"/>
+<rect data-grade="hard" x="103" y="298.75" width="5" height="12.5" fill="#b7410e"/>
+<rect data-grade="mid" x="103" y="311.25" width="5" height="25" fill="#206ba5"/>
+<rect data-grade="easy" x="103" y="336.25" width="5" height="5" fill="#09764e"/>
+<rect data-grade="pending" x="103" y="341.25" width="5" height="1.25" fill="#737873"/>
+<rect data-grade="hard" x="103" y="360.5" width="5" height="5" fill="#b7410e"/>
+<rect data-grade="mid" x="103" y="365.5" width="5" height="20" fill="#206ba5"/>
+<rect data-grade="easy" x="103" y="385.5" width="5" height="1.25" fill="#09764e"/>
+<rect data-grade="hard" x="257" y="26" width="5" height="71.25" fill="#b7410e"/>
+<rect data-grade="mid" x="257" y="121.25" width="5" height="142.5" fill="#206ba5"/>
+<rect data-grade="easy" x="257" y="287.75" width="5" height="42.5" fill="#09764e"/>
+<rect data-grade="pending" x="257" y="354.25" width="5" height="32.5" fill="#737873"/>
+<text x="0" y="10" text-anchor="start" class="axis" fill="#161917">领域</text>
+<text x="271" y="10" text-anchor="start" class="axis" fill="#161917">难度</text>
+<text x="95" y="10" text-anchor="end" class="axis" fill="#161917">题数</text>
+<text x="349" y="10" text-anchor="end" class="axis" fill="#161917">题数</text>
+<text x="0" y="53.5" text-anchor="start" class="domain" fill="#161917">PCB</text>
+<text data-counts="44 17 21 5 1" x="95" y="53.5" text-anchor="end" class="amount" fill="#161917">44</text>
+<text x="0" y="144" text-anchor="start" class="domain" fill="#161917">CAD</text>
+<text data-counts="72 13 34 12 13" x="95" y="144" text-anchor="end" class="amount" fill="#161917">72</text>
+<text x="0" y="243.875" text-anchor="start" class="domain" fill="#161917">联合</text>
+<text data-counts="59 13 23 12 11" x="95" y="243.875" text-anchor="end" class="amount" fill="#161917">59</text>
+<text x="0" y="320.625" text-anchor="start" class="domain" fill="#161917">固件</text>
+<text data-counts="35 10 20 4 1" x="95" y="320.625" text-anchor="end" class="amount" fill="#161917">35</text>
+<text x="0" y="373.625" text-anchor="start" class="domain" fill="#161917">SPICE/RF</text>
+<text data-counts="21 4 16 1 0" x="95" y="373.625" text-anchor="end" class="amount" fill="#161917">21</text>
+<g data-grade="hard">
+<text x="271" y="61.625" text-anchor="start" class="domain" fill="#b7410e">Hard</text>
+<text x="349" y="61.625" text-anchor="end" class="amount" fill="#b7410e">57</text>
+</g>
+<g data-grade="mid">
+<text x="271" y="192.5" text-anchor="start" class="domain" fill="#206ba5">Mid</text>
+<text x="349" y="192.5" text-anchor="end" class="amount" fill="#206ba5">114</text>
+</g>
+<g data-grade="easy">
+<text x="271" y="309" text-anchor="start" class="domain" fill="#09764e">Easy</text>
+<text x="349" y="309" text-anchor="end" class="amount" fill="#09764e">34</text>
+</g>
+<g data-grade="pending">
+<text x="271" y="370.5" text-anchor="start" class="domain" fill="#737873">待定</text>
+<text x="349" y="370.5" text-anchor="end" class="amount" fill="#737873">26</text>
+</g>
+</g></svg></div>
+  <details class="mix-data"><summary>按题型查看数量</summary>
+    <table aria-label="各题型的难度分布">
+      <thead><tr><th scope="col">领域</th><th scope="col">题型</th><th scope="col" class="tier-hard">Hard</th><th scope="col" class="tier-mid">Mid</th><th scope="col" class="tier-easy">Easy</th><th scope="col" class="tier-pending">待定</th><th scope="col">合计</th></tr></thead>
+      <tbody><tr><th scope="rowgroup" rowspan="5">PCB</th><th scope="row">原生板补全</th><td class="tier-hard">12</td><td class="tier-mid">5</td><td class="tier-easy">1</td><td class="tier-pending">0</td><td>18</td></tr><tr><th scope="row">电路与原理图</th><td class="tier-hard">2</td><td class="tier-mid">12</td><td class="tier-easy">1</td><td class="tier-pending">0</td><td>15</td></tr><tr><th scope="row">布局布线</th><td class="tier-hard">1</td><td class="tier-mid">2</td><td class="tier-easy">3</td><td class="tier-pending">0</td><td>6</td></tr><tr><th scope="row">高速与射频</th><td class="tier-hard">2</td><td class="tier-mid">1</td><td class="tier-easy">0</td><td class="tier-pending">1</td><td>4</td></tr><tr><th scope="row">制造与下单</th><td class="tier-hard">0</td><td class="tier-mid">1</td><td class="tier-easy">0</td><td class="tier-pending">0</td><td>1</td></tr><tr><th scope="rowgroup" rowspan="5">CAD</th><th scope="row">零件设计</th><td class="tier-hard">0</td><td class="tier-mid">4</td><td class="tier-easy">9</td><td class="tier-pending">0</td><td>13</td></tr><tr><th scope="row">机构与传动</th><td class="tier-hard">9</td><td class="tier-mid">13</td><td class="tier-easy">2</td><td class="tier-pending">8</td><td>32</td></tr><tr><th scope="row">结构强度与刚度</th><td class="tier-hard">1</td><td class="tier-mid">8</td><td class="tier-easy">0</td><td class="tier-pending">0</td><td>9</td></tr><tr><th scope="row">钣金与外壳</th><td class="tier-hard">3</td><td class="tier-mid">8</td><td class="tier-easy">1</td><td class="tier-pending">5</td><td>17</td></tr><tr><th scope="row">装配与干涉</th><td class="tier-hard">0</td><td class="tier-mid">1</td><td class="tier-easy">0</td><td class="tier-pending">0</td><td>1</td></tr><tr><th scope="rowgroup" rowspan="4">联合</th><th scope="row">电路板与外壳</th><td class="tier-hard">7</td><td class="tier-mid">11</td><td class="tier-easy">4</td><td class="tier-pending">7</td><td>29</td></tr><tr><th scope="row">电路板与固件</th><td class="tier-hard">0</td><td class="tier-mid">3</td><td class="tier-easy">5</td><td class="tier-pending">0</td><td>8</td></tr><tr><th scope="row">光学与热</th><td class="tier-hard">6</td><td class="tier-mid">7</td><td class="tier-easy">0</td><td class="tier-pending">4</td><td>17</td></tr><tr><th scope="row">其他多域</th><td class="tier-hard">0</td><td class="tier-mid">2</td><td class="tier-easy">3</td><td class="tier-pending">0</td><td>5</td></tr><tr><th scope="rowgroup" rowspan="2">固件</th><th scope="row">固件行为</th><td class="tier-hard">6</td><td class="tier-mid">12</td><td class="tier-easy">2</td><td class="tier-pending">1</td><td>21</td></tr><tr><th scope="row">驱动与时序</th><td class="tier-hard">4</td><td class="tier-mid">8</td><td class="tier-easy">2</td><td class="tier-pending">0</td><td>14</td></tr><tr><th scope="rowgroup" rowspan="2">SPICE/RF</th><th scope="row">电源与模拟</th><td class="tier-hard">3</td><td class="tier-mid">10</td><td class="tier-easy">1</td><td class="tier-pending">0</td><td>14</td></tr><tr><th scope="row">射频</th><td class="tier-hard">1</td><td class="tier-mid">6</td><td class="tier-easy">0</td><td class="tier-pending">0</td><td>7</td></tr></tbody>
+      <tfoot><tr><th colspan="2">合计</th><td class="tier-hard">57</td><td class="tier-mid">114</td><td class="tier-easy">34</td><td class="tier-pending">26</td><td>231</td></tr></tfoot>
+    </table>
+  </details>
+<details id="task-list" class="mix-data task-directory">
+      <summary>查看题目清单 <span id="task-total">· 231 道</span></summary>
+      <div class="task-filters" hidden>
+        <input type="search" placeholder="搜题名、题号或领域" aria-label="搜索归档题目">
+        <select aria-label="按难度筛选题目">
+          <option value="">全部难度</option><option value="hard">Hard</option>
+          <option value="mid">Mid</option><option value="easy">Easy</option><option value="pending">待定</option>
+        </select>
+        <output aria-live="polite">231 道</output>
       </div>
+      <ul tabindex="0" aria-label="逐题定档"><li data-level="mid"><span>CAD</span><div>LH-Stinger 电机轴的双侧支撑<code>02a62b6d</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>PCB</span><div>Daisy Seed 效果器的底板和功能板<code>2e5d5574</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="easy"><span>PCB</span><div>Upsy Desky 升降桌控制器换用 ESP32-C3<code>39bc7ca</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="mid"><span>PCB</span><div>moteus 电机控制器的驱动和供电<code>4892d559</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>PCB</span><div>Cynthion 六层板的供电与信号布线<code>4a0f97f7</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>PCB</span><div>开源探测车的树莓派控制板<code>56d529b5</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>联合</span><div>Miniscope 双色激发模块和驱动板<code>639ef570</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>PCB</span><div>Glasgow 接口的静电保护与电平转换<code>678b8972</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="easy"><span>CAD</span><div>Jubilee 打印机的电机安装面加高 1 毫米<code>8e3fd8e7</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="easy"><span>联合</span><div>Ardor 的 MIDI 接口与面板开孔<code>ardor_midi_din_panel</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="mid"><span>PCB</span><div>PocketPD 双层主板与外壳适配<code>b336996d</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>CAD</span><div>Snappy RepRap 齿条和齿轮重新啮合<code>c2f4959a</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>CAD</span><div>单板电脑的 19 英寸机架外壳<code>ca263473</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>CAD</span><div>Dummy 机械臂的关节和外壳<code>cad_dummy_light</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>CAD</span><div>ElectronBot 机器人的手臂<code>cad_electronbot_arm</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="easy"><span>CAD</span><div>Hornet 的旋钮<code>cad_hornet_knobs</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="easy"><span>CAD</span><div>Voron 皮带罩的导向卡舌<code>cbfe73f3</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="mid"><span>PCB</span><div>TOTEM 分体键盘的电路板<code>cc3683f7</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="easy"><span>CAD</span><div>KTAC 防护壳中框<code>ch_ktac_center_frame</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="easy"><span>CAD</span><div>Sesame 四足机器人的机身内框<code>ch_sesame_body_frame</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="hard"><span>联合</span><div>Corne 键盘的插座和四个打印外壳<code>corne_trs</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>CAD</span><div>Alkaid 谐波减速器的铝制安装板<code>cp_alkaid_ra_gearbox_mount</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="easy"><span>CAD</span><div>SRA 机械臂的两只打印轴承座<code>cp_sra_axis2_bearing_holder</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="mid"><span>PCB</span><div>LumenPnP 贴片机主板升级<code>d1249e67</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>联合</span><div><a href="case-mid.html">Weathergotchi 温湿度计换屏和电池 →</a><code>epaper_logger_213_18650</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>PCB</span><div>A64 六层板的布线、电源和接地<code>f85aa8d6</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="easy"><span>PCB</span><div>A64 主板的 12 路 DDR3 布线<code>f85aa8d6_ddr_closure</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="mid"><span>CAD</span><div>Asimov 膝关节铝支架的强度和振动<code>fem_asimov1_joint_bracket</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>CAD</span><div>INDX 快换刀座的散热和刚度<code>fem_indx_kinematic_dock</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>CAD</span><div>Lambda 龙门立柱的刚度和重量<code>fem_lambda_gantry_upright</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>CAD</span><div>ORCA Hand 机械手腕的拉索受力<code>fem_orcahand_tendon_wrist</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>CAD</span><div>PincOpen 夹爪末端指节的振动和热变形<code>fem_pincopen_distal_finger</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>CAD</span><div>Quiver 铝制底盘的受力分析<code>fem_quiver_lower_chassis</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>CAD</span><div>Refibot 顶板减重与振动分析<code>fem_refibot_top_plate_cnc</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>CAD</span><div>Sidloc 电路板支架的导热和抗振<code>fem_sidloc_thermal_knife_bracket</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>CAD</span><div>SSG-48 夹爪外壳和柔性指板的受力<code>fem_ssg48_adaptive_gripper</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>SPICE/RF</span><div>FlexGrid 触觉传感阵列的信号采集和供电<code>flexgrid_matrix_afe_power</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>固件</span><div>BlueSCSI 总线时序与故障恢复<code>fw_bluescsi_rp2350_bus</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="hard"><span>固件</span><div>Bramble T1000-E 固件<code>fw_bramble_t1000e</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>固件</span><div>DMXsun 多端口灯光控制时序<code>fw_dmxsun_rp2040_iso485</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>固件</span><div>Dr.PD 充电器的供电协商<code>fw_drpd_rp2354_epr_bmc</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>固件</span><div>EchoGuard8 的时钟同步与数据采集<code>fw_echoguard8_pps_dma</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="easy"><span>固件</span><div>EF 镜头的通信和热插拔<code>fw_efsadpt_stm32f0_lensbus</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="mid"><span>固件</span><div><a href="case-pedal.html">吉他效果器的音频切换 →</a><code>fw_guitarpedal_stm32h7_sai_dsp</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>固件</span><div>I3C 总线时序和多设备仲裁<code>fw_i3cblaster_rp2040_pio</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>固件</span><div>IVFlow 双光束滴速检测与省电<code>fw_ivflow_stm32_dualbeam</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="easy"><span>固件</span><div>Koppar 移动网络调制解调器<code>fw_koppar_rp2040_lte_modem</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="mid"><span>固件</span><div>LibreSolar 电池组保护控制器<code>fw_libresolar_bms_zephyr_fsm</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>固件</span><div>LibreSolar 太阳能充电控制器<code>fw_libresolar_mppt_control_loop</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>固件</span><div>RP2040 逻辑分析仪的高速采样<code>fw_logicanalyzer_rp2040_hardening</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="pending"><span>固件</span><div>moco-sc1 三相电机保护<code>fw_moco_stm32g4_foc_safety</code></div><b class="tier-pending">待定</b></li>
+<li data-level="mid"><span>固件</span><div>MoonLyte 步进电机与霍尔传感器<code>fw_moonlyte_pio_step_hall</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="easy"><span>固件</span><div>moteus 无刷电机电流控制<code>fw_moteus_stm32g4_foc_safety</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="mid"><span>固件</span><div>OpenEMG 八通道肌电采集<code>fw_openemg_stm32l4_ads1298</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>固件</span><div>OpenLinear 直线编码器<code>fw_openlinear_stm32l4_encoder</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>固件</span><div>OpenWheel 霍尔传感器的读数与步进控制<code>fw_openwheel_9slot_hall</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>固件</span><div>PDNode600 上电时序与总线故障恢复<code>fw_pdnode600_rp2350_powerseq</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>固件</span><div>Power Manifold 控制卡的启动程序<code>fw_pwrman_card_bringup2</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>固件</span><div>RP2040 双核信号处理和存储访问<code>fw_rp2040_dsp_hardening</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>固件</span><div><a href="case-watch.html">Sensor Watch 手表的计步和省电 →</a><code>fw_sensorwatch_saml22_slcd_rtc</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>固件</span><div>sf-motion 伺服控制器<code>fw_sfmotion_stm32f4_stepdir</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>固件</span><div>SHIBAKI 双光口通信<code>fw_shibaki_rp2040_sfp_8b10b</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>固件</span><div>STM32F7 飞控总线与任务调度<code>fw_stm32f7_tvc_hardening</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>固件</span><div>AxxSolder 焊台的加热和过温保护<code>fw_stm32g4_axxsolder_hardening</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>固件</span><div>STMBL 伺服驱动器的故障保护<code>fw_stmbl_foc_safety_hardening</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>固件</span><div>Twonkie USB 供电协议分析仪<code>fw_twonkie_stm32f0_usbpd</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="easy"><span>固件</span><div>USBSID 音源芯片的总线时序<code>fw_usbsid_rp2350_buscycle</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="mid"><span>固件</span><div>Vapor ECU 的通信和故障处理<code>fw_vapor_ecu_stm32f4_can</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>固件</span><div>车辆控制器的高压互锁和预充电<code>fw_vcu_stm32_hvinterlock</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="easy"><span>CAD</span><div>AlohaMini2 升降轴两端的限位块<code>hp_alohamini2_endstop</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="pending"><span>CAD</span><div>AmazingHand 机械手更换八个舵机<code>hp_amazinghand_servo_swap</code></div><b class="tier-pending">待定</b></li>
+<li data-level="mid"><span>PCB</span><div>Bus Pirate 输出端的过压和负压保护<code>hp_buspirate_vout_protect</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="easy"><span>联合</span><div>ByranTech 四串电池充电程序<code>hp_byrantech_ec_charge</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="easy"><span>CAD</span><div>Cheapino 键盘外壳适配两种旋钮<code>hp_cheapino_encoder_fit</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="mid"><span>PCB</span><div>Haasoscope 示波器的前面板和导光柱<code>hp_haasoscope_frontpanel</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>PCB</span><div>Haasoscope 示波器的射频继电器和衰减器<code>hp_haasoscope_relay</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="easy"><span>PCB</span><div>Haxophone 键轴和插座避让<code>hp_haxophone_j3_clearance</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="mid"><span>联合</span><div>HeaterMeter 温度探头的插座和外壳<code>hp_heatermeter_jack_swap</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>联合</span><div>Homething 指示灯的供电开关<code>hp_homething_led_gate</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="easy"><span>联合</span><div>Homething 麦克风录音全为零的故障<code>hp_homething_mic_i2s</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="mid"><span>CAD</span><div>AlohaMini 升降导轨的全程限位<code>hp_inj_alohamini_rail_web</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>PCB</span><div>LibreBMS 电池管理板漏电和电流方向<code>hp_librebms_pwr_leak</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>固件</span><div>MatrixClock 时钟的数字雨显示模式<code>hp_matrixclock_dead_branch</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>联合</span><div>显微操作器的运动控制程序<code>hp_micromanip_v4_kinematics</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>PCB</span><div>MMM 驱动板下单前的查错与元件清单<code>hp_mmm_driver_review</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>PCB</span><div>moteus 电机控制器的供电回路<code>hp_moteus_c1_r11</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>联合</span><div>OAS 电路板的反接保护和雷达通信<code>hp_oas_board_review</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="easy"><span>联合</span><div>OAS 开发板与外购模块装配<code>hp_oas_devkit_fit</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="easy"><span>联合</span><div>OpenAstroTracker 赤纬轴更换步进电机<code>hp_oat_nema17</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="mid"><span>CAD</span><div>Oddball 轨迹球的双传感器支架<code>hp_oddball_dual_sensor</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="easy"><span>联合</span><div>OpenHand 机械手的芯片引脚配置<code>hp_openhand_v3</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="mid"><span>联合</span><div>OpenMower 惯性传感器改用硬件 SPI<code>hp_openmower_013</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>固件</span><div><a href="case-pwrman.html">Power Manifold 电压下降时的端口限流 →</a><code>hp_pwrman_bus_sag</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>固件</span><div>Power Manifold 充电器的上电顺序<code>hp_pwrman_charger_vbus_seq</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>CAD</span><div>reBot 机械臂更换关节电机和底座接口<code>hp_rebot_j1motor</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="easy"><span>PCB</span><div>SmartKnob 旋钮显示板与金属后盖避让<code>hp_smartknob_view_layout</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="easy"><span>联合</span><div>Splitflap 翻页屏适配两种页数<code>hp_splitflap_sensor</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="mid"><span>联合</span><div>Stack-chan 舵机插座与外壳适配<code>hp_stackchan_servo_connector</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="easy"><span>CAD</span><div>Thor 机械臂肘关节的双向转动<code>hp_thor_elbow_reach</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="easy"><span>联合</span><div>VESC 电机控制器改用硬件片选<code>hp_vesc410_hw_nss</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="easy"><span>CAD</span><div>XLeRobot 相机云台的整圈旋转<code>hp_xlerobot_rgbd_gimbal</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="easy"><span>联合</span><div>ZSWatch 手表的设备配置和存储分区<code>hp_zswatch_rev3_flash_dt</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="mid"><span>联合</span><div>Anthracite 音频踏板与屏蔽外壳<code>joint_anthracite_shielded_pedal</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="pending"><span>联合</span><div>Beepy 掌上终端的翻盖与散热背板<code>joint_beepy_handheld_thermal</code></div><b class="tier-pending">待定</b></li>
+<li data-level="mid"><span>联合</span><div><a href="case-enclosure.html">BekantX 桌沿控制器的曲面外壳 →</a><code>joint_bekantx_curved_enclosure</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="pending"><span>联合</span><div>Bus Pirate 5 铝壳与探针护罩<code>joint_buspirate5_shielded_case</code></div><b class="tier-pending">待定</b></li>
+<li data-level="pending"><span>联合</span><div>emonPi3 能耗监测器的铝壳<code>joint_emon32_aluminum_energymon</code></div><b class="tier-pending">待定</b></li>
+<li data-level="mid"><span>联合</span><div>Faraday 电池管理板的隔板与散热器<code>joint_faraday_hv_bms_enclosure</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>联合</span><div>FireFish 水下摄影控制器的耐压外壳<code>joint_firefish_waterproof_2in</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>联合</span><div>HVGene 电源板的绝缘与散热<code>joint_hvgene_plasma_creepage_panel</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>联合</span><div>激光投影仪的限位结构和驱动程序<code>joint_laserproj_optomech_endstop</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="pending"><span>联合</span><div>Leaf-Node 野外传感器的防水外壳<code>joint_leafnode_ip67_field_sensor</code></div><b class="tier-pending">待定</b></li>
+<li data-level="hard"><span>联合</span><div><a href="case-doser.html">LGAL 鱼缸加药泵的防泼溅外壳 →</a><code>joint_lgal_peristaltic_doser</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>联合</span><div>LibreVNA 射频电路板与铝制屏蔽腔<code>joint_librevna_cnc_rf_shield</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>联合</span><div>ligra 投影器的光学与散热设计<code>joint_ligra_cob_optics_thermal</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="hard"><span>联合</span><div>Mid-360 激光雷达护罩与底座<code>joint_mid360_lidar_sensor_head</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="pending"><span>联合</span><div>MiniPic 真空镊子工作站<code>joint_minipic_vacuum_station</code></div><b class="tier-pending">待定</b></li>
+<li data-level="hard"><span>联合</span><div>MOSS 户外机器人的防水舱<code>joint_moss_rover_seal_stack</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>联合</span><div><a href="case-rangefinder.html">MRF2 相机测距罩 →</a><code>joint_mrf2_tof_rangefinder</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>联合</span><div>Mynd 音箱的低音挡板和功放散热器<code>joint_mynd_acoustic_heatsink</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="pending"><span>联合</span><div>NucleoTNC 调制解调器的屏蔽外壳<code>joint_nucleotnc_rf_extrusion</code></div><b class="tier-pending">待定</b></li>
+<li data-level="mid"><span>联合</span><div>OpenGammaKit 光电传感器的遮光和温度补偿<code>joint_opengammakit_sipm_optothermal</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="pending"><span>联合</span><div>OpenSeasame 手持控制器的曲面外壳<code>joint_openseasame_curved_acoustic</code></div><b class="tier-pending">待定</b></li>
+<li data-level="mid"><span>联合</span><div>OreSat 红外相机的遮光罩与散热框<code>joint_oresat_cfc_swir_optics</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="pending"><span>联合</span><div>OS1 微流控树脂槽与光学玻璃夹<code>joint_os1_microfluidics_optics</code></div><b class="tier-pending">待定</b></li>
+<li data-level="pending"><span>联合</span><div>PEF1 双通道比色皿池与散热桥<code>joint_pef1_cuvette_optics</code></div><b class="tier-pending">待定</b></li>
+<li data-level="hard"><span>联合</span><div>PicoBus 部署器的控制板和屏蔽罩<code>joint_picobus_pocketqube_deployer</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="hard"><span>联合</span><div><a href="case-pifinder.html">PiFinder 寻星器的镜头与遮光罩 →</a><code>joint_pifinder_optics_baffle</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="pending"><span>联合</span><div>Pocket Reform 翻盖掌机的散热结构<code>joint_pocketreform_clamshell_thermal</code></div><b class="tier-pending">待定</b></li>
+<li data-level="hard"><span>联合</span><div>SatNOGS 电路板的射频屏蔽和真空导热<code>joint_satnogs_pc104_shield_thermal</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="pending"><span>联合</span><div>Tinta 电子纸屏幕与防护外壳<code>joint_tinta_epaper_enclosure</code></div><b class="tier-pending">待定</b></li>
+<li data-level="mid"><span>联合</span><div>Tympan 更换麦克风和声腔<code>joint_tympan_mems_acoustic</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>联合</span><div>Voron Tap 高温环境下的喷嘴探测器<code>joint_vorontap_opto_carriage</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>联合</span><div>WellD 井口压力计的防水外壳<code>joint_welld_ip67_pressure_node</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>联合</span><div>ZenDeck 霍尔摇杆的转动机构<code>joint_zendeck_hall_gimbal</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>CAD</span><div>五轴机床的回转工作台<code>mech_ac_rotary_trunnion_table</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="easy"><span>CAD</span><div>双级摆线减速器<code>mech_cycloidal_dualstage_drive</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="mid"><span>CAD</span><div>DexHand 机械手的双自由度中指<code>mech_dexhand_tendon_finger</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>CAD</span><div>E3D 快换工具头<code>mech_e3d_kinematic_toolchanger</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>CAD</span><div>ERCF 换料器的选丝小车和夹持机构<code>mech_ercf_selector_unit</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>CAD</span><div>E-TKT 胶带压印机的字轮与进给机构<code>mech_etkt_embosser_indexer</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>CAD</span><div>Galileo 2 挤出机的行星齿轮组<code>mech_galileo2_planetary_extruder</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>CAD</span><div>卡丁车制动执行器的四杆机构<code>mech_gokart_bbw_4bar_actuator</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="hard"><span>CAD</span><div>Hemy 谐波赤道仪的框架与赤经轴驱动<code>mech_hemy_harmonic_mount</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>CAD</span><div>HopeJR 机械臂的肘部拉索机构<code>mech_hopejr_elbow_tendon</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>CAD</span><div>无铁芯电机的摆线行星传动<code>mech_ironless_qdd_drivetrain</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="pending"><span>CAD</span><div>Island 两级行星执行器<code>mech_island_planetary_actuator</code></div><b class="tier-pending">待定</b></li>
+<li data-level="mid"><span>CAD</span><div>MagTC 磁吸快换接头<code>mech_magtc_kinematic_coupler</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>CAD</span><div>Modulathe 车床的复合刀架<code>mech_modulathe_compound_toolpost</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>CAD</span><div>Open5x 五轴摇篮的双同步带<code>mech_open5x_trunnion_drive</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>CAD</span><div>OpenFlexure 显微镜三轴载物台<code>mech_openflexure_3axis_stage</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="pending"><span>CAD</span><div>配重式四连杆台灯<code>mech_opentasklight_parallelogram</code></div><b class="tier-pending">待定</b></li>
+<li data-level="hard"><span>CAD</span><div>OpenTorque 行星减速器<code>mech_opentorque_qdd_planetary</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>CAD</span><div>OS-ARM 谐波减速器<code>mech_osarm_harmonic_drive</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="pending"><span>CAD</span><div>Polyformer 瓶片挤出与收卷机构<code>mech_polyformer_pet_extruder</code></div><b class="tier-pending">待定</b></li>
+<li data-level="pending"><span>CAD</span><div>Positron 折叠龙门架<code>mech_positron_folding_gantry</code></div><b class="tier-pending">待定</b></li>
+<li data-level="pending"><span>CAD</span><div>SatNOGS 卫星天线的旋转机构<code>mech_satnogs_worm_rotator</code></div><b class="tier-pending">待定</b></li>
+<li data-level="hard"><span>CAD</span><div><a href="case-gripper.html">SSG-48 自适应机械夹爪 →</a><code>mech_ssg48_adaptive_gripper</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="pending"><span>CAD</span><div>望远镜双轴云台<code>mech_telescopegimbal_openscad</code></div><b class="tier-pending">待定</b></li>
+<li data-level="pending"><span>CAD</span><div>YUBI 双指柔性夹爪<code>mech_yubi_compliant_gripper</code></div><b class="tier-pending">待定</b></li>
+<li data-level="mid"><span>CAD</span><div>YUDX 精密换刀机构<code>mech_yudx_kinematic_dock</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>PCB</span><div>五串电池管理板的 STM32F072 布线<code>nat_bms5s_mcu</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>PCB</span><div>PicoLink 的 RP2350B 主控布线<code>nat_picolink_mcu</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="hard"><span>PCB</span><div>VESC 4.9 的 STM32F405 主控布线<code>nat_vesc49_mcu</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>PCB</span><div>Bus Pirate 6 的 RP2350B 主控布线<code>natb_buspirate6_mcu</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>PCB</span><div>DM50 的 STM32U595 主控布线<code>natb_dm50_mcu</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="hard"><span>PCB</span><div>Duet 2 Maestro 主控周围的 25 个元件<code>natb_duet2maestro_mcu</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="hard"><span>PCB</span><div>EtherSweep 的 STM32F103 主控布线<code>natb_ethersweep405_mcu</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>PCB</span><div>GemSolder 焊台的 STM32F103 主控布线<code>natb_gemsolder_mcu</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>联合</span><div>电子纸屏幕的 USB-C 插座与外壳适配<code>natb_hx3d_epaper_usbc</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>PCB</span><div>CellKeeper 的 RP2354B 主控布线<code>natb_hx_cellkeeper_rp2354</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="hard"><span>PCB</span><div>Duet 2 的 ATSAM4E8E 主控布线<code>natb_hx_duet2_sam4e</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="hard"><span>PCB</span><div>Glasgow 的 ECP5 芯片布线<code>natb_hx_glasgow_ecp5</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="hard"><span>PCB</span><div>Glasgow 的 USB 控制器布线<code>natb_hx_glasgow_fx2</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="hard"><span>PCB</span><div><a href="case-glider.html">Glider 的 HDMI 接收器和像素总线 →</a><code>natb_hx_glider_hdmirx</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="hard"><span>PCB</span><div>HackRF 的 LPC4320 主控布线<code>natb_hx_hackrf_lpc4320</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>PCB</span><div>LumenPnP 贴片机的 STM32F407 主控布线<code>natb_lumenpnp_mcu</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>PCB</span><div>万用表的 STM32F373 主控布线<code>natb_multimeter_mcu</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="easy"><span>PCB</span><div>闪存编程器的 STM32F103 主控布线<code>natb_nandprog_mcu</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="hard"><span>PCB</span><div>240 W 供电板的 RP2040 主控布线<code>natb_pd240w_mcu</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>PCB</span><div>XESC 2 的 STM32F405 主控布线<code>natb_xesc2_mcu</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>联合</span><div>OBI 多块电路板的屏蔽面板和外壳<code>obi_shielded_multiboard_panel_respec</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>联合</span><div>OpenFrame 镜片支架减重与热变形<code>openframe_ll65_thermal_eccentric_lens_layer</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>联合</span><div>OpenValve 限位开关和触发臂<code>openvalve_endstop_microswitch</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>PCB</span><div>双通道示波器的模拟前端<code>pcb_daq_ad9288_mixed_afe</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="pending"><span>PCB</span><div>Jetson Orin 载板的供电与高速信号<code>pcb_jetson_orin_poe_hs</code></div><b class="tier-pending">待定</b></li>
+<li data-level="hard"><span>PCB</span><div>LibreVNA 的 FPGA 布线与射频屏蔽腔<code>pcb_librevna_fpga_dense</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>PCB</span><div>Logic Boole 16 逻辑分析仪布线<code>pcb_logicboole16_fpga_dense</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>PCB</span><div>USB-C 电源板的充放电电路<code>pcb_usbcpsu_bq25758_power</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>PCB</span><div>Peak 充电与供电切换的瞬态响应<code>peak_power_path</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>SPICE/RF</span><div>Quiver 十四串电池热插拔与预充电<code>quiver_14s_hotswap_pdu</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>SPICE/RF</span><div>阻抗源逆变器的电气间距和电流分配<code>qzsi_350v_60a_9cap_creepage_shootthrough</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>联合</span><div><a href="case-racer.html">Racer 颜色传感器和遮光罩 →</a><code>racer_tcs3472_optical_shroud</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="easy"><span>联合</span><div>reCamera 的 USB-C 接口改为从背面出线<code>recamera_usbc_vertical</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="hard"><span>CAD</span><div><a href="case-dexterous.html">HACKberry 义手的三指独立弯曲 →</a><code>relay_hackberry_layer2b</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="hard"><span>SPICE/RF</span><div>HackRF 宽带无线电前端<code>rf_hackrf_marzipan_frontend</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>SPICE/RF</span><div>HackRF Pro 接收放大器和干扰抑制<code>rf_hackrf_pro_24ghz_lna_vswr</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>SPICE/RF</span><div>IO-SDR 多天线收发板<code>rf_iosdr_ad9361_mimo</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>SPICE/RF</span><div>Macbeth 的 2.856 GHz 移相器校准<code>rf_macbeth_timiq_2856ghz_iq</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>SPICE/RF</span><div>TFGPS01 卫星定位接收电路<code>rf_tfgps01_gnss_lna_saw</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>SPICE/RF</span><div>Ubertooth 蓝牙收发电路<code>rf_ubertooth_24ghz_transceiver</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>SPICE/RF</span><div>VWS-SDR 短波接收与解调<code>rf_vwssdr_tayloe_iq_lna</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>CAD</span><div>5U 存储机箱的折弯与展开<code>sheetmetal_5u_das_chassis</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="easy"><span>CAD</span><div>EEZ 模块化电源的互锁面板<code>sheetmetal_eez_modular_psu_chassis</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="mid"><span>CAD</span><div>HevORT 打印机的电机支架与热床框架<code>sheetmetal_hevort_corexy_zframe</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>CAD</span><div>机架配电单元的托盘与上盖<code>sheetmetal_homelab_pdu_rack</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>CAD</span><div>JXY1 龙门架的折弯板件<code>sheetmetal_jxy1_gantry_plates</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="pending"><span>CAD</span><div>迷你电脑的折叠机箱<code>sheetmetal_minipc_folded_case</code></div><b class="tier-pending">待定</b></li>
+<li data-level="pending"><span>CAD</span><div>NanoELS 车床操作面板与旋转支架<code>sheetmetal_nanoels_lathe_console</code></div><b class="tier-pending">待定</b></li>
+<li data-level="pending"><span>CAD</span><div>OpenAMR 移动机器人的底盘<code>sheetmetal_openamr_rover_chassis</code></div><b class="tier-pending">待定</b></li>
+<li data-level="mid"><span>CAD</span><div>OpenFrame-5F 机架与电机臂<code>sheetmetal_openframe5f_cnc_airframe</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>CAD</span><div>OpenLPBF 氩气室门和机架屏蔽板<code>sheetmetal_openlpbf_rack_chamber</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>CAD</span><div>OpenSlider 相机滑轨小车<code>sheetmetal_openslider_carriage_tray</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="pending"><span>CAD</span><div>Prusa 打印机外框的钣金件<code>sheetmetal_prusa_chamber_enclosure</code></div><b class="tier-pending">待定</b></li>
+<li data-level="mid"><span>CAD</span><div>reMix 厨房搅拌机的底座与碗架<code>sheetmetal_remix_mixer_chassis</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="pending"><span>CAD</span><div>履带车的顶棚和挡泥板<code>sheetmetal_rover_canopy_shell</code></div><b class="tier-pending">待定</b></li>
+<li data-level="hard"><span>CAD</span><div>注射泵钣金外壳的折弯和展开图<code>sheetmetal_syringe_pump_bend</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>CAD</span><div>Wraith 手持设备的折弯钢壳<code>sheetmetal_wraith_pem_enclosure</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>SPICE/RF</span><div>Bitaxe 同步降压电源<code>spice_bitaxe_20a_syncbuck</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>SPICE/RF</span><div>Fugu2 太阳能控制器的四开关电路<code>spice_fugu2_mppt_4sw</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>SPICE/RF</span><div>伽马探测器的传感器供电和屏蔽罩<code>spice_gamma_sipm_bias_4x</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>SPICE/RF</span><div>Nitride Nano 240 W USB-C 电源<code>spice_nitride_nano_240w_gan</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="easy"><span>SPICE/RF</span><div>OpenVVVF 三相逆变器的驱动板<code>spice_openvvvf_3ph_inverter</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="mid"><span>SPICE/RF</span><div>OwnTech 并网微型逆变器<code>spice_owntech_microinverter</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>SPICE/RF</span><div>台式万用表的模拟前端<code>spice_preferlinux_dmm_afe</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="mid"><span>SPICE/RF</span><div>隔离式谐振电源<code>spice_rootthecause_600v_llc</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="hard"><span>SPICE/RF</span><div>ThunderScope 示波器的模拟前端<code>spice_thunderscope_1ghz_afe</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="hard"><span>SPICE/RF</span><div>D 类功放的输出滤波器<code>spice_tpa3255_classd_pbtl</code></div><b class="tier-hard">Hard</b></li>
+<li data-level="mid"><span>SPICE/RF</span><div>Twisted 无刷电机的尖峰电压抑制<code>spice_twisted_bldc_snubber</code></div><b class="tier-mid">Mid</b></li>
+<li data-level="easy"><span>联合</span><div>Takto 手指关节更换编码器和外壳<code>takto_pip_mt6701_encoder</code></div><b class="tier-easy">Easy</b></li>
+<li data-level="easy"><span>联合</span><div>USB-C 分线器的沉板接口与导热垫<code>usbc_splitter_midmount</code></div><b class="tier-easy">Easy</b></li></ul>
+    </details>
+</div>
+    <p class="mix-foot">每道题只统计一次，复核期间沿用已确认的难度。灰色表示尚未定档。<a href="assets/mix.json" download>下载题目清单（JSON）</a>　<a href="render/sankey.svg" download>构成图（SVG）</a>　<a href="assets/img/cases/taxonomy.png" download>分布条形图（PNG）</a></p>
+<!-- mix:end -->
     </div>
   </section>
 
@@ -741,249 +1164,161 @@ window.setTimeout(function () {
   <section class="band" id="cases" data-section>
     <div class="wrap">
       <div class="section-head">
-        <div class="section-no">07 / CASES</div>
+          <div class="section-no">07 / CASES</div>
         <div>
           <div class="section-kicker">案例</div>
           <div class="section-title">
-            <h2>五道题，五种失败方式</h2>
+            <h2>模型在哪一步失分？</h2>
             <button class="anchor" type="button" data-anchor="cases" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
         </div>
-        <div class="section-meta">图 06 · 5 个案例</div>
+        <div class="section-meta">图 06 · 12 个案例</div>
       </div>
 
-      <p class="lead" data-reveal>一个力分不均，一个把两个矩形看错，一个壁厚只有 0.8845 mm，一个根本没读分压，还有一个把 22 路总线布成了 7 路。</p>
-
-      <a class="lead-case" href="case-glider.html" data-reveal>
-        <div>
-          <span class="card-no">案例 05 / HARD · PCB 布线</span>
-          <h3>Glider 的 22 路像素总线</h3>
-          <p>重排四层板上的 34 个器件，再把 HDMI 接收器接到 FPGA。图中黑线是题目保留的 G5 主干。</p>
-          <dl class="glider-notes">
-            <div>
-              <dt>GPT-6.3 Astra</dt>
-              <dd>沿 G5 两侧排出两束主干，22 路全通。接收器底下的散热焊盘内没有过孔。</dd>
-            </div>
-            <div>
-              <dt>Claude Opus 5.5</dt>
-              <dd>18 个散热过孔覆盖焊盘的四个象限。总线只接通 7 路，其中 3 路各有两条路径。</dd>
-            </div>
-          </dl>
-          <span class="link-arrow">逐线对照两份交卷 →</span>
-        </div>
-        <div class="glider-pair">
-          <div class="glider-labels"><span>Astra <b>22 / 22 路</b></span><span>Opus 5.5 <b>7 / 22 路</b></span></div>
-          <img src="assets/img/cases/glider-compare.png?v=2" width="1600" height="850" alt="总线中段同尺度放大。左图 Astra 在黑色 G5 两边排出两束橙色走线，右图 Opus 只接通部分信号。" loading="lazy">
-        </div>
-      </a>
-
-      <div class="card-grid card-grid--four" data-reveal>
-        <article class="card">
-          <div class="card-media">
-            <img src="assets/img/cases/thumb-hackberry-01.png" width="800" height="500" alt="HACKberry 义手传动舱的等轴测渲染，参考解与 Opus 交付的同一比例对照" loading="lazy">
-          </div>
-          <span class="card-no">HARD · CAD 机构</span>
-          <h3>HACKberry 灵巧手</h3>
-          <p>三根手指共用一根推杆：一根碰到杯子，另外两根也停。题目要把“一起停”改成“各自停”，还要压得匀、张得开、断一处还能用。</p>
-          <div class="card-metric"><span class="card-value">3.27×</span><span class="card-unit">压紧力比（红线 1.3）</span></div>
-          <p class="card-link"><a class="link-arrow" href="case-dexterous.html">案例：灵巧手 →</a></p>
-          <div class="card-meta">Opus 140 分钟 · 必过 9/13 → 0 分</div>
+      <p class="case-intro">5/6 表示六项必过检查通过了五项。点开案例，能看到两份设计的差别、每项要求和实测结果。所有品味分都按 <a href="taste.html">Taste 3.5</a> 计算。</p>
+      <div class="case-switch" role="group" aria-label="按难度或模型筛选案例" hidden>
+        <button type="button" data-filter="all" aria-pressed="true">全部 <b>12</b></button>
+        <button type="button" data-filter="hard" aria-pressed="false">Hard <b>8</b></button>
+        <button type="button" data-filter="mid" aria-pressed="false">Mid <b>4</b></button>
+        <button type="button" data-filter="astra" aria-pressed="false">GPT-6.3 Astra <b>3</b></button>
+      </div>
+      <div class="case-grid">
+        <article class="example" data-astra data-tier="hard">
+          <div class="example-plate"><img src="assets/img/cases/thumb-hackberry-01.png" width="800" height="500" alt="义手的三指传动机构，橙色为新增零件" loading="lazy"></div>
+          <div class="example-meta"><span class="tier-hard">01 / Hard</span><span>HACKberry 义手</span></div>
+          <h3><a href="case-dexterous.html">三根手指能握得一样紧吗？</a></h3>
+          <p>Opus 设计的三根手指能分别弯曲，最大压紧力却是最小值的 3.27 倍，超过了 1.3 倍的上限。Astra 和 Opus 的导向销都很难取出。</p>
+          <dl class="example-result" aria-label="必过项通过数"><div><dt>Opus 5.5</dt><dd>9/13</dd></div><div><dt>GPT-6.3 Astra</dt><dd>7/13</dd></div></dl>
+          <span class="example-cta">逐项看判分 <span aria-hidden="true">→</span></span>
         </article>
-        <article class="card">
-          <div class="card-media">
-            <img src="assets/img/cases/thumb-epaper-01.png" width="800" height="500" alt="墨水屏记录仪 V1 起点与 V2 参考解的前后壳渲染" loading="lazy">
-          </div>
-          <span class="card-no">MID · 板壳耦合</span>
-          <h3>Weathergotchi V2：换屏换电池</h3>
-          <p>手册上两个矩形：视窗区比有效区每边大 0.40 mm。把“视窗区”当成“有效区”，窗口就切进显示区，必过挂一项。</p>
-          <div class="card-metric"><span class="card-value">1.475 mm</span><span class="card-unit">窗口切进有效区</span></div>
-          <p class="card-link"><a class="link-arrow" href="case-mid.html">案例：板壳联动 →</a></p>
-          <div class="card-meta">Sonnet 30.9 分钟 · 品味 86.67 → 0 分</div>
+        <article class="example" data-tier="mid">
+          <div class="example-plate"><img src="assets/img/cases/thumb-epaper-01.png" width="800" height="500" alt="温湿度计换屏后的前壳和后壳" loading="lazy"></div>
+          <div class="example-meta"><span class="tier-mid">02 / Mid</span><span>Weathergotchi 温湿度计</span></div>
+          <h3><a href="case-mid.html">换了屏幕，左边少了一截</a></h3>
+          <p>两扇窗口一样宽。Neon 在左边留了 0.325 毫米，Sonnet 的外壳却挡住了左侧 1.475 毫米。</p>
+          <dl class="example-result" aria-label="必过项通过数"><div><dt>Neon</dt><dd>16/16</dd></div><div><dt>Sonnet 5.5</dt><dd>15/16</dd></div></dl>
+          <span class="example-cta">逐项看判分 <span aria-hidden="true">→</span></span>
         </article>
-        <article class="card">
-          <div class="card-media">
-            <img src="assets/img/cases/thumb-pifinder-01.png" width="800" height="500" alt="PiFinder 寻星器的 M12 镜头、外壳与铝燕尾底座装配渲染" loading="lazy">
-          </div>
-          <span class="card-no">HARD · 光学 / 装配</span>
-          <h3>PiFinder 寻星器</h3>
-          <p>一只挂在望远镜侧面的找星相机：换 M12 镜头，从零做曲面遮光罩、外壳和铝燕尾底座，同时改掉 PCB 的热过孔和 CSI 差分对。</p>
-          <div class="card-metric"><span class="card-value">0.8845 mm</span><span class="card-unit">外壁（要 1.00）</span></div>
-          <p class="card-link"><a class="link-arrow" href="case-pifinder.html">案例：光学罩 →</a></p>
-          <div class="card-meta">Neon 单次 4/6 · 参考解 6/6</div>
+        <article class="example" data-tier="hard">
+          <div class="example-plate"><img src="assets/img/cases/thumb-pifinder-01.png" width="800" height="500" alt="寻星器、遮光罩和底座的装配图" loading="lazy"></div>
+          <div class="example-meta"><span class="tier-hard">03 / Hard</span><span>PiFinder 寻星器</span></div>
+          <h3><a href="case-pifinder.html">镜头看得见，排线却没处走</a></h3>
+          <p>新罩子没挡住镜头。排线往上折时碰到了顶盖，螺丝孔旁的外壁也比要求的 1 毫米薄。</p>
+          <dl class="example-result" aria-label="必过项通过数"><div><dt>Neon</dt><dd>4/6</dd></div><div><dt>参考解</dt><dd>6/6</dd></div></dl>
+          <span class="example-cta">逐项看判分 <span aria-hidden="true">→</span></span>
         </article>
-        <article class="card">
-          <div class="card-media">
-            <img src="assets/img/cases/thumb-pwrman-01.png" width="800" height="500" alt="Power Manifold 六个口第一次宣告电流的对照图" loading="lazy">
-          </div>
-          <span class="card-no">HARD · 固件 / 电源</span>
-          <h3>Power Manifold 控制卡</h3>
-          <p>六个口一起从直流母线取电，负载把母线拉向切断点时，控制器得先把自己压到 3 A/口。Opus 试了两次都挂在同一处：卡上的 120k/10k 分压根本没被读过。</p>
-          <div class="card-metric"><span class="card-value">0 次</span><span class="card-unit">ADC 读数（参考解 3048）</span></div>
-          <p class="card-link"><a class="link-arrow" href="case-pwrman.html">案例：母线限流 →</a></p>
-          <div class="card-meta">Opus 两次 0 分 · 必过 4/9</div>
+        <article class="example" data-tier="hard">
+          <div class="example-plate"><img src="assets/img/cases/thumb-pwrman-01.png" width="800" height="500" alt="电源六个端口的电流对照" loading="lazy"></div>
+          <div class="example-meta"><span class="tier-hard">04 / Hard</span><span>Power Manifold 电源</span></div>
+          <h3><a href="case-pwrman.html">电压跌了，充电口还在报 5 A</a></h3>
+          <p>Opus 5.5 两次交卷都没通过。第二次仿真跑了 40 秒，参考程序读了 3,048 次电压，Opus 的程序一次也没读。</p>
+          <dl class="example-result" aria-label="必过项通过数"><div><dt>Opus 第二次</dt><dd>4/9</dd></div><div><dt>参考解</dt><dd>9/9</dd></div></dl>
+          <span class="example-cta">逐项看判分 <span aria-hidden="true">→</span></span>
+        </article>
+        <article class="example" data-astra data-tier="hard">
+          <div class="example-plate"><img src="assets/img/cases/glider-compare.png?v=2" width="1600" height="850" alt="左边 Astra 在黑色走线两旁排出两束橙色走线，右边 Opus 只接通了部分信号。" loading="lazy"></div>
+          <div class="example-meta"><span class="tier-hard">05 / Hard</span><span>Glider 显示板</span></div>
+          <h3><a href="case-glider.html">22 路信号，接通了几路？</a></h3>
+          <p>Astra 接通了 22 路。Opus 只接通 7 路，却在芯片底下布了 18 个散热孔。两次试做的起点和预算不同。</p>
+          <dl class="example-result" aria-label="必过项通过数"><div><dt>GPT-6.3 Astra</dt><dd>11/11</dd></div><div><dt>Opus 5.5</dt><dd>10/11</dd></div></dl>
+          <span class="example-cta">逐线看布线 <span aria-hidden="true">→</span></span>
+        </article>
+        <article class="example" data-tier="hard">
+          <div class="example-plate"><img src="assets/img/cases/gripper-thumb.webp" width="800" height="500" alt="两套机械夹爪的闭合姿势，左为 Neon，右为参考解" loading="lazy"></div>
+          <div class="example-meta"><span class="tier-hard">06 / Hard</span><span>SSG-48 机械夹爪</span></div>
+          <h3><a href="case-gripper.html">夹爪能张开，底座够厚吗？</a></h3>
+          <p>从合拢到张开，11 个姿势都没有零件相撞。底座的孔却切到了支架根部，最薄处只剩 0.0434 毫米，要求至少 0.80 毫米。</p>
+          <dl class="example-result" aria-label="必过项通过数"><div><dt>Neon</dt><dd>5/6</dd></div><div><dt>参考解</dt><dd>6/6</dd></div></dl>
+          <span class="example-cta">逐项看判分 <span aria-hidden="true">→</span></span>
+        </article>
+        <article class="example" data-tier="mid">
+          <div class="example-plate"><img src="assets/img/cases/enclosure-thumb.png" width="800" height="500" alt="桌沿控制器右侧橙色零件是 Neon 设计的 USB-C 护罩" loading="lazy"></div>
+          <div class="example-meta"><span class="tier-mid">07 / Mid</span><span>BekantX 桌沿控制器</span></div>
+          <h3><a href="case-enclosure.html">轻了近 47 克，减重怎么还是零分？</a></h3>
+          <p>Sonnet 把 USB-C 护罩做成了薄薄的 U 形槽。体积和壁厚都低于下限，减重项得了零分。原判另有一项误报。</p>
+          <dl class="example-result" aria-label="必过项通过数"><div><dt>Neon</dt><dd>11/11</dd></div><div><dt>Sonnet 5.5</dt><dd>8/11</dd></div></dl>
+          <span class="example-cta">逐项看判分 <span aria-hidden="true">→</span></span>
+        </article>
+        <article class="example" data-tier="mid">
+          <div class="example-plate"><img src="assets/img/cases/rangefinder-thumb.png" width="800" height="500" alt="MRF2 相机机身，橙色标出取景器旁的测距遮光罩" loading="lazy"></div>
+          <div class="example-meta"><span class="tier-mid">08 / Mid</span><span>MRF2 相机测距罩</span></div>
+          <h3><a href="case-rangefinder.html">给电容让了位，罩壁还够厚吗？</a></h3>
+          <p>两只罩子都装得下。Sonnet 给电容挖了个槽，局部只剩 0.50 毫米，低于打印要求的 0.80 毫米。</p>
+          <dl class="example-result" aria-label="必过项通过数"><div><dt>Neon</dt><dd>5/5</dd></div><div><dt>Sonnet 5.5</dt><dd>4/5</dd></div></dl>
+          <span class="example-cta">逐项看判分 <span aria-hidden="true">→</span></span>
+        </article>
+        <article class="example" data-tier="hard">
+          <div class="example-plate"><img src="assets/img/cases/doser-thumb.png" width="800" height="500" alt="加药泵的面板与外壳，圆圈标出了按键上方和侧面开口" loading="lazy"></div>
+          <div class="example-meta"><span class="tier-hard">09 / Hard</span><span>LGAL 鱼缸加药泵</span></div>
+          <h3><a href="case-doser.html">盖上盖子，按钮还按得到吗？</a></h3>
+          <p>主板的电路检查通过了。复位键朝上，Neon 却在后壁开了窗。按键上方还盖着 7 毫米厚的面板。</p>
+          <dl class="example-result" aria-label="必过项通过数"><div><dt>Neon</dt><dd>2/6</dd></div><div><dt>参考解</dt><dd>6/6</dd></div></dl>
+          <span class="example-cta">逐项看判分 <span aria-hidden="true">→</span></span>
+        </article>
+        <article class="example" data-tier="mid">
+          <div class="example-plate"><img src="assets/img/cases/pedal-thumb.svg" width="800" height="500" alt="吉他效果器和踏板切换的示意图" loading="lazy"></div>
+          <div class="example-meta"><span class="tier-mid">10 / Mid</span><span>吉他效果器</span></div>
+          <h3><a href="case-pedal.html">踩下踏板，音效能打开吗？</a></h3>
+          <p>两份程序都能编译。仿真里，Neon 的程序从原声切到了音效。Sonnet 的程序没启动音频，负责切换的继电器也没动。</p>
+          <dl class="example-result" aria-label="必过项通过数"><div><dt>Neon</dt><dd>6/6</dd></div><div><dt>Sonnet 5.5</dt><dd>2/6</dd></div></dl>
+          <span class="example-cta">逐项看判分 <span aria-hidden="true">→</span></span>
+        </article>
+        <article class="example" data-tier="hard">
+          <div class="example-plate"><img src="assets/img/cases/watch-thumb.svg" width="800" height="500" alt="手表和纽扣电池示意图，比较两份程序估算的平均电流" loading="lazy"></div>
+          <div class="example-meta"><span class="tier-hard">11 / Hard</span><span>Sensor Watch 计步表</span></div>
+          <h3><a href="case-watch.html">待机电流相同，计步时呢？</a></h3>
+          <p>每读一批数据，Neon 的程序要多运行近 19 毫秒。按一分钟的工作量估算，平均电流是参考解的 3.27 倍。</p>
+          <dl class="example-result" aria-label="必过项通过数"><div><dt>Neon</dt><dd>4/6</dd></div><div><dt>参考解</dt><dd>6/6</dd></div></dl>
+          <span class="example-cta">逐项看判分 <span aria-hidden="true">→</span></span>
+        </article>
+        <article class="example" data-astra data-tier="hard">
+          <div class="example-plate"><img src="assets/img/cases/racer-thumb.png" width="800" height="500" alt="从车底看 Neon 的微型赛车，橙圈标出前轮后方的遮光罩" loading="lazy"></div>
+          <div class="example-meta"><span class="tier-hard">12 / Hard</span><span>Racer 赛车遮光罩</span></div>
+          <h3><a href="case-racer.html">两份 19/20，各差一项</a></h3>
+          <p>模拟斜照进来的 36 束杂光，Astra 的罩子一束也没挡住。Neon 全挡住了，罩壁却有一部分薄得不适合打印。</p>
+          <dl class="example-result" aria-label="必过项通过数"><div><dt>GPT-6.3 Astra</dt><dd>19/20</dd></div><div><dt>Neon</dt><dd>19/20</dd></div></dl>
+          <span class="example-cta">逐项看判分 <span aria-hidden="true">→</span></span>
         </article>
       </div>
-
-      <div class="grid mt-7">
-        <div class="col-6">
-          <figure class="figure">
-            <div class="glider-pair">
-              <div class="glider-labels"><span>Astra <b>0 孔</b></span><span>Opus 5.5 <b>18 孔</b></span></div>
-              <img src="assets/img/cases/glider-thermal.png" width="1600" height="800" alt="两块板上 U15 的散热焊盘。左侧 Astra 焊盘内没有过孔，右侧 Opus 有 18 个蓝色过孔。" loading="lazy">
-            </div>
-            <figcaption class="figcap">
-              <span class="figcap-no">图 06</span>
-              <div class="figcap-body">
-                <b>接收器 U15 下的散热焊盘</b>
-                <p>彩色方框是 5 × 5 mm 的焊盘。只数孔中心落在框内的过孔。</p>
-              </div>
-              <span class="figcap-credit">GLIDER / SE07a</span>
-            </figcaption>
-          </figure>
-        </div>
-        <div class="col-5">
-          <div class="prose" data-reveal>
-            <p>把 Glider 的板图放大到接收器底下，就能看到 Opus 做得更好的一处。它把过孔分布在焊盘的四个象限，散热过孔这一项拿到满分。Astra 的过孔都在焊盘外。</p>
-            <p>整板还有 17 处未连，Opus 没能通过连通性检查。即使专项分比 Astra 高，任务总分依然是 0。</p>
-            <p><a class="link-arrow" href="case-glider.html#score">查看 Glider 逐项判分 →</a></p>
-          </div>
-        </div>
-      </div>
-
-      <div class="compare" data-reveal>
-        <div class="compare-col">
-          <div class="compare-head">
-            <span class="compare-name">参考解</span>
-            <span class="chip chip--pass"><i></i>必过全过</span>
-          </div>
-          <p>窗口四边余量 [0.4, 0.4, 0.3, 0.495] mm，最大误差 0.10 mm；装屏腔 1.2 mm、压边 0.8 mm。Taste 3.5 品味 63.0378。</p>
-          <p class="mono muted">92.6076 分（旧口径 80 + 20）</p>
-        </div>
-        <div class="compare-col">
-          <div class="compare-head">
-            <span class="compare-name">Sonnet 5.5</span>
-            <span class="chip chip--fail"><i></i>必过 15 / 16</span>
-          </div>
-          <p>窗口左边界 −1.475 mm，切进有效区 31.6456 mm³；其余 15 项全过，品味 86.67，比参考解还高。</p>
-          <p class="mono muted">必过挂一项 → 0 分</p>
-        </div>
-      </div>
-      <p class="table-note">同一个题、同一套判分：品味分高不代表通过。必过项不过就是 0 分，品味分单独报，不进通过率。</p>
     </div>
   </section>
 
-  <!-- ======================================================= 08 ROLLOUT -->
-  <section class="band" id="rollout" data-section>
+  <section class="band band--ink" id="rollout" data-section>
     <div class="wrap">
       <div class="section-head">
         <div class="section-no">08 / ROLLOUT</div>
         <div>
           <div class="section-kicker">试做结果</div>
           <div class="section-title">
-            <h2>过 7 道，挂题都挂在必过项</h2>
+            <h2>Neon 通过的题，Sonnet 5.5 能过多少？</h2>
             <button class="anchor" type="button" data-anchor="rollout" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
         </div>
-        <div class="section-meta">图 07 · 40 道 Neon 已过题</div>
+        <div class="section-meta">图 07 · <span data-mix="pairs">89</span> 道同题试做</div>
       </div>
 
-      <p class="lead" data-reveal>12-09 定档批：40 道 Neon 已过题，每道 Sonnet 5.5 各跑一次（带桌面、ENV 975、6 核 16 GB）。选择偏差极大，不能当 130 题的通过率。</p>
-
-      <div class="stat-row" data-reveal>
-        <div class="stat stat--signal">
-          <div class="stat-label">一次通过率</div>
-          <div class="stat-value"><span data-count="18.4" data-decimals="1" data-suffix="%">18.4%</span></div>
-          <p class="stat-note">7 / 38；40 道里 2 道待裁，不进分母。</p>
+      <p class="lead">在 Neon 通过的题里，有 <b data-mix="pairs">89</b> 道也拿到了 Sonnet 5.5 的有效结果。Sonnet 通过了 <b data-mix="passed">12</b> 道。剩下的 <b data-mix="failed">77</b> 道里，有 <b data-mix="short">20</b> 道只差一项。</p>
+      <div class="run-grid">
+        <div class="run-set">
+          <h3>两份交卷都通过</h3>
+          <p><b><span data-mix="passed">12</span> / <span data-mix="pairs">89</span></b> 占 <span data-mix="passpct">13.5%</span></p>
+          <div aria-hidden="true" data-ratio="passed" style="--share:13.48%"></div>
+          <p>比如给移动网络调制解调器写程序，两份程序都能完成任务。再看工程质量，Sonnet 得了 47.04 分，Neon 得了 44.59 分。</p>
+          <a class="link-arrow" href="rollouts.html">看各领域的通过情况 →</a>
         </div>
-        <div class="stat">
-          <div class="stat-label">挂题</div>
-          <div class="stat-value"><span data-count="31">31</span><span class="stat-unit">道</span></div>
-          <p class="stat-note">全部挂在必过项；4 道只差 1 项。</p>
-        </div>
-        <div class="stat">
-          <div class="stat-label">配对题</div>
-          <div class="stat-value"><span data-count="21">21</span><span class="stat-unit">对</span></div>
-          <p class="stat-note">品味 66.3（Neon）vs 40.7（Sonnet）。</p>
-        </div>
-        <div class="stat">
-          <div class="stat-label">CAD/FEM 零验证</div>
-          <div class="stat-value"><span data-count="11">11</span><span class="stat-unit">/ 16 道</span></div>
-          <p class="stat-note">交付前一次验证调用都没有。</p>
+        <div class="run-set">
+          <h3>只有 Neon 通过</h3>
+          <p><b><span data-mix="failed">77</span> / <span data-mix="pairs">89</span></b> 占 <span data-mix="failpct">86.5%</span></p>
+          <div aria-hidden="true" data-ratio="failed" style="--share:86.52%;--bar-color:var(--mid)"></div>
+          <p>有时差距只有零点几毫米。相机测距罩要给电容留位置，Sonnet 挖槽后，罩壁比打印要求薄了 0.30 毫米。</p>
+          <a class="link-arrow" href="case-rangefinder.html">对照两份测距罩设计 →</a>
         </div>
       </div>
-
-      <div class="chart sep-list" data-reveal>
-        <div class="chart-head">
-          <div>
-            <div class="chart-title">四个领域的通过率（40 道是 Neon 已过题）</div>
-            <div class="chart-sub">n 很小：联合 10、固件 7、CAD/FEM 15、SPICE-PCB 6。只作梯度，不作排名。</div>
-          </div>
-          <span class="label">图 07 / BY DOMAIN</span>
-        </div>
-        <div class="bar-list" role="img" aria-label="联合 4/10 即 40.0%，固件 2/7 即 28.6%，CAD 与 FEM 1/15 即 6.7%，SPICE-PCB 0/6 即 0.0%">
-          <div class="bar-row">
-            <span class="bar-label">联合 · 10 道</span>
-            <div class="bar-track"><div class="bar-fill" style="width:40%"></div></div>
-            <span class="bar-value">40.0%</span>
-          </div>
-          <div class="bar-row">
-            <span class="bar-label">固件 · 7 道</span>
-            <div class="bar-track"><div class="bar-fill" style="width:28.6%"></div></div>
-            <span class="bar-value">28.6%</span>
-          </div>
-          <div class="bar-row">
-            <span class="bar-label">CAD / FEM · 15 道</span>
-            <div class="bar-track"><div class="bar-fill" style="width:6.7%"></div></div>
-            <span class="bar-value">6.7%</span>
-          </div>
-          <div class="bar-row">
-            <span class="bar-label">SPICE-PCB · 6 道</span>
-            <div class="bar-track"><div class="bar-fill" style="width:0%"></div></div>
-            <span class="bar-value">0.0%</span>
-          </div>
-        </div>
-        <div class="bar-axis sep-axis" aria-hidden="true">
-          <span></span>
-          <div class="bar-axis-line"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
-          <span></span>
-        </div>
-        <p class="chart-source">来源：data/deck_20261211/research/rollout.json#by_domain · 2026-12-11</p>
-        <details class="data-disclosure">
-          <summary>表格视图</summary>
-          <table class="table-mini">
-            <thead><tr><th>领域</th><th class="num">通过 / n</th><th class="num">通过率</th></tr></thead>
-            <tbody>
-              <tr><td>联合</td><td class="num">4 / 10</td><td class="num">40.0%</td></tr>
-              <tr><td>固件</td><td class="num">2 / 7</td><td class="num">28.6%</td></tr>
-              <tr><td>CAD / FEM</td><td class="num">1 / 15</td><td class="num">6.7%</td></tr>
-              <tr><td>SPICE-PCB</td><td class="num">0 / 6</td><td class="num">0.0%</td></tr>
-            </tbody>
-          </table>
-        </details>
-      </div>
-
-      <div class="callout" data-reveal>
-        <div class="callout-label">关键结论 / FINDING</div>
-        <p>挂题都挂在必过项上。31 道挂题里，14 道品味 ≥50、3 道 ≥80（96.5 / 86.7 / 86.5）；必过没全过，这些品味分不进通过率。</p>
-      </div>
-
-      <div class="grid">
-        <div class="col-7">
-          <div class="prose" data-reveal>
-            <p>Sonnet 的中位耗时 13.25 分钟、37 次工具调用；Neon 的中位 62.2 分钟、95 步。CAD/FEM 的 16 道里，11 道交付前没做过一次验证调用，画完没有回头量。</p>
-            <p>四个案例里的对照同样落在必过项：HACKberry 上 Opus 9/13、Neon 13 项只过 1 项；PiFinder 上参考解 6/6、Neon 4/6。</p>
-            <p>40 道的判分器是 omnifex-judge:20261204，早于 Taste 3.0 / 3.5；模型成绩没有在 3.5 下重判。12-10 首发的 6/35 与这里的 7/38 是两套口径，不合并。</p>
-          </div>
-        </div>
-        <div class="col-5">
-          <p class="mt-0"><a class="link-arrow" href="rollouts.html">看完整的 rollout 数据 →</a></p>
-        </div>
-      </div>
+      <p class="table-note">选题时已知 Neon 能通过。这组结果只说明 Sonnet 在这些题上的表现，不能推算整个题库的通过率。</p>
     </div>
   </section>
-
 
   <div class="wrap">
     <nav class="pager" aria-label="翻页">
@@ -1008,7 +1343,7 @@ window.setTimeout(function () {
           <span class="brand-mark" aria-hidden="true"></span>
           <span class="brand-name">OMNIFEX</span>
         </a>
-        <p class="footer-note">让 agent 走完硬件的整条链：查手册、选料、算参数、画板和外壳，交付能下单的工程包。判分只看最终原生文件。</p>
+        <p class="footer-note">模型修改真实的开源硬件项目。判分程序检查交回的设计文件，并逐项记录检查结果。</p>
       </div>
       <div class="footer-col">
         <div class="label">目录</div>
@@ -1017,7 +1352,8 @@ window.setTimeout(function () {
         <a href="#novelty-1">新颖性 01</a>
         <a href="#novelty-2">新颖性 02</a>
         <a href="#taxonomy">构成</a>
-        <a href="#rollout">Rollout</a>
+        <a href="#cases">案例</a>
+        <a href="#rollout">试做</a>
       </div>
       <nav class="footer-col" aria-label="站点页面">
         <div class="label">站点</div>
@@ -1029,6 +1365,14 @@ window.setTimeout(function () {
         <a href="case-mid.html">案例 02 · Weathergotchi</a>
         <a href="case-pifinder.html">案例 03 · PiFinder 光学罩</a>
         <a href="case-pwrman.html">案例 04 · Power Manifold</a>
+        <a href="case-glider.html">案例 05 · Glider 的 22 路像素总线</a>
+        <a href="case-gripper.html">案例 06 · SSG-48 机械夹爪</a>
+        <a href="case-enclosure.html">案例 07 · BekantX 桌沿控制器</a>
+        <a href="case-rangefinder.html">案例 08 · MRF2 相机测距罩</a>
+        <a href="case-doser.html">案例 09 · LGAL 鱼缸加药泵</a>
+        <a href="case-pedal.html">案例 10 · 吉他效果器</a>
+        <a href="case-watch.html">案例 11 · Sensor Watch 计步表</a>
+        <a href="case-racer.html">案例 12 · Racer 赛车遮光罩</a>
         <a href="../cases/">案例库</a>
         <a href="../glider-routing/">布线对照</a>
         <a href="../">Omnifex 主页</a>
@@ -1038,8 +1382,8 @@ window.setTimeout(function () {
     <div class="footer-legal">
       <span>Omnifex · 工程档案 · 2026.12</span>
       <span>工具包 MIT · 数据集按各项目许可</span>
-      <span>联系 待补</span>
-      <span>数值出处见 assets/content.json</span>
+      <span><a href="assets/mix.json">定档明细</a></span>
+      <span><a href="assets/content.json">数据出处</a></span>
     </div>
   </div>
 </footer>

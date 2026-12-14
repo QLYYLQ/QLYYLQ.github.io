@@ -1,0 +1,78 @@
+/* Sensor Watch · case 11 */
+.watch-cover { display:grid; grid-template-columns: 1fr 1fr; gap:var(--sp-7); align-items:center; }
+.watch-cover h1 { font-size:clamp(40px, 4.15vw, 62px); line-height:1.22; }
+.watch-cover h1 span { display:block; }
+.watch-cover figure img { width:100%; }
+.watch-cover figcaption { font-size:var(--fs-small); color:var(--ink-3); margin-top:var(--sp-2); }
+.watch-cover .hero-meta { font-size:var(--fs-small); letter-spacing:0; }
+.watch-cover .hero-kicker .label { letter-spacing:.07em; }
+.watch-grid { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-7); }
+.watch-grid article { min-width:0; }
+.watch-grid p { margin-top:var(--sp-4); }
+.watch-comparison { margin:var(--sp-5) 0; padding:var(--sp-5); background:var(--paper-2); border-block:var(--hair) solid var(--rule); }
+.watch-comparison figcaption { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--sp-1); margin-bottom:var(--sp-5); font-size:14px; }
+.watch-limit { font-size:var(--fs-small); color:var(--ink-2); }
+.watch-limit::before { content:""; display:inline-block; height:.8em; border-left:2px solid var(--ink); margin-right:6px; }
+.watch-pair { display:grid; grid-template-columns:4.2em minmax(0,1fr) 6.8em; position:relative; align-items:center; gap:12px; font-family:var(--font-mono); font-size:14px; }
+.watch-pair b { text-align:right; font-weight:500; }
+.watch-track { height:14px; background:var(--paper-3); position:relative; }
+.watch-track::before { content:""; display:block; width:var(--value); height:100%; background:var(--s1); }
+.watch-track:last-of-type::before { background:var(--s2); }
+.watch-track::after { content:""; position:absolute; height:calc(100% + 12px); top:-6px; left:var(--limit); border-left:2px solid var(--ink); }
+.watch-result { padding-top:var(--sp-3); margin-bottom:var(--sp-6); border-top:var(--hair) solid var(--rule-2); font-size:var(--fs-small); font-family:var(--font-mono); color:var(--signal-ink); }
+.watch-checks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--sp-5) var(--sp-7); }
+.watch-checks > div { border-top:var(--hair) solid var(--rule-2); padding-top:var(--sp-4); }
+.watch-checks dt { display:flex; gap:var(--sp-3); align-items:baseline; font-weight:600; }
+.watch-checks dt span { font-family:var(--font-mono); font-weight:500; font-size:var(--fs-small); color:var(--ink-3); margin-left:auto; white-space:nowrap; }
+@media(min-width:811px) {
+  .watch-grid { row-gap:0; }
+  .watch-grid > article { display:grid; grid-template-rows:subgrid; }
+  #power article { grid-row:span 4; }
+  #score article { grid-row:span 3; }
+  .watch-comparison + p { margin-top:0; }
+}
+.watch-checks dd { color:var(--ink-2); margin-top:var(--sp-2); }
+.watch-ledger { width:100%; border-collapse:collapse; margin-top:var(--sp-6); font-size:15px; line-height:1.62; }
+.watch-ledger tr { border-top:1px solid var(--rule); }
+.watch-ledger thead tr { border-color:var(--ink); }
+.watch-ledger th, .watch-ledger td { text-align:left; vertical-align:top; padding:14px 14px 14px 0; }
+.watch-ledger th { font-weight:500; }
+.watch-ledger td { color:var(--ink-2); }
+.watch-ledger tr > :first-child { width:21%; }
+.watch-ledger tr > :last-child { padding-right:0; width:56%; }
+.watch-ledger tr > :nth-child(2), .watch-ledger tr > :nth-child(3) { text-align:right; font-family:var(--font-mono); white-space:nowrap; }
+.watch-ledger tr > :nth-child(3) { padding-right:var(--sp-6); }
+.watch-ledger td:nth-child(2) { color:var(--signal-ink); }
+.watch-ledger .subtotal { background:var(--paper-3); }
+.watch-ledger .subtotal th { padding-left:var(--sp-2); }
+.watch-source { overflow-wrap:anywhere; }
+.watch-source p { max-width:88ch; }
+.watch-source p + p { margin-top:var(--sp-3); }
+@media(max-width:1000px) {
+  .watch-cover,.watch-grid,.watch-checks { gap:var(--sp-5); }
+  .watch-comparison { padding:var(--sp-4); }
+  .watch-cover h1 { font-size:clamp(32px,4.2vw,42px); }
+  .watch-ledger tr > :last-child { width:49%; }
+}
+@media(max-width:810px) {
+  .watch-cover,.watch-grid,.watch-checks { grid-template-columns:minmax(0,1fr); }
+  .watch-cover figure { width:100%; max-width:550px; }
+  .watch-cover h1 { font-size:clamp(30px,8.1vw,46px); }
+  .watch-grid { gap:var(--sp-6); }
+  .watch-result { margin-bottom:var(--sp-3); }
+  .watch-ledger, .watch-ledger tbody, .watch-ledger thead { display:block; }
+  .watch-ledger tr { display:grid; grid-template-columns:1fr 5em 5em; gap:4px; padding-block:12px; }
+  .watch-ledger tr > :is(th,td):nth-child(n) { width:auto; padding:0; }
+  .watch-ledger tr > td:last-child { grid-column:1/-1; font-size:14px; }
+  .watch-ledger thead th:last-child { display:none; }
+  .watch-ledger .subtotal { background:transparent; border-top-color:var(--rule-2); }
+  .watch-ledger .subtotal th { font-weight:600; }
+}
+@media(max-width:420px) {
+  .watch-cover .hero-kicker { gap:var(--sp-2); }
+  .watch-cover .hero-meta { gap:var(--sp-1) var(--sp-3); font-size:12px; }
+  .watch-comparison { padding:var(--sp-4) var(--sp-3); }
+  .watch-pair { font-size:12px; grid-template-columns:3.5em 1fr 6.1em; gap:9px; }
+  .watch-ledger { font-size:14px; }
+  .watch-ledger tr { grid-template-columns:1fr 4em 4em; }
+}
