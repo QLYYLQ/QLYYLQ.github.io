@@ -1721,7 +1721,7 @@ tr:last-child td { border-bottom: 0; }
       <div class="sec-title-wrap">
         <span class="sec-no">07 · V3 RETROSPECTIVE &amp; V4 OPTIMIZATION</span>
         <h2>V3 90 题收官复盘：Hard 率与单题消耗的 V4 优化方向</h2>
-        <p class="sec-desc">V3 全批 90 题（<code>90/90</code> 过预检、<code>90/90</code> 锁定镜像封板、<code>90/90</code> 睁眼 Neon XHigh 锁定）刚收官。把实盘数据摊开到<strong>Hard 率</strong>与<strong>每题平均消耗</strong>两个主轴，暴露出两大结构性瓶颈：单域题太容易让模型在容器内闭环自检通关（整体真 Hard 率 <code>24.4%</code>），而机械与联合赛道的判分器返工率高达 <code>42%–58%</code>（WSL2 均重封 <code>2.93×</code>），吃掉了超过一半的综合成本。</p>
+        <p class="sec-desc">V3 全批 90 题（<code>90/90</code> 过预检、<code>90/90</code> 锁定镜像封板、<code>90/90</code> 睁眼 Neon XHigh 锁定）刚收官。把实盘数据摊开到<strong>Hard 率</strong>、<strong>单题消耗</strong>与<strong>全链路 API 成本</strong>三个主轴，结论非常清晰：单域题太容易让模型在容器内闭环自检通关（整体真 Hard 率 <code>24.4%</code>）；机械与联合赛道判分器返工率高达 <code>42%–58%</code>（WSL2 均重封 <code>2.93×</code>）；而在 API 账单上，<strong>DeepSeek 造题仅占 <code>3.6%</code>（<code>$1.04/题</code>），大头是 Gate 4 审计（<code>47.5%</code>）与试跑/排障</strong>——升级 V4 后单题 API 成本可从 <code>$29.11</code> 压到 <code>$11.10–$14.83</code>，单道真 Hard 有效成本可从 <code>$119</code> 压到 <code>$25–$37</code>。</p>
       </div>
       <span class="pill purple">实盘口径：V3 90/90 全量数据</span>
     </div>
@@ -1871,10 +1871,119 @@ tr:last-child td { border-bottom: 0; }
         <p class="gate-intro">把本轮 93 例 Grader Save 的血泪沉淀为共享基础设施和前置自动门禁，把机械/联合类返工率从 <code>48%</code> 压到 <code>&lt;10%</code>。</p>
         <ul class="gate-list with-code">
           <li><span class="chk-id">C1</span><div><span class="item-title">沉淀共享判分底座 <code>tools/judge_lib/</code>（消灭 70% GS）</span>禁止逐题从零手写几何/FEA/仿真逻辑，统一复用单测过的公共库：<code>cad_metrology.py</code>（面积加权壁厚、射线 <code>eps</code> 自动回补、同轴沉头去重、开口环与 <code>input/</code> 绝对坐标兼容）、<code>fea_runner.py</code>（子进程防 C++ <code>-11</code> 崩溃、Stage 1 Delaunay3D + <code>OCCFixSmallFaces=0</code> 碎面回退）、<code>fw_emu.py</code>（DBGMCU/调试区默认安全读写）。</div></li>
-          <li><span class="chk-id">C2</span><div><span class="item-title">Gate 4 新增“盲写异构合法解”前置 Fuzz</span>现有 <code>alt1/alt2</code> 多为参考解微调参数，测不出坐标系和拓扑假设漏洞。派 Neon 前先让低成本模型<strong>只读 <code>task.md</code>（不看 <code>reference</code>）独立写出 1 份异构解</strong>跑判分器，10 分钟前置排雷，不再用高阶模型当免费的判分器测试员。</div></li>
+          <li><span class="chk-id">C2</span><div><span class="item-title">Gate 4 新增“盲写异构合法解”前置 Fuzz + 分级审计</span>现有 <code>alt1/alt2</code> 多为参考解微调参数，测不出坐标系和拓扑假设漏洞。派 Neon 前先让低成本模型<strong>只读 <code>task.md</code>（不看 <code>reference</code>）独立写出 1 份异构解</strong>跑判分器，并把 Gate 4 拆成 <strong><code>DS/Hydrogen</code> 一审 + Neon 终审</strong>，同时消灭 47.5% 的 Gate 4 高价 Token 开销与 37.8% 的后期 GS 返工。</div></li>
           <li><span class="chk-id">C3</span><div><span class="item-title"><code>judge.py</code> 缓存键与元数据解耦 + 分级并行</span><code>refcache</code> 哈希仅锁 <code>checks/</code> + <code>public/</code> + <code>reference/</code> + <code>tools/taste/</code>，改 <code>status.json</code>/<code>package_manifest.json</code> 零重封；WSL2 20 核按轻重分级——<code>fw/rf/spice</code> 开 3–4 并发、重 FEA/KiCad 题保 1–2 并发，封镜吞吐翻 <code>3×</code>。</div></li>
           <li><span class="chk-id">C4</span><div><span class="item-title">按内存画像自动路由执行后端</span>在 <code>draft_spec</code> 增设 <code>heavy_mem: true</code>，大 PCB 与重 FEM 题自动路由至固定配额独立 Docker 节点，中轻型题留远端集群，彻底消灭连续 OOM 与 daemon 宕机重跑。</div></li>
           <li><span class="chk-id">C5</span><div><span class="item-title"><code>preflight_gate3.py</code> 增补 4 条静态防呆红线</span>自动拦截：(a) 判分器内用 <code>python -I</code> 调交付源码；(b) <code>FORBIDDEN_CALLS</code> 含 <code>move</code>/<code>copy</code> 等宽泛 API；(c) 进程内裸调 <code>gmsh</code> 未做子进程隔离；(d) 残留 <code>.kicad_prl</code> 或 <code>__pycache__</code>。</div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Sub-block C: Exact V3 90-Task API Cost Ledger vs V4 Projected Cost (Excl. Sonnet) -->
+    <div class="grid-2" style="margin-top:16px">
+      <div class="gate-col">
+        <h3><span>三、V3 实盘 vs V4 预估 API 成本</span><span class="pill green">$29.11 → $11.10–$14.83</span></h3>
+        <p class="gate-intro">不含 Sonnet；按 2026 公开 API 标准价精确核算 90 题全量日志（<code>25,545</code> 次 DS + <code>23,599</code> 轮 Neon，100% 匹配 <code>90/90</code> 题）：<strong>DeepSeek-Flash V4.1 峰值价</strong> <code>$0.30 / $0.006 / $1.20</code>（Miss/Hit/Out per 1M，离峰 5 折）；<strong>Gemini 4 Neon 标准价</strong> <code>$3.00 / $0.15 / $15.00</code>（Input/Cached 95% 折/Output 含 thinking per 1M）。V4 统一按 <code>99%</code> 缓存命中测算。</p>
+        <div class="table-wrap">
+          <table style="font-size:12.2px">
+            <thead>
+              <tr>
+                <th style="padding:8px 8px">环节</th>
+                <th style="padding:8px 7px">V3 实盘</th>
+                <th style="padding:8px 7px">V3 @99%</th>
+                <th style="padding:8px 7px">V4 保守</th>
+                <th style="padding:8px 7px">V4 进阶</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding:7px 8px"><strong>① DS 造题与补修</strong><br><span style="font-size:11px;color:var(--muted)">98.86% Hit · V4 1.35×</span></td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap">$1.04</td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap">$1.01</td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap">$1.36</td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap">$1.36</td>
+              </tr>
+              <tr>
+                <td style="padding:7px 8px"><strong>② Gate 4 审计</strong><br><span style="font-size:11px;color:var(--muted)">97.64% Hit · 占 47.5%</span></td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap"><strong>$13.82</strong></td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap">$12.15</td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap">$6.07</td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap">$4.25</td>
+              </tr>
+              <tr>
+                <td style="padding:7px 8px"><strong>③ Neon 视觉定标</strong><br><span style="font-size:11px;color:var(--muted)">97.32% Hit · 含重跑 $2.07</span></td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap">$8.47</td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap">$7.48</td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap">$5.64</td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap">$4.23</td>
+              </tr>
+              <tr>
+                <td style="padding:7px 8px"><strong>④ 主控 + GS 排障</strong><br><span style="font-size:11px;color:var(--muted)">97.75% Hit · 全口径上界</span></td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap">$5.78</td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap">$5.01</td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap">$1.75</td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap">$1.25</td>
+              </tr>
+              <tr>
+                <td style="padding:7px 8px"><strong>单题合计 ($/题)</strong><br><span style="font-size:11px;color:var(--muted)">V3 90 题总计 $2,619.62</span></td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap"><strong>$29.11</strong></td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap"><strong>$25.65</strong></td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap"><span class="pill blue">$14.83</span></td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap"><span class="pill green">$11.10</span></td>
+              </tr>
+              <tr>
+                <td style="padding:7px 8px"><strong>单道真 Hard ($/题)</strong><br><span style="font-size:11px;color:var(--muted)">24.4% → 40% / 45%</span></td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap"><strong>$119.07</strong></td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap">$104.93</td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap"><span class="pill blue">$37.07</span></td>
+                <td class="num" style="padding:7px 7px;white-space:nowrap"><span class="pill green">$24.66</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="policy-item" style="margin-top:4px">
+          <h4>V4 两档预估假设说明（透明可复算）</h4>
+          <div><strong>保守版（$14.83/题）</strong>：DS 加跑盲写异构 Fuzz 与快筛（<code>1.35×</code>）；<code>judge_lib</code> 令全 Neon Gate 4 轮次减半（<code>0.50×</code>）；重内存路由至 WSL2 彻底消灭 OOM 重跑（单次干净 Neon <code>$5.64</code>）；GS 返工压至 <code>&lt;10%</code> 使排障降至 <code>0.35×</code>。<br><strong>进阶版（$11.10/题）</strong>：叠加 Gate 4 改 <code>DS/Hydrogen</code> 一审 + Neon 终审（<code>0.35×</code>）、Cheap Probe 前置滤掉 25% 一眼水题不进 Neon（<code>0.75×</code>）与排障压至 <code>0.25×</code>。注：环节④按两个 V3 主控会话 100% 归集，属严格上界口径。</div>
+        </div>
+      </div>
+
+      <div class="gate-col">
+        <h3><span>四、各赛道 Neon 试跑实盘单价与成本结构洞察</span><span class="pill copper">重跑吃掉 24.5% 试跑费</span></h3>
+        <p class="gate-intro">按环节③（睁眼 Neon 试跑 106 跑次 / 90 题）拆到 7 个赛道看真实单价（实测缓存口径，括号内为 OOM/基建重跑浪费）：剔除重跑后，<strong>单次干净 Neon 试跑在 99% 缓存下仅需 <code>$5.64</code></strong>。</p>
+
+        <div class="tc-bar-wrap">
+          <div class="tc-bar-meta"><span><code>pcb</code>（3 题跑 11 次 · ENV 975 OOM 重跑浪费 <strong>$46.77/题</strong>）</span><strong>$56.71 / 题</strong></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:100%;background:var(--red)"></div></div>
+        </div>
+        <div class="tc-bar-wrap">
+          <div class="tc-bar-meta"><span><code>joint</code>（26 题 28 跑 · 重跑 $0.74 · 99% 缓存 $7.97）</span><strong>$8.94 / 题</strong></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:32%;background:var(--purple)"></div></div>
+        </div>
+        <div class="tc-bar-wrap">
+          <div class="tc-bar-meta"><span><code>spice</code>（7 题 9 跑 · 重跑 $1.19 · 99% 缓存 $6.55）</span><strong>$7.54 / 题</strong></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:27%;background:var(--copper)"></div></div>
+        </div>
+        <div class="tc-bar-wrap">
+          <div class="tc-bar-meta"><span><code>rf</code>（5 题 6 跑 · 重跑 $1.52 · 99% 缓存 $6.54）</span><strong>$7.52 / 题</strong></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:27%;background:var(--copper)"></div></div>
+        </div>
+        <div class="tc-bar-wrap">
+          <div class="tc-bar-meta"><span><code>mech</code>（19 题 21 跑 · 重跑 $0.25 · 99% 缓存 $5.17）</span><strong>$5.93 / 题</strong></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:21%;background:var(--blue)"></div></div>
+        </div>
+        <div class="tc-bar-wrap">
+          <div class="tc-bar-meta"><span><code>fw</code>（15 题 16 跑 · 重跑 $0.43 · 99% 缓存 $4.89）</span><strong>$5.62 / 题</strong></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:20%;background:var(--accent)"></div></div>
+        </div>
+        <div class="tc-bar-wrap">
+          <div class="tc-bar-meta"><span><code>sheetmetal</code>（15 题 15 跑 · 零重跑 · 99% 缓存 $4.20）</span><strong>$4.84 / 题</strong></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:17%;background:var(--accent)"></div></div>
+        </div>
+
+        <ul class="gate-list" style="margin-top:4px">
+          <li><span class="item-title">反直觉发现 ①：DeepSeek 造题几乎免费（$1.04/题，仅占 3.6%）</span>90 题跑了 <code>25,545</code> 次 DS 调用、<code>5.87B</code> 输入（<code>98.86%</code> 命中缓存），按峰值标准价也只花 <code>$93.32</code>（离峰 5 折仅 <code>$0.52/题</code>）。这意味着 V4 用 DS 加跑 1 轮“盲写异构 Fuzz”和“快筛”，额外只花 <code>~$0.35/题</code>，ROI 极高。</li>
+          <li><span class="item-title">反直觉发现 ②：Gate 4 审计才是头号成本黑洞（$13.82/题，占 47.5%）</span>比 60 分钟睁眼 Neon 试跑（<code>$8.47/题</code>）还贵 <code>1.63×</code>。原因是每题从零写判分器，红队子 agent 平均耗 <code>117</code> 轮长上下文查坑；落地 <code>tools/judge_lib/</code> + 分级审计是降本第一杠杆。</li>
+          <li><span class="item-title">反直觉发现 ③：Hard 率翻倍 + 去重跑，让单道真难题成本暴降 79%</span>光是 <code>pcb</code> 3 题在 975 上 OOM 重跑就白烧 <code>$140</code>（全批 16 次重跑浪费 <code>$186.58</code>，占试跑费 <code>24.5%</code>）。V4 切走重内存路由 + 把真 Hard 率从 <code>24.4%</code> 推到 <code>45%</code> 后，每产出 1 道真 <code>NEON_HARD</code> 的有效 API 成本将从 <strong><code>$119.07</code> 降至 <code>$24.66</code></strong>。</li>
         </ul>
       </div>
     </div>
