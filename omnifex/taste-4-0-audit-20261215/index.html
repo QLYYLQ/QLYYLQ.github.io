@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Taste 3.5 全库 227 题实证审计与 Taste 4.0 升级评审 · Omnifex</title>
+<meta name="description" content="基于 Omnifex 全库 227 道正式题及全量真实模型试做（Neon XHigh / Sonnet 5.5 / Astra 6.3 / Naive / Alt）的 Taste 3.5 + Uncapped RSI 量化取证审计，以及 Taste 4.0 可行性评审与 T4-Q1–Q6 拍板清单。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f7f5; --paper:#ffffff; --paper-soft:#eef1ee; --surface:#fbfcfb;
+  --fg:#19221d; --mute:#56645d; --line:#d2dad4; --line-strong:#b6c2ba;
+  --red:#a63628; --red-bg:rgba(166,54,40,.09);
+  --ok:#1d6b47; --ok-bg:rgba(29,107,71,.10);
+  --warn:#9a5b13; --warn-bg:rgba(154,91,19,.11);
+  --blue:#255780; --blue-bg:rgba(37,87,128,.10);
+  --purple:#653b8c; --purple-bg:rgba(101,59,140,.10);
+  --shadow:0 1px 2px rgba(20,32,25,.04),0 6px 20px rgba(20,32,25,.04);
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121815; --paper:#19211d; --paper-soft:#212c26; --surface:#1d2722;
+    --fg:#e6ece8; --mute:#98a79f; --line:#2e3a34; --line-strong:#43534b;
+    --red:#ee8f80; --red-bg:rgba(238,143,128,.14);
+    --ok:#63c794; --ok-bg:rgba(99,199,148,.14);
+    --warn:#e5ae5b; --warn-bg:rgba(229,174,91,.14);
+    --blue:#7db7e8; --blue-bg:rgba(125,183,232,.14);
+    --purple:#c69ef0; --purple-bg:rgba(198,158,240,.14);
+    --shadow:0 1px 2px rgba(0,0,0,.28); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121815; --paper:#19211d; --paper-soft:#212c26; --surface:#1d2722;
+  --fg:#e6ece8; --mute:#98a79f; --line:#2e3a34; --line-strong:#43534b;
+  --red:#ee8f80; --red-bg:rgba(238,143,128,.14);
+  --ok:#63c794; --ok-bg:rgba(99,199,148,.14);
+  --warn:#e5ae5b; --warn-bg:rgba(229,174,91,.14);
+  --blue:#7db7e8; --blue-bg:rgba(125,183,232,.14);
+  --purple:#c69ef0; --purple-bg:rgba(198,158,240,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.28); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{max-width:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:14.5px/1.68 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:var(--mono);font-size:.84em;background:var(--paper-soft);padding:.1em .38em;border-radius:5px;overflow-wrap:anywhere;word-break:break-word}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+.sticky{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.sticky-in{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.crumb{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav a{color:var(--mute);padding:4px 9px;border-radius:7px;font-weight:500}
+.nav a:hover{background:var(--paper-soft);color:var(--fg);text-decoration:none}
+.btn{border:1px solid var(--line-strong);background:var(--paper);color:var(--fg);border-radius:8px;padding:5px 11px;font:500 12.5px/1.2 var(--sans);cursor:pointer}
+.btn:hover{border-color:var(--ok);color:var(--ok)}
+.btn.active{background:var(--ok);border-color:var(--ok);color:#fff}
+
+.wrap{max-width:1240px;margin:0 auto;padding:24px 20px 84px}
+header.hero{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--ok);border-radius:14px;padding:24px 26px;box-shadow:var(--shadow)}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ok);font-weight:700}
+h1{font-size:clamp(22px,3.2vw,31px);line-height:1.22;margin:8px 0 10px;letter-spacing:-.015em}
+.lead{color:var(--mute);margin:0;max-width:980px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;font-family:var(--mono);white-space:nowrap}
+.pill.red{background:var(--red-bg);color:var(--red)}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.blue{background:var(--blue-bg);color:var(--blue)}
+.pill.purple{background:var(--purple-bg);color:var(--purple)}
+.pill.mute{background:var(--paper-soft);color:var(--mute)}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:13px 15px;min-width:0}
+.kpi .k{font-size:12px;color:var(--mute)}
+.kpi .v{font-size:24px;font-weight:700;line-height:1.18;margin:4px 0;font-family:var(--mono)}
+.kpi .s{font-size:11.8px;color:var(--mute);line-height:1.45}
+.kpi.ok .v{color:var(--ok)} .kpi.red .v{color:var(--red)} .kpi.warn .v{color:var(--warn)} .kpi.blue .v{color:var(--blue)} .kpi.purple .v{color:var(--purple)}
+
+.verdict{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:11px;padding:15px 18px;margin-top:18px;box-shadow:var(--shadow);font-size:14px}
+.verdict.ok{border-left-color:var(--ok)}
+
+section{margin-top:34px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.sec-no{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--ok);letter-spacing:.05em;text-transform:uppercase;display:block}
+h2{font-size:21px;line-height:1.28;margin:3px 0 4px}
+.sec-desc{margin:0;color:var(--mute);font-size:13.8px;max-width:960px}
+
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow);min-width:0}
+.card h3{margin:0 0 8px;font-size:16px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card.p0{border-top:3px solid var(--red)}
+.card.p1{border-top:3px solid var(--warn)}
+.card.p2{border-top:3px solid var(--blue)}
+.card.ok{border-top:3px solid var(--ok)}
+
+.table-wrap{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-x:auto;box-shadow:var(--shadow);margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
+thead th{text-align:left;background:var(--paper-soft);color:var(--mute);font-weight:600;font-size:12px;padding:10px 11px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(128,128,128,.03)}
+.r{text-align:right}
+.bad{color:var(--red);font-weight:600}
+.good{color:var(--ok);font-weight:600}
+.warn-t{color:var(--warn);font-weight:600}
+
+.list{margin:8px 0 0;padding-left:18px}
+.list li{margin:5px 0}
+.callout{background:var(--paper-soft);border-radius:9px;padding:11px 14px;font-size:13px;margin-top:10px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.hidden{display:none !important}
+
+.phase-box{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
+.phase{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+.phase .step{font-family:var(--mono);font-size:11.5px;font-weight:700;margin-bottom:4px}
+.phase h4{margin:2px 0 8px;font-size:15.5px}
+
+footer{margin-top:46px;padding-top:16px;border-top:1px solid var(--line);font-size:12.8px;color:var(--mute);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:900px){.grid-2,.grid-3,.phase-box,.kpi-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="sticky" aria-label="页面导航">
+  <div class="sticky-in">
+    <div class="crumb">
+      <a href="../../">QLYYLQ</a><span>/</span>
+      <a href="../">omnifex</a><span>/</span>
+      <strong>taste-4-0-audit-20261215</strong>
+    </div>
+    <div class="nav">
+      <a href="#sec-ladder">01 全库分布与阶梯</a>
+      <a href="#sec-p0">02 P0 三大硬伤取证</a>
+      <a href="#sec-p1">03 P1 结构与 RSI v2</a>
+      <a href="#sec-p2">04 新赛道横向池</a>
+      <a href="#sec-decision">05 可行性与拍板表</a>
+    </div>
+    <button class="btn" id="themeBtn" type="button">切换深/浅色</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="hero">
+    <div class="eyebrow">OMNIFEX TASTE 3.5 FULL-CORPUS AUDIT (N=227) · TASTE 4.0 FEASIBILITY &amp; DECISION BRIEF · 2026-12-15</div>
+    <h1>Taste 3.5 全库 227 题实证审计与 Taste 4.0 升级评审</h1>
+    <p class="lead">基于全库 <strong>227 / 227</strong> 道已发布正式题（<code>RELEASED.json</code> + <code>tasks_meta.json</code>）与全部落盘真实模型试做（Neon XHigh 缓存 134 / 完整 JSON 80、Sonnet 5.5 103、Astra 6.3 5、矩阵样本 1,411）的 100% 磁盘直算审计。所有统计零估算、不因 <code>must_pass=False</code> 清零品味、不静默剔除 <code>error</code> 分母。供 qly 审核 <strong>Taste 4.0 升级是否可行、该分几步干、每步动什么</strong>。</p>
+    <div class="badges">
+      <span class="pill ok">227/227 Taste 3.5 + RSI 覆盖</span>
+      <span class="pill ok">PASS vs FAIL ROC-AUC 0.9458</span>
+      <span class="pill red">P0 误杀：67.9% CAD / 50–57% FW PASS</span>
+      <span class="pill red">18 场 FAIL delivery_na 逃逸最高 +16.69%</span>
+      <span class="pill blue">Phase 1 仅改 tools/taste/ 零题包改动</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi ok">
+        <div class="k">参考解均值 / 触顶率</div>
+        <div class="v">54.17%</div>
+        <div class="s">227 题中位 53.31%，Max 79.82%，<strong>0 题 ≥ 80%</strong>；V3 90 题 Special 触顶 0.0%</div>
+      </div>
+      <div class="kpi ok">
+        <div class="k">PASS vs FAIL 分离力</div>
+        <div class="v">0.9458</div>
+        <div class="s">ROC-AUC（Cohen's d = 2.30）；同题 Neon PASS vs Sonnet FAIL 胜率 <strong>97.6%</strong></div>
+      </div>
+      <div class="kpi red">
+        <div class="k">Neon PASS 卫生误杀损耗</div>
+        <div class="v">-8.54%</div>
+        <div class="s">Neon PASS 在 Special 赢 Ref <strong>+1.75%</strong>，却被 <code>CB07/FB06/FB08</code> 卫生误杀拖低总分 <code>-5.08%</code></div>
+      </div>
+      <div class="kpi red">
+        <div class="k">Naive 偷懒反演（无 FG）</div>
+        <div class="v">14 / 14</div>
+        <div class="s"><code>FB11/FB14</code> 14/14、<code>CB18</code> 45/59 残缺桩吊打 Ref；对照 <code>CB20</code>（有 FG）仅 <strong>2/60</strong></div>
+      </div>
+      <div class="kpi warn">
+        <div class="k">多域权重劫持 / CNC 误配</div>
+        <div class="v">54.2%</div>
+        <div class="s">39/72 多域题单项权重放大 ≥3×（最高 <strong>13×</strong>）；<code>CB16/17</code> 误伤 69%/42% 参考解</div>
+      </div>
+      <div class="kpi purple">
+        <div class="k">RSI 真实超参考解前沿</div>
+        <div class="v">29.6%</div>
+        <div class="s">Neon PASS 在 305/1,030 次物理指标严格超越 Ref；但 3,922 条 RSI 混用 <strong>8 种方向词</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="verdict ok">
+    <strong>可行性一句话判断（建议立项分阶段干）：</strong><strong>Taste 4.0 高度可行且 ROI 极高，建议立刻启动 Phase 1（共享 <code>tools/taste/</code> 核心修缮），且完全不破坏既有 227 题的 <code>must_pass</code> 判分与历史定档结果！</strong> 原因是：最致命的 3 个 P0 问题（<code>CB07/FB06/FB08</code> 误杀、<code>delivery_na</code> 子活动逃逸、多域等权劫持 + <code>CB16</code> 移出卫生）以及 <code>omnifex.rsi_metrics/2</code> 归一化，<strong>全部落在公共层 <code>tools/taste/</code> 的 5 个 Python 文件里</strong>，改完直接用已存档的 Neon 80 + Sonnet 103 + Naive 93 交卷做反事实前后对比即可 100% 量化验收；待 Phase 1 实证无回归，再按需排期 Phase 2（存量 74 题补 FG + <code>FB10/11/14</code>/<code>CB14/18</code> 门控）与 Phase 3（<code>20261215</code> 新赛道横向池）。
+  </div>
+
+  <!-- SECTION 01 -->
+  <section id="sec-ladder">
+    <div class="sec-head">
+      <div>
+        <span class="sec-no">01 · FULL-CORPUS BASELINE (N=227)</span>
+        <h2>全库 227 题 Taste 3.5 基本盘：强 PASS/FAIL 分离 vs 跨代漂移</h2>
+        <p class="sec-desc">先确认哪些地方已经很稳（不要改坏），再看问题出在什么层。199/199 Empty 严格归 <code>0.00%</code>，91/92（98.9%）<code>alt1 vs alt2</code> 为真帕累托权衡，但不同构建批次与 PASS 内部信噪比已出现明显分化。</p>
+      </div>
+      <span class="pill ok">口径：100% 盘上直算 · 不剔除 error</span>
+    </div>
+
+    <div class="grid-2">
+      <!-- Inline SVG Ladder -->
+      <div class="card">
+        <h3><span>全群体 Taste 3.5 均分阶梯图</span><span class="pill blue">Ref / Alt / Model / Matrix</span></h3>
+        <svg viewBox="0 0 580 330" width="100%" style="display:block;margin-top:6px" role="img" aria-label="Taste 3.5 各群体均分阶梯条形图">
+          <style>
+            .lbl{font:600 11px var(--sans);fill:var(--fg)}
+            .sub{font:400 10px var(--mono);fill:var(--mute)}
+            .val{font:700 11px var(--mono);fill:var(--fg)}
+          </style>
+          <line x1="186" y1="12" x2="186" y2="312" stroke="var(--line-strong)" stroke-width="1"/>
+          <line x1="366" y1="12" x2="366" y2="312" stroke="var(--line)" stroke-dasharray="3 3"/>
+          <text x="366" y="324" text-anchor="middle" class="sub">50%</text>
+          <line x1="474" y1="12" x2="474" y2="312" stroke="var(--line)" stroke-dasharray="3 3"/>
+          <text x="474" y="324" text-anchor="middle" class="sub">80% 红线</text>
+
+          <!-- Scale: x = 186 + pct * 3.6 -->
+          <text x="180" y="28" text-anchor="end" class="lbl">Reference 参考解 (n=227)</text>
+          <rect x="186" y="16" width="195.0" height="16" rx="4" fill="#1d6b47"/>
+          <text x="387" y="28" class="val">54.17%</text>
+
+          <text x="180" y="56" text-anchor="end" class="lbl">Alt1 / Alt2 替代解 (n=184)</text>
+          <rect x="186" y="44" width="193.8" height="16" rx="4" fill="#2c8259"/>
+          <text x="386" y="56" class="val">53.82%</text>
+
+          <text x="180" y="84" text-anchor="end" class="lbl">Sonnet 5.5 PASS (n=11)</text>
+          <rect x="186" y="72" width="192.0" height="16" rx="4" fill="#255780"/>
+          <text x="384" y="84" class="val">53.34%</text>
+
+          <text x="180" y="112" text-anchor="end" class="lbl">Neon PASS 缓存全量 (n=96)</text>
+          <rect x="186" y="100" width="184.5" height="16" rx="4" fill="#3a74a8"/>
+          <text x="377" y="112" class="val">51.25%</text>
+
+          <text x="180" y="140" text-anchor="end" class="lbl">Neon PASS 完整 JSON (n=53)</text>
+          <rect x="186" y="128" width="177.0" height="16" rx="4" fill="#653b8c"/>
+          <text x="369" y="140" class="val">49.18% (卫生误扣 -8.54%)</text>
+
+          <text x="180" y="168" text-anchor="end" class="lbl">Fault / Exploit 单点 (n=872)</text>
+          <rect x="186" y="156" width="116.6" height="16" rx="4" fill="#b7791f"/>
+          <text x="309" y="168" class="val">32.40%</text>
+
+          <text x="180" y="196" text-anchor="end" class="lbl">Naive18 早期基准 (n=18)</text>
+          <rect x="186" y="184" width="111.5" height="16" rx="4" fill="#c78a2f"/>
+          <text x="304" y="196" class="val">30.96%</text>
+
+          <text x="180" y="224" text-anchor="end" class="lbl">Neon FAIL 硬题近失 (n=33)</text>
+          <rect x="186" y="212" width="104.0" height="16" rx="4" fill="#b84a39"/>
+          <text x="296" y="224" class="val">28.89%</text>
+
+          <text x="180" y="252" text-anchor="end" class="lbl">Sonnet 5.5 FAIL (n=91)</text>
+          <rect x="186" y="240" width="78.9" height="16" rx="4" fill="#a63628"/>
+          <text x="271" y="252" class="val">21.93%</text>
+
+          <text x="180" y="280" text-anchor="end" class="lbl">Naive 矩阵全库 (n=93)</text>
+          <rect x="186" y="268" width="58.2" height="16" rx="4" fill="#8b2b1f"/>
+          <text x="250" y="280" class="val">16.16%</text>
+
+          <text x="180" y="306" text-anchor="end" class="lbl">Empty 空交付 (n=199)</text>
+          <rect x="186" y="294" width="3" height="16" rx="2" fill="#6b7280"/>
+          <text x="195" y="306" class="val">0.00% (199/199 严密归零)</text>
+        </svg>
+        <div class="callout">
+          <strong>样本口径完整披露：</strong>Neon 缓存 134（96 PASS / 34 HARD / 3 INFRA_ERROR / 1 QUOTA_ABORT）；本机完整 JSON 90 中剔除 10 份 Grader-Save 前旧版后对齐池 80（53 PASS / 26 FAIL / 1 ERROR）；Sonnet T3.5 103（11 PASS / 91 FAIL / 1 ERROR，另 3 题缺报、7 题停在旧 T2.0 未混入）；Astra 6.3 5 题（2 PASS 67.36% / 3 FAIL 28.27%）。
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span>按批次跨代漂移（early_77 vs V3 90）</span><span class="pill warn">内部结构差异极大</span></h3>
+        <div class="table-wrap" style="box-shadow:none;margin-top:6px">
+          <table style="min-width:520px;font-size:12.4px">
+            <thead>
+              <tr>
+                <th>批次</th>
+                <th class="r">n</th>
+                <th class="r">Ref 均值</th>
+                <th class="r">Std</th>
+                <th class="r">Special</th>
+                <th class="r">M_hyg</th>
+                <th>Spec=1.0</th>
+                <th class="r">含 FG</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong><code>early_77</code></strong></td>
+                <td class="r num">77</td>
+                <td class="r num">56.70%</td>
+                <td class="r num bad">12.52</td>
+                <td class="r num warn-t">67.16%</td>
+                <td class="r num bad">0.854</td>
+                <td class="bad">24.2% (113/466)</td>
+                <td class="r num bad">17/77</td>
+              </tr>
+              <tr>
+                <td><code>div_1207_23</code></td>
+                <td class="r num">23</td>
+                <td class="r num">45.92%</td>
+                <td class="r num">10.82</td>
+                <td class="r num">57.30%</td>
+                <td class="r num bad">0.842</td>
+                <td>7.6% (8/105)</td>
+                <td class="r num">22/23</td>
+              </tr>
+              <tr>
+                <td><code>wave_1209_37</code></td>
+                <td class="r num">37</td>
+                <td class="r num">55.04%</td>
+                <td class="r num">8.96</td>
+                <td class="r num">53.47%</td>
+                <td class="r num">0.973</td>
+                <td>1.4% (3/222)</td>
+                <td class="r num">32/37</td>
+              </tr>
+              <tr>
+                <td><strong><code>v3_90</code></strong></td>
+                <td class="r num">90</td>
+                <td class="r num good">53.75%</td>
+                <td class="r num good">4.21</td>
+                <td class="r num good">51.40%</td>
+                <td class="r num good">0.984</td>
+                <td class="good">0.0% (0/538)</td>
+                <td class="r num good">82/90</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <strong>关键发现：</strong><code>early_77</code> 均值看似与 <code>v3_90</code> 接近，实则是“高平台 Special（近 1/4 单项满分）× 低卫生乘子（0.854）”抵消出来的；全库 8 道 <code>&lt;35%</code> 低分参考解中 <strong>6 题是被参考解自己的卫生乘子砸穿</strong>（如 <code>flexgrid_matrix_afe_power</code> 18.66%、<code>peak_power_path</code> Spec=85.04% 却因 M_hyg=0.434 跌到 31.09%）。
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>细分领域</th>
+            <th class="r">题数</th>
+            <th class="r">Ref Taste 均值 (Std)</th>
+            <th class="r">Basic_Eng</th>
+            <th class="r">Special</th>
+            <th class="r">M_hygiene</th>
+            <th>均项数 (B / H / S / RSI)</th>
+            <th class="r">Neon PASS (n)</th>
+            <th class="r">Sonnet FAIL (n)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>pcb</code></td><td class="r num">44</td><td class="r num">55.73% (11.87)</td><td class="r num">61.20</td><td class="r num">66.69</td><td class="r num warn-t">0.859</td><td class="num">10.9 / 10.5 / 6.8 / 13.0</td><td class="r num">50.19% (3)</td><td class="r num">22.21% (2)</td></tr>
+          <tr><td><code>joint</code></td><td class="r num">42</td><td class="r num">52.50% (6.22)</td><td class="r num">63.34</td><td class="r num">51.99</td><td class="r num">0.942</td><td class="num">14.4 / 9.7 / 5.9 / 23.9</td><td class="r num">50.70% (10)</td><td class="r num">27.35% (22)</td></tr>
+          <tr><td><code>firmware</code></td><td class="r num">34</td><td class="r num">57.78% (8.77)</td><td class="r num">60.33</td><td class="r num">60.46</td><td class="r num">0.954</td><td class="num">4.4 / 5.1 / 5.9 / 16.8</td><td class="r num bad">47.40% (13)</td><td class="r num">23.82% (15)</td></tr>
+          <tr><td><code>mech</code></td><td class="r num">26</td><td class="r num">50.77% (5.52)</td><td class="r num">52.19</td><td class="r num">52.03</td><td class="r num">0.973</td><td class="num">8.1 / 2.8 / 5.5 / 17.0</td><td class="r num good">51.96% (7)</td><td class="r num">19.25% (17)</td></tr>
+          <tr><td><code>cad_general</code></td><td class="r num">18</td><td class="r num">55.12% (13.12)</td><td class="r num">68.41</td><td class="r num">66.87</td><td class="r num bad">0.809</td><td class="num">3.6 / 2.4 / 4.6 / 10.9</td><td class="r num">— (0)</td><td class="r num">— (0)</td></tr>
+          <tr><td><code>sheetmetal</code></td><td class="r num">16</td><td class="r num">54.81% (4.07)</td><td class="r num">66.32</td><td class="r num">48.82</td><td class="r num">0.998</td><td class="num">7.2 / 3.0 / 5.9 / 16.1</td><td class="r num bad">41.11% (5)</td><td class="r num">19.46% (11)</td></tr>
+          <tr><td><code>spice</code></td><td class="r num">14</td><td class="r num">49.64% (10.27)</td><td class="r num">55.84</td><td class="r num">52.12</td><td class="r num">0.924</td><td class="num">10.2 / 9.1 / 5.6 / 23.9</td><td class="r num good">52.07% (6)</td><td class="r num">19.19% (10)</td></tr>
+          <tr><td><code>fem</code></td><td class="r num">9</td><td class="r num">51.66% (7.61)</td><td class="r num">55.05</td><td class="r num">51.83</td><td class="r num">0.972</td><td class="num">8.6 / 3.3 / 5.2 / 16.0</td><td class="r num bad">43.21% (4)</td><td class="r num">18.05% (8)</td></tr>
+          <tr><td><code>rf</code></td><td class="r num">7</td><td class="r num">47.89% (8.76)</td><td class="r num">56.74</td><td class="r num">43.97</td><td class="r num">0.988</td><td class="num">9.1 / 8.4 / 6.3 / 24.9</td><td class="r num good">58.01% (4)</td><td class="r num">19.15% (6)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 02: P0 FORENSICS -->
+  <section id="sec-p0">
+    <div class="sec-head">
+      <div>
+        <span class="sec-no">02 · P0 CODE-LEVEL FORENSICS</span>
+        <h2>必须先修的 3 个 P0 硬伤（直接伤害 PASS 区分度 &amp; 允许偷懒刷分）</h2>
+        <p class="sec-desc">以下三条全部定位到具体源码行号与真实试做题号。只要把这三条修完，Taste 就能从“能分 PASS/FAIL”跃迁到“精准区分强弱通过解且防逃逸”。</p>
+      </div>
+      <span class="pill red">P0 必修 · ROI 最高</span>
+    </div>
+
+    <div class="grid-3">
+      <article class="card p0">
+        <h3><span>P0-1 · 卫生乘子误杀通过解</span><span class="pill red">50%–68% 误杀</span></h3>
+        <p style="margin:0;color:var(--mute);font-size:13.2px">在完整 JSON 配对（<code>n=53</code>）中，Neon PASS 在 Special 赢 Ref <strong>+1.75%</strong>，总分却倒亏 <strong>-5.08%</strong>，因为卫生乘子掉 <strong>-8.54%</strong>；前 6 名远低参考解的 PASS 试做中，<strong>5 题是被以下 3 条误杀重锤</strong>：</p>
+        <ul class="list" style="font-size:13px">
+          <li><strong><code>CB07</code>（<code>cad_basic.py:120</code>）</strong>：只认顶层全局数字常量，把写 <code>@dataclass</code>/<code>dict</code>/类/函数默认参数的干净模型判 <code>0.0</code>（扣总分 ~20%），误杀 <strong>67.9%（19/28）</strong> CAD PASS（如 <code>sheetmetal_hevort</code> 6/6 PASS 反低 Ref <strong>-29.54%</strong>）。</li>
+          <li><strong><code>FB06</code>（<code>fw_static.py:269</code>）</strong>：误杀 <strong>50.0%（5/10）</strong> 固件 PASS，连整数开方 <code>while (bit &gt; n) bit &gt;&gt;= 2;</code> 和 32B UART FIFO 排空都标成 <code>unbounded_while</code>。</li>
+          <li><strong><code>FB08</code>（<code>fw_static.py:353</code>）</strong>：误杀 <strong>57.1%（8/14）</strong> 固件 PASS（均罚 0.112），把软件环形队列 <code>while (rx_pop(&amp;byte))</code> 当无超时外设轮询（<code>fw_openemg</code> <strong>-32.91%</strong>、<code>fw_openlinear</code> <strong>-24.06%</strong>、<code>fw_drpd</code> <strong>-23.18%</strong>）。</li>
+        </ul>
+      </article>
+
+      <article class="card p0">
+        <h3><span>P0-2 · “越偷懒分越高”反演</span><span class="pill red">14/14 残缺桩反超</span></h3>
+        <p style="margin:0;color:var(--mute);font-size:13.2px">未接 <code>feasibility_gate</code> 的体积/复杂度/成本经济项，天然奖励“少写逻辑、交实心砖”。对照 <code>CB20</code>（已挂 FG）立见分晓：</p>
+        <ul class="list" style="font-size:13px">
+          <li><strong><code>FB11</code>（代码/RAM 体积）</strong>：Naive 均值 <strong>0.99</strong>，同题 <strong>14/14（+0.252）</strong>碾压 Ref；Sonnet FAIL <strong>9/11</strong> 反超 Neon PASS。</li>
+          <li><strong><code>FB14</code>（栈深/段）&amp; <code>FB10</code>（圈复杂度）</strong>：Naive 同题 <strong>14/14（+0.150）</strong>、<strong>13/14（+0.233）</strong>反超 Ref；Sonnet FAIL 在 <code>FB10</code> <strong>10/11</strong> 赢 Neon PASS。</li>
+          <li><strong><code>CB18</code>（买飞比/成本）&amp; <code>CB14</code>（支撑）</strong>：Naive 实心块同题 <strong>45/59（+0.159）</strong>、<strong>12/23（+0.110）</strong>赢 Ref；Sonnet FAIL 在 <code>CB18</code> <strong>14/24</strong> 赢 Neon PASS。</li>
+          <li><strong>完美对照组 <code>CB20</code>（已接 FG）</strong>：Naive 仅 <strong>2/60（-0.572）</strong>胜 Ref，Sonnet FAIL 仅 <strong>3/23（-0.358）</strong>胜 Neon PASS——证明接入 FG 即根治。</li>
+        </ul>
+      </article>
+
+      <article class="card p0">
+        <h3><span>P0-3 · delivery_na 逃逸 + 缺 FG</span><span class="pill red">虚增 +16.69%</span></h3>
+        <p style="margin:0;color:var(--mute);font-size:13.2px"><code>taste_rows.py:400</code> 的 <code>_enforce_required_deliverables()</code> 只要物理域内有 1 项出分即放行其余 <code>delivery_na</code>，导致“只摸一下板子、零布线”也能缩分母抬分：</p>
+        <ul class="list" style="font-size:13px">
+          <li><strong>18 场真实 FAIL 借此逃逸</strong>：<code>pcb_logicboole16_fpga_dense</code>（Sonnet FAIL 4/6，<strong>新布线 0.0 mm</strong>，6 项 <code>PB*</code> 落 <code>delivery_na</code>，品味从 21.19% 虚增至 <strong>37.88% / +16.69%</strong>）；<code>spice_rootthecause_600v_llc</code> <strong>+16.46%</strong>；<code>rf_vwssdr</code> <strong>+16.08%</strong>；<code>joint_anthracite</code> <strong>+13.86%</strong>。</li>
+          <li><strong>30/120（25%）真实 FAIL 零 FG</strong>：导致 <code>joint_librevna_cnc_rf_shield</code>（Sonnet 5/6 FAIL <code>C2</code>，<code>FG=0/0</code>）拿 <strong>49.95%</strong> 反超同题 6/6 PASS 的 Neon（48.89%）。</li>
+          <li><strong>修法</strong>：升级为<strong>子活动契约</strong>（<code>pcb_routing</code> / <code>pcb_placement</code> / <code>cad_solid</code> / <code>fw_edit</code>）+ 给缺失 74 题补挂耦合 FG。</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>同题双过（Neon PASS vs Sonnet PASS，共 7 题）</th>
+            <th>领域</th>
+            <th class="r">Ref</th>
+            <th class="r">Neon PASS</th>
+            <th class="r">Sonnet PASS</th>
+            <th class="r">Neon − Sonnet</th>
+            <th>取证结论（为何目前 PASS 间信噪比被淹没）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>mech_cycloidal_dualstage_drive</code></td><td>mech</td><td class="r num">54.88</td><td class="r num good">61.79</td><td class="r num">55.06</td><td class="r num good">+6.73</td><td>真工程优势：Neon Special 67.20% &gt; Sonnet 62.22%</td></tr>
+          <tr><td><code>sheetmetal_minipc_folded_case</code></td><td>sheetmetal</td><td class="r num">60.22</td><td class="r num good">64.05</td><td class="r num">62.10</td><td class="r num good">+1.95</td><td>真工程优势（两者均 <code>M_hyg=1.0</code>）</td></tr>
+          <tr><td><code>fw_moteus_stm32g4_foc_safety</code></td><td>firmware</td><td class="r num">64.03</td><td class="r num">62.31</td><td class="r num">61.75</td><td class="r num">+0.56</td><td>两者卫生 1.0，S1/S2/S3 真实帕累托互胜</td></tr>
+          <tr><td><code>spice_openvvvf_3ph_inverter</code></td><td>spice</td><td class="r num">53.52</td><td class="r num">48.33</td><td class="r num">50.54</td><td class="r num">-2.21</td><td>真实帕累托互胜（Neon 赢 S1/S5，Sonnet 赢 S2/S3/S6）</td></tr>
+          <tr><td><code>fw_koppar_rp2040_lte_modem</code></td><td>firmware</td><td class="r num">62.28</td><td class="r num bad">44.59</td><td class="r num bad">47.04</td><td class="r num warn-t">-2.45</td><td><strong>双双被 <code>FB06/FB08</code> 误杀扣卫生</strong>（N:0.815 vs S:0.776）</td></tr>
+          <tr><td><code>sheetmetal_eez_modular_psu_chassis</code></td><td>sheetmetal</td><td class="r num">58.60</td><td class="r num">59.77</td><td class="r num good">63.68</td><td class="r num">-3.91</td><td>Sonnet Special 68.73% 领先 Ref 60.97%</td></tr>
+          <tr><td><code>pcb_jetson_orin_poe_hs</code></td><td>pcb</td><td class="r num">51.90</td><td class="r num">43.30</td><td class="r num">53.84</td><td class="r num bad">-10.54</td><td>Sonnet 因 <code>PB23=delivery_na</code> 拿 <code>M_hyg=1.0</code> 胜出</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 03: P1 -->
+  <section id="sec-p1">
+    <div class="sec-head">
+      <div>
+        <span class="sec-no">03 · P1 STRUCTURAL &amp; TELEMETRY UPGRADES</span>
+        <h2>P1 四项结构性进化（多域权重、CNC 工艺、弱域补池与 RSI v2）</h2>
+        <p class="sec-desc">修完 P0 止血后，这四项解决多域计分歪斜、工艺错配与下游 RSI 自动化解析障碍。</p>
+      </div>
+      <span class="pill warn">P1 结构性提质</span>
+    </div>
+
+    <div class="grid-2">
+      <article class="card p1">
+        <h3><span>P1-1 · 平滑多域 Basic_Eng 权重</span><span class="pill warn">39/72 题失衡 ≥3×</span></h3>
+        <p style="margin:0;font-size:13.3px">当前 <code>taste_rows.py:535</code> 采用纯域等权 <code>1/K</code>，导致稀疏域单个小项权重暴涨：<strong>39/72（54.2%）多域题 ≥3×、23 题 ≥5×</strong>，最高 <strong>13×</strong>（<code>joint_tympan_mems_acoustic</code> 单 1 个 <code>JB*</code> 占 33.3%，单 1 个 <code>PB*</code> 仅 2.56%；<code>joint_os1</code>/<code>vorontap</code> 单 <code>AB01</code> 占 33.3%）。</p>
+        <div class="callout"><strong>升级方案：</strong>改用亚线性平滑权重 <code>w_d ∝ sqrt(n_d)</code>（并设单项上限 ≤ <code>Basic_Eng</code> 20%），既防大域淹没小域，又防单品绑架总分。</div>
+      </article>
+
+      <article class="card p1">
+        <h3><span>P1-2 · CNC 工艺适配与休眠项清理</span><span class="pill warn">69% / 42% 参考解误伤</span></h3>
+        <p style="margin:0;font-size:13.3px"><code>CB16</code>（6 向可达）触发 <strong>69.0%（29/42）</strong> 参考解（V3 头号卫生扣分项）；<code>CB17</code>（铣腔深宽比）令 <strong>42.1%（16/38）</strong> 参考解归零（把铝挤出壳体 <code>joint_emon32</code> <code>aspect=87.5</code>、薄壁机箱 <code>fem_quiver</code> <code>aspect=181.2</code> 当三轴实心铣腔）。同时 <code>FB02/FB03/JB04</code> 全库 0 调用。</p>
+        <div class="callout"><strong>升级方案：</strong>将 <code>CB16</code> 移出 Hygiene 回 <code>Basic_Eng</code>，<code>CB16/17</code> 严格限定 <code>process='CNC_MILL'</code>；清理 0 用死项；激活 <code>FB01</code> 强制 <code>-Wall -Wextra</code>。</div>
+      </article>
+
+      <article class="card p1">
+        <h3><span>P1-3 · 统一 omnifex.rsi_metrics/2 + 前沿分</span><span class="pill warn">8 种方向词 / 1,294 碎片 ID</span></h3>
+        <p style="margin:0;font-size:13.3px">227 题共 3,922 条 RSI 存在 <strong>8 种冲突方向词</strong>（<code>minimize/maximize</code> 外混杂 <code>lower</code> 27 / <code>min</code> 19 / <code>target</code> 10 / <code>max</code> 10 / <code>higher</code> 6 / <code>band</code> 1）、<strong>274 条缺 <code>domain</code></strong>、<strong>623 条缺 <code>physical_bound</code></strong>，还有重复导出别名（<code>safety_factor</code> 与 <code>structural_safety_factor</code> 同值双出）。</p>
+        <div class="callout"><strong>升级方案：</strong>强制 <code>direction ∈ {minimize, maximize, target}</code> 与必填字段校验；新增跨模型 <strong>Ref-Normalized RSI Frontier Score</strong>（统计超越参考解的物理指标占比与帕累托支配率），直接支撑 RLVR / 自主迭代榜单。</div>
+      </article>
+
+      <article class="card p1">
+        <h3><span>P1-4 · 弱域横向池补齐 + 早期债清理</span><span class="pill warn">joint 88% 无 JB*</span></h3>
+        <p style="margin:0;font-size:13.3px">59 道跨领域题中仅 <strong>7 道</strong>调了 <code>JB*</code>；16 道钣金题仅 5 道用 <code>CB04</code> 且零折弯/退刀槽/DXF 排料项；21 道 <code>spice+rf</code> 仅靠 3 项 <code>AB01–03</code> 且零模拟卫生门；另 <code>joint_hvgene_plasma_creepage_panel</code> 参考解自带 <code>CB15/18</code> 工具报错（<code>review_required=True</code>），<code>early_77</code> 有 3 题零 <code>Basic_Eng</code>。</p>
+        <div class="callout"><strong>升级方案：</strong>补 <code>JB07–09</code>（连接器同轴/紧固爬电/热界面）、<code>AH01–02 + AB04</code>（SPICE 收敛/无源性/环路裕度）、钣金 <code>CB22–23</code>（折弯 <code>R/t</code> 退刀槽 + DXF 封闭/排料）；立刻修掉 <code>joint_hvgene</code> 参考解测量报错。</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- SECTION 04: P2 NEW TRACKS -->
+  <section id="sec-p2">
+    <div class="sec-head">
+      <div>
+        <span class="sec-no">04 · P2 UNIFIED 20261215 NEW-TRACK POOLS</span>
+        <h2>对接统一 <code>20261215</code> 镜像（T01–T06）的 Taste 4.0 新赛道横向池</h2>
+        <p class="sec-desc">新镜像即将一次性打通 FPGA、非 ARM 嵌入式、全波 EM、CFD 热流与原生 FreeCAD；在 Wave V4 开造新赛道前，同步把对应公共品味池内置进 <code>tools/taste/</code>，避免重演早期“一题一套手写逻辑”的返工。</p>
+      </div>
+      <span class="pill blue">随 Wave V4 同步落地 · 零存量返工</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>镜像能力</th>
+            <th>拟建模块与项码</th>
+            <th>卫生乘子（Hygiene）</th>
+            <th>连续工程项（Basic_Eng + FG）</th>
+            <th>无上限 RSI 前沿指标</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>T01 FPGA / RTL</strong><br><code>verilator / yosys / nextpnr / ghdl</code></td>
+            <td><code>rtl_horizontal.py</code><br><code>RH01–02, RB01–03</code></td>
+            <td><code>RH01</code> Verilator <code>--lint-only -Wall</code> 告警与隐式锁存器；<code>RH02</code> 跨时钟域 CDC 卫生</td>
+            <td><code>RB01</code> LUT/FF/BRAM 面积效率；<code>RB02</code> <code>F_max</code> 时序裕度（nextpnr）；<code>RB03</code> 吞吐/面积帕累托（挂 FG）</td>
+            <td><code>lut_count</code>, <code>ff_count</code>, <code>fmax_mhz</code>, <code>cycles_per_op</code></td>
+          </tr>
+          <tr>
+            <td><strong>T02 AVR / RISC-V</strong><br><code>avr-gcc / riscv64 / qemu</code></td>
+            <td>扩展 <code>fw_horizontal.py</code><br><code>FB14 v2</code></td>
+            <td>复用修完误杀后的 <code>FB01/06/07/08</code>（含 AVR 中断栈溢出与 RV ABI 核查）</td>
+            <td><code>FB14</code> 扩展支持 ELF64 与 AVR/RV32/RV64 调用约定（严格挂 FG 防空桩刷分）</td>
+            <td><code>flash_bytes</code>, <code>sram_bytes</code>, <code>qemu_insn_count</code>, <code>wcet_cycles</code></td>
+          </tr>
+          <tr>
+            <td><strong>T04 3D 全波 EM</strong><br><code>openEMS + CSXCAD</code></td>
+            <td><code>em_horizontal.py</code><br><code>EH01, EB01–02</code></td>
+            <td><code>EH01</code> FDTD 能量衰减 <code>≤ -40 dB</code> 收敛与网格色散 <code>≤ λ/15</code> 卫生</td>
+            <td><code>EB01</code> 辐射效率与阻抗带宽；<code>EB02</code> 增益/屏蔽效能 SE 帕累托（挂 FG）</td>
+            <td><code>s11_min_db</code>, <code>bw_10db_pct</code>, <code>rad_eff_pct</code>, <code>realized_gain_dbi</code></td>
+          </tr>
+          <tr>
+            <td><strong>T05 3D CFD / 热流</strong><br><code>OpenFOAM 2412</code></td>
+            <td><code>cfd_horizontal.py</code><br><code>TH01–02, TF01–02</code></td>
+            <td><code>TH01</code> <code>checkMesh</code> 非正交角/偏斜度卫生；<code>TH02</code> 质量与能量守恒残差门控</td>
+            <td><code>TF01</code> 压降 ΔP vs 结温/换热 <code>Nu</code> 帕累托（挂 FG 防堵死风道）；<code>TF02</code> 泵功效率</td>
+            <td><code>pressure_drop_pa</code>, <code>max_temp_c</code>, <code>thermal_r_k_per_w</code>, <code>pump_power_w</code></td>
+          </tr>
+          <tr>
+            <td><strong>T06 原生 FreeCAD</strong><br><code>freecadcmd 1.1.4</code></td>
+            <td>扩展 <code>cad_basic.py</code><br><code>CB07_fcstd</code></td>
+            <td>特征树 0 <code>Invalid/Touched</code> 破损节点 + 草图欠约束 DOF 计数卫生</td>
+            <td><code>CB07_fcstd</code>：通过 <code>Spreadsheet/VarSet</code> 驱动关键参数重算并验证几何真响应</td>
+            <td><code>feature_count</code>, <code>unconstrained_dof</code>, <code>recompute_ms</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 05: FEASIBILITY & DECISION MATRIX -->
+  <section id="sec-decision">
+    <div class="sec-head">
+      <div>
+        <span class="sec-no">05 · FEASIBILITY, ZERO-REGRESSION GUARDRAILS &amp; GO/NO-GO</span>
+        <h2>可行性评估、三阶段实施计划与 T4-Q1–Q6 拍板清单</h2>
+        <p class="sec-desc">核心红线保障：<strong>Taste 4.0 全程不改任何题目的 <code>must_pass</code> 判分逻辑</strong>，因此 227 题既往的 Neon / Sonnet 定档（54 hard / 137 mid / 36 easy）<strong>100% 保持有效不作废</strong>。</p>
+      </div>
+      <span class="pill ok">零定档返工 · 可灰度验证</span>
+    </div>
+
+    <div class="phase-box">
+      <div class="phase" style="border-top:3px solid var(--ok)">
+        <div class="step" style="color:var(--ok)">PHASE 1 · 零题包改动立效（~1 天）</div>
+        <h4>公共库 P0 止血 + 反事实实证</h4>
+        <ul class="list" style="font-size:13px">
+          <li>只改 <code>tools/taste/</code>（<code>cad_basic.py</code> / <code>fw_static.py</code> / <code>taste_rows.py</code> / <code>cad_cnc.py</code> / <code>rsi_economics.py</code>）+ 单测。</li>
+          <li>覆盖：修 <code>CB07/FB06/FB08</code> 误杀、<code>delivery_na</code> 子活动契约、<code>CB16</code> 移出卫生、多域 <code>sqrt(n_d)</code> 平滑、RSI 方向词归一。</li>
+          <li><strong>零风险验收</strong>：直接拿已落盘的 Neon 80 + Sonnet 103 + Naive 93 离线反事实重算，实测对比 PASS 信噪比、误杀清零率、0 必过变化后再切主账。</li>
+        </ul>
+      </div>
+
+      <div class="phase" style="border-top:3px solid var(--warn)">
+        <div class="step" style="color:var(--warn)">PHASE 2 · 存量防反演加固（~1–2 天）</div>
+        <h4>经济项接 FG + 存量重封与修债</h4>
+        <ul class="list" style="font-size:13px">
+          <li>为 <code>FB10/11/13/14</code>、<code>CB14/15/18</code>、<code>PB29</code> 接功能可行性门控（复刻 <code>CB20</code>），消灭 Naive 反超。</li>
+          <li>补齐缺 FG 的真实倒挂题（优先 <code>joint_librevna_cnc_rf_shield</code> 等），修掉 <code>joint_hvgene</code> 参考解 <code>CB15/18</code> 报错与 3 题零 Basic。</li>
+          <li>用新统一镜 <code>omnifex-judge:20261215</code> + V4 <code>batch_judge.py</code> 并发重刷 <code>refcache</code> 与 <code>RELEASED.json</code>（无需重跑任何模型！）。</li>
+        </ul>
+      </div>
+
+      <div class="phase" style="border-top:3px solid var(--blue)">
+        <div class="step" style="color:var(--blue)">PHASE 3 · 新赛道横向池（随 V4 扩题）</div>
+        <h4>弱域补强 + T01–T06 原生池</h4>
+        <ul class="list" style="font-size:13px">
+          <li>补齐 <code>JB07–09</code>（机电接口）、<code>AH01–02 / AB04</code>（模拟/RF）、<code>CB22–23</code>（钣金折弯/排料）。</li>
+          <li>随 Wave V4 同步上线 FPGA <code>RB*</code>、openEMS <code>EB*</code>、OpenFOAM <code>TF*</code>、FreeCAD <code>CB07_fcstd</code> 与 AVR/RV <code>FB14 v2</code>。</li>
+          <li>上线跨模型 <strong>Ref-Normalized RSI Frontier Score</strong> 榜单维度。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="controls" style="margin-top:20px" role="group" aria-label="按优先级筛选决策项">
+      <button class="btn active" data-qf="all" type="button">全部决策项（6）</button>
+      <button class="btn" data-qf="p0" type="button">P0 核心拍板（3）</button>
+      <button class="btn" data-qf="p1" type="button">P1 策略拍板（2）</button>
+      <button class="btn" data-qf="p2" type="button">P2 节奏拍板（1）</button>
+    </div>
+
+    <div class="table-wrap" style="margin-top:0">
+      <table>
+        <thead>
+          <tr>
+            <th>议题</th>
+            <th>决策内容</th>
+            <th>推荐方案（A）</th>
+            <th>备选方案（B）</th>
+            <th>对存量 227 题与 Harbor 的影响</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-qt="p0">
+            <td class="num"><strong>T4-Q1</strong><br><span class="pill red">P0</span></td>
+            <td><strong>是否立即启动 Phase 1 公共层止血</strong>（<code>CB07/FB06/FB08</code> + <code>delivery_na</code> 子活动 + 多域平滑 + <code>CB16</code> 移出卫生）</td>
+            <td><strong class="good">A（推荐）：立刻开工</strong>，先跑离线反事实重算对比 Neon/Sonnet/Naive，确认信噪比全面提升后再合入主账</td>
+            <td>B：等 Wave V4 造完再改（风险：新题继续吃 50–68% 误杀噪声）</td>
+            <td>只动 <code>tools/taste/</code>，<strong>0 改动 227 题 <code>must_pass</code></strong>；切版时需重刷一次 <code>refcache</code> 与 Harbor <code>tools/taste</code> 副本</td>
+          </tr>
+          <tr data-qt="p0">
+            <td class="num"><strong>T4-Q2</strong><br><span class="pill red">P0</span></td>
+            <td><strong>如何处理 <code>FB10/11/13/14</code> 与 <code>CB14/15/18</code> 的“越偷懒分越高”反演</strong></td>
+            <td><strong class="good">A（推荐）：全量接入任务级 <code>feasibility_gate</code></strong>（复刻 <code>CB20</code>：核心功能未达标则衰减/归零，仍保留独立 <code>ungated_credit</code> 遥测）</td>
+            <td>B：仅在 V4 新题启用，存量 227 题不动（风险：存量 Naive/FAIL 仍会局部反超 PASS）</td>
+            <td>若采 A，Phase 2 需用 <code>batch_judge.py</code> 并发重跑全库 227 题参考解与矩阵缓存（全自动约 1–2 小时，0 模型重跑）</td>
+          </tr>
+          <tr data-qt="p0">
+            <td class="num"><strong>T4-Q3</strong><br><span class="pill red">P0</span></td>
+            <td><strong><code>delivery_na</code> 子活动逃逸的严格度</strong></td>
+            <td><strong class="good">A（推荐）：引入子活动契约</strong>（如题面要求布线而 <code>new_signal_mm==0</code> 时，所有布线 <code>PB*</code> 强制记 <code>shortfall=0</code>），同时保留 PASS 侧合法免评</td>
+            <td>B：只要参考解评过的项，模型一律不得 <code>delivery_na</code>（风险：误伤类似 <code>rf_vwssdr</code> 不动原封装的合法替代解）</td>
+            <td>A 精准堵死 18 例 FAIL 逃逸且 0 误杀合法 PASS 替代解</td>
+          </tr>
+          <tr data-qt="p1">
+            <td class="num"><strong>T4-Q4</strong><br><span class="pill warn">P1</span></td>
+            <td><strong><code>early_77</code> 跨代债（24.2% Ref Special 触顶、57 题缺 FG）是否回炉大修</strong></td>
+            <td><strong class="good">A（推荐）：轻修不重造</strong>——只修硬 Bug（<code>joint_hvgene</code> Ref 报错、3 题零 Basic、少数真实倒挂题补 FG），不对 <code>early_77</code> 逐题重写 Special 曲线（省 90% 人力）</td>
+            <td>B：对 <code>early_77</code> 全部 77 题逐题重调 Special 曲线（工期长、边际收益低于造新 V4 Hard 题）</td>
+            <td>A 保持 227 题进度零阻塞，同时可在榜单按批次透明披露均值基准</td>
+          </tr>
+          <tr data-qt="p1">
+            <td class="num"><strong>T4-Q5</strong><br><span class="pill warn">P1</span></td>
+            <td><strong>RSI v2 规范化与跨模型前沿分定位</strong></td>
+            <td><strong class="good">A（推荐）：在 <code>rsi_economics.py</code> 内置自动方向词归一化映射 + 强 schema 校验</strong>，并在汇总工具新增独立 <code>RSI Frontier Score</code> 指标（不改 <code>taste_pct</code> 主公式）</td>
+            <td>B：把 RSI 直接并入 <code>taste_pct</code>（违背无上限物理指标独立口径，不推荐）</td>
+            <td>完全向后兼容，瞬间清洗全库 73 条非标方向词与重复别名</td>
+          </tr>
+          <tr data-qt="p2">
+            <td class="num"><strong>T4-Q6</strong><br><span class="pill blue">P2</span></td>
+            <td><strong>Taste 4.0 与 Harbor 首轮下发的时间节奏</strong></td>
+            <td><strong class="good">A（推荐）：不卡本轮 Harbor 推送</strong>——先推刚红队自查完的 227 题 Rollout 版（Taste 3.5）给下面人跑通链路；Taste 4.0 Phase 1/2 验收完后再发 <code>v4.0</code> 升级版（因为品味纯后置重判，<strong>下游已跑完的 <code>workspace.tar.gz</code> 交卷可直接零成本重判升 4.0！</strong>）</td>
+            <td>B：暂停 Harbor 推送，等 Taste 4.0 全改完再一起推</td>
+            <td>A 利用 Omnifex“留档交卷免重跑回判”优势，下游零等待、零浪费算力</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <div>Omnifex Taste 4.0 评审页 · 原始审计：<code>data/continuation_20261215/taste_audit/TASTE_3_5_AUDIT_REPORT_20261215.md</code> &amp; <code>taste_audit_227.json</code></div>
+    <div><a href="../">返回 Omnifex 首页</a> · <a href="../pipeline-architecture/">V3→V4 产线架构</a> · <a href="../requirement_report/">标准与工具链看板 (r9)</a> · <a href="../taste-3-0-progress-20261210/">12-10 Taste 3.5 基线</a></div>
+  </footer>
+</main>
+
+<script>
+(function(){
+  const root = document.documentElement;
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    const c = root.getAttribute('data-theme');
+    if (c === 'dark') root.setAttribute('data-theme', 'light');
+    else if (c === 'light') root.setAttribute('data-theme', 'dark');
+    else root.setAttribute('data-theme', matchMedia('(prefers-color-scheme:dark)').matches ? 'light' : 'dark');
+  });
+  const btns = document.querySelectorAll('[data-qf]');
+  const rows = document.querySelectorAll('tr[data-qt]');
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    const f = b.getAttribute('data-qf');
+    rows.forEach(r => r.classList.toggle('hidden', f !== 'all' && r.getAttribute('data-qt') !== f));
+  }));
+})();
+</script>
+</body>
+</html>
