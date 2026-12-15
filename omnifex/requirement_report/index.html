@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>资料、标准与新赛道工具链需求清单（Requirement Report r7）· Omnifex</title>
-<meta name="description" content="Omnifex 历史题品味扩充、V3 90 题新工厂与下一阶段新赛道所需缺失标准、手册、人工下载件及镜像升级工具链的持续追踪清单（r7：纳入 V3 审计暴露的 10 项标准缺口 + 7 项镜像/新赛道工具链排期）。">
+<title>资料、标准与新赛道工具链需求清单（Requirement Report r8）· Omnifex</title>
+<meta name="description" content="Omnifex 227 题全库与下阶段新赛道所需缺失标准、手册、人工下载件及镜像升级/V4 产线/Harbor 工具链的持续追踪清单（r8：结项 R08 IEC 62368-1 Ed.4、R15 ISO 273、R17 ISO 7089，P0 急缺压降至 2 项，同步镜像/V4/Harbor 并行升级进度）。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -133,7 +133,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
       <strong>requirement_report</strong>
     </div>
     <div class="right">
-      <span>更新基准：<code>2026-12-13 r7</code></span>
+      <span>更新基准：<code>2026-12-14 r8</code></span>
       <button class="btn" id="themeBtn" type="button">切换深/浅色</button>
     </div>
   </div>
@@ -141,29 +141,29 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   <header class="hero">
     <div class="eyebrow">Omnifex · 资料、标准与新赛道需求总表（供 qly 随时查阅、人工下载与排期拍板）</div>
     <h1>缺失标准、工程手册与下阶段工具链需求清单</h1>
-    <p class="lead">本页统一追踪 Omnifex 全库（当前零重叠有效规模 <strong>227 → 228 题</strong>：存量主账 130 + Wave 5 净增 8 + 本轮 V3 89/90）在品味扩充、红队审计与下一阶段新赛道拓展中缺失的原始标准 PDF 与镜像工具链。<strong>r7 更新（2026-12-13）</strong>：保留 r6 尚未闭环的 <code>R03</code>/<code>R08</code>（2 项），基于 V3 89 题 <code>THRESHOLD_SOURCES.json</code> 全盘实盘引用与 73 次 Grader Save 复盘，新增 <strong>10 项待补标准 PDF</strong>（<code>R15–R24</code>，按频次分 P0/P1/P2），并单列 <strong>7 项镜像升级与新赛道工具链（<code>T01–T07</code>）</strong>供拍板勾选（工具链由本机自动构建推 ENV 975，无需人工下载）。</p>
+    <p class="lead">本页统一追踪 Omnifex 全库（<strong>227 题已全量定档并推送 HF 双分支</strong>：<code>54 hard / 137 mid / 36 easy</code>，0 漂移）在品味扩充、红队审计与下一阶段新赛道拓展中缺失的原始标准 PDF 与镜像/产线工具链。<strong>r8 更新（2026-12-14）</strong>：从个人 Mac 雷电 4 直连入库并逐格视觉核表 3 份完整标准——一次性结项 <strong>R08</strong>（<code>IEC 62368-1:2023 Ed.4.0 RLV</code> 1,227 页）、<strong>R15</strong>（<code>ISO 273:1979</code> 全表）与 <strong>R17</strong>（<code>ISO 7089:2000</code> Table 1/2/3），P0 急缺标准由 4 项压降至 <strong>2 项</strong>（<code>R03</code> 固件安全 + <code>R16</code> <code>EN 1993-1-8</code> 主标准正文，本次所下为 UK National Annex 不含表 3.3）；同步更新 <strong>Image Upgrade（T01–T06）、V4 产线升级与 Harbor Rollout 修缮</strong>三条并行线实时状态。</p>
   </header>
 
   <div class="kpi-grid">
     <div class="kpi p0">
-      <div class="k">P0 急缺标准 PDF（4 项）</div>
-      <div class="v">4</div>
-      <div class="s">R03 固件安全 + V3 最高频 R15 ISO 273 (47题) / R16 EN 1993-1-8 (16题) / R17 ISO 7089 (10题)</div>
+      <div class="k">P0 急缺标准 PDF（2 项）</div>
+      <div class="v">2</div>
+      <div class="s">r8 已结项 R15/R17；仅剩 R03 固件安全 + R16 EN 1993-1-8:2005 主标准正文（16 题）</div>
     </div>
     <div class="kpi p1">
-      <div class="k">P1 重要补强 PDF（6 项）</div>
-      <div class="v">6</div>
-      <div class="s">R08 高压/FSAE + R18–R22（IEC 60664/61000/60529、ISO 1328/6336、NEMA、VDI 2230、802.3）</div>
+      <div class="k">P1 重要补强 PDF（5 项）</div>
+      <div class="v">5</div>
+      <div class="s">r8 已闭环 R08；剩 R18–R22（IEC 60664/61000/60529、ISO 1328/6336、NEMA、VDI 2230、802.3）</div>
     </div>
     <div class="kpi info">
       <div class="k">P2 前瞻标准 + 镜像工具链</div>
       <div class="v">2 + 7</div>
-      <div class="s">R23–R24（FPGA/EM）+ T01–T07（本批收口后自动升级镜像推 ENV 975）</div>
+      <div class="s">R23–R24（FPGA/EM）+ T01–T03 构建中 / T04–T06 审计中 / T07 待换镜即做</div>
     </div>
     <div class="kpi ok">
       <div class="k">全盘已入库核销（去重）</div>
-      <div class="v">325+</div>
-      <div class="s">本机 100（含镜像共 105）+ SSD IPC 210 + <code>pcb_support</code> 21+（无需重复下载）</div>
+      <div class="v">330+</div>
+      <div class="s">本机 104（含镜像 109，r8 +4 份 / 1,250 页）+ SSD IPC 210 + <code>pcb_support</code> 21+</div>
     </div>
   </div>
 
@@ -172,14 +172,14 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   </div>
 
   <div class="banner note">
-    <strong>编号对齐与诚实覆盖边界说明：</strong>沿用 <code>R01–R14</code> 稳定编号不漂移。注意历史 r2 同编号的 <code>R08</code>（Bossard 2025）与 <code>R09</code>（嘉立创工艺/折弯）已在 r3 核销并于本批同步镜像归档至 <code>public_docs/{R08,R09}/</code>，而现行 <strong>R08</strong> 指高压隔离 <code>IEC 62368-1/62109-1 + FSAE EV</code>（仍待补）。对 <code>MISRA C:2023</code>（MathWorks 规则清单）、<code>ASME Y14.5</code>（1995 版 Y14.5M-1994 教材）、<code>VDA 4955 v4.1</code>（无 SASIG Attachment C 数值表）及嘉立创 <code>0.8 mm</code> 板厚折弯缺口均在下表如实披露，绝不虚报全本。<strong>r6 版本更正（以 PDF 首页为准）：</strong>文件名标 <code>DIN 941-1</code> 的实为 <code>DIN 974-1:2008-02</code>；<code>IEC 61508-3</code> 实为 <code>ГОСТ IEC 61508-3—2018</code> 俄文等同本；<code>IEC 62368-1</code> 实为 <strong>Ed.3.0 2018-10 的节选</strong>（第 3–11 章与附录全缺，表 10–16 无法校准）；<code>iso 26262-6</code> 实为 <strong>ISO/DIS 26262-6:2009 草案</strong>，表号与 2018 版不同。<code>ISO 4762</code> 的右裁问题已由 r6 新印本解决。
+    <strong>编号对齐与诚实覆盖边界说明：</strong>沿用 <code>R01–R24</code> 稳定编号不漂移。<strong>r8 更新（2026-12-14）：</strong>现行 <strong>R08</strong>（<code>IEC 62109-1</code> + <code>Formula SAE EV</code> + <code>IEC 62368-1:2023 Ed.4.0 RLV</code>）、<strong>R15</strong>（<code>ISO 273:1979</code>）与 <strong>R17</strong>（<code>ISO 7089:2000</code>）已全部完成高清 PNG 目视核表并结项（校准表写入本机 <code>verified_standards_tables_20261214.json</code>）；本次一同检查的 <code>511285672-NA-to-BS-EN-1993-1-8-2005.pdf</code> 实为英国国家附录 <strong>UK National Annex</strong>（仅含分项系数 <code>Table NA.1</code>，不含主标准 §3.5 表 3.3），故 <strong>R16 仍留 P0 未闭环</strong>；<code>ISO-273-1979-iTeh-preview.pdf</code> 仅 2 页封面/前言已跳过。对 <code>MISRA C:2023</code>（MathWorks 规则清单）、<code>ISO/DIS 26262-6:2009</code>（草案）、<code>ASME Y14.5M-1994</code> 教材、<code>VDA 4955 v4.1</code>（缺 SASIG Attachment C）与嘉立创 <code>0.8 mm</code> 折弯缺口均继续如实披露。
   </div>
 
   <div class="controls">
     <div class="filters" role="group" aria-label="按领域筛选全部待办需求">
-      <button class="btn active" data-filter="all" type="button">全部需求（19）</button>
-      <button class="btn" data-filter="mech" type="button">机械 / 紧固 / 齿轮（6）</button>
-      <button class="btn" data-filter="pcb" type="button">高压 / EMC / PoE（3）</button>
+      <button class="btn active" data-filter="all" type="button">全部待办（16）</button>
+      <button class="btn" data-filter="mech" type="button">机械 / 紧固 / 齿轮（4）</button>
+      <button class="btn" data-filter="pcb" type="button">高压 / EMC / PoE（2）</button>
       <button class="btn" data-filter="fw" type="button">固件 / 安全（1）</button>
       <button class="btn" data-filter="newtrack" type="button">新赛道标准（2）</button>
       <button class="btn" data-filter="image" type="button">镜像与工具链（7）</button>
@@ -188,7 +188,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   </div>
 
   <section id="p0">
-    <h2><span class="badge p0">P0 急缺标准 PDF</span>4 项（r6 遗留 R03 + V3 高频共用紧固件/结构标准 R15–R17）</h2>
+    <h2><span class="badge p0">P0 急缺标准 PDF</span>2 项（R15/R17 已于 r8 结项；仅剩 R03 + R16 EN 1993-1-8 主标准正文）</h2>
     <div class="table-wrap">
       <table>
         <thead>
@@ -217,42 +217,16 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
             <td><code>standards/</code> · <code>data/requirement_20261210/</code></td>
           </tr>
           <tr data-domain="mech">
-            <td class="id-col">R15<br><span class="badge p0">r7 新增</span></td>
+            <td class="id-col">R16<br><span class="badge p0">未闭环</span></td>
             <td class="title-cell">
-              <strong>ISO 273:1979（Fasteners — Clearance holes for bolts and screws）</strong>
-              <span class="sub">本轮 V3 89 题中 <strong>47 题</strong>引用，机械/钣金/联动全赛道头号高频标准</span>
-              <button class="copy-btn" data-copy="ISO 273 1979 Fasteners clearance holes bolts screws PDF" type="button">复制检索名</button>
-            </td>
-            <td><span class="badge p0">机械</span></td>
-            <td>表 1 <code>fine / medium / coarse</code> 三系列标准通孔直径（M1.6–M36，尤其 M2/M2.5/M3/M4/M5/M6/M8 精确通孔值与下偏差边界）</td>
-            <td>支撑全部 CAD/钣金/机电联动题 <code>C1</code> 紧固件孔族容差与 <code>JB01/CB</code> 基准（防写死参考解单孔径）</td>
-            <td><strong>当前状态：</strong>无原版 PDF，现靠 <code>Bossard-079-093</code> 手册与 <code>DIN 974-1</code> 间接转引。<span class="caveat">补齐原版（仅约 4 页）即可为全库 47+ 题提供直接一级 ISO 出处。</span></td>
-            <td><code>standards/</code></td>
-          </tr>
-          <tr data-domain="mech">
-            <td class="id-col">R16<br><span class="badge p0">r7 新增</span></td>
-            <td class="title-cell">
-              <strong>EN 1993-1-8:2005（Eurocode 3 Part 1-8 — Design of joints）</strong>
-              <span class="sub">本轮 V3 <strong>16 题</strong>引用，曾多次在 Grader Save（含 GS #71）引发孔边距口径分歧</span>
-              <button class="copy-btn" data-copy="EN 1993-1-8 2005 Eurocode 3 Part 1-8 Table 3.3 edge distance PDF" type="button">复制检索名</button>
+              <strong>EN 1993-1-8:2005 主标准正文（Eurocode 3 Part 1-8 — Design of joints）</strong>
+              <span class="sub">本轮 V3 <strong>16 题</strong>引用；r8 已收 UK National Annex，但缺主标准本体（约 130+ 页）</span>
+              <button class="copy-btn" data-copy="BS EN 1993-1-8 2005 Eurocode 3 Part 1-8 Design of joints full PDF Table 3.3" type="button">复制检索名</button>
             </td>
             <td><span class="badge p0">结构</span></td>
             <td>§3.5 表 3.3 紧固件定位最小/最大间距：端距 <code>e₁ ≥ 1.2 d₀</code>、边距 <code>e₂ ≥ 1.2 d₀</code>、孔距 <code>p₁ ≥ 2.2 d₀</code>、排距 <code>p₂ ≥ 2.4 d₀</code> 及腰孔规则</td>
             <td>支撑全部 CAD/钣金/联动题 <code>C2</code> 36 方位 3D 紧固件边距审计（彻底统一 <code>1.2 d₀</code> 权威红线）</td>
-            <td><strong>当前状态：</strong>无原版 PDF，各题只能声明「外部标准未附原版」并口头引用表 3.3。<span class="caveat">补入即可消灭 <code>1.2</code> vs <code>1.5</code> 边距写死分歧，直接服务全部机械与钣金题。</span></td>
-            <td><code>standards/</code></td>
-          </tr>
-          <tr data-domain="mech">
-            <td class="id-col">R17<br><span class="badge p0">r7 新增</span></td>
-            <td class="title-cell">
-              <strong>ISO 7089:2000（Plain washers — Normal series, Product grade A）</strong>
-              <span class="sub">本轮 V3 <strong>10 题</strong>引用，全部 3D CalculiX FEA 圣维南排奇异区核心依赖</span>
-              <button class="copy-btn" data-copy="ISO 7089 2000 Plain washers normal series product grade A PDF" type="button">复制检索名</button>
-            </td>
-            <td><span class="badge p0">FEA</span></td>
-            <td>表 1 M1.6–M36 标准平垫圈内径 <code>d₁</code>、外径 <code>d₂</code>（M3=7 / M4=9 / M5=10 / M6=12 / M8=16 mm）与厚度 <code>h</code></td>
-            <td>支撑 <code>C4/C5</code> CalculiX C3D10 螺栓固定孔外圈圣维南奇异区排除半径与固定边界 <code>TRI6</code> 垫圈压紧面</td>
-            <td><strong>当前状态：</strong>无原版 PDF，现靠 <code>POLYFORMER_EXTRUDER_SPEC.md</code> 等说明注记「外部标准未附原版」。<span class="caveat">标准篇幅极短（约 6 页），入库后可直接挂接全部 FEA 题 <code>THRESHOLD_SOURCES.json</code>。</span></td>
+            <td><strong>r8 已存档附录：</strong><code>BS-EN-1993-1-8-2005-UK-NA.pdf</code>（10 页英国国家附录，仅含 <code>Table NA.1</code> 分项系数 <code>γM</code>）。<span class="caveat">仍缺主标准 <strong>EN 1993-1-8:2005 正文</strong>（§3.5 表 3.3 不在国家附录中）。</span></td>
             <td><code>standards/</code></td>
           </tr>
         </tbody>
@@ -261,7 +235,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   </section>
 
   <section id="p1">
-    <h2><span class="badge p1">P1 重要补强标准 PDF</span>6 项（r6 遗留 R08 + V3 专项高 Hard 赛道标准 R18–R22）</h2>
+    <h2><span class="badge p1">P1 重要补强标准 PDF</span>5 项（R08 已于 r8 完全闭环；剩 V3 专项高 Hard 赛道标准 R18–R22）</h2>
     <div class="table-wrap">
       <table>
         <thead>
@@ -276,19 +250,6 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
           </tr>
         </thead>
         <tbody>
-          <tr data-domain="pcb">
-            <td class="id-col">R08<br><span class="badge info">部分闭环</span></td>
-            <td class="title-cell">
-              <strong>IEC 62368-1 完整版（Ed.3 / Ed.4）+ Formula SAE EV 规则</strong>
-              <span class="sub">IEC 62109-1 已完整入库并校准；62368-1 现有件缺正文，FSAE EV 未到（V3 7 题引用）</span>
-              <button class="copy-btn" data-copy="IEC 62368-1 2018 2023 full PDF clause 5.4.2 clearance Formula SAE EV rules APPS BSE PDF" type="button">复制检索名</button>
-            </td>
-            <td><span class="badge info">高压</span></td>
-            <td>IEC 62368-1 第 5.4.2 条与表 10/12/14（≤30 kHz 最小间隙、市电暂态电压、按耐受电压的间隙）；FSAE EV T.4.2 APPS/BSE 传感器失配 100 ms 切扭矩条款</td>
-            <td>支撑高压隔离微逆/BMS/高压面板（<code>joint_hvgene</code>、<code>joint_faraday</code>、<code>spice_rootthecause_600v_llc</code> 等 7+ 题）及 <code>fw_vcu</code></td>
-            <td><strong>r6 已闭环一半：</strong><code>IEC 62109-1:2010</code>（154 页完整，表 12–14 已校准）。<span class="caveat">仍缺：<code>IEC 62368-1</code> 完整正文版（r6 节选缺第 3–11 章）与 FSAE EV 规则。</span></td>
-            <td><code>standards/</code> · <code>data/requirement_20261210/</code></td>
-          </tr>
           <tr data-domain="pcb">
             <td class="id-col">R18<br><span class="badge p1">r7 新增</span></td>
             <td class="title-cell">
@@ -407,9 +368,9 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   </section>
 
   <section id="toolchains">
-    <h2><span class="badge info">镜像升级与新赛道工具链</span>7 项（T01–T07 · 无需人工下载，本批收口后由本机自动构建推 ENV 975）</h2>
+    <h2><span class="badge info">镜像升级与新赛道工具链</span>7 项（T01–T07 · 2026-12-14 三线并行施工实时进度）</h2>
     <div class="banner note">
-      <strong>执行节奏（详见 <code>data/continuation_20261212/HANDOFF.md</code>）：</strong>等本轮 V3 90 题全部封镜实测收口（总题库 228 题）后第一时间执行；全程走 <code>tools/env975/build_layer.py</code> + <code>tools/judge/docker/build.sh</code> 增量叠层构建并推 ENV 975 池 1333（<strong>不需要</strong> Codex Computer Use）。存量核心工具（KiCad 10.0.7、build123d 0.13.0、gmsh 4.15.2、CalculiX 2.23、arm-gnu 14.2、Unicorn 2.1.4、ngspice 47）严格冻结版本，0 回归漂移。下方供你按优先级拍板勾选：
+      <strong>实时状态（2026-12-14 晚）：</strong>V3 90 题与全库 <strong>227 题定档 + HF 首推已收官</strong>，现已并行开启三条后台施工线：① <strong>Image Upgrade</strong>（T01–T03 增量候选镜 <code>20261214</code> 构建 + 8 赛道 0 回归抽测 + T04–T06 体积审计，存量核心工具严格冻结）；② <strong>V4 产线升级</strong>（<code>tools/judge_lib/</code> + <code>judge.py</code> refcache 解耦/分级并发 + <code>preflight_gate3.py</code> 4 红线 + 盲写异构 Fuzz / Cheap Probe）；③ <strong>Harbor Rollout 修缮</strong>（按本机实测版本锁 <code>claude-code 2.1.346</code> / <code>agy 1.5.31</code> / <code>codex 0.177.3</code> / <code>opencode 1.19.3</code>、切标准安装流、统一工具黑白名单、拆修 <code>harbor-cua</code> 并同步 227 题文档，待新镜像上线后一次推 HF）。
     </div>
     <div class="table-wrap">
       <table>
@@ -417,7 +378,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
           <tr>
             <th>编号</th>
             <th>增量工具链 / 任务</th>
-            <th>优先级</th>
+            <th>状态</th>
             <th>拟装版本与包清单</th>
             <th>解锁的新赛道 / 治本价值</th>
             <th>镜像体积与风险评估</th>
@@ -426,71 +387,134 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
         </thead>
         <tbody>
           <tr data-domain="image">
-            <td class="id-col">T01<br><span class="badge p0">高优先</span></td>
+            <td class="id-col">T01<br><span class="badge info">构建中</span></td>
             <td class="title-cell"><strong>FPGA / Gateware RTL 综合与仿真栈</strong><span class="sub">解锁 16 仓熟种子（含 8 仓 PCB+RTL 跨界题）</span></td>
-            <td><span class="badge p0">必进首版</span></td>
-            <td><code>verilator</code>、<code>iverilog</code>、<code>yosys</code>（可选 <code>nextpnr-ice40/ecp5</code>、<code>ghdl</code>）</td>
+            <td><span class="badge info">线 1 进行中</span></td>
+            <td><code>verilator</code>、<code>iverilog</code>、<code>yosys</code>（同步核查 <code>nextpnr-ice40/ecp5</code>、<code>ghdl</code>）</td>
             <td>零 LLM 真实 RTL 仿真、时序/资源综合与门级网表校验，开启 FPGA/Gateware 赛道</td>
             <td>轻中量（~200–450 MB），Debian 官方包 + 哈希锁定，极稳</td>
-            <td><code>Dockerfile.base</code> + <code>judge/Dockerfile</code></td>
+            <td><code>Dockerfile.base-20261214</code> + <code>judge/Dockerfile.20261214</code></td>
           </tr>
           <tr data-domain="image">
-            <td class="id-col">T02<br><span class="badge p0">高优先</span></td>
+            <td class="id-col">T02<br><span class="badge info">构建中</span></td>
             <td class="title-cell"><strong>非 ARM 嵌入式编译链与仿真器</strong><span class="sub">解锁熟池 16 仓 ESP32 及 RISC-V / AVR 固件</span></td>
-            <td><span class="badge p0">必进首版</span></td>
-            <td><code>riscv32</code> / <code>xtensa-esp32</code> / <code>avr-gcc</code> 交叉编译链，按需加 <code>QEMU</code> 或 <code>Renode</code>（Zephyr SDK 体积重待单独拍板）</td>
+            <td><span class="badge info">线 1 进行中</span></td>
+            <td><code>riscv32</code> / <code>xtensa-esp32</code> / <code>avr-gcc</code> 交叉编译链 + <code>QEMU</code>（不上重型 2+ GB Zephyr SDK）</td>
             <td>打破目前仅 ARM Cortex-M（STM32/RP2040）的限制；此前 Wave 6/7 已因缺工具链被迫替换 2 题</td>
-            <td>中量（~0.8–1.5 GB；若含 Zephyr SDK 另增 2+ GB，建议先不上全量 Zephyr）</td>
-            <td><code>Dockerfile.base</code> + <code>judge/Dockerfile</code></td>
+            <td>中量（~0.8–1.5 GB），严格与存量 <code>arm-gnu 14.2/10.3</code> 隔离不污染 PATH</td>
+            <td><code>Dockerfile.base-20261214</code> + <code>judge/Dockerfile.20261214</code></td>
           </tr>
           <tr data-domain="image">
-            <td class="id-col">T03<br><span class="badge p0">高优先</span></td>
+            <td class="id-col">T03<br><span class="badge info">构建中</span></td>
             <td class="title-cell"><strong>轻量 RF 网络分析库 <code>scikit-rf</code></strong><span class="sub">服务现有 RF 赛道与后续宽带级联/Touchstone 判分</span></td>
-            <td><span class="badge p0">必进首版</span></td>
-            <td><code>scikit-rf</code>（纯 Python wheel，写入 <code>cad</code>/<code>rf</code> venv lock）</td>
+            <td><span class="badge info">线 1 进行中</span></td>
+            <td><code>scikit-rf</code>（纯 Python wheel，哈希锁定进 venv，不升级任何存量库）</td>
             <td>原生解析 <code>.s2p/.s4p</code>、Smith 图/级联网络/稳定性因子 <code>K/µ</code>，替代手写矩阵近似</td>
             <td>极轻（&lt; 20 MB），零系统冲突风险</td>
             <td><code>tools/judge/docker/venvs/</code></td>
           </tr>
           <tr data-domain="image">
-            <td class="id-col">T04<br><span class="badge p1">中优先</span></td>
+            <td class="id-col">T04<br><span class="badge p1">审计中</span></td>
             <td class="title-cell"><strong>3D 全波电磁仿真器 <code>openEMS</code></strong><span class="sub">解锁平面天线/微带耦合器/EMI 屏蔽腔全波仿真</span></td>
-            <td><span class="badge p1">待拍板</span></td>
+            <td><span class="badge p1">探针审计待拍板</span></td>
             <td><code>openEMS</code> + <code>CSXCAD</code> + Python 接口 <code>pyEMS</code></td>
             <td>从纯集总参数/经验公式升级至真实 FDTD 3D 全波 <code>S11/S21</code> 与远场方向图判分</td>
-            <td>中轻量（~150–300 MB），需关注 FDTD 网格耗时与单线程确定性</td>
+            <td>中轻量（~150–300 MB），线 1 同步实测 Debian 依赖与确定性</td>
             <td>主镜或专用 EM 变体镜</td>
           </tr>
           <tr data-domain="image">
-            <td class="id-col">T05<br><span class="badge p1">中优先</span></td>
+            <td class="id-col">T05<br><span class="badge p1">审计中</span></td>
             <td class="title-cell"><strong>3D 流体 / 气动 / 热流仿真（<code>OpenFOAM</code> 或 <code>Elmer</code>）</strong><span class="sub">解锁散热风道/液冷冷板/叶轮气动多物理场新赛道</span></td>
-            <td><span class="badge p1">待拍板</span></td>
+            <td><span class="badge p1">探针审计待拍板</span></td>
             <td><code>Elmer FEM</code>（偏轻，多物理场热-流-电磁一体）或 <code>OpenFOAM</code>（CFD 标杆，较重）</td>
             <td>突破 CalculiX 纯固体传热限制，支持共轭传热（CHT）与压降/流量实算</td>
-            <td>较重（Elmer ~400 MB；OpenFOAM 1.5–3 GB），建议评估是否拆专用 CFD 镜像</td>
+            <td>较重（Elmer ~400 MB；OpenFOAM 1.5–3 GB），线 1 实测精确体积后供拍板</td>
             <td>专用多物理场镜 / 评估进主镜</td>
           </tr>
           <tr data-domain="image">
-            <td class="id-col">T06<br><span class="badge p1">中优先</span></td>
+            <td class="id-col">T06<br><span class="badge p1">审计中</span></td>
             <td class="title-cell"><strong>判分镜无头 <code>FreeCAD 1.1.4</code>（<code>freecadcmd</code>）</strong><span class="sub">熟池 <code>pool1649</code> 有 155 仓、<code>HARDWAREX</code> 有 26 仓原生 `.FCStd`</span></td>
-            <td><span class="badge p1">待拍板</span></td>
+            <td><span class="badge p1">探针审计待拍板</span></td>
             <td>将 <code>cua</code> 镜像已有的 <code>FreeCAD 1.1.4</code> 无头部分同步进 <code>omnifex-judge</code></td>
             <td>判分器可直接无头重算并重导原生 `.FCStd` 参数化模型，解锁海量 FreeCAD 上游工程</td>
-            <td>中量（~600–900 MB），需隔离 Qt/OpenGL 避免污染 OCC 8.0.1.1 符号</td>
+            <td>中量（~600–900 MB），线 1 重点核查 Qt/OpenGL 与 OCC 8.0.1.1 符号隔离风险</td>
             <td><code>judge/Dockerfile</code> 独立前缀</td>
           </tr>
           <tr data-domain="image">
-            <td class="id-col">T07<br><span class="badge p0">P0 治本</span></td>
-            <td class="title-cell"><strong><code>fw_logicanalyzer_rp2040_hardening</code> 真 Unicorn ELF 迁移</strong><span class="sub">2026-12-12 Astra 6.3 复核拍板列入紧随镜像升级后的 P0</span></td>
+            <td class="id-col">T07<br><span class="badge p0">待换镜即做</span></td>
+            <td class="title-cell"><strong><code>fw_logicanalyzer_rp2040_hardening</code> 真 Unicorn ELF 迁移</strong><span class="sub">待线 1 新镜像 + 线 2 <code>tools/judge_lib/fw_emu.py</code> 落地后即启动</span></td>
             <td><span class="badge p0">已拍板 P0</span></td>
-            <td>复用 <code>fw_rp2040_dsp_hardening</code> / <code>fw_pwrman_card_bringup2</code> Unicorn 2.1.4 MMIO 框架</td>
-            <td>彻底淘汰 31 个手写 <code>sim_hw/</code> 假 SDK 头文件黑洞（同步修 Harbor <code>task.json</code> <code>adapter="generic"</code> 并回判 Neon 与 Astra 6.3）</td>
+            <td>复用 <code>tools/judge_lib/fw_emu.py</code> + <code>fw_rp2040_dsp_hardening</code> Unicorn 2.1.4 MMIO 框架</td>
+            <td>彻底淘汰 31 个手写 <code>sim_hw/</code> 假 SDK 头文件黑洞（同步回判 Neon 与 Astra 6.3 留档）</td>
             <td>零额外镜像依赖；迁移后 2× 锁定镜像零漂移验收</td>
             <td><code>data/diversity_hard_20261207/</code></td>
           </tr>
         </tbody>
       </table>
     </div>
+  </section>
+
+  <section id="r8-batch">
+    <h2><span class="badge ok">r8 本批入库</span>4 份 / 1,250 页 · 视觉核表结项（R08 / R15 / R17 完全闭环；R16 仍缺主标准）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>对应编号</th>
+            <th>结论</th>
+            <th>入库文件与准确版本（按首页核）</th>
+            <th>页数 / 文本与 OCR 状态</th>
+            <th>视觉校准的核心数值表 / 条款</th>
+            <th>诚实覆盖边界与备注</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr id="r08">
+            <td class="id-col">R08</td>
+            <td><span class="badge ok">完全闭环</span></td>
+            <td class="title-cell"><strong>IEC 62368-1 Edition 4.0 (2023-05 REDLINE VERSION)</strong><span class="sub"><code>standards/IEC-62368-1-2023-Ed4-RLV.pdf</code>（152 MB）</span></td>
+            <td>1,227 页 · 纯扫描彩印（无加密，无内嵌文字层，§5.4.2–5.4.3 全表已渲染 PNG 逐格核对）</td>
+            <td><strong>表 10（doc p.101，≤30 kHz 间隙）</strong>：330–800 Vpk PD2 基本 0.2 / 加强 0.4 mm，1500 Vpk 0.76 / 1.52，2500 Vpk 1.8 / 3.6；<strong>表 12（p.103，市电暂态）</strong>：≤300 Vrms OVC II 2500 Vpk / III 4000 Vpk；<strong>表 14（p.108，耐受电压间隙）</strong>：2500 Vpk PD2 基本 1.5 / 加强 3.0 mm，4000 Vpk 3.0 / 5.5 mm；<strong>表 17（p.113，爬电）</strong>：250 Vrms PD2 IIIa/IIIb 基本 2.5 / 加强 5.0 mm，400 Vrms 4.0 / 8.0 mm；另核表 11（p.102）与表 18（p.114）</td>
+            <td>彻底取代 r6 的 133 页 Ed.3.0 节选！R08 三项（<code>IEC 62109-1</code> + <code>FSAE EV 2026/2027</code> + <code>IEC 62368-1 Ed.4.0</code>）全部闭环。纯扫描版后续引其他章节须按页渲染核表，完整表结构已写入 <code>verified_standards_tables_20261214.json</code>。<a href="#fsae-ev">查看 FSAE EV 条款</a></td>
+          </tr>
+          <tr>
+            <td class="id-col">R15</td>
+            <td><span class="badge ok">已结项</span></td>
+            <td class="title-cell"><strong>ISO 273:1979(E) First edition（Fasteners — Clearance holes）</strong><span class="sub"><code>standards/ISO-273-1979-iTeh-sample.pdf</code>（456 KB）</span></td>
+            <td>4 页 · 扫描含老 OCR（内嵌文字层错位，已用 300 DPI PNG 逐行目视核清全表）</td>
+            <td><strong>§2 Dimensions（doc p.2 / PDF p.4）</strong>：<code>M1.6</code> 1.7/1.8/2；<code>M2</code> 2.2/2.4/2.6；<code>M2.5</code> 2.7/2.9/3.1；<code>M3</code> 3.2/3.4/3.6；<code>M4</code> 4.3/4.5/4.8；<code>M5</code> 5.3/5.5/5.8；<code>M6</code> 6.4/6.6/7；<code>M8</code> 8.4/9/10；<code>M10</code> 10.5/11/12；<code>M12</code> 13/13.5/14.5 mm（覆盖 M1–M150 全系列），信息性公差带 fine <code>H12</code> / medium <code>H13</code> / coarse <code>H14</code></td>
+            <td>半透明粉红 iTeh 水印未遮挡任何数字，M1–M150 全表 100% 清晰可读；直接为全库 47+ 题提供一级 ISO 通孔出处。同目录 <code>ISO-273-1979-iTeh-preview.pdf</code>（仅 2 页无表）已跳过不入库。</td>
+          </tr>
+          <tr>
+            <td class="id-col">R17</td>
+            <td><span class="badge ok">已结项</span></td>
+            <td class="title-cell"><strong>ISO 7089:2000(E) Second edition（Plain washers — Normal series, Grade A）</strong><span class="sub"><code>standards/ISO-7089-2000.pdf</code>（193 KB）</span></td>
+            <td>9 页 · 原生文本 + 200 DPI PNG 逐行目视核清（RC4 允许打印/复制，带半透明 iTeh 水印未删页）</td>
+            <td><strong>Table 1 Preferred（doc p.3 / PDF p.7）</strong>：<code>M1.6</code> d1=1.70/d2=4.0/h=0.3；<code>M2</code> 2.20/5.0/0.3；<code>M2.5</code> 2.70/6.0/0.5；<code>M3</code> 3.20/7.00/0.5；<code>M4</code> 4.30/9.00/0.8；<code>M5</code> 5.30/10.00/1；<code>M6</code> 6.40/12.00/1.6；<code>M8</code> 8.40/16.00/1.6；<code>M10</code> 10.50/20.00/2；<code>M12</code> 13.00/24.00/2.5 mm（覆盖 M1.6–M64，含 Table 2 非优选尺寸与 Table 3 材料/硬度规范）</td>
+            <td>全本无缺页、所有公差上下限清晰可读，直接支撑全库 3D CalculiX FEA 圣维南垫圈排奇异区与 <code>tools/judge_lib/fea_runner.py</code> 一级查表。</td>
+          </tr>
+          <tr>
+            <td class="id-col">R16</td>
+            <td><span class="badge p0">未闭环</span></td>
+            <td class="title-cell"><strong>NA to BS EN 1993-1-8:2005（UK National Annex）</strong><span class="sub"><code>standards/BS-EN-1993-1-8-2005-UK-NA.pdf</code>（188 KB）</span></td>
+            <td>10 页（实质正文 4 页）· 原生文本</td>
+            <td>仅含 <code>Table NA.1</code> 英国国家分项安全系数 <code>γM</code>（无螺栓间距/边距表）</td>
+            <td><strong>不能闭环 R16：</strong>此文件为英国国家附录而非 Eurocode 3 Part 1-8 主标准本体，缺少关键 §3.5 表 3.3（<code>e₁/e₂ ≥ 1.2 d₀</code>、<code>p₁ ≥ 2.2 d₀</code>、<code>p₂ ≥ 2.4 d₀</code>），R16 继续保留在 P0 待补主标准正文。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="fsae-ev">
+    <h2><span class="badge ok">R08 已归档</span>Formula SAE Electric 正式规则</h2>
+    <p>两版均为 SAE International 发布的完整规则。以下页码以 2027 v1.0 为准。<a href="https://www.fsaeonline.com/cdsweb/gen/DownloadDocument.aspx?DocumentID=da79bcb4-0935-4f7b-83d7-0dbb8ce68d38">2027 v1.0 官方 PDF（147 页）</a> · <a href="https://www.fsaeonline.com/cdsweb/gen/DownloadDocument.aspx?DocumentID=7de1794b-82d2-4ccd-ad4d-92fd2745bb89">2026 v1.0 官方 PDF（145 页）</a></p>
+    <ul class="log-list">
+      <li><strong>APPS 双路失配，T.4.2.4–.5，p.67。</strong> 偏差超过全踏板行程的 10% 且持续超过 100 ms，立即完全停止电机供电。</li>
+      <li><strong>BSE 故障，T.4.3.3，p.68。</strong> 传感器或线路故障持续超过 100 ms，立即完全停止电机供电。数字信号还须看 T.4.3.5。</li>
+      <li><strong>制动与油门同时触发，EV.4.7.1–.2，p.95。</strong> 机械制动接合且油门大于 25% 时立即完全停机，维持到油门低于 5%。</li>
+      <li><strong>预充、隔离与联锁。</strong> EV.5.6，p.98。牵引系统与接地低压系统的同板间距见 EV.7.5.7，p.104（2026 版为 EV.6.5.7，表格有变化）。BSPD 与联锁见 EV.8.7–8.8，p.109。</li>
+    </ul>
   </section>
 
   <section id="r6-batch">
@@ -654,13 +678,14 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   </section>
 
   <section id="inventory">
-    <h2><span class="badge ok">全盘已入库核验</span>325+ 份资料齐备（无需重复下载）</h2>
+    <h2><span class="badge ok">全盘已入库核验</span>330+ 份资料齐备（无需重复下载）</h2>
     <details class="card">
       <summary>
-        <span>展开/收起：本机 <code>omnifex_refs</code>（去重 100 / 含镜像 105，含 r5/r6 共 27 份 2,338 页 OCR 文本与校准 JSON）+ 外置 SSD <code>210份IPC合集</code>（210）+ <code>pcb_support/artifacts</code>（21+）</span>
-        <span class="badge ok">325+ files</span>
+        <span>展开/收起：本机 <code>omnifex_refs</code>（去重 104 / 含镜像 109，含 r5/r6/r8 共 31 份 3,588 页核表与校准 JSON）+ 外置 SSD <code>210份IPC合集</code>（210）+ <code>pcb_support/artifacts</code>（21+）</span>
+        <span class="badge ok">330+ files</span>
       </summary>
       <div class="ref-grid">
+        <div class="ref-item"><div class="cat">r8 新入库 · standards/（4 份，1,250 页）</div><code>IEC-62368-1-2023-Ed4-RLV.pdf</code>（1,227 页完整红线版，闭环 R08）<br><code>ISO-273-1979-iTeh-sample.pdf</code>（4 页全表，结项 R15） · <code>ISO-7089-2000.pdf</code>（9 页全表，结项 R17）<br><code>BS-EN-1993-1-8-2005-UK-NA.pdf</code>（10 页英国国家附录，R16 仍缺主标准）<br>校准表：<code>verified_standards_tables_20261214.json</code> · <code>standards/SHA256SUMS</code></div>
         <div class="ref-item"><div class="cat">r6 新入库 · standards/（6 份，478 页）</div><code>DIN-974-1-2008-02-Senkdurchmesser.pdf</code> · <code>ISO-4762-2004-ISO-original.pdf</code><br><code>GOST-IEC-61508-3-2018_RU.pdf</code> · <code>ISO-DIS-26262-6-2009.pdf</code><br><code>IEC-62109-1-2010.pdf</code> · <code>IEC-62368-1-2018-RLV_excerpt.pdf</code>（节选，缺正文）<br>清单与校验：<code>data/requirement_20261210/INGEST.md</code> · <code>verified_standards_tables_20261210.json</code></div>
         <div class="ref-item"><div class="cat">r5 新入库 · standards/（10 份，575 页全量提取/OCR）</div><code>ISO-2768-1-1989_BS-EN-22768-1-1993.pdf</code> · <code>ISO-7045-1994_DIN-EN-ISO-7045.pdf</code><br><code>ISO-4762-2004_DIN-EN-ISO-4762.pdf</code> · <code>EN-ISO-10642-2019.pdf</code> · <code>ISO-14583-2011.pdf</code><br><code>ISO-13715-2017.pdf</code> · <code>ISO-ASTM-52910-2018.pdf</code> · <code>VDA-4955-v4.1-2006-EN-MachineTranslated.pdf</code><br><code>MISRA-C-2023-MathWorks-Supported-Rules-R2026b.pdf</code> · <code>ASME-Y14.5M-1994-GDT-Workbook-Al-Neumann-1995.pdf</code></div>
         <div class="ref-item"><div class="cat">r5 新入库 · public_docs/{R08,R09,R11,R12,R13}/（11 份，1,285 页）</div><code>R11/ANSI-E1.11-2024-DMX512-A.pdf</code> · <code>R11/ANSI-E1.20-2025-RDM.pdf</code> · <code>R11/MIPI-I3C-Basic-v1.1.1-Public.pdf</code><br><code>R12/ECSS-E-ST-40C-Rev1-2025-04-30.pdf</code><br><code>R13/Parker-O-Ring-Handbook-ORD-5700.pdf</code> · <code>R13/Knowles-AN24-SiSonic-Design-Guide.pdf</code><br><code>R08/Bossard-052 &amp; 079-093 (2025)</code> · <code>R09/JLC-PCB &amp; FA &amp; JLCCNC</code></div>
@@ -675,6 +700,8 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   <section id="changelog">
     <h2><span class="badge mute">更新日志</span>增量记录</h2>
     <ul class="log-list">
+      <li><span class="dt">2026-12-14 r8</span><strong>经雷电 4 入库个人 Mac 新下载 4 份 PDF（1,250 页）并完成高清 PNG 逐格核表 + 更新三线升级实时态</strong>：一次性结项 <strong>R08</strong>（<code>IEC 62368-1:2023 Ed.4.0 RLV</code> 1,227 页，校准表 10/11/12/14/17/18）、<strong>R15</strong>（<code>ISO 273:1979</code> M1–M150 全表）与 <strong>R17</strong>（<code>ISO 7089:2000</code> Table 1/2/3 M1.6–M64），写入 <code>verified_standards_tables_20261214.json</code> 并刷新 <code>SHA256SUMS</code>。诚实标注 <code>BS-EN-1993-1-8-2005-UK-NA.pdf</code> 仅为英国国家附录（缺主标准 §3.5 表 3.3），故 <strong>R16 仍留 P0</strong>；<code>ISO-273-1979-iTeh-preview.pdf</code>（2 页无表）跳过。P0 急缺标准压降至 <strong>2 项</strong>（<code>R03</code>、<code>R16</code>），P1 降至 <strong>5 项</strong>（<code>R18–R22</code>）；同步标记 <code>T01–T03</code> 镜像构建中、<code>T04–T06</code> 体积审计中及 V4 产线/Harbor Rollout 并行施工态。</li>
+      <li><span class="dt">2026-12-14 R08</span><strong>归档 Formula SAE 2027 和 2026 正式规则。</strong> 校准 APPS、BSE、制动与油门同时触发、预充和隔离条款。</li>
       <li><span class="dt">2026-12-13 r7</span><strong>同步 r6 上线并全面增补 V3 90 题标准缺口（<code>R15–R24</code>）与下阶段镜像/新赛道工具链（<code>T01–T07</code>）</strong>：盘点全库 227→228 题及本轮 V3 89 题 <code>THRESHOLD_SOURCES.json</code> 实盘引用，新增 <strong>P0 3 项</strong>（<code>R15 ISO 273</code> 47 题、<code>R16 EN 1993-1-8</code> 16 题、<code>R17 ISO 7089</code> 10 题）、<strong>P1 5 项</strong>（<code>R18 IEC 60664-1 / 61000-4-2/-4-5</code> 12 题、<code>R19 ISO 1328-1 / 6336</code> 6 题、<code>R20 IEC 60529</code> 4 题、<code>R21 NEMA ICS 16 / VDI 2230</code> 7 题、<code>R22 IEEE 802.3at/bt / ISO 3601 / ISO 1222</code>）、<strong>P2 新赛道前瞻 2 项</strong>（<code>R23 IEEE 1800/1364</code>、<code>R24 IEEE 145</code>）以及 <strong>镜像升级与新赛道工具链 7 项（<code>T01–T07</code>）</strong>；同步将此前停留在 r5 的线上页面一并升至 r7。</li>
       <li><span class="dt">2026-12-10 r6</span><strong>入库并校准 <code>requirement.zip</code> 第二批 6 份 PDF（478 页）</strong>：全部完成验真、文字层抽取或 300 DPI Apple Vision OCR，关键表 300 DPI PNG 逐格目视。结项 <strong>R02</strong>（<code>DIN 974-1:2008-02</code> 表 1/2 + <code>ISO 4762:2004</code> 右裁补齐 M8–M12、M48–M64），部分补齐 <strong>R03</strong>（<code>ГОСТ IEC 61508-3—2018</code> 俄文等同本 + <code>ISO/DIS 26262-6:2009</code> 草案，表 12–14），部分闭环 <strong>R08</strong>（<code>IEC 62109-1:2010</code> 表 12/13/14 完整）。<strong>本批四处版本与文件名不符</strong>：DIN 941-1 实为 DIN 974-1、IEC 61508-3 实为俄译本、IEC 62368-1 实为 2018 Ed.3.0 节选（缺正文，无法校准）、iso 26262-6 实为 2009 草案。净待补降至 <strong>2 项（P0: 1 / P1: 1）</strong>。</li>
       <li><span class="dt">2026-12-09 r5</span><strong>全量入库并视觉校准 <code>requirement.zip</code>（10 份标准，575 页）+ <code>public_docs/</code>（11 份官方/原厂 PDF，1,285 页）</strong>：全部 21 份 PDF / 1,860 页完成无损验真、Apple Vision OCR / 矢量提取（0 错误）与核心工程表高清 PNG 逐格人工核对（修复 EN ISO 10642 15+ 处、ISO 7045/4762/14583 各 3–4 处 OCR 错漏），结构化入库 <code>verified_standards_tables_20261209.json</code>。一次性结项 <strong>6 项</strong>（<code>R01</code> VDA 4955 v4.1、<code>R04</code> ISO/ASTM 52910:2018、<code>R10</code> ISO 2768-1/7045/14583/10642 + Y14.5M-1994 教材、<code>R11</code> ANSI E1.11/E1.20 + MIPI I3C Basic v1.1.1、<code>R12</code> ECSS-E-ST-40C Rev.1、<code>R13</code> Parker ORD-5700 + Knowles AN24），并将 <code>R02</code> 降为 P1 尾项（<code>DIN 974-1</code>）、<code>R03</code> 标明已补 MathWorks 规则目录仍留 P0，当前净待补由 9 项压降至 <strong>3 项（P0: 1 / P1: 2）</strong>。</li>
@@ -686,8 +713,8 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   </section>
 
   <footer>
-    <div>Omnifex Requirement Report r7 · 仓库副本 <code>docs/requirement_report_20261209.html</code></div>
-    <div><a href="../">返回 Omnifex 首页</a> · <a href="../v3-factory-20261210/">V3 90 题工厂看板</a> · <a href="../neon-audit-20261208/">12-08 Neon 复盘看板</a> · <a href="../pipeline-dashboard-20261209/">12-09 流水线总控台</a></div>
+    <div>Omnifex Requirement Report r8 · 仓库副本 <code>docs/requirement_report_20261209.html</code></div>
+    <div><a href="../">返回 Omnifex 首页</a> · <a href="../pipeline-architecture/">V3/V4 架构复盘</a> · <a href="../v3-factory-20261210/">V3 90 题工厂看板</a> · <a href="../neon-audit-20261208/">12-08 Neon 复盘看板</a></div>
   </footer>
 </div>
 
