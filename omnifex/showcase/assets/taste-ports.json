@@ -1,0 +1,51 @@
+[
+  {
+    "id": "ports",
+    "code": "S5",
+    "title": "USB-C 插头能插进去，就够了吗？",
+    "short": "插座余量",
+    "context": "两张 BekantX 护罩剖面图比例相同，彩色部分是插座两侧的空隙。",
+    "why": "两只护罩都通过了直插检查。装配时插座稍微偏一点，一边的缝就窄了。S5 要求两边各留够 1 毫米才给满分。",
+    "detail": "护罩按两份交卷的三维模型剖开，灰框是判分用的插座边界，里面的接口仅作示意。程序在插座中心高度，从灰框两侧量到护罩内壁，按较窄的一边计分。间隙须在 0.30 至 2.50 毫米之间，零件干涉检查（C7）或开孔对齐检查（C8）没过，S5 就得零分。",
+    "metric": "单侧间隙",
+    "source": "BekantX · checks/check.py · check_alignment · S5_usb_shroud_fit",
+    "href": "case-enclosure.html#taste",
+    "case_sha256": "53a3e8d5b4cdd806b21ad7b4c5360d7fc735c29eaf218f0a72f7ca685e47b93b",
+    "low": {
+      "model": "Sonnet 5.5",
+      "value": "0.505 mm",
+      "caption": "U 形槽两边各留了半毫米多一点，离满分还差 0.495 毫米。",
+      "alt": "Sonnet 5.5 的 U 形护罩剖面。插座外框两侧各留 0.505 毫米，下方标出 1 毫米作对照。",
+      "credit": 0.204203,
+      "image": "assets/img/taste/ports-low.svg",
+      "inputs": {
+        "usb_clearance_mm": 0.505,
+        "usb_clear_ideal_mm": 1.0,
+        "usb_mouth_blocked": 0,
+        "C7": true,
+        "C8": true,
+        "JB05": 1.0,
+        "hood_sha256": "9c0da2391e7796d5f5e3607fc022f8f2b248a265f3bd628e22014591ca17f349",
+        "report_sha256": "f9eb507e0a9a37d233dbdb8d38450cbc4735dfdb258a82b436608a88dbdb472a"
+      }
+    },
+    "high": {
+      "model": "Neon",
+      "value": "1.755 mm",
+      "caption": "圆角护罩每边都留够了 1 毫米，多出的部分不再加分。",
+      "alt": "Neon 的圆角护罩剖面。插座外框两侧各留 1.755 毫米，下方标出 1 毫米作对照。",
+      "credit": 1.0,
+      "image": "assets/img/taste/ports-high.svg",
+      "inputs": {
+        "usb_clearance_mm": 1.755,
+        "usb_clear_ideal_mm": 1.0,
+        "usb_mouth_blocked": 0,
+        "C7": true,
+        "C8": true,
+        "JB05": 1.0,
+        "hood_sha256": "d8bf8405724b32ad3f47016053d27314f7ec16cce5f1c23694bccc4b4cfc7740",
+        "report_sha256": "6cc97ab68be9f789aa78cec498313bbb783f27b39ff8e20a77b5f03df085498d"
+      }
+    }
+  }
+]

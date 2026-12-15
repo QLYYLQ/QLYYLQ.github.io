@@ -1,0 +1,129 @@
+[
+  {
+    "id": "ab01",
+    "short": "电压余量",
+    "metric": "额定电压",
+    "title": "给电容留了多少余量？",
+    "context": "两只电容都接在 9 V 电源上，斜线标出剩下的余量。",
+    "why": "工作电压越接近额定值，留给电压波动的余地越小。即使没超标，这一项也会扣分。",
+    "detail": "把工作电压除以额定电压，比值不超过 25% 得满分，达到 100% 得零分。本例只评电压余量，不比较体积和成本。",
+    "low": {
+      "inputs": {
+        "items": [
+          {
+            "name": "C1",
+            "kind": "V",
+            "stress": 9,
+            "rating": 10
+          }
+        ]
+      },
+      "value": "10 V",
+      "caption": "9 V 已占额定值的 90%，再升 1 V 就到上限。",
+      "alt": "标着 10 V 的电容。9 V 上方仅有 1 V 宽的斜线区。",
+      "credit": 0.053729,
+      "image": "assets/img/taste/ab01-low.svg"
+    },
+    "high": {
+      "inputs": {
+        "items": [
+          {
+            "name": "C1",
+            "kind": "V",
+            "stress": 9,
+            "rating": 25
+          }
+        ]
+      },
+      "value": "25 V",
+      "caption": "9 V 只占额定值的 36%，还留有 16 V 余量。",
+      "alt": "标着 25 V 的电容。斜线区从 9 V 一直延伸到 25 V。",
+      "credit": 0.778038,
+      "image": "assets/img/taste/ab01-high.svg"
+    },
+    "code": "AB01",
+    "source": "tools/taste/analog_rf_horizontal.py · evaluate_ab01",
+    "checker_version": "analog_rf_horizontal 2026-12-10.1",
+    "checker_sha256": {
+      "tools/taste/analog_rf_horizontal.py": "9a9b3192888723f96650239be13a555f889e5d2af8e3d1747a8ae944431c8469",
+      "tools/taste/ramps.py": "f333a981f70e0bdae0d579bc6c74a63eae4c4f00cf03e37dbb3294d30bed7cb0",
+      "tools/taste/taste_rows.py": "b700dde0dfd2fe943a8aaeee6ca2be1a3faf8b81a488e0837ae21068cb901930"
+    }
+  },
+  {
+    "id": "ab02",
+    "short": "电源纹波",
+    "metric": "峰谷差",
+    "title": "同样是 5 V，哪路电源更稳？",
+    "context": "两路电源的平均电压都是 5 V，两张图用相同的刻度。",
+    "why": "输出电压的起伏叫纹波。波峰和波谷的差值占平均电压的比例越大，扣分越多。",
+    "detail": "图中用正弦波示意起伏，两组峰谷差分别占 5 V 的 4% 和 0.2%。本例只评纹波，峰谷差为 50 mV（1%）时得一半分。",
+    "low": {
+      "inputs": {
+        "vout_v": 5,
+        "ripple_mv": 200
+      },
+      "value": "200 mV",
+      "caption": "电压在 4.90 V 和 5.10 V 之间来回波动。",
+      "alt": "波峰达到 5.10 V，波谷降到 4.90 V，峰谷差为 200 毫伏。",
+      "credit": 0.133369,
+      "image": "assets/img/taste/ab02-low.svg"
+    },
+    "high": {
+      "inputs": {
+        "vout_v": 5,
+        "ripple_mv": 10
+      },
+      "value": "10 mV",
+      "caption": "电压在 5 V 上下各浮动 5 毫伏，峰谷只差 10 毫伏。",
+      "alt": "上下波动都不超过 5 毫伏，峰谷差为 10 毫伏。",
+      "credit": 0.897775,
+      "image": "assets/img/taste/ab02-high.svg"
+    },
+    "code": "AB02",
+    "source": "tools/taste/analog_rf_horizontal.py · evaluate_ab02",
+    "checker_version": "analog_rf_horizontal 2026-12-10.1",
+    "checker_sha256": {
+      "tools/taste/analog_rf_horizontal.py": "9a9b3192888723f96650239be13a555f889e5d2af8e3d1747a8ae944431c8469",
+      "tools/taste/ramps.py": "f333a981f70e0bdae0d579bc6c74a63eae4c4f00cf03e37dbb3294d30bed7cb0",
+      "tools/taste/taste_rows.py": "b700dde0dfd2fe943a8aaeee6ca2be1a3faf8b81a488e0837ae21068cb901930"
+    }
+  },
+  {
+    "id": "ab03",
+    "short": "信号反射",
+    "metric": "反射振幅比",
+    "title": "信号到了接口，会反射回来多少？",
+    "context": "上面的波向右传到接口，下面的波沿线缆返回。",
+    "why": "线缆和接口的阻抗不匹配时，部分信号会反射回来。反射波越矮，匹配得分越高。",
+    "detail": "图中百分比是反射波与入射波的电压振幅比 r。用 (1 + r) / (1 − r) 算出驻波比，两例分别是 3 和约 1.105。本例只评阻抗匹配，驻波比为 1 得满分，达到 2.5 得零分。",
+    "low": {
+      "inputs": {
+        "vswr": 3.0
+      },
+      "value": "50%",
+      "caption": "反射波有原来一半高，匹配这一项得零分。",
+      "alt": "信号向右传到电路板，向左返回的波形有原来一半高。",
+      "credit": 0.0,
+      "image": "assets/img/taste/ab03-low.svg"
+    },
+    "high": {
+      "inputs": {
+        "vswr": 1.105263157894737
+      },
+      "value": "5%",
+      "caption": "反射波很弱，振幅只有原来的二十分之一。",
+      "alt": "同样的信号传到电路板，返回波的振幅只有原来的 5%。",
+      "credit": 0.811944,
+      "image": "assets/img/taste/ab03-high.svg"
+    },
+    "code": "AB03",
+    "source": "tools/taste/analog_rf_horizontal.py · evaluate_ab03",
+    "checker_version": "analog_rf_horizontal 2026-12-10.1",
+    "checker_sha256": {
+      "tools/taste/analog_rf_horizontal.py": "9a9b3192888723f96650239be13a555f889e5d2af8e3d1747a8ae944431c8469",
+      "tools/taste/ramps.py": "f333a981f70e0bdae0d579bc6c74a63eae4c4f00cf03e37dbb3294d30bed7cb0",
+      "tools/taste/taste_rows.py": "b700dde0dfd2fe943a8aaeee6ca2be1a3faf8b81a488e0837ae21068cb901930"
+    }
+  }
+]

@@ -1,0 +1,43 @@
+[
+  {
+    "id": "clock",
+    "code": "S2",
+    "title": "同一款计步表，换个程序能省多少电？",
+    "short": "计步表耗电",
+    "context": "根据仿真结果估算一分钟的平均电流，未测实表续航。",
+    "why": "待机电流都是 5.5 微安。计步和测温时，Neon 让处理器工作得更久，平均电流是参考解的 3.27 倍。",
+    "detail": "C4 要求待机和测温合格，处理器每分钟工作不超过 1.80 秒（3%）。没过 C4，S2 就得零分。通过后，平均电流越小，S2 得分越高，不超过 5.5 微安得满分，达到 45 微安就得零分。",
+    "metric": "平均电流",
+    "source": "Sensor Watch · checks/check.py · _special_rows · S2",
+    "href": "case-watch.html#taste",
+    "case_sha256": "18a1009c8cdc93faeda7da1167de4b2677ca1b9c55104bb12c7ff7c27b08e675",
+    "low": {
+      "model": "Neon",
+      "value": "63.48 µA",
+      "caption": "每分钟工作 2.32 秒，没过 C4。电流也超过了 45 微安。",
+      "alt": "计步表示意图。使用 Neon 程序时，估算平均电流为 63.48 微安，指针在 45 微安刻度右侧。",
+      "credit": 0.0,
+      "image": "assets/img/taste/clock-low.svg",
+      "inputs": {
+        "avg_battery_ua": 63.477,
+        "duty_pct": 3.8649,
+        "C4": false,
+        "report_sha256": "df4130a88b4e15aea83c6297b96ccb0a67e9d1f87fcb1cf2ec8f83835d968ef0"
+      }
+    },
+    "high": {
+      "model": "参考解",
+      "value": "19.43 µA",
+      "caption": "每分钟工作 0.56 秒，过了 C4。电流仍高于满分要求。",
+      "alt": "计步表示意图。使用参考解程序时，估算平均电流为 19.43 微安，指针在 45 微安刻度左侧。",
+      "credit": 0.396838,
+      "image": "assets/img/taste/clock-high.svg",
+      "inputs": {
+        "avg_battery_ua": 19.428,
+        "duty_pct": 0.928,
+        "C4": true,
+        "report_sha256": "22bd0f942db1b3e2be698059175aa5f4daee0de2763b4c48329659a948bbb217"
+      }
+    }
+  }
+]

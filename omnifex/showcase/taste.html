@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Taste 3.5 · Omnifex</title>
-<meta name="description" content="Taste 3.5 的分数怎么来：30 项卫生乘子、11 项横向池、六类阈值台账、五组分离与 RSI。">
+<meta name="description" content="看同一道题里的两种设计，比较哪里失分。可查 Taste 3.5 的 74 种通用规则和本题专项的实际得分。">
 <meta name="theme-color" content="#f2f0e9">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -76,6 +76,10 @@ window.setTimeout(function () {
 }, 2500);
 </script>
 <script defer src="assets/site.js"></script>
+<link rel="stylesheet" href="assets/taste-demo.css">
+<script defer src="assets/taste-demo.js"></script>
+<link rel="stylesheet" href="assets/taste-hole.css">
+<script defer src="assets/taste-hole.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳到正文</a>
@@ -88,10 +92,11 @@ window.setTimeout(function () {
       <span class="brand-sub">工程档案</span>
     </a>
     <nav class="nav-links" aria-label="页面导航">
-      <a href="#overview" data-nav-link>概览</a>
+      <a href="#overview" data-nav-link>看对照</a>
+      <a href="#directory" data-nav-link>74 种规则</a>
       <a href="#formula" data-nav-link>公式</a>
       <a href="#hygiene" data-nav-link>卫生</a>
-      <a href="#pool" data-nav-link>横向池</a>
+      <a href="#pool" data-nav-link>新增项</a>
       <a href="#ledger" data-nav-link>台账</a>
       <a href="#separation" data-nav-link>分离</a>
     </nav>
@@ -101,40 +106,531 @@ window.setTimeout(function () {
 
 <main id="main">
 
-  <!-- ============================================================ HERO -->
-  <section class="band hero" id="overview" data-section>
-    <div class="wrap hero-grid">
-      <div class="hero-main">
-        <div class="hero-kicker">
-          <span class="kicker">阈值可追溯 / TRACEABLE THRESHOLDS</span>
-          <span class="hero-kicker-rule" aria-hidden="true"></span>
-          <span class="label">OX-T35</span>
+  <section class="band td-top" id="overview" data-section>
+    <div class="wrap">
+      <div class="td-hero">
+        <div>
+          <span class="kicker">TASTE 3.5　/　设计对照</span>
+          <h1>分差从哪儿来？</h1>
         </div>
-        <h1>每个阈值都有出处</h1>
-        <p class="hero-lead">Taste 3.5 把卫生、基础工程和本题专项拆开算，再乘一个只往下调的卫生因子。分数之外还有一条不封顶的物理量迭代空间，记在 RSI 里。卫生检查 30 项，横向池 11 项，阈值来源分六类。</p>
-        <div class="hero-meta">
-          <span>参考解样本 <b>130</b> 份</span>
-          <span>必过检查 <b>1,568</b> 项</span>
-          <span>卫生项 <b>30</b></span>
-          <span>横向池 <b>11</b></span>
-          <span>更新 <b>2026.12.11</b></span>
-        </div>
+        <div><a href="#directory">查 74 种通用规则 ↓</a>　<a href="#formula">总分怎么算 ↓</a></div>
       </div>
+      <!-- demo:start -->
+<div id="demo" class="td-demo">
+      <p class="td-note">每组只比一项，满分 100。前五类用教学样件跑评分程序，最后一类用题目的判分记录。</p><div class="td-nav" aria-label="选择示例类别" role="group"><button type="button" data-group="0">机械零件</button><button type="button" data-group="1">电路板</button><button type="button" data-group="2">外壳装配</button><button type="button" data-group="3">固件</button><button type="button" data-group="4">电源与信号</button><button type="button" data-group="5">本题专项</button></div>
+      <div class="td-toolbar"><div class="td-topics"><a href="#pair-cb19" data-topic="0">螺孔边距</a><a href="#pair-cb20" data-topic="0">镂空减重</a><a href="#pair-cb21" data-topic="0">内侧圆角</a><a href="#pair-pb01" data-topic="1">走线长度</a><a href="#pair-pb07" data-topic="1">过孔位置</a><a href="#pair-pb30" data-topic="1">芯片散热</a><a href="#pair-pb31" data-topic="1">信号线间距</a><a href="#pair-pb32" data-topic="1">返修空间</a><a href="#pair-jb02" data-topic="2">按键标字</a><a href="#pair-jb03" data-topic="2">插座间隙</a><a href="#pair-jb04" data-topic="2">入口斜面</a><a href="#pair-fb07" data-topic="3">保存失败</a><a href="#pair-fb13" data-topic="3">数字的含义</a><a href="#pair-fb14" data-topic="3">临时内存</a><a href="#pair-ab01" data-topic="4">电压余量</a><a href="#pair-ab02" data-topic="4">电源纹波</a><a href="#pair-ab03" data-topic="4">信号反射</a><a href="#pair-window" data-topic="5">温湿度计</a><a href="#pair-ports" data-topic="5">插座余量</a><a href="#pair-clock" data-topic="5">计步表耗电</a><a href="#pair-light" data-topic="5">赛车遮光</a></div>
+        <div class="td-paging"><button type="button" data-step="-1" aria-label="上一组">←</button><output aria-live="polite"></output><button type="button" data-step="1" aria-label="下一组">→</button></div>
+      </div>
+      <article class="td-slide" id="pair-cb19" aria-labelledby="q-cb19">
+   <div class="td-info"><span>CB19　基础工程 · 教学样件</span></div>
+   <h3 id="q-cb19">螺丝孔旁还剩多少材料？</h3>
+   <p class="td-context">只把直径 6 毫米的圆孔往里挪 14 毫米。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分</span><strong>30<small> / 100</small></strong></div>
+  <a href="assets/img/taste/cb19-low.webp" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/cb19-low.webp" alt="圆孔紧挨左边，孔心离板边 4 毫米。"></a>
+  <figcaption><div>孔心到板边 <b>4 mm</b></div>扣掉 3 毫米的半径，孔壁到板边只剩 1 毫米。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分</span><strong>100<small> / 100</small></strong></div>
+  <a href="assets/img/taste/cb19-high.webp" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/cb19-high.webp" alt="同一块板的圆孔移到内侧，孔心离板边 18 毫米。"></a>
+  <figcaption><div>孔心到板边 <b>18 mm</b></div>孔壁到板边有 15 毫米，螺丝孔大小没变。</figcaption>
+</figure></div>
+   <p class="td-why">螺丝朝板边挤压孔壁时，挡在它前面的材料越薄，就越容易撕开。</p><details class="td-hole"><summary>自己挪一下螺孔</summary><script id="hole-data" type="application/json">{"series":[{"distance":4.0,"credit":0.3},{"distance":4.5,"credit":0.3},{"distance":5.0,"credit":0.3},{"distance":5.5,"credit":0.3},{"distance":6.0,"credit":0.3},{"distance":6.5,"credit":0.3},{"distance":7.0,"credit":0.324},{"distance":7.5,"credit":0.3609},{"distance":8.0,"credit":0.3988},{"distance":8.5,"credit":0.4377},{"distance":9.0,"credit":0.4772},{"distance":9.5,"credit":0.5171},{"distance":10.0,"credit":0.5574},{"distance":10.5,"credit":0.5976},{"distance":11.0,"credit":0.6375},{"distance":11.5,"credit":0.677},{"distance":12.0,"credit":0.7158},{"distance":12.5,"credit":0.7535},{"distance":13.0,"credit":0.79},{"distance":13.5,"credit":0.8249},{"distance":14.0,"credit":0.8579},{"distance":14.5,"credit":0.889},{"distance":15.0,"credit":0.9175},{"distance":15.5,"credit":0.9433},{"distance":16.0,"credit":0.966},{"distance":16.5,"credit":0.9847},{"distance":17.0,"credit":0.998},{"distance":17.5,"credit":1.0},{"distance":18.0,"credit":1.0}],"dimensions":[62,38,7],"holeDiameter":6,"holeY":19,"cornerRadius":7,"slot":{"x":46,"y":19,"width":14,"height":21}}</script><div id="hole-lab"></div></details><details><summary>评分说明与数据</summary><p>程序在板厚的一半处向外量 12 个方向，取孔心到边缘的最短距离。这个距离除以孔径，所得的比值从 0.67 增到 3，边距得分从 0 升到 70。余下 30 分看工具能否伸进去，两种设计都拿满了。</p>
+        <p class="td-source">tools/taste/cad_horizontal.py · evaluate_cad_horizontal_rows　<a href="assets/taste-cad.json">单项数据 ↗</a>　<a href="render/taste/cad.py">生成脚本 ↗</a></p></details>
+   </article>
+<article class="td-slide" id="pair-cb20" aria-labelledby="q-cb20">
+   <div class="td-info"><span>CB20　基础工程 · 教学样件</span></div>
+   <h3 id="q-cb20">四个安装孔不动，能少用多少料？</h3>
+   <p class="td-context">两块底板的外形尺寸都是 76 × 38 × 14 毫米。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分</span><strong>21.39<small> / 100</small></strong></div>
+  <a href="assets/img/taste/cb20-low.webp" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/cb20-low.webp" alt="整块金属底板，四个安装孔分布在角上。"></a>
+  <figcaption><div>材料体积 <b>38.4 cm³</b></div>四角钻了孔，中间还是实心的。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分</span><strong>58.37<small> / 100</small></strong></div>
+  <a href="assets/img/taste/cb20-high.webp" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/cb20-high.webp" alt="同尺寸底板，四角的安装孔由外框和两根交叉的筋连起来。"></a>
+  <figcaption><div>材料体积 <b>17.7 cm³</b></div>中间留出四个三角形空隙，两端各开一道槽。</figcaption>
+</figure></div>
+   <p class="td-why">挖去中间的材料，留下两根交叉的筋。如果用同一种金属，镂空这块能减重 54%。</p><details><summary>评分说明与数据</summary><p>把底板装进刚好容下它的盒子，材料占盒内体积的比例从 95% 降到 44%，这项占 55 分。另 45 分看底板和同体积正方体的表面积之比，做得太薄也会扣分。这里只比较形状，没做承重测试。</p>
+        <p class="td-source">tools/taste/cad_horizontal.py · evaluate_cad_horizontal_rows　<a href="assets/taste-cad.json">单项数据 ↗</a>　<a href="render/taste/cad.py">生成脚本 ↗</a></p></details>
+   </article>
+<article class="td-slide" id="pair-cb21" aria-labelledby="q-cb21">
+   <div class="td-info"><span>CB21　基础工程 · 教学样件</span></div>
+   <h3 id="q-cb21">支架拐弯处为什么要做圆角？</h3>
+   <p class="td-context">看支架的内侧，竖板和底板在这里相接。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分</span><strong>0<small> / 100</small></strong></div>
+  <a href="assets/img/taste/cb21-low.webp" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/cb21-low.webp" alt="直角支架内侧两面交成一条棱。"></a>
+  <figcaption><div>内角半径 <b>0 mm</b></div>两块板垂直相接，留下一整条尖角。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分</span><strong>75.87<small> / 100</small></strong></div>
+  <a href="assets/img/taste/cb21-high.webp" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/cb21-high.webp" alt="支架两面之间有一段半径 8 毫米的圆滑过渡。"></a>
+  <figcaption><div>内角半径 <b>8 mm</b></div>沿着 60 毫米长的内角，整条都修圆了。</figcaption>
+</figure></div>
+   <p class="td-why">支架受弯时，力会集中在尖角附近。把内角做成圆弧，能让这里受力更均匀。</p><details><summary>评分说明与数据</summary><p>两只支架都没有螺丝孔，程序只看内角。它按修圆的长度占比打分，整条都修圆时得 75.87 分。实际能承受多大的力还要另算。</p>
+        <p class="td-source">tools/taste/cad_horizontal.py · evaluate_cad_horizontal_rows　<a href="assets/taste-cad.json">单项数据 ↗</a>　<a href="render/taste/cad.py">生成脚本 ↗</a></p></details>
+   </article>
+<article class="td-slide" id="pair-pb01" aria-labelledby="q-pb01">
+   <div class="td-info"><span>PB01　基础工程 · 教学样件</span></div>
+   <h3 id="q-pb01">同样连通，铜线绕了多远？</h3>
+   <p class="td-context">板上两个金色圆点是焊盘，中心相距 18 毫米。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分</span><strong>30.35<small> / 100</small></strong></div>
+  <a href="assets/img/taste/pb01-low.svg" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/pb01-low.svg" alt="两块金色圆焊盘之间的铜线向上绕行，虚线标出直线距离。"></a>
+  <figcaption><div>铜线长度 <b>29.66 mm</b></div>铜线从上面绕过去，多走了近 12 毫米。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分</span><strong>100<small> / 100</small></strong></div>
+  <a href="assets/img/taste/pb01-high.svg" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/pb01-high.svg" alt="两块金色圆焊盘之间有一条水平直线。"></a>
+  <figcaption><div>铜线长度 <b>18.00 mm</b></div>铜线直接连起两个焊盘，全长 18 毫米。</figcaption>
+</figure></div>
+   <p class="td-why">这条线只需连两个点。程序把实际线长和直线距离相比，绕得越远，分数越低。</p><details><summary>评分说明与数据</summary><p>两块 KiCad 板上各有一条新连线，线宽都为 0.5 毫米。这个例子没有障碍，也不需要特意拉长走线。线长达到直线距离的 1.35 倍，PB01 就只给一半分。</p>
+        <p class="td-source">tools/taste/pcb_basic.py · credits · PB01　<a href="assets/taste-basics.json">单项数据 ↗</a>　<a href="render/taste/basics.py">生成脚本 ↗</a></p></details>
+   </article>
+<article class="td-slide" id="pair-pb07" aria-labelledby="q-pb07">
+   <div class="td-info"><span>PB07　卫生检查 · 教学样件</span><a href="#pair-pb30">对比芯片散热 →</a></div>
+   <h3 id="q-pb07">焊元件的地方，能钻孔吗？</h3>
+   <p class="td-context">板子正反面的铜线靠过孔接通。下方是沿横向虚线切开的剖面。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分</span><strong>0<small> / 100</small></strong></div>
+  <a href="assets/img/taste/pb07-low.svg" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/pb07-low.svg" alt="俯视图中圆孔落在金色矩形内，下方剖面显示孔穿过焊盘。"></a>
+  <figcaption><div>钻孔位置 <b>焊盘内</b></div>孔钻在金色焊盘正中，穿过了要上锡的位置。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分</span><strong>100<small> / 100</small></strong></div>
+  <a href="assets/img/taste/pb07-high.svg" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/pb07-high.svg" alt="俯视图中圆孔位于矩形金色焊盘右侧，下方剖面显示焊盘完整。"></a>
+  <figcaption><div>钻孔位置 <b>焊盘外</b></div>孔挪到右边，用短铜线接回焊盘。</figcaption>
+</figure></div>
+   <p class="td-why">焊锡熔化后可能顺着孔流走，所以在普通焊盘上开裸孔会扣分。PB30 里专门散热的大焊盘可以例外。</p><details><summary>评分说明与数据</summary><p>两块 KiCad 板各新增一个直径 0.4 毫米的过孔。这项影响卫生系数。程序只看钻孔有没有碰到焊盘，原板已有的同类做法、符合要求的填孔保护和特定散热焊盘都能豁免。图中加厚了铜层以便看清剖面。</p>
+        <p class="td-source">tools/taste/pcb_basic.py · credits · PB07　<a href="assets/taste-basics.json">单项数据 ↗</a>　<a href="render/taste/basics.py">生成脚本 ↗</a></p></details>
+   </article>
+<article class="td-slide" id="pair-pb30" aria-labelledby="q-pb30">
+   <div class="td-info"><span>PB30　基础工程 · 教学样件</span><a href="#pair-pb07">对比过孔位置 →</a></div>
+   <h3 id="q-pb30">芯片底下为什么要打孔？</h3>
+   <p class="td-context">移开芯片，能看到底下那块 4 毫米见方的金色焊盘。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分</span><strong>2.34<small> / 100</small></strong></div>
+  <a href="assets/img/taste/pb30-low.svg" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/pb30-low.svg" alt="芯片位置的金色方形焊盘上没有散热孔。"></a>
+  <figcaption><div>散热孔数 <b>0 个</b></div>中间整块焊盘没有孔，热量难以传到背面。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分</span><strong>78.47<small> / 100</small></strong></div>
+  <a href="assets/img/taste/pb30-high.svg" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/pb30-high.svg" alt="同一块方形焊盘上，16 个镀铜孔均匀排成四行。"></a>
+  <figcaption><div>散热孔数 <b>16 个</b></div>16 个孔排成四行，均匀铺开。</figcaption>
+</figure></div>
+   <p class="td-why">孔壁上的铜能把热量传到板子背面。孔打得密，分布又均匀，焊盘各处的热就更容易散出去。</p><details><summary>评分说明与数据</summary><p>两块四层板的铺铜面积相同。高分样本的孔径为 0.30 毫米，孔距 1 毫米。焊盘四个区域各有 4 个孔，分布得满分（20/20）。另外两项看孔的密度（31.40/45）和估算热阻（27.07/35）。这里没有实测温度。</p>
+        <p class="td-source">tools/taste/pcb_horizontal.py · evaluate_pb30_data　<a href="assets/taste-pcb.json">单项数据 ↗</a>　<a href="render/taste/pcb.py">生成脚本 ↗</a></p></details>
+   </article>
+<article class="td-slide" id="pair-pb31" aria-labelledby="q-pb31">
+   <div class="td-info"><span>PB31　基础工程 · 教学样件</span></div>
+   <h3 id="q-pb31">两条信号线挨得有多近？</h3>
+   <p class="td-context">两条铜线各传一个信号，线宽都是 0.20 毫米。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分</span><strong>3.7<small> / 100</small></strong></div>
+  <a href="assets/img/taste/pb31-low.svg" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/pb31-low.svg" alt="两条水平铜线几乎贴在一起，线与线相隔 0.20 毫米。"></a>
+  <figcaption><div>两线净距 <b>0.20 mm</b></div>两线之间只隔了一个线宽。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分</span><strong>100<small> / 100</small></strong></div>
+  <a href="assets/img/taste/pb31-high.svg" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/pb31-high.svg" alt="两条水平铜线之间有 1 毫米的空隙，等于五个线宽。"></a>
+  <figcaption><div>两线净距 <b>1.00 mm</b></div>中间的空隙能并排放下五条同样宽的线。</figcaption>
+</figure></div>
+   <p class="td-why">两条线靠得越近，一条线上的电压变化就越容易干扰另一条。斜线标出两条铜线之间的空隙。</p><details><summary>评分说明与数据</summary><p>两条线在双层板的同一面。程序沿线取样，间距不超过半个线宽时记零，达到五个线宽时得满分。这里评的是串扰风险，没有计算实际干扰电压。</p>
+        <p class="td-source">tools/taste/pcb_horizontal.py · evaluate_pb31_data　<a href="assets/taste-pcb.json">单项数据 ↗</a>　<a href="render/taste/pcb.py">生成脚本 ↗</a></p></details>
+   </article>
+<article class="td-slide" id="pair-pb32" aria-labelledby="q-pb32">
+   <div class="td-info"><span>PB32　基础工程 · 教学样件</span></div>
+   <h3 id="q-pb32">换零件时，烙铁伸得进去吗？</h3>
+   <p class="td-context">两块黑色零件都焊在板上。金色的小片叫焊盘。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分</span><strong>1.04<small> / 100</small></strong></div>
+  <a href="assets/img/taste/pb32-low.svg" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/pb32-low.svg" alt="两个三脚零件相向摆放，最近的焊盘只隔 0.20 毫米。"></a>
+  <figcaption><div>焊盘间隙 <b>0.20 mm</b></div>两块焊盘几乎挨在一起，很难只加热一边。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分</span><strong>100<small> / 100</small></strong></div>
+  <a href="assets/img/taste/pb32-high.svg" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/pb32-high.svg" alt="相同的两个零件拉开了，最近的焊盘相隔 1.20 毫米。"></a>
+  <figcaption><div>焊盘间隙 <b>1.20 mm</b></div>间隙扩大到原来的六倍，烙铁尖有了活动空间。</figcaption>
+</figure></div>
+   <p class="td-why">拆左边的零件时，要用烙铁熔化焊锡。焊盘挨得太近，烙铁尖就容易碰到右边的焊点。</p><details><summary>评分说明与数据</summary><p>程序量相邻零件的焊盘边缘，取最窄的间隙。不超过 0.15 毫米时记零，达到 1.20 毫米得满分。图里的零件各有三只脚，不涉及两脚元件的受热均匀性。</p>
+        <p class="td-source">tools/taste/pcb_horizontal.py · evaluate_pb32_data　<a href="assets/taste-pcb.json">单项数据 ↗</a>　<a href="render/taste/pcb.py">生成脚本 ↗</a></p></details>
+   </article>
+<article class="td-slide" id="pair-jb02" aria-labelledby="q-jb02">
+   <div class="td-info"><span>JB02　卫生检查 · 教学样件</span></div>
+   <h3 id="q-jb02">复位键挪了，板上的字呢？</h3>
+   <p class="td-context">把复位键向右移 12 毫米。虚线框是原位。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分</span><strong>0<small> / 100</small></strong></div>
+  <a href="assets/img/taste/jb02-low.svg" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/jb02-low.svg" alt="右侧有一个按键，RESET 却印在左侧空位下方。"></a>
+  <figcaption><div>字到按键 <b>5.56 mm</b></div>按键在右边，RESET 还印在左边的空位下方。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分</span><strong>100<small> / 100</small></strong></div>
+  <a href="assets/img/taste/jb02-high.svg" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/jb02-high.svg" alt="电路板上的 RESET 标在右侧按键正下方。"></a>
+  <figcaption><div>字到按键 <b>1.80 mm</b></div>RESET 跟着挪到右边，正好在按键下方。</figcaption>
+</figure></div>
+   <p class="td-why">人会照着 RESET 找复位键。程序既查新位置有没有标记，也查旧位置有没有留下误导人的字。</p><details><summary>评分说明与数据</summary><p>程序从 KiCad 读取文字框和按键轮廓，从框的四角和中心分别量到按键，取最短距离。标记要和按键在板的同一面，相距不超过 3 毫米。这项影响卫生系数。</p>
+        <p class="td-source">tools/taste/extra/jb_rules.py · jb02　<a href="assets/taste-basics.json">单项数据 ↗</a>　<a href="render/taste/basics.py">生成脚本 ↗</a></p></details>
+   </article>
+<article class="td-slide" id="pair-jb03" aria-labelledby="q-jb03">
+   <div class="td-info"><span>JB03　基础工程 · 教学样件</span></div>
+   <h3 id="q-jb03">插座会蹭到外壳吗？</h3>
+   <p class="td-context">开口比插座宽 1 毫米，只挪动插座。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分</span><strong>20<small> / 100</small></strong></div>
+  <a href="assets/img/taste/jb03-low.svg" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/jb03-low.svg" alt="插座的金属外圈几乎贴住开口左侧，右边却留了一条宽缝。"></a>
+  <figcaption><div>最窄间隙 <b>0.05 mm</b></div>插座偏左。装配时再偏一点，就可能蹭到外壳。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分</span><strong>100<small> / 100</small></strong></div>
+  <a href="assets/img/taste/jb03-high.svg" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/jb03-high.svg" alt="插座金属外圈与面板开口之间一周的缝一样宽。"></a>
+  <figcaption><div>最窄间隙 <b>0.50 mm</b></div>插座居中，左右各有半毫米空隙。</figcaption>
+</figure></div>
+   <p class="td-why">右边空得再多，也补不了左边缺的空间。程序按最窄的那道缝打分。</p><details><summary>评分说明与数据</summary><p>居中时左边留 0.50 毫米，向左挪 0.45 毫米就只剩 0.05 毫米。对这个固定插座，开口间隙在 0.25 至 1 毫米之间得满分。留得太宽也会扣分。</p>
+        <p class="td-source">tools/taste/extra/jb_rules.py · jb03　<a href="assets/taste-basics.json">单项数据 ↗</a>　<a href="render/taste/basics.py">生成脚本 ↗</a></p></details>
+   </article>
+<article class="td-slide" id="pair-jb04" aria-labelledby="q-jb04">
+   <div class="td-info"><span>JB04　基础工程 · 教学样件</span></div>
+   <h3 id="q-jb04">插头偏一点，孔口能帮它对准吗？</h3>
+   <p class="td-context">耳机插头稍微偏上。沿虚线看，插头上沿会碰到哪里？</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分</span><strong>0<small> / 100</small></strong></div>
+  <a href="assets/img/taste/jb04-low.svg" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/jb04-low.svg" alt="面板剖面。插头前方的孔口是直角，橙色标出两处棱边。"></a>
+  <figcaption><div>单边外扩量 <b>0.00 mm</b></div>孔口是直角，插头容易顶在平面上。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分</span><strong>100<small> / 100</small></strong></div>
+  <a href="assets/img/taste/jb04-high.svg" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/jb04-high.svg" alt="面板剖面。插头前方的孔口向外张开，绿色斜线标出入口的斜面。"></a>
+  <figcaption><div>单边外扩量 <b>0.70 mm</b></div>孔口向外张开，插头可以顺着斜面滑进去。</figcaption>
+</figure></div>
+   <p class="td-why">两种方案都把圆孔从 2.8 毫米扩到 3.8 毫米。扩孔时保留原来的斜面，插头就更容易对准。</p><details><summary>评分说明与数据</summary><p>原孔入口每侧外扩 0.70 毫米。程序沿 72 个方向测量，最外一层距表面还有 0.02 毫米，所以这道 45° 斜面读作 0.68 毫米。这里只评孔形，插头用来说明斜面的作用。这条规则在本批参考解中没有计分，这里用教学样件演示。</p>
+        <p class="td-source">tools/taste/extra/jb_rules.py · jb04　<a href="assets/taste-basics.json">单项数据 ↗</a>　<a href="render/taste/basics.py">生成脚本 ↗</a></p></details>
+   </article>
+<article class="td-slide" id="pair-fb07" aria-labelledby="q-fb07">
+   <div class="td-info"><span>FB07　卫生检查 · 教学样件</span></div>
+   <h3 id="q-fb07">照片没存上，屏幕会怎么提示？</h3>
+   <p class="td-context">两段程序都收到写入失败的回复。红叉表示存储卡报错。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分</span><strong>75<small> / 100</small></strong></div>
+  <a href="assets/img/taste/fb07-low.svg" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/fb07-low.svg" alt="存储卡上标着红叉，相机显示「已保存」。"></a>
+  <figcaption><div>漏查保存结果 <b>1 次</b></div>程序不看写入结果，总显示「已保存」。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分</span><strong>100<small> / 100</small></strong></div>
+  <a href="assets/img/taste/fb07-high.svg" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/fb07-high.svg" alt="存储卡上标着红叉，相机显示「保存失败」。"></a>
+  <figcaption><div>漏查保存结果 <b>0 次</b></div>程序查出写入错误，提示「保存失败」。</figcaption>
+</figure></div>
+   <p class="td-why">程序得先看写入结果，才能报成功。相机误报「已保存」，就可能让人错过补拍的机会。</p><details><summary>评分说明与数据</summary><p>屏幕提示来自两段程序的实际输出。FB07 只查程序有没有忽略返回值，不评提示文字。这里漏查一次，单项得分乘 0.75。若其余卫生项都满分，加权后的 Taste 分数乘约 0.916。</p>
+        <p class="td-source">tools/taste/fw_static.py · evaluate_texts　<a href="assets/taste-fw.json">单项数据 ↗</a>　<a href="render/taste/fw.py">生成脚本 ↗</a></p></details>
+   </article>
+<article class="td-slide" id="pair-fb13" aria-labelledby="q-fb13">
+   <div class="td-info"><span>FB13　基础工程 · 教学样件</span></div>
+   <h3 id="q-fb13">自拍想少等几秒，该改哪个 10？</h3>
+   <p class="td-context">两段程序都让相机等 10 秒，再连拍 10 张。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分</span><strong>47.36<small> / 100</small></strong></div>
+  <a href="assets/img/taste/fb13-low.svg" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/fb13-low.svg" alt="相机设为 10 秒后拍 10 张，代码中两个参数都写成了 10。"></a>
+  <figcaption><div>未命名的数字 <b>2 个</b></div>只看这行代码，看不出哪个 10 指秒数。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分</span><strong>100<small> / 100</small></strong></div>
+  <a href="assets/img/taste/fb13-high.svg" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/fb13-high.svg" alt="相机设为 10 秒后拍 10 张，代码中分别写了 DELAY_S 和 SHOTS。"></a>
+  <figcaption><div>未命名的数字 <b>0 个</b></div>DELAY_S 是延迟秒数，SHOTS 是连拍张数。</figcaption>
+</figure></div>
+   <p class="td-why">判分器会数没有名字的数字。把两个 10 分开命名，只调小 DELAY_S，连拍张数就不会变。</p><details><summary>评分说明与数据</summary><p>FB13 按每百条语句中未命名数字的个数打分，0、1、2 等常用数字除外。这里一条语句就写了两个 10。两版都没有指针参数，数字这一项占 53%，代码重复情况占 47%。</p>
+        <p class="td-source">tools/taste/fw_horizontal.py · evaluate_texts　<a href="assets/taste-fw.json">单项数据 ↗</a>　<a href="render/taste/fw.py">生成脚本 ↗</a></p></details>
+   </article>
+<article class="td-slide" id="pair-fb14" aria-labelledby="q-fb14">
+   <div class="td-info"><span>FB14　基础工程 · 教学样件</span></div>
+   <h3 id="q-fb14">显示照片，要先存下整张图吗？</h3>
+   <p class="td-context">相机旁边的每片代表一行黑白像素，占 16 字节。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分</span><strong>11.28<small> / 100</small></strong></div>
+  <a href="assets/img/taste/fb14-low.svg" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/fb14-low.svg" alt="相机显示山景，旁边的彩色薄片代表一次暂存的 64 行像素。"></a>
+  <figcaption><div>估算临时内存 <b>1,064 B</b></div>先存好 64 行，一次传给屏幕。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分</span><strong>95.33<small> / 100</small></strong></div>
+  <a href="assets/img/taste/fb14-high.svg" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/fb14-high.svg" alt="相机显示山景，旁边的彩色薄片代表一次暂存的 1 行像素。"></a>
+  <figcaption><div>估算临时内存 <b>56 B</b></div>每次只存一行，分 64 次送到屏幕。</figcaption>
+</figure></div>
+   <p class="td-why">传完一行，同一块内存就能装下一行。按行传估计能少占 1,008 字节，两版传出的图像逐字节相同。</p><details><summary>评分说明与数据</summary><p>判分器从源码估算临时内存（栈）的用量，除了存图的空间，两版还各有 40 字节开销。本例没有提供编译好的固件，FB14 只按栈用量计分。</p>
+        <p class="td-source">tools/taste/fw_horizontal.py · evaluate_texts　<a href="assets/taste-fw.json">单项数据 ↗</a>　<a href="render/taste/fw.py">生成脚本 ↗</a></p></details>
+   </article>
+<article class="td-slide" id="pair-ab01" aria-labelledby="q-ab01">
+   <div class="td-info"><span>AB01　基础工程 · 教学样件</span></div>
+   <h3 id="q-ab01">给电容留了多少余量？</h3>
+   <p class="td-context">两只电容都接在 9 V 电源上，斜线标出剩下的余量。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分</span><strong>5.37<small> / 100</small></strong></div>
+  <a href="assets/img/taste/ab01-low.svg" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/ab01-low.svg" alt="标着 10 V 的电容。9 V 上方仅有 1 V 宽的斜线区。"></a>
+  <figcaption><div>额定电压 <b>10 V</b></div>9 V 已占额定值的 90%，再升 1 V 就到上限。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分</span><strong>77.8<small> / 100</small></strong></div>
+  <a href="assets/img/taste/ab01-high.svg" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/ab01-high.svg" alt="标着 25 V 的电容。斜线区从 9 V 一直延伸到 25 V。"></a>
+  <figcaption><div>额定电压 <b>25 V</b></div>9 V 只占额定值的 36%，还留有 16 V 余量。</figcaption>
+</figure></div>
+   <p class="td-why">工作电压越接近额定值，留给电压波动的余地越小。即使没超标，这一项也会扣分。</p><details><summary>评分说明与数据</summary><p>把工作电压除以额定电压，比值不超过 25% 得满分，达到 100% 得零分。本例只评电压余量，不比较体积和成本。</p>
+        <p class="td-source">tools/taste/analog_rf_horizontal.py · evaluate_ab01　<a href="assets/taste-analog.json">单项数据 ↗</a>　<a href="render/taste/analog.py">生成脚本 ↗</a></p></details>
+   </article>
+<article class="td-slide" id="pair-ab02" aria-labelledby="q-ab02">
+   <div class="td-info"><span>AB02　基础工程 · 教学样件</span></div>
+   <h3 id="q-ab02">同样是 5 V，哪路电源更稳？</h3>
+   <p class="td-context">两路电源的平均电压都是 5 V，两张图用相同的刻度。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分</span><strong>13.34<small> / 100</small></strong></div>
+  <a href="assets/img/taste/ab02-low.svg" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/ab02-low.svg" alt="波峰达到 5.10 V，波谷降到 4.90 V，峰谷差为 200 毫伏。"></a>
+  <figcaption><div>峰谷差 <b>200 mV</b></div>电压在 4.90 V 和 5.10 V 之间来回波动。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分</span><strong>89.78<small> / 100</small></strong></div>
+  <a href="assets/img/taste/ab02-high.svg" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/ab02-high.svg" alt="上下波动都不超过 5 毫伏，峰谷差为 10 毫伏。"></a>
+  <figcaption><div>峰谷差 <b>10 mV</b></div>电压在 5 V 上下各浮动 5 毫伏，峰谷只差 10 毫伏。</figcaption>
+</figure></div>
+   <p class="td-why">输出电压的起伏叫纹波。波峰和波谷的差值占平均电压的比例越大，扣分越多。</p><details><summary>评分说明与数据</summary><p>图中用正弦波示意起伏，两组峰谷差分别占 5 V 的 4% 和 0.2%。本例只评纹波，峰谷差为 50 mV（1%）时得一半分。</p>
+        <p class="td-source">tools/taste/analog_rf_horizontal.py · evaluate_ab02　<a href="assets/taste-analog.json">单项数据 ↗</a>　<a href="render/taste/analog.py">生成脚本 ↗</a></p></details>
+   </article>
+<article class="td-slide" id="pair-ab03" aria-labelledby="q-ab03">
+   <div class="td-info"><span>AB03　基础工程 · 教学样件</span></div>
+   <h3 id="q-ab03">信号到了接口，会反射回来多少？</h3>
+   <p class="td-context">上面的波向右传到接口，下面的波沿线缆返回。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分</span><strong>0<small> / 100</small></strong></div>
+  <a href="assets/img/taste/ab03-low.svg" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/ab03-low.svg" alt="信号向右传到电路板，向左返回的波形有原来一半高。"></a>
+  <figcaption><div>反射振幅比 <b>50%</b></div>反射波有原来一半高，匹配这一项得零分。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分</span><strong>81.19<small> / 100</small></strong></div>
+  <a href="assets/img/taste/ab03-high.svg" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/ab03-high.svg" alt="同样的信号传到电路板，返回波的振幅只有原来的 5%。"></a>
+  <figcaption><div>反射振幅比 <b>5%</b></div>反射波很弱，振幅只有原来的二十分之一。</figcaption>
+</figure></div>
+   <p class="td-why">线缆和接口的阻抗不匹配时，部分信号会反射回来。反射波越矮，匹配得分越高。</p><details><summary>评分说明与数据</summary><p>图中百分比是反射波与入射波的电压振幅比 r。用 (1 + r) / (1 − r) 算出驻波比，两例分别是 3 和约 1.105。本例只评阻抗匹配，驻波比为 1 得满分，达到 2.5 得零分。</p>
+        <p class="td-source">tools/taste/analog_rf_horizontal.py · evaluate_ab03　<a href="assets/taste-analog.json">单项数据 ↗</a>　<a href="render/taste/analog.py">生成脚本 ↗</a></p></details>
+   </article>
+<article class="td-slide" id="pair-window" aria-labelledby="q-window">
+   <div class="td-info"><span>TS01　本题专项 · 原件与实验副本</span><a href="case-mid.html#trial">查看完整案例 ↗</a></div>
+   <h3 id="q-window">屏幕上的「2」怎么少了一笔？</h3>
+   <p class="td-context">屏幕留在原位，只把副本的窗口向左挪 1.90 毫米。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分 · Sonnet 5.5 原件</span><strong>0<small> / 100</small></strong></div>
+  <a href="assets/img/cases/epaper-sonnet-detail.webp" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/cases/epaper-sonnet-detail.webp" alt="温湿度计窗口特写。边框挡住了左侧 1.475 毫米，「2」的左下角被盖住了。"></a>
+  <figcaption><div>左侧余量 <b>−1.475 mm</b></div>边框挡住了左侧 1.475 毫米，「2」的左下角被盖住了。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分 · 窗口左移的实验副本</span><strong>76.97<small> / 100</small></strong></div>
+  <a href="assets/img/cases/epaper-shifted-detail.webp" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/cases/epaper-shifted-detail.webp" alt="温湿度计窗口特写。左边还剩 0.425 毫米空隙，整个「2」都能看见。"></a>
+  <figcaption><div>左侧余量 <b>+0.425 mm</b></div>左边还剩 0.425 毫米空隙，整个「2」都能看见。</figcaption>
+</figure></div>
+   <p class="td-why">窗口偏右，左边框就会挡住数字。这一项还看窗口四边的空隙离 0.40 毫米差多少。</p><details><summary>评分说明与数据</summary><p>原件没通过窗口检查 M09。副本通过后，四边余量和目标最多还差 0.055 毫米。Taste 总分从 54.95 到 63.28，按未舍入的分数相减，增加 8.34 分。副本只用于查明原因，原卷成绩不变。</p>
+        <p class="td-source">assets/case-mid.json · assets/mid-window.json　<a href="assets/taste-special.json">单项数据 ↗</a>　<a href="render/taste/special.py">生成脚本 ↗</a></p></details>
+   </article>
+<article class="td-slide" id="pair-ports" aria-labelledby="q-ports">
+   <div class="td-info"><span>S5　本题专项 · 题目实测</span><a href="case-enclosure.html#taste">查看完整案例 ↗</a></div>
+   <h3 id="q-ports">USB-C 插头能插进去，就够了吗？</h3>
+   <p class="td-context">两张 BekantX 护罩剖面图比例相同，彩色部分是插座两侧的空隙。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分 · Sonnet 5.5</span><strong>20.42<small> / 100</small></strong></div>
+  <a href="assets/img/taste/ports-low.svg" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/ports-low.svg" alt="Sonnet 5.5 的 U 形护罩剖面。插座外框两侧各留 0.505 毫米，下方标出 1 毫米作对照。"></a>
+  <figcaption><div>单侧间隙 <b>0.505 mm</b></div>U 形槽两边各留了半毫米多一点，离满分还差 0.495 毫米。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分 · Neon</span><strong>100<small> / 100</small></strong></div>
+  <a href="assets/img/taste/ports-high.svg" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/ports-high.svg" alt="Neon 的圆角护罩剖面。插座外框两侧各留 1.755 毫米，下方标出 1 毫米作对照。"></a>
+  <figcaption><div>单侧间隙 <b>1.755 mm</b></div>圆角护罩每边都留够了 1 毫米，多出的部分不再加分。</figcaption>
+</figure></div>
+   <p class="td-why">两只护罩都通过了直插检查。装配时插座稍微偏一点，一边的缝就窄了。S5 要求两边各留够 1 毫米才给满分。</p><details><summary>评分说明与数据</summary><p>护罩按两份交卷的三维模型剖开，灰框是判分用的插座边界，里面的接口仅作示意。程序在插座中心高度，从灰框两侧量到护罩内壁，按较窄的一边计分。间隙须在 0.30 至 2.50 毫米之间，零件干涉检查（C7）或开孔对齐检查（C8）没过，S5 就得零分。</p>
+        <p class="td-source">BekantX · checks/check.py · check_alignment · S5_usb_shroud_fit　<a href="assets/taste-ports.json">单项数据 ↗</a>　<a href="render/taste/ports.py">生成脚本 ↗</a></p></details>
+   </article>
+<article class="td-slide" id="pair-clock" aria-labelledby="q-clock">
+   <div class="td-info"><span>S2　本题专项 · 题目实测</span><a href="case-watch.html#taste">查看完整案例 ↗</a></div>
+   <h3 id="q-clock">同一款计步表，换个程序能省多少电？</h3>
+   <p class="td-context">根据仿真结果估算一分钟的平均电流，未测实表续航。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分 · Neon</span><strong>0<small> / 100</small></strong></div>
+  <a href="assets/img/taste/clock-low.svg" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/clock-low.svg" alt="计步表示意图。使用 Neon 程序时，估算平均电流为 63.48 微安，指针在 45 微安刻度右侧。"></a>
+  <figcaption><div>平均电流 <b>63.48 µA</b></div>每分钟工作 2.32 秒，没过 C4。电流也超过了 45 微安。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分 · 参考解</span><strong>39.68<small> / 100</small></strong></div>
+  <a href="assets/img/taste/clock-high.svg" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/clock-high.svg" alt="计步表示意图。使用参考解程序时，估算平均电流为 19.43 微安，指针在 45 微安刻度左侧。"></a>
+  <figcaption><div>平均电流 <b>19.43 µA</b></div>每分钟工作 0.56 秒，过了 C4。电流仍高于满分要求。</figcaption>
+</figure></div>
+   <p class="td-why">待机电流都是 5.5 微安。计步和测温时，Neon 让处理器工作得更久，平均电流是参考解的 3.27 倍。</p><details><summary>评分说明与数据</summary><p>C4 要求待机和测温合格，处理器每分钟工作不超过 1.80 秒（3%）。没过 C4，S2 就得零分。通过后，平均电流越小，S2 得分越高，不超过 5.5 微安得满分，达到 45 微安就得零分。</p>
+        <p class="td-source">Sensor Watch · checks/check.py · _special_rows · S2　<a href="assets/taste-clock.json">单项数据 ↗</a>　<a href="render/taste/clock.py">生成脚本 ↗</a></p></details>
+   </article>
+<article class="td-slide" id="pair-light" aria-labelledby="q-light">
+   <div class="td-info"><span>S1　本题专项 · 题目实测</span><a href="case-racer.html#light">查看完整案例 ↗</a></div>
+   <h3 id="q-light">看得见赛道，能挡住旁边的光吗？</h3>
+   <p class="td-context">把车底正下方当作 0°，从四周 36 个方向各投一束 65° 斜光。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分 · GPT-6.3 Astra</span><strong>0<small> / 100</small></strong></div>
+  <a href="assets/img/cases/racer-astra-ray.svg" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/cases/racer-astra-ray.svg" alt="赛车底部剖面。斜光穿过开口照到芯片。"></a>
+  <figcaption><div>挡住的光线 <b>0 / 36</b></div>开口太大，36 束斜光全照到了芯片。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分 · Gemini 4 Neon XHigh</span><strong>63.79<small> / 100</small></strong></div>
+  <a href="assets/img/cases/racer-neon-ray.svg" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/cases/racer-neon-ray.svg" alt="赛车底部剖面。斜光被罩壁挡住。"></a>
+  <figcaption><div>挡住的光线 <b>36 / 36</b></div>罩壁截住了全部 36 束斜光。</figcaption>
+</figure></div>
+   <p class="td-why">两台车都能看清 35° 以内的赛道。只要有一束 65° 斜光照到芯片，遮光检查 K07 就不通过，S1 也归零。</p><details><summary>评分说明与数据</summary><p>S1 同时看视野和遮光。Neon 在各个方向都要到 52° 才挡住斜光，离满分目标 40° 还差 12°。图中各画出一个方向的光路。</p>
+        <p class="td-source">assets/case-racer.json · K07 / S1　<a href="assets/taste-special.json">单项数据 ↗</a>　<a href="render/taste/special.py">生成脚本 ↗</a></p></details>
+   </article>
+      </div>
+      <!-- demo:end -->
+    </div>
+  </section>
 
-      <aside class="hero-plate" aria-label="档案信息">
-        <div class="plate-head">
-          <span>档案 / TASTE 3.5</span>
-          <span>OX-T35</span>
-        </div>
-        <dl class="plate-list">
-          <div><dt>样本</dt><dd>130 份参考解 · 5 个领域</dd></div>
-          <div><dt>公式</dt><dd>M × (0.35 B + 0.65 S)</dd></div>
-          <div><dt>卫生</dt><dd>30 项 · 下限 0.40</dd></div>
-          <div><dt>台账</dt><dd>6 类来源</dd></div>
-          <div><dt>版本</dt><dd>2026.12.11</dd></div>
-        </dl>
-        <p class="plate-note">数值取自 assets/content.json。</p>
-      </aside>
+  <section id="directory" class="band td-dir band--sunk" data-section>
+    <div class="wrap">
+      <span class="kicker">TASTE 3.5　/　通用规则</span>
+      <h2>哪些细节会扣分？</h2>
+      <p class="td-lead">227 份参考解里出现了 74 种通用规则。44 种给基础工程打分，30 种检查疏漏，影响卫生系数。每道题只用其中适用的几种。</p>
+      <!-- rules:start -->
+<form class="td-find" role="search" hidden>
+      <input type="search" aria-label="搜索规则" placeholder="搜编号或关键词，如 PB01、焊盘">
+      <select aria-label="筛选规则"><option value="all">全部通用规则</option><option value="basic_eng">基础工程 44 种</option><option value="hygiene">卫生检查 30 种</option><option value="new">3.5 新增 11 种</option></select>
+      <button type="reset">重置</button><output aria-live="polite">74 项</output></form><details class="td-family"><summary>电路板 <span>32 项</span></summary><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>PB01</b> 走线长度<small>基础工程 · 96 题计分　<a href="#pair-pb01">看图 ↗</a></small></div>
+              <p><span>低分</span>两个焊盘离得很近，铜线却绕了个大圈。</p><p><span>高分</span>避开障碍，尽量缩短两个焊盘之间的连线。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>PB02</b> 换层用的孔<small>基础工程 · 97 题计分　</small></div>
+              <p><span>低分</span>每根线都在板子正反面之间来回穿了几次。</p><p><span>高分</span>同一层能走通，就少打几个换层的孔。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>PB03</b> 线段方向和长度<small>基础工程 · 102 题计分　</small></div>
+              <p><span>低分</span>斜线角度杂乱，有些线段比自身的宽度还短。</p><p><span>高分</span>横线和竖线之间，用一段 45° 斜线过渡。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>PB04</b> 多余的铜线<small>卫生检查 · 110 题计分　</small></div>
+              <p><span>低分</span>改完线路，多了几段只接上一头的铜线。</p><p><span>高分</span>元件移位后，删掉旧线路上多余的线头。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>PB05</b> 板上的印字<small>卫生检查 · 87 题计分　</small></div>
+              <p><span>低分</span>挪动元件后，两个编号叠在了一起。</p><p><span>高分</span>把编号分开排，给焊盘留出空位。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>PB06</b> 电路图连线<small>卫生检查 · 42 题计分　</small></div>
+              <p><span>低分</span>电路图上，信号线画到了芯片旁，却没接上输入脚。</p><p><span>高分</span>把线接到输入脚上，检查时不再报漏接。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>PB07</b> 焊盘里的孔<small>卫生检查 · 97 题计分　<a href="#pair-pb07">看图 ↗</a></small></div>
+              <p><span>低分</span>换层的孔钻进了普通焊盘，孔口敞着。</p><p><span>高分</span>把孔移到焊盘外，留出完整的焊接面。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>PB08</b> 孔与焊盘的间距<small>基础工程 · 95 题计分　</small></div>
+              <p><span>低分</span>孔在焊盘外，孔边离焊盘只有 0.10 毫米。</p><p><span>高分</span>把孔再挪远些，孔边离焊盘有 0.60 毫米。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>PB09</b> 分叉夹角<small>卫生检查 · 102 题计分　</small></div>
+              <p><span>低分</span>铜线斜着分叉，交接处夹出一个尖角。</p><p><span>高分</span>支线垂直接入主线，交接处呈丁字形。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>PB10</b> 焊盘与铜皮<small>卫生检查 · 45 题计分　</small></div>
+              <p><span>低分</span>焊盘通向周围铜皮的细铜条少于设计要求。</p><p><span>高分</span>给焊盘周围的细铜条留够地方，按要求连到铜皮。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>PB11</b> 两孔间距<small>卫生检查 · 103 题计分　</small></div>
+              <p><span>低分</span>新孔挨着旧孔，两孔边缘的间距不够。</p><p><span>高分</span>按板子的钻孔规则把两个孔分开。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>PB12</b> 过孔类型<small>卫生检查 · 61 题计分　</small></div>
+              <p><span>低分</span>原来的四层板只用通孔，改完多了只钻到内层的盲孔。</p><p><span>高分</span>线路换层时，沿用原板上贯穿整板的通孔。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>PB13</b> 铜线离板边多远<small>卫生检查 · 104 题计分　</small></div>
+              <p><span>低分</span>大部分铜线离板边很远，却有一小段几乎贴着板边。</p><p><span>高分</span>把最靠外的那段线往板内收，给板边留出余量。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>PB14</b> 电源线宽度<small>基础工程 · 50 题计分　</small></div>
+              <p><span>低分</span>按题目给的电流算，电源线变窄处升温最多。</p><p><span>高分</span>同样的电流下，加宽最窄处能降低预计温升。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>PB15</b> 信号线阻抗<small>基础工程 · 2 题计分　</small></div>
+              <p><span>低分</span>这道射频题要求 50 欧姆，有几条线偏差超过 5 欧姆。</p><p><span>高分</span>六条射频线的阻抗都在 45 到 55 欧姆之间。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>PB16</b> 电容离引脚多远<small>基础工程 · 51 题计分　</small></div>
+              <p><span>低分</span>给芯片滤波的电容放在了板子另一头。</p><p><span>高分</span>把电容放在它所接的芯片引脚旁边。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>PB17</b> 铺铜层上的走线<small>卫生检查 · 44 题计分　</small></div>
+              <p><span>低分</span>一条新信号线横穿了原本铺满铜皮的内层。</p><p><span>高分</span>让信号线走其他层，保留这层的整片铜皮。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>PB18</b> 线宽和孔径<small>基础工程 · 100 题计分　</small></div>
+              <p><span>低分</span>新信号线的线宽和孔径，原板上都没用过。</p><p><span>高分</span>沿用同类线路的线宽和原板已有的过孔尺寸。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>PB19</b> 泪滴形接头<small>基础工程 · 7 题计分　</small></div>
+              <p><span>低分</span>原板的铜线接近焊盘时会逐渐加宽，改线后这段没了。</p><p><span>高分</span>保留原有的泪滴形接头，新接头也照样加宽。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>PB20</b> 零件清单<small>卫生检查 · 4 题计分　</small></div>
+              <p><span>低分</span>旧零件都填了订货号，新加的却空着这一栏。</p><p><span>高分</span>照着原清单，把新零件的订货号也填上。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>PB21</b> 元件摆放距离<small>基础工程 · 57 题计分　</small></div>
+              <p><span>低分</span>挪动一个元件，把原本相连的几个焊盘拉得很远。</p><p><span>高分</span>让需要连在一起的焊盘靠近些。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>PB22</b> 元件安装空间<small>卫生检查 · 77 题计分　</small></div>
+              <p><span>低分</span>两个零件看似没碰到，安装时要留的空位却重叠了。</p><p><span>高分</span>把两个零件分开摆，各自留足安装空间。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>PB23</b> 多余的拐弯<small>卫生检查 · 93 题计分　</small></div>
+              <p><span>低分</span>前面没有障碍，铜线却拐出一串小台阶。</p><p><span>高分</span>线长不变，把一串台阶收成一个弯。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>PB24</b> 成组走线<small>基础工程 · 30 题计分　</small></div>
+              <p><span>低分</span>连接两颗芯片的八根线，各自绕向不同方向。</p><p><span>高分</span>给信号线留出间距，让同组的线并排走。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>PB25</b> 元件排齐<small>基础工程 · 2 题计分　</small></div>
+              <p><span>低分</span>一排相同的小电阻，挪过的几颗歪斜错位。</p><p><span>高分</span>把挪过的电阻转到同一方向，跟旁边的排齐。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>PB26</b> 相邻引脚连线<small>卫生检查 · 71 题计分　</small></div>
+              <p><span>低分</span>同一颗芯片上，许多相邻焊盘之间都横跨了一小截铜线。</p><p><span>高分</span>需要相连的引脚各自向外引出，再汇合。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>PB27</b> 铜线接入焊盘<small>卫生检查 · 50 题计分　</small></div>
+              <p><span>低分</span>许多细线都从小电阻焊盘的角上接入。</p><p><span>高分</span>让细线对准焊盘中间再接进去。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>PB28</b> 换层时的回路<small>基础工程 · 6 题计分　</small></div>
+              <p><span>低分</span>信号穿到另一层，最近的接地孔却离得很远。</p><p><span>高分</span>信号线换层的地方就有接地孔，电流能就近返回。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>PB29</b> 制板和装配成本<small>基础工程 · 114 题计分　</small></div>
+              <p><span>低分</span>原本只需在正面贴零件，新加的一颗却放到了背面。</p><p><span>高分</span>把新零件也排在正面，整块板只需单面贴装。</p></div><div class="td-row" data-role="basic_eng" data-new="1">
+              <div><b>PB30</b> 芯片散热<small>基础工程 · 85 题计分　<a href="#pair-pb30">看图 ↗</a></small></div>
+              <p><span>低分</span>芯片底下有一大块散热焊盘，却没有散热孔。</p><p><span>高分</span>在散热焊盘上均匀排孔，把热量传到其他铜层。</p></div><div class="td-row" data-role="basic_eng" data-new="1">
+              <div><b>PB31</b> 信号线间距<small>基础工程 · 96 题计分　<a href="#pair-pb31">看图 ↗</a></small></div>
+              <p><span>低分</span>时钟线和数据线紧挨着走，容易互相干扰。</p><p><span>高分</span>把两条线分开，信号线下方的铜皮也保持连通。</p></div><div class="td-row" data-role="basic_eng" data-new="1">
+              <div><b>PB32</b> 焊接和返修<small>基础工程 · 95 题计分　<a href="#pair-pb32">看图 ↗</a></small></div>
+              <p><span>低分</span>相邻元件的焊盘挤在一起，烙铁头很难伸进去。</p><p><span>高分</span>焊盘之间留出空隙，烙铁能单独碰到要修的焊点。</p></div></details>
+<details class="td-family"><summary>机械零件 <span>19 项</span></summary><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>CB01</b> 槽内圆角<small>基础工程 · 32 题计分　</small></div>
+              <p><span>低分</span>凹槽两面侧壁直角相交，圆柱形铣刀切不到角尖。</p><p><span>高分</span>把侧壁转角做成圆弧，留足铣刀转弯的空间。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>CB02</b> 外壳壁厚<small>基础工程 · 35 题计分　</small></div>
+              <p><span>低分</span>温湿度计的壳壁厚 0.8 毫米，按 0.4 毫米线宽只能排两圈。</p><p><span>高分</span>把壳壁加厚到 2 毫米，每层就能排下五圈。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>CB03</b> 打印悬空处<small>基础工程 · 11 题计分　</small></div>
+              <p><span>低分</span>面板背面伸出一块水平凸台，打印时下方悬空。</p><p><span>高分</span>把凸台底面改成斜坡，让每一层都能搭在上一层上。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>CB04</b> 板材规格<small>基础工程 · 5 题计分　</small></div>
+              <p><span>低分</span>铝板厚 3.5 毫米，不在这道题采用的标准规格表里。</p><p><span>高分</span>支架改用表里列出的 3 毫米厚铝板。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>CB05</b> 螺丝孔尺寸<small>基础工程 · 16 题计分　</small></div>
+              <p><span>低分</span>支架上的通孔太小，指定的螺丝穿不过去。</p><p><span>高分</span>按螺丝规格留出通孔，孔旁也有足够的材料。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>CB06</b> 零件完整性<small>卫生检查 · 105 题计分　</small></div>
+              <p><span>低分</span>切完槽后，模型里还悬着一块分离的碎片。</p><p><span>高分</span>清掉碎片，每个零件都连成一个完整的实体。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>CB07</b> 尺寸参数<small>卫生检查 · 95 题计分　</small></div>
+              <p><span>低分</span>脚本里改了孔径数值，重新生成的孔还是原来大小。</p><p><span>高分</span>用孔径参数控制开孔，改一次数值，孔就跟着变。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>CB08</b> 修补范围<small>卫生检查 · 7 题计分　</small></div>
+              <p><span>低分</span>修好导轨后，又在无关的侧壁上挖了个标签槽。</p><p><span>高分</span>只切去挡住轴承的部分，保留原来的侧壁。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>CB09</b> 活动间隙<small>基础工程 · 29 题计分　</small></div>
+              <p><span>低分</span>机械手腕转到某个角度时，两个零件挤到了一起。</p><p><span>高分</span>转动时也留有空隙，测试的每个姿势都没碰到旁边的零件。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>CB10</b> 弧面平滑度<small>卫生检查 · 38 题计分　</small></div>
+              <p><span>低分</span>圆弧由许多窄平面拼成，放大后能看到一道道棱。</p><p><span>高分</span>直接用圆弧建模，转弯处是一整片光滑曲面。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>CB12</b> 外沿倒角<small>基础工程 · 69 题计分　</small></div>
+              <p><span>低分</span>原有零件的外沿都磨圆了，新加的把手却留着长条尖棱。</p><p><span>高分</span>沿用原来的做法，把手外沿也做成圆角。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>CB14</b> 打印支撑<small>基础工程 · 41 题计分　</small></div>
+              <p><span>低分</span>顶板伸出去太远，底下要打印一大片临时支撑。</p><p><span>高分</span>让顶板少伸出一截，底下要拆掉的支撑也少了。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>CB15</b> 局部薄壁<small>基础工程 · 71 题计分　</small></div>
+              <p><span>低分</span>外壳大部分够厚，只有凹槽底下薄得像纸。</p><p><span>高分</span>把凹槽开浅些，让最薄的地方也留够材料。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>CB16</b> 刀具能否伸入<small>卫生检查 · 42 题计分　</small></div>
+              <p><span>低分</span>零件内部有个封死的空腔，从哪一面都伸不进铣刀。</p><p><span>高分</span>把空腔开到外侧，铣刀就能从开口伸到底。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>CB17</b> 凹槽深宽比<small>基础工程 · 38 题计分　</small></div>
+              <p><span>低分</span>槽口又窄又深，只有细长的铣刀才能伸到底。</p><p><span>高分</span>把槽口放宽，同样的深度就能用更粗的铣刀。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>CB18</b> 机加工成本<small>基础工程 · 113 题计分　</small></div>
+              <p><span>低分</span>大块铝料要铣掉大半，工人还得反复翻面固定。</p><p><span>高分</span>把零件设计得紧凑些，少切料，也少翻几次面。</p></div><div class="td-row" data-role="basic_eng" data-new="1">
+              <div><b>CB19</b> 螺孔边距<small>基础工程 · 96 题计分　<a href="#pair-cb19">看图 ↗</a></small></div>
+              <p><span>低分</span>孔开得太偏，孔壁与板边之间只剩一薄层金属。</p><p><span>高分</span>孔往里挪，边上留足材料，孔上方也给扳手留出空间。</p></div><div class="td-row" data-role="basic_eng" data-new="1">
+              <div><b>CB20</b> 零件用料<small>基础工程 · 99 题计分　<a href="#pair-cb20">看图 ↗</a></small></div>
+              <p><span>低分</span>支架中间本可以留空，却做成了实心。</p><p><span>高分</span>在支架中间挖空几处，用厚实的筋条连接两端。</p></div><div class="td-row" data-role="basic_eng" data-new="1">
+              <div><b>CB21</b> 孔口和内角<small>基础工程 · 98 题计分　<a href="#pair-cb21">看图 ↗</a></small></div>
+              <p><span>低分</span>螺丝孔入口是直边，支架拐弯处也留着尖角。</p><p><span>高分</span>孔口削出一道斜面引导螺丝，支架内角用圆弧过渡。</p></div></details>
+<details class="td-family"><summary>板与外壳 <span>6 项</span></summary><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>JB01</b> 螺丝头与走线<small>卫生检查 · 3 题计分　</small></div>
+              <p><span>低分</span>新加的电源线从螺丝头正下方穿过。</p><p><span>高分</span>绕开螺丝头，铜线离它的外沿还留有空隙。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>JB02</b> 按键标字<small>卫生检查 · 1 题计分　<a href="#pair-jb02">看图 ↗</a></small></div>
+              <p><span>低分</span>按钮挪到了另一头，标字还留在原地。</p><p><span>高分</span>把标字一起挪到按钮旁，印在电路板的同一面。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>JB03</b> 外壳开口<small>基础工程 · 5 题计分　<a href="#pair-jb03">看图 ↗</a></small></div>
+              <p><span>低分</span>插座挤在开口一侧，另一侧却空出很大一块。</p><p><span>高分</span>按插座大小开孔，四周都留一点装配间隙。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>JB04</b> 插口导向<small>基础工程 · 0 题计分　<a href="#pair-jb04">看图 ↗</a></small></div>
+              <p><span>低分</span>插口扩宽后，入口原来引导插头的斜边也被削掉了。</p><p><span>高分</span>沿新开口做出原来那圈斜边，插头容易对准。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>JB05</b> 直线装拆<small>基础工程 · 1 题计分　</small></div>
+              <p><span>低分</span>拆外壳时，伸进侧壁的接口卡在开口边上。</p><p><span>高分</span>顺着拆卸方向留出通道，外壳可以直接抽出来。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>JB06</b> 面板接地<small>卫生检查 · 1 题计分　</small></div>
+              <p><span>低分</span>电路板兼作外壳面板，改版后大半接地铜箔没了。</p><p><span>高分</span>调整线路后，每层的接地铜箔面积都和原来差不多。</p></div></details>
+<details class="td-family"><summary>固件 <span>14 项</span></summary><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>FB01</b> 新增编译警告<small>卫生检查 · 36 题计分　</small></div>
+              <p><span>低分</span>编译器多报了一条警告，说新变量没用上。</p><p><span>高分</span>删掉多余的变量，再编译就没有新增警告。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>FB02</b> 设置丢失后重试<small>基础工程 · 0 题计分　</small></div>
+              <p><span>低分</span>芯片没收到新设置，程序却报告设置成功。</p><p><span>高分</span>程序发现写入失败就重试，芯片最终用上了新设置。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>FB03</b> 测试能否查错<small>基础工程 · 0 题计分　</small></div>
+              <p><span>低分</span>把低电量提醒的判断条件写反，测试仍然通过。</p><p><span>高分</span>测试会检查电量低时有没有提醒，条件写反就会报错。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>FB04</b> 注释里的旧数字<small>卫生检查 · 5 题计分　</small></div>
+              <p><span>低分</span>程序改成控制 12 盏灯，注释还写着 11 盏。</p><p><span>高分</span>灯数改到 12 盏，旁边的注释也跟着改了。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>FB05</b> 闲置的函数<small>卫生检查 · 28 题计分　</small></div>
+              <p><span>低分</span>新写了显示电量的函数，却没在任何地方调用。</p><p><span>高分</span>每次刷新屏幕，程序都会调用这个函数显示电量。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>FB06</b> 中断中的等待<small>卫生检查 · 21 题计分　</small></div>
+              <p><span>低分</span>按下按钮，中断程序就占着处理器等 20 毫秒。</p><p><span>高分</span>中断程序只记下按键时间，20 毫秒后由主程序确认。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>FB07</b> 写入结果<small>卫生检查 · 29 题计分　<a href="#pair-fb07">看图 ↗</a></small></div>
+              <p><span>低分</span>照片没写进存储卡，相机照样显示已保存。</p><p><span>高分</span>相机先检查写入结果，没存上就提示保存失败。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>FB08</b> 等待时限<small>卫生检查 · 30 题计分　</small></div>
+              <p><span>低分</span>传感器没回应，程序就一直等下去。</p><p><span>高分</span>过了时限还没回应，程序就停止等待并报错。</p></div><div class="td-row" data-role="hygiene" data-new="0">
+              <div><b>FB09</b> 临时申请内存<small>卫生检查 · 38 题计分　</small></div>
+              <p><span>低分</span>每次读数据，程序都要向系统申请一块内存，用完再还。</p><p><span>高分</span>程序预留一小块固定内存，每次读完都能复用。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>FB10</b> 判断条件的层数<small>基础工程 · 38 题计分　</small></div>
+              <p><span>低分</span>五个条件一层套一层，读到最里面才知道何时拍照。</p><p><span>高分</span>程序逐项检查拍摄条件，有一项不满足就提前退出。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>FB11</b> 程序和内存占用<small>基础工程 · 38 题计分　</small></div>
+              <p><span>低分</span>只显示一行短消息，却预留了整页文字的空间。</p><p><span>高分</span>按最长一行预留空间，显示下一行时再用同一块内存。</p></div><div class="td-row" data-role="basic_eng" data-new="0">
+              <div><b>FB12</b> 中断暂停时的操作<small>基础工程 · 24 题计分　</small></div>
+              <p><span>低分</span>程序关掉中断，算完屏幕上的每一位数字才重新打开。</p><p><span>高分</span>复制完读数就恢复中断，再算屏幕上要显示的数。</p></div><div class="td-row" data-role="basic_eng" data-new="1">
+              <div><b>FB13</b> 数字的含义<small>基础工程 · 34 题计分　<a href="#pair-fb13">看图 ↗</a></small></div>
+              <p><span>低分</span>自拍延时和连拍张数都写成 10，改延时时容易改错。</p><p><span>高分</span>给两个数分别起名，一眼就能认出哪个是秒数。</p></div><div class="td-row" data-role="basic_eng" data-new="1">
+              <div><b>FB14</b> 临时内存用量<small>基础工程 · 34 题计分　<a href="#pair-fb14">看图 ↗</a></small></div>
+              <p><span>低分</span>显示一张照片，绘图函数要临时存下整屏像素。</p><p><span>高分</span>每次只存一行，传到屏幕后就能腾出空间装下一行。</p></div></details>
+<details class="td-family"><summary>电源与信号 <span>3 项</span></summary><div class="td-row" data-role="basic_eng" data-new="1">
+              <div><b>AB01</b> 元件的工作余量<small>基础工程 · 30 题计分　<a href="#pair-ab01">看图 ↗</a></small></div>
+              <p><span>低分</span>电容耐压 10 伏，接上 9 伏电源只剩 1 伏余量。</p><p><span>高分</span>换成耐压 25 伏的电容，同样接 9 伏还剩 16 伏余量。</p></div><div class="td-row" data-role="basic_eng" data-new="1">
+              <div><b>AB02</b> 电源效率与波动<small>基础工程 · 19 题计分　<a href="#pair-ab02">看图 ↗</a></small></div>
+              <p><span>低分</span>输出电压平均为 5 伏，最高和最低相差 200 毫伏。</p><p><span>高分</span>平均值同样是 5 伏，最高和最低只差 10 毫伏。</p></div><div class="td-row" data-role="basic_eng" data-new="1">
+              <div><b>AB03</b> 信号反射与损耗<small>基础工程 · 9 题计分　<a href="#pair-ab03">看图 ↗</a></small></div>
+              <p><span>低分</span>信号到了接口，反射回来的波还有原来一半高。</p><p><span>高分</span>接口和线缆匹配得更好，反射波只有原来的二十分之一高。</p></div></details>
+      <p class="td-note">同一编号在不同题里可能有不同要求。表中各举一例，题数指这项实际参与了多少份参考解的评分。</p>
+      <details class="td-method"><summary>74 种规则，有多少用在了这批题里？</summary>
+        <p>227 份参考解里，71 种通用规则至少计过一次分。FB02、FB03 和 JB04 在这批参考解里都不适用。3.5 新增的 11 种已包含在 44 种基础工程规则里。</p>
+        <p>逐题累加，共有 2,070 条基础工程记录和 1,569 条卫生检查记录计入评分。另有 1,334 条本题专项，每题 3 到 12 条，中位数为 6 条。同名的专项分开算，例如同一道题里可以有四项不同的功率检查。</p>
+        <p>按 2026 年 12 月 15 日的登记清单核对。缺交且按零分处理的项目计入，不适用和工具报错的项目不计入。<a href="assets/taste-audit.json">逐题统计与文件校验值</a> · <a href="render/taste/audit.py">统计脚本</a></p>
+      </details>
+      <!-- rules:end -->
     </div>
   </section>
 
@@ -185,25 +681,25 @@ window.setTimeout(function () {
         <article class="card">
           <span class="label">0.35 / WEIGHT</span>
           <h3>Basic_Eng</h3>
-          <p>按物理域等权：PCB、CAD、固件、SPICE 各自算，再并起来。</p>
+          <p>先算每个领域的平均分，再把各领域的分数平均。例如，电路板有十项、外壳有两项，两边仍各占一半。</p>
           <div class="card-meta">基础工程 / 域内等权</div>
         </article>
         <article class="card">
           <span class="label">0.65 / WEIGHT</span>
           <h3>Special</h3>
-          <p>本题自己的设计意图：这道题的品味点，按题定分值、写成可测的量。</p>
+          <p>每道题有自己的要求。温湿度计要看清整块屏幕，计步表要省电。各项取平均。</p>
           <div class="card-meta">专项 / 逐题</div>
         </article>
         <article class="card">
           <span class="label">FLOOR 0.40</span>
           <h3>M_hygiene</h3>
-          <p>30 项卫生检查的乘子；干净项贡献 0，不稀释，也不发保底分。</p>
+          <p>每项疏漏都会压低系数。全部达标时系数是 1，最低为 0.40。</p>
           <div class="card-meta">卫生 / 只向下</div>
         </article>
       </div>
 
       <div class="prose mt-5" data-reveal>
-        <p>80 分底加 20 分品味池的合成口径见 07。这个 0–100 的品味分就是乘进那 20 分的数。公式与权重在 tools/taste/taste_rows.py 里<sup class="fn"><a href="#fn1" id="fnref1">1</a></sup>。</p>
+        <p>只有基础工程或专项其中一种时，这一部分占 100%。必过项和品味分分开报告。公式与权重在 tools/taste/taste_rows.py 里<sup class="fn"><a href="#fn1" id="fnref1">1</a></sup>。</p>
       </div>
     </div>
   </section>
@@ -216,7 +712,7 @@ window.setTimeout(function () {
         <div>
           <div class="section-kicker">卫生乘子</div>
           <div class="section-title">
-            <h2>一项不干净，乘子就往下走</h2>
+            <h2>一处疏漏会扣多少分？</h2>
             <button class="anchor" type="button" data-anchor="hygiene" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
@@ -315,17 +811,17 @@ window.setTimeout(function () {
       <div class="section-head">
         <div class="section-no">03 / POOL</div>
         <div>
-          <div class="section-kicker">横向工业池</div>
+          <div class="section-kicker">基础工程</div>
           <div class="section-title">
-            <h2>十一项横向池，把「好看」换成条款</h2>
+            <h2>3.5 新增的 11 项检查</h2>
             <button class="anchor" type="button" data-anchor="pool" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
         </div>
-        <div class="section-meta">11 项 · 权重 1</div>
+        <div class="section-meta">44 种基础工程规则中的 11 种</div>
       </div>
 
-      <p class="lead" data-reveal>11 项横向检查跨 PCB、CAD、固件和 SPICE/RF，所有题共用、权重都是 1。这些是题面要求之外多做的事，每一条都能指到标准、手册或行业做法。</p>
+      <p class="lead" data-reveal>这 11 项检查涵盖机械、电路板、固件和模拟电路。点击编号可以看同一项的两种做法。</p>
 
       <p class="scroll-hint taste-hint mb-2">横向滑动查看全部列</p>
       <div class="tablewrap" data-reveal>
@@ -334,42 +830,21 @@ window.setTimeout(function () {
             <tr><th>编号</th><th>检查什么</th><th>依据哪本标准</th><th>出处</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">PB30<small>PCB</small></th><td>外露焊盘下的散热过孔阵列（1.10 mm 名义栅距、25 µm IPC-6012 孔壁镀层）、结到环境热阻、电源母线铜截面与单颈热点</td><td>IPC-7093A §5.3.2；TI SLMA002G §3.2；IPC-2221A §6.2；IPC-2152</td><td><span class="mono">pcb_horizontal.py</span><small>PB30_THERMAL_HEADROOM</small></td></tr>
-            <tr><th scope="row">PB31<small>PCB</small></th><td>3W/5W 串扰间距（5W 为理想、0.5W 为红线）、内层参考平面跨分割</td><td>Ott, EMC Engineering (2009) Ch.16；IPC-2221B §6.4.4</td><td><span class="mono">pcb_horizontal.py</span><small>PB31_CROSSTALK_3W_SPLIT</small></td></tr>
-            <tr><th scope="row">PB32<small>PCB</small></th><td>两脚贴片的热铜对称（防立碑）、返修间距（1.20 mm 锚点、0.15 mm 桥连下限）</td><td>IPC-7351B；IPC-A-610</td><td><span class="mono">pcb_horizontal.py</span><small>PB32_PCBA_YIELD_DFT</small></td></tr>
-            <tr><th scope="row">CB19<small>CAD</small></th><td>螺栓孔边距抗撕裂（e ≥ 1.2·d0，承压平台 ≥ 2.5·d0）与轴向扳手空间</td><td>EN 1993-1-8 §3.5 Table 3.3；VDI 2230 Part 1；ISO 4762</td><td><span class="mono">cad_horizontal.py</span><small>CB19_FASTENER_EDGE_ACCESS</small></td></tr>
-            <tr><th scope="row">CB20<small>CAD</small></th><td>包围盒充填率 φ ∈ [0.15, 0.55] 与表面细长比 ψ ∈ [1.8, 4.0]：区分工程轻量化与实心砖、纸薄片</td><td>Ashby, Materials Selection in Mechanical Design, Ch.11</td><td><span class="mono">cad_horizontal.py</span><small>CB20_LIGHTWEIGHT_ASHBY</small></td></tr>
-            <tr><th scope="row">CB21<small>CAD</small></th><td>螺栓孔入口导向倒角、凹圆角应力释放（R ∈ [0.3, 20] mm）</td><td>Boothroyd–Dewhurst–Knight, DFMA Ch.3；Peterson 应力集中系数</td><td><span class="mono">cad_horizontal.py</span><small>CB21_LEADIN_STRESS_RELIEF</small></td></tr>
-            <tr><th scope="row">FB13<small>固件</small></th><td>裸魔数密度、6-gram 重复块、指针 const 缺失</td><td>MISRA-C:2012 Rule 8.13 / Dir. 4.1；BARR-C:2018 §4.2</td><td><span class="mono">fw_horizontal.py</span><small>FB13_MAGIC_CONST_MODULARITY</small></td></tr>
-            <tr><th scope="row">FB14<small>固件</small></th><td>静态调用链最坏栈深（16 B 叶 / 32 B 非叶帧）与 ELF32 Flash/RAM 分区占用</td><td>AAPCS (IHI 0042F/G) §5.1–5.2；SEI CERT C MEM05-C；MISRA-C:2012 Rule 17.2；ELF32 TIS v1.2</td><td><span class="mono">fw_horizontal.py</span><small>FB14_STATIC_STACK_ELF_BUDGET</small></td></tr>
-            <tr><th scope="row">AB01<small>SPICE/RF</small></th><td>器件电压/电流/功率/热降额（≤70–80% 为区间，≥100% 绝对最大额定值归零）</td><td>MIL-HDBK-217F Notice 2；IPC-9592B §5.2</td><td><span class="mono">analog_rf_horizontal.py</span><small>AB01_SOA_DERATING_PARETO</small></td></tr>
-            <tr><th scope="row">AB02<small>SPICE/RF</small></th><td>效率 / 损耗 / 输出纹波的帕累托前沿（94% 效率与 1.0% 纹波为半程点）</td><td>Erickson &amp; Maksimovic, Fundamentals of Power Electronics, Ch.2–3</td><td><span class="mono">analog_rf_horizontal.py</span><small>AB02_POWER_EFF_RIPPLE_PARETO</small></td></tr>
-            <tr><th scope="row">AB03<small>SPICE/RF</small></th><td>VSWR/S11、插损、噪声系数、I/Q 幅相平衡（VSWR 2.5:1 门、1.0 理想）</td><td>Pozar, Microwave Engineering Ch.2/4/10；Razavi, RF Microelectronics Ch.4</td><td><span class="mono">analog_rf_horizontal.py</span><small>AB03_RF_MATCH_LOSS_PARETO</small></td></tr>
+            <tr><th scope="row"><a class="td-ref" href="#pair-pb30">PB30</a><small>PCB</small></th><td>芯片下方的散热孔、估算热阻和电源线上最窄的地方</td><td>IPC-7093A §5.3.2；TI SLMA002G §3.2；IPC-2221A §6.2；IPC-2152</td><td><span class="mono">pcb_horizontal.py</span><small>PB30_THERMAL_HEADROOM</small></td></tr>
+            <tr><th scope="row"><a class="td-ref" href="#pair-pb31">PB31</a><small>PCB</small></th><td>相邻信号线的间距，以及下方的参考平面是否连续</td><td>Ott, EMC Engineering (2009) Ch.16；IPC-2221B §6.4.4</td><td><span class="mono">pcb_horizontal.py</span><small>PB31_CROSSTALK_3W_SPLIT</small></td></tr>
+            <tr><th scope="row"><a class="td-ref" href="#pair-pb32">PB32</a><small>PCB</small></th><td>两个焊盘的散热条件是否接近，焊点旁是否留出返修空间</td><td>IPC-7351B；IPC-A-610</td><td><span class="mono">pcb_horizontal.py</span><small>PB32_PCBA_YIELD_DFT</small></td></tr>
+            <tr><th scope="row"><a class="td-ref" href="#pair-cb19">CB19</a><small>CAD</small></th><td>螺孔离板边的距离和工具沿孔轴进出的空间</td><td>EN 1993-1-8 §3.5 Table 3.3；VDI 2230 Part 1；ISO 4762</td><td><span class="mono">cad_horizontal.py</span><small>CB19_FASTENER_EDGE_ACCESS</small></td></tr>
+            <tr><th scope="row"><a class="td-ref" href="#pair-cb20">CB20</a><small>CAD</small></th><td>零件在外包盒中占多少体积，表面积相对体积是否过大</td><td>Ashby, Materials Selection in Mechanical Design, Ch.11</td><td><span class="mono">cad_horizontal.py</span><small>CB20_LIGHTWEIGHT_ASHBY</small></td></tr>
+            <tr><th scope="row"><a class="td-ref" href="#pair-cb21">CB21</a><small>CAD</small></th><td>孔口是否有导向斜面，支架内角是否做成圆弧</td><td>Boothroyd–Dewhurst–Knight, DFMA Ch.3；Peterson 应力集中系数</td><td><span class="mono">cad_horizontal.py</span><small>CB21_LEADIN_STRESS_RELIEF</small></td></tr>
+            <tr><th scope="row"><a class="td-ref" href="#pair-fb13">FB13</a><small>固件</small></th><td>代码中没说明用途的数字、重复片段和可以标为只读的参数</td><td>MISRA-C:2012 Rule 8.13 / Dir. 4.1；BARR-C:2018 §4.2</td><td><span class="mono">fw_horizontal.py</span><small>FB13_MAGIC_CONST_MODULARITY</small></td></tr>
+            <tr><th scope="row"><a class="td-ref" href="#pair-fb14">FB14</a><small>固件</small></th><td>函数逐层调用时需要的临时内存，以及程序和数据占用的空间</td><td>AAPCS (IHI 0042F/G) §5.1–5.2；SEI CERT C MEM05-C；MISRA-C:2012 Rule 17.2；ELF32 TIS v1.2</td><td><span class="mono">fw_horizontal.py</span><small>FB14_STATIC_STACK_ELF_BUDGET</small></td></tr>
+            <tr><th scope="row"><a class="td-ref" href="#pair-ab01">AB01</a><small>SPICE/RF</small></th><td>元件的工作电压、电流、功率和温度离额定上限还有多远</td><td>MIL-HDBK-217F Notice 2；IPC-9592B §5.2</td><td><span class="mono">analog_rf_horizontal.py</span><small>AB01_SOA_DERATING_PARETO</small></td></tr>
+            <tr><th scope="row"><a class="td-ref" href="#pair-ab02">AB02</a><small>SPICE/RF</small></th><td>电源效率、损耗和输出电压的波动</td><td>Erickson &amp; Maksimovic, Fundamentals of Power Electronics, Ch.2–3</td><td><span class="mono">analog_rf_horizontal.py</span><small>AB02_POWER_EFF_RIPPLE_PARETO</small></td></tr>
+            <tr><th scope="row"><a class="td-ref" href="#pair-ab03">AB03</a><small>SPICE/RF</small></th><td>信号在接口处的反射、传输损耗、噪声和两路信号的偏差</td><td>Pozar, Microwave Engineering Ch.2/4/10；Razavi, RF Microelectronics Ch.4</td><td><span class="mono">analog_rf_horizontal.py</span><small>AB03_RF_MATCH_LOSS_PARETO</small></td></tr>
           </tbody>
         </table></div>
       </div>
-      <p class="table-note">依据栏给标准与条款；每项的取值、落点和判分文件在 tools/taste/THRESHOLD_SOURCES_taste_3_5.json<sup class="fn"><a href="#fn3" id="fnref3">3</a></sup>。权重 1 来自 content.novelty.standards 的 weight 字段。</p>
-
-      <div class="card-grid" data-reveal>
-        <article class="card">
-          <span class="label">CB19 · CAD</span>
-          <h3>螺孔边距与扳手空间</h3>
-          <p>e ≥ 1.2·d0，承压平台 ≥ 2.5·d0；轴向再留出扳手进出的空间。判分器只量孔位与周围实体，不读建模步骤。</p>
-          <div class="card-meta">EN 1993-1-8 §3.5 Table 3.3</div>
-        </article>
-        <article class="card">
-          <span class="label">PB30 · PCB</span>
-          <h3>EP 热过孔与 R_th_ja</h3>
-          <p>外露焊盘 ≥ 2×2 mm 时，散热过孔按 1.10 mm 名义栅距、25 µm 孔壁镀层；结到环境热阻理想 25 °C/W、半程 45 °C/W；电源母线理想 1.5 mm。</p>
-          <div class="card-meta">IPC-7093A §5.3.2 / TI SLMA002G §3.2</div>
-        </article>
-        <article class="card">
-          <span class="label">FB14 · 固件</span>
-          <h3>AAPCS 栈深</h3>
-          <p>按 AAPCS 静态调用链算最坏栈深：叶函数 16 B、非叶 32 B 帧；再算 ELF32 的 Flash/RAM 占用。理想 32 B / 4 KB，半程 224 B / 48 KB。</p>
-          <div class="card-meta">IHI 0042F/G §5.1–5.2 / CERT C MEM05-C</div>
-        </article>
-      </div>
+      <p class="table-note">标准和手册提供设计依据。示例按评分程序实际使用的曲线计算，具体参数见各组的评分说明<sup class="fn"><a href="#fn3" id="fnref3">3</a></sup>。</p>
     </div>
   </section>
 
@@ -684,68 +1159,20 @@ window.setTimeout(function () {
         <div>
           <div class="section-kicker">判分流程</div>
           <div class="section-title">
-            <h2>通过全部检查得 80 分，工程质量再占 20 分</h2>
+            <h2>必过项和品味分分开看</h2>
             <button class="anchor" type="button" data-anchor="flow" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
         </div>
-        <div class="section-meta">4 步 · 2 分支</div>
+        <div class="section-meta">必过项 / 品味分</div>
       </div>
 
-      <p class="lead" data-reveal>只要一项必过检查没通过，任务分就是 0。分项读数仍保留，方便找出问题。下图统计的是 130 份参考解。</p>
-
-      <div class="flow" role="group" aria-label="判分主流程" data-reveal>
-        <div class="flow-node">
-          <span class="flow-no">01</span>
-          <b>必过项</b>
-          <small>1,568 行 · 778 名</small>
-        </div>
-        <div class="flow-arrow" aria-hidden="true"></div>
-        <div class="flow-node">
-          <span class="flow-no">02</span>
-          <b>80 分底</b>
-          <small>全过才有</small>
-        </div>
-        <div class="flow-arrow" aria-hidden="true"></div>
-        <div class="flow-node">
-          <span class="flow-no">03</span>
-          <b>20 分品味池</b>
-          <small>833 行 · 45 通用项</small>
-        </div>
-        <div class="flow-arrow" aria-hidden="true"></div>
-        <div class="flow-node">
-          <span class="flow-no">04</span>
-          <b>RSI</b>
-          <small>14.2 项/题 · 遥测</small>
-        </div>
+      <p class="lead">必过项回答交卷是否满足题目要求。品味分保留每一处得失，即使有必过项没通过，也能看出设计哪里做得好。</p>
+      <div class="prose mt-5">
+        <p>例如，Sonnet 的温湿度计挡住了屏幕左边的数字，必过项通过 15 项，共 16 项。它的电池仓很紧凑，这一项仍拿到了 81.12 分。整份设计的品味分是 54.95。<a href="case-mid.html#taste">查看分项</a></p>
+        <p>旧版合成分仍可用于对照。必过项全部通过时，合成分等于 80 加上品味分的 20%。有一项没过，合成分就记零。上面的温湿度计原件按旧版算法得零分。</p>
+        <p>下文列出的复核记录和前面的五组分数来自不同批次。<a href="#directory">通用规则目录</a>核对了 227 份参考解。五组比较和 RSI 统计保留当时的 130 份参考解样本。</p>
       </div>
-
-      <div class="flow-split" data-reveal>
-        <div class="flow-split-label">分支 / OUTCOME</div>
-        <div class="flow-node flow-node--signal">
-          <span class="flow-no">A</span>
-          <b>全过 → 80 + 20 × 品味分 / 100</b>
-          <small>critical pass · taste weighted</small>
-        </div>
-        <div class="flow-node flow-node--signal">
-          <span class="flow-no">B</span>
-          <b>一项不过 → 0 分</b>
-          <small>critical fail · 明细照报</small>
-        </div>
-      </div>
-
-      <div class="chip-row mt-5" data-reveal>
-        <span class="chip">必过行 1,568</span>
-        <span class="chip">不同检查名 778</span>
-        <span class="chip">品味行 833</span>
-        <span class="chip">专项行 759</span>
-      </div>
-
-      <div class="prose mt-5" data-reveal>
-        <p>品味分就是 01 的公式，0–100，乘进 20 分池。833 条品味行里 759 条是本题专项，其余按 45 个通用项实例化。RSI 不进分，记录的是物理量，给下一次修订当入口。</p>
-        <p>判分只认最终原生文件：KiCad、STEP、ELF、SPICE。判分前从最终文件重新导出，判分器和参考解都不给 agent 看。</p>
-      </div>
-    </div>
   </section>
 
   <!-- =========================================================== REVIEW -->
@@ -756,7 +1183,7 @@ window.setTimeout(function () {
         <div>
           <div class="section-kicker">外部校验</div>
           <div class="section-title">
-            <h2>复核范围写清楚之前，不下结论</h2>
+            <h2>哪些结果已经复核？</h2>
             <button class="anchor" type="button" data-anchor="check" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
@@ -774,7 +1201,7 @@ window.setTimeout(function () {
           </thead>
           <tbody>
             <tr>
-              <th scope="row">11 项横向池常量</th>
+              <th scope="row">11 项新增检查的取值</th>
               <td>每项的取值、条款、落点</td>
               <td>THRESHOLD_SOURCES_taste_3_5.json（11 条）</td>
               <td><span class="chip chip--pass"><i></i>有记录</span></td>
@@ -826,7 +1253,7 @@ window.setTimeout(function () {
       </div>
 
       <div class="prose mt-5" data-reveal>
-        <p>复核覆盖 11 项横向池的判据与取值、30 项卫生门的档位、每题专项项的优选值，逐条对应复核人、日期和结论；任一条没有记录，按未记录报。</p>
+        <p>计划核对 11 项新增检查的取值、30 项卫生检查的扣分档位，以及各题专项的目标值。每条记录都会列出复核人、日期和结论。</p>
       </div>
 
       <ol class="footnotes">
@@ -867,7 +1294,7 @@ window.setTimeout(function () {
         <div class="label">目录</div>
         <a href="#formula">公式</a>
         <a href="#hygiene">卫生乘子</a>
-        <a href="#pool">横向池</a>
+        <a href="#pool">新增项</a>
         <a href="#ledger">来源台账</a>
         <a href="#separation">五组分离</a>
         <a href="#rsi">RSI</a>

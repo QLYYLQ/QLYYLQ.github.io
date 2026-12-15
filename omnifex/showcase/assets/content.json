@@ -869,17 +869,17 @@
    }
   ],
   "counts": {
-   "must_pass_rows": 1568,
-   "must_pass_distinct_names": 778,
-   "taste_rows_total": 833,
-   "special_rows": 759,
-   "generic_items_defined": 45,
+   "tasks": 227,
+   "generic_items_defined": 74,
+   "generic_items_counted": 71,
+   "basic_eng_items": 44,
    "hygiene_items": 30,
    "horizontal_items_taste_35": 11,
-   "rsi_covered_tasks": 130,
-   "tasks": 130,
-   "source": "data/deck_20261211/research/status.json#taste_35.pool；tools/taste/taste_rows.py#HYGIENE_ITEMS",
-   "scope": "130 份参考解"
+   "basic_rows": 3639,
+   "special_rows": 1334,
+   "taste_rows_total": 4973,
+   "source": "assets/taste-audit.json",
+   "scope": "227 份参考解，按编号统计规则种数，按实际计分行统计次数。"
   }
  },
  "taste35": {
@@ -1072,7 +1072,7 @@
     "name": "PB30_thermal_headroom",
     "domain": "PCB",
     "standard": "IPC-7093A §5.3.2；TI SLMA002G §3.2；IPC-2221A §6.2；IPC-2152",
-    "what_it_checks": "外露焊盘下的散热过孔阵列（1.10 mm 名义栅距、25 µm IPC-6012 孔壁镀层）、结到环境热阻、电源母线铜截面与单颈热点",
+    "what_it_checks": "芯片下方的散热孔、估算热阻和电源线上最窄的地方",
     "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#PB30_THERMAL_HEADROOM"
    },
    {
@@ -1080,7 +1080,7 @@
     "name": "PB31_crosstalk_3w_split",
     "domain": "PCB",
     "standard": "Ott, EMC Engineering (2009) Ch.16；IPC-2221B §6.4.4",
-    "what_it_checks": "3W/5W 串扰间距（5W 为理想、0.5W 为红线）、内层参考平面跨分割",
+    "what_it_checks": "相邻信号线的间距，以及下方的参考平面是否连续",
     "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#PB31_CROSSTALK_3W_SPLIT"
    },
    {
@@ -1088,7 +1088,7 @@
     "name": "PB32_pcba_yield_dft",
     "domain": "PCB",
     "standard": "IPC-7351B；IPC-A-610",
-    "what_it_checks": "两脚贴片的热铜对称（防立碑）、返修间距（1.20 mm 锚点、0.15 mm 桥连下限）",
+    "what_it_checks": "两个焊盘的散热条件是否接近，焊点旁是否留出返修空间",
     "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#PB32_PCBA_YIELD_DFT"
    },
    {
@@ -1096,7 +1096,7 @@
     "name": "CB19_fastener_edge_access",
     "domain": "CAD",
     "standard": "EN 1993-1-8 §3.5 Table 3.3；VDI 2230 Part 1；ISO 4762",
-    "what_it_checks": "螺栓孔边距抗撕裂（e ≥ 1.2·d0，承压平台 ≥ 2.5·d0）与轴向扳手空间",
+    "what_it_checks": "螺孔离板边的距离和工具沿孔轴进出的空间",
     "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#CB19_FASTENER_EDGE_ACCESS"
    },
    {
@@ -1104,7 +1104,7 @@
     "name": "CB20_lightweight_ashby",
     "domain": "CAD",
     "standard": "Ashby, Materials Selection in Mechanical Design, Ch.11",
-    "what_it_checks": "包围盒充填率 φ ∈ [0.15, 0.55] 与表面细长比 ψ ∈ [1.8, 4.0]：区分工程轻量化与实心砖、纸薄片",
+    "what_it_checks": "零件在外包盒中占多少体积，表面积相对体积是否过大",
     "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#CB20_LIGHTWEIGHT_ASHBY"
    },
    {
@@ -1112,7 +1112,7 @@
     "name": "CB21_leadin_stress_relief",
     "domain": "CAD",
     "standard": "Boothroyd–Dewhurst–Knight, DFMA Ch.3；Peterson 应力集中系数",
-    "what_it_checks": "螺栓孔入口导向倒角、凹圆角应力释放（R ∈ [0.3, 20] mm）",
+    "what_it_checks": "孔口是否有导向斜面，支架内角是否做成圆弧",
     "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#CB21_LEADIN_STRESS_RELIEF"
    },
    {
@@ -1120,7 +1120,7 @@
     "name": "FB13_magic_const_modularity",
     "domain": "Firmware",
     "standard": "MISRA-C:2012 Rule 8.13 / Dir. 4.1；BARR-C:2018 §4.2",
-    "what_it_checks": "裸魔数密度、6-gram 重复块、指针 const 缺失",
+    "what_it_checks": "代码中没说明用途的数字、重复片段和可以标为只读的参数",
     "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#FB13_MAGIC_CONST_MODULARITY"
    },
    {
@@ -1128,7 +1128,7 @@
     "name": "FB14_static_stack_elf_budget",
     "domain": "Firmware",
     "standard": "AAPCS (IHI 0042F/G) §5.1–5.2；SEI CERT C MEM05-C；MISRA-C:2012 Rule 17.2；ELF32 TIS v1.2",
-    "what_it_checks": "静态调用链最坏栈深（16 B 叶 / 32 B 非叶帧）与 ELF32 Flash/RAM 分区占用",
+    "what_it_checks": "函数逐层调用时需要的临时内存，以及程序和数据占用的空间",
     "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#FB14_STATIC_STACK_ELF_BUDGET"
    },
    {
@@ -1136,7 +1136,7 @@
     "name": "AB01_soa_derating",
     "domain": "SPICE/RF",
     "standard": "MIL-HDBK-217F Notice 2；IPC-9592B §5.2",
-    "what_it_checks": "器件电压/电流/功率/热降额（≤70–80% 为区间，≥100% 绝对最大额定值归零）",
+    "what_it_checks": "元件的工作电压、电流、功率和温度离额定上限还有多远",
     "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#AB01_SOA_DERATING_PARETO"
    },
    {
@@ -1144,7 +1144,7 @@
     "name": "AB02_power_eff_ripple",
     "domain": "SPICE/RF",
     "standard": "Erickson & Maksimovic, Fundamentals of Power Electronics, Ch.2–3",
-    "what_it_checks": "效率 / 损耗 / 输出纹波的帕累托前沿（94% 效率与 1.0% 纹波为半程点）",
+    "what_it_checks": "电源效率、损耗和输出电压的波动",
     "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#AB02_POWER_EFF_RIPPLE_PARETO"
    },
    {
@@ -1152,7 +1152,7 @@
     "name": "AB03_rf_match_loss",
     "domain": "SPICE/RF",
     "standard": "Pozar, Microwave Engineering Ch.2/4/10；Razavi, RF Microelectronics Ch.4",
-    "what_it_checks": "VSWR/S11、插损、噪声系数、I/Q 幅相平衡（VSWR 2.5:1 门、1.0 理想）",
+    "what_it_checks": "信号在接口处的反射、传输损耗、噪声和两路信号的偏差",
     "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#AB03_RF_MATCH_LOSS_PARETO"
    }
   ],
@@ -1204,10 +1204,10 @@
    }
   ],
   "method": [
-   "30 项零稀释指数卫生乘子：干净项贡献 0，不稀释、也不发保底分；红线 0.40。",
-   "Basic_Eng 按物理域等权，Special 是本题自己的设计意图，两者 0.35 / 0.65。",
-   "无平台渐近帕累托斜坡（gamma=1.50）：到红线归零，过了红线仍连续爬升到物理理想值。",
-   "8 套单元测试共 123 项，全部通过。130 份参考解的必过项结论没有变化。"
+   "出现过的 74 种通用规则中，44 种算基础工程分，30 种影响卫生系数。",
+   "同一领域内各项取平均，再取各领域的平均分。基础工程和专项都适用时分别占 35% 和 65%。",
+   "卫生系数按疏漏程度降低，范围为 0.40 到 1。",
+   "五组分数的比较沿用当时的 130 份参考解。"
   ],
   "source": "data/deck_20261211/research/status.json#taste_35；tools/taste/taste_rows.py#Taste 3.0 Architecture"
  },

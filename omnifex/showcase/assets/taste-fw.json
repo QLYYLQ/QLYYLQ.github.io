@@ -1,0 +1,121 @@
+[
+  {
+    "id": "fb13",
+    "code": "FB13",
+    "title": "自拍想少等几秒，该改哪个 10？",
+    "short": "数字的含义",
+    "context": "两段程序都让相机等 10 秒，再连拍 10 张。",
+    "why": "判分器会数没有名字的数字。把两个 10 分开命名，只调小 DELAY_S，连拍张数就不会变。",
+    "detail": "FB13 按每百条语句中未命名数字的个数打分，0、1、2 等常用数字除外。这里一条语句就写了两个 10。两版都没有指针参数，数字这一项占 53%，代码重复情况占 47%。",
+    "source": "tools/taste/fw_horizontal.py · evaluate_texts",
+    "metric": "未命名的数字",
+    "low": {
+      "value": "2 个",
+      "caption": "只看这行代码，看不出哪个 10 指秒数。",
+      "alt": "相机设为 10 秒后拍 10 张，代码中两个参数都写成了 10。",
+      "credit": 0.4736,
+      "image": "assets/img/taste/fb13-low.svg",
+      "source_c": "void burst(unsigned seconds, unsigned count);\nvoid shoot(void) {\n    burst(10, 10);\n}\n",
+      "checker": "fw_horizontal 2026-12-10.1",
+      "breakdown": {
+        "magic_count": 2,
+        "tot_stmts": 1,
+        "repeated_6grams": 0,
+        "readonly_ptr_params": 0
+      }
+    },
+    "high": {
+      "value": "0 个",
+      "caption": "DELAY_S 是延迟秒数，SHOTS 是连拍张数。",
+      "alt": "相机设为 10 秒后拍 10 张，代码中分别写了 DELAY_S 和 SHOTS。",
+      "credit": 1.0,
+      "image": "assets/img/taste/fb13-high.svg",
+      "source_c": "#define DELAY_S 10\n#define SHOTS 10\nvoid burst(unsigned seconds, unsigned count);\nvoid shoot(void) {\n    burst(DELAY_S, SHOTS);\n}\n",
+      "checker": "fw_horizontal 2026-12-10.1",
+      "breakdown": {
+        "magic_count": 0,
+        "tot_stmts": 1,
+        "repeated_6grams": 0,
+        "readonly_ptr_params": 0
+      }
+    }
+  },
+  {
+    "id": "fb14",
+    "code": "FB14",
+    "title": "显示照片，要先存下整张图吗？",
+    "short": "临时内存",
+    "context": "相机旁边的每片代表一行黑白像素，占 16 字节。",
+    "why": "传完一行，同一块内存就能装下一行。按行传估计能少占 1,008 字节，两版传出的图像逐字节相同。",
+    "detail": "判分器从源码估算临时内存（栈）的用量，除了存图的空间，两版还各有 40 字节开销。本例没有提供编译好的固件，FB14 只按栈用量计分。",
+    "source": "tools/taste/fw_horizontal.py · evaluate_texts",
+    "metric": "估算临时内存",
+    "low": {
+      "value": "1,064 B",
+      "caption": "先存好 64 行，一次传给屏幕。",
+      "alt": "相机显示山景，旁边的彩色薄片代表一次暂存的 64 行像素。",
+      "credit": 0.1128,
+      "image": "assets/img/taste/fb14-low.svg",
+      "source_c": "#include <stdint.h>\n#define ROWS 64\n#define BYTES_PER_ROW 16\n#define CHUNK_ROWS 64\nvoid fetch(unsigned, unsigned, uint8_t *);\nvoid draw(unsigned, unsigned, const uint8_t *);\nvoid show_photo(void) {\n    uint8_t data[BYTES_PER_ROW * CHUNK_ROWS];\n    for (unsigned r = 0; r < ROWS; r += CHUNK_ROWS) {\n        fetch(r, CHUNK_ROWS, data);\n        draw(r, CHUNK_ROWS, data);\n    }\n}\n",
+      "checker": "fw_horizontal 2026-12-10.1",
+      "breakdown": {
+        "max_chain_stack_bytes": 1064,
+        "elf": null
+      },
+      "output_sha256": "795146daa92264e6471422c305aac35d8592fab34f97172d0c4e7a26013bf17b"
+    },
+    "high": {
+      "value": "56 B",
+      "caption": "每次只存一行，分 64 次送到屏幕。",
+      "alt": "相机显示山景，旁边的彩色薄片代表一次暂存的 1 行像素。",
+      "credit": 0.9533,
+      "image": "assets/img/taste/fb14-high.svg",
+      "source_c": "#include <stdint.h>\n#define ROWS 64\n#define BYTES_PER_ROW 16\n#define CHUNK_ROWS 1\nvoid fetch(unsigned, unsigned, uint8_t *);\nvoid draw(unsigned, unsigned, const uint8_t *);\nvoid show_photo(void) {\n    uint8_t data[BYTES_PER_ROW * CHUNK_ROWS];\n    for (unsigned r = 0; r < ROWS; r += CHUNK_ROWS) {\n        fetch(r, CHUNK_ROWS, data);\n        draw(r, CHUNK_ROWS, data);\n    }\n}\n",
+      "checker": "fw_horizontal 2026-12-10.1",
+      "breakdown": {
+        "max_chain_stack_bytes": 56,
+        "elf": null
+      },
+      "output_sha256": "795146daa92264e6471422c305aac35d8592fab34f97172d0c4e7a26013bf17b"
+    }
+  },
+  {
+    "id": "fb07",
+    "code": "FB07",
+    "title": "照片没存上，屏幕会怎么提示？",
+    "short": "保存失败",
+    "context": "两段程序都收到写入失败的回复。红叉表示存储卡报错。",
+    "why": "程序得先看写入结果，才能报成功。相机误报「已保存」，就可能让人错过补拍的机会。",
+    "detail": "屏幕提示来自两段程序的实际输出。FB07 只查程序有没有忽略返回值，不评提示文字。这里漏查一次，单项得分乘 0.75。若其余卫生项都满分，加权后的 Taste 分数乘约 0.916。",
+    "source": "tools/taste/fw_static.py · evaluate_texts",
+    "metric": "漏查保存结果",
+    "low": {
+      "value": "1 次",
+      "caption": "程序不看写入结果，总显示「已保存」。",
+      "alt": "存储卡上标着红叉，相机显示「已保存」。",
+      "credit": 0.75,
+      "image": "assets/img/taste/fb07-low.svg",
+      "source_c": "int storage_save(void);\nvoid message(const char *);\nvoid save_photo(void) {\n    storage_save();\n    message(\"已保存\");\n}\n",
+      "checker": "fw_static 2026-12-10.2",
+      "breakdown": {
+        "fallible_calls_in_changed_files": 1,
+        "new_ignored_count": 1,
+        "hygiene_multiplier_alone": 0.916219
+      }
+    },
+    "high": {
+      "value": "0 次",
+      "caption": "程序查出写入错误，提示「保存失败」。",
+      "alt": "存储卡上标着红叉，相机显示「保存失败」。",
+      "credit": 1.0,
+      "image": "assets/img/taste/fb07-high.svg",
+      "source_c": "int storage_save(void);\nvoid message(const char *);\nvoid save_photo(void) {\n    if (storage_save() != 0) {\n        message(\"保存失败\");\n        return;\n    }\n    message(\"已保存\");\n}\n",
+      "checker": "fw_static 2026-12-10.2",
+      "breakdown": {
+        "fallible_calls_in_changed_files": 1,
+        "new_ignored_count": 0,
+        "hygiene_multiplier_alone": 1.0
+      }
+    }
+  }
+]

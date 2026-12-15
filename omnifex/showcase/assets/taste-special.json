@@ -1,0 +1,62 @@
+[
+  {
+    "id": "window",
+    "code": "TS01",
+    "short": "温湿度计",
+    "href": "case-mid.html#trial",
+    "title": "屏幕上的「2」怎么少了一笔？",
+    "context": "屏幕留在原位，只把副本的窗口向左挪 1.90 毫米。",
+    "metric": "左侧余量",
+    "why": "窗口偏右，左边框就会挡住数字。这一项还看窗口四边的空隙离 0.40 毫米差多少。",
+    "source": "assets/case-mid.json · assets/mid-window.json",
+    "low": {
+      "model": "Sonnet 5.5 原件",
+      "value": "−1.475 mm",
+      "caption": "边框挡住了左侧 1.475 毫米，「2」的左下角被盖住了。",
+      "alt": "温湿度计窗口特写。边框挡住了左侧 1.475 毫米，「2」的左下角被盖住了。",
+      "image": "assets/img/cases/epaper-sonnet-detail.webp",
+      "credit": 0.0,
+      "report_sha256": "e0adb2892ba86cd01084aa5008a47f23d79f3c83b5ea10eb5ff1ce3666324c01"
+    },
+    "high": {
+      "model": "窗口左移的实验副本",
+      "value": "+0.425 mm",
+      "caption": "左边还剩 0.425 毫米空隙，整个「2」都能看见。",
+      "alt": "温湿度计窗口特写。左边还剩 0.425 毫米空隙，整个「2」都能看见。",
+      "image": "assets/img/cases/epaper-shifted-detail.webp",
+      "credit": 0.769737,
+      "report_sha256": "cd4d5f4781eed7f9d473a3888442ab69adbbe2a60dbff602f486b5fcedb407cc"
+    },
+    "detail": "原件没通过窗口检查 M09。副本通过后，四边余量和目标最多还差 0.055 毫米。Taste 总分从 54.95 到 63.28，按未舍入的分数相减，增加 8.34 分。副本只用于查明原因，原卷成绩不变。"
+  },
+  {
+    "id": "light",
+    "code": "S1",
+    "short": "赛车遮光",
+    "href": "case-racer.html#light",
+    "title": "看得见赛道，能挡住旁边的光吗？",
+    "context": "把车底正下方当作 0°，从四周 36 个方向各投一束 65° 斜光。",
+    "metric": "挡住的光线",
+    "why": "两台车都能看清 35° 以内的赛道。只要有一束 65° 斜光照到芯片，遮光检查 K07 就不通过，S1 也归零。",
+    "detail": "S1 同时看视野和遮光。Neon 在各个方向都要到 52° 才挡住斜光，离满分目标 40° 还差 12°。图中各画出一个方向的光路。",
+    "source": "assets/case-racer.json · K07 / S1",
+    "low": {
+      "model": "GPT-6.3 Astra",
+      "value": "0 / 36",
+      "caption": "开口太大，36 束斜光全照到了芯片。",
+      "alt": "赛车底部剖面。斜光穿过开口照到芯片。",
+      "image": "assets/img/cases/racer-astra-ray.svg",
+      "credit": 0.0,
+      "report_sha256": "3c3ff14fc9b9aa80862973316e18caa406f3a3975b4d1b22e00090ba13110489"
+    },
+    "high": {
+      "model": "Gemini 4 Neon XHigh",
+      "value": "36 / 36",
+      "caption": "罩壁截住了全部 36 束斜光。",
+      "alt": "赛车底部剖面。斜光被罩壁挡住。",
+      "image": "assets/img/cases/racer-neon-ray.svg",
+      "credit": 0.637938,
+      "report_sha256": "484e2e8635bb08bd3b316e579508201f1cc4301a2c9fbc08d67ce44dbf37e013"
+    }
+  }
+]

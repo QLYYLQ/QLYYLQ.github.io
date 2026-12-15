@@ -1,0 +1,2730 @@
+{
+  "date": "2026-12-15",
+  "source": "data/registry/RELEASED.json",
+  "ledger_sha256": "1e3537c39b58b2045687c6a71fcb728b113c5f92e0c90b5bd42c7b2b08a5c7ee",
+  "classifier": "tools/taste/taste_rows.py",
+  "classifier_sha256": "b700dde0dfd2fe943a8aaeee6ca2be1a3faf8b81a488e0837ae21068cb901930",
+  "version": "Taste 3.5",
+  "engine": "taste_rows 2026-12-10.1",
+  "note": "每题取一份参考解。通用项按编号去重，实际计分行按 scored 和 shortfall 合计。专项逐题逐行计数，保留题内同名的不同检查。",
+  "totals": {
+    "tasks": 227,
+    "basic_eng_rows": 2070,
+    "hygiene_rows": 1569,
+    "basic_rows": 3639,
+    "basic_shortfall": 1,
+    "basic_error": 2,
+    "special_rows": 1334,
+    "special_shortfall": 0,
+    "generic_types": 74,
+    "basic_eng_types": 44,
+    "counted_types": 71,
+    "hygiene_types": 30,
+    "horizontal_types": 11,
+    "scoring_rows": 4973
+  },
+  "special_per_task": {
+    "min": 3,
+    "median": 6,
+    "max": 12
+  },
+  "families": {
+    "AB": 3,
+    "CB": 19,
+    "FB": 14,
+    "JB": 6,
+    "PB": 32
+  },
+  "items": [
+    {
+      "code": "AB01",
+      "title": "元件的工作余量",
+      "low": "电容耐压 10 伏，接上 9 伏电源只剩 1 伏余量。",
+      "high": "换成耐压 25 伏的电容，同样接 9 伏还剩 16 伏余量。",
+      "source": "tools/taste/analog_rf_horizontal.py",
+      "role": "basic_eng",
+      "horizontal": true,
+      "counted": 30,
+      "scopes": {
+        "counted": 30,
+        "not_applicable_task": 1
+      }
+    },
+    {
+      "code": "AB02",
+      "title": "电源效率与波动",
+      "low": "输出电压平均为 5 伏，最高和最低相差 200 毫伏。",
+      "high": "平均值同样是 5 伏，最高和最低只差 10 毫伏。",
+      "source": "tools/taste/analog_rf_horizontal.py",
+      "role": "basic_eng",
+      "horizontal": true,
+      "counted": 19,
+      "scopes": {
+        "counted": 19,
+        "not_applicable_task": 8
+      }
+    },
+    {
+      "code": "AB03",
+      "title": "信号反射与损耗",
+      "low": "信号到了接口，反射回来的波还有原来一半高。",
+      "high": "接口和线缆匹配得更好，反射波只有原来的二十分之一高。",
+      "source": "tools/taste/analog_rf_horizontal.py",
+      "role": "basic_eng",
+      "horizontal": true,
+      "counted": 9,
+      "scopes": {
+        "counted": 9,
+        "not_applicable_task": 18
+      }
+    },
+    {
+      "code": "CB01",
+      "title": "槽内圆角",
+      "low": "凹槽两面侧壁直角相交，圆柱形铣刀切不到角尖。",
+      "high": "把侧壁转角做成圆弧，留足铣刀转弯的空间。",
+      "source": "tools/taste/cad_cnc.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 32,
+      "scopes": {
+        "counted": 32,
+        "not_applicable_delivery": 9,
+        "not_applicable_task": 45
+      }
+    },
+    {
+      "code": "CB02",
+      "title": "外壳壁厚",
+      "low": "温湿度计的壳壁厚 0.8 毫米，按 0.4 毫米线宽只能排两圈。",
+      "high": "把壳壁加厚到 2 毫米，每层就能排下五圈。",
+      "source": "data/diversity_hard_20261207/tasks/epaper_logger_213_18650/checks/cad_check.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 35,
+      "scopes": {
+        "counted": 35,
+        "not_applicable_task": 29
+      }
+    },
+    {
+      "code": "CB03",
+      "title": "打印悬空处",
+      "low": "面板背面伸出一块水平凸台，打印时下方悬空。",
+      "high": "把凸台底面改成斜坡，让每一层都能搭在上一层上。",
+      "source": "data/diversity_hard_20261207/tasks/ardor_midi_din_panel/checks/cad_check.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 11,
+      "scopes": {
+        "counted": 11,
+        "not_applicable_task": 42
+      }
+    },
+    {
+      "code": "CB04",
+      "title": "板材规格",
+      "low": "铝板厚 3.5 毫米，不在这道题采用的标准规格表里。",
+      "high": "支架改用表里列出的 3 毫米厚铝板。",
+      "source": "data/new_tasks_20261210/sheetmetal_hevort_corexy_zframe/checks/taste_wire.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 5,
+      "scopes": {
+        "counted": 5,
+        "not_applicable_task": 47
+      }
+    },
+    {
+      "code": "CB05",
+      "title": "螺丝孔尺寸",
+      "low": "支架上的通孔太小，指定的螺丝穿不过去。",
+      "high": "按螺丝规格留出通孔，孔旁也有足够的材料。",
+      "source": "data/new_tasks_20261209/fem_asimov1_joint_bracket/checks/geom_cnc.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 16,
+      "scopes": {
+        "counted": 16,
+        "not_applicable_task": 37
+      }
+    },
+    {
+      "code": "CB06",
+      "title": "零件完整性",
+      "low": "切完槽后，模型里还悬着一块分离的碎片。",
+      "high": "清掉碎片，每个零件都连成一个完整的实体。",
+      "source": "tools/taste/cad_basic.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 105,
+      "scopes": {
+        "counted": 105,
+        "not_applicable_task": 1
+      },
+      "alpha": 0.35
+    },
+    {
+      "code": "CB07",
+      "title": "尺寸参数",
+      "low": "脚本里改了孔径数值，重新生成的孔还是原来大小。",
+      "high": "用孔径参数控制开孔，改一次数值，孔就跟着变。",
+      "source": "tools/taste/cad_basic.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 95,
+      "scopes": {
+        "counted": 95,
+        "not_applicable_task": 13,
+        "shortfall": 1
+      },
+      "alpha": 0.22
+    },
+    {
+      "code": "CB08",
+      "title": "修补范围",
+      "low": "修好导轨后，又在无关的侧壁上挖了个标签槽。",
+      "high": "只切去挡住轴承的部分，保留原来的侧壁。",
+      "source": "data/hard_tasks_20261128/hp_inj_alohamini_rail_web/checks/check.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 7,
+      "scopes": {
+        "counted": 7,
+        "not_applicable_task": 53
+      },
+      "alpha": 0.22
+    },
+    {
+      "code": "CB09",
+      "title": "活动间隙",
+      "low": "机械手腕转到某个角度时，两个零件挤到了一起。",
+      "high": "转动时也留有空隙，测试的每个姿势都没碰到旁边的零件。",
+      "source": "data/new_tasks_20261209/fem_orcahand_tendon_wrist/checks/check.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 29,
+      "scopes": {
+        "counted": 29,
+        "not_applicable_delivery": 2,
+        "not_applicable_task": 25
+      }
+    },
+    {
+      "code": "CB10",
+      "title": "弧面平滑度",
+      "low": "圆弧由许多窄平面拼成，放大后能看到一道道棱。",
+      "high": "直接用圆弧建模，转弯处是一整片光滑曲面。",
+      "source": "tools/taste/extra/cad_ext.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 38,
+      "scopes": {
+        "counted": 38,
+        "not_applicable_task": 9
+      },
+      "alpha": 0.22
+    },
+    {
+      "code": "CB12",
+      "title": "外沿倒角",
+      "low": "原有零件的外沿都磨圆了，新加的把手却留着长条尖棱。",
+      "high": "沿用原来的做法，把手外沿也做成圆角。",
+      "source": "tools/taste/extra/cad_ext.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 69,
+      "scopes": {
+        "counted": 69,
+        "not_applicable_task": 6
+      }
+    },
+    {
+      "code": "CB14",
+      "title": "打印支撑",
+      "low": "顶板伸出去太远，底下要打印一大片临时支撑。",
+      "high": "让顶板少伸出一截，底下要拆掉的支撑也少了。",
+      "source": "tools/taste/cad_support.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 41,
+      "scopes": {
+        "counted": 41,
+        "not_applicable_task": 27
+      }
+    },
+    {
+      "code": "CB15",
+      "title": "局部薄壁",
+      "low": "外壳大部分够厚，只有凹槽底下薄得像纸。",
+      "high": "把凹槽开浅些，让最薄的地方也留够材料。",
+      "source": "tools/taste/cad_cnc.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 71,
+      "scopes": {
+        "counted": 71,
+        "tool_error": 1
+      }
+    },
+    {
+      "code": "CB16",
+      "title": "刀具能否伸入",
+      "low": "零件内部有个封死的空腔，从哪一面都伸不进铣刀。",
+      "high": "把空腔开到外侧，铣刀就能从开口伸到底。",
+      "source": "tools/taste/cad_cnc.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 42,
+      "scopes": {
+        "counted": 42,
+        "not_applicable_task": 13
+      },
+      "alpha": 0.22
+    },
+    {
+      "code": "CB17",
+      "title": "凹槽深宽比",
+      "low": "槽口又窄又深，只有细长的铣刀才能伸到底。",
+      "high": "把槽口放宽，同样的深度就能用更粗的铣刀。",
+      "source": "tools/taste/cad_cnc.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 38,
+      "scopes": {
+        "counted": 38,
+        "not_applicable_task": 14
+      }
+    },
+    {
+      "code": "CB18",
+      "title": "机加工成本",
+      "low": "大块铝料要铣掉大半，工人还得反复翻面固定。",
+      "high": "把零件设计得紧凑些，少切料，也少翻几次面。",
+      "source": "tools/taste/rsi_economics.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 113,
+      "scopes": {
+        "counted": 113,
+        "tool_error": 1
+      }
+    },
+    {
+      "code": "CB19",
+      "title": "螺孔边距",
+      "low": "孔开得太偏，孔壁与板边之间只剩一薄层金属。",
+      "high": "孔往里挪，边上留足材料，孔上方也给扳手留出空间。",
+      "source": "tools/taste/cad_horizontal.py",
+      "role": "basic_eng",
+      "horizontal": true,
+      "counted": 96,
+      "scopes": {
+        "counted": 96,
+        "not_applicable_delivery": 2,
+        "not_applicable_task": 1
+      }
+    },
+    {
+      "code": "CB20",
+      "title": "零件用料",
+      "low": "支架中间本可以留空，却做成了实心。",
+      "high": "在支架中间挖空几处，用厚实的筋条连接两端。",
+      "source": "tools/taste/cad_horizontal.py",
+      "role": "basic_eng",
+      "horizontal": true,
+      "counted": 99,
+      "scopes": {
+        "counted": 99
+      }
+    },
+    {
+      "code": "CB21",
+      "title": "孔口和内角",
+      "low": "螺丝孔入口是直边，支架拐弯处也留着尖角。",
+      "high": "孔口削出一道斜面引导螺丝，支架内角用圆弧过渡。",
+      "source": "tools/taste/cad_horizontal.py",
+      "role": "basic_eng",
+      "horizontal": true,
+      "counted": 98,
+      "scopes": {
+        "counted": 98,
+        "not_applicable_task": 1
+      }
+    },
+    {
+      "code": "FB01",
+      "title": "新增编译警告",
+      "low": "编译器多报了一条警告，说新变量没用上。",
+      "high": "删掉多余的变量，再编译就没有新增警告。",
+      "source": "tools/taste/fw_basic.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 36,
+      "scopes": {
+        "counted": 36,
+        "not_applicable_task": 4
+      },
+      "alpha": 0.35
+    },
+    {
+      "code": "FB02",
+      "title": "设置丢失后重试",
+      "low": "芯片没收到新设置，程序却报告设置成功。",
+      "high": "程序发现写入失败就重试，芯片最终用上了新设置。",
+      "source": "tools/taste/extra/fb02_lost_write.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 0,
+      "scopes": {
+        "not_applicable_task": 1
+      }
+    },
+    {
+      "code": "FB03",
+      "title": "测试能否查错",
+      "low": "把低电量提醒的判断条件写反，测试仍然通过。",
+      "high": "测试会检查电量低时有没有提醒，条件写反就会报错。",
+      "source": "tools/taste/extra/fb03_tests.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 0,
+      "scopes": {
+        "not_applicable_task": 1
+      }
+    },
+    {
+      "code": "FB04",
+      "title": "注释里的旧数字",
+      "low": "程序改成控制 12 盏灯，注释还写着 11 盏。",
+      "high": "灯数改到 12 盏，旁边的注释也跟着改了。",
+      "source": "tools/taste/extra/fb04_follow.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 5,
+      "scopes": {
+        "counted": 5,
+        "not_applicable_delivery": 31
+      },
+      "alpha": 0.22
+    },
+    {
+      "code": "FB05",
+      "title": "闲置的函数",
+      "low": "新写了显示电量的函数，却没在任何地方调用。",
+      "high": "每次刷新屏幕，程序都会调用这个函数显示电量。",
+      "source": "tools/taste/extra/fb05_unused.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 28,
+      "scopes": {
+        "counted": 28,
+        "not_applicable_delivery": 3,
+        "not_applicable_task": 6
+      },
+      "alpha": 0.22
+    },
+    {
+      "code": "FB06",
+      "title": "中断中的等待",
+      "low": "按下按钮，中断程序就占着处理器等 20 毫秒。",
+      "high": "中断程序只记下按键时间，20 毫秒后由主程序确认。",
+      "source": "tools/taste/fw_static.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 21,
+      "scopes": {
+        "counted": 21,
+        "not_applicable_delivery": 18,
+        "not_applicable_task": 5
+      },
+      "alpha": 0.35
+    },
+    {
+      "code": "FB07",
+      "title": "写入结果",
+      "low": "照片没写进存储卡，相机照样显示已保存。",
+      "high": "相机先检查写入结果，没存上就提示保存失败。",
+      "source": "tools/taste/fw_static.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 29,
+      "scopes": {
+        "counted": 29,
+        "not_applicable_delivery": 10,
+        "not_applicable_task": 5
+      },
+      "alpha": 0.35
+    },
+    {
+      "code": "FB08",
+      "title": "等待时限",
+      "low": "传感器没回应，程序就一直等下去。",
+      "high": "过了时限还没回应，程序就停止等待并报错。",
+      "source": "tools/taste/fw_static.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 30,
+      "scopes": {
+        "counted": 30,
+        "not_applicable_delivery": 9
+      },
+      "alpha": 0.35
+    },
+    {
+      "code": "FB09",
+      "title": "临时申请内存",
+      "low": "每次读数据，程序都要向系统申请一块内存，用完再还。",
+      "high": "程序预留一小块固定内存，每次读完都能复用。",
+      "source": "tools/taste/fw_static.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 38,
+      "scopes": {
+        "counted": 38,
+        "not_applicable_delivery": 1
+      },
+      "alpha": 0.35
+    },
+    {
+      "code": "FB10",
+      "title": "判断条件的层数",
+      "low": "五个条件一层套一层，读到最里面才知道何时拍照。",
+      "high": "程序逐项检查拍摄条件，有一项不满足就提前退出。",
+      "source": "tools/taste/fw_static.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 38,
+      "scopes": {
+        "counted": 38,
+        "not_applicable_delivery": 1
+      }
+    },
+    {
+      "code": "FB11",
+      "title": "程序和内存占用",
+      "low": "只显示一行短消息，却预留了整页文字的空间。",
+      "high": "按最长一行预留空间，显示下一行时再用同一块内存。",
+      "source": "tools/taste/fw_static.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 38,
+      "scopes": {
+        "counted": 38,
+        "not_applicable_delivery": 1
+      }
+    },
+    {
+      "code": "FB12",
+      "title": "中断暂停时的操作",
+      "low": "程序关掉中断，算完屏幕上的每一位数字才重新打开。",
+      "high": "复制完读数就恢复中断，再算屏幕上要显示的数。",
+      "source": "tools/taste/fw_static.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 24,
+      "scopes": {
+        "counted": 24,
+        "not_applicable_delivery": 15
+      }
+    },
+    {
+      "code": "FB13",
+      "title": "数字的含义",
+      "low": "自拍延时和连拍张数都写成 10，改延时时容易改错。",
+      "high": "给两个数分别起名，一眼就能认出哪个是秒数。",
+      "source": "tools/taste/fw_horizontal.py",
+      "role": "basic_eng",
+      "horizontal": true,
+      "counted": 34,
+      "scopes": {
+        "counted": 34
+      }
+    },
+    {
+      "code": "FB14",
+      "title": "临时内存用量",
+      "low": "显示一张照片，绘图函数要临时存下整屏像素。",
+      "high": "每次只存一行，传到屏幕后就能腾出空间装下一行。",
+      "source": "tools/taste/fw_horizontal.py",
+      "role": "basic_eng",
+      "horizontal": true,
+      "counted": 34,
+      "scopes": {
+        "counted": 34
+      }
+    },
+    {
+      "code": "JB01",
+      "title": "螺丝头与走线",
+      "low": "新加的电源线从螺丝头正下方穿过。",
+      "high": "绕开螺丝头，铜线离它的外沿还留有空隙。",
+      "source": "tools/taste/extra/jb_rules.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 3,
+      "scopes": {
+        "counted": 3,
+        "not_applicable_delivery": 3,
+        "not_applicable_task": 4
+      },
+      "alpha": 0.22
+    },
+    {
+      "code": "JB02",
+      "title": "按键标字",
+      "low": "按钮挪到了另一头，标字还留在原地。",
+      "high": "把标字一起挪到按钮旁，印在电路板的同一面。",
+      "source": "tools/taste/extra/jb_rules.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 1,
+      "scopes": {
+        "counted": 1,
+        "not_applicable_delivery": 4,
+        "not_applicable_task": 5
+      },
+      "alpha": 0.22
+    },
+    {
+      "code": "JB03",
+      "title": "外壳开口",
+      "low": "插座挤在开口一侧，另一侧却空出很大一块。",
+      "high": "按插座大小开孔，四周都留一点装配间隙。",
+      "source": "tools/taste/extra/jb_rules.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 5,
+      "scopes": {
+        "counted": 5,
+        "not_applicable_task": 6
+      }
+    },
+    {
+      "code": "JB04",
+      "title": "插口导向",
+      "low": "插口扩宽后，入口原来引导插头的斜边也被削掉了。",
+      "high": "沿新开口做出原来那圈斜边，插头容易对准。",
+      "source": "tools/taste/extra/jb_rules.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 0,
+      "scopes": {
+        "not_applicable_task": 9
+      }
+    },
+    {
+      "code": "JB05",
+      "title": "直线装拆",
+      "low": "拆外壳时，伸进侧壁的接口卡在开口边上。",
+      "high": "顺着拆卸方向留出通道，外壳可以直接抽出来。",
+      "source": "tools/taste/extra/jb_rules.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 1,
+      "scopes": {
+        "counted": 1,
+        "not_applicable_task": 5
+      }
+    },
+    {
+      "code": "JB06",
+      "title": "面板接地",
+      "low": "电路板兼作外壳面板，改版后大半接地铜箔没了。",
+      "high": "调整线路后，每层的接地铜箔面积都和原来差不多。",
+      "source": "tools/taste/extra/jb_rules.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 1,
+      "scopes": {
+        "counted": 1,
+        "not_applicable_task": 6
+      },
+      "alpha": 0.22
+    },
+    {
+      "code": "PB01",
+      "title": "走线长度",
+      "low": "两个焊盘离得很近，铜线却绕了个大圈。",
+      "high": "避开障碍，尽量缩短两个焊盘之间的连线。",
+      "source": "tools/taste/pcb_basic.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 96,
+      "scopes": {
+        "counted": 96,
+        "not_applicable_delivery": 11,
+        "not_applicable_task": 3
+      }
+    },
+    {
+      "code": "PB02",
+      "title": "换层用的孔",
+      "low": "每根线都在板子正反面之间来回穿了几次。",
+      "high": "同一层能走通，就少打几个换层的孔。",
+      "source": "tools/taste/pcb_basic.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 97,
+      "scopes": {
+        "counted": 97,
+        "not_applicable_delivery": 10,
+        "not_applicable_task": 3
+      }
+    },
+    {
+      "code": "PB03",
+      "title": "线段方向和长度",
+      "low": "斜线角度杂乱，有些线段比自身的宽度还短。",
+      "high": "横线和竖线之间，用一段 45° 斜线过渡。",
+      "source": "tools/taste/pcb_measure.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 102,
+      "scopes": {
+        "counted": 102,
+        "not_applicable_delivery": 6,
+        "not_applicable_task": 2
+      }
+    },
+    {
+      "code": "PB04",
+      "title": "多余的铜线",
+      "low": "改完线路，多了几段只接上一头的铜线。",
+      "high": "元件移位后，删掉旧线路上多余的线头。",
+      "source": "tools/taste/pcb_basic.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 110,
+      "scopes": {
+        "counted": 110,
+        "not_applicable_delivery": 4,
+        "not_applicable_task": 1
+      },
+      "alpha": 0.35
+    },
+    {
+      "code": "PB05",
+      "title": "板上的印字",
+      "low": "挪动元件后，两个编号叠在了一起。",
+      "high": "把编号分开排，给焊盘留出空位。",
+      "source": "tools/taste/pcb_basic.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 87,
+      "scopes": {
+        "counted": 87,
+        "not_applicable_delivery": 20,
+        "not_applicable_task": 5
+      },
+      "alpha": 0.12
+    },
+    {
+      "code": "PB06",
+      "title": "电路图连线",
+      "low": "电路图上，信号线画到了芯片旁，却没接上输入脚。",
+      "high": "把线接到输入脚上，检查时不再报漏接。",
+      "source": "tools/taste/pcb_basic.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 42,
+      "scopes": {
+        "counted": 42,
+        "not_applicable_delivery": 15,
+        "not_applicable_task": 56
+      },
+      "alpha": 0.35
+    },
+    {
+      "code": "PB07",
+      "title": "焊盘里的孔",
+      "low": "换层的孔钻进了普通焊盘，孔口敞着。",
+      "high": "把孔移到焊盘外，留出完整的焊接面。",
+      "source": "tools/taste/pcb_measure.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 97,
+      "scopes": {
+        "counted": 97,
+        "not_applicable_delivery": 10,
+        "not_applicable_task": 4
+      },
+      "alpha": 0.22
+    },
+    {
+      "code": "PB08",
+      "title": "孔与焊盘的间距",
+      "low": "孔在焊盘外，孔边离焊盘只有 0.10 毫米。",
+      "high": "把孔再挪远些，孔边离焊盘有 0.60 毫米。",
+      "source": "tools/taste/pcb_basic.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 95,
+      "scopes": {
+        "counted": 95,
+        "not_applicable_delivery": 14,
+        "not_applicable_task": 1
+      }
+    },
+    {
+      "code": "PB09",
+      "title": "分叉夹角",
+      "low": "铜线斜着分叉，交接处夹出一个尖角。",
+      "high": "支线垂直接入主线，交接处呈丁字形。",
+      "source": "tools/taste/pcb_measure.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 102,
+      "scopes": {
+        "counted": 102,
+        "not_applicable_delivery": 6,
+        "not_applicable_task": 2
+      },
+      "alpha": 0.22
+    },
+    {
+      "code": "PB10",
+      "title": "焊盘与铜皮",
+      "low": "焊盘通向周围铜皮的细铜条少于设计要求。",
+      "high": "给焊盘周围的细铜条留够地方，按要求连到铜皮。",
+      "source": "tools/taste/pcb_basic.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 45,
+      "scopes": {
+        "counted": 45,
+        "not_applicable_delivery": 18,
+        "not_applicable_task": 46
+      },
+      "alpha": 0.22
+    },
+    {
+      "code": "PB11",
+      "title": "两孔间距",
+      "low": "新孔挨着旧孔，两孔边缘的间距不够。",
+      "high": "按板子的钻孔规则把两个孔分开。",
+      "source": "tools/taste/pcb_basic.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 103,
+      "scopes": {
+        "counted": 103,
+        "not_applicable_delivery": 6,
+        "not_applicable_task": 1
+      },
+      "alpha": 0.22
+    },
+    {
+      "code": "PB12",
+      "title": "过孔类型",
+      "low": "原来的四层板只用通孔，改完多了只钻到内层的盲孔。",
+      "high": "线路换层时，沿用原板上贯穿整板的通孔。",
+      "source": "tools/taste/pcb_basic.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 61,
+      "scopes": {
+        "counted": 61,
+        "not_applicable_delivery": 9,
+        "not_applicable_task": 40
+      },
+      "alpha": 0.22
+    },
+    {
+      "code": "PB13",
+      "title": "铜线离板边多远",
+      "low": "大部分铜线离板边很远，却有一小段几乎贴着板边。",
+      "high": "把最靠外的那段线往板内收，给板边留出余量。",
+      "source": "tools/taste/pcb_basic.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 104,
+      "scopes": {
+        "counted": 104,
+        "not_applicable_delivery": 6,
+        "not_applicable_task": 1
+      },
+      "alpha": 0.22
+    },
+    {
+      "code": "PB14",
+      "title": "电源线宽度",
+      "low": "按题目给的电流算，电源线变窄处升温最多。",
+      "high": "同样的电流下，加宽最窄处能降低预计温升。",
+      "source": "tools/taste/pcb_basic.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 50,
+      "scopes": {
+        "counted": 50,
+        "not_applicable_delivery": 45,
+        "not_applicable_task": 14
+      }
+    },
+    {
+      "code": "PB15",
+      "title": "信号线阻抗",
+      "low": "这道射频题要求 50 欧姆，有几条线偏差超过 5 欧姆。",
+      "high": "六条射频线的阻抗都在 45 到 55 欧姆之间。",
+      "source": "data/new_tasks_20261210/joint_librevna_cnc_rf_shield/checks/pcb_audit.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 2,
+      "scopes": {
+        "counted": 2,
+        "not_applicable_task": 107
+      }
+    },
+    {
+      "code": "PB16",
+      "title": "电容离引脚多远",
+      "low": "给芯片滤波的电容放在了板子另一头。",
+      "high": "把电容放在它所接的芯片引脚旁边。",
+      "source": "tools/taste/pcb_measure.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 51,
+      "scopes": {
+        "counted": 51,
+        "not_applicable_delivery": 40,
+        "not_applicable_task": 18
+      }
+    },
+    {
+      "code": "PB17",
+      "title": "铺铜层上的走线",
+      "low": "一条新信号线横穿了原本铺满铜皮的内层。",
+      "high": "让信号线走其他层，保留这层的整片铜皮。",
+      "source": "tools/taste/pcb_measure.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 44,
+      "scopes": {
+        "counted": 44,
+        "not_applicable_delivery": 30,
+        "not_applicable_task": 36
+      },
+      "alpha": 0.22
+    },
+    {
+      "code": "PB18",
+      "title": "线宽和孔径",
+      "low": "新信号线的线宽和孔径，原板上都没用过。",
+      "high": "沿用同类线路的线宽和原板已有的过孔尺寸。",
+      "source": "tools/taste/pcb_measure.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 100,
+      "scopes": {
+        "counted": 100,
+        "not_applicable_delivery": 3,
+        "not_applicable_task": 7
+      }
+    },
+    {
+      "code": "PB19",
+      "title": "泪滴形接头",
+      "low": "原板的铜线接近焊盘时会逐渐加宽，改线后这段没了。",
+      "high": "保留原有的泪滴形接头，新接头也照样加宽。",
+      "source": "tools/taste/pcb_basic.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 7,
+      "scopes": {
+        "counted": 7,
+        "not_applicable_delivery": 45,
+        "not_applicable_task": 57
+      }
+    },
+    {
+      "code": "PB20",
+      "title": "零件清单",
+      "low": "旧零件都填了订货号，新加的却空着这一栏。",
+      "high": "照着原清单，把新零件的订货号也填上。",
+      "source": "tools/taste/pcb_measure.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 4,
+      "scopes": {
+        "counted": 4,
+        "not_applicable_delivery": 50,
+        "not_applicable_task": 56
+      },
+      "alpha": 0.22
+    },
+    {
+      "code": "PB21",
+      "title": "元件摆放距离",
+      "low": "挪动一个元件，把原本相连的几个焊盘拉得很远。",
+      "high": "让需要连在一起的焊盘靠近些。",
+      "source": "tools/taste/pcb_measure.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 57,
+      "scopes": {
+        "counted": 57,
+        "not_applicable_delivery": 26,
+        "not_applicable_task": 27
+      }
+    },
+    {
+      "code": "PB22",
+      "title": "元件安装空间",
+      "low": "两个零件看似没碰到，安装时要留的空位却重叠了。",
+      "high": "把两个零件分开摆，各自留足安装空间。",
+      "source": "tools/taste/pcb_measure.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 77,
+      "scopes": {
+        "counted": 77,
+        "not_applicable_delivery": 19,
+        "not_applicable_task": 14
+      },
+      "alpha": 0.22
+    },
+    {
+      "code": "PB23",
+      "title": "多余的拐弯",
+      "low": "前面没有障碍，铜线却拐出一串小台阶。",
+      "high": "线长不变，把一串台阶收成一个弯。",
+      "source": "tools/taste/route_measure.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 93,
+      "scopes": {
+        "counted": 93,
+        "not_applicable_delivery": 13,
+        "not_applicable_task": 4
+      },
+      "alpha": 0.22
+    },
+    {
+      "code": "PB24",
+      "title": "成组走线",
+      "low": "连接两颗芯片的八根线，各自绕向不同方向。",
+      "high": "给信号线留出间距，让同组的线并排走。",
+      "source": "tools/taste/route_measure.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 30,
+      "scopes": {
+        "counted": 30,
+        "not_applicable_delivery": 71,
+        "not_applicable_task": 9
+      }
+    },
+    {
+      "code": "PB25",
+      "title": "元件排齐",
+      "low": "一排相同的小电阻，挪过的几颗歪斜错位。",
+      "high": "把挪过的电阻转到同一方向，跟旁边的排齐。",
+      "source": "tools/taste/route_measure.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 2,
+      "scopes": {
+        "counted": 2,
+        "not_applicable_delivery": 27,
+        "not_applicable_task": 79
+      }
+    },
+    {
+      "code": "PB26",
+      "title": "相邻引脚连线",
+      "low": "同一颗芯片上，许多相邻焊盘之间都横跨了一小截铜线。",
+      "high": "需要相连的引脚各自向外引出，再汇合。",
+      "source": "tools/taste/fault_measure.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 71,
+      "scopes": {
+        "counted": 71,
+        "not_applicable_delivery": 35,
+        "not_applicable_task": 4
+      },
+      "alpha": 0.22
+    },
+    {
+      "code": "PB27",
+      "title": "铜线接入焊盘",
+      "low": "许多细线都从小电阻焊盘的角上接入。",
+      "high": "让细线对准焊盘中间再接进去。",
+      "source": "tools/taste/fault_measure.py",
+      "role": "hygiene",
+      "horizontal": false,
+      "counted": 50,
+      "scopes": {
+        "counted": 50,
+        "not_applicable_delivery": 55,
+        "not_applicable_task": 5
+      },
+      "alpha": 0.22
+    },
+    {
+      "code": "PB28",
+      "title": "换层时的回路",
+      "low": "信号穿到另一层，最近的接地孔却离得很远。",
+      "high": "信号线换层的地方就有接地孔，电流能就近返回。",
+      "source": "tools/taste/pb_si.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 6,
+      "scopes": {
+        "counted": 6,
+        "not_applicable_delivery": 3,
+        "not_applicable_task": 9
+      }
+    },
+    {
+      "code": "PB29",
+      "title": "制板和装配成本",
+      "low": "原本只需在正面贴零件，新加的一颗却放到了背面。",
+      "high": "把新零件也排在正面，整块板只需单面贴装。",
+      "source": "tools/taste/rsi_economics.py",
+      "role": "basic_eng",
+      "horizontal": false,
+      "counted": 114,
+      "scopes": {
+        "counted": 114,
+        "not_applicable_task": 1
+      }
+    },
+    {
+      "code": "PB30",
+      "title": "芯片散热",
+      "low": "芯片底下有一大块散热焊盘，却没有散热孔。",
+      "high": "在散热焊盘上均匀排孔，把热量传到其他铜层。",
+      "source": "tools/taste/pcb_horizontal.py",
+      "role": "basic_eng",
+      "horizontal": true,
+      "counted": 85,
+      "scopes": {
+        "counted": 85,
+        "not_applicable_delivery": 27,
+        "not_applicable_task": 2
+      }
+    },
+    {
+      "code": "PB31",
+      "title": "信号线间距",
+      "low": "时钟线和数据线紧挨着走，容易互相干扰。",
+      "high": "把两条线分开，信号线下方的铜皮也保持连通。",
+      "source": "tools/taste/pcb_horizontal.py",
+      "role": "basic_eng",
+      "horizontal": true,
+      "counted": 96,
+      "scopes": {
+        "counted": 96,
+        "not_applicable_delivery": 15,
+        "not_applicable_task": 3
+      }
+    },
+    {
+      "code": "PB32",
+      "title": "焊接和返修",
+      "low": "相邻元件的焊盘挤在一起，烙铁头很难伸进去。",
+      "high": "焊盘之间留出空隙，烙铁能单独碰到要修的焊点。",
+      "source": "tools/taste/pcb_horizontal.py",
+      "role": "basic_eng",
+      "horizontal": true,
+      "counted": 95,
+      "scopes": {
+        "counted": 95,
+        "not_applicable_delivery": 15,
+        "not_applicable_task": 4
+      }
+    }
+  ],
+  "reports": [
+    {
+      "task": "02a62b6d",
+      "sha256": "48bf5720e37ca5bfa837e0d8cb27f4db0bfc8c4f1eac6cf7084cb37490166240",
+      "basic_eng": 5,
+      "hygiene": 3,
+      "special": 8
+    },
+    {
+      "task": "2e5d5574",
+      "sha256": "2521cd70b2137837783a2beff60a2d8b62cb9a5c1df18902b4c92c956ae38371",
+      "basic_eng": 9,
+      "hygiene": 10,
+      "special": 5
+    },
+    {
+      "task": "39bc7ca",
+      "sha256": "6c87a8c5017bafa7afa3e438bb98d9c1fde1d9dd9725b4bf2670cd10d58573f8",
+      "basic_eng": 13,
+      "hygiene": 12,
+      "special": 12
+    },
+    {
+      "task": "4892d559",
+      "sha256": "bf44e790d559b854d938bc74ad78bd2a04e94b262df21b7d181ae223cff644e7",
+      "basic_eng": 3,
+      "hygiene": 3,
+      "special": 6
+    },
+    {
+      "task": "4a0f97f7",
+      "sha256": "edea545883cf44bf0f75f2ceaa03faed218eaf435911f0367a8f348d54b09cb9",
+      "basic_eng": 13,
+      "hygiene": 13,
+      "special": 4
+    },
+    {
+      "task": "56d529b5",
+      "sha256": "d547733da9a8aa475ef9bb72969d973a7f4655ec4045d81edb00cb31d95fc4cc",
+      "basic_eng": 7,
+      "hygiene": 9,
+      "special": 5
+    },
+    {
+      "task": "639ef570",
+      "sha256": "4e415b35ef9c56a7b0c356d0b48616533c6d421d426e7fd07f657a8a9ee19a8d",
+      "basic_eng": 18,
+      "hygiene": 16,
+      "special": 5
+    },
+    {
+      "task": "678b8972",
+      "sha256": "3f8d2704de836b99d24dc89595cf655777f88ac07c20f7ab28226de71a918ceb",
+      "basic_eng": 12,
+      "hygiene": 12,
+      "special": 4
+    },
+    {
+      "task": "8e3fd8e7",
+      "sha256": "6f7b99c8147bf2ad2cebc1fd8da496ce55cdc2fd4d861add12a2a02a80031cf9",
+      "basic_eng": 4,
+      "hygiene": 3,
+      "special": 5
+    },
+    {
+      "task": "ardor_midi_din_panel",
+      "sha256": "b4ba0af4389d854099a69c4b469497b1f9d9bdbe046a455d0704d34a7be37be5",
+      "basic_eng": 12,
+      "hygiene": 12,
+      "special": 5
+    },
+    {
+      "task": "b336996d",
+      "sha256": "d0301de8a5a7f7f17579dc00972fa3cbbb7e8abb9d30bdacefe594cdf0c28340",
+      "basic_eng": 9,
+      "hygiene": 10,
+      "special": 6
+    },
+    {
+      "task": "c2f4959a",
+      "sha256": "7d3837c8e4ae0c34006f9b1883b6bb59a1e5bfba62404d93a10e9e58a74fc7e7",
+      "basic_eng": 1,
+      "hygiene": 2,
+      "special": 5
+    },
+    {
+      "task": "ca263473",
+      "sha256": "58e42e5389726a9fe45eb87f988c606e20cf0847fc47130c1203bd6867a16fd1",
+      "basic_eng": 1,
+      "hygiene": 0,
+      "special": 6
+    },
+    {
+      "task": "cbfe73f3",
+      "sha256": "43626aeef34421f87f38f40d4a58aae4585f59ac923d076530ba43de182df0d1",
+      "basic_eng": 4,
+      "hygiene": 3,
+      "special": 4
+    },
+    {
+      "task": "cc3683f7",
+      "sha256": "4f517b8dde0251967eeaba8c5278acabb5ee82c6f38fa4104a9aab75f66b7ae0",
+      "basic_eng": 8,
+      "hygiene": 11,
+      "special": 4
+    },
+    {
+      "task": "ch_ktac_center_frame",
+      "sha256": "7f902f347900fb972b719c23e70bb6c3e1b48aa7309ca475acb32c4f99ae596a",
+      "basic_eng": 2,
+      "hygiene": 2,
+      "special": 3
+    },
+    {
+      "task": "ch_sesame_body_frame",
+      "sha256": "233bf2b14cb20603082e608d492d99f9ebe48cff9124f589db8b3dbfec42f9ff",
+      "basic_eng": 2,
+      "hygiene": 2,
+      "special": 3
+    },
+    {
+      "task": "corne_trs",
+      "sha256": "8999c14634dc785ee3d7eb429c1c3d3b434581cccf5d835f0445dae1bb9a7187",
+      "basic_eng": 15,
+      "hygiene": 12,
+      "special": 5
+    },
+    {
+      "task": "cp_alkaid_ra_gearbox_mount",
+      "sha256": "e26ddef8bd5c449377ac6419c413fc27d1964ebf727dd491f810344e1293e8d7",
+      "basic_eng": 7,
+      "hygiene": 3,
+      "special": 5
+    },
+    {
+      "task": "cp_sra_axis2_bearing_holder",
+      "sha256": "876d57e26ba35fb862286721e74fbb428b7bcc1b237ce1f495d5abefa9df11ff",
+      "basic_eng": 8,
+      "hygiene": 3,
+      "special": 4
+    },
+    {
+      "task": "d1249e67",
+      "sha256": "8e5b101747ca7b9f24b3e14cfe65f866f0da9c382660ad97e918b0d0fd1220ce",
+      "basic_eng": 12,
+      "hygiene": 11,
+      "special": 5
+    },
+    {
+      "task": "epaper_logger_213_18650",
+      "sha256": "998a1f9005d5ac00cafe1d85500d635e9316ff1e6c6ed5c930d28bfec2185780",
+      "basic_eng": 4,
+      "hygiene": 4,
+      "special": 6
+    },
+    {
+      "task": "f85aa8d6",
+      "sha256": "ab6876a7880dd6aec7ff14c8e7e09084e07629418c5692700c3020426958c087",
+      "basic_eng": 11,
+      "hygiene": 10,
+      "special": 12
+    },
+    {
+      "task": "f85aa8d6_ddr_closure",
+      "sha256": "ae0d490e053b6910dd559ddad6a8fb8d81934e0f9d4d3b12cf8662b1c63beeb5",
+      "basic_eng": 9,
+      "hygiene": 9,
+      "special": 9
+    },
+    {
+      "task": "fem_asimov1_joint_bracket",
+      "sha256": "b6c082c77cd8d890db1a5658280889d9c99a1144c96be07a3b1920c110aecacd",
+      "basic_eng": 9,
+      "hygiene": 4,
+      "special": 5
+    },
+    {
+      "task": "fem_indx_kinematic_dock",
+      "sha256": "b1540a66ac1494703eac0261cc539a4bada3e76af81c75a107bbef757da4239e",
+      "basic_eng": 7,
+      "hygiene": 3,
+      "special": 5
+    },
+    {
+      "task": "fem_lambda_gantry_upright",
+      "sha256": "5fc677e5598570003bcd8e66e755bd6de791c4813e397c94d82a4971fcc28f46",
+      "basic_eng": 8,
+      "hygiene": 2,
+      "special": 4
+    },
+    {
+      "task": "fem_orcahand_tendon_wrist",
+      "sha256": "b7ff22af58415bad34a29d97e4fd4810995b27bd8132e284f3216ca748af8cfb",
+      "basic_eng": 11,
+      "hygiene": 4,
+      "special": 6
+    },
+    {
+      "task": "fem_pincopen_distal_finger",
+      "sha256": "159ca8c2521aa7c5e923ce831aa8e4a4cde0e845acd69d8ca77a4e4781811766",
+      "basic_eng": 9,
+      "hygiene": 3,
+      "special": 6
+    },
+    {
+      "task": "fem_quiver_lower_chassis",
+      "sha256": "a882f5acfd367a9663a4309790e9911e2a08d7b8c3c2ac48d83d85cc5aec7b29",
+      "basic_eng": 9,
+      "hygiene": 3,
+      "special": 4
+    },
+    {
+      "task": "fem_refibot_top_plate_cnc",
+      "sha256": "ac5ec286d5d6f7c118f1f7fd72476de456e8973b45120b6d90d6aa6afd69f4b8",
+      "basic_eng": 9,
+      "hygiene": 4,
+      "special": 6
+    },
+    {
+      "task": "fem_sidloc_thermal_knife_bracket",
+      "sha256": "7c5b8a9ef1bd3d9e092357ca79e47c4f5be8804a3ea78d991858fbb682963572",
+      "basic_eng": 9,
+      "hygiene": 4,
+      "special": 6
+    },
+    {
+      "task": "fem_ssg48_adaptive_gripper",
+      "sha256": "a0eac2669234a390576b900a697cc80be54a01ea4bec33ec9edc99b7c91259c7",
+      "basic_eng": 6,
+      "hygiene": 3,
+      "special": 5
+    },
+    {
+      "task": "flexgrid_matrix_afe_power",
+      "sha256": "db2937291e16407aee8bf169f3e5015810e40c613a5c08caa09e258a19024cd4",
+      "basic_eng": 12,
+      "hygiene": 12,
+      "special": 5
+    },
+    {
+      "task": "fw_bluescsi_rp2350_bus",
+      "sha256": "d1ff4a41ec618521e17b362d5fe3260b848207762c60010be18d241312551309",
+      "basic_eng": 5,
+      "hygiene": 7,
+      "special": 6
+    },
+    {
+      "task": "fw_dmxsun_rp2040_iso485",
+      "sha256": "42b5afa431c467a50034620958c5a367b9254198e38474b258c0c771b5c62f58",
+      "basic_eng": 3,
+      "hygiene": 6,
+      "special": 6
+    },
+    {
+      "task": "fw_drpd_rp2354_epr_bmc",
+      "sha256": "1eb2d479e4823986925ae9b06f2206af2042fc704f012397f79b23a5ad418f53",
+      "basic_eng": 5,
+      "hygiene": 5,
+      "special": 6
+    },
+    {
+      "task": "fw_echoguard8_pps_dma",
+      "sha256": "ee3f5a2d73e15eba9a10d9c716ff4cb2a047ec21f390e93ef4d9c0d26ab72372",
+      "basic_eng": 5,
+      "hygiene": 6,
+      "special": 7
+    },
+    {
+      "task": "fw_efsadpt_stm32f0_lensbus",
+      "sha256": "0e9eb4ba8cc53e6dc6ffd24b3b72e8c8191ecff03a909636ccb0db415d43a31a",
+      "basic_eng": 3,
+      "hygiene": 6,
+      "special": 6
+    },
+    {
+      "task": "fw_guitarpedal_stm32h7_sai_dsp",
+      "sha256": "1c49b6caa8ae14f5d990315a90cd0b6c5a165702740ffb2f31deaf8e30818e83",
+      "basic_eng": 5,
+      "hygiene": 6,
+      "special": 6
+    },
+    {
+      "task": "fw_i3cblaster_rp2040_pio",
+      "sha256": "028cd63a96b53d6d3f39bd41e24bb2055032aadc42f19578b2171b22cb17456e",
+      "basic_eng": 3,
+      "hygiene": 6,
+      "special": 6
+    },
+    {
+      "task": "fw_ivflow_stm32_dualbeam",
+      "sha256": "9e5c8c074d8f9f612b14b48bcd5678f775ca1e44dbcdef986d96626b400b45bf",
+      "basic_eng": 3,
+      "hygiene": 6,
+      "special": 6
+    },
+    {
+      "task": "fw_koppar_rp2040_lte_modem",
+      "sha256": "e7574156f0b51afb09345febf4e451c1d2ef4a62d5045cc15334c872065248e3",
+      "basic_eng": 5,
+      "hygiene": 6,
+      "special": 6
+    },
+    {
+      "task": "fw_libresolar_bms_zephyr_fsm",
+      "sha256": "b8b360668f25e6f30c16660321b73752f73419f07c653677ae8ca6cd03711e7c",
+      "basic_eng": 4,
+      "hygiene": 4,
+      "special": 6
+    },
+    {
+      "task": "fw_libresolar_mppt_control_loop",
+      "sha256": "71f5d966577a2d3f290d29cdc201993b1033ef6de76c97482f9111e426c17c4b",
+      "basic_eng": 5,
+      "hygiene": 5,
+      "special": 6
+    },
+    {
+      "task": "fw_logicanalyzer_rp2040_hardening",
+      "sha256": "6e726c54487e00f39907700abd2eba2aeea29f056f8165b0858f513324a7e73f",
+      "basic_eng": 5,
+      "hygiene": 4,
+      "special": 4
+    },
+    {
+      "task": "fw_moco_stm32g4_foc_safety",
+      "sha256": "f1f8090de49835f93e397e1597cca7a8ab62e1f3eec856412fd244723a3ae462",
+      "basic_eng": 5,
+      "hygiene": 5,
+      "special": 6
+    },
+    {
+      "task": "fw_moonlyte_pio_step_hall",
+      "sha256": "aef35271441132617e16c36aae15cbd3e4294f10c63cc9e84ea4edb9acad8e9a",
+      "basic_eng": 5,
+      "hygiene": 6,
+      "special": 6
+    },
+    {
+      "task": "fw_moteus_stm32g4_foc_safety",
+      "sha256": "53fd8e0428650d04b6e83e02878b8c5d15a5aef3b3f26768fd0512fb7ef478a3",
+      "basic_eng": 4,
+      "hygiene": 4,
+      "special": 6
+    },
+    {
+      "task": "fw_openemg_stm32l4_ads1298",
+      "sha256": "012a58a7d9cf19275e9d928d2c506c9d9475261f543128bf16c0cfdaadad5cbc",
+      "basic_eng": 5,
+      "hygiene": 7,
+      "special": 6
+    },
+    {
+      "task": "fw_openlinear_stm32l4_encoder",
+      "sha256": "6a7691402c1fd2ac90c41ba59eabdfc02eee6d653a11d57501cae8058f788767",
+      "basic_eng": 4,
+      "hygiene": 4,
+      "special": 6
+    },
+    {
+      "task": "fw_openwheel_9slot_hall",
+      "sha256": "4ec4592ae2b6f93009943bcb0e3c5d77e04ed1741342db115891bcf12bf28503",
+      "basic_eng": 5,
+      "hygiene": 5,
+      "special": 7
+    },
+    {
+      "task": "fw_pdnode600_rp2350_powerseq",
+      "sha256": "84518913ff71eb8cbe5a77fa0b49b268b449794315402b34a766cf3c809ccca4",
+      "basic_eng": 5,
+      "hygiene": 5,
+      "special": 5
+    },
+    {
+      "task": "fw_pwrman_card_bringup2",
+      "sha256": "a7d5b05d0d5a842b91511bf20835e531d6d5639b73a3fc458d952629ae44c501",
+      "basic_eng": 5,
+      "hygiene": 4,
+      "special": 6
+    },
+    {
+      "task": "fw_rp2040_dsp_hardening",
+      "sha256": "225687712b273d4093ef5943505bc59de0432f6a2689207360dc7f95eff4b4aa",
+      "basic_eng": 5,
+      "hygiene": 5,
+      "special": 5
+    },
+    {
+      "task": "fw_sensorwatch_saml22_slcd_rtc",
+      "sha256": "4258d2211b5fe4a3a10ab8ddab7e718f4354d607683e6b4dd4508d70d1031482",
+      "basic_eng": 4,
+      "hygiene": 5,
+      "special": 6
+    },
+    {
+      "task": "fw_sfmotion_stm32f4_stepdir",
+      "sha256": "0d4c586ed1d7763e5f4ca5e58a3460afe549aba8939684a0503ad95a14a59c8b",
+      "basic_eng": 5,
+      "hygiene": 5,
+      "special": 6
+    },
+    {
+      "task": "fw_shibaki_rp2040_sfp_8b10b",
+      "sha256": "95c538beedd4eaa70f6dba7a13e30a9d57ec0dc1022ea3fd7ddfa3db5ed7649b",
+      "basic_eng": 4,
+      "hygiene": 5,
+      "special": 6
+    },
+    {
+      "task": "fw_stm32f7_tvc_hardening",
+      "sha256": "5276f737a4833cee8c4f7dcc009b726d1ce2d3bd36a6679f3487331cbd33ff89",
+      "basic_eng": 5,
+      "hygiene": 5,
+      "special": 4
+    },
+    {
+      "task": "fw_stm32g4_axxsolder_hardening",
+      "sha256": "ccb3a08d422a3be64f83bf0dc9dfe0b3b9097d2935f802d21d73e982186494c0",
+      "basic_eng": 5,
+      "hygiene": 5,
+      "special": 4
+    },
+    {
+      "task": "fw_stmbl_foc_safety_hardening",
+      "sha256": "81349d63ec295564a6c621976e9d7b63c0f104354698fdc8328b38dc95144279",
+      "basic_eng": 4,
+      "hygiene": 3,
+      "special": 6
+    },
+    {
+      "task": "fw_twonkie_stm32f0_usbpd",
+      "sha256": "b0b9167cdc877ede51033aad184e1f55176c00542490026643eddb21861e2cd2",
+      "basic_eng": 5,
+      "hygiene": 7,
+      "special": 6
+    },
+    {
+      "task": "fw_usbsid_rp2350_buscycle",
+      "sha256": "3c7dbcfc0f2b2cc5601cc53531d9bba30a9ae9416b952dcc84fb8ced45671ae8",
+      "basic_eng": 5,
+      "hygiene": 6,
+      "special": 6
+    },
+    {
+      "task": "fw_vapor_ecu_stm32f4_can",
+      "sha256": "77351c86e5ae4eb305f38660d3281377f7eaaa15b8f673dce9d375c542716896",
+      "basic_eng": 4,
+      "hygiene": 4,
+      "special": 6
+    },
+    {
+      "task": "fw_vcu_stm32_hvinterlock",
+      "sha256": "6cbb954bdd6ceda681d6b649ca98521c7501791be7c5aa5c881b4e8b36515bda",
+      "basic_eng": 3,
+      "hygiene": 5,
+      "special": 7
+    },
+    {
+      "task": "hp_alohamini2_endstop",
+      "sha256": "758554899f409453cf375a6cef74acc3602f6b75d3c5a25cee245488eb0216b4",
+      "basic_eng": 4,
+      "hygiene": 3,
+      "special": 4
+    },
+    {
+      "task": "hp_amazinghand_servo_swap",
+      "sha256": "c5d31791c9492721441f381cabb65153fec8ab7990d7bb2d78c3297e39d0c450",
+      "basic_eng": 4,
+      "hygiene": 3,
+      "special": 5
+    },
+    {
+      "task": "hp_buspirate_vout_protect",
+      "sha256": "46ce24b0955a83c20c319b8275515e551f8e85ffc1f9acc3db5a69816aec864f",
+      "basic_eng": 0,
+      "hygiene": 1,
+      "special": 7
+    },
+    {
+      "task": "hp_byrantech_ec_charge",
+      "sha256": "81e68b1c14b0dbeee5a21e72edd414e5a52c2cdf72bb3cfb016f82cba71dfc2e",
+      "basic_eng": 4,
+      "hygiene": 3,
+      "special": 7
+    },
+    {
+      "task": "hp_cheapino_encoder_fit",
+      "sha256": "cb378e85e4cdca5ce7b0465ded22bea7dffd073f9e4d965d3a544748ae298829",
+      "basic_eng": 1,
+      "hygiene": 2,
+      "special": 4
+    },
+    {
+      "task": "hp_haasoscope_frontpanel",
+      "sha256": "aab719e6acf844f859d0fcd9f0b8b119e73ab97232b727a5849c408a1725a735",
+      "basic_eng": 12,
+      "hygiene": 11,
+      "special": 7
+    },
+    {
+      "task": "hp_haasoscope_relay",
+      "sha256": "f636c84f97227c7e0516273648296958aea63e71efdad7cd09351eeffff2bb88",
+      "basic_eng": 11,
+      "hygiene": 13,
+      "special": 5
+    },
+    {
+      "task": "hp_haxophone_j3_clearance",
+      "sha256": "3afc51cf93b8280ae866917ef3554be2ded7040ab00cf5b3dd782b3816e41e54",
+      "basic_eng": 10,
+      "hygiene": 10,
+      "special": 4
+    },
+    {
+      "task": "hp_heatermeter_jack_swap",
+      "sha256": "0975a816621cb7a5cc4d607fed590960180246cdfc2e0bcf292034c7df6a9c3e",
+      "basic_eng": 12,
+      "hygiene": 13,
+      "special": 6
+    },
+    {
+      "task": "hp_homething_led_gate",
+      "sha256": "828e3fedfcf0cc0b38efeec343d88aa466a238030430d1e66b83824d8b2cc58d",
+      "basic_eng": 12,
+      "hygiene": 12,
+      "special": 7
+    },
+    {
+      "task": "hp_homething_mic_i2s",
+      "sha256": "05b7073b0c2bc202eacb0d6fc0212c895a02da7fff4f406747fe631e54097cac",
+      "basic_eng": 12,
+      "hygiene": 9,
+      "special": 3
+    },
+    {
+      "task": "hp_inj_alohamini_rail_web",
+      "sha256": "0e0abee03aae90e1e6cc87af8791b5f5b62c22da36d543952a47b0b1c8cd4dee",
+      "basic_eng": 5,
+      "hygiene": 4,
+      "special": 4
+    },
+    {
+      "task": "hp_librebms_pwr_leak",
+      "sha256": "d1bb3bee75c73979ccf034fafdfa0f1a8d31097b006e5a0c40a61cbda2ec6ac1",
+      "basic_eng": 9,
+      "hygiene": 8,
+      "special": 7
+    },
+    {
+      "task": "hp_matrixclock_dead_branch",
+      "sha256": "364d86bbc4a9b6f2c544cb4299db96074a220b01dc8e07a816c61b9b94e06277",
+      "basic_eng": 4,
+      "hygiene": 3,
+      "special": 8
+    },
+    {
+      "task": "hp_micromanip_v4_kinematics",
+      "sha256": "d50f55645cc79857185ca5b3aa0ce3daa29938e8eebeadb18645889c985eeae7",
+      "basic_eng": 2,
+      "hygiene": 2,
+      "special": 4
+    },
+    {
+      "task": "hp_mmm_driver_review",
+      "sha256": "320179e7f307b5259dc5ab1b97d48cede970756ad90c96fd5671c978e20e5223",
+      "basic_eng": 10,
+      "hygiene": 11,
+      "special": 6
+    },
+    {
+      "task": "hp_moteus_c1_r11",
+      "sha256": "cee667342c222717f1c74e86e968e313a68d70843bd9f529d4ca9ef5e9eb490b",
+      "basic_eng": 11,
+      "hygiene": 13,
+      "special": 5
+    },
+    {
+      "task": "hp_oas_board_review",
+      "sha256": "865618f9a1525b3d84b99982b0f4abcc515095a37940aab84341d41ce9ef7c22",
+      "basic_eng": 10,
+      "hygiene": 12,
+      "special": 6
+    },
+    {
+      "task": "hp_oas_devkit_fit",
+      "sha256": "c4e4d60297abcd0571b638aa1cb9544df12bc12ceab4d030834621a3d81619f9",
+      "basic_eng": 11,
+      "hygiene": 10,
+      "special": 4
+    },
+    {
+      "task": "hp_oat_nema17",
+      "sha256": "db5fb05dbee3e2a08a8bbfb767409c260233a8d3e6152fbcaf138ec63c9b920f",
+      "basic_eng": 9,
+      "hygiene": 6,
+      "special": 4
+    },
+    {
+      "task": "hp_oddball_dual_sensor",
+      "sha256": "564ddf79a490d3e4f76cd2ad5d2d91f0684dee5bd32185ebbd284002d273c139",
+      "basic_eng": 2,
+      "hygiene": 2,
+      "special": 5
+    },
+    {
+      "task": "hp_openhand_v3",
+      "sha256": "76f6e0f118a07c62f2d92c6aa6672b64b0d08ec965feada7440692d0c2ab22f6",
+      "basic_eng": 0,
+      "hygiene": 0,
+      "special": 5
+    },
+    {
+      "task": "hp_openmower_013",
+      "sha256": "fdc8ec9b42632e7f9da355d303e310e1547f8e5a2be7385a9ffc0c7d9e29892b",
+      "basic_eng": 12,
+      "hygiene": 9,
+      "special": 7
+    },
+    {
+      "task": "hp_pwrman_bus_sag",
+      "sha256": "4a7ad503ae76085533d9acbb567622b9d460f7aff646bbd1e472086b1b95d10e",
+      "basic_eng": 4,
+      "hygiene": 5,
+      "special": 8
+    },
+    {
+      "task": "hp_pwrman_charger_vbus_seq",
+      "sha256": "e2cdb9dd9c3f8648c774d93d7511db21834bebb8395a6d6cf7f7fa74ad9784ec",
+      "basic_eng": 4,
+      "hygiene": 3,
+      "special": 4
+    },
+    {
+      "task": "hp_rebot_j1motor",
+      "sha256": "e74f5995ef1f9a60a5fb5226ab42f27723f81dadcb96fc88b70b099033c99064",
+      "basic_eng": 4,
+      "hygiene": 4,
+      "special": 5
+    },
+    {
+      "task": "hp_smartknob_view_layout",
+      "sha256": "ff891e05c5e025033e7460988aaf60f8eafc352b358ae145abbb83ae4ecabc26",
+      "basic_eng": 11,
+      "hygiene": 8,
+      "special": 4
+    },
+    {
+      "task": "hp_splitflap_sensor",
+      "sha256": "4a65ccb656a44c2396f3d8b6cd95b2391400e3c0e159a1d4a5171ea58071a407",
+      "basic_eng": 10,
+      "hygiene": 9,
+      "special": 4
+    },
+    {
+      "task": "hp_stackchan_servo_connector",
+      "sha256": "30035f1c40a3153540cecd330a92bb87f734da5330cfa84307838598d6961a73",
+      "basic_eng": 12,
+      "hygiene": 8,
+      "special": 4
+    },
+    {
+      "task": "hp_thor_elbow_reach",
+      "sha256": "85c459c3ef8a4cabdb3c4093fb53407e84e7009dfabd6000ea1380e3b953f9d6",
+      "basic_eng": 3,
+      "hygiene": 2,
+      "special": 3
+    },
+    {
+      "task": "hp_vesc410_hw_nss",
+      "sha256": "4028f7ef6098bd42772cdcbb73ea6fdd9cf05bfdb9009a471161acc5aeaa7284",
+      "basic_eng": 13,
+      "hygiene": 10,
+      "special": 6
+    },
+    {
+      "task": "hp_xlerobot_rgbd_gimbal",
+      "sha256": "d9a7cce404541bedba24b77bb9fba71b28c7ea5c2fd61c54c86d440bcef35b11",
+      "basic_eng": 5,
+      "hygiene": 3,
+      "special": 4
+    },
+    {
+      "task": "hp_zswatch_rev3_flash_dt",
+      "sha256": "4b8ddf6f6637415fb09c091feda6878b3b1418b7878ded2bc6c2ffd88facd311",
+      "basic_eng": 0,
+      "hygiene": 0,
+      "special": 8
+    },
+    {
+      "task": "joint_anthracite_shielded_pedal",
+      "sha256": "21cd2a5f3e150642b865c57c6a41f65e1eab7329fa4e175eeaefd2e5fc2745e5",
+      "basic_eng": 16,
+      "hygiene": 14,
+      "special": 6
+    },
+    {
+      "task": "joint_beepy_handheld_thermal",
+      "sha256": "3a768111d426ead286e3ff255254141b6980ecb0b724c9c3191d6bf97f9bbbf2",
+      "basic_eng": 13,
+      "hygiene": 8,
+      "special": 6
+    },
+    {
+      "task": "joint_bekantx_curved_enclosure",
+      "sha256": "8419fe2c7707741e5e16a66175bf4cfb9e81f616c4b0f87b8d735e2889cd31e5",
+      "basic_eng": 10,
+      "hygiene": 6,
+      "special": 6
+    },
+    {
+      "task": "joint_buspirate5_shielded_case",
+      "sha256": "d23e0ed9f5a12efe8ae880ade18907ce3fb118cc7bd094d78fe41e2792811130",
+      "basic_eng": 17,
+      "hygiene": 11,
+      "special": 6
+    },
+    {
+      "task": "joint_emon32_aluminum_energymon",
+      "sha256": "90a59355c5a3d081f1f8918715d2cc5a973d364f5e6f32643f8cd6e12e744cd2",
+      "basic_eng": 18,
+      "hygiene": 14,
+      "special": 6
+    },
+    {
+      "task": "joint_faraday_hv_bms_enclosure",
+      "sha256": "8c70694dc335bd5cb5c839c235be1d6dc1ef820d103319c2581e6036acebdda9",
+      "basic_eng": 14,
+      "hygiene": 7,
+      "special": 6
+    },
+    {
+      "task": "joint_firefish_waterproof_2in",
+      "sha256": "956e99ad1cc7835043942c00c9c2cee918be6b031dec31a2ebd9f2e14147e948",
+      "basic_eng": 11,
+      "hygiene": 2,
+      "special": 6
+    },
+    {
+      "task": "joint_hvgene_plasma_creepage_panel",
+      "sha256": "18a4544cf15907c035073e0ceb581a8314d91d28fca0f894d60961c3a1c28f5f",
+      "basic_eng": 13,
+      "hygiene": 8,
+      "special": 6
+    },
+    {
+      "task": "joint_laserproj_optomech_endstop",
+      "sha256": "ce87876f5a82afaaa58e6119bb16b8115087c45fb9c925442f7298689070a327",
+      "basic_eng": 13,
+      "hygiene": 14,
+      "special": 6
+    },
+    {
+      "task": "joint_leafnode_ip67_field_sensor",
+      "sha256": "50d8475fd19ea4ea15b2f79dcbc02252818549c651fae54ad5e842d4c9b51777",
+      "basic_eng": 14,
+      "hygiene": 12,
+      "special": 6
+    },
+    {
+      "task": "joint_lgal_peristaltic_doser",
+      "sha256": "1e40e21acb27df59fb21dc940f78db0708f269466d4f0cdbf700b94e8ffd6011",
+      "basic_eng": 16,
+      "hygiene": 10,
+      "special": 6
+    },
+    {
+      "task": "joint_librevna_cnc_rf_shield",
+      "sha256": "17fb324c730b03d101365b45a77d50d0e308155f523f1a9e633681d353add979",
+      "basic_eng": 19,
+      "hygiene": 14,
+      "special": 6
+    },
+    {
+      "task": "joint_ligra_cob_optics_thermal",
+      "sha256": "dced271cd997c2193b3e634afa443c05f2304f4573398b8296cb752e570de14b",
+      "basic_eng": 19,
+      "hygiene": 11,
+      "special": 6
+    },
+    {
+      "task": "joint_mid360_lidar_sensor_head",
+      "sha256": "58e365bbf7e9037c2ab2f7b4664762e09a61ce22baac34ee38b545915b1e0345",
+      "basic_eng": 19,
+      "hygiene": 14,
+      "special": 6
+    },
+    {
+      "task": "joint_minipic_vacuum_station",
+      "sha256": "6f10ed268cec96551b4be25de4c25fe86da0eba6edd8545592657120194c1a8c",
+      "basic_eng": 17,
+      "hygiene": 14,
+      "special": 7
+    },
+    {
+      "task": "joint_moss_rover_seal_stack",
+      "sha256": "19f3ffbc1d81885685d57c99434a1b913e15da5798f223eed61e88a5f757bfb5",
+      "basic_eng": 12,
+      "hygiene": 5,
+      "special": 6
+    },
+    {
+      "task": "joint_mrf2_tof_rangefinder",
+      "sha256": "4488db9ce44ec9074dc449ef60822e857c9096780b95d61ded00ae6660af6ad3",
+      "basic_eng": 9,
+      "hygiene": 5,
+      "special": 6
+    },
+    {
+      "task": "joint_mynd_acoustic_heatsink",
+      "sha256": "217023da70d719d71c959a496e1b68d349d61d43b3171de17024e01ab4bdadd2",
+      "basic_eng": 10,
+      "hygiene": 9,
+      "special": 6
+    },
+    {
+      "task": "joint_nucleotnc_rf_extrusion",
+      "sha256": "18273c121d8b24596509c3598b35df9aa096f1e4f5116e3c9daec1a8c5602e5a",
+      "basic_eng": 16,
+      "hygiene": 11,
+      "special": 6
+    },
+    {
+      "task": "joint_opengammakit_sipm_optothermal",
+      "sha256": "e65cfbd811990e569fd7352aed2a329f6322e9c5362d75d40159f8a0e0c1bda4",
+      "basic_eng": 10,
+      "hygiene": 12,
+      "special": 6
+    },
+    {
+      "task": "joint_openseasame_curved_acoustic",
+      "sha256": "4921eb26c7d1a04fd87d1af2af9aebc51c09101fe1ee64e9690713ba99188c59",
+      "basic_eng": 17,
+      "hygiene": 14,
+      "special": 6
+    },
+    {
+      "task": "joint_oresat_cfc_swir_optics",
+      "sha256": "56136e5eee3db1fe1960fb555284b7fedeb198a290796162afba80181f922d10",
+      "basic_eng": 9,
+      "hygiene": 6,
+      "special": 6
+    },
+    {
+      "task": "joint_os1_microfluidics_optics",
+      "sha256": "d5a7c9495e23a083728696b04e69fde856bacad00e7967f6b22a374aa2af8979",
+      "basic_eng": 20,
+      "hygiene": 14,
+      "special": 6
+    },
+    {
+      "task": "joint_pef1_cuvette_optics",
+      "sha256": "9c56f468928e6c60e66ee00a0d4ff862033249438078125cccd039f70a92dfe2",
+      "basic_eng": 23,
+      "hygiene": 14,
+      "special": 6
+    },
+    {
+      "task": "joint_picobus_pocketqube_deployer",
+      "sha256": "3c2490ba68efadc842d644301053cdc3798b7e6dcbbf161a3fe26243c148ed3d",
+      "basic_eng": 9,
+      "hygiene": 0,
+      "special": 6
+    },
+    {
+      "task": "joint_pifinder_optics_baffle",
+      "sha256": "822c46fa12eef2a40fe07c14b14ada4060308284f0293cfbfa03b2b4e9812022",
+      "basic_eng": 12,
+      "hygiene": 1,
+      "special": 6
+    },
+    {
+      "task": "joint_pocketreform_clamshell_thermal",
+      "sha256": "13fd6675fd5d1fa00496c08ab2ce3c0192ea16ea2a3ad01154dce437d6e1c739",
+      "basic_eng": 13,
+      "hygiene": 8,
+      "special": 6
+    },
+    {
+      "task": "joint_satnogs_pc104_shield_thermal",
+      "sha256": "a13610e65c4feadc8461097c67ac63038503bdcd8243fdcc826499f1b0f7acb3",
+      "basic_eng": 11,
+      "hygiene": 9,
+      "special": 6
+    },
+    {
+      "task": "joint_tinta_epaper_enclosure",
+      "sha256": "4f661471c5cfe7157ae5e524453febfc2b16d94837e657eb1136b265330e3759",
+      "basic_eng": 8,
+      "hygiene": 5,
+      "special": 6
+    },
+    {
+      "task": "joint_tympan_mems_acoustic",
+      "sha256": "5e2e47d5ffe8eac73bb77f86a791ba66b4b73b953431cd67778b5e52fd335793",
+      "basic_eng": 22,
+      "hygiene": 13,
+      "special": 6
+    },
+    {
+      "task": "joint_vorontap_opto_carriage",
+      "sha256": "ec9041c1f6ed0635d54c2473ba683f553d35097c14596b40ac7d7cdb5fc09801",
+      "basic_eng": 21,
+      "hygiene": 14,
+      "special": 6
+    },
+    {
+      "task": "joint_welld_ip67_pressure_node",
+      "sha256": "6cc6d6621187cbe7132257d719657f4b0630e16d91dc892d52d8a59af5c0998b",
+      "basic_eng": 13,
+      "hygiene": 9,
+      "special": 6
+    },
+    {
+      "task": "joint_zendeck_hall_gimbal",
+      "sha256": "44c4de6ef19b3f7f250c2a177fe7f9e767fd54a611f34a27ae02abdb404c28e8",
+      "basic_eng": 18,
+      "hygiene": 12,
+      "special": 6
+    },
+    {
+      "task": "mech_ac_rotary_trunnion_table",
+      "sha256": "32fa349a5d26fc10ee22c706286c33aa458a6b7edd55880b1fb146c7a25c1e6c",
+      "basic_eng": 8,
+      "hygiene": 3,
+      "special": 6
+    },
+    {
+      "task": "mech_cycloidal_dualstage_drive",
+      "sha256": "b17f7652415aa1580fab76af7a84a59301d9ad46555103eaa82ecbaf59acd746",
+      "basic_eng": 8,
+      "hygiene": 3,
+      "special": 6
+    },
+    {
+      "task": "mech_dexhand_tendon_finger",
+      "sha256": "3c7afd4cce932ee05e3eed71cdbbc18c90a5cb9a6bee4292683071fe8498180e",
+      "basic_eng": 9,
+      "hygiene": 1,
+      "special": 4
+    },
+    {
+      "task": "mech_e3d_kinematic_toolchanger",
+      "sha256": "43c8409e09a9c43e6484803a3c704f18fd94ececfe612a78729af427e6cfe172",
+      "basic_eng": 8,
+      "hygiene": 3,
+      "special": 6
+    },
+    {
+      "task": "mech_ercf_selector_unit",
+      "sha256": "ee8ddc6913f4a5a28d00aa3f6b33342a7c275b8f7316cf06b80d588e4fa84a40",
+      "basic_eng": 9,
+      "hygiene": 1,
+      "special": 4
+    },
+    {
+      "task": "mech_etkt_embosser_indexer",
+      "sha256": "8f8ea58638a367aa02de661b9c82150b8dd54cbb35c77dc75780819ff644d63f",
+      "basic_eng": 9,
+      "hygiene": 3,
+      "special": 6
+    },
+    {
+      "task": "mech_galileo2_planetary_extruder",
+      "sha256": "5afdae44cc73d00f791e55b8978f33bb351f41a26369ca74ba6376273cc21c16",
+      "basic_eng": 8,
+      "hygiene": 3,
+      "special": 6
+    },
+    {
+      "task": "mech_gokart_bbw_4bar_actuator",
+      "sha256": "5fc8746b072e704f96f55d3b7162baa41a044cc897a5c2ba658b62605d3d095e",
+      "basic_eng": 8,
+      "hygiene": 3,
+      "special": 6
+    },
+    {
+      "task": "mech_hemy_harmonic_mount",
+      "sha256": "9f86c7ff6cc9c4615c71a046baeb1b12946fcd17dca98ca9302e020dcf0b33ad",
+      "basic_eng": 9,
+      "hygiene": 3,
+      "special": 4
+    },
+    {
+      "task": "mech_hopejr_elbow_tendon",
+      "sha256": "2ec1ad4dd1c2abd24e7a588922e9b6a02b64536bb79fd8807a8165626f0aeb7a",
+      "basic_eng": 8,
+      "hygiene": 2,
+      "special": 4
+    },
+    {
+      "task": "mech_ironless_qdd_drivetrain",
+      "sha256": "37a3cfaecc691dc7fe8a193f323e9e45410afdb4edf10337de6cf78c95b7b20e",
+      "basic_eng": 8,
+      "hygiene": 2,
+      "special": 4
+    },
+    {
+      "task": "mech_island_planetary_actuator",
+      "sha256": "31b7618c8aa5b380c347ef09262a52113b90eee17f4f77e66c22d004d0ca6bdf",
+      "basic_eng": 7,
+      "hygiene": 5,
+      "special": 6
+    },
+    {
+      "task": "mech_magtc_kinematic_coupler",
+      "sha256": "d71a438e649d551e4c665a8c34f0d0956e12d5b4cc8854c4da5fc988f7c06e5f",
+      "basic_eng": 8,
+      "hygiene": 2,
+      "special": 4
+    },
+    {
+      "task": "mech_modulathe_compound_toolpost",
+      "sha256": "0e8dcc022d6628e698d6e68770dcaed7a75a8eb71b15b835dd57b2426052a020",
+      "basic_eng": 8,
+      "hygiene": 3,
+      "special": 6
+    },
+    {
+      "task": "mech_open5x_trunnion_drive",
+      "sha256": "7da1b759eb6139de1534d41c4db9567431261fb4c70e284c9555eade870eb47d",
+      "basic_eng": 8,
+      "hygiene": 1,
+      "special": 4
+    },
+    {
+      "task": "mech_openflexure_3axis_stage",
+      "sha256": "dac3c13b8070eadffb4beae2fcf5a06acdeba8b83632d2b199ad14cd9c89397a",
+      "basic_eng": 7,
+      "hygiene": 2,
+      "special": 6
+    },
+    {
+      "task": "mech_opentasklight_parallelogram",
+      "sha256": "818a7187472102bde33c79e84626fb96fe8954be11746a144a246e7a92c9b52c",
+      "basic_eng": 7,
+      "hygiene": 5,
+      "special": 6
+    },
+    {
+      "task": "mech_opentorque_qdd_planetary",
+      "sha256": "5c4e70db190aaa72386db0c35dd818562a57bce7108397fe12ea86e6688cb8c9",
+      "basic_eng": 9,
+      "hygiene": 2,
+      "special": 6
+    },
+    {
+      "task": "mech_osarm_harmonic_drive",
+      "sha256": "fafc91c6e38e674d569189d7427842dd71bee75a9d5c764829a449e188cc649e",
+      "basic_eng": 9,
+      "hygiene": 2,
+      "special": 6
+    },
+    {
+      "task": "mech_polyformer_pet_extruder",
+      "sha256": "46e384dec24192c374828c7fc8c5b328f797509877ac70188a95aa0d5ac22f7e",
+      "basic_eng": 8,
+      "hygiene": 3,
+      "special": 6
+    },
+    {
+      "task": "mech_positron_folding_gantry",
+      "sha256": "588c17249bb604bafcaa1c9c84d3ccaa558f21027e6afa6af44f794e5bfc5a62",
+      "basic_eng": 8,
+      "hygiene": 3,
+      "special": 6
+    },
+    {
+      "task": "mech_satnogs_worm_rotator",
+      "sha256": "5355f49da723990d2e51cfb494eee8b6f6ffe785e353db4e9f0a9297fe89214b",
+      "basic_eng": 7,
+      "hygiene": 3,
+      "special": 6
+    },
+    {
+      "task": "mech_ssg48_adaptive_gripper",
+      "sha256": "c4b390e678da13548699969e50bd23b3438b2b825d7a9189ce68309cc73b7a8f",
+      "basic_eng": 8,
+      "hygiene": 5,
+      "special": 6
+    },
+    {
+      "task": "mech_telescopegimbal_openscad",
+      "sha256": "23ead81d6f21779a24ae0b7b23841563dd32459e191a587f875fc526645b55a4",
+      "basic_eng": 7,
+      "hygiene": 2,
+      "special": 6
+    },
+    {
+      "task": "mech_yubi_compliant_gripper",
+      "sha256": "682b28e2879047901147ab7f2cca560c0f09a56954caab3171a3f3ccad21b2f4",
+      "basic_eng": 9,
+      "hygiene": 2,
+      "special": 6
+    },
+    {
+      "task": "mech_yudx_kinematic_dock",
+      "sha256": "ea74de344ca85b1f2fad02141e4a21e476b389c0d8809378906c2823a602c3ae",
+      "basic_eng": 8,
+      "hygiene": 5,
+      "special": 6
+    },
+    {
+      "task": "nat_bms5s_mcu",
+      "sha256": "fa60d17d092b673b84c1f38c8c6e4dad5967a718d8c12b6970eef620ffae08ca",
+      "basic_eng": 13,
+      "hygiene": 10,
+      "special": 6
+    },
+    {
+      "task": "nat_picolink_mcu",
+      "sha256": "bc3502be3104b963d0d12c14c012f515727839f60bd36072c010fac819d03223",
+      "basic_eng": 12,
+      "hygiene": 10,
+      "special": 9
+    },
+    {
+      "task": "nat_vesc49_mcu",
+      "sha256": "af4d2606eb6271ea64735db7793033f3a23539184466699a1b74471328930b27",
+      "basic_eng": 12,
+      "hygiene": 12,
+      "special": 9
+    },
+    {
+      "task": "natb_buspirate6_mcu",
+      "sha256": "f39a12e9051031f503724e9e3335c68f93a015f12d55e3e5c9f4b2de62512ad9",
+      "basic_eng": 12,
+      "hygiene": 12,
+      "special": 9
+    },
+    {
+      "task": "natb_dm50_mcu",
+      "sha256": "8ac1a9b81b1f8afa37dd418de5fc146581706545beb0771ab86008130dc76be0",
+      "basic_eng": 12,
+      "hygiene": 10,
+      "special": 6
+    },
+    {
+      "task": "natb_duet2maestro_mcu",
+      "sha256": "cca5629fa64039956eb8df3b6f3558a5e9210b2be1d96500a20064f4e76f5cd3",
+      "basic_eng": 12,
+      "hygiene": 12,
+      "special": 7
+    },
+    {
+      "task": "natb_ethersweep405_mcu",
+      "sha256": "396cee6aad80820cd82f4fd6da036c275b6064c66c9a7a071565875905b3507d",
+      "basic_eng": 12,
+      "hygiene": 12,
+      "special": 6
+    },
+    {
+      "task": "natb_gemsolder_mcu",
+      "sha256": "6f399751a28ae39c3604f3e405076bea5488717dacdfdf05e6e259ceeb05ae45",
+      "basic_eng": 11,
+      "hygiene": 10,
+      "special": 8
+    },
+    {
+      "task": "natb_hx3d_epaper_usbc",
+      "sha256": "2828ba7d917a5a5bbde49110da44d77cc14fe3e94e5a44c11aa99525cbe481ef",
+      "basic_eng": 11,
+      "hygiene": 12,
+      "special": 7
+    },
+    {
+      "task": "natb_hx_cellkeeper_rp2354",
+      "sha256": "53e8181e3681b70eb2471a66247c726abfd7804b6821e9f84ca7099716264e9b",
+      "basic_eng": 12,
+      "hygiene": 12,
+      "special": 10
+    },
+    {
+      "task": "natb_hx_duet2_sam4e",
+      "sha256": "594ffbb12d91c11e37a904c9ab61dbf1b15f0d8ca4a0bcf5cb29324c4415e3d5",
+      "basic_eng": 12,
+      "hygiene": 12,
+      "special": 8
+    },
+    {
+      "task": "natb_hx_glasgow_ecp5",
+      "sha256": "653659d2fdbb6167cc95dfdcc7c04ec763b1e09b2a8a99c65168089c275a592a",
+      "basic_eng": 12,
+      "hygiene": 12,
+      "special": 6
+    },
+    {
+      "task": "natb_hx_glasgow_fx2",
+      "sha256": "65bbbd61f08c22cfc92a2ab21de3e14114e4db82bc369d29d1735cc6e12dc3bc",
+      "basic_eng": 12,
+      "hygiene": 12,
+      "special": 8
+    },
+    {
+      "task": "natb_hx_glider_hdmirx",
+      "sha256": "8c30bbe46b6db90b8f7720a009d08752b215650ac032ecc19601bd02bb220270",
+      "basic_eng": 12,
+      "hygiene": 12,
+      "special": 9
+    },
+    {
+      "task": "natb_hx_hackrf_lpc4320",
+      "sha256": "9311c93afae236b875c297c6e552749a6e9ed01d58bb876dab98e3dfb71c5d81",
+      "basic_eng": 12,
+      "hygiene": 12,
+      "special": 9
+    },
+    {
+      "task": "natb_lumenpnp_mcu",
+      "sha256": "8f00a1c1a0d2580b1c5e0c7f5b005c611dbbbd700485b54f8fb507f685a6c876",
+      "basic_eng": 11,
+      "hygiene": 12,
+      "special": 7
+    },
+    {
+      "task": "natb_multimeter_mcu",
+      "sha256": "a57fad0e7978ff994e4efdb8dc80b253f9cc835ebe97ef64de509d278b6e486c",
+      "basic_eng": 11,
+      "hygiene": 11,
+      "special": 8
+    },
+    {
+      "task": "natb_nandprog_mcu",
+      "sha256": "3a1969535f29f8ffa6a9ec94b8b77d6883224e012edfee74209ccf0333c1a8f1",
+      "basic_eng": 11,
+      "hygiene": 11,
+      "special": 8
+    },
+    {
+      "task": "natb_pd240w_mcu",
+      "sha256": "80ee86eb66666b0224005a706f37d9bde0759243f2932e5e8ea5a7d4b8a510c8",
+      "basic_eng": 12,
+      "hygiene": 12,
+      "special": 9
+    },
+    {
+      "task": "natb_xesc2_mcu",
+      "sha256": "d1e28064907ed04690c9a7804c6f1506c2727c0976ac290fafc75841d2954f8a",
+      "basic_eng": 12,
+      "hygiene": 12,
+      "special": 8
+    },
+    {
+      "task": "obi_shielded_multiboard_panel_respec",
+      "sha256": "0e1f626253e54276cd9e606f2478dda61c0aba54d126222361f9739aa2dee44d",
+      "basic_eng": 7,
+      "hygiene": 9,
+      "special": 6
+    },
+    {
+      "task": "openframe_ll65_thermal_eccentric_lens_layer",
+      "sha256": "32a9bd1e6484cbb0d79eb35f2d5a3407af12f4296a3b5900536c0023bcfb4639",
+      "basic_eng": 5,
+      "hygiene": 3,
+      "special": 7
+    },
+    {
+      "task": "openvalve_endstop_microswitch",
+      "sha256": "280ba095d2407809e2105c58df1e2ef70bb95742ef1c398845b53ce45f0c9ae6",
+      "basic_eng": 18,
+      "hygiene": 11,
+      "special": 5
+    },
+    {
+      "task": "pcb_daq_ad9288_mixed_afe",
+      "sha256": "e2ed21806bdfb7f04c74ca0a61cd342de22a68326eef83848f2c4cca02948810",
+      "basic_eng": 9,
+      "hygiene": 8,
+      "special": 6
+    },
+    {
+      "task": "pcb_jetson_orin_poe_hs",
+      "sha256": "d89f87ed4a0ece6c3d6cd88be1d31098b817eb8c9cc85eb3d75cff84ba99f6fc",
+      "basic_eng": 10,
+      "hygiene": 7,
+      "special": 6
+    },
+    {
+      "task": "pcb_librevna_fpga_dense",
+      "sha256": "a4b3d747f4cc374fcb82b6596c3a976394aa7ac3fd07c16b8143d314273effd2",
+      "basic_eng": 15,
+      "hygiene": 12,
+      "special": 5
+    },
+    {
+      "task": "pcb_logicboole16_fpga_dense",
+      "sha256": "79d6f00dcb322b6835de6f5231d107dcba6475c6cc4ac08d0f0140bbf864e07a",
+      "basic_eng": 13,
+      "hygiene": 10,
+      "special": 6
+    },
+    {
+      "task": "pcb_usbcpsu_bq25758_power",
+      "sha256": "1de4a7ff1f9c1a4afd6f6390a6157b58df801f47ba5bc88ce42dc692715cd96f",
+      "basic_eng": 15,
+      "hygiene": 10,
+      "special": 6
+    },
+    {
+      "task": "peak_power_path",
+      "sha256": "e9d9de2575fea4f1489ebd6c6e159bf55e8ea7e94f3e6c5e6eb687454dcf64a7",
+      "basic_eng": 13,
+      "hygiene": 13,
+      "special": 4
+    },
+    {
+      "task": "quiver_14s_hotswap_pdu",
+      "sha256": "d6a05c8b22b3643c245a4085d124543cb1bff82b84cb7a9a434fda652104e876",
+      "basic_eng": 13,
+      "hygiene": 12,
+      "special": 5
+    },
+    {
+      "task": "qzsi_350v_60a_9cap_creepage_shootthrough",
+      "sha256": "26b1ab60f16db2989d21c747559597100fa68cbc10e6f64b9a15c824a9fe5a19",
+      "basic_eng": 9,
+      "hygiene": 5,
+      "special": 6
+    },
+    {
+      "task": "racer_tcs3472_optical_shroud",
+      "sha256": "9b4c83668669a0174cf131fc5085e52b7653a87ea5a779f526cbd0db338b7315",
+      "basic_eng": 19,
+      "hygiene": 13,
+      "special": 5
+    },
+    {
+      "task": "recamera_usbc_vertical",
+      "sha256": "0a2144876e1076ea54d33db9eb9e0599e5d76aa8f487a1a713278f6b5910176f",
+      "basic_eng": 19,
+      "hygiene": 14,
+      "special": 5
+    },
+    {
+      "task": "relay_hackberry_layer2b",
+      "sha256": "11f145b2850ffbed0fbe68650c2f00e452fdd1fa0d8f58419991a7c86d4d4b34",
+      "basic_eng": 2,
+      "hygiene": 1,
+      "special": 6
+    },
+    {
+      "task": "rf_hackrf_marzipan_frontend",
+      "sha256": "72da91fc9a44ed63b26be0f4cbaa03d8e2bc6fdf62d1203acab3021e44fc4c17",
+      "basic_eng": 11,
+      "hygiene": 10,
+      "special": 6
+    },
+    {
+      "task": "rf_hackrf_pro_24ghz_lna_vswr",
+      "sha256": "f7cf1fab9911223c4a53c4657481690d4dd6b407ba1d3c343b94a59b860de49a",
+      "basic_eng": 8,
+      "hygiene": 10,
+      "special": 6
+    },
+    {
+      "task": "rf_iosdr_ad9361_mimo",
+      "sha256": "219bbe827a672d9fd02f867ed7bd2ecadb72451a3e216de49a760a0848acfc3d",
+      "basic_eng": 9,
+      "hygiene": 7,
+      "special": 6
+    },
+    {
+      "task": "rf_macbeth_timiq_2856ghz_iq",
+      "sha256": "87c47c3f71232e4675d20af82431dd3970c721041a3d58b6ca2eb58031826f16",
+      "basic_eng": 2,
+      "hygiene": 1,
+      "special": 8
+    },
+    {
+      "task": "rf_tfgps01_gnss_lna_saw",
+      "sha256": "9afab4ff63873ab4c674e87c66af575e59f9eed249e65039ca928f477056cb69",
+      "basic_eng": 11,
+      "hygiene": 7,
+      "special": 6
+    },
+    {
+      "task": "rf_ubertooth_24ghz_transceiver",
+      "sha256": "9837d45dcd60a1e895c7971defc12132bc1c61f87335837ae22fe3e8e6b14c6f",
+      "basic_eng": 11,
+      "hygiene": 13,
+      "special": 6
+    },
+    {
+      "task": "rf_vwssdr_tayloe_iq_lna",
+      "sha256": "5be2db59cb1b91ed1ea06044b547511f20a8cd26d134b23ccd26d9d84807a27c",
+      "basic_eng": 12,
+      "hygiene": 11,
+      "special": 6
+    },
+    {
+      "task": "sheetmetal_5u_das_chassis",
+      "sha256": "2e738f3c55856a7e275f32232353a8822c296e93127141dd231b54e193fb5f94",
+      "basic_eng": 4,
+      "hygiene": 2,
+      "special": 6
+    },
+    {
+      "task": "sheetmetal_eez_modular_psu_chassis",
+      "sha256": "f361d365161fda1c1ce88dfb7b009f7d3b32cdd0b9d6cd22c0c76e889cc6f8f8",
+      "basic_eng": 4,
+      "hygiene": 2,
+      "special": 6
+    },
+    {
+      "task": "sheetmetal_hevort_corexy_zframe",
+      "sha256": "6dafe0ec3b6424bc16413bd776dd9bcae5ab35b2185757b57afa315121fb9c79",
+      "basic_eng": 10,
+      "hygiene": 3,
+      "special": 6
+    },
+    {
+      "task": "sheetmetal_homelab_pdu_rack",
+      "sha256": "e901a2a4609daa0ba2c80fddad6506c271d5b268d79429bb6915180467bf001e",
+      "basic_eng": 6,
+      "hygiene": 2,
+      "special": 6
+    },
+    {
+      "task": "sheetmetal_jxy1_gantry_plates",
+      "sha256": "e1ff507a0eb88c5275dc3c32e680547dde8e46d036c5093a265abdcf45e089e7",
+      "basic_eng": 7,
+      "hygiene": 2,
+      "special": 6
+    },
+    {
+      "task": "sheetmetal_minipc_folded_case",
+      "sha256": "a148186a328311d75008f80bfeb6e248b6d03ef12866da05e5721d5eac622ce3",
+      "basic_eng": 8,
+      "hygiene": 3,
+      "special": 6
+    },
+    {
+      "task": "sheetmetal_nanoels_lathe_console",
+      "sha256": "3099df1b378efb6a9d6023198bc84e9fd3a9ea48737bacdcfb155a3afa2905ce",
+      "basic_eng": 6,
+      "hygiene": 2,
+      "special": 6
+    },
+    {
+      "task": "sheetmetal_openamr_rover_chassis",
+      "sha256": "5430c8feb9670c0845089155fc075ca0139d83a0732db5a8dae13cd66394d4b4",
+      "basic_eng": 6,
+      "hygiene": 2,
+      "special": 6
+    },
+    {
+      "task": "sheetmetal_openframe5f_cnc_airframe",
+      "sha256": "05edde53f49f773072ba283044e8ec8dc5e7e7b6fd463293a0f308d23c2902c0",
+      "basic_eng": 8,
+      "hygiene": 3,
+      "special": 6
+    },
+    {
+      "task": "sheetmetal_openlpbf_rack_chamber",
+      "sha256": "3adf306bb016c1e7c88500099d4b4369a2e3dd97685000c5ab181ffeb154a847",
+      "basic_eng": 4,
+      "hygiene": 2,
+      "special": 6
+    },
+    {
+      "task": "sheetmetal_openslider_carriage_tray",
+      "sha256": "df87046a8fe3b47cc9841f41dbe3ffd8cd3197a886ecf1a16d08c3c738d5307d",
+      "basic_eng": 10,
+      "hygiene": 3,
+      "special": 6
+    },
+    {
+      "task": "sheetmetal_prusa_chamber_enclosure",
+      "sha256": "c5dc37e55d179e86270c4feb9417ad233ad1983bd0465ba17288a47e3d7b2b58",
+      "basic_eng": 6,
+      "hygiene": 2,
+      "special": 6
+    },
+    {
+      "task": "sheetmetal_remix_mixer_chassis",
+      "sha256": "08bcc345129964fd743f8eecd1c38cca68105f6f57b7400b3cfd34269f375e19",
+      "basic_eng": 10,
+      "hygiene": 2,
+      "special": 6
+    },
+    {
+      "task": "sheetmetal_rover_canopy_shell",
+      "sha256": "cf9ea0462e33509dc98829e537211899a26edbfdb9382305a62f5744bf3cbae8",
+      "basic_eng": 6,
+      "hygiene": 2,
+      "special": 6
+    },
+    {
+      "task": "sheetmetal_syringe_pump_bend",
+      "sha256": "51f95a6eb4cf4ddf85c4694f4b30af95651e2d1fc20c724a12c42e4e4295b5dd",
+      "basic_eng": 17,
+      "hygiene": 14,
+      "special": 5
+    },
+    {
+      "task": "sheetmetal_wraith_pem_enclosure",
+      "sha256": "e46a16dd3ef8364af0d71fa0a80c4552fed5c314e69ecd3767b17c4fd3b9e56c",
+      "basic_eng": 4,
+      "hygiene": 2,
+      "special": 6
+    },
+    {
+      "task": "spice_bitaxe_20a_syncbuck",
+      "sha256": "2ef6449c7302077562798e661f1ed1b16163e1a5e6fe03bb1bfc8936ce351f4a",
+      "basic_eng": 12,
+      "hygiene": 9,
+      "special": 6
+    },
+    {
+      "task": "spice_fugu2_mppt_4sw",
+      "sha256": "b27b0bbd3abe6ee2bf5c3d41e418ed44373d1acb75fcc62008ab9361dd7e2e01",
+      "basic_eng": 10,
+      "hygiene": 11,
+      "special": 6
+    },
+    {
+      "task": "spice_gamma_sipm_bias_4x",
+      "sha256": "373f2b70fb93ff091ce793f2b2dcf16b8cf1821e0f6ae22c77f461f891a1509e",
+      "basic_eng": 14,
+      "hygiene": 11,
+      "special": 6
+    },
+    {
+      "task": "spice_nitride_nano_240w_gan",
+      "sha256": "41f73dd3f640f40f071ac22262720558825e2ef5b2ab5624a66c0fabf8fa682f",
+      "basic_eng": 8,
+      "hygiene": 9,
+      "special": 6
+    },
+    {
+      "task": "spice_openvvvf_3ph_inverter",
+      "sha256": "71ffa5a965ba404550d1b3148888fdd5ffcf528eec5a4cba3b47c31993fc533d",
+      "basic_eng": 9,
+      "hygiene": 4,
+      "special": 6
+    },
+    {
+      "task": "spice_owntech_microinverter",
+      "sha256": "6a78e46563ef5962461ac7cc330c94c2881c509f88ca935c880f0b4816533257",
+      "basic_eng": 12,
+      "hygiene": 11,
+      "special": 5
+    },
+    {
+      "task": "spice_preferlinux_dmm_afe",
+      "sha256": "c42d1edb51ee27b47a6ea8c2d9be7c5e062c573fd57078debf9b2159f4d795bb",
+      "basic_eng": 10,
+      "hygiene": 11,
+      "special": 6
+    },
+    {
+      "task": "spice_rootthecause_600v_llc",
+      "sha256": "d7d9ab2cfc9c47586e1a953132b90109a37cce0dd9c76aebd42244c52c368671",
+      "basic_eng": 6,
+      "hygiene": 6,
+      "special": 6
+    },
+    {
+      "task": "spice_thunderscope_1ghz_afe",
+      "sha256": "80bc0c1dee70f3a43a87f55686ce85517c096fb4c2fefcc0b74cf64ee1d1a69a",
+      "basic_eng": 12,
+      "hygiene": 12,
+      "special": 6
+    },
+    {
+      "task": "spice_tpa3255_classd_pbtl",
+      "sha256": "cbe398fd887220d84d7a46b7321fc5ee95a90e4614200d0d3830d9de67d49715",
+      "basic_eng": 6,
+      "hygiene": 4,
+      "special": 6
+    },
+    {
+      "task": "spice_twisted_bldc_snubber",
+      "sha256": "ff7faae2a0490d4a46cf268e4617daf10e267ae423a92dc434b02e17d345091d",
+      "basic_eng": 10,
+      "hygiene": 10,
+      "special": 7
+    },
+    {
+      "task": "takto_pip_mt6701_encoder",
+      "sha256": "0f0aa4da5789463ffb83acf6f4e86d16da5673cdec767f8edf81e4bb67d2a05d",
+      "basic_eng": 19,
+      "hygiene": 11,
+      "special": 5
+    },
+    {
+      "task": "usbc_splitter_midmount",
+      "sha256": "cdaf7c02f321ffd31e06df1156dd7758232d62031694dd3ba3a5693850c0c0f0",
+      "basic_eng": 18,
+      "hygiene": 12,
+      "special": 5
+    }
+  ]
+}

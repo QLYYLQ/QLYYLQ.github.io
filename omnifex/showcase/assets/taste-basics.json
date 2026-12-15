@@ -1,0 +1,354 @@
+[
+  {
+    "id": "jb02",
+    "code": "JB02",
+    "title": "复位键挪了，板上的字呢？",
+    "short": "按键标字",
+    "context": "把复位键向右移 12 毫米。虚线框是原位。",
+    "why": "人会照着 RESET 找复位键。程序既查新位置有没有标记，也查旧位置有没有留下误导人的字。",
+    "detail": "程序从 KiCad 读取文字框和按键轮廓，从框的四角和中心分别量到按键，取最短距离。标记要和按键在板的同一面，相距不超过 3 毫米。这项影响卫生系数。",
+    "source": "tools/taste/extra/jb_rules.py · jb02",
+    "metric": "字到按键",
+    "low": {
+      "value": "5.56 mm",
+      "caption": "按键在右边，RESET 还印在左边的空位下方。",
+      "alt": "右侧有一个按键，RESET 却印在左侧空位下方。",
+      "credit": 0.0,
+      "image": "assets/img/taste/jb02-low.svg",
+      "inputs": {
+        "switch_center_mm": [
+          19.0,
+          5.6
+        ],
+        "silk_bbox_mm": [
+          3.52571,
+          10.36428,
+          10.69972,
+          12.28428
+        ],
+        "distance_mm": 5.561253,
+        "stale": 1,
+        "start_sha256": "3a9f36a0c840342fc833a1f87e1c267dd9fc9d6e612a845f79b3088ee0a3a4a6",
+        "final_sha256": "43beea1af30e0144c6fc2b4f43e686eb1c4a8e86cb85a84c776c565aadfafd99"
+      }
+    },
+    "high": {
+      "value": "1.80 mm",
+      "caption": "RESET 跟着挪到右边，正好在按键下方。",
+      "alt": "电路板上的 RESET 标在右侧按键正下方。",
+      "credit": 1.0,
+      "image": "assets/img/taste/jb02-high.svg",
+      "inputs": {
+        "switch_center_mm": [
+          19.0,
+          5.6
+        ],
+        "silk_bbox_mm": [
+          15.52571,
+          10.36428,
+          22.69972,
+          12.28428
+        ],
+        "distance_mm": 1.802122,
+        "stale": 0,
+        "start_sha256": "3a9f36a0c840342fc833a1f87e1c267dd9fc9d6e612a845f79b3088ee0a3a4a6",
+        "final_sha256": "0d9d0ebad35f960fc2028dba9fa40ca85d07f8549476eb7de363a285990396da"
+      }
+    }
+  },
+  {
+    "id": "jb03",
+    "code": "JB03",
+    "title": "插座会蹭到外壳吗？",
+    "short": "插座间隙",
+    "context": "开口比插座宽 1 毫米，只挪动插座。",
+    "why": "右边空得再多，也补不了左边缺的空间。程序按最窄的那道缝打分。",
+    "detail": "居中时左边留 0.50 毫米，向左挪 0.45 毫米就只剩 0.05 毫米。对这个固定插座，开口间隙在 0.25 至 1 毫米之间得满分。留得太宽也会扣分。",
+    "source": "tools/taste/extra/jb_rules.py · jb03",
+    "metric": "最窄间隙",
+    "low": {
+      "value": "0.05 mm",
+      "caption": "插座偏左。装配时再偏一点，就可能蹭到外壳。",
+      "alt": "插座的金属外圈几乎贴住开口左侧，右边却留了一条宽缝。",
+      "credit": 0.2,
+      "image": "assets/img/taste/jb03-low.svg",
+      "inputs": {
+        "socket_mm": [
+          8.6,
+          3.2
+        ],
+        "opening_mm": [
+          9.6,
+          4.2
+        ],
+        "shifted_left_mm": 0.45,
+        "gap_left_mm": 0.05,
+        "gap_right_mm": 0.95
+      }
+    },
+    "high": {
+      "value": "0.50 mm",
+      "caption": "插座居中，左右各有半毫米空隙。",
+      "alt": "插座金属外圈与面板开口之间一周的缝一样宽。",
+      "credit": 1.0,
+      "image": "assets/img/taste/jb03-high.svg",
+      "inputs": {
+        "socket_mm": [
+          8.6,
+          3.2
+        ],
+        "opening_mm": [
+          9.6,
+          4.2
+        ],
+        "shifted_left_mm": 0,
+        "gap_left_mm": 0.5,
+        "gap_right_mm": 0.5
+      }
+    }
+  },
+  {
+    "id": "jb04",
+    "code": "JB04",
+    "title": "插头偏一点，孔口能帮它对准吗？",
+    "short": "入口斜面",
+    "context": "耳机插头稍微偏上。沿虚线看，插头上沿会碰到哪里？",
+    "why": "两种方案都把圆孔从 2.8 毫米扩到 3.8 毫米。扩孔时保留原来的斜面，插头就更容易对准。",
+    "detail": "原孔入口每侧外扩 0.70 毫米。程序沿 72 个方向测量，最外一层距表面还有 0.02 毫米，所以这道 45° 斜面读作 0.68 毫米。这里只评孔形，插头用来说明斜面的作用。",
+    "source": "tools/taste/extra/jb_rules.py · jb04",
+    "metric": "单边外扩量",
+    "low": {
+      "value": "0.00 mm",
+      "caption": "孔口是直角，插头容易顶在平面上。",
+      "alt": "面板剖面。插头前方的孔口是直角，橙色标出两处棱边。",
+      "credit": 0.0,
+      "image": "assets/img/taste/jb04-low.svg",
+      "inputs": {
+        "bore_before_mm": 2.8,
+        "bore_after_mm": 3.8,
+        "thickness_mm": 2.6,
+        "bevel_before_mm": 0.7,
+        "bevel_after_mm": 0.0,
+        "measurements": {
+          "port": "audio",
+          "lead_in_start_mm": 0.68,
+          "lead_in_now_median_mm": 0.0,
+          "lead_in_now_min_mm": 0.0,
+          "credit": 0.0
+        }
+      }
+    },
+    "high": {
+      "value": "0.70 mm",
+      "caption": "孔口向外张开，插头可以顺着斜面滑进去。",
+      "alt": "面板剖面。插头前方的孔口向外张开，绿色斜线标出入口的斜面。",
+      "credit": 1.0,
+      "image": "assets/img/taste/jb04-high.svg",
+      "inputs": {
+        "bore_before_mm": 2.8,
+        "bore_after_mm": 3.8,
+        "thickness_mm": 2.6,
+        "bevel_before_mm": 0.7,
+        "bevel_after_mm": 0.7,
+        "measurements": {
+          "port": "audio",
+          "lead_in_start_mm": 0.68,
+          "lead_in_now_median_mm": 0.68,
+          "lead_in_now_min_mm": 0.68,
+          "credit": 1.0
+        }
+      }
+    }
+  },
+  {
+    "id": "pb01",
+    "code": "PB01",
+    "title": "同样连通，铜线绕了多远？",
+    "short": "走线长度",
+    "context": "板上两个金色圆点是焊盘，中心相距 18 毫米。",
+    "why": "这条线只需连两个点。程序把实际线长和直线距离相比，绕得越远，分数越低。",
+    "detail": "两块 KiCad 板上各有一条新连线，线宽都为 0.5 毫米。这个例子没有障碍，也不需要特意拉长走线。线长达到直线距离的 1.35 倍，PB01 就只给一半分。",
+    "source": "tools/taste/pcb_basic.py · credits · PB01",
+    "metric": "铜线长度",
+    "low": {
+      "value": "29.66 mm",
+      "caption": "铜线从上面绕过去，多走了近 12 毫米。",
+      "alt": "两块金色圆焊盘之间的铜线向上绕行，虚线标出直线距离。",
+      "credit": 0.303493,
+      "image": "assets/img/taste/pb01-low.svg",
+      "inputs": {
+        "track_mm": [
+          [
+            4,
+            10
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            20,
+            3
+          ],
+          [
+            22,
+            5
+          ],
+          [
+            22,
+            10
+          ]
+        ],
+        "net": {
+          "pads": 2,
+          "mst_mm": 18.0,
+          "routed_mm": 29.6569,
+          "vias": 0,
+          "new_vias": 0,
+          "zone": false,
+          "start": {
+            "pads": 2,
+            "mst_mm": 18.0,
+            "routed_mm": 0.0
+          }
+        },
+        "width_mm": 0.5,
+        "start_sha256": "870c926685c1fe2d8c7fdf865e269d8d33904b0773ff25548a76329edda6427a",
+        "final_sha256": "95950367a80bce77804fc3df54f8960531989af204371faecd2ecddabe7c7a58"
+      }
+    },
+    "high": {
+      "value": "18.00 mm",
+      "caption": "铜线直接连起两个焊盘，全长 18 毫米。",
+      "alt": "两块金色圆焊盘之间有一条水平直线。",
+      "credit": 1.0,
+      "image": "assets/img/taste/pb01-high.svg",
+      "inputs": {
+        "track_mm": [
+          [
+            4,
+            10
+          ],
+          [
+            22,
+            10
+          ]
+        ],
+        "net": {
+          "pads": 2,
+          "mst_mm": 18.0,
+          "routed_mm": 18.0,
+          "vias": 0,
+          "new_vias": 0,
+          "zone": false,
+          "start": {
+            "pads": 2,
+            "mst_mm": 18.0,
+            "routed_mm": 0.0
+          }
+        },
+        "width_mm": 0.5,
+        "start_sha256": "870c926685c1fe2d8c7fdf865e269d8d33904b0773ff25548a76329edda6427a",
+        "final_sha256": "fb7d6cb900696cde3c219e48b938cf0f89738d4ce78b029f794f3fc767344cab"
+      }
+    }
+  },
+  {
+    "id": "pb07",
+    "code": "PB07",
+    "title": "焊元件的地方，能钻孔吗？",
+    "short": "过孔位置",
+    "context": "板子正反面的铜线靠过孔接通。下方是沿横向虚线切开的剖面。",
+    "why": "焊锡熔化后可能顺着孔流走，所以在普通焊盘上开裸孔会扣分。PB30 里专门散热的大焊盘可以例外。",
+    "detail": "两块 KiCad 板各新增一个直径 0.4 毫米的过孔。这项影响卫生系数。程序只看钻孔有没有碰到焊盘，原板已有的同类做法、符合要求的填孔保护和特定散热焊盘都能豁免。图中加厚了铜层以便看清剖面。",
+    "source": "tools/taste/pcb_basic.py · credits · PB07",
+    "metric": "钻孔位置",
+    "low": {
+      "value": "焊盘内",
+      "caption": "孔钻在金色焊盘正中，穿过了要上锡的位置。",
+      "alt": "俯视图中圆孔落在金色矩形内，下方剖面显示孔穿过焊盘。",
+      "credit": 0.0,
+      "image": "assets/img/taste/pb07-low.svg",
+      "inputs": {
+        "via_center_mm": [
+          2,
+          1.5
+        ],
+        "via_drill_mm": 0.4,
+        "via_diameter_mm": 0.8,
+        "pad_center_mm": [
+          2,
+          1.5
+        ],
+        "pad_size_mm": [
+          1.6,
+          0.96
+        ],
+        "board_thickness_mm": 0.8,
+        "back_pad_center_mm": [
+          4.8,
+          1.5
+        ],
+        "back_pad_size_mm": [
+          0.7,
+          0.7
+        ],
+        "via_in_pad": [
+          {
+            "xy_mm": [
+              2.0,
+              1.5
+            ],
+            "pad": "TP1.1",
+            "exempt": null
+          }
+        ],
+        "nearest_gap_both_sides_mm": [],
+        "start_sha256": "8d71e8b06e4ae3f4266cf0d2cb35c80024442e7f335fe1ecdbb6ceab1cd98545",
+        "final_sha256": "b8a64f21f6554432a6ece41747b446ea053080618c513e1ecc58f7b209837bf6"
+      }
+    },
+    "high": {
+      "value": "焊盘外",
+      "caption": "孔挪到右边，用短铜线接回焊盘。",
+      "alt": "俯视图中圆孔位于矩形金色焊盘右侧，下方剖面显示焊盘完整。",
+      "credit": 1.0,
+      "image": "assets/img/taste/pb07-high.svg",
+      "inputs": {
+        "via_center_mm": [
+          3.8,
+          1.5
+        ],
+        "via_drill_mm": 0.4,
+        "via_diameter_mm": 0.8,
+        "pad_center_mm": [
+          2,
+          1.5
+        ],
+        "pad_size_mm": [
+          1.6,
+          0.96
+        ],
+        "board_thickness_mm": 0.8,
+        "back_pad_center_mm": [
+          4.8,
+          1.5
+        ],
+        "back_pad_size_mm": [
+          0.7,
+          0.7
+        ],
+        "via_in_pad": [],
+        "nearest_gap_both_sides_mm": [
+          0.45
+        ],
+        "start_sha256": "8d71e8b06e4ae3f4266cf0d2cb35c80024442e7f335fe1ecdbb6ceab1cd98545",
+        "final_sha256": "f166af6c3864771a10b90c3740996def0d576142960e198ed0a65e0966a57542"
+      }
+    }
+  }
+]

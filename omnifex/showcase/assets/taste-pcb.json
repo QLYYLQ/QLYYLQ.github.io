@@ -1,0 +1,131 @@
+[
+  {
+    "id": "pb30",
+    "code": "PB30",
+    "short": "芯片散热",
+    "metric": "散热孔数",
+    "title": "芯片底下为什么要打孔？",
+    "context": "移开芯片，能看到底下那块 4 毫米见方的金色焊盘。",
+    "why": "孔壁上的铜能把热量传到板子背面。孔打得密，分布又均匀，焊盘各处的热就更容易散出去。",
+    "detail": "两块四层板的铺铜面积相同。高分样本的孔径为 0.30 毫米，孔距 1 毫米。焊盘四个区域各有 4 个孔，分布得满分（20/20）。另外两项看孔的密度（31.40/45）和估算热阻（27.07/35）。这里没有实测温度。",
+    "source": "tools/taste/pcb_horizontal.py · evaluate_pb30_data",
+    "low": {
+      "value": "0 个",
+      "caption": "中间整块焊盘没有孔，热量难以传到背面。",
+      "alt": "芯片位置的金色方形焊盘上没有散热孔。",
+      "credit": 0.0234,
+      "image": "assets/img/taste/pb30-low.svg",
+      "breakdown": {
+        "n_vias": 0,
+        "quadrants": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "density_pct": 0.0,
+        "estimated_thermal_resistance_C_per_W": 342.55,
+        "density": 0.0,
+        "resistance": 0.0667,
+        "uniformity": 0.0
+      },
+      "input_sha256": "ea9441dd6a00e24ea89e246dda61298d0a114d355aee8527d73489415ddb30bb"
+    },
+    "high": {
+      "value": "16 个",
+      "caption": "16 个孔排成四行，均匀铺开。",
+      "alt": "同一块方形焊盘上，16 个镀铜孔均匀排成四行。",
+      "credit": 0.7847,
+      "image": "assets/img/taste/pb30-high.svg",
+      "breakdown": {
+        "n_vias": 16,
+        "quadrants": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "density_pct": 121.0,
+        "estimated_thermal_resistance_C_per_W": 43.13,
+        "density": 0.6978,
+        "resistance": 0.7733,
+        "uniformity": 1.0
+      },
+      "input_sha256": "95c1893d543edc4bd5dfb0016a280b6d11b5474f8d794ce57fa8add99260915d"
+    }
+  },
+  {
+    "id": "pb31",
+    "code": "PB31",
+    "short": "信号线间距",
+    "metric": "两线净距",
+    "title": "两条信号线挨得有多近？",
+    "context": "两条铜线各传一个信号，线宽都是 0.20 毫米。",
+    "why": "两条线靠得越近，一条线上的电压变化就越容易干扰另一条。斜线标出两条铜线之间的空隙。",
+    "detail": "两条线在双层板的同一面。程序沿线取样，间距不超过半个线宽时记零，达到五个线宽时得满分。这里评的是串扰风险，没有计算实际干扰电压。",
+    "source": "tools/taste/pcb_horizontal.py · evaluate_pb31_data",
+    "low": {
+      "value": "0.20 mm",
+      "caption": "两线之间只隔了一个线宽。",
+      "alt": "两条水平铜线几乎贴在一起，线与线相隔 0.20 毫米。",
+      "credit": 0.037,
+      "image": "assets/img/taste/pb31-low.svg",
+      "breakdown": {
+        "width_mm": 0.2,
+        "gap_mm": 0.2,
+        "gap_in_trace_widths": 1.0,
+        "samples": 4
+      },
+      "input_sha256": "d51e042c17637f0efd5b52d0773e173b264ab4f7b80ecfba1a4874fb365eaa71"
+    },
+    "high": {
+      "value": "1.00 mm",
+      "caption": "中间的空隙能并排放下五条同样宽的线。",
+      "alt": "两条水平铜线之间有 1 毫米的空隙，等于五个线宽。",
+      "credit": 1.0,
+      "image": "assets/img/taste/pb31-high.svg",
+      "breakdown": {
+        "width_mm": 0.2,
+        "gap_mm": 1.0,
+        "gap_in_trace_widths": 5.0,
+        "samples": 4
+      },
+      "input_sha256": "77b749219424244fecd3c6746fb3a9454b8f1c29e02aedb07cff2d55e8f711ab"
+    }
+  },
+  {
+    "id": "pb32",
+    "code": "PB32",
+    "short": "返修空间",
+    "metric": "焊盘间隙",
+    "title": "换零件时，烙铁伸得进去吗？",
+    "context": "两块黑色零件都焊在板上。金色的小片叫焊盘。",
+    "why": "拆左边的零件时，要用烙铁熔化焊锡。焊盘挨得太近，烙铁尖就容易碰到右边的焊点。",
+    "detail": "程序量相邻零件的焊盘边缘，取最窄的间隙。不超过 0.15 毫米时记零，达到 1.20 毫米得满分。图里的零件各有三只脚，不涉及两脚元件的受热均匀性。",
+    "source": "tools/taste/pcb_horizontal.py · evaluate_pb32_data",
+    "low": {
+      "value": "0.20 mm",
+      "caption": "两块焊盘几乎挨在一起，很难只加热一边。",
+      "alt": "两个三脚零件相向摆放，最近的焊盘只隔 0.20 毫米。",
+      "credit": 0.0104,
+      "image": "assets/img/taste/pb32-low.svg",
+      "breakdown": {
+        "min_gap_mm": 0.2,
+        "components": 2
+      },
+      "input_sha256": "72b744c45ace01462845080247edf52d507314996e8c539311864647ce26e072"
+    },
+    "high": {
+      "value": "1.20 mm",
+      "caption": "间隙扩大到原来的六倍，烙铁尖有了活动空间。",
+      "alt": "相同的两个零件拉开了，最近的焊盘相隔 1.20 毫米。",
+      "credit": 1.0,
+      "image": "assets/img/taste/pb32-high.svg",
+      "breakdown": {
+        "min_gap_mm": 1.2,
+        "components": 2
+      },
+      "input_sha256": "ccb118b506e92097822467d8eb3d2a5823cce98e07b3dabe3ebf91b4daf6c845"
+    }
+  }
+]

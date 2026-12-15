@@ -51,7 +51,7 @@ class Images(HTMLParser):
                     if not item.strip():
                         continue
                     u = urlsplit(item.strip().split()[0])
-                    assert not u.scheme and not u.netloc and u.path.startswith(ART), item
+                    assert not u.scheme and not u.netloc and u.path.startswith((ART,'assets/img/taste/')), item
                     self.files.add(u.path)
         if tag == 'image':
             raise ValueError('Check embedded images in inline SVG')
@@ -91,8 +91,14 @@ def build():
             assert cases[key]['thumb'] in files
             assert Images(page).files.issubset(files), page
         groups.append(dict(page=page, source=note, render=scripts, evidence=evidence, sha256=files))
+    # The teaching pairs on the homepage and the Taste page have their own
+    # manifests. Keep the two case-study exports in both provenance records.
+    examples = json.loads((ROOT/'assets/taste-images.json').read_text())['sha256']
+    assert Images('taste.html').files == set(examples)
+    for path, digest in examples.items():
+        assert hashlib.sha256((ROOT/path).read_bytes()).hexdigest() == digest, path
     for page in ('index.html','novelty.html','rollouts.html','taste.html'):
-        extra = Images(page).files - reviewed
+        extra = Images(page).files - reviewed - set(examples)
         assert not extra, (page, extra)
     assert content['hero']['image']['file'] in reviewed
     print(len(cases),'cases,',len(reviewed),'unique files including dynamic images and 3D')

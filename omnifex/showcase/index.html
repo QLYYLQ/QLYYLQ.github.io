@@ -46,6 +46,8 @@ window.setTimeout(function () {
 }, 2500);
 </script>
 <script defer src="assets/site.js"></script>
+<link rel="stylesheet" href="assets/taste-demo.css">
+<script defer src="assets/taste-demo.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳到正文</a>
@@ -61,6 +63,7 @@ window.setTimeout(function () {
       <a href="#overview" data-nav-link>概览</a>
       <a href="#gap" data-nav-link>缺口</a>
       <a href="#novelty-1" data-nav-link>新颖性</a>
+      <a href="#novelty-2" data-nav-link>Taste</a>
       <a href="#scale" data-nav-link>规模</a>
       <a href="#taxonomy" data-nav-link>构成</a>
       <a href="#cases" data-nav-link>案例</a>
@@ -305,56 +308,75 @@ window.setTimeout(function () {
         <div class="section-meta">图 03 · 130 份参考解</div>
       </div>
 
-      <p class="lead" data-reveal>以螺栓孔为例，螺栓能穿过去只是第一步。孔离板边太近，受力后就容易撕裂。Taste 3.5 从设计文件中量出这段距离，再按工程标准、手册或试验结果打分。</p>
-
-      <div class="flow mt-6" role="group" aria-label="从标准到权重的链条">
-        <div class="flow-node">
-          <span class="flow-no">01</span>
-          <b>标准 / 手册</b>
-          <small>IPC-2221A · TI SLMA002G</small>
-        </div>
-        <div class="flow-arrow" aria-hidden="true"></div>
-        <div class="flow-node">
-          <span class="flow-no">02</span>
-          <b>条款</b>
-          <small>§6.2 · §5.3.2</small>
-        </div>
-        <div class="flow-arrow" aria-hidden="true"></div>
-        <div class="flow-node">
-          <span class="flow-no">03</span>
-          <b>可执行判据</b>
-          <small>PB30_thermal_headroom</small>
-        </div>
-        <div class="flow-arrow" aria-hidden="true"></div>
-        <div class="flow-node">
-          <span class="flow-no">04</span>
-          <b>阈值出处</b>
-          <small>THRESHOLD_SOURCES.json</small>
-        </div>
-        <div class="flow-arrow" aria-hidden="true"></div>
-        <div class="flow-node flow-node--signal">
-          <span class="flow-no">05</span>
-          <b>权重</b>
-          <small>1 · 逐题冻结</small>
-        </div>
+      <p class="td-lead">同一条规则下，两种做法能差多少分？选一个例子，对照图里的尺寸和评分。</p>
+      <!-- demo:start -->
+<div id="demo" class="td-demo td-mini">
+      <div class="td-nav" aria-label="选择示例类别" role="group"></div>
+      <div class="td-toolbar"><div class="td-topics"><a href="#pair-cb19" data-topic="0">螺孔边距</a><a href="#pair-pb30" data-topic="0">芯片散热</a><a href="#pair-fb07" data-topic="0">保存失败</a><a href="#pair-window" data-topic="0">温湿度计</a></div>
+        <div class="td-paging"><button type="button" data-step="-1" aria-label="上一组">←</button><output aria-live="polite"></output><button type="button" data-step="1" aria-label="下一组">→</button></div>
       </div>
-
-      <p class="formula">taste_pct = M_hygiene × (0.35 × Basic_Eng + 0.65 × Special)；M_hygiene = max(0.40, exp(−Σ αᵢ·(1−hᵢ)))，只向下稀释。</p>
-
-      <p class="scroll-hint mb-2">横向滑动查看全部列</p>
-      <div class="tablewrap" data-reveal>
-        <table>
-          <thead>
-            <tr><th>判据</th><th>标准与条款</th><th class="num">权重</th></tr>
-          </thead>
-          <tbody>
-            <tr><th>PB30 热余量</th><td>IPC-7093A §5.3.2；TI SLMA002G §3.2；IPC-2221A §6.2；IPC-2152</td><td class="num">1</td></tr>
-            <tr><th>CB19 螺栓边距</th><td>EN 1993-1-8 §3.5 Table 3.3；VDI 2230 Part 1；ISO 4762</td><td class="num">1</td></tr>
-            <tr><th>AB01 器件降额</th><td>MIL-HDBK-217F Notice 2；IPC-9592B §5.2</td><td class="num">1</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="table-note">11 项通用判据的权重均为 1。表中列出三项，其余见 <a href="taste.html#ledger">阈值来源</a>。</p>
+      <article class="td-slide" id="pair-cb19" aria-labelledby="q-cb19">
+   <div class="td-info"><span>CB19　基础工程 · 教学样件</span><a href="taste.html#pair-cb19">看这组怎么算 ↗</a></div>
+   <h3 id="q-cb19">螺丝孔旁还剩多少材料？</h3>
+   <p class="td-context">只把直径 6 毫米的圆孔往里挪 14 毫米。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分</span><strong>30<small> / 100</small></strong></div>
+  <a href="assets/img/taste/cb19-low.webp" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/cb19-low.webp" alt="圆孔紧挨左边，孔心离板边 4 毫米。"></a>
+  <figcaption><div>孔心到板边 <b>4 mm</b></div>扣掉 3 毫米的半径，孔壁到板边只剩 1 毫米。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分</span><strong>100<small> / 100</small></strong></div>
+  <a href="assets/img/taste/cb19-high.webp" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/cb19-high.webp" alt="同一块板的圆孔移到内侧，孔心离板边 18 毫米。"></a>
+  <figcaption><div>孔心到板边 <b>18 mm</b></div>孔壁到板边有 15 毫米，螺丝孔大小没变。</figcaption>
+</figure></div>
+   <p class="td-why">螺丝朝板边挤压孔壁时，挡在它前面的材料越薄，就越容易撕开。</p>
+   </article>
+<article class="td-slide" id="pair-pb30" aria-labelledby="q-pb30">
+   <div class="td-info"><span>PB30　基础工程 · 教学样件</span><a href="taste.html#pair-pb30">看这组怎么算 ↗</a></div>
+   <h3 id="q-pb30">芯片底下为什么要打孔？</h3>
+   <p class="td-context">移开芯片，能看到底下那块 4 毫米见方的金色焊盘。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分</span><strong>2.34<small> / 100</small></strong></div>
+  <a href="assets/img/taste/pb30-low.svg" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/pb30-low.svg" alt="芯片位置的金色方形焊盘上没有散热孔。"></a>
+  <figcaption><div>散热孔数 <b>0 个</b></div>中间整块焊盘没有孔，热量难以传到背面。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分</span><strong>78.47<small> / 100</small></strong></div>
+  <a href="assets/img/taste/pb30-high.svg" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/pb30-high.svg" alt="同一块方形焊盘上，16 个镀铜孔均匀排成四行。"></a>
+  <figcaption><div>散热孔数 <b>16 个</b></div>16 个孔排成四行，均匀铺开。</figcaption>
+</figure></div>
+   <p class="td-why">孔壁上的铜能把热量传到板子背面。孔打得密，分布又均匀，焊盘各处的热就更容易散出去。</p>
+   </article>
+<article class="td-slide" id="pair-fb07" aria-labelledby="q-fb07">
+   <div class="td-info"><span>FB07　卫生检查 · 教学样件</span><a href="taste.html#pair-fb07">看这组怎么算 ↗</a></div>
+   <h3 id="q-fb07">照片没存上，屏幕会怎么提示？</h3>
+   <p class="td-context">两段程序都收到写入失败的回复。红叉表示存储卡报错。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分</span><strong>75<small> / 100</small></strong></div>
+  <a href="assets/img/taste/fb07-low.svg" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/fb07-low.svg" alt="存储卡上标着红叉，相机显示「已保存」。"></a>
+  <figcaption><div>漏查保存结果 <b>1 次</b></div>程序不看写入结果，总显示「已保存」。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分</span><strong>100<small> / 100</small></strong></div>
+  <a href="assets/img/taste/fb07-high.svg" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/taste/fb07-high.svg" alt="存储卡上标着红叉，相机显示「保存失败」。"></a>
+  <figcaption><div>漏查保存结果 <b>0 次</b></div>程序查出写入错误，提示「保存失败」。</figcaption>
+</figure></div>
+   <p class="td-why">程序得先看写入结果，才能报成功。相机误报「已保存」，就可能让人错过补拍的机会。</p>
+   </article>
+<article class="td-slide" id="pair-window" aria-labelledby="q-window">
+   <div class="td-info"><span>TS01　本题专项 · 原件与实验副本</span><a href="taste.html#pair-window">看这组怎么算 ↗</a></div>
+   <h3 id="q-window">屏幕上的「2」怎么少了一笔？</h3>
+   <p class="td-context">屏幕留在原位，只把副本的窗口向左挪 1.90 毫米。</p>
+   <div class="td-pair"><figure class="td-low">
+  <div class="td-score"><span>低分 · Sonnet 5.5 原件</span><strong>0<small> / 100</small></strong></div>
+  <a href="assets/img/cases/epaper-sonnet-detail.webp" class="td-art" aria-label="放大查看低分样例"><img loading="lazy" width="1200" height="720" src="assets/img/cases/epaper-sonnet-detail.webp" alt="温湿度计窗口特写。边框挡住了左侧 1.475 毫米，「2」的左下角被盖住了。"></a>
+  <figcaption><div>左侧余量 <b>−1.475 mm</b></div>边框挡住了左侧 1.475 毫米，「2」的左下角被盖住了。</figcaption>
+</figure><figure class="td-high">
+  <div class="td-score"><span>高分 · 窗口左移的实验副本</span><strong>76.97<small> / 100</small></strong></div>
+  <a href="assets/img/cases/epaper-shifted-detail.webp" class="td-art" aria-label="放大查看高分样例"><img loading="lazy" width="1200" height="720" src="assets/img/cases/epaper-shifted-detail.webp" alt="温湿度计窗口特写。左边还剩 0.425 毫米空隙，整个「2」都能看见。"></a>
+  <figcaption><div>左侧余量 <b>+0.425 mm</b></div>左边还剩 0.425 毫米空隙，整个「2」都能看见。</figcaption>
+</figure></div>
+   <p class="td-why">窗口偏右，左边框就会挡住数字。这一项还看窗口四边的空隙离 0.40 毫米差多少。</p>
+   </article>
+      <a class="td-jump" href="taste.html#demo">看全部 21 组对照和 74 种通用规则 →</a></div>
+      <!-- demo:end -->
 
       <div class="chart sep-list mt-7" data-reveal>
         <div class="chart-head">
@@ -412,28 +434,9 @@ window.setTimeout(function () {
         </details>
       </div>
 
-      <div class="grid mt-7">
-        <div class="col-7">
-          <div class="prose" data-reveal>
-            <ul>
-              <li>30 项卫生乘子，只向下稀释。干净项贡献 0；红线 0.40。</li>
-              <li>Basic_Eng 按物理域等权，Special 是本题自己的设计意图，两者 0.35 / 0.65。</li>
-              <li>无平台渐近帕累托斜坡（gamma = 1.50）。到红线归零，过了红线仍连续爬升到物理理想值。</li>
-              <li>8 套单测 123/123，用 130 份参考解重跑，必过项结果全部一致。</li>
-            </ul>
-          </div>
-        </div>
-        <div class="col-5">
-          <div class="chip-row" data-reveal>
-            <span class="chip">833 行品味项</span>
-            <span class="chip">759 行专项</span>
-            <span class="chip">45 个通用项</span>
-            <span class="chip">30 项卫生</span>
-            <span class="chip">11 项横向</span>
-          </div>
-          <p class="prose mt-4">每份参考解还记录了成本、温升、损耗或内存占用等读数。130 份参考解平均每份有 14.2 项，最多 29 项。这些记录称为 RSI，供后续优化时对照，不计入总分。</p>
-          <p class="mt-4"><a class="link-arrow" href="taste.html">看 Taste 3.5 的完整口径 →</a></p>
-        </div>
+      <div class="prose mt-5">
+        <p>上图保留了当时的 130 份参考解。另查 227 份参考解，按编号去重后有 <a href="taste.html#directory">74 种通用规则</a>，其中 44 种评基础工程，30 种检查疏漏。专项按题计算，共有 1,334 条计入评分。</p>
+        <p>两部分都适用时，基础工程占 35%，本题专项占 65%。再把加权分乘以卫生系数，得到品味分。<a href="taste.html#formula">看计算方法</a></p>
       </div>
     </div>
   </section>
