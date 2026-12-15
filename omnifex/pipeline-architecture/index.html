@@ -784,13 +784,13 @@ tr:last-child td { border-bottom: 0; }
   <header class="hero">
     <div class="hero-top">
       <div>
-        <div class="eyebrow">OMNIFEX BENCHMARK FACTORY · V3 PIPELINE · 2026-12-14</div>
+        <div class="eyebrow">OMNIFEX BENCHMARK FACTORY · V3 → V4 PIPELINE · 2026-12-14</div>
         <h1>Omnifex 造题与评测产线说明</h1>
-        <p class="lead">从开源硬件仓库挑项目、写原生文件判分器、过三轮检查，再到带桌面沙箱里让模型真跑一轮定档，最后同步发到 Hugging Face、协作仓和文档站。下面按 8 个步骤写清楚每个环节做什么、用哪些脚本，以及过去踩过的坑怎么拦住。</p>
+        <p class="lead">从开源硬件仓库挑项目、基于共享判分底座写原生文件判分器、过自动防呆红线与盲写 Fuzz 红队，再到带桌面沙箱里让模型真跑一轮定档，最后同步发到 Hugging Face、协作仓和文档站。下面按 8 个步骤写清楚每个环节做什么、用哪些脚本，以及 V3 90 题复盘后刚落地的 V4 产线升级。</p>
       </div>
       <div class="hero-badges">
         <span class="pill green">数据口径 2026-12-14</span>
-        <span class="pill copper">V3 规格 GATE4_SPEC_V3</span>
+        <span class="pill blue">V4 产线已落地 · GATE4_SPEC_V4</span>
         <span class="pill purple">零 LLM 判分 · 原生重导出</span>
       </div>
     </div>
@@ -798,37 +798,38 @@ tr:last-child td { border-bottom: 0; }
     <div class="kpi-strip">
       <div class="kpi">
         <div class="k-lbl">已发布正式题</div>
-        <div class="k-val green num">130 题</div>
-        <div class="k-sub">RELEASED 130/130 ok，0 漂移，HF 双分支 0 泄密</div>
+        <div class="k-val green num">227 题</div>
+        <div class="k-sub">RELEASED 227/227 ok，0 漂移；HF 双分支 48,624 文件 0 泄密</div>
       </div>
       <div class="kpi">
-        <div class="k-lbl">V3 新批次进度</div>
-        <div class="k-val green num">90 / 90</div>
-        <div class="k-sub">Wave 6 到 10 全量落地、过预检、WSL2 封板并完成 Neon 锁定</div>
+        <div class="k-lbl">全库真 Hard</div>
+        <div class="k-val purple num">54 题</div>
+        <div class="k-sub">全库 54 hard / 137 mid / 36 easy（0 unrated）；V3 90 题出 22 Hard</div>
+      </div>
+      <div class="kpi">
+        <div class="k-lbl">V4 产线升级</div>
+        <div class="k-val blue num">25 / 25</div>
+        <div class="k-sub"><code>judge_lib</code> 17/17 锁定镜像全绿 + <code>pipeline_v4</code> 8/8 通过</div>
       </div>
       <div class="kpi">
         <div class="k-lbl">锁定容器判分包</div>
         <div class="k-val blue num">168 包</div>
-        <div class="k-sub"><code>omnifex-judge:20261204</code> 无网连跑 2 次分差为 0</div>
-      </div>
-      <div class="kpi">
-        <div class="k-lbl">确认 Neon-Hard</div>
-        <div class="k-val purple num">44 题</div>
-        <div class="k-sub">V3 90/90 实测出 22 Hard / 68 Pass，Sonnet 队列 78 题</div>
+        <div class="k-sub"><code>omnifex-judge:20261204</code> 零漂移；V4 缓存已与元数据解耦</div>
       </div>
       <div class="kpi">
         <div class="k-lbl">试跑反查修判分器</div>
         <div class="k-val copper num">93 例</div>
-        <div class="k-sub">Grader Saves 累计 93 例，先修尺子再定档</div>
+        <div class="k-sub">Grader Saves 93 例 + A1–A7 清零，根因已沉淀进 <code>judge_lib</code></div>
       </div>
       <div class="kpi">
         <div class="k-lbl">Taste 3.5 参考解均分</div>
         <div class="k-val green num">54.85%</div>
-        <div class="k-sub">已发布 130 题均分（V3 90 题 53.75%），0 题 ≥80%，全带 RSI</div>
+        <div class="k-sub">存量 130 题 54.85% / V3 90 题 53.75%，0 题 ≥80%，全带 RSI</div>
       </div>
     </div>
 
     <div class="quick-links">
+      <a href="../requirement_report/">缺失标准与工具链看板 (r8)</a>
       <a href="../v3-factory-20261210/">实时大盘：V3 造题工厂</a>
       <a href="../taste-3-0-progress-20261210/">Taste 3.5 与 RSI 看板</a>
       <a href="../showcase/">四案例展示站</a>
@@ -904,8 +905,8 @@ tr:last-child td { border-bottom: 0; }
         <line x1="846" y1="138" x2="882" y2="138" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arr-main)"/>
 
         <!-- Bridge S3 -> S4: label cleanly ABOVE wire (y=207..227), wire at y=236 -->
-        <rect x="466" y="207" width="236" height="22" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/>
-        <text x="584" y="222" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-size="10.8" font-weight="700">9/9 PREFLIGHT + GATE 4 PASS</text>
+        <rect x="448" y="207" width="272" height="22" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/>
+        <text x="584" y="222" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-size="10.8" font-weight="700">10/10 PREFLIGHT + FUZZ + GATE 4</text>
         <path d="M 1010 184 L 1010 236 L 152 236 L 152 292" fill="none" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arr-main)"/>
 
         <!-- Main Row 2 Connectors: S4 -> S5 -> S6 -> S7 -->
@@ -950,7 +951,7 @@ tr:last-child td { border-bottom: 0; }
           <rect x="602" y="106" width="244" height="10" fill="var(--copper-soft)"/>
           <text x="614" y="108" fill="var(--copper)" font-family="var(--mono)" font-size="11" font-weight="700">S2 · BUILD &amp; STAGE A</text>
           <text x="614" y="136" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">造题包、12+ 矩阵与 Stage A</text>
-          <text x="614" y="156" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">原生判分器 + 5–7 项特设品味</text>
+          <text x="614" y="156" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">judge_lib 底座 + 5–7 项特设品味</text>
           <text x="614" y="174" fill="var(--copper)" font-family="var(--mono)" font-size="10.8">连跑 2 次 Δ=0 · V3 落地 90 题</text>
         </g>
 
@@ -959,8 +960,8 @@ tr:last-child td { border-bottom: 0; }
           <rect x="888" y="92" width="244" height="24" rx="10" fill="var(--red-soft)"/>
           <rect x="888" y="106" width="244" height="10" fill="var(--red-soft)"/>
           <text x="900" y="108" fill="var(--red)" font-family="var(--mono)" font-size="11" font-weight="700">S3 · PREFLIGHT &amp; GATE 4</text>
-          <text x="900" y="136" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">9 项脚本预检 + 换人红队</text>
-          <text x="900" y="156" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">扫泄密 / 核阈值 / 写替代解</text>
+          <text x="900" y="136" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">10 项预检 + 盲写 Fuzz + 红队</text>
+          <text x="900" y="156" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">V4 四红线 / 盲写异构 / 两阶段红队</text>
           <text x="900" y="174" fill="var(--red)" font-family="var(--mono)" font-size="10.8">90/90 过预检 · 180+ 份红队记录</text>
         </g>
 
@@ -971,7 +972,7 @@ tr:last-child td { border-bottom: 0; }
           <rect x="30" y="310" width="244" height="10" fill="var(--blue-soft)"/>
           <text x="42" y="312" fill="var(--blue)" font-family="var(--mono)" font-size="11" font-weight="700">S4 · GATE 5 SEALED JUDGE</text>
           <text x="42" y="340" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">锁定镜像复现判卷</text>
-          <text x="42" y="360" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">无网 Docker 连跑 2 次 + refcache</text>
+          <text x="42" y="360" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">无网 Docker · 元数据解耦 + 分级并发</text>
           <text x="42" y="378" fill="var(--blue)" font-family="var(--mono)" font-size="10.8">packages.json 168 包 · 0 漂移</text>
         </g>
 
@@ -982,7 +983,7 @@ tr:last-child td { border-bottom: 0; }
           <text x="328" y="312" fill="var(--purple)" font-family="var(--mono)" font-size="11" font-weight="700">S5 · VISUAL NEON &amp; SAVE</text>
           <text x="328" y="340" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">视觉 Neon 试跑与查假挂</text>
           <text x="328" y="360" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">双锁读图隔离 · FAIL 逐条复核</text>
-          <text x="328" y="378" fill="var(--purple)" font-family="var(--mono)" font-size="10.8">44 Neon-Hard · 93 例 Save</text>
+          <text x="328" y="378" fill="var(--purple)" font-family="var(--mono)" font-size="10.8">54 全库 Hard · 93 例 Save</text>
         </g>
 
         <g class="svg-node" data-stage="s6" tabindex="0" role="button" aria-label="S6 Sonnet 拆档与 Stage B 二修">
@@ -992,7 +993,7 @@ tr:last-child td { border-bottom: 0; }
           <text x="614" y="312" fill="var(--copper)" font-family="var(--mono)" font-size="11" font-weight="700">S6 · TIERING &amp; STAGE B</text>
           <text x="614" y="340" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">Sonnet 拆档与 Stage B 二修</text>
           <text x="614" y="360" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">拆 easy/mid · 看真实交卷调品味</text>
-          <text x="614" y="378" fill="var(--copper)" font-family="var(--mono)" font-size="10.8">67/67 复筛 · 6 easy / 58 mid</text>
+          <text x="614" y="378" fill="var(--copper)" font-family="var(--mono)" font-size="10.8">76/76 复筛 · 8 easy / 68 mid</text>
         </g>
 
         <g class="svg-node" data-stage="s7" tabindex="0" role="button" aria-label="S7 G1 到 G8 终审与三端发布">
@@ -1002,7 +1003,7 @@ tr:last-child td { border-bottom: 0; }
           <text x="900" y="312" fill="var(--accent)" font-family="var(--mono)" font-size="11" font-weight="700">S7 · G1–G8 &amp; RELEASE</text>
           <text x="900" y="340" fill="var(--text)" font-family="var(--sans)" font-size="14" font-weight="700">G1–G8 终审与三端发布</text>
           <text x="900" y="360" fill="var(--muted)" font-family="var(--sans)" font-size="11.5">RELEASED + HF 双分支 + 协作仓</text>
-          <text x="900" y="378" fill="var(--accent)" font-family="var(--mono)" font-size="10.8">130/130 ok · 34k 文件 0 泄密</text>
+          <text x="900" y="378" fill="var(--accent)" font-family="var(--mono)" font-size="10.8">227/227 ok · 48.6k 文件 0 泄密</text>
         </g>
       </svg>
     </div>
@@ -1136,16 +1137,16 @@ tr:last-child td { border-bottom: 0; }
       </div>
       <div class="hero-badges">
         <span class="pill green">V3 预检 90/90 过</span>
-        <span class="pill copper">Gate 4 留档 180 份</span>
-        <span class="pill blue">RELEASED G1–G8 130/130 ok</span>
+        <span class="pill copper">V4 新增 4 红线 + 盲写 Fuzz</span>
+        <span class="pill blue">RELEASED G1–G8 227/227 ok</span>
       </div>
     </div>
 
     <div class="grid-3">
       <!-- Round 1: Gate 3 -->
       <div class="gate-col">
-        <h3><span>第一轮：Gate 3 脚本预检</span><span class="pill green">9 项自动查</span></h3>
-        <p class="gate-intro">跑 <code>tools/registry/preflight_gate3.py --strict-v3</code>。这 9 项都是从 12-09 和 12-10 踩过的 ~210 个返工坑里抽出来的，造完题立刻跑，把低级错挡在红队外面。</p>
+        <h3><span>第一轮：Gate 3 脚本预检</span><span class="pill green">10 项自动查（含 V4 4 红线）</span></h3>
+        <p class="gate-intro">跑 <code>tools/registry/preflight_gate3.py --strict-v3</code>（现已升级至 <code>2026-12-15.2-v4</code>，支持 <code>--v4-redlines-only</code>）。把过去 ~210 个返工坑与 V3 93 例 GS 根因前置成硬门禁。</p>
         <ul class="gate-list">
           <li><span class="item-title">目录和必需文件齐全</span>核对 11 个必需文件和 <code>public/</code>、<code>reference/</code>、<code>samples/</code> 三个目录都在，缺一项直接退回。</li>
           <li><span class="item-title">清掉本机残留和私拷贝</span>扫一遍题包，不许留绝对路径、<code>.bak</code>、<code>.kicad_prl</code>，也不许把公共 <code>tools/taste</code> 代码拷进题包或手写 <code>finalize_taste</code>。</li>
@@ -1155,14 +1156,15 @@ tr:last-child td { border-bottom: 0; }
           <li><span class="item-title">全包 SHA256 核对</span>对包里每个文件重算哈希并比对 <code>package_manifest.json</code>，漏登记、多文件或改过字节都拦下。</li>
           <li><span class="item-title">样本矩阵与品味校准</span>至少 12 份样本报告能过 <code>normalize.py</code>，参考解 Taste 3.5 落在 48% 到 72%（不超过 80%），没有满分 100% 的 Special 项，参考解连跑两次分差为 0。</li>
           <li><span class="item-title">交付列表和题面对得上</span>把 <code>workspace.json</code>、<code>status.json</code> 的交付通配符和 <code>task.md</code> 核对一致，多文件 CAD 题必须放行 <code>*.py</code>，防止模型拆模块写代码时漏交。</li>
-          <li><span class="item-title">来源和难度预登记</span>核对 <code>family</code>、上游仓、40 位 commit 和开源协议已填清，造题前预估的 3 项难度概率都在 0 到 1 之间。</li>
+          <li><span class="item-title">来源与 V4 客观指标预登记</span>核对 <code>family</code>、上游仓、40 位 commit 和开源协议已填清；V4 起兼容 <code>cheap_probe</code> 结果，不再强依赖已证实零相关的人工 <code>predicted_neon_fail_prob</code>。</li>
+          <li><span class="item-title">V4 四条静态防呆红线（AST 自动拦）</span><code>R_PY_ISOLATED</code>（禁 <code>python -I</code> 调交付源码）、<code>R_BROAD_FORBIDDEN</code>（禁宽泛 <code>move/copy/open</code> 黑名单）、<code>R_INPROC_GMSH</code>（禁主进程裸调 <code>gmsh</code> 未走子进程隔离）、<code>R_LEFTOVER_ARTIFACTS</code>（禁残留 <code>.kicad_prl</code>/<code>__pycache__</code>）。</li>
         </ul>
       </div>
 
       <!-- Round 2: Gate 4 -->
       <div class="gate-col">
-        <h3><span>第二轮：Gate 4 换人红队</span><span class="pill copper">只读隔离目录</span></h3>
-        <p class="gate-intro">把题包拷去独立的只读临时目录，换非原作者来做人工加脚本复核（V3 已审完全部 90 题，累计留档 180+ 份记录）。</p>
+        <h3><span>第二轮：Gate 4 盲写 Fuzz + 两阶段红队</span><span class="pill copper">V4 分级降本</span></h3>
+        <p class="gate-intro">按 <code>tools/pipeline_v4/GATE4_SPEC_V4.md</code>：先跑 <code>blind_fuzz.py</code> 与 <code>cheap_probe.py</code>，再在独立只读目录跑 <strong>DS/Hydrogen 一审 + Neon 终审</strong>（V3 已累计留档 180+ 份）。</p>
         <ul class="gate-list">
           <li><span class="item-title">题面和附件按同一标准查泄密</span><code>task.md</code> 和 <code>materials/</code> 一起翻，删掉检查项编号、隐藏阈值，以及暗示只能走某一种解法的句子。</li>
           <li><span class="item-title">逐条核对必过项能不能推出来</span>照 SWE-bench Pro 的做法，确认每一项必过要求都能从题面和附带的公开手册里算出来，不考题面没提的暗要求。</li>
@@ -1862,20 +1864,64 @@ tr:last-child td { border-bottom: 0; }
           <li><span class="chk-id">H1</span><div><span class="item-title">重心倾斜跨物理场硬耦合，压减单域静态题</span>少做单域钣金折弯或单板静态公式题，主攻<strong>机-电-热-光-密封-运动学双向互斥</strong>（加厚即干涉或超重，减薄即过压翘曲/屈曲/温升爆表），杜绝无脑堆安全余量过关。</div></li>
           <li><span class="chk-id">H2</span><div><span class="item-title">把 <code>fw</code> 固件难度拉回早期 60% 水平</span>强制绑定真实芯片勘误表、DMA+ISR 抢占竞态、掉电保护序列或 ADC-PWM 硬触发时序，并在仿真端施加<strong>隐藏对抗输入序列</strong>，打破“容器内自写 C 单测即全过”的闭环。</div></li>
           <li><span class="chk-id">H3</span><div><span class="item-title">用“隐藏物理工况角点”替代“隐藏规则”</span>所有工程规范和设计目标仍 100% 公开（不违红线），但判分自动扫<strong>瞬态过压、多姿态、-40°C/+85°C 温漂与最坏公差角点</strong>，要求真懂底层物理才能一次覆盖。</div></li>
-          <li><span class="chk-id">H4</span><div><span class="item-title">废除 <code>predicted_neon_fail_prob</code>，上线廉价快模型预筛（Cheap Probe）</span>封镜前先用低成本快模型（短预算 10–15 min）盲跑 1 轮：一眼 6/6 通关的题直接回炉加耦合或直入 <code>easy</code> 池，不再白烧 60 分钟高阶视觉试跑额度。</div></li>
+          <li><span class="chk-id">H4</span><div><span class="item-title">废除 <code>predicted_neon_fail_prob</code>，上线廉价快模型预筛（Cheap Probe）<span class="pill green" style="margin-left:6px;font-size:10.5px">已落地</span></span>已落地 <code>tools/pipeline_v4/cheap_probe.py</code>（默认 12 min / 80 步盲跑，自动忽略 <code>predicted_neon_fail_prob</code>），输出 <code>NEON_CANDIDATE</code> / <code>EASY_OR_REWORK_COUPLED</code> / <code>GRADER_AUDIT_REQUIRED</code>，不再把 60 分钟 Neon 额度烧在一眼水题上。</div></li>
         </ul>
       </div>
 
       <div class="gate-col">
-        <h3><span>V4 改造方向 B · 降单题综合消耗</span><span class="pill green">目标总耗时砍 50%–65%</span></h3>
-        <p class="gate-intro">把本轮 93 例 Grader Save 的血泪沉淀为共享基础设施和前置自动门禁，把机械/联合类返工率从 <code>48%</code> 压到 <code>&lt;10%</code>。</p>
+        <h3><span>V4 改造方向 B · 降单题综合消耗</span><span class="pill green">C1–C5 已全部落地实测</span></h3>
+        <p class="gate-intro">2026-12-14 已将 V3 93 例 Grader Save 的根因全部沉淀为可复用工程组件与自动门禁，目标把机械/联合类返工率从 <code>48%</code> 压到 <code>&lt;10%</code>。</p>
         <ul class="gate-list with-code">
-          <li><span class="chk-id">C1</span><div><span class="item-title">沉淀共享判分底座 <code>tools/judge_lib/</code>（消灭 70% GS）</span>禁止逐题从零手写几何/FEA/仿真逻辑，统一复用单测过的公共库：<code>cad_metrology.py</code>（面积加权壁厚、射线 <code>eps</code> 自动回补、同轴沉头去重、开口环与 <code>input/</code> 绝对坐标兼容）、<code>fea_runner.py</code>（子进程防 C++ <code>-11</code> 崩溃、Stage 1 Delaunay3D + <code>OCCFixSmallFaces=0</code> 碎面回退）、<code>fw_emu.py</code>（DBGMCU/调试区默认安全读写）。</div></li>
-          <li><span class="chk-id">C2</span><div><span class="item-title">Gate 4 新增“盲写异构合法解”前置 Fuzz + 分级审计</span>现有 <code>alt1/alt2</code> 多为参考解微调参数，测不出坐标系和拓扑假设漏洞。派 Neon 前先让低成本模型<strong>只读 <code>task.md</code>（不看 <code>reference</code>）独立写出 1 份异构解</strong>跑判分器，并把 Gate 4 拆成 <strong><code>DS/Hydrogen</code> 一审 + Neon 终审</strong>，同时消灭 47.5% 的 Gate 4 高价 Token 开销与 37.8% 的后期 GS 返工。</div></li>
-          <li><span class="chk-id">C3</span><div><span class="item-title"><code>judge.py</code> 缓存键与元数据解耦 + 分级并行</span><code>refcache</code> 哈希仅锁 <code>checks/</code> + <code>public/</code> + <code>reference/</code> + <code>tools/taste/</code>，改 <code>status.json</code>/<code>package_manifest.json</code> 零重封；WSL2 20 核按轻重分级——<code>fw/rf/spice</code> 开 3–4 并发、重 FEA/KiCad 题保 1–2 并发，封镜吞吐翻 <code>3×</code>。</div></li>
-          <li><span class="chk-id">C4</span><div><span class="item-title">按内存画像自动路由执行后端</span>在 <code>draft_spec</code> 增设 <code>heavy_mem: true</code>，大 PCB 与重 FEM 题自动路由至固定配额独立 Docker 节点，中轻型题留远端集群，彻底消灭连续 OOM 与 daemon 宕机重跑。</div></li>
-          <li><span class="chk-id">C5</span><div><span class="item-title"><code>preflight_gate3.py</code> 增补 4 条静态防呆红线</span>自动拦截：(a) 判分器内用 <code>python -I</code> 调交付源码；(b) <code>FORBIDDEN_CALLS</code> 含 <code>move</code>/<code>copy</code> 等宽泛 API；(c) 进程内裸调 <code>gmsh</code> 未做子进程隔离；(d) 残留 <code>.kicad_prl</code> 或 <code>__pycache__</code>。</div></li>
+          <li><span class="chk-id">C1</span><div><span class="item-title">沉淀共享判分底座 <code>tools/judge_lib/</code>（消灭 70% GS）<span class="pill green" style="margin-left:6px;font-size:10.5px">17/17 PASS</span></span>已上线三大单测模块：<code>cad_metrology.py</code>（安全 <code>BRepGProp.VolumeProperties_s</code>、回补 <code>+eps</code> 面积加权壁厚、2×180° 拼裂圆柱合并与同轴倒角/沉头去重、SE(3) 刚体配准与 <code>input/</code> 绝对坐标检测、36 方位边距）、<code>fea_runner.py</code>（子进程隔离 Gmsh <code>SIGSEGV -11</code> 自动回退 Stage 1 <code>OCCFixSmallFaces=0</code> + CalculiX <code>.frd/.dat</code> 解析 + ISO 7089 圣维南排奇异区）、<code>fw_emu.py</code>（8 个 STM32 家族 + RP2040 <code>DBGMCU/CoreDebug/DWT/ITM/SCB</code> 安全 MMIO 桩 + Unicorn 2.1.4 封装 + ELF 栈深分析）。</div></li>
+          <li><span class="chk-id">C2</span><div><span class="item-title">Gate 4 新增“盲写异构合法解”前置 Fuzz + 分级审计<span class="pill green" style="margin-left:6px;font-size:10.5px">已落地</span></span>已上线 <code>tools/pipeline_v4/blind_fuzz.py</code>（严格隔离仅拷贝 <code>public/</code> + <code>task.md</code>，派发前零泄露断言，内置 5 类 V3 GS 根因分类器）与 <code>GATE4_SPEC_V4.md</code>（<code>DS/Hydrogen</code> 一审 + Neon 终审），前置消灭坐标系/拓扑假设漏洞与 47.5% 高价 Gate 4 开销。</div></li>
+          <li><span class="chk-id">C3</span><div><span class="item-title"><code>judge.py</code> 缓存键与元数据解耦 + 分级并行<span class="pill green" style="margin-left:6px;font-size:10.5px">已落地</span></span><code>judge.py</code> <code>ref_key()</code> 仅锁 <code>checks/</code>（排除结果快照）+ <code>public/</code> + <code>reference/</code> + <code>materials/</code> + <code>tools/taste</code> + <code>tools/judge_lib</code>，修改 <code>status.json</code>/<code>package_manifest.json</code>/<code>draft_spec.json</code>/<code>gate4_audit*</code> 零重封且兼容 490 份历史缓存；新增 <code>tools/judge/batch_judge.py</code>（<code>--light-workers 3</code> 跑 <code>fw/rf/spice</code>、<code>--heavy-workers 1</code> 跑重 FEA/KiCad，支持 <code>--resume</code>）。</div></li>
+          <li><span class="chk-id">C4</span><div><span class="item-title">按内存画像自动路由执行后端<span class="pill green" style="margin-left:6px;font-size:10.5px">已落地</span></span>已上线 <code>tools/pipeline_v4/route_backend.py</code>，结合 <code>heavy_mem</code> 标记与 PCB（≥6 层/≥5 MB）及 FEM/STEP（≥8 MB/≥1500 面）启发式自动分流至固定配额独立 Docker 节点（6c/12g）或云端桌面集群（6c/18g）；实测 V3 90 题分流 <code>44 重 / 46 轻中</code>，0 固件误入重节点。</div></li>
+          <li><span class="chk-id">C5</span><div><span class="item-title"><code>preflight_gate3.py</code> 增补 4 条静态防呆红线<span class="pill green" style="margin-left:6px;font-size:10.5px">已落地</span></span>升级至 <code>2026-12-15.2-v4</code>，新增 AST 级 <code>R_PY_ISOLATED</code>、<code>R_BROAD_FORBIDDEN</code>、<code>R_INPROC_GMSH</code> 与 <code>R_LEFTOVER_ARTIFACTS</code>（支持 <code>--v4-redlines-only</code>）；只读全扫 V3 90 题 0 崩溃，精准检出 17 题 <code>python -I</code>、7 题宽泛黑名单、50 题裸调 <code>gmsh</code>（0 残留 <code>.kicad_prl</code>）。</div></li>
         </ul>
+      </div>
+    </div>
+
+    <!-- Sub-block B2: V4 Engineering Implementation & Verification Matrix -->
+    <div class="gate-col" style="margin-top:16px">
+      <h3><span>V4 产线工程交付清单与实测验证（2026-12-14 已合入主仓）</span><span class="pill green">25/25 测试全绿 · RELEASED 227/227 ok</span></h3>
+      <p class="gate-intro">Wave V4 新题直接通过 <code>judge_package_entry.json</code> 挂载 <code>"extra_files": {"taste": "tools/taste", "judge_lib": "tools/judge_lib"}</code> 与 <code>OMNIFEX_JUDGE_LIB_DIR</code>，即可在无网锁定容器内零改动复用全部共享判分底座。</p>
+      <div class="table-wrap">
+        <table style="font-size:12.4px">
+          <thead>
+            <tr>
+              <th>模块 / 编号</th>
+              <th>落地路径</th>
+              <th>核心能力与防呆机制</th>
+              <th>实测验证口径（2026-12-14）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>C1 共享判分库</strong></td>
+              <td><code>tools/judge_lib/{cad_metrology,fea_runner,fw_emu}.py</code></td>
+              <td>安全 OCC <code>VolumeProperties_s</code>、回补 <code>+eps</code> 面积加权壁厚、2×180° 合并同轴沉头去重、SE(3) 配准与 <code>input/</code> 检测、36 方位边距；子进程 Gmsh Stage 0→1 碎面自恢复 + CalculiX + ISO 7089 排奇异；8 族 STM32 + RP2040 <code>DBGMCU/CoreDebug/DWT/ITM</code> 安全桩 + Unicorn 2.1.4 + ELF 栈深</td>
+              <td><code>omnifex-judge:20261204</code> <code>cad</code> venv <strong>17/17 PASS（0 skipped，6.34s）</strong>；<code>fw</code> venv <strong>7/7 PASS</strong>；Mac <code>.venv</code> <strong>16/16 PASS</strong></td>
+            </tr>
+            <tr>
+              <td><strong>C3 缓存解耦 + 分级批跑</strong></td>
+              <td><code>tools/judge/judge.py</code><br><code>tools/judge/batch_judge.py</code></td>
+              <td><code>ref_key()</code> 严格排除 <code>status.json</code>/<code>package_manifest.json</code>/<code>draft_spec.json</code>/<code>gate4_audit*</code>/根目录 <code>*.md</code>，兼容 490 份历史缓存；双池分级并发（<code>--light-workers 3</code> / <code>--heavy-workers 1</code> + <code>--resume</code>）</td>
+              <td>单测实证改 7 类元数据哈希 100% 不变、改判分/公开/参考/品味文件立即变更；<code>batch_judge --dry-run</code> 冒烟通过</td>
+            </tr>
+            <tr>
+              <td><strong>C5 四条静态防呆红线</strong></td>
+              <td><code>tools/registry/preflight_gate3.py</code>（<code>v4</code>）</td>
+              <td>AST 级 <code>R_PY_ISOLATED</code>、<code>R_BROAD_FORBIDDEN</code>、<code>R_INPROC_GMSH</code> 与 <code>R_LEFTOVER_ARTIFACTS</code>，兼容 V4 <code>cheap_probe</code> 字段</td>
+              <td>单测 + 只读全扫 V3 90 题 <strong>0 崩溃</strong>（38 题全清，精准检出 17/7/50/0 处）；<code>release.py check</code> <strong>227/227 ok / 0 drifted</strong></td>
+            </tr>
+            <tr>
+              <td><strong>C2 / C4 / H4 编排套件</strong></td>
+              <td><code>tools/pipeline_v4/{blind_fuzz,cheap_probe,route_backend}.py</code><br><code>tools/pipeline_v4/GATE4_SPEC_V4.md</code></td>
+              <td>零泄露盲写异构 Fuzz（5 类 GS 根因分类）、12 min/80 步 Cheap Probe 预筛（废弃 <code>predicted_neon_fail_prob</code>）、<code>heavy_mem</code>+几何启发式自动后端分流、两阶段 Gate 4 规范</td>
+              <td><code>test_v4_pipeline.py</code> <strong>8/8 PASS</strong>；<code>route_backend --batch</code> 90 题分流 <code>44 独立重节点 / 46 云端轻中集群</code>（0 固件误分流）</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
@@ -2033,7 +2079,7 @@ tr:last-child td { border-bottom: 0; }
         <ul class="gate-list" style="margin-top:4px">
           <li><span class="item-title">最反直觉发现 ①：<code>fw</code> 才是单题最贵的主力赛道（$46.07/题，Gate 4 均烧 $33.06）</span>早期固件题缺共享 Unicorn 外设底座，红队子 agent 平均消耗巨量长上下文手修 C/仿真桩，结果 Hard 率仅 <code>6.7%</code>——V4 上线 <code>fw_emu.py</code> + 分级审计后可压回 <code>$11–$16/题</code>。</li>
           <li><span class="item-title">最反直觉发现 ②：<code>joint</code> 性价比最高（$26.91/题，P50 $25.18，Hard 率 38.5%）</span>比 <code>fw</code> 便宜 <code>42%</code> 却产出近 6 倍的真 Hard 率；<code>mech</code>（<code>$22.50</code>）与 <code>sheetmetal</code>（<code>$18.49</code>）次之。</li>
-          <li><span class="item-title">最反直觉发现 ③：DS 仅 $1.04/题（3.6%），去重跑立省 $2.07/题</span><code>pcb</code> 均值被 <code>pcb_jetson</code> 8 次跑次（975 OOM 烧 <code>$150.86</code>）拉爆到 <code>$80.77</code>；V4 路由独立节点后单次干净试跑 99% 缓存仅 <code>$5.64</code>，叠加 <code>judge_lib</code> 与分级审计令单题均值从 <code>$29.11</code> 压至 <strong><code>$11.10–$14.83/题</code></strong>。</li>
+          <li><span class="item-title">最反直觉发现 ③：DS 仅 $1.04/题（3.6%），去重跑立省 $2.07/题</span><code>pcb</code> 均值被 <code>pcb_jetson</code> 8 次跑次（远端容器 OOM 烧 <code>$150.86</code>）拉爆到 <code>$80.77</code>；V4 路由独立节点后单次干净试跑 99% 缓存仅 <code>$5.64</code>，叠加 <code>judge_lib</code> 与分级审计令单题均值从 <code>$29.11</code> 压至 <strong><code>$11.10–$14.83/题</code></strong>。</li>
         </ul>
       </div>
     </div>
@@ -2162,56 +2208,57 @@ tr:last-child td { border-bottom: 0; }
   <section class="sec" id="sec-roadmap">
     <div class="sec-head">
       <div class="sec-title-wrap">
-        <span class="sec-no">08 · NEXT UP (PLANNED)</span>
-        <h2>下一步要做的四件事（按先后排期）</h2>
-        <p class="sec-desc">V3 90 题现已全部完成封板与视觉 Neon 定档；完成当前方案 B 批量落账与全库发布后，立即按顺序启动换镜、旧固件真 ELF 迁移与 V4 产线升级。</p>
+        <span class="sec-no">08 · P0 PROGRESS &amp; NEXT UP</span>
+        <h2>四条 P0 主线实时推进状态（2026-12-14 晚）</h2>
+        <p class="sec-desc">方案 B 全库 227 题发布与 <strong>V4 产线升级均已完成验收</strong>；当前锁定镜像升级与 Harbor Rollout 冻结包正在后台并行推进，验收后即迁移旧固件真 ELF 并开启 V4 新赛道扩题。</p>
       </div>
-      <span class="pill amber">状态：方案 B 落账收口后依次启动</span>
+      <span class="pill green">已完成 2 / 4 · 镜像与 Harbor 并行中</span>
     </div>
 
     <div class="grid-2">
       <article class="road-card p0">
-        <h3><span>P0-1 · 方案 B 全库落账与 HF 双分支发布</span><span class="pill green">收尾进行中</span></h3>
-        <p>V3 90 题（<code>22 NEON_HARD / 68 NEON_PASS</code>）与 7 道 12-09 封板题全部就绪，待本轮 3 题判分器微调完成 WSL2 复验后统一落账。</p>
+        <h3><span>P0-1 · 方案 B 全库落账与 HF 双分支首推</span><span class="pill green">已完成</span></h3>
+        <p>V3 90 题与 7 道 12-09 封板题全部收口，A1–A7 判分器与 <code>judge.py --timeout</code> 修复清零，76/76 Sonnet 定档归位。</p>
         <ul>
-          <li>批量刷新 <code>status.json</code>（<code>ready_for_model_trial: true</code>）与 <code>RELEASED.json</code>（总库推进至 <strong>227 题</strong> <code>0 drifted</code>）。</li>
-          <li>交接 Sonnet 补齐剩余 4 题与已修题复判，随后全量导出 Harbor 与 <code>harbor-cua</code> 双分支并完成防泄密扫描推送。</li>
+          <li><code>RELEASED.json</code> 推进至 <strong>227/227 ok（0 drifted / 0 missing）</strong>，全库 <code>54 hard / 137 mid / 36 easy / 0 unrated</code>。</li>
+          <li>HF 双分支验收推送（<code>harbor@b05102b6</code>、<code>harbor-cua@c9487031</code>，48,624 文件 0 泄密，9 题真机 Docker Oracle+Nop 9/9 通过）。</li>
         </ul>
       </article>
 
       <article class="road-card p0">
-        <h3><span>P0-2 · 增量升级锁定镜像</span><span class="pill copper">紧随落账</span></h3>
-        <p>现有 227 题依赖工具版本全部冻结不动，只按离线 SHA256 锁定往上增补新依赖，三端切默认镜像前抽测 0 必过回归、0 Taste 漂移。</p>
+        <h3><span>P0-4 · V4 提质降本产线升级</span><span class="pill green">已完成</span></h3>
+        <p>第 07 节全部 C1–C5 与 H4 已合入主仓并在锁定镜像与本机完成全栈实测，Wave V4 可直接起跑。</p>
         <ul>
-          <li>补 FPGA 工具链（<code>verilator</code>、<code>iverilog</code>、<code>yosys</code>），解锁三栖熟池里现有的 16 个真 RTL 仓（其中 8 仓带 PCB）。</li>
-          <li>补非 ARM 嵌入式链与仿真器（<code>riscv32</code>、<code>xtensa</code>、<code>avr-gcc</code>、<code>QEMU</code>、<code>Renode</code>）及轻量 <code>scikit-rf</code>，按体积评估 <code>openEMS</code>/<code>OpenFOAM</code>/无头 <code>FreeCAD</code>。</li>
+          <li><code>tools/judge_lib/</code>（17/17 锁定镜像通过）、<code>judge.py</code> 元数据解耦 + <code>batch_judge.py</code> 分级并发、<code>preflight_gate3.py</code> 4 条 AST 防呆红线全部上线。</li>
+          <li><code>tools/pipeline_v4/</code> 落地盲写异构 Fuzz、Cheap Probe 预筛（废除 <code>predicted_neon_fail_prob</code>）、<code>heavy_mem</code> 后端路由与 <code>GATE4_SPEC_V4.md</code>（8/8 测试全绿，<code>RELEASED</code> 227/227 零回归）。</li>
         </ul>
       </article>
 
       <article class="road-card p0">
-        <h3><span>P0-3 · 旧固件题迁到真 ELF</span><span class="pill copper">换镜即做</span></h3>
-        <p>近期复核旧题 <code>fw_logicanalyzer_rp2040_hardening</code> 时，发现那 31 个宿主机手写假 Pico SDK 头文件存在 12 处标准 API 缺口，继续打补丁只会越补越漏。</p>
+        <h3><span>P0-2 · 增量升级锁定镜像 + Harbor Rollout 冻结</span><span class="pill copper">并行施工中</span></h3>
+        <p>现有 227 题工具版本严格冻结不动，并行构建 <code>20261214</code> 增量候选镜并收口 Harbor Rollout 交付包。</p>
         <ul>
-          <li>把 <code>C2</code> 到 <code>C7</code> 从宿主机 <code>clang</code> 假桩整体迁到 Unicorn 2.1.4 真 RP2040 ARM ELF 仿真。</li>
-          <li>顺手修掉 Harbor 导出 <code>task.json</code> 的元数据小错，并用新判分器回判历史留档交卷。</li>
+          <li><strong>镜像线：</strong>增补 T01 FPGA（<code>verilator/iverilog/yosys</code>）、T02 非 ARM（<code>riscv32/avr/xtensa/qemu</code>）、T03 <code>scikit-rf</code>，同步探针审计 T04–T06（<code>openEMS/Elmer/无头 FreeCAD</code>）并跑 8 赛道 0 漂移回归。</li>
+          <li><strong>Harbor 线：</strong>按本机实测版本锁 <code>claude-code 2.1.346</code> / <code>agy 1.5.31</code> / <code>codex 0.177.3</code> / <code>opencode 1.19.3</code>、切标准安装流、统一工具黑白名单、拆修 <code>harbor-cua</code> 与 227 题文档，待新镜像上线后一次推 HF。</li>
         </ul>
       </article>
 
       <article class="road-card p1">
-        <h3><span>P0-4 · 落地 V4 提质降本产线</span><span class="pill blue">新赛道前置</span></h3>
-        <p>在扩充新赛道（FPGA / 多物理场 / 高耦合固件）前，先把第 07 节的 <code>tools/judge_lib/</code> 与盲写异构 Fuzz 接入脚手架。</p>
+        <h3><span>P0-3 · 旧固件题迁到真 ELF</span><span class="pill blue">换镜即做</span></h3>
+        <p><code>fw_logicanalyzer_rp2040_hardening</code> 的 31 个宿主机手写假 Pico SDK 头文件存在 12 处标准 API 缺口，待新镜像落地后直接复用刚上线的 <code>tools/judge_lib/fw_emu.py</code> 治本迁移。</p>
         <ul>
-          <li>上线共享判分底座库 + <code>preflight_gate3.py</code> 4 条防呆红线 + <code>judge.py</code> 元数据解耦与分级并发。</li>
-          <li>用廉价快模型预筛替代人工 <code>predicted_neon_fail_prob</code>，将新批真 Neon-Hard 率推升至 <code>40%–50%</code>、全库真 Hard 多样性冲过 60 条。</li>
+          <li>把 <code>C2</code> 到 <code>C7</code> 从宿主机 <code>clang</code> 假桩整体迁到 Unicorn 2.1.4 真 RP2040 ARM ELF 仿真，彻底消除假桩黑洞。</li>
+          <li>用新锁定镜像 2× 零漂移复验矩阵，并回判 Neon 与 Astra 6.3 历史留档交卷。</li>
         </ul>
       </article>
     </div>
   </section>
 
   <footer class="page-foot">
-    <div>数据口径：2026-12-14，核自仓库台账 <code>RELEASED.json</code>、<code>packages.json</code> 与 V3 工厂实时快照。</div>
+    <div>数据口径：2026-12-14 晚，核自 <code>RELEASED.json</code>（227/227 ok）、<code>packages.json</code>（168 包）、<code>tasks_meta.json</code> 与 V4 产线实测记录。</div>
     <div class="links">
       <a href="../">返回 Omnifex 主页</a>
+      <a href="../requirement_report/">标准与工具链看板 (r8)</a>
       <a href="../v3-factory-20261210/">V3 实时大盘</a>
       <a href="../taste-3-0-progress-20261210/">Taste 3.5 看板</a>
       <a href="../showcase/">四案例展示站</a>
@@ -2259,17 +2306,18 @@ tr:last-child td { border-bottom: 0; }
       inputs: [
         "通过去重和许可核查的候选仓与一手 PDF 资料",
         "四条赛道配额与目标题型",
-        "V3 造题规格 <code>GATE4_SPEC_V3.md</code>"
+        "V4 造题规格 <code>tools/pipeline_v4/GATE4_SPEC_V4.md</code>（沿袭 V3 主契约）"
       ],
       tools: [
         "<code>tools/scouting/prepare_ds_batches.py</code> 分波排蓝图",
         "<code>tools/scouting/validate_wave4_blueprints.py</code> 查蓝图字段",
+        "<code>tools/pipeline_v4/route_backend.py</code> 标注 <code>heavy_mem</code> 内存画像",
         "KiCad XML 网表、ARM ELF 交叉编译与 Unicorn 内核冒烟脚本"
       ],
       gates: [
         "Gate 0 先跑通：原理图能导出 XML 网表，固件能离线编出 ELF32 且 Unicorn 认得目标内核",
-        "写清交付文件和多模块通配符（比如 <code>cad/*.py</code>）",
-        "预登记 3 个事前难度估计值：<code>predicted_neon_fail_prob</code>、<code>self_verification_index</code>、<code>hidden_external_ratio</code>"
+        "写清交付文件和多模块通配符（比如 <code>cad/*.py</code>）及 <code>heavy_mem</code> 标记",
+        "V4 废除人工 <code>predicted_neon_fail_prob</code>，保留客观 <code>self_verification_index</code> 与 <code>hidden_external_ratio</code>"
       ],
       outputs: [
         "Wave 6 到 10 共 90 份结构化 JSON 蓝图",
@@ -2286,11 +2334,12 @@ tr:last-child td { border-bottom: 0; }
       color: "var(--copper)",
       inputs: [
         "通过 Gate 0 冒烟的蓝图 JSON 与上游基准仓",
-        "公共品味库 <code>tools/taste/</code>（Taste 3.5 + RSI）",
-        "报告格式 <code>omnifex.report/1</code> 与 <code>GATE4_SPEC_V3.md</code>"
+        "公共品味库 <code>tools/taste/</code>（Taste 3.5 + RSI）与共享判分底座 <code>tools/judge_lib/</code>",
+        "报告格式 <code>omnifex.report/1</code> 与 <code>tools/pipeline_v4/GATE4_SPEC_V4.md</code>"
       ],
       tools: [
         "<code>tools/ds_worker/ds_run.py</code>（走双 Key 异步中转，带 <code>--require</code> 查落盘）",
+        "<code>tools/judge_lib/{cad_metrology,fea_runner,fw_emu}.py</code> 共享判分库",
         "原生求解器：KiCad 10.0.7、build123d、CalculiX 2.23、ngspice 47、Unicorn 2.1.4",
         "<code>tools/taste/</code> 公共模块（<code>taste_rows</code>、<code>ramps</code>、<code>rsi_economics</code> 与 4 域公共池）"
       ],
@@ -2309,22 +2358,24 @@ tr:last-child td { border-bottom: 0; }
     },
     s3: {
       code: "S3",
-      name: "9 项脚本预检与 Gate 4 换人红队",
-      tag: "Preflight & Red-Team",
+      name: "10 项脚本预检、盲写 Fuzz 与两阶段红队",
+      tag: "Preflight, Fuzz & Red-Team",
       color: "var(--red)",
       inputs: [
         "S2 产出的待审题包 <code>pkg/</code>（此时 <code>ready=false</code>）",
         "静态扫描脚本：<code>magic_numbers</code>、<code>threshold_anchors</code>、<code>taste_hints</code>"
       ],
       tools: [
-        "<code>tools/registry/preflight_gate3.py --strict-v3</code>（9 项自动查）",
-        "隔离只读目录里的换人红队复核",
+        "<code>tools/registry/preflight_gate3.py --strict-v3</code>（含 V4 4 条 AST 防呆红线）",
+        "<code>tools/pipeline_v4/blind_fuzz.py</code> 盲写异构解 Fuzz + <code>cheap_probe.py</code> 快筛",
+        "隔离只读目录里的两阶段红队（DS/Hydrogen 一审 + Neon 终审）",
         "<code>tools/judge/lib/normalize.py</code> 报告统一解析器"
       ],
       gates: [
-        "<code>preflight_gate3.py --strict-v3</code> 全部 9 项通过（0 FAIL）",
+        "<code>preflight_gate3.py --strict-v3</code> 全部 10 项（含 V4 4 红线）通过（0 FAIL）",
+        "<code>blind_fuzz.py</code> 零泄露盲写异构解撞判分器无坐标系/拓扑误杀；<code>cheap_probe.py</code> 过滤一眼水题",
         "<code>prepare_workspace.py --plant-leak-for-selftest</code> 真能抓出故意埋下的泄密词",
-        "红队核查题面与附件无泄密、每项必过可推导、写替代解验过约束并试撞反作弊"
+        "红队核查题面与附件无泄密、每项必过可推导并试撞反作弊"
       ],
       outputs: [
         "<code>gate4_audits/</code> 独立红队记录（累计 180 份）",
@@ -2344,8 +2395,8 @@ tr:last-child td { border-bottom: 0; }
         "题包自带的扁平配置 <code>judge_package_entry.json</code>"
       ],
       tools: [
-        "<code>tools/judge/judge.py</code> 统一判卷入口",
-        "无网 Docker 镜像 <code>omnifex-judge:20261204</code>",
+        "<code>tools/judge/judge.py</code>（V4 <code>refcache</code> 已与元数据解耦）+ <code>batch_judge.py</code> 分级并发",
+        "无网 Docker 镜像 <code>omnifex-judge:20261204</code>（候选镜 <code>20261214</code> 增量构建中）",
         "<code>tools/judge/docker/selfcheck.py</code> 工具链探针"
       ],
       gates: [
@@ -2371,8 +2422,9 @@ tr:last-child td { border-bottom: 0; }
         "由 <code>prepare_workspace.py</code> 导出的干净公开工作区"
       ],
       tools: [
+        "<code>tools/pipeline_v4/route_backend.py</code>（重 PCB/FEM 路由固定配额独立 Docker，轻中题路由云端集群）",
         "<code>tools/sandbox_mcp/run_agy_trial.py</code> + <code>agy_media_read_guard.py</code>",
-        "云端断网桌面沙箱 <code>cua-20261130</code>（6c/18g，最多 4 路并发）",
+        "云端断网桌面沙箱 <code>cua-20261130</code>（6c/18g）与固定配额 WSL2 Docker",
         "<code>resource_watch.py</code> 内存采样与 600s 自动拉快照"
       ],
       gates: [
@@ -2408,10 +2460,10 @@ tr:last-child td { border-bottom: 0; }
         "在 <code>omnifex-judge:20261204</code> 里回判所有留档交卷和矩阵，重过 <code>preflight_gate3 --strict-v3</code>"
       ],
       outputs: [
-        "清晰的 <code>hard</code> / <code>mid</code> / <code>easy</code> 分档（12-13 批 67/67：6 easy / 58 mid / 3 待裁）",
+        "清晰的 <code>hard</code> / <code>mid</code> / <code>easy</code> 分档（76/76 全定档：68 mid / 8 easy / 0 null，A1–A7 判分器全部清零）",
         "对照真实交卷调校过的终版 Taste 3.5 + RSI 判分器"
       ],
-      metrics: "12-13 批 67 题 Sonnet 复筛全部出分；Stage B 第一批 5/5 试点已完成。",
+      metrics: "76/76 Sonnet 定档全部收口（68 mid / 8 easy / 0 null）；Stage B 第一批 5/5 试点已完成。",
       pitfall: "<code>error</code> 试跑不从分母里删掉；Stage B 不能顺手改必过项，否则以前跑的定档结果就全作废了。"
     },
     s7: {
@@ -2425,20 +2477,20 @@ tr:last-child td { border-bottom: 0; }
       ],
       tools: [
         "<code>tools/registry/gates.py</code>（G1–G8）与 <code>tools/registry/release.py</code>",
-        "Harbor 打包脚本与全量防泄密扫描 <code>scan.py</code>",
+        "<code>export_all_227_t35.py</code> Harbor 双分支导出与全量防泄密扫描 <code>scan.py</code>",
         "<code>scripts/check_site.py</code>、公开脱敏扫描与无头浏览器截图核对"
       ],
       gates: [
         "<code>release.py check</code> 0 漂移、0 缺失，<code>audit-reference</code> 0 过期",
-        "HF 双分支 34,000+ 文件防泄密扫描 0 命中、0 solutions、0 过期文件",
+        "HF 双分支 48,624 文件防泄密扫描 0 命中、0 solutions、9 题真机 Docker Oracle+Nop 9/9 通过",
         "网页脱敏正则 0 命中、站内链接 0 报错、渲染图亲眼核过没截断没重叠"
       ],
       outputs: [
-        "<code>data/registry/RELEASED.json</code>（现 130/130 ok，V3 批收口后合入）",
-        "HF <code>Omnifex/omnifex-tasks</code> 双分支（<code>harbor</code> 17,738 文件 / <code>harbor-cua</code> 17,765 文件）",
+        "<code>data/registry/RELEASED.json</code>（227/227 ok / 0 drifted / 0 missing）",
+        "HF <code>Omnifex/omnifex-tasks</code> 双分支（<code>harbor@b05102b6</code> 27,605 文件 / <code>harbor-cua@c9487031</code> 27,632 文件）",
         "私有协作仓 <code>omnifex-collab</code>（CI 绿）与 GitHub Pages 站点"
       ],
-      metrics: "已发布 130 题全部对齐（hard 22 / mid 79 / easy 28 / unrated 1），等本批 V3 收口汇入。",
+      metrics: "已发布 227 题全部对齐（54 hard / 137 mid / 36 easy / 0 unrated），Harbor Rollout 冻结包同步修缮中。",
       pitfall: "含账号名的商用 EDA 截图、本机路径、内网 IP 和内部资源池代号一律不能进公开仓。"
     }
   };
