@@ -158,7 +158,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
     <div class="kpi info">
       <div class="k">P2 前瞻标准 + 镜像工具链</div>
       <div class="v">2 + 7</div>
-      <div class="s">R23–R24（FPGA/EM）+ V4 已完工 / T01–T03 候选镜 11/11 零漂移通过 / T04–T06 审计出数</div>
+      <div class="s">R23–R24（FPGA/EM）+ T01–T06 统一镜像 20261215 全部验收上云 / V4 已完工 / 仅剩 T07 真 ELF</div>
     </div>
     <div class="kpi ok">
       <div class="k">全盘已入库核销（去重）</div>
@@ -357,7 +357,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   <section id="toolchains">
     <h2><span class="badge info">镜像升级与新赛道工具链</span>7 项（T01–T07 · 2026-12-14 三线并行施工实时进度）</h2>
     <div class="banner note">
-      <strong>实时状态（2026-12-14 深夜）：</strong>V3 90 题与全库 <strong>227 题定档 + HF 首推已收官</strong>；① <strong>Image Upgrade（P0-2）候选镜已构建并过全赛道零漂移回归</strong>：<code>omnifex-env:base-20261214</code>（17.38 GB，+3.16 GB）与 <code>omnifex-judge:20261214</code>（18.68 GB，+3.20 GB）0 升级既有包、全量 SHA256 锁定、<strong>11/11 跨赛道回归必过全一致 &amp; Taste 3.5 分差全为 0.0000</strong>（未动现役生产镜像，待拍板推集群池与切流）；② <strong>V4 产线升级（P0-4）已全绿验收</strong>（<code>judge_lib</code> 17/17 + <code>pipeline_v4</code> 8/8，详见 <a href="../pipeline-architecture/">产线架构页</a>）；③ <strong>Harbor Rollout 修缮</strong>正于后台收尾。
+      <strong>实时状态（2026-12-15）：</strong>V3 90 题与全库 <strong>227 题定档已收官</strong>；① <strong>统一 T01–T06 全能镜像族（<code>20261215</code>）已全栈构建、冒烟、11/11 零漂移回归并双双上云验收通过</strong>：WSL2 <code>base-20261215</code>（21.67 GB）、<code>judge-20261215</code>（22.99 GB）、<code>cua-20261215</code>（22.86 GB）0 升级既有 695 deb，<strong>11/11 跨赛道回归必过全一致 &amp; Taste 3.5 差值全 <code>0.0000</code></strong>，云端沙箱池 <code>cua-20261215</code> 与 <code>judge-20261215</code> 均为 <code>verified_available</code>（待切生产默认 tag）；② <strong>V4 产线升级（P0-4）已全绿验收</strong>；③ <strong>Harbor Rollout 双分支</strong>经独立红队对照官方 <code>harbor==0.28.0</code> 源码清零 6 个 P0 阻断并 <strong>12/12 真验通过</strong>，正在执行重题 <code>6c/18g</code> 升配与 HF 推送；④ <strong>Taste 4.0 评审页</strong>（<a href="../taste-4-0-audit-20261215/">点击审核 T4-Q1–Q6</a>）已上线待拍板。
     </div>
     <div class="table-wrap">
       <table>
@@ -374,58 +374,58 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
         </thead>
         <tbody>
           <tr data-domain="image">
-            <td class="id-col">T01<br><span class="badge ok">候选镜已验</span></td>
-            <td class="title-cell"><strong>FPGA / Gateware RTL 综合与仿真栈</strong><span class="sub">解锁 16 仓熟种子（含 8 仓 PCB+RTL 跨界题）</span></td>
-            <td><span class="badge ok">已入 20261214 · 待切流</span></td>
+            <td class="id-col">T01<br><span class="badge ok">已入 20261215</span></td>
+            <td class="title-cell"><strong>FPGA / Gateware RTL 综合与仿真栈</strong><span class="sub">解锁 16–24 仓熟种子（含 PCB+RTL 跨界题）</span></td>
+            <td><span class="badge ok">已验收上云 · 待切默认</span></td>
             <td><code>verilator 5.032</code>、<code>iverilog 12.0</code>、<code>yosys 0.52</code>、<code>nextpnr-ice40/ecp5 0.7</code>、<code>fpga-icestorm/trellis</code>、<code>ghdl-mcode 5.0.1</code></td>
-            <td>实测无网冒烟全 PASS：Verilator C++、iVerilog/vvp、iCE40/ECP5 综合布线出比特流、GHDL VHDL 仿真</td>
-            <td>含在 <code>+3.16 GB</code>（+76 deb / 0 升级既有包），11/11 回归 0 漂移</td>
-            <td><code>tools/judge/docker/Dockerfile.base-20261214</code></td>
+            <td>三镜离线 <code>--smoke</code> 全 PASS：Verilator C++、iVerilog/vvp、iCE40/ECP5 真出比特流、GHDL VHDL 仿真</td>
+            <td>含在统一 <code>20261215</code>（0 升级既有 695 deb），11/11 回归 0 漂移</td>
+            <td><code>Dockerfile.base-20261215</code></td>
           </tr>
           <tr data-domain="image">
-            <td class="id-col">T02<br><span class="badge ok">候选镜已验</span></td>
+            <td class="id-col">T02<br><span class="badge ok">已入 20261215</span></td>
             <td class="title-cell"><strong>非 ARM 嵌入式编译链与仿真器</strong><span class="sub">解锁熟池 16 仓 ESP32 及 RISC-V / AVR 固件</span></td>
-            <td><span class="badge ok">已入 20261214 · 待切流</span></td>
-            <td><code>gcc-avr 14.2 + avr-libc</code>、<code>gcc-riscv64-unknown-elf 14.2 + picolibc</code>（RV32/64 multilib）、<code>qemu-system-arm/riscv/misc 10.0.13</code>（与底座 PIO <code>xtensa-esp32s3/riscv32-esp</code> 共存）</td>
-            <td>实测 ATmega328P / RV32IMAC / RV64IMAC 裸机 ELF 编译及 QEMU 机型冒烟全 PASS，不上 2+ GB Zephyr SDK</td>
+            <td><span class="badge ok">已验收上云 · 待切默认</span></td>
+            <td><code>gcc-avr 14.2 + avr-libc</code>、<code>gcc-riscv64-unknown-elf 14.2 + picolibc</code>（RV32/64 multilib）、<code>qemu-system-{arm,riscv,avr} 10.0.13</code>（与 PIO <code>xtensa-esp32s3/riscv32-esp</code> 共存）</td>
+            <td>三镜离线 <code>--smoke</code> 全 PASS：ATmega328P / RV32IMAC / RV64IMAC ELF 编译及 QEMU 机型验证</td>
             <td>与 <code>arm-gnu 14.2/10.3</code> 完全隔离，11/11 回归 0 漂移</td>
-            <td><code>tools/judge/docker/Dockerfile.base-20261214</code></td>
+            <td><code>Dockerfile.base-20261215</code></td>
           </tr>
           <tr data-domain="image">
-            <td class="id-col">T03<br><span class="badge ok">候选镜已验</span></td>
-            <td class="title-cell"><strong>轻量 RF 网络分析库 <code>scikit-rf</code></strong><span class="sub">服务现有 RF 赛道与后续宽带级联/Touchstone 判分</span></td>
-            <td><span class="badge ok">已入 20261214 · 待切流</span></td>
-            <td><code>scikit-rf 2.3.0</code>（+ <code>pandas 3.1.2</code>、<code>dateutil/tzdata</code>；py313 补 <code>scipy 1.18.1</code>），离线 wheel 全量 SHA256 锁定</td>
-            <td>实测 50Ω 3 dB 衰减器级联 <code>S21 = -6.000000 dB</code> 在 <code>judge_cad</code>、<code>base_venv312</code>、<code>sys_py313</code> 三环境全 PASS</td>
-            <td><code>judge cad</code> +47.3 MB（既有 67 冻结包 0 变更），RF 回归 Δ=0.0000</td>
-            <td><code>tools/judge/docker/venvs/cad.20261214.lock</code></td>
+            <td class="id-col">T03<br><span class="badge ok">已入 20261215</span></td>
+            <td class="title-cell"><strong>轻量 RF 网络分析库 <code>scikit-rf</code></strong><span class="sub">服务现有 RF 赛道与宽带级联/Touchstone 判分</span></td>
+            <td><span class="badge ok">已验收上云 · 待切默认</span></td>
+            <td><code>scikit-rf 2.3.0</code>（+ <code>pandas 3.1.2</code>、<code>dateutil/tzdata</code>、<code>h5py 3.16.0</code>；py313 补 <code>scipy 1.18.1</code>），离线 wheel 全量 SHA256 锁定</td>
+            <td>50Ω 3 dB 衰减器级联 <code>S21 = -6.000000 dB</code> 在 <code>judge_cad</code>、<code>base_venv312</code>、<code>sys_py313</code> 三环境全 PASS</td>
+            <td>既有 67 冻结 wheel 0 变更，RF 回归 Δ=0.0000</td>
+            <td><code>venvs/cad.20261215.lock</code></td>
           </tr>
           <tr data-domain="image">
-            <td class="id-col">T04<br><span class="badge p1">审计完成</span></td>
+            <td class="id-col">T04<br><span class="badge ok">已入 20261215</span></td>
             <td class="title-cell"><strong>3D 全波电磁仿真器 <code>openEMS</code></strong><span class="sub">解锁平面天线/微带耦合器/EMI 屏蔽腔全波仿真</span></td>
-            <td><span class="badge p1">待拍板（建议独立层）</span></td>
-            <td>Debian/conda 均无现成包，须源码多阶段编译 <code>openEMS + CSXCAD + pyEMS</code></td>
-            <td>从纯集总参数升级至真实 FDTD 3D 全波 <code>S11/S21</code> 与远场方向图</td>
-            <td><strong>实测审计：</strong>编译依赖会升级 25 个既有 deb，<strong>必须 multi-stage 隔离</strong>；运行产物 <strong>~250–350 MB</strong>，无 OCC 冲突</td>
-            <td>独立 multi-stage 变体镜（待确认）</td>
+            <td><span class="badge ok">已验收上云 · 待切默认</span></td>
+            <td>multi-stage 源码编译 <code>openEMS v0.37.0</code> + <code>CSXCAD v0.8.0</code> + Python 3.12/3.13 绑定 + <code>h5py 3.16.0</code>，隔离安装 <code>/opt/openems</code></td>
+            <td>实测 3D 11×11×11 FDTD 高斯脉冲（<code>38.4 MCells/s</code>，HDF5 场输出）在三处 Python 环境全 PASS</td>
+            <td>独立 <code>RPATH</code> 打包仅占 <strong>50 MB</strong>，<strong>0 新增 deb</strong>、0 OCC 冲突</td>
+            <td><code>build_openems_20261215.sh</code></td>
           </tr>
           <tr data-domain="image">
-            <td class="id-col">T05<br><span class="badge p1">审计完成</span></td>
-            <td class="title-cell"><strong>3D 流体 / 气动 / 热流仿真（<code>OpenFOAM</code> vs <code>Elmer</code>）</strong><span class="sub">解锁散热风道/液冷冷板/叶轮气动多物理场新赛道</span></td>
-            <td><span class="badge p1">待拍板（建议专用 CFD 镜）</span></td>
-            <td>推荐 <code>conda-forge openfoam 2412</code> 隔离装入 <code>/opt/openfoam-2412</code>（<code>Elmer</code> 在 Debian/conda 均无包，不推荐）</td>
-            <td>突破 CalculiX 纯固体传热限制，支持共轭传热（CHT）与压降/流量实算</td>
-            <td><strong>实测审计：</strong><code>openfoam 2412</code> 约 <strong>750–900 MB</strong> 且 0 apt 污染；建议拆专用 CFD 镜，避免主镜破 20 GB</td>
-            <td>专用 CFD 变体镜（待确认）</td>
+            <td class="id-col">T05<br><span class="badge ok">已入 20261215</span></td>
+            <td class="title-cell"><strong>3D 流体 / 气动 / 热流仿真（<code>OpenFOAM v2412</code>）</strong><span class="sub">解锁散热风道/液冷冷板/叶轮气动多物理场新赛道</span></td>
+            <td><span class="badge ok">已验收上云 · 待切默认</span></td>
+            <td>77 个 conda-forge <code>.conda</code> + <code>micromamba 2.10.0</code> 全量 SHA256 锁装隔离目录 <code>/opt/openfoam-2412</code> + 求解器包装器</td>
+            <td>实测 3D 顶盖驱动方腔流（<code>blockMesh + icoFoam</code>）收敛残差 <code>4.30e-07</code> 离线全 PASS</td>
+            <td>实占 <strong>1.1 GB</strong>，0 apt 污染，绝不污染全局 <code>LD_LIBRARY_PATH</code> 或 CalculiX</td>
+            <td><code>conda_openfoam.20261215.explicit</code></td>
           </tr>
           <tr data-domain="image">
-            <td class="id-col">T06<br><span class="badge p1">审计完成</span></td>
-            <td class="title-cell"><strong>判分镜无头 <code>FreeCAD 1.1.4</code>（<code>freecadcmd</code>）</strong><span class="sub">熟池 <code>pool1649</code> 有 155 仓、<code>HARDWAREX</code> 有 26 仓原生 `.FCStd`</span></td>
-            <td><span class="badge p1">待拍板（体积 3.1 GB）</span></td>
-            <td><strong>拒绝 Debian apt</strong>（仅 1.0.0 且污染系统 numpy/scipy）；唯一可行方案为复用 CUA 既有 AppImage <code>/opt/freecad</code></td>
-            <td>已在 CUA 实测无网无头 <code>freecadcmd</code> 建模（零 OCC 8.0.1.1 冲突）</td>
-            <td><strong>实测审计：</strong><code>/opt/freecad</code> 实占 <strong>3.1 GB</strong>，并入判分镜将升至 <strong>~21.8 GB</strong>，需权衡拉镜耗时</td>
-            <td>按需拷贝 <code>/opt/freecad</code>（待确认）</td>
+            <td class="id-col">T06<br><span class="badge ok">已入 20261215</span></td>
+            <td class="title-cell"><strong>统一无头 <code>FreeCAD 1.1.4</code>（<code>freecadcmd</code>）</strong><span class="sub">解锁 <code>pool1649</code> 156 仓与 <code>HARDWAREX</code> 35 仓原生 <code>.FCStd</code></span></td>
+            <td><span class="badge ok">已验收上云 · 待切默认</span></td>
+            <td>统一底座与判分镜共享隔离 <code>/opt/freecad</code>（<code>FreeCAD 1.1.4</code>，CUA 复用 0 重复拷贝），<code>DISPLAY=</code> 无头运行</td>
+            <td>实测离线 <code>.FCStd</code> 创建→新进程重开重算→重导 <code>.step</code> 回读体积 <code>6000.0 mm³</code> 全 PASS</td>
+            <td>3.1 GB 隔离无 OCC 8.0.1.1 冲突；全能判分镜总计 <strong>22.99 GB</strong>，11/11 回归 Δ=0.0000</td>
+            <td><code>Dockerfile.base-20261215</code></td>
           </tr>
           <tr data-domain="image">
             <td class="id-col">T07<br><span class="badge p0">待换镜即做</span></td>

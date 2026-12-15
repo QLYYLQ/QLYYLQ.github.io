@@ -2235,11 +2235,11 @@ tr:last-child td { border-bottom: 0; }
       </article>
 
       <article class="road-card p0">
-        <h3><span>P0-2 · 增量升级锁定镜像 + Harbor Rollout 冻结</span><span class="pill green">候选镜 11/11 零漂移 · 待切流</span></h3>
-        <p>现有 227 题工具版本严格冻结（+76 deb / 0 升级既有包），候选基础镜 <code>base-20261214</code>（+3.16 GB）与判分镜 <code>judge-20261214</code>（+3.20 GB）已验收，等 Harbor 收尾与拍板切流。</p>
+        <h3><span>P0-2 · 统一 T01–T06 镜像族 <code>20261215</code> + Harbor 规范</span><span class="pill green">镜像 11/11 零漂移 · Harbor 12/12 真验过</span></h3>
+        <p>不做 SWE 式多镜拆分，已统一建成全能试做/判分镜像族 <code>20261215</code>（覆盖 T01–T06，0 升级既有 695 deb）并完成 Harbor <code>0.28.0</code> 红队清坑。</p>
         <ul>
-          <li><strong>镜像线（已验收待切）：</strong>T01 FPGA（<code>verilator/iverilog/yosys/nextpnr/ghdl</code>）、T02 非 ARM（<code>avr/riscv/qemu</code>）、T03 <code>scikit-rf 2.3.0</code> 全量无网冒烟 PASS，<strong>11/11 跨赛道回归必过全一致、Taste 3.5 差值全 <code>0.0000</code></strong>；T04–T06 精确体积/冲突审计已出数。</li>
-          <li><strong>Harbor 线（收尾中）：</strong>按本机实测版本锁 <code>claude-code 2.1.346</code> / <code>agy 1.5.31</code> / <code>codex 0.177.3</code> / <code>opencode 1.19.3</code>、切标准安装流、统一工具黑白名单、拆修 <code>harbor-cua</code> 与 227 题文档，待切流后一次推 HF。</li>
+          <li><strong>统一镜像（已验待切默认）：</strong>WSL2 <code>base-20261215</code>（21.67 GB）/ <code>judge-20261215</code>（22.99 GB）/ <code>cua-20261215</code>（22.86 GB）全过 T01–T06 无网冒烟（FPGA / 非 ARM / <code>scikit-rf</code> / <code>openEMS</code> 50 MB / <code>OpenFOAM v2412</code> 1.1 GB / 无头 <code>FreeCAD 1.1.4</code>），<strong>11/11 回归 Taste Δ=<code>0.0000</code></strong>，云端沙箱池双镜均 <code>verified_available</code>。</li>
+          <li><strong>Harbor 线（红队 6 项 P0 全清）：</strong>对照 PyPI 官方 <code>harbor==0.28.0</code> 清零全部 6 个阻断项，12/12 上游 YAML 真过 <code>JobConfig.model_validate</code> + <code>validate_job_config</code>，重题升配 <code>6c/18g</code> 推送 HF 双分支。</li>
         </ul>
       </article>
 
