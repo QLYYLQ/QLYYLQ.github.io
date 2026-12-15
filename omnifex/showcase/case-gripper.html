@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SSG-48 机械夹爪 · 底座上 0.0434 毫米的薄边 · Omnifex</title>
-<meta name="description" content="拖动滑块，看 Neon 和参考解的两副夹爪如何张开。再把底座剖开，找出唯一没过的壁厚检查。">
+<meta name="description" content="直接拖动夹指，对比 Neon 和参考解的开合间距。再把底座剖开，找出唯一没过的壁厚检查。">
 <meta name="theme-color" content="#f2f0e9">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,9 +12,9 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Instrument+Sans:wght@400..700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/theme.css">
 <link rel="stylesheet" href="assets/site.css?v=glider2">
-<link rel="stylesheet" href="assets/case-gripper.css">
+<link rel="stylesheet" href="assets/case-gripper.css?v=motion2">
 <script defer src="assets/site.js"></script>
-<script defer src="assets/case-gripper.js"></script>
+<script defer src="assets/case-gripper.js?v=motion2"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳到正文</a>
@@ -63,27 +63,39 @@
 
     <div class="wrap">
       <figure id="motion" class="figure" data-section aria-label="两副夹爪的开合对照">
+        <div class="motion-head" hidden>
+          <p id="drag-tip">拖动橙色夹指，两副夹爪同步开合。</p>
+          <p id="gap-difference">Neon 的指间距比参考解小 <b>2.00 mm</b></p>
+        </div>
         <div class="pair">
           <div>
             <div class="pair-label"><b>Neon</b><span id="neon-gap">2.00 mm</span></div>
-            <img id="neon-view" width="800" height="720" src="assets/img/cases/gripper-neon-0.webp" alt="Neon 的夹爪，橙色夹指立在圆形底座上">
+            <div class="jaw" data-gripper="neon">
+              <img id="neon-view" width="800" height="720" src="assets/img/cases/gripper-neon-0.webp" draggable="false" alt="Neon 的夹爪，橙色夹指立在圆形底座上">
+            </div>
           </div>
           <div>
             <div class="pair-label"><b>参考解</b><span id="ref-gap">4.00 mm</span></div>
-            <img id="ref-view" width="800" height="720" src="assets/img/cases/gripper-ref-0.webp" alt="参考解的夹爪，矩形底座支撑两根橙色夹指">
+            <div class="jaw" data-gripper="ref">
+              <img id="ref-view" width="800" height="720" src="assets/img/cases/gripper-ref-0.webp" draggable="false" alt="参考解的夹爪，矩形底座支撑两根橙色夹指">
+            </div>
           </div>
         </div>
         <div id="controls" hidden>
+          <button type="button" id="demo"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1 15 8 3 15Z"/></svg><span>自动演示</span></button>
           <button type="button" data-pose="0">合拢</button>
-          <input type="range" id="pose" min="0" max="10" step="1" value="0" aria-label="对照两副夹爪的开合位置">
+          <input type="range" id="pose" min="0" max="10" step="1" value="0" list="pose-steps" aria-label="对照两副夹爪的开合位置" aria-describedby="pose-keys">
+          <datalist id="pose-steps"></datalist>
           <button type="button" data-pose="10">张开</button>
-          <output for="pose" id="position">位置 1 / 11</output>
+          <output for="pose" id="position" aria-live="off">位置 1 / 11</output>
+          <span id="pose-keys" class="sr-only">方向键逐步开合，Home 合拢，End 张开，空格键播放或暂停。</span>
+          <span id="pose-status" class="sr-only" role="status"></span>
         </div>
         <figcaption class="figcap">
           <span class="figcap-no">图 01</span>
           <div class="figcap-body">
-            <b>橙色的是夹指，数字是两指夹持面中心的间距。</b>
-            <p>合拢时最多留 4 毫米，张开时至少有 85 毫米。图中呈现判分器检查的 11 个位置，左右两图分别缩放，省略了销轴和电机。</p>
+            <b>图上的数字是两侧夹持面中心之间的距离。</b>
+            <p>题目要求合拢时最多留 4 毫米，完全张开时至少有 85 毫米。两图展示判分器检查的 11 个位置。绘图比例不同，均省略了销轴和电机。</p>
           </div>
           <span class="figcap-credit">STEP / 11 POSES</span>
         </figcaption>

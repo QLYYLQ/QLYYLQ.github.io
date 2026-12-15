@@ -16,6 +16,8 @@
 <script defer src="assets/site.js"></script>
 <script defer src="assets/case-dexterous.js"></script>
 <script defer src="assets/hb-stress.js"></script>
+<link rel="stylesheet" href="assets/hb-live.css">
+<script type="module" src="assets/hb-live.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳到正文</a>
@@ -52,11 +54,12 @@
             <span class="label">CAD / HARD · 01</span>
           </div>
           <h1>这只手，<br>哪里最容易断？</h1>
-          <p class="hero-lead">小指先碰到杯子，无名指和中指还得继续弯。Opus 5.5 用一根杠杆把舵机的力分给三根手指。手指能各自停下了，杠杆却有个弱点。</p>
-          <p class="hero-lead">中间的销孔几乎占满了杠杆的宽度。孔的两边各剩 <strong>0.05 毫米</strong>树脂。电机一旦卡住，孔边最容易被拉裂。</p>
+          <p class="hero-lead">小指先碰到杯子，另外两指还能握紧吗？Opus 5.5 用一根杠杆给三指分力。小指停下时，另两指能继续弯，分到的力矩却小了很多。</p>
+          <p class="hero-lead">杠杆的销孔两边各剩 <strong>0.05 毫米</strong>树脂。电机卡住，孔边最容易裂。</p>
+          <div id="live-force" hidden></div>
           <a class="hb-link" href="#measured">看销孔的应力图 <span aria-hidden="true">↓</span></a>
         </div>
-        <figure class="hb-view" id="start">
+        <figure class="hb-view" id="start" data-hand="case">
           <div class="hb-scene">
             <img id="hb-main-img" src="assets/img/cases/hb-view-full.webp" alt="Opus 的 HACKberry 义手，橙色为小指，绿色为无名指，蓝色为中指" width="1452" height="1056" fetchpriority="high">
             <span class="hb-tag">OPUS 5.5　/　STEP</span>
@@ -77,11 +80,12 @@
         <a href="#service"><span>C10　维修</span><strong>销取不出</strong><small>打开手背盖，两端仍被掌壁挡住</small></a>
       </nav>
       <details id="brief" class="data-disclosure">
-        <summary>题目要求和交付物</summary>
+        <summary>题目要求、交付物和演示数据</summary>
         <div class="hb-brief">
           <p><b>能握，也要能张开。</b>原来的推杆让三指一起动。改完后，一指被挡在 0°，另两指要能弯到 80°。力矩最大的一指不能超过最小一指的 1.30 倍。松手能靠弹簧回位，勾住衣袖时，舵机还要能用原来至少八成的力矩把手指拉直。</p>
           <p><b>保留原来的机身。</b>起点有 16 个可改零件。舵机摇臂、机身、手背盖、指套等 12 件沿用原件。盖好盖子，外形得和原来一样。维修只能打开手背盖，用直径 2 毫米的直镊子换件。</p>
           <p><b>按实物尺寸交卷。</b>每个零件交一个 STEP 实体，另交六种正常姿势、三种断件姿势和绳路。回位弹簧从给定清单中选。绳绕过固定件时摩擦系数取 0.10。限位得靠实体挡住，绳要绷紧，销上的零件不能滑脱。</p>
+          <p><b>演示怎么算？</b>判分程序在 0°、40°、80° 三档检查三根手指，共 27 种姿势。为了能逐档拖动，我们用同一套程序每隔 10° 补算了 702 种姿势，成绩仍按原来的 27 种算。两档之间的运动用插值画出。图里只画了拉紧手指的三根绳，数值是指根的净力矩，不能直接当成指尖的握力。<a href="assets/hb-live-poses.json">查看逐档数据</a> · <a href="render/hb_live_poses.py">计算脚本</a> · <a href="render/hb_live_mesh.py">模型导出脚本</a></p>
         </div>
       </details>
     </div>

@@ -39,6 +39,7 @@ CAD 图由 `render/studio.py` 读取 STEP 或 STL、三角化并渲染。脚本�
 | 检查 | 图片和数据 | 怎么读 |
 |---|---|---|
 | C6 | `hb-grip-*.webp`、`assets/hb-grip.json` | 六张图对应六个交付姿势。判分计算了 27 组角度下的三指净力矩。 |
+| C6 交互 | `hb-live.glb`、`assets/hb-live-poses.json` | 45 个独立零件。原判 27 个姿势和补算的 702 个姿势分别存入 `poses` 和 `extra`。转动时按各自销轴插值，只在 10° 的刻度上显示力矩。|
 | C9 | `hb-stress*.png`、`hb-stress.glb`、`assets/hb-stress.json` | 三指都伸直，舵机向合拢方向堵转。按 C9 原载荷重算最大主拉应力。旧的 50 N 示意图没有用于本页。 |
 | C10 | `hb-view-*.webp`、`hb-view-cut.svg` | 整手、零件、同视角对照和 z = −11 毫米的掌壁剖面。 |
 | C11 | `hb-break-*.webp`、`assets/hb-break.json` | 完好和三种断绳姿势。复算的最小张力下限只用于解释平衡条件。 |
@@ -59,11 +60,15 @@ export OMNIFEX_TASTE_DIR="$WORK/tools/taste"
 "$PY" -B render/hb_cut.py "$PROJECT"
 "$PY" -B render/hb_grip_data.py "$WORK"
 "$PY" -B render/hb_grip.py "$WORK"
+"$PY" -B render/hb_live_mesh.py "$PROJECT"
+"$PY" -I -B render/hb_live_poses.py "$WORK"
 "$PY" -B render/hb_break_probe.py "$WORK" "$WORK/opus_layer2b_new" "$WORK/opus.json"
 "$PY" -B render/hb_break_render.py "$WORK/opus_layer2b_new"
 "$PY" -I -B render/hb_stress_solve.py "$PROJECT" "$WORK/stress"
 "$PY" -I -B render/hb_stress.py "$WORK/stress"
 ```
+
+首页和案例 01 共用 `assets/hb-live.js`。用本地 HTTP 服务预览。WebGL 2 读取模型和逐档数据，`hb-cords.js` 按各姿势的鼓轮切点和绕向画三根闭合绳。红圈链接到单独计算的 C9 堵转应力图。
 
 Astra 的两份脚本另需解压后的原始工作区 `ASTRA`。复核时只保留导向销和题目规定不能拆的零件。
 
@@ -121,12 +126,12 @@ C2 的 14 条短射线从实体内部出发，长度不能当作完整壁厚。C
 
 | 案例 | 文件 | 画面和来源 |
 |---|---|---|
-| SSG-48 夹爪 | `gripper.py`、`gripper_section.py` | 用判分器的 11 个开合姿势同步渲染两副夹爪，并对支架根部剖切。 |
+| SSG-48 夹爪 | `gripper.py`、`gripper_section.py` | 用判分器的 11 个开合姿势同步渲染两副夹爪，并对支架根部剖切。拖动任一夹指时，两副夹爪显示同一档。 |
 | BekantX 桌沿控制器 | `enclosure.py` | 从两份交卷的 STEP 渲染护罩、装配和拆开后的零件。 |
 | MRF2 测距罩 | `rangefinder.py` | 遮光罩正反两面和电容槽底厚度。 |
 | LGAL 加药泵 | `doser.py` | 按原始模型显示盖板、按键和开口的位置。单独的朝向诊断保留在数据文件中。 |
-| 吉他效果器 | `assets/case-pedal.js` | 按交卷仿真记录回放踏板、静音和继电器切换的时刻。 |
-| Sensor Watch 计步表 | `assets/case-watch.json` | 以仿真中处理器的活跃时间估算平均电流。表和电池为 SVG 示意图。 |
+| 吉他效果器 | `assets/case-pedal.js` | 按交卷仿真记录回放踏板、静音和继电器切换的时刻。试听由浏览器合成，旋钮不改变 C5 的输入。 |
+| Sensor Watch 计步表 | `assets/case-watch.json` | 表侧按键控制回放。表盘按一分钟内的活跃占比折算处理器工作时间。电流是估算均值。 |
 | Racer 赛车 | `racer.py` | 用两份交卷的原始 STEP 通过光心剖切，按 K07 检查的光线方向投影。Astra 的发布包无法解析判分器的报告格式，两份交卷用相同的检查器复核。 |
 
 踏板和手表的示意图、时刻与电流可用 `python3 -B render/watch_pedal_check.py` 核对。脚本文件头列出了与原始仿真报告交叉核对的方法。
