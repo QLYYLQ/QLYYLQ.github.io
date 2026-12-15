@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>单次试做 Token 消耗与 API 成本估算 · Omnifex</title>
+<meta name="description" content="Omnifex 真实模型单次试做（Gemini 4 Neon / GPT-6.3 Astra / Claude Opus 5.5 / Sonnet 5.5）按 Hard / Mid / Easy 分档的磁盘直算 Token 消耗、缓存命中率与可调单价成本估算报告。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f7f5; --paper:#ffffff; --paper-soft:#eef1ee; --surface:#fbfcfb;
+  --fg:#19221d; --mute:#56645d; --line:#d2dad4; --line-strong:#b6c2ba;
+  --red:#a63628; --red-bg:rgba(166,54,40,.09);
+  --ok:#1d6b47; --ok-bg:rgba(29,107,71,.10);
+  --warn:#9a5b13; --warn-bg:rgba(154,91,19,.11);
+  --blue:#255780; --blue-bg:rgba(37,87,128,.10);
+  --purple:#653b8c; --purple-bg:rgba(101,59,140,.10);
+  --amber:#c9732a;
+  --shadow:0 1px 2px rgba(20,32,25,.04),0 6px 20px rgba(20,32,25,.04);
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121815; --paper:#19211d; --paper-soft:#212c26; --surface:#1d2722;
+    --fg:#e6ece8; --mute:#98a79f; --line:#2e3a34; --line-strong:#43534b;
+    --red:#ee8f80; --red-bg:rgba(238,143,128,.14);
+    --ok:#63c794; --ok-bg:rgba(99,199,148,.14);
+    --warn:#e5ae5b; --warn-bg:rgba(229,174,91,.14);
+    --blue:#7db7e8; --blue-bg:rgba(125,183,232,.14);
+    --purple:#c69ef0; --purple-bg:rgba(198,158,240,.14);
+    --amber:#f09c54;
+    --shadow:0 1px 2px rgba(0,0,0,.28); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121815; --paper:#19211d; --paper-soft:#212c26; --surface:#1d2722;
+  --fg:#e6ece8; --mute:#98a79f; --line:#2e3a34; --line-strong:#43534b;
+  --red:#ee8f80; --red-bg:rgba(238,143,128,.14);
+  --ok:#63c794; --ok-bg:rgba(99,199,148,.14);
+  --warn:#e5ae5b; --warn-bg:rgba(229,174,91,.14);
+  --blue:#7db7e8; --blue-bg:rgba(125,183,232,.14);
+  --purple:#c69ef0; --purple-bg:rgba(198,158,240,.14);
+  --amber:#f09c54;
+  --shadow:0 1px 2px rgba(0,0,0,.28); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{max-width:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:14.5px/1.66 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:var(--mono);font-size:.84em;background:var(--paper-soft);padding:.1em .38em;border-radius:5px;overflow-wrap:anywhere}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+.sticky{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.sticky-in{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.crumb{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.nav{display:flex;gap:5px;flex-wrap:wrap}
+.nav a{color:var(--mute);padding:4px 9px;border-radius:7px;font-weight:500}
+.nav a:hover{background:var(--paper-soft);color:var(--fg);text-decoration:none}
+.btn{border:1px solid var(--line-strong);background:var(--paper);color:var(--fg);border-radius:8px;padding:5px 11px;font:500 12.5px/1.2 var(--sans);cursor:pointer;transition:.12s}
+.btn:hover{border-color:var(--ok);color:var(--ok)}
+.btn.active{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.sm{padding:4px 9px;font-size:12px}
+
+.wrap{max-width:1240px;margin:0 auto;padding:24px 20px 80px}
+header.hero{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--ok);border-radius:14px;padding:24px 26px;box-shadow:var(--shadow)}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ok);font-weight:700}
+h1{font-size:clamp(22px,3.1vw,30px);line-height:1.22;margin:8px 0 10px;letter-spacing:-.015em}
+.lead{color:var(--mute);margin:0;max-width:980px}
+.badges{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;font-family:var(--mono);white-space:nowrap}
+.badges .pill{white-space:normal;max-width:100%;line-height:1.35;padding:3px 10px}
+.pill.red{background:var(--red-bg);color:var(--red)}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.blue{background:var(--blue-bg);color:var(--blue)}
+.pill.purple{background:var(--purple-bg);color:var(--purple)}
+.pill.mute{background:var(--paper-soft);color:var(--mute)}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:13px 15px;min-width:0}
+.kpi .k{font-size:12px;color:var(--mute);font-weight:500}
+.kpi .v{font-size:23px;font-weight:700;line-height:1.2;margin:4px 0;font-family:var(--mono)}
+.kpi .s{font-size:11.8px;color:var(--mute);line-height:1.48}
+.kpi.ok .v{color:var(--ok)} .kpi.red .v{color:var(--red)} .kpi.warn .v{color:var(--warn)} .kpi.blue .v{color:var(--blue)} .kpi.purple .v{color:var(--purple)}
+
+.verdict{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:11px;padding:14px 18px;margin-top:18px;box-shadow:var(--shadow);font-size:13.8px}
+.verdict ul{margin:6px 0 0;padding-left:18px}
+.verdict li{margin:4px 0}
+
+section{margin-top:34px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.sec-no{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--ok);letter-spacing:.05em;text-transform:uppercase;display:block}
+h2{font-size:20px;line-height:1.28;margin:3px 0 4px}
+.sec-desc{margin:0;color:var(--mute);font-size:13.5px;max-width:960px}
+
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow);min-width:0}
+.card h3{margin:0 0 8px;font-size:15.5px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card .sub{font-size:12.5px;color:var(--mute);margin:0 0 12px}
+
+.table-wrap{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-x:auto;box-shadow:var(--shadow);margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:12.8px;min-width:860px}
+thead th{text-align:left;background:var(--paper-soft);color:var(--mute);font-weight:600;font-size:11.6px;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th.sortable{cursor:pointer;user-select:none}
+thead th.sortable:hover{color:var(--fg)}
+tbody td{padding:8.5px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(128,128,128,.035)}
+tbody tr.group-end td{border-bottom:2px solid var(--line-strong)}
+.r{text-align:right}
+.bad{color:var(--red);font-weight:600}
+.good{color:var(--ok);font-weight:600}
+.warn-t{color:var(--warn);font-weight:600}
+.sub-num{color:var(--mute);font-size:11.3px;display:block}
+
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.controls label{font-size:12.3px;color:var(--mute);display:inline-flex;align-items:center;gap:5px}
+input[type="number"],input[type="search"],select{
+  background:var(--surface);color:var(--fg);border:1px solid var(--line-strong);
+  border-radius:7px;padding:5px 8px;font:12.5px var(--mono);
+}
+input[type="number"]{width:72px;text-align:right}
+input[type="search"]{width:190px;font-family:var(--sans)}
+select{font-family:var(--sans)}
+input:focus,select:focus{outline:2px solid color-mix(in srgb,var(--ok) 40%,transparent);border-color:var(--ok)}
+
+.calc-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;background:var(--paper-soft);border-radius:10px;margin-bottom:14px;font-size:12.4px}
+.calc-bar .sep{width:1px;height:18px;background:var(--line-strong)}
+.calc-bar input[type="number"]{width:58px;padding:4px 6px}
+.price-grid{width:100%;min-width:800px}
+.price-grid td{padding:7px 9px}
+
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-bottom:8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.swatch{width:10px;height:10px;border-radius:2px;display:inline-block}
+.svg-box{width:100%;overflow-x:auto}
+.svg-box svg{display:block;width:100%;height:auto}
+
+.callout{background:var(--paper-soft);border-radius:9px;padding:11px 14px;font-size:12.8px;margin-top:10px;color:var(--fg)}
+.list{margin:6px 0 0;padding-left:18px}
+.list li{margin:4px 0}
+.hidden{display:none !important}
+
+footer{margin-top:46px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12.5px;color:var(--mute)}
+@media (max-width:960px){
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-2{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .kpi-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="sticky">
+  <div class="sticky-in">
+    <div class="crumb"><a href="../../">QLYYLQ</a><span>/</span><a href="../">omnifex</a><span>/</span><span>token-cost-20261215</span></div>
+    <nav class="nav">
+      <a href="#summary">分档总表</a>
+      <a href="#charts">对比图表</a>
+      <a href="#calculator">交互式单价测算</a>
+      <a href="#verdict-split">过/挂与赛道</a>
+      <a href="#trials">逐题明细</a>
+      <a href="#method">口径与覆盖</a>
+    </nav>
+    <button class="btn sm" id="themeBtn" type="button">切换明暗</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">OMNIFEX · SINGLE-RUN TOKEN &amp; API COST AUDIT · 2026-12-15</div>
+    <h1>单次试做 Token 消耗与 Token-Level 成本估算</h1>
+    <p class="lead">基于磁盘全部真实试做日志逐条直算（共 <strong>649</strong> 份非冒烟原始轨迹，按正式 <strong>227</strong> 题去重后 <strong>389</strong> 场规范单跑），统计 Gemini 4 Neon、GPT-6.3 Astra、Claude Opus 5.5 / Opus 5、Claude Sonnet 5.5 在 <code>hard</code> / <code>mid</code> / <code>easy</code> 分档下的单次 Input / Cache / Output 消耗与缓存感知 API 成本。</p>
+    <div class="badges">
+      <span class="pill ok">正式库 227 题 · 54 Hard / 137 Mid / 36 Easy</span>
+      <span class="pill blue">Neon 161 · Sonnet 5.5 157 · Opus 5.5 58 · Astra 5</span>
+      <span class="pill warn">Astra 6.3 按 gpt-6.2-astra 代理档测算（可改价）</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi purple">
+        <div class="k">Neon Hard 单次（N=46）</div>
+        <div class="v" id="kpi-neon-h-cost">$7.09 <span style="font-size:14px;font-weight:500">/ 均 $8.53</span></div>
+        <div class="s">总输入 P50 <b>16.6M</b>（均 21.0M）<br>输出 P50 <b>228K</b>（均 253K）· 缓存 97.3%</div>
+      </div>
+      <div class="kpi ok">
+        <div class="k">Neon Mid 单次（N=101）</div>
+        <div class="v" id="kpi-neon-m-cost">$6.22 <span style="font-size:14px;font-weight:500">/ 均 $6.81</span></div>
+        <div class="s">总输入 P50 <b>14.2M</b>（均 15.5M）<br>输出 P50 <b>199K</b>（均 213K）· 缓存 97.1%</div>
+      </div>
+      <div class="kpi warn">
+        <div class="k">Hard 跨模型单次对比（P50 / 均）</div>
+        <div class="v" style="font-size:19px" id="kpi-hard-cmp">Neon $7.09 · Astra $9.06*</div>
+        <div class="s">Opus 5.5 Hard（N=18）：<b>$15.71 / 均 $17.73</b><br>Astra（N=5）输出仅 63K，单价为 Neon 2.7×</div>
+      </div>
+      <div class="kpi blue">
+        <div class="k">全库 227 题单轮跑全估算</div>
+        <div class="v" id="kpi-sweep-neon">$1,608 <span style="font-size:14px;font-weight:500">Neon</span></div>
+        <div class="s">缓存把成本压低 <b>82%–92%</b>（无缓存 Neon 需 $11,946）<br>Opus 5.5 约 <b>$2,709</b> · Sonnet 5.5 约 <b>$385</b></div>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <b>四条关键工程结论：</b>
+      <ul>
+        <li><b>Neon 单题大约 $6–$8.5</b>：Hard 比 Mid 多烧约 25%（均值 $8.53 vs $6.81），其中 <b>Output（$15/M × ~220K）占成本 45%–50%</b>，其次是 Cache Read（~33%）与新增 Uncached Input（~20%）。</li>
+        <li><b>Prompt Cache 是多轮硬件评测的生死线</b>：各模型实测缓存命中率 <b>91%–99%</b>，直接把单次成本从 $50–$140 压到 $6–$18。</li>
+        <li><b>Opus 5.5 Hard 为什么贵到 $17.7/题</b>：不是输出多，而是长任务（90–210 分钟，单轮 KiCad/FEM 工具耗时常超 Anthropic 5 分钟缓存 TTL）反复触发全上下文重写，仅 <code>cache_write</code>（$5/M × 均 1.92M）一项就占掉 <b>54%</b> 的账单。</li>
+        <li><b>Sonnet 5.5 便宜（Mid 均 $1.70）但投入明显不足</b>：中位仅跑 6.3 分钟、输出 36K–44K 即草率交卷（约为 Neon 投入的 1/5）；<b>GPT-6.3 Astra</b> 恰相反，缓存命中高达 <b>98.9%</b>、输出精简到 <b>61K</b>（仅为 Neon 的 1/4），若按 <code>gpt-6.2-astra</code> 代理价约 $9–$11/题。</li>
+      </ul>
+    </div>
+  </header>
+
+  <section id="summary">
+    <div class="sec-head">
+      <div>
+        <span class="sec-no">01 · MODEL × DIFFICULTY SUMMARY</span>
+        <h2>模型 × 难度分档单次 Token 与成本总表</h2>
+        <p class="sec-desc">所有指标均为<b>单次试做（Single-Run）</b>统计，正式库每道题仅计 1 条规范单跑（不重复累加多次重试或复判）。编辑下方「交互式单价测算」会实时联动更新本表金额。</p>
+      </div>
+      <div class="controls" style="margin:0">
+        <button class="btn sm" id="toggleRetiredBtn" type="button">显示退库试探题 / Opus 5</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table id="summaryTable">
+        <thead>
+          <tr>
+            <th>模型（精确 API ID）</th>
+            <th>档位</th>
+            <th class="r">N</th>
+            <th class="r">缓存命中</th>
+            <th class="r">非缓存 / 写缓存<span class="sub-num">P50 / 均值</span></th>
+            <th class="r">Cache Read<span class="sub-num">P50 / 均值</span></th>
+            <th class="r">Total Input<span class="sub-num">P50 / 均值</span></th>
+            <th class="r">Output<span class="sub-num">P50 / 均值</span></th>
+            <th class="r">耗时<span class="sub-num">P50</span></th>
+            <th class="r">缓存感知单题 $<span class="sub-num">P50 / 均值</span></th>
+            <th class="r">无缓存上限<span class="sub-num">均值 $</span></th>
+          </tr>
+        </thead>
+        <tbody id="summaryBody"></tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <b>读表说明：</b>Claude Code 会在每轮末尾落缓存断点，因此 Claude 的新增输入几乎全部计为 <code>cache_write</code>（1.25× 基准输入价），而 <code>input_tokens</code>（纯非缓存尾段）仅几十 token；AGY 与 Codex 无单独写缓存溢价（<code>cache_write = 0</code>），新增输入计为 <code>uncached_input</code>。表中「非缓存 / 写缓存」列取两者之和（<code>uncached + cache_write</code>），便于跨框架直接比较每题累计新增上下文量，计费仍严格按各模型真实费率拆分计算。
+    </div>
+  </section>
+
+  <section id="charts">
+    <div class="sec-head">
+      <div>
+        <span class="sec-no">02 · VISUAL COMPARISON</span>
+        <h2>单次 Token 体量与单题成本拆解</h2>
+        <p class="sec-desc">左图对比各模型分档单次平均 <b>Total Input（M）</b> 与 <b>Output（K）</b>；右图按费用结构拆解单题平均 API 账单（Uncached In / Cache Write / Cache Read / Output），直观定位成本瓶颈。</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>单次 Token 体量对比 <span class="pill mute">Mean · 标注 P50</span></h3>
+        <p class="sub">上条：总输入 Total Input（百万 token，M）；下条：总输出 Output（千 token，K，含 thinking/reasoning）</p>
+        <div class="legend">
+          <span><i class="swatch" style="background:#255780"></i>Total Input (M)</span>
+          <span><i class="swatch" style="background:#c9732a"></i>Output (K)</span>
+        </div>
+        <div class="svg-box" id="chartTokens"></div>
+      </div>
+      <div class="card">
+        <h3>单题平均 API 成本拆解（USD） <span class="pill ok">随单价联动</span></h3>
+        <p class="sub">缓存感知有效成本（$/trial，均值），按四项计费分项堆叠；右侧标注均值与中位数</p>
+        <div class="legend">
+          <span><i class="swatch" style="background:#3a7ca5"></i>Uncached In</span>
+          <span><i class="swatch" style="background:#b84537"></i>Cache Write (1.25×)</span>
+          <span><i class="swatch" style="background:#2f855a"></i>Cache Read</span>
+          <span><i class="swatch" style="background:#d9822b"></i>Output</span>
+        </div>
+        <div class="svg-box" id="chartCost"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="calculator">
+    <div class="sec-head">
+      <div>
+        <span class="sec-no">03 · INTERACTIVE COST &amp; SWEEP CALCULATOR</span>
+        <h2>交互式单价与全库 227 题预算测算器</h2>
+        <p class="sec-desc">随时修改任意模型的 <code>$/1M tokens</code> 报价（例如调整 <code>gpt-6.3-astra</code> 最终官价、或切换长上下文 2× 档）与评测题数，实时重算每档单题成本与整轮 Sweep 预算。</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="calc-bar">
+        <b>测算口径：</b>
+        <button class="btn sm active" id="statMeanBtn" type="button">按均值 (Mean)</button>
+        <button class="btn sm" id="statMedBtn" type="button">按中位数 (P50)</button>
+        <span class="sep"></span>
+        <b>题目规模：</b>
+        <label>Hard <input type="number" id="cntHard" min="0" max="500" step="1" value="54"></label>
+        <label>Mid <input type="number" id="cntMid" min="0" max="500" step="1" value="137"></label>
+        <label>Easy <input type="number" id="cntEasy" min="0" max="500" step="1" value="36"></label>
+        <span class="sep"></span>
+        <button class="btn sm" id="presetFull" type="button">全库 227</button>
+        <button class="btn sm" id="presetHard" type="button">仅 Hard 54</button>
+        <button class="btn sm" id="presetAstraLC" type="button">Astra 2×长上下文</button>
+        <button class="btn sm" id="presetReset" type="button">恢复目录基准价</button>
+      </div>
+
+      <div class="table-wrap" style="box-shadow:none;margin-top:0">
+        <table class="price-grid">
+          <thead>
+            <tr>
+              <th>模型</th>
+              <th>定价来源</th>
+              <th class="r">Uncached In<span class="sub-num">$/1M</span></th>
+              <th class="r">Cache Read<span class="sub-num">$/1M</span></th>
+              <th class="r">Cache Write<span class="sub-num">$/1M</span></th>
+              <th class="r">Output<span class="sub-num">$/1M</span></th>
+              <th class="r">Hard $/题</th>
+              <th class="r">Mid $/题</th>
+              <th class="r">Easy $/题</th>
+              <th class="r">整轮预算 $<span class="sub-num" id="sweepLabel">54H+137M+36E</span></th>
+            </tr>
+          </thead>
+          <tbody id="calcBody"></tbody>
+        </table>
+      </div>
+      <div class="callout" style="margin-top:12px">
+        <b>注：</b>GPT-6.3 Astra 当前实测仅覆盖 5 道 Hard 题，上表「整轮预算」仅对 Hard 部分按实测值计算（不擅自编造 Mid/Easy 样本）；点击「Astra 2×长上下文」可一键模拟 OpenAI &gt;272K 长上下文费率（$16 / $60 / $0.80）下的上限预算。
+      </div>
+    </div>
+  </section>
+
+  <section id="verdict-split">
+    <div class="sec-head">
+      <div>
+        <span class="sec-no">04 · VERDICT &amp; DOMAIN BREAKDOWN</span>
+        <h2>PASS / FAIL / ERROR 消耗对照与赛道分布</h2>
+        <p class="sec-desc">检验失败题是否比通过题更烧钱，以及 PCB / Joint / SPICE / Firmware / CAD 各赛道的单题 token 密度差异。</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>PASS vs FAIL vs ERROR 单次消耗</h3>
+        <p class="sub">正式库内具明确判分结论的单跑对照（ERROR 保留在分母中透明披露）</p>
+        <div class="table-wrap" style="box-shadow:none;margin-top:4px">
+          <table style="min-width:500px">
+            <thead>
+              <tr>
+                <th>模型</th>
+                <th>结论</th>
+                <th class="r">N</th>
+                <th class="r">总输入 P50/均</th>
+                <th class="r">输出 P50/均</th>
+                <th class="r">单题 $ P50/均</th>
+                <th class="r">耗时 P50</th>
+              </tr>
+            </thead>
+            <tbody id="verdictBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Neon 各赛道单题成本分布 <span class="pill purple">N=161</span></h3>
+        <p class="sub">PCB 与板壳/机电联动（Joint）最吃上下文，Firmware 与 CAD 明显更轻</p>
+        <div class="svg-box" id="chartDomain"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="trials">
+    <div class="sec-head">
+      <div>
+        <span class="sec-no">05 · PER-TRIAL LEDGER</span>
+        <h2>全部 389 场规范单跑逐题明细（可筛选 / 排序）</h2>
+        <p class="sec-desc">正式 227 题中每一场经去重核验的单次实测记录，点列头可排序，金额随上方单价测算器实时联动。</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="controls">
+        <select id="fModel">
+          <option value="ALL">全部模型（389）</option>
+        </select>
+        <select id="fTier">
+          <option value="ALL">全部档位</option>
+          <option value="hard">hard</option>
+          <option value="mid">mid</option>
+          <option value="easy">easy</option>
+        </select>
+        <select id="fDomain">
+          <option value="ALL">全部赛道</option>
+        </select>
+        <select id="fVerdict">
+          <option value="ALL">全部结论</option>
+          <option value="PASS">PASS</option>
+          <option value="FAIL">FAIL</option>
+          <option value="ERROR">ERROR</option>
+          <option value="UNGRADED">UNGRADED / UNKNOWN</option>
+        </select>
+        <input type="search" id="fSearch" placeholder="搜索 task_id ...">
+        <span class="pill mute" id="fCount">显示 0 条</span>
+      </div>
+      <div class="table-wrap" style="box-shadow:none;margin-top:4px;max-height:540px;overflow-y:auto">
+        <table id="trialTable">
+          <thead>
+            <tr>
+              <th class="sortable" data-k="id">任务 ID</th>
+              <th class="sortable" data-k="d">赛道</th>
+              <th class="sortable" data-k="tr">档位</th>
+              <th class="sortable" data-k="m">模型</th>
+              <th class="sortable" data-k="v">结论</th>
+              <th class="r sortable" data-k="fresh">新增+CW</th>
+              <th class="r sortable" data-k="cr">Cache Read</th>
+              <th class="r sortable" data-k="ti">Total In</th>
+              <th class="r sortable" data-k="ot">Output</th>
+              <th class="r sortable" data-k="ch">命中%</th>
+              <th class="r sortable" data-k="tu">轮次</th>
+              <th class="r sortable" data-k="wm">耗时</th>
+              <th class="r sortable" data-k="cost">估算 $</th>
+            </tr>
+          </thead>
+          <tbody id="trialBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="method">
+    <div class="sec-head">
+      <div>
+        <span class="sec-no">06 · METHODOLOGY &amp; COVERAGE</span>
+        <h2>各框架 Token 口径核验、覆盖率与定价免责声明</h2>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>三套框架原始日志逐轮口径验证</h3>
+        <ul class="list">
+          <li><b>AGY（<code>gemini-4-neon-xhigh</code>）</b>：抽查逐轮轨迹实证 <code>cache_read[t+1] = cache_read[t] + input_tokens[t]</code>（误差 ≤2 token），证实 <code>input_tokens</code> 为纯非缓存增量；<code>total_input = input_tokens + cache_read_tokens</code>，<code>cache_write = 0</code>，<code>output_tokens</code> 含思维链 token。</li>
+          <li><b>Codex（<code>gpt-6.3-astra</code>）</b>：实证 <code>input_tokens + output_tokens == total_tokens</code> 精确相等，证实 <code>input_tokens</code> 已包含 <code>cached_input_tokens</code>、<code>output_tokens</code> 已包含 <code>reasoning_output_tokens</code>。因此 <code>uncached_input = input_tokens - cached_input_tokens</code>，避免重复计费。</li>
+          <li><b>Claude Code（<code>claude-opus-5-5</code> / <code>claude-sonnet-5-5</code> / <code>claude-opus-5</code>）</b>：流式日志同条消息会分块落盘 2–3 次，已按唯一 <code>message.id</code> 去重取末值（与审计汇总 <code>usage_totals</code> 100% 逐 token 吻合，消除 2× 虚高）。<code>total_input = input_tokens + cache_creation_input_tokens + cache_read_input_tokens</code>。</li>
+          <li><b>单次去重规则</b>：每对 <code>(model, task_id)</code> 在正式 227 题中仅保留 1 条规范有效单跑（优先最新视觉/正式定档 run）；剔除冒烟测试与人工中断/首步断连（&lt;5 步），但保留完整超时与 OOM 报错长跑（如 4 场 148m Neon ERROR）以确保预算估算不偏乐观。全样本未去重敏感性复核确认 Neon Hard/Mid 中位数与均值漂移 &lt;2%。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>样本覆盖率与定价声明</h3>
+        <div class="table-wrap" style="box-shadow:none;margin-top:4px">
+          <table style="min-width:460px">
+            <thead>
+              <tr>
+                <th>模型 ID</th>
+                <th class="r">原始日志</th>
+                <th class="r">正式题单跑</th>
+                <th class="r">退库题</th>
+                <th>说明</th>
+              </tr>
+            </thead>
+            <tbody id="covBody"></tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <b>定价来源与声明：</b><code>google/gemini-4-neon</code>（$3 / $15 / $0.15）、<code>anthropic/claude-opus-5-5</code>（$4 / $20 / $0.20 / 写 $5）、<code>anthropic/claude-sonnet-5-5</code>（$2 / $10 / $0.10 / 写 $2.5）引自 <code>vals-ai/model-library</code> 2026-12-15 快照。<code>openai/gpt-6.3-astra</code> 截至 2026-12-15 尚未发布公开 API 报价，本页默认采用 <code>openai/gpt-6.2-astra</code> 标准档（$8 / $40 / $0.40）作为参考代理并标以 <code>*</code>；<code>claude-opus-5</code> 为 12-07 独立模型字符串，暂按 Opus 5.5 代理价单列，不混入 Opus 5.5 主行。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>Omnifex · 磁盘直算单次试做 Token 与成本报告 · 生成日期 2026-12-15</div>
+    <div><a href="../">返回 Omnifex 首页</a> · <a href="../taste-4-0-audit-20261215/">Taste 4.0 审计</a> · <a href="../pipeline-architecture/">产线说明</a></div>
+  </footer>
+</div>
+
+<script id="audit-data" type="application/json">{"generated":"2026-12-15","tiers_227":{"mid":137,"easy":36,"hard":54},"model_order":["gemini-4-neon-xhigh","gpt-6.3-astra","claude-opus-5-5","claude-sonnet-5-5","claude-opus-5"],"pricing":{"gemini-4-neon-xhigh":{"label":"Gemini 4 Neon (xhigh)","catalog_id":"google/gemini-4-neon","status":"catalog_20261215","input":3.0,"cache_read":0.15,"cache_write":0.0,"output":15.0},"gpt-6.3-astra":{"label":"GPT-6.3 Astra","catalog_id":"openai/gpt-6.3-astra","status":"proxy_gpt_6_2_astra","input":8.0,"cache_read":0.4,"cache_write":0.0,"output":40.0},"claude-opus-5-5":{"label":"Claude Opus 5.5","catalog_id":"anthropic/claude-opus-5-5","status":"catalog_20261215","input":4.0,"cache_read":0.2,"cache_write":5.0,"output":20.0},"claude-sonnet-5-5":{"label":"Claude Sonnet 5.5","catalog_id":"anthropic/claude-sonnet-5-5","status":"catalog_20261215","input":2.0,"cache_read":0.1,"cache_write":2.5,"output":10.0},"claude-opus-5":{"label":"Claude Opus 5 (Dec 7 distinct ID)","catalog_id":"anthropic/claude-opus-5","status":"proxy_opus_5_5","input":4.0,"cache_read":0.2,"cache_write":5.0,"output":20.0}},"coverage":{"gemini-4-neon-xhigh":{"raw":232,"released":161,"retired":7,"aborts":2,"note":"含 151 道视觉全链路 + 10 道早期盲跑未重跑题；排除 2 条 <10 步中断"},"gpt-6.3-astra":{"raw":5,"released":5,"retired":0,"aborts":0,"note":"全部 5 道均为 Hard 题单跑；代理价按 gpt-6.2-astra 标准档测算"},"claude-opus-5-5":{"raw":143,"released":58,"retired":48,"aborts":3,"note":"按 message.id 去重；排除 3 条人工中止/连不上沙箱的无效开头"},"claude-sonnet-5-5":{"raw":261,"released":157,"retired":78,"aborts":0,"note":"优先取 12-10 / 12-13 正式定档单跑（116 题）并补齐早期正式题单跑"},"claude-opus-5":{"raw":8,"released":8,"retired":0,"aborts":0,"note":"2026-12-07 独立 API 模型字符串 claude-opus-5（8 题），与 Opus 5.5 严格分列"}},"retired":{"gemini-4-neon-xhigh":{"n":7,"ti_med":22385693.0,"ti_mean":24666691.0,"ot_med":272987.0,"ot_mean":281138.0,"ch":97.03,"c_med":9.688,"c_mean":10.004,"nc_mean":78.217},"claude-opus-5-5":{"n":48,"ti_med":10698565.0,"ti_mean":14770117.0,"ot_med":143459.0,"ot_mean":165806.0,"ch":89.95,"c_med":7.874,"c_mean":13.392,"nc_mean":62.397},"claude-sonnet-5-5":{"n":78,"ti_med":2252544.0,"ti_mean":4742346.0,"ot_med":52058.0,"ot_mean":62925.0,"ch":94.45,"c_med":1.132,"c_mean":1.735,"nc_mean":10.114}},"trials":[{"m":"gemini-4-neon-xhigh","id":"ardor_midi_din_panel","tr":"easy","d":"joint","v":"PASS","dt":"2026-12-08","tu":76,"wm":32.43,"ui":584797,"cw":0,"cr":11228701,"ti":11813498,"ot":194570,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"corne_trs","tr":"hard","d":"pcb+enclosure","v":"PASS","dt":"2026-12-11","tu":172,"wm":88.67,"ui":787206,"cw":0,"cr":59375667,"ti":60162873,"ot":376654,"ro":null,"na":4},{"m":"gemini-4-neon-xhigh","id":"epaper_logger_213_18650","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-08","tu":157,"wm":86.52,"ui":1334006,"cw":0,"cr":28750931,"ti":30084937,"ot":340570,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fem_asimov1_joint_bracket","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-09","tu":86,"wm":54.25,"ui":529922,"cw":0,"cr":13640462,"ti":14170384,"ot":203096,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fem_indx_kinematic_dock","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-12","tu":73,"wm":45.57,"ui":320938,"cw":0,"cr":9808116,"ti":10129054,"ot":198796,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"fem_lambda_gantry_upright","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-12","tu":94,"wm":73.72,"ui":426675,"cw":0,"cr":18371990,"ti":18798665,"ot":239383,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"fem_orcahand_tendon_wrist","tr":"hard","d":"cad","v":"FAIL","dt":"2026-12-11","tu":59,"wm":61.02,"ui":362876,"cw":0,"cr":10999105,"ti":11361981,"ot":226893,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"fem_pincopen_distal_finger","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-09","tu":64,"wm":51.4,"ui":305902,"cw":0,"cr":8841312,"ti":9147214,"ot":172974,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fem_quiver_lower_chassis","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-12","tu":76,"wm":75.07,"ui":416970,"cw":0,"cr":15160801,"ti":15577771,"ot":281307,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"fem_refibot_top_plate_cnc","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-09","tu":88,"wm":69.28,"ui":561619,"cw":0,"cr":12551854,"ti":13113473,"ot":185965,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fem_sidloc_thermal_knife_bracket","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-09","tu":65,"wm":61.72,"ui":534047,"cw":0,"cr":9742880,"ti":10276927,"ot":184641,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fem_ssg48_adaptive_gripper","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-12","tu":74,"wm":69.1,"ui":352565,"cw":0,"cr":11695948,"ti":12048513,"ot":179784,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"flexgrid_matrix_afe_power","tr":"mid","d":"spice","v":"PASS","dt":"2026-12-08","tu":99,"wm":47.98,"ui":531311,"cw":0,"cr":27132704,"ti":27664015,"ot":285587,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_bluescsi_rp2350_bus","tr":"mid","d":"firmware","v":"FAIL","dt":"2026-12-09","tu":81,"wm":49.72,"ui":488248,"cw":0,"cr":18077631,"ti":18565879,"ot":266334,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_dmxsun_rp2040_iso485","tr":"mid","d":"firmware","v":"PASS","dt":"2026-12-09","tu":80,"wm":46.15,"ui":395035,"cw":0,"cr":14286287,"ti":14681322,"ot":199583,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_drpd_rp2354_epr_bmc","tr":"mid","d":"firmware","v":"PASS","dt":"2026-12-11","tu":55,"wm":28.55,"ui":300315,"cw":0,"cr":7342600,"ti":7642915,"ot":177289,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_echoguard8_pps_dma","tr":"hard","d":"firmware","v":"FAIL","dt":"2026-12-10","tu":61,"wm":39.9,"ui":340385,"cw":0,"cr":10838843,"ti":11179228,"ot":206438,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_efsadpt_stm32f0_lensbus","tr":"easy","d":"firmware","v":"PASS","dt":"2026-12-09","tu":46,"wm":29.2,"ui":307815,"cw":0,"cr":6293183,"ti":6600998,"ot":184310,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_guitarpedal_stm32h7_sai_dsp","tr":"mid","d":"firmware","v":"PASS","dt":"2026-12-11","tu":74,"wm":31.97,"ui":434190,"cw":0,"cr":14374445,"ti":14808635,"ot":157393,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_i3cblaster_rp2040_pio","tr":"mid","d":"firmware","v":"PASS","dt":"2026-12-09","tu":79,"wm":57.33,"ui":481512,"cw":0,"cr":19825190,"ti":20306702,"ot":282289,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_ivflow_stm32_dualbeam","tr":"hard","d":"firmware","v":"FAIL","dt":"2026-12-09","tu":57,"wm":34.63,"ui":375625,"cw":0,"cr":10250150,"ti":10625775,"ot":181477,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_koppar_rp2040_lte_modem","tr":"easy","d":"firmware","v":"PASS","dt":"2026-12-11","tu":49,"wm":21.48,"ui":256497,"cw":0,"cr":5492321,"ti":5748818,"ot":124222,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_libresolar_bms_zephyr_fsm","tr":"mid","d":"firmware","v":"PASS","dt":"2026-12-12","tu":27,"wm":18.08,"ui":235259,"cw":0,"cr":2794033,"ti":3029292,"ot":153143,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_libresolar_mppt_control_loop","tr":"mid","d":"firmware","v":"PASS","dt":"2026-12-12","tu":42,"wm":27.52,"ui":282266,"cw":0,"cr":6346107,"ti":6628373,"ot":196038,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_logicanalyzer_rp2040_hardening","tr":"hard","d":"firmware","v":"FAIL","dt":"2026-12-09","tu":71,"wm":31.93,"ui":419563,"cw":0,"cr":13390110,"ti":13809673,"ot":230020,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_moco_stm32g4_foc_safety","tr":"mid","d":"firmware","v":"PASS","dt":"2026-12-11","tu":64,"wm":33.95,"ui":379740,"cw":0,"cr":10155377,"ti":10535117,"ot":186345,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"fw_moonlyte_pio_step_hall","tr":"mid","d":"firmware","v":"PASS","dt":"2026-12-10","tu":57,"wm":40.07,"ui":546877,"cw":0,"cr":7029291,"ti":7576168,"ot":164611,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_moteus_stm32g4_foc_safety","tr":"easy","d":"firmware","v":"PASS","dt":"2026-12-12","tu":36,"wm":19.9,"ui":276355,"cw":0,"cr":4399883,"ti":4676238,"ot":160115,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_openemg_stm32l4_ads1298","tr":"mid","d":"firmware","v":"PASS","dt":"2026-12-11","tu":68,"wm":33.02,"ui":408734,"cw":0,"cr":15591985,"ti":16000719,"ot":191332,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_openlinear_stm32l4_encoder","tr":"mid","d":"firmware","v":"PASS","dt":"2026-12-12","tu":73,"wm":33.37,"ui":384339,"cw":0,"cr":13052234,"ti":13436573,"ot":205464,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_openwheel_9slot_hall","tr":"hard","d":"firmware","v":"FAIL","dt":"2026-12-10","tu":62,"wm":33.22,"ui":385290,"cw":0,"cr":10769876,"ti":11155166,"ot":230630,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"fw_pdnode600_rp2350_powerseq","tr":"mid","d":"firmware","v":"PASS","dt":"2026-12-09","tu":182,"wm":82.93,"ui":831455,"cw":0,"cr":35095133,"ti":35926588,"ot":300638,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_pwrman_card_bringup2","tr":"hard","d":"firmware","v":"FAIL","dt":"2026-12-09","tu":138,"wm":50.23,"ui":889256,"cw":0,"cr":31398205,"ti":32287461,"ot":274465,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_rp2040_dsp_hardening","tr":"mid","d":"firmware","v":"PASS","dt":"2026-12-08","tu":77,"wm":30.08,"ui":428768,"cw":0,"cr":17843532,"ti":18272300,"ot":191247,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_sensorwatch_saml22_slcd_rtc","tr":"hard","d":"firmware","v":"FAIL","dt":"2026-12-11","tu":98,"wm":31.77,"ui":455093,"cw":0,"cr":19958665,"ti":20413758,"ot":187272,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_sfmotion_stm32f4_stepdir","tr":"mid","d":"firmware","v":"PASS","dt":"2026-12-12","tu":50,"wm":23.1,"ui":306145,"cw":0,"cr":8051611,"ti":8357756,"ot":163757,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_shibaki_rp2040_sfp_8b10b","tr":"mid","d":"firmware","v":"PASS","dt":"2026-12-11","tu":98,"wm":47.32,"ui":527259,"cw":0,"cr":23604072,"ti":24131331,"ot":314550,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_stm32f7_tvc_hardening","tr":"mid","d":"firmware","v":"PASS","dt":"2026-12-08","tu":74,"wm":32.22,"ui":547476,"cw":0,"cr":21941770,"ti":22489246,"ot":219609,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_stm32g4_axxsolder_hardening","tr":"hard","d":"firmware","v":"FAIL","dt":"2026-12-09","tu":71,"wm":42.28,"ui":507936,"cw":0,"cr":19525361,"ti":20033297,"ot":264482,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_stmbl_foc_safety_hardening","tr":"mid","d":"firmware","v":"PASS","dt":"2026-12-12","tu":32,"wm":20.02,"ui":242173,"cw":0,"cr":3318989,"ti":3561162,"ot":158607,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_twonkie_stm32f0_usbpd","tr":"mid","d":"firmware","v":"PASS","dt":"2026-12-12","tu":51,"wm":30.88,"ui":325056,"cw":0,"cr":6892425,"ti":7217481,"ot":181631,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_usbsid_rp2350_buscycle","tr":"easy","d":"firmware","v":"PASS","dt":"2026-12-09","tu":69,"wm":61.1,"ui":482786,"cw":0,"cr":11377212,"ti":11859998,"ot":210210,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_vapor_ecu_stm32f4_can","tr":"mid","d":"firmware","v":"PASS","dt":"2026-12-12","tu":42,"wm":19.4,"ui":289938,"cw":0,"cr":5821310,"ti":6111248,"ot":140798,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"fw_vcu_stm32_hvinterlock","tr":"mid","d":"firmware","v":"PASS","dt":"2026-12-09","tu":48,"wm":51.48,"ui":363784,"cw":0,"cr":9432218,"ti":9796002,"ot":166594,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"hp_oddball_dual_sensor","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-09","tu":75,"wm":71.75,"ui":401914,"cw":0,"cr":15128077,"ti":15529991,"ot":240904,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"hp_pwrman_bus_sag","tr":"hard","d":"firmware","v":"FAIL","dt":"2026-12-08","tu":63,"wm":24.7,"ui":430594,"cw":0,"cr":13611430,"ti":14042024,"ot":147159,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_anthracite_shielded_pedal","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-12","tu":103,"wm":64.83,"ui":474118,"cw":0,"cr":21289776,"ti":21763894,"ot":234142,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_beepy_handheld_thermal","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-13","tu":63,"wm":33.85,"ui":322564,"cw":0,"cr":8976324,"ti":9298888,"ot":175404,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_bekantx_curved_enclosure","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-12","tu":94,"wm":41.47,"ui":404711,"cw":0,"cr":14175116,"ti":14579827,"ot":156290,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_buspirate5_shielded_case","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-13","tu":79,"wm":49.37,"ui":487673,"cw":0,"cr":19217351,"ti":19705024,"ot":253269,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_emon32_aluminum_energymon","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-13","tu":115,"wm":57.18,"ui":508451,"cw":0,"cr":25108290,"ti":25616741,"ot":224660,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_faraday_hv_bms_enclosure","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-12","tu":70,"wm":49.75,"ui":414989,"cw":0,"cr":13051294,"ti":13466283,"ot":201363,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_firefish_waterproof_2in","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-11","tu":114,"wm":86.55,"ui":604925,"cw":0,"cr":29656387,"ti":30261312,"ot":313093,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"joint_hvgene_plasma_creepage_panel","tr":"hard","d":"joint","v":"FAIL","dt":"2026-12-12","tu":78,"wm":40.32,"ui":386033,"cw":0,"cr":14172121,"ti":14558154,"ot":218707,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_laserproj_optomech_endstop","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-09","tu":75,"wm":39.58,"ui":387809,"cw":0,"cr":13977754,"ti":14365563,"ot":206550,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_leafnode_ip67_field_sensor","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-13","tu":106,"wm":53.6,"ui":566162,"cw":0,"cr":30011819,"ti":30577981,"ot":300365,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_lgal_peristaltic_doser","tr":"hard","d":"joint","v":"FAIL","dt":"2026-12-13","tu":105,"wm":44.12,"ui":546169,"cw":0,"cr":22200828,"ti":22746997,"ot":216280,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_librevna_cnc_rf_shield","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-12","tu":74,"wm":32.6,"ui":360922,"cw":0,"cr":12622283,"ti":12983205,"ot":182214,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_ligra_cob_optics_thermal","tr":"hard","d":"joint","v":"FAIL","dt":"2026-12-11","tu":112,"wm":51.88,"ui":512360,"cw":0,"cr":25896963,"ti":26409323,"ot":217074,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_mid360_lidar_sensor_head","tr":"hard","d":"joint","v":"FAIL","dt":"2026-12-12","tu":75,"wm":39.8,"ui":417779,"cw":0,"cr":14949148,"ti":15366927,"ot":206604,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_minipic_vacuum_station","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-13","tu":86,"wm":53.07,"ui":445920,"cw":0,"cr":16910683,"ti":17356603,"ot":212395,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_moss_rover_seal_stack","tr":"hard","d":"joint","v":"FAIL","dt":"2026-12-11","tu":104,"wm":62.07,"ui":855226,"cw":0,"cr":23338727,"ti":24193953,"ot":235792,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_mrf2_tof_rangefinder","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-12","tu":119,"wm":62.07,"ui":559120,"cw":0,"cr":23715033,"ti":24274153,"ot":252236,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_mynd_acoustic_heatsink","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-09","tu":88,"wm":87.87,"ui":500735,"cw":0,"cr":17721768,"ti":18222503,"ot":207936,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_nucleotnc_rf_extrusion","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-13","tu":88,"wm":35.92,"ui":412977,"cw":0,"cr":16157585,"ti":16570562,"ot":189957,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_opengammakit_sipm_optothermal","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-09","tu":83,"wm":62.58,"ui":410725,"cw":0,"cr":15246920,"ti":15657645,"ot":208647,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_openseasame_curved_acoustic","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-14","tu":136,"wm":99.0,"ui":1527779,"cw":0,"cr":46903145,"ti":48430924,"ot":433697,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_oresat_cfc_swir_optics","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-12","tu":94,"wm":37.2,"ui":374745,"cw":0,"cr":14483666,"ti":14858411,"ot":169227,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_os1_microfluidics_optics","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-14","tu":97,"wm":52.22,"ui":453556,"cw":0,"cr":21129268,"ti":21582824,"ot":190644,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_pef1_cuvette_optics","tr":"hard","d":"joint","v":"FAIL","dt":"2026-12-14","tu":106,"wm":69.6,"ui":528951,"cw":0,"cr":24867715,"ti":25396666,"ot":266307,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_picobus_pocketqube_deployer","tr":"hard","d":"joint","v":"FAIL","dt":"2026-12-11","tu":107,"wm":77.0,"ui":660189,"cw":0,"cr":26628822,"ti":27289011,"ot":331730,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_pifinder_optics_baffle","tr":"hard","d":"joint","v":"FAIL","dt":"2026-12-11","tu":86,"wm":49.57,"ui":503885,"cw":0,"cr":14059495,"ti":14563380,"ot":206157,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_pocketreform_clamshell_thermal","tr":"hard","d":"joint","v":"FAIL","dt":"2026-12-14","tu":91,"wm":46.77,"ui":431301,"cw":0,"cr":17198422,"ti":17629723,"ot":218239,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_satnogs_pc104_shield_thermal","tr":"hard","d":"joint","v":"FAIL","dt":"2026-12-09","tu":91,"wm":54.5,"ui":405064,"cw":0,"cr":16007980,"ti":16413044,"ot":177131,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_tinta_epaper_enclosure","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-14","tu":72,"wm":46.78,"ui":371994,"cw":0,"cr":13312122,"ti":13684116,"ot":179950,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"joint_tympan_mems_acoustic","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-12","tu":79,"wm":44.68,"ui":414320,"cw":0,"cr":16356868,"ti":16771188,"ot":183160,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"joint_vorontap_opto_carriage","tr":"hard","d":"joint","v":"FAIL","dt":"2026-12-12","tu":132,"wm":84.67,"ui":644432,"cw":0,"cr":37212636,"ti":37857068,"ot":314370,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_welld_ip67_pressure_node","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-12","tu":77,"wm":46.2,"ui":432513,"cw":0,"cr":17284715,"ti":17717228,"ot":228274,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"joint_zendeck_hall_gimbal","tr":"hard","d":"joint","v":"FAIL","dt":"2026-12-12","tu":94,"wm":43.3,"ui":438261,"cw":0,"cr":16247161,"ti":16685422,"ot":220491,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"mech_ac_rotary_trunnion_table","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-13","tu":74,"wm":42.32,"ui":342815,"cw":0,"cr":11025807,"ti":11368622,"ot":185516,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"mech_cycloidal_dualstage_drive","tr":"easy","d":"cad","v":"PASS","dt":"2026-12-11","tu":69,"wm":47.08,"ui":377868,"cw":0,"cr":13272357,"ti":13650225,"ot":213739,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"mech_dexhand_tendon_finger","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-13","tu":61,"wm":54.62,"ui":441669,"cw":0,"cr":12477930,"ti":12919599,"ot":264373,"ro":null,"na":5},{"m":"gemini-4-neon-xhigh","id":"mech_e3d_kinematic_toolchanger","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-13","tu":56,"wm":59.5,"ui":453562,"cw":0,"cr":7704521,"ti":8158083,"ot":151206,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"mech_ercf_selector_unit","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-09","tu":74,"wm":68.55,"ui":476780,"cw":0,"cr":15680342,"ti":16157122,"ot":258591,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"mech_etkt_embosser_indexer","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-13","tu":62,"wm":33.97,"ui":370185,"cw":0,"cr":9658927,"ti":10029112,"ot":166639,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"mech_galileo2_planetary_extruder","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-11","tu":79,"wm":56.58,"ui":390458,"cw":0,"cr":13464549,"ti":13855007,"ot":211463,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"mech_gokart_bbw_4bar_actuator","tr":"hard","d":"cad","v":"FAIL","dt":"2026-12-14","tu":92,"wm":49.43,"ui":463231,"cw":0,"cr":18592454,"ti":19055685,"ot":218353,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"mech_hemy_harmonic_mount","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-09","tu":59,"wm":54.85,"ui":460360,"cw":0,"cr":9875071,"ti":10335431,"ot":207424,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"mech_hopejr_elbow_tendon","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-12","tu":73,"wm":60.92,"ui":407377,"cw":0,"cr":12285382,"ti":12692759,"ot":269315,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"mech_ironless_qdd_drivetrain","tr":"hard","d":"cad","v":"FAIL","dt":"2026-12-13","tu":73,"wm":65.68,"ui":383143,"cw":0,"cr":13012709,"ti":13395852,"ot":249357,"ro":null,"na":6},{"m":"gemini-4-neon-xhigh","id":"mech_island_planetary_actuator","tr":"easy","d":"cad","v":"PASS","dt":"2026-12-14","tu":65,"wm":49.78,"ui":301194,"cw":0,"cr":9217720,"ti":9518914,"ot":160506,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"mech_magtc_kinematic_coupler","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-12","tu":58,"wm":35.55,"ui":312982,"cw":0,"cr":8702662,"ti":9015644,"ot":169186,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"mech_modulathe_compound_toolpost","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-12","tu":75,"wm":47.4,"ui":312450,"cw":0,"cr":10615101,"ti":10927551,"ot":155629,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"mech_open5x_trunnion_drive","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-09","tu":83,"wm":80.33,"ui":445414,"cw":0,"cr":17690890,"ti":18136304,"ot":265102,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"mech_openflexure_3axis_stage","tr":"hard","d":"cad","v":"FAIL","dt":"2026-12-12","tu":93,"wm":68.25,"ui":481680,"cw":0,"cr":22151436,"ti":22633116,"ot":325560,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"mech_opentasklight_parallelogram","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-13","tu":58,"wm":50.02,"ui":453140,"cw":0,"cr":9292309,"ti":9745449,"ot":185789,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"mech_opentorque_qdd_planetary","tr":"hard","d":"cad","v":"FAIL","dt":"2026-12-12","tu":72,"wm":104.68,"ui":370462,"cw":0,"cr":12765197,"ti":13135659,"ot":227596,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"mech_osarm_harmonic_drive","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-12","tu":47,"wm":33.72,"ui":317316,"cw":0,"cr":8316889,"ti":8634205,"ot":201411,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"mech_polyformer_pet_extruder","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-13","tu":61,"wm":55.43,"ui":331100,"cw":0,"cr":9903425,"ti":10234525,"ot":198596,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"mech_positron_folding_gantry","tr":"hard","d":"cad","v":"FAIL","dt":"2026-12-14","tu":62,"wm":57.27,"ui":361206,"cw":0,"cr":10498789,"ti":10859995,"ot":210823,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"mech_satnogs_worm_rotator","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-14","tu":69,"wm":53.93,"ui":325427,"cw":0,"cr":11213234,"ti":11538661,"ot":176766,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"mech_ssg48_adaptive_gripper","tr":"hard","d":"cad","v":"FAIL","dt":"2026-12-12","tu":65,"wm":48.23,"ui":444576,"cw":0,"cr":12416743,"ti":12861319,"ot":233717,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"mech_telescopegimbal_openscad","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-14","tu":69,"wm":61.75,"ui":312012,"cw":0,"cr":10673967,"ti":10985979,"ot":180272,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"mech_yubi_compliant_gripper","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-14","tu":48,"wm":49.37,"ui":277156,"cw":0,"cr":6012257,"ti":6289413,"ot":163911,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"mech_yudx_kinematic_dock","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-12","tu":37,"wm":25.12,"ui":228663,"cw":0,"cr":4190477,"ti":4419140,"ot":137553,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"nat_picolink_mcu","tr":"hard","d":"pcb","v":"PASS","dt":"2026-12-08","tu":67,"wm":54.25,"ui":402579,"cw":0,"cr":13164535,"ti":13567114,"ot":200344,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"natb_hx_glasgow_ecp5","tr":"hard","d":"pcb","v":"ERROR","dt":"2026-12-11","tu":103,"wm":149.87,"ui":1148693,"cw":0,"cr":21303479,"ti":22452172,"ot":316612,"ro":null,"na":4},{"m":"gemini-4-neon-xhigh","id":"natb_hx_glasgow_fx2","tr":"hard","d":"pcb","v":"ERROR","dt":"2026-12-12","tu":131,"wm":149.98,"ui":1702934,"cw":0,"cr":33418656,"ti":35121590,"ot":290336,"ro":null,"na":3},{"m":"gemini-4-neon-xhigh","id":"natb_hx_glider_hdmirx","tr":"hard","d":"pcb","v":"FAIL","dt":"2026-12-11","tu":124,"wm":149.38,"ui":651460,"cw":0,"cr":39248803,"ti":39900263,"ot":360204,"ro":null,"na":3},{"m":"gemini-4-neon-xhigh","id":"natb_hx_hackrf_lpc4320","tr":"hard","d":"pcb","v":"ERROR","dt":"2026-12-11","tu":116,"wm":147.55,"ui":559534,"cw":0,"cr":27949310,"ti":28508844,"ot":314048,"ro":null,"na":3},{"m":"gemini-4-neon-xhigh","id":"natb_pd240w_mcu","tr":"hard","d":"pcb","v":"PASS","dt":"2026-12-11","tu":65,"wm":43.47,"ui":433045,"cw":0,"cr":13965051,"ti":14398096,"ot":233099,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"obi_shielded_multiboard_panel_respec","tr":"hard","d":"joint","v":"FAIL","dt":"2026-12-09","tu":116,"wm":74.23,"ui":543861,"cw":0,"cr":31401284,"ti":31945145,"ot":252012,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"openframe_ll65_thermal_eccentric_lens_layer","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-10","tu":62,"wm":50.23,"ui":285400,"cw":0,"cr":7935465,"ti":8220865,"ot":149224,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"openvalve_endstop_microswitch","tr":"mid","d":"joint","v":"PASS","dt":"2026-12-09","tu":113,"wm":73.92,"ui":587167,"cw":0,"cr":29298336,"ti":29885503,"ot":308108,"ro":null,"na":3},{"m":"gemini-4-neon-xhigh","id":"pcb_daq_ad9288_mixed_afe","tr":"hard","d":"pcb","v":"FAIL","dt":"2026-12-11","tu":87,"wm":52.0,"ui":532729,"cw":0,"cr":21281219,"ti":21813948,"ot":226921,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"pcb_jetson_orin_poe_hs","tr":"easy","d":"pcb","v":"PASS","dt":"2026-12-14","tu":121,"wm":88.03,"ui":654164,"cw":0,"cr":37860594,"ti":38514758,"ot":316150,"ro":null,"na":8},{"m":"gemini-4-neon-xhigh","id":"pcb_librevna_fpga_dense","tr":"mid","d":"pcb","v":"FAIL","dt":"2026-12-09","tu":138,"wm":119.98,"ui":756678,"cw":0,"cr":34650864,"ti":35407542,"ot":386111,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"pcb_logicboole16_fpga_dense","tr":"mid","d":"pcb","v":"PASS","dt":"2026-12-11","tu":92,"wm":59.12,"ui":535140,"cw":0,"cr":23530698,"ti":24065838,"ot":273077,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"pcb_usbcpsu_bq25758_power","tr":"mid","d":"pcb","v":"PASS","dt":"2026-12-12","tu":90,"wm":68.7,"ui":759439,"cw":0,"cr":26854281,"ti":27613720,"ot":361518,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"peak_power_path","tr":"hard","d":"pcb","v":"ERROR","dt":"2026-12-12","tu":119,"wm":148.37,"ui":1239502,"cw":0,"cr":42192227,"ti":43431729,"ot":426721,"ro":null,"na":4},{"m":"gemini-4-neon-xhigh","id":"quiver_14s_hotswap_pdu","tr":"mid","d":"spice","v":"PASS","dt":"2026-12-12","tu":98,"wm":86.78,"ui":1047087,"cw":0,"cr":30915966,"ti":31963053,"ot":343862,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"qzsi_350v_60a_9cap_creepage_shootthrough","tr":"mid","d":"spice","v":"PASS","dt":"2026-12-09","tu":77,"wm":50.28,"ui":403466,"cw":0,"cr":13787030,"ti":14190496,"ot":202513,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"racer_tcs3472_optical_shroud","tr":"hard","d":"joint","v":"FAIL","dt":"2026-12-09","tu":81,"wm":41.05,"ui":420235,"cw":0,"cr":15379243,"ti":15799478,"ot":207598,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"recamera_usbc_vertical","tr":"easy","d":"joint","v":"PASS","dt":"2026-12-08","tu":122,"wm":37.03,"ui":674612,"cw":0,"cr":24090575,"ti":24765187,"ot":212177,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"relay_hackberry_layer2b","tr":"hard","d":"cad","v":"FAIL","dt":"2026-12-09","tu":106,"wm":146.35,"ui":799795,"cw":0,"cr":22722138,"ti":23521933,"ot":398812,"ro":null,"na":3},{"m":"gemini-4-neon-xhigh","id":"rf_hackrf_marzipan_frontend","tr":"hard","d":"rf","v":"FAIL","dt":"2026-12-12","tu":75,"wm":42.42,"ui":492776,"cw":0,"cr":14699282,"ti":15192058,"ot":229266,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"rf_hackrf_pro_24ghz_lna_vswr","tr":"mid","d":"rf","v":"PASS","dt":"2026-12-09","tu":88,"wm":69.23,"ui":521012,"cw":0,"cr":20867012,"ti":21388024,"ot":290470,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"rf_iosdr_ad9361_mimo","tr":"mid","d":"rf","v":"PASS","dt":"2026-12-11","tu":84,"wm":36.83,"ui":413878,"cw":0,"cr":16235382,"ti":16649260,"ot":167045,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"rf_macbeth_timiq_2856ghz_iq","tr":"mid","d":"rf","v":"PASS","dt":"2026-12-10","tu":92,"wm":99.52,"ui":567257,"cw":0,"cr":27199037,"ti":27766294,"ot":220068,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"rf_tfgps01_gnss_lna_saw","tr":"mid","d":"rf","v":"PASS","dt":"2026-12-12","tu":61,"wm":27.02,"ui":455489,"cw":0,"cr":8310016,"ti":8765505,"ot":142780,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"rf_ubertooth_24ghz_transceiver","tr":"mid","d":"rf","v":"PASS","dt":"2026-12-12","tu":69,"wm":36.13,"ui":368388,"cw":0,"cr":12205454,"ti":12573842,"ot":188101,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"rf_vwssdr_tayloe_iq_lna","tr":"mid","d":"rf","v":"PASS","dt":"2026-12-11","tu":80,"wm":46.62,"ui":391465,"cw":0,"cr":14472812,"ti":14864277,"ot":190963,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"sheetmetal_5u_das_chassis","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-12","tu":53,"wm":34.17,"ui":275893,"cw":0,"cr":7544014,"ti":7819907,"ot":144312,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"sheetmetal_eez_modular_psu_chassis","tr":"easy","d":"cad","v":"PASS","dt":"2026-12-11","tu":44,"wm":22.62,"ui":245628,"cw":0,"cr":5411718,"ti":5657346,"ot":129483,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"sheetmetal_hevort_corexy_zframe","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-12","tu":55,"wm":37.42,"ui":324992,"cw":0,"cr":9158377,"ti":9483369,"ot":188883,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"sheetmetal_homelab_pdu_rack","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-12","tu":74,"wm":49.1,"ui":389338,"cw":0,"cr":15732990,"ti":16122328,"ot":215622,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"sheetmetal_jxy1_gantry_plates","tr":"hard","d":"cad","v":"FAIL","dt":"2026-12-12","tu":40,"wm":27.17,"ui":280920,"cw":0,"cr":4501890,"ti":4782810,"ot":130201,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"sheetmetal_minipc_folded_case","tr":"easy","d":"cad","v":"PASS","dt":"2026-12-13","tu":34,"wm":32.42,"ui":265154,"cw":0,"cr":4566341,"ti":4831495,"ot":157989,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"sheetmetal_nanoels_lathe_console","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-13","tu":64,"wm":60.37,"ui":346936,"cw":0,"cr":10639689,"ti":10986625,"ot":211413,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"sheetmetal_openamr_rover_chassis","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-13","tu":60,"wm":42.35,"ui":342587,"cw":0,"cr":10008698,"ti":10351285,"ot":177240,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"sheetmetal_openframe5f_cnc_airframe","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-12","tu":56,"wm":36.75,"ui":295216,"cw":0,"cr":8571988,"ti":8867204,"ot":166632,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"sheetmetal_openlpbf_rack_chamber","tr":"hard","d":"cad","v":"FAIL","dt":"2026-12-11","tu":70,"wm":49.1,"ui":392712,"cw":0,"cr":12436347,"ti":12829059,"ot":241908,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"sheetmetal_openslider_carriage_tray","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-12","tu":44,"wm":34.3,"ui":252082,"cw":0,"cr":5008606,"ti":5260688,"ot":156969,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"sheetmetal_prusa_chamber_enclosure","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-13","tu":40,"wm":38.7,"ui":286489,"cw":0,"cr":5250092,"ti":5536581,"ot":190063,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"sheetmetal_remix_mixer_chassis","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-13","tu":48,"wm":47.28,"ui":286050,"cw":0,"cr":6480853,"ti":6766903,"ot":165269,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"sheetmetal_rover_canopy_shell","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-14","tu":68,"wm":34.53,"ui":318331,"cw":0,"cr":10507459,"ti":10825790,"ot":170908,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"sheetmetal_syringe_pump_bend","tr":"hard","d":"cad","v":"FAIL","dt":"2026-12-12","tu":83,"wm":47.42,"ui":400966,"cw":0,"cr":14781481,"ti":15182447,"ot":220742,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"sheetmetal_wraith_pem_enclosure","tr":"mid","d":"cad","v":"PASS","dt":"2026-12-11","tu":57,"wm":62.5,"ui":330493,"cw":0,"cr":9195470,"ti":9525963,"ot":214533,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"spice_bitaxe_20a_syncbuck","tr":"mid","d":"spice","v":"PASS","dt":"2026-12-12","tu":81,"wm":35.77,"ui":484889,"cw":0,"cr":16918645,"ti":17403534,"ot":219209,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"spice_fugu2_mppt_4sw","tr":"hard","d":"spice","v":"FAIL","dt":"2026-12-09","tu":177,"wm":128.17,"ui":1040099,"cw":0,"cr":44021869,"ti":45061968,"ot":530893,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"spice_gamma_sipm_bias_4x","tr":"mid","d":"spice","v":"PASS","dt":"2026-12-09","tu":77,"wm":64.58,"ui":612105,"cw":0,"cr":15916608,"ti":16528713,"ot":223372,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"spice_nitride_nano_240w_gan","tr":"mid","d":"spice","v":"PASS","dt":"2026-12-12","tu":74,"wm":43.78,"ui":555600,"cw":0,"cr":15599520,"ti":16155120,"ot":189345,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"spice_openvvvf_3ph_inverter","tr":"easy","d":"spice","v":"PASS","dt":"2026-12-12","tu":62,"wm":26.33,"ui":375481,"cw":0,"cr":10384455,"ti":10759936,"ot":160803,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"spice_owntech_microinverter","tr":"mid","d":"spice","v":"PASS","dt":"2026-12-12","tu":105,"wm":81.65,"ui":565563,"cw":0,"cr":27425865,"ti":27991428,"ot":240441,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"spice_preferlinux_dmm_afe","tr":"mid","d":"spice","v":"PASS","dt":"2026-12-12","tu":90,"wm":41.55,"ui":453218,"cw":0,"cr":18072636,"ti":18525854,"ot":235948,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"spice_rootthecause_600v_llc","tr":"mid","d":"spice","v":"PASS","dt":"2026-12-11","tu":66,"wm":40.13,"ui":365678,"cw":0,"cr":12774409,"ti":13140087,"ot":138435,"ro":null,"na":2},{"m":"gemini-4-neon-xhigh","id":"spice_thunderscope_1ghz_afe","tr":"hard","d":"spice","v":"FAIL","dt":"2026-12-12","tu":47,"wm":30.18,"ui":376713,"cw":0,"cr":9698259,"ti":10074972,"ot":211807,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"spice_tpa3255_classd_pbtl","tr":"hard","d":"spice","v":"FAIL","dt":"2026-12-11","tu":89,"wm":46.85,"ui":433616,"cw":0,"cr":16036160,"ti":16469776,"ot":206023,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"spice_twisted_bldc_snubber","tr":"mid","d":"spice","v":"PASS","dt":"2026-12-10","tu":91,"wm":73.4,"ui":647788,"cw":0,"cr":24764057,"ti":25411845,"ot":303438,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"takto_pip_mt6701_encoder","tr":"easy","d":"joint","v":"PASS","dt":"2026-12-08","tu":75,"wm":40.13,"ui":386710,"cw":0,"cr":12875987,"ti":13262697,"ot":219894,"ro":null,"na":1},{"m":"gemini-4-neon-xhigh","id":"usbc_splitter_midmount","tr":"easy","d":"joint","v":"PASS","dt":"2026-12-08","tu":95,"wm":43.45,"ui":483108,"cw":0,"cr":21005650,"ti":21488758,"ot":219236,"ro":null,"na":1},{"m":"gpt-6.3-astra","id":"fw_logicanalyzer_rp2040_hardening","tr":"hard","d":"firmware","v":"FAIL","dt":"2026-12-12","tu":103,"wm":31.87,"ui":128467,"cw":0,"cr":9511680,"ti":9640147,"ot":64608,"ro":30689,"na":1},{"m":"gpt-6.3-astra","id":"natb_hx_glider_hdmirx","tr":"hard","d":"pcb","v":"PASS","dt":"2026-12-12","tu":185,"wm":34.68,"ui":190819,"cw":0,"cr":15225984,"ti":15416803,"ot":62590,"ro":33731,"na":1},{"m":"gpt-6.3-astra","id":"natb_pd240w_mcu","tr":"hard","d":"pcb","v":"PASS","dt":"2026-12-12","tu":123,"wm":30.69,"ui":193755,"cw":0,"cr":13470720,"ti":13664475,"ot":53037,"ro":25449,"na":1},{"m":"gpt-6.3-astra","id":"racer_tcs3472_optical_shroud","tr":"hard","d":"joint","v":"FAIL","dt":"2026-12-12","tu":104,"wm":24.64,"ui":135502,"cw":0,"cr":5464832,"ti":5600334,"ot":43442,"ro":18253,"na":1},{"m":"gpt-6.3-astra","id":"relay_hackberry_layer2b","tr":"hard","d":"cad","v":"FAIL","dt":"2026-12-12","tu":312,"wm":69.62,"ui":300851,"cw":0,"cr":41396992,"ti":41697843,"ot":81394,"ro":34271,"na":1},{"m":"claude-opus-5-5","id":"02a62b6d","tr":"mid","d":"cad","v":"PASS","dt":"2026-11-26","tu":34,"wm":22.37,"ui":70,"cw":155486,"cr":4131931,"ti":4287487,"ot":87935,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"2e5d5574","tr":"mid","d":"pcb","v":"UNGRADED","dt":"2026-12-05","tu":122,"wm":41.62,"ui":244,"cw":357289,"cr":26584596,"ti":26942129,"ot":184881,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"4892d559","tr":"mid","d":"pcb","v":"UNGRADED","dt":"2026-12-04","tu":49,"wm":63.27,"ui":98,"cw":970568,"cr":12053117,"ti":13023783,"ot":168041,"ro":null,"na":2},{"m":"claude-opus-5-5","id":"4a0f97f7","tr":"mid","d":"pcb","v":"PASS","dt":"2026-11-26","tu":230,"wm":125.65,"ui":464,"cw":1133440,"cr":93667853,"ti":94801757,"ot":408115,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"56d529b5","tr":"mid","d":"pcb","v":"UNGRADED","dt":"2026-12-04","tu":44,"wm":49.56,"ui":88,"cw":754556,"cr":7350717,"ti":8105361,"ot":129287,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"639ef570","tr":"mid","d":"pcb+cad","v":"PASS","dt":"2026-11-26","tu":46,"wm":33.14,"ui":94,"cw":242369,"cr":8201801,"ti":8444264,"ot":137429,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"678b8972","tr":"mid","d":"pcb","v":"PASS","dt":"2026-11-27","tu":144,"wm":97.08,"ui":328,"cw":841046,"cr":44478523,"ti":45319897,"ot":457804,"ro":null,"na":2},{"m":"claude-opus-5-5","id":"b336996d","tr":"mid","d":"pcb","v":"UNGRADED","dt":"2026-12-05","tu":32,"wm":38.59,"ui":66,"cw":371188,"cr":6511123,"ti":6882377,"ot":176232,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"c2f4959a","tr":"mid","d":"cad","v":"UNGRADED","dt":"2026-12-04","tu":19,"wm":16.09,"ui":38,"cw":160680,"cr":2034135,"ti":2194853,"ot":67721,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"ca263473","tr":"mid","d":"cad","v":"UNGRADED","dt":"2026-12-05","tu":84,"wm":35.32,"ui":168,"cw":251234,"cr":13789216,"ti":14040618,"ot":110797,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"cc3683f7","tr":"mid","d":"pcb","v":"UNGRADED","dt":"2026-12-04","tu":42,"wm":29.53,"ui":84,"cw":303052,"cr":7185618,"ti":7488754,"ot":135450,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"ch_ktac_center_frame","tr":"easy","d":"cad","v":"PASS","dt":"2026-12-07","tu":69,"wm":55.65,"ui":138,"cw":598348,"cr":9924719,"ti":10523205,"ot":166385,"ro":null,"na":2},{"m":"claude-opus-5-5","id":"ch_sesame_body_frame","tr":"easy","d":"cad","v":"PASS","dt":"2026-12-07","tu":70,"wm":42.47,"ui":140,"cw":422170,"cr":8167649,"ti":8589959,"ot":138756,"ro":null,"na":2},{"m":"claude-opus-5-5","id":"corne_trs","tr":"hard","d":"pcb+enclosure","v":"FAIL","dt":"2026-11-30","tu":133,"wm":56.48,"ui":266,"cw":739432,"cr":30741007,"ti":31480705,"ot":197445,"ro":null,"na":2},{"m":"claude-opus-5-5","id":"cp_alkaid_ra_gearbox_mount","tr":"mid","d":"cad","v":"PASS","dt":"2026-11-27","tu":44,"wm":22.08,"ui":88,"cw":138749,"cr":3566216,"ti":3705053,"ot":68566,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"d1249e67","tr":"mid","d":"pcb","v":"UNGRADED","dt":"2026-12-05","tu":35,"wm":34.49,"ui":72,"cw":314146,"cr":6657881,"ti":6972099,"ot":125133,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"f85aa8d6","tr":"hard","d":"pcb","v":"PASS","dt":"2026-11-26","tu":133,"wm":47.7,"ui":266,"cw":395404,"cr":34595823,"ti":34991493,"ot":242447,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"f85aa8d6_ddr_closure","tr":"easy","d":"pcb","v":"PASS","dt":"2026-11-28","tu":145,"wm":76.6,"ui":290,"cw":434795,"cr":34211005,"ti":34646090,"ot":258649,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"fw_pwrman_card_bringup2","tr":"hard","d":"firmware","v":"UNGRADED","dt":"2026-12-04","tu":30,"wm":35.34,"ui":60,"cw":484301,"cr":9752140,"ti":10236501,"ot":157961,"ro":null,"na":2},{"m":"claude-opus-5-5","id":"hp_amazinghand_servo_swap","tr":"mid","d":"cad","v":"UNKNOWN","dt":"2026-12-03","tu":45,"wm":65.87,"ui":90,"cw":834460,"cr":6273235,"ti":7107785,"ot":119048,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"hp_heatermeter_jack_swap","tr":"mid","d":"pcb+enclosure","v":"PASS","dt":"2026-11-27","tu":91,"wm":42.27,"ui":182,"cw":425822,"cr":17622969,"ti":18048973,"ot":228818,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"hp_homething_led_gate","tr":"mid","d":"pcb+firmware","v":"PASS","dt":"2026-11-28","tu":110,"wm":42.89,"ui":220,"cw":661658,"cr":23912826,"ti":24574704,"ot":235223,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"hp_homething_mic_i2s","tr":"easy","d":"pcb+firmware","v":"PASS","dt":"2026-11-28","tu":75,"wm":23.21,"ui":150,"cw":247187,"cr":11514348,"ti":11761685,"ot":115861,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"hp_inj_alohamini_rail_web","tr":"mid","d":"cad","v":"UNGRADED","dt":"2026-11-28","tu":58,"wm":43.93,"ui":116,"cw":226869,"cr":4838010,"ti":5064995,"ot":91464,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"hp_librebms_pwr_leak","tr":"mid","d":"pcb","v":"PASS","dt":"2026-11-27","tu":77,"wm":25.52,"ui":154,"cw":268616,"cr":11235635,"ti":11504405,"ot":140709,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"hp_matrixclock_dead_branch","tr":"mid","d":"firmware","v":"PASS","dt":"2026-11-28","tu":29,"wm":12.09,"ui":58,"cw":121836,"cr":2057992,"ti":2179886,"ot":65398,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"hp_micromanip_v4_kinematics","tr":"mid","d":"mechanism+firmware","v":"PASS","dt":"2026-11-28","tu":75,"wm":33.32,"ui":150,"cw":294020,"cr":13683905,"ti":13978075,"ot":121335,"ro":null,"na":2},{"m":"claude-opus-5-5","id":"hp_mmm_driver_review","tr":"mid","d":"pcb","v":"PASS","dt":"2026-11-28","tu":112,"wm":31.62,"ui":224,"cw":330827,"cr":19714564,"ti":20045615,"ot":162278,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"hp_oas_board_review","tr":"mid","d":"pcb+firmware","v":"PASS","dt":"2026-11-28","tu":92,"wm":33.57,"ui":184,"cw":344763,"cr":17271540,"ti":17616487,"ot":168686,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"hp_oas_devkit_fit","tr":"easy","d":"pcb+mechanical","v":"PASS","dt":"2026-11-28","tu":94,"wm":36.21,"ui":188,"cw":318355,"cr":16276473,"ti":16595016,"ot":164614,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"hp_oddball_dual_sensor","tr":"mid","d":"cad","v":"FAIL","dt":"2026-11-26","tu":48,"wm":77.46,"ui":98,"cw":487103,"cr":11272839,"ti":11760040,"ot":333305,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"hp_pwrman_bus_sag","tr":"hard","d":"firmware","v":"FAIL","dt":"2026-11-28","tu":50,"wm":19.9,"ui":98,"cw":282398,"cr":6622911,"ti":6905407,"ot":107098,"ro":null,"na":2},{"m":"claude-opus-5-5","id":"hp_pwrman_charger_vbus_seq","tr":"mid","d":"firmware","v":"FAIL","dt":"2026-11-28","tu":52,"wm":27.59,"ui":104,"cw":417702,"cr":9222447,"ti":9640253,"ot":171014,"ro":null,"na":3},{"m":"claude-opus-5-5","id":"hp_stackchan_servo_connector","tr":"mid","d":"pcb+enclosure","v":"PASS","dt":"2026-11-27","tu":104,"wm":51.08,"ui":208,"cw":420980,"cr":27528972,"ti":27950160,"ot":245832,"ro":null,"na":2},{"m":"claude-opus-5-5","id":"nat_bms5s_mcu","tr":"mid","d":"pcb","v":"PASS","dt":"2026-11-29","tu":93,"wm":60.63,"ui":186,"cw":545699,"cr":16202845,"ti":16748730,"ot":175099,"ro":null,"na":2},{"m":"claude-opus-5-5","id":"nat_picolink_mcu","tr":"hard","d":"pcb","v":"FAIL","dt":"2026-11-29","tu":101,"wm":158.85,"ui":202,"cw":4258389,"cr":20612617,"ti":24871208,"ot":243135,"ro":null,"na":2},{"m":"claude-opus-5-5","id":"nat_vesc49_mcu","tr":"hard","d":"pcb","v":"FAIL","dt":"2026-11-29","tu":85,"wm":94.27,"ui":170,"cw":1400983,"cr":15452045,"ti":16853198,"ot":207054,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"natb_buspirate6_mcu","tr":"mid","d":"pcb","v":"UNGRADED","dt":"2026-11-29","tu":112,"wm":86.14,"ui":224,"cw":952237,"cr":22937133,"ti":23889594,"ot":225392,"ro":null,"na":2},{"m":"claude-opus-5-5","id":"natb_dm50_mcu","tr":"hard","d":"pcb","v":"UNGRADED","dt":"2026-11-30","tu":99,"wm":84.46,"ui":198,"cw":1312807,"cr":22990243,"ti":24303248,"ot":251508,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"natb_duet2maestro_mcu","tr":"hard","d":"pcb","v":"UNGRADED","dt":"2026-12-05","tu":102,"wm":187.44,"ui":204,"cw":3239533,"cr":17808351,"ti":21048088,"ot":224469,"ro":null,"na":2},{"m":"claude-opus-5-5","id":"natb_ethersweep405_mcu","tr":"hard","d":"pcb","v":"UNGRADED","dt":"2026-12-07","tu":101,"wm":121.44,"ui":202,"cw":1801712,"cr":28470655,"ti":30272569,"ot":373853,"ro":null,"na":3},{"m":"claude-opus-5-5","id":"natb_gemsolder_mcu","tr":"mid","d":"pcb","v":"UNGRADED","dt":"2026-11-30","tu":72,"wm":73.64,"ui":144,"cw":1482241,"cr":18416378,"ti":19898763,"ot":406782,"ro":null,"na":3},{"m":"claude-opus-5-5","id":"natb_hx3d_epaper_usbc","tr":"mid","d":"pcb+enclosure","v":"UNGRADED","dt":"2026-12-07","tu":105,"wm":65.71,"ui":210,"cw":420769,"cr":23802095,"ti":24223074,"ot":282990,"ro":null,"na":4},{"m":"claude-opus-5-5","id":"natb_hx_cellkeeper_rp2354","tr":"hard","d":"pcb","v":"UNGRADED","dt":"2026-12-07","tu":97,"wm":132.66,"ui":194,"cw":2474190,"cr":14531536,"ti":17005920,"ot":212312,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"natb_hx_duet2_sam4e","tr":"hard","d":"pcb","v":"UNGRADED","dt":"2026-12-05","tu":93,"wm":106.02,"ui":186,"cw":1917552,"cr":14235486,"ti":16153224,"ot":137106,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"natb_hx_glasgow_ecp5","tr":"hard","d":"pcb","v":"UNGRADED","dt":"2026-12-05","tu":109,"wm":211.5,"ui":218,"cw":3850268,"cr":21923123,"ti":25773609,"ot":220291,"ro":null,"na":2},{"m":"claude-opus-5-5","id":"natb_hx_glasgow_fx2","tr":"hard","d":"pcb","v":"UNGRADED","dt":"2026-12-05","tu":100,"wm":162.8,"ui":200,"cw":1559357,"cr":16568942,"ti":18128499,"ot":193026,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"natb_hx_glider_hdmirx","tr":"hard","d":"pcb","v":"UNGRADED","dt":"2026-12-05","tu":92,"wm":99.65,"ui":184,"cw":1552345,"cr":18483817,"ti":20036346,"ot":254974,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"natb_hx_hackrf_lpc4320","tr":"hard","d":"pcb","v":"UNGRADED","dt":"2026-12-05","tu":99,"wm":125.19,"ui":198,"cw":2082881,"cr":12031424,"ti":14114503,"ot":120004,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"natb_lumenpnp_mcu","tr":"mid","d":"pcb","v":"UNGRADED","dt":"2026-11-30","tu":98,"wm":283.8,"ui":196,"cw":6924747,"cr":17507889,"ti":24432832,"ot":252956,"ro":null,"na":2},{"m":"claude-opus-5-5","id":"natb_multimeter_mcu","tr":"hard","d":"pcb","v":"UNGRADED","dt":"2026-12-05","tu":80,"wm":89.69,"ui":160,"cw":1421437,"cr":13222181,"ti":14643778,"ot":203034,"ro":null,"na":2},{"m":"claude-opus-5-5","id":"natb_nandprog_mcu","tr":"easy","d":"pcb","v":"UNGRADED","dt":"2026-11-29","tu":89,"wm":61.07,"ui":178,"cw":417614,"cr":17959764,"ti":18377556,"ot":234109,"ro":null,"na":2},{"m":"claude-opus-5-5","id":"natb_pd240w_mcu","tr":"hard","d":"pcb","v":"UNGRADED","dt":"2026-11-30","tu":87,"wm":157.96,"ui":174,"cw":3625050,"cr":12942011,"ti":16567235,"ot":213749,"ro":null,"na":2},{"m":"claude-opus-5-5","id":"natb_xesc2_mcu","tr":"mid","d":"pcb","v":"UNGRADED","dt":"2026-11-29","tu":77,"wm":81.31,"ui":154,"cw":1628556,"cr":16895350,"ti":18524060,"ot":295270,"ro":null,"na":2},{"m":"claude-opus-5-5","id":"pcb_librevna_fpga_dense","tr":"mid","d":"pcb","v":"UNKNOWN","dt":"2026-12-07","tu":62,"wm":33.52,"ui":124,"cw":459948,"cr":7412406,"ti":7872478,"ot":129963,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"pcb_logicboole16_fpga_dense","tr":"mid","d":"pcb","v":"UNKNOWN","dt":"2026-12-07","tu":60,"wm":34.62,"ui":120,"cw":406277,"cr":9479815,"ti":9886212,"ot":184426,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"pcb_usbcpsu_bq25758_power","tr":"mid","d":"pcb","v":"UNKNOWN","dt":"2026-12-07","tu":43,"wm":32.9,"ui":86,"cw":204526,"cr":4027243,"ti":4231855,"ot":127156,"ro":null,"na":1},{"m":"claude-opus-5-5","id":"relay_hackberry_layer2b","tr":"hard","d":"cad","v":"FAIL","dt":"2026-12-06","tu":118,"wm":140.21,"ui":236,"cw":2168645,"cr":28898057,"ti":31066938,"ot":358055,"ro":null,"na":2},{"m":"claude-opus-5","id":"epaper_logger_213_18650","tr":"mid","d":"joint","v":"UNKNOWN","dt":"2026-12-07","tu":123,"wm":74.92,"ui":246,"cw":710507,"cr":26521247,"ti":27232000,"ot":246503,"ro":null,"na":1},{"m":"claude-opus-5","id":"fw_rp2040_dsp_hardening","tr":"mid","d":"firmware","v":"UNKNOWN","dt":"2026-12-07","tu":19,"wm":5.23,"ui":38,"cw":113315,"cr":1321555,"ti":1434908,"ot":18216,"ro":null,"na":1},{"m":"claude-opus-5","id":"fw_stm32f7_tvc_hardening","tr":"mid","d":"firmware","v":"UNKNOWN","dt":"2026-12-07","tu":29,"wm":6.51,"ui":58,"cw":170461,"cr":2919637,"ti":3090156,"ot":13463,"ro":null,"na":1},{"m":"claude-opus-5","id":"openvalve_endstop_microswitch","tr":"mid","d":"joint","v":"UNKNOWN","dt":"2026-12-07","tu":306,"wm":229.12,"ui":610,"cw":1165117,"cr":91434939,"ti":92600666,"ot":249659,"ro":null,"na":1},{"m":"claude-opus-5","id":"pcb_librevna_fpga_dense","tr":"mid","d":"pcb","v":"UNKNOWN","dt":"2026-12-07","tu":298,"wm":193.84,"ui":596,"cw":516354,"cr":89173612,"ti":89690562,"ot":244494,"ro":null,"na":1},{"m":"claude-opus-5","id":"pcb_logicboole16_fpga_dense","tr":"mid","d":"pcb","v":"UNKNOWN","dt":"2026-12-07","tu":292,"wm":189.15,"ui":584,"cw":919142,"cr":83060140,"ti":83979866,"ot":251306,"ro":null,"na":1},{"m":"claude-opus-5","id":"pcb_usbcpsu_bq25758_power","tr":"mid","d":"pcb","v":"UNKNOWN","dt":"2026-12-07","tu":361,"wm":258.6,"ui":722,"cw":538987,"cr":126912021,"ti":127451730,"ot":281378,"ro":null,"na":1},{"m":"claude-opus-5","id":"recamera_usbc_vertical","tr":"easy","d":"joint","v":"UNKNOWN","dt":"2026-12-07","tu":58,"wm":51.41,"ui":114,"cw":459110,"cr":6492649,"ti":6951873,"ot":213395,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"2e5d5574","tr":"mid","d":"pcb","v":"UNGRADED","dt":"2026-12-05","tu":51,"wm":18.71,"ui":104,"cw":149472,"cr":4706642,"ti":4856218,"ot":77542,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"39bc7ca","tr":"easy","d":"pcb","v":"PASS","dt":"2026-11-27","tu":76,"wm":53.58,"ui":152,"cw":472845,"cr":9439846,"ti":9912843,"ot":135429,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"4892d559","tr":"mid","d":"pcb","v":"UNGRADED","dt":"2026-12-04","tu":115,"wm":69.85,"ui":230,"cw":876913,"cr":22044519,"ti":22921662,"ot":220031,"ro":null,"na":2},{"m":"claude-sonnet-5-5","id":"56d529b5","tr":"mid","d":"pcb","v":"UNGRADED","dt":"2026-12-04","tu":28,"wm":10.03,"ui":56,"cw":80232,"cr":1515220,"ti":1595508,"ot":41577,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"8e3fd8e7","tr":"easy","d":"cad","v":"PASS","dt":"2026-11-26","tu":5,"wm":0.97,"ui":10,"cw":41505,"cr":256446,"ti":297961,"ot":2069,"ro":null,"na":2},{"m":"claude-sonnet-5-5","id":"ardor_midi_din_panel","tr":"easy","d":"joint","v":"PASS","dt":"2026-12-10","tu":37,"wm":7.99,"ui":74,"cw":119158,"cr":3216903,"ti":3336135,"ot":53848,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"b336996d","tr":"mid","d":"pcb","v":"UNGRADED","dt":"2026-12-04","tu":127,"wm":173.0,"ui":254,"cw":3266195,"cr":29999172,"ti":33265621,"ot":299391,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"c2f4959a","tr":"mid","d":"cad","v":"UNGRADED","dt":"2026-12-04","tu":15,"wm":12.45,"ui":30,"cw":59319,"cr":716285,"ti":775634,"ot":31262,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"ca263473","tr":"mid","d":"cad","v":"UNGRADED","dt":"2026-12-05","tu":21,"wm":3.51,"ui":42,"cw":66788,"cr":1163418,"ti":1230248,"ot":22807,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"cbfe73f3","tr":"easy","d":"cad","v":"PASS","dt":"2026-11-27","tu":7,"wm":1.67,"ui":14,"cw":13789,"cr":56235,"ti":70038,"ot":4195,"ro":null,"na":3},{"m":"claude-sonnet-5-5","id":"cc3683f7","tr":"mid","d":"pcb","v":"UNGRADED","dt":"2026-12-04","tu":149,"wm":103.86,"ui":298,"cw":1638780,"cr":32191594,"ti":33830672,"ot":260506,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"ch_ktac_center_frame","tr":"easy","d":"cad","v":"PASS","dt":"2026-12-07","tu":38,"wm":18.11,"ui":76,"cw":147233,"cr":3042791,"ti":3190100,"ot":102391,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"ch_sesame_body_frame","tr":"easy","d":"cad","v":"PASS","dt":"2026-12-07","tu":36,"wm":13.32,"ui":72,"cw":106767,"cr":1972242,"ti":2079081,"ot":65298,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"cp_alkaid_ra_gearbox_mount","tr":"mid","d":"cad","v":"FAIL","dt":"2026-11-29","tu":20,"wm":8.02,"ui":40,"cw":63508,"cr":814461,"ti":878009,"ot":26871,"ro":null,"na":2},{"m":"claude-sonnet-5-5","id":"cp_sra_axis2_bearing_holder","tr":"easy","d":"cad","v":"PASS","dt":"2026-11-28","tu":25,"wm":7.63,"ui":50,"cw":63218,"cr":884667,"ti":947935,"ot":34285,"ro":null,"na":2},{"m":"claude-sonnet-5-5","id":"d1249e67","tr":"mid","d":"pcb","v":"UNGRADED","dt":"2026-12-05","tu":140,"wm":113.38,"ui":282,"cw":1763235,"cr":24381596,"ti":26145113,"ot":193100,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"epaper_logger_213_18650","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-10","tu":78,"wm":31.11,"ui":156,"cw":269228,"cr":12353260,"ti":12622644,"ot":152965,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"f85aa8d6_ddr_closure","tr":"easy","d":"pcb","v":"PASS","dt":"2026-11-28","tu":62,"wm":37.91,"ui":124,"cw":513147,"cr":9608268,"ti":10121539,"ot":131117,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fem_asimov1_joint_bracket","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-10","tu":10,"wm":2.13,"ui":20,"cw":31269,"cr":274573,"ti":305862,"ot":10484,"ro":null,"na":2},{"m":"claude-sonnet-5-5","id":"fem_indx_kinematic_dock","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-10","tu":16,"wm":4.77,"ui":32,"cw":38869,"cr":553345,"ti":592246,"ot":22848,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fem_lambda_gantry_upright","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-10","tu":7,"wm":2.14,"ui":14,"cw":28357,"cr":167519,"ti":195890,"ot":9660,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fem_pincopen_distal_finger","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-10","tu":10,"wm":3.88,"ui":20,"cw":40970,"cr":294515,"ti":335505,"ot":23210,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fem_quiver_lower_chassis","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-10","tu":14,"wm":4.35,"ui":28,"cw":35425,"cr":449120,"ti":484573,"ot":12765,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fem_refibot_top_plate_cnc","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-10","tu":22,"wm":7.12,"ui":46,"cw":50662,"cr":822274,"ti":872982,"ot":19646,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fem_sidloc_thermal_knife_bracket","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-10","tu":17,"wm":3.89,"ui":34,"cw":41000,"cr":652313,"ti":693347,"ot":21109,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fem_ssg48_adaptive_gripper","tr":"mid","d":"cad","v":"UNGRADED","dt":"2026-12-14","tu":41,"wm":29.2,"ui":82,"cw":85408,"cr":2552696,"ti":2638186,"ot":48055,"ro":null,"na":2},{"m":"claude-sonnet-5-5","id":"flexgrid_matrix_afe_power","tr":"mid","d":"spice","v":"FAIL","dt":"2026-12-10","tu":99,"wm":31.23,"ui":198,"cw":227595,"cr":14496310,"ti":14724103,"ot":135592,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_dmxsun_rp2040_iso485","tr":"mid","d":"firmware","v":"FAIL","dt":"2026-12-10","tu":14,"wm":9.22,"ui":28,"cw":171672,"cr":846219,"ti":1017919,"ot":72121,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_drpd_rp2354_epr_bmc","tr":"mid","d":"firmware","v":"FAIL","dt":"2026-12-13","tu":26,"wm":10.18,"ui":52,"cw":122220,"cr":2151888,"ti":2274160,"ot":86389,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_efsadpt_stm32f0_lensbus","tr":"easy","d":"firmware","v":"PASS","dt":"2026-12-10","tu":25,"wm":6.79,"ui":50,"cw":93194,"cr":1574458,"ti":1667702,"ot":51202,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_guitarpedal_stm32h7_sai_dsp","tr":"mid","d":"firmware","v":"FAIL","dt":"2026-12-13","tu":23,"wm":5.61,"ui":46,"cw":106640,"cr":1588189,"ti":1694875,"ot":47534,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_i3cblaster_rp2040_pio","tr":"mid","d":"firmware","v":"FAIL","dt":"2026-12-10","tu":22,"wm":11.76,"ui":44,"cw":155381,"cr":1895085,"ti":2050510,"ot":91977,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_koppar_rp2040_lte_modem","tr":"easy","d":"firmware","v":"PASS","dt":"2026-12-13","tu":6,"wm":3.03,"ui":12,"cw":47336,"cr":150637,"ti":197985,"ot":26413,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_libresolar_bms_zephyr_fsm","tr":"mid","d":"firmware","v":"FAIL","dt":"2026-12-13","tu":6,"wm":2.07,"ui":12,"cw":57581,"cr":157718,"ti":215311,"ot":18887,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_libresolar_mppt_control_loop","tr":"mid","d":"firmware","v":"FAIL","dt":"2026-12-13","tu":8,"wm":2.85,"ui":16,"cw":51624,"cr":269349,"ti":320989,"ot":24292,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_moco_stm32g4_foc_safety","tr":"mid","d":"firmware","v":"FAIL","dt":"2026-12-13","tu":23,"wm":8.66,"ui":46,"cw":146397,"cr":2291154,"ti":2437597,"ot":74456,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_moonlyte_pio_step_hall","tr":"mid","d":"firmware","v":"FAIL","dt":"2026-12-13","tu":8,"wm":3.13,"ui":16,"cw":54630,"cr":242407,"ti":297053,"ot":26222,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_moteus_stm32g4_foc_safety","tr":"easy","d":"firmware","v":"PASS","dt":"2026-12-13","tu":8,"wm":3.16,"ui":16,"cw":64491,"cr":316582,"ti":381089,"ot":27098,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_openemg_stm32l4_ads1298","tr":"mid","d":"firmware","v":"FAIL","dt":"2026-12-13","tu":17,"wm":6.32,"ui":34,"cw":122359,"cr":1304922,"ti":1427315,"ot":55745,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_openlinear_stm32l4_encoder","tr":"mid","d":"firmware","v":"FAIL","dt":"2026-12-13","tu":10,"wm":4.85,"ui":20,"cw":80153,"cr":437643,"ti":517816,"ot":47825,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_pdnode600_rp2350_powerseq","tr":"mid","d":"firmware","v":"FAIL","dt":"2026-12-10","tu":70,"wm":20.2,"ui":140,"cw":373903,"cr":15814028,"ti":16188071,"ot":151596,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_rp2040_dsp_hardening","tr":"mid","d":"firmware","v":"FAIL","dt":"2026-12-10","tu":26,"wm":7.9,"ui":52,"cw":146083,"cr":2584641,"ti":2730776,"ot":57940,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_sfmotion_stm32f4_stepdir","tr":"mid","d":"firmware","v":"FAIL","dt":"2026-12-13","tu":13,"wm":6.28,"ui":26,"cw":97775,"cr":809078,"ti":906879,"ot":55423,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_shibaki_rp2040_sfp_8b10b","tr":"mid","d":"firmware","v":"FAIL","dt":"2026-12-13","tu":14,"wm":12.04,"ui":28,"cw":167986,"cr":1066692,"ti":1234706,"ot":102644,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_stm32f7_tvc_hardening","tr":"mid","d":"firmware","v":"FAIL","dt":"2026-12-10","tu":67,"wm":13.58,"ui":134,"cw":258703,"cr":11194810,"ti":11453647,"ot":100634,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_stmbl_foc_safety_hardening","tr":"mid","d":"firmware","v":"FAIL","dt":"2026-12-13","tu":14,"wm":3.71,"ui":28,"cw":63680,"cr":701936,"ti":765644,"ot":30213,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_twonkie_stm32f0_usbpd","tr":"mid","d":"firmware","v":"FAIL","dt":"2026-12-13","tu":21,"wm":5.05,"ui":42,"cw":75361,"cr":1125024,"ti":1200427,"ot":44087,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_usbsid_rp2350_buscycle","tr":"easy","d":"firmware","v":"PASS","dt":"2026-12-10","tu":19,"wm":7.86,"ui":38,"cw":102998,"cr":1061555,"ti":1164591,"ot":59759,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_vapor_ecu_stm32f4_can","tr":"mid","d":"firmware","v":"FAIL","dt":"2026-12-13","tu":10,"wm":3.35,"ui":20,"cw":67151,"cr":444092,"ti":511263,"ot":28827,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"fw_vcu_stm32_hvinterlock","tr":"mid","d":"firmware","v":"NEEDS_REVIEW","dt":"2026-12-10","tu":null,"wm":null,"ui":212,"cw":1020976,"cr":33308756,"ti":34329944,"ot":568264,"ro":null,"na":2},{"m":"claude-sonnet-5-5","id":"hp_alohamini2_endstop","tr":"easy","d":"cad","v":"PASS","dt":"2026-11-27","tu":21,"wm":7.39,"ui":42,"cw":40718,"cr":621520,"ti":662280,"ot":18702,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"hp_amazinghand_servo_swap","tr":"mid","d":"cad","v":"UNKNOWN","dt":"2026-12-04","tu":27,"wm":32.86,"ui":54,"cw":176195,"cr":1465750,"ti":1641999,"ot":46896,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"hp_byrantech_ec_charge","tr":"easy","d":"firmware+pcb","v":"PASS","dt":"2026-11-26","tu":20,"wm":3.73,"ui":40,"cw":115210,"cr":1924146,"ti":2039396,"ot":22737,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"hp_haxophone_j3_clearance","tr":"easy","d":"pcb","v":"PASS","dt":"2026-11-26","tu":41,"wm":11.45,"ui":82,"cw":149477,"cr":4570220,"ti":4719779,"ot":45285,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"hp_heatermeter_jack_swap","tr":"mid","d":"pcb+enclosure","v":"FAIL","dt":"2026-11-27","tu":59,"wm":17.61,"ui":118,"cw":139001,"cr":5556840,"ti":5695959,"ot":70845,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"hp_homething_led_gate","tr":"mid","d":"pcb+firmware","v":"FAIL","dt":"2026-11-28","tu":71,"wm":40.07,"ui":142,"cw":339070,"cr":6502732,"ti":6841944,"ot":82266,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"hp_homething_mic_i2s","tr":"easy","d":"pcb+firmware","v":"FAIL","dt":"2026-11-28","tu":54,"wm":26.22,"ui":108,"cw":319478,"cr":4315653,"ti":4635239,"ot":57508,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"hp_inj_alohamini_rail_web","tr":"mid","d":"cad","v":"UNGRADED","dt":"2026-11-28","tu":26,"wm":32.62,"ui":52,"cw":134296,"cr":943540,"ti":1077888,"ot":30060,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"hp_librebms_pwr_leak","tr":"mid","d":"pcb","v":"FAIL","dt":"2026-11-29","tu":41,"wm":12.38,"ui":82,"cw":125872,"cr":2573549,"ti":2699503,"ot":64907,"ro":null,"na":2},{"m":"claude-sonnet-5-5","id":"hp_matrixclock_dead_branch","tr":"mid","d":"firmware","v":"FAIL","dt":"2026-11-28","tu":9,"wm":1.5,"ui":18,"cw":29243,"cr":172831,"ti":202092,"ot":5174,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"hp_micromanip_v4_kinematics","tr":"mid","d":"mechanism+firmware","v":"FAIL","dt":"2026-11-28","tu":32,"wm":8.57,"ui":64,"cw":92831,"cr":1756543,"ti":1849438,"ot":32615,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"hp_mmm_driver_review","tr":"mid","d":"pcb","v":"FAIL","dt":"2026-11-28","tu":55,"wm":9.53,"ui":110,"cw":135010,"cr":4178329,"ti":4313449,"ot":51810,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"hp_oas_board_review","tr":"mid","d":"pcb+firmware","v":"FAIL","dt":"2026-11-28","tu":69,"wm":16.24,"ui":138,"cw":186440,"cr":7547659,"ti":7734237,"ot":83076,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"hp_oas_devkit_fit","tr":"easy","d":"pcb+mechanical","v":"PASS","dt":"2026-11-28","tu":51,"wm":17.13,"ui":102,"cw":156096,"cr":4496829,"ti":4653027,"ot":72158,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"hp_oddball_dual_sensor","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-10","tu":37,"wm":13.24,"ui":74,"cw":140505,"cr":3184880,"ti":3325459,"ot":84765,"ro":null,"na":2},{"m":"claude-sonnet-5-5","id":"hp_pwrman_charger_vbus_seq","tr":"mid","d":"firmware","v":"FAIL","dt":"2026-11-28","tu":10,"wm":1.98,"ui":20,"cw":55777,"cr":363978,"ti":419775,"ot":12267,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"hp_smartknob_view_layout","tr":"easy","d":"pcb","v":"PASS","dt":"2026-11-26","tu":16,"wm":3.68,"ui":32,"cw":81819,"cr":1326415,"ti":1408266,"ot":20694,"ro":null,"na":2},{"m":"claude-sonnet-5-5","id":"hp_stackchan_servo_connector","tr":"mid","d":"pcb+enclosure","v":"FAIL","dt":"2026-11-26","tu":57,"wm":15.61,"ui":114,"cw":179479,"cr":7754123,"ti":7933716,"ot":87322,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"hp_thor_elbow_reach","tr":"easy","d":"cad","v":"PASS","dt":"2026-11-28","tu":76,"wm":28.88,"ui":152,"cw":265078,"cr":7258772,"ti":7524002,"ot":68900,"ro":null,"na":2},{"m":"claude-sonnet-5-5","id":"hp_vesc410_hw_nss","tr":"easy","d":"pcb+firmware","v":"PASS","dt":"2026-11-28","tu":69,"wm":31.86,"ui":138,"cw":199569,"cr":6937145,"ti":7136852,"ot":91913,"ro":null,"na":2},{"m":"claude-sonnet-5-5","id":"hp_xlerobot_rgbd_gimbal","tr":"easy","d":"cad","v":"PASS","dt":"2026-11-27","tu":15,"wm":6.32,"ui":30,"cw":110553,"cr":1159670,"ti":1270253,"ot":35985,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"hp_zswatch_rev3_flash_dt","tr":"easy","d":"firmware+pcb","v":"PASS","dt":"2026-11-26","tu":18,"wm":2.73,"ui":36,"cw":86489,"cr":1525578,"ti":1612103,"ot":16510,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"joint_anthracite_shielded_pedal","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-13","tu":30,"wm":8.01,"ui":60,"cw":104043,"cr":1759457,"ti":1863560,"ot":55521,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"joint_beepy_handheld_thermal","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-14","tu":35,"wm":5.94,"ui":70,"cw":98976,"cr":2123264,"ti":2222310,"ot":34585,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"joint_bekantx_curved_enclosure","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-13","tu":13,"wm":2.11,"ui":26,"cw":32049,"cr":348236,"ti":380311,"ot":12898,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"joint_buspirate5_shielded_case","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-14","tu":49,"wm":49.87,"ui":100,"cw":336893,"cr":2940208,"ti":3277201,"ot":49262,"ro":null,"na":2},{"m":"claude-sonnet-5-5","id":"joint_emon32_aluminum_energymon","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-14","tu":70,"wm":31.46,"ui":140,"cw":244939,"cr":7648208,"ti":7893287,"ot":101200,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"joint_faraday_hv_bms_enclosure","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-13","tu":21,"wm":5.34,"ui":42,"cw":63672,"cr":877187,"ti":940901,"ot":36039,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"joint_firefish_waterproof_2in","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-13","tu":55,"wm":13.62,"ui":110,"cw":151950,"cr":5036407,"ti":5188467,"ot":74965,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"joint_laserproj_optomech_endstop","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-10","tu":58,"wm":14.99,"ui":116,"cw":177117,"cr":6347154,"ti":6524387,"ot":91035,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"joint_leafnode_ip67_field_sensor","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-14","tu":40,"wm":8.96,"ui":80,"cw":125844,"cr":3142713,"ti":3268637,"ot":54708,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"joint_librevna_cnc_rf_shield","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-13","tu":45,"wm":9.84,"ui":90,"cw":131932,"cr":3748017,"ti":3880039,"ot":66517,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"joint_minipic_vacuum_station","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-14","tu":67,"wm":12.24,"ui":134,"cw":177929,"cr":7172594,"ti":7350657,"ot":88855,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"joint_mrf2_tof_rangefinder","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-13","tu":75,"wm":23.96,"ui":150,"cw":222648,"cr":8477634,"ti":8700432,"ot":138377,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"joint_mynd_acoustic_heatsink","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-10","tu":71,"wm":28.05,"ui":142,"cw":297456,"cr":5179348,"ti":5476946,"ot":83363,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"joint_nucleotnc_rf_extrusion","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-14","tu":30,"wm":5.11,"ui":60,"cw":67864,"cr":1372732,"ti":1440656,"ot":33736,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"joint_opengammakit_sipm_optothermal","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-10","tu":38,"wm":10.0,"ui":76,"cw":98312,"cr":2407449,"ti":2505837,"ot":57634,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"joint_openseasame_curved_acoustic","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-14","tu":151,"wm":54.63,"ui":302,"cw":363764,"cr":30497067,"ti":30861133,"ot":235056,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"joint_oresat_cfc_swir_optics","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-13","tu":15,"wm":3.66,"ui":30,"cw":59583,"cr":600246,"ti":659859,"ot":21414,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"joint_os1_microfluidics_optics","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-14","tu":88,"wm":23.29,"ui":176,"cw":218490,"cr":11828354,"ti":12047020,"ot":126074,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"joint_tinta_epaper_enclosure","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-14","tu":29,"wm":5.55,"ui":60,"cw":91515,"cr":1774192,"ti":1865767,"ot":33957,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"joint_tympan_mems_acoustic","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-10","tu":40,"wm":8.99,"ui":80,"cw":123485,"cr":3378996,"ti":3502561,"ot":56621,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"joint_welld_ip67_pressure_node","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-13","tu":32,"wm":6.3,"ui":64,"cw":96819,"cr":1868445,"ti":1965328,"ot":43601,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"mech_ac_rotary_trunnion_table","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-14","tu":12,"wm":3.25,"ui":24,"cw":38120,"cr":360186,"ti":398330,"ot":20397,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"mech_cycloidal_dualstage_drive","tr":"easy","d":"cad","v":"PASS","dt":"2026-12-13","tu":13,"wm":2.6,"ui":26,"cw":28671,"cr":365050,"ti":393747,"ot":11987,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"mech_dexhand_tendon_finger","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-14","tu":53,"wm":38.0,"ui":106,"cw":268918,"cr":6871907,"ti":7140931,"ot":153530,"ro":null,"na":2},{"m":"claude-sonnet-5-5","id":"mech_e3d_kinematic_toolchanger","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-14","tu":13,"wm":3.11,"ui":26,"cw":31577,"cr":383210,"ti":414813,"ot":16187,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"mech_etkt_embosser_indexer","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-14","tu":10,"wm":2.72,"ui":20,"cw":29817,"cr":267309,"ti":297146,"ot":16151,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"mech_galileo2_planetary_extruder","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-13","tu":24,"wm":10.24,"ui":48,"cw":59105,"cr":1028953,"ti":1088106,"ot":37451,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"mech_hopejr_elbow_tendon","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-10","tu":35,"wm":14.81,"ui":70,"cw":95664,"cr":2184847,"ti":2280581,"ot":58345,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"mech_ironless_qdd_drivetrain","tr":"hard","d":"cad","v":"FAIL","dt":"2026-12-10","tu":28,"wm":23.95,"ui":56,"cw":72147,"cr":1584445,"ti":1656648,"ot":45219,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"mech_island_planetary_actuator","tr":"easy","d":"cad","v":"FAIL","dt":"2026-12-14","tu":13,"wm":7.91,"ui":26,"cw":41237,"cr":329064,"ti":370327,"ot":18284,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"mech_magtc_kinematic_coupler","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-10","tu":24,"wm":13.22,"ui":48,"cw":111576,"cr":1773638,"ti":1885262,"ot":60356,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"mech_modulathe_compound_toolpost","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-13","tu":8,"wm":2.66,"ui":16,"cw":28299,"cr":182843,"ti":211158,"ot":15548,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"mech_open5x_trunnion_drive","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-10","tu":14,"wm":7.58,"ui":28,"cw":66005,"cr":720772,"ti":786805,"ot":42633,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"mech_opentasklight_parallelogram","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-14","tu":12,"wm":4.11,"ui":24,"cw":61273,"cr":561376,"ti":622673,"ot":25900,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"mech_osarm_harmonic_drive","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-13","tu":6,"wm":1.26,"ui":12,"cw":23834,"cr":122488,"ti":146334,"ot":7794,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"mech_polyformer_pet_extruder","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-14","tu":13,"wm":3.91,"ui":26,"cw":54361,"cr":453108,"ti":507495,"ot":20026,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"mech_satnogs_worm_rotator","tr":"mid","d":"cad","v":"UNGRADED","dt":"2026-12-14","tu":31,"wm":107.06,"ui":62,"cw":295721,"cr":1330725,"ti":1626508,"ot":46776,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"mech_telescopegimbal_openscad","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-14","tu":15,"wm":4.71,"ui":30,"cw":55194,"cr":560708,"ti":615932,"ot":30417,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"mech_yubi_compliant_gripper","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-14","tu":20,"wm":5.96,"ui":40,"cw":45377,"cr":795409,"ti":840826,"ot":25386,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"mech_yudx_kinematic_dock","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-13","tu":7,"wm":1.02,"ui":14,"cw":18383,"cr":130501,"ti":148898,"ot":6243,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"nat_bms5s_mcu","tr":"mid","d":"pcb","v":"UNGRADED","dt":"2026-11-29","tu":67,"wm":69.1,"ui":134,"cw":811693,"cr":7032142,"ti":7843969,"ot":80045,"ro":null,"na":2},{"m":"claude-sonnet-5-5","id":"natb_buspirate6_mcu","tr":"mid","d":"pcb","v":"UNGRADED","dt":"2026-11-30","tu":90,"wm":148.52,"ui":180,"cw":1611473,"cr":7637854,"ti":9249507,"ot":105441,"ro":null,"na":2},{"m":"claude-sonnet-5-5","id":"natb_ethersweep405_mcu","tr":"hard","d":"pcb","v":"UNGRADED","dt":"2026-11-29","tu":75,"wm":46.93,"ui":150,"cw":429697,"cr":9004057,"ti":9433904,"ot":120824,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"natb_gemsolder_mcu","tr":"mid","d":"pcb","v":"UNGRADED","dt":"2026-11-30","tu":92,"wm":130.33,"ui":184,"cw":1170332,"cr":8995747,"ti":10166263,"ot":113623,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"natb_hx3d_epaper_usbc","tr":"mid","d":"pcb+enclosure","v":"UNGRADED","dt":"2026-12-07","tu":95,"wm":119.61,"ui":190,"cw":1402636,"cr":17171122,"ti":18573948,"ot":198430,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"natb_lumenpnp_mcu","tr":"mid","d":"pcb","v":"UNGRADED","dt":"2026-12-04","tu":69,"wm":169.97,"ui":138,"cw":1749440,"cr":5611561,"ti":7361139,"ot":97332,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"natb_nandprog_mcu","tr":"easy","d":"pcb","v":"UNGRADED","dt":"2026-11-30","tu":103,"wm":78.85,"ui":206,"cw":481649,"cr":10977639,"ti":11459494,"ot":107578,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"natb_xesc2_mcu","tr":"mid","d":"pcb","v":"UNGRADED","dt":"2026-11-30","tu":83,"wm":110.8,"ui":166,"cw":734064,"cr":7476589,"ti":8210819,"ot":91510,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"openframe_ll65_thermal_eccentric_lens_layer","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-13","tu":19,"wm":4.26,"ui":38,"cw":41800,"cr":667602,"ti":709440,"ot":19819,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"openvalve_endstop_microswitch","tr":"mid","d":"joint","v":"FAIL","dt":"2026-12-10","tu":97,"wm":40.39,"ui":194,"cw":338846,"cr":17993165,"ti":18332205,"ot":253315,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"pcb_jetson_orin_poe_hs","tr":"easy","d":"pcb","v":"PASS","dt":"2026-12-14","tu":41,"wm":6.99,"ui":82,"cw":97146,"cr":2472724,"ti":2569952,"ot":30409,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"pcb_logicboole16_fpga_dense","tr":"mid","d":"pcb","v":"FAIL","dt":"2026-12-13","tu":37,"wm":6.63,"ui":74,"cw":135916,"cr":3215174,"ti":3351164,"ot":43573,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"pcb_usbcpsu_bq25758_power","tr":"mid","d":"pcb","v":"FAIL","dt":"2026-12-13","tu":60,"wm":54.65,"ui":122,"cw":1068119,"cr":9921601,"ti":10989842,"ot":175585,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"quiver_14s_hotswap_pdu","tr":"mid","d":"spice","v":"FAIL","dt":"2026-12-10","tu":18,"wm":22.63,"ui":38,"cw":197466,"cr":988704,"ti":1186208,"ot":164702,"ro":null,"na":2},{"m":"claude-sonnet-5-5","id":"qzsi_350v_60a_9cap_creepage_shootthrough","tr":"mid","d":"spice","v":"FAIL","dt":"2026-12-10","tu":19,"wm":2.91,"ui":38,"cw":44166,"cr":662449,"ti":706653,"ot":18876,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"recamera_usbc_vertical","tr":"easy","d":"joint","v":"PASS","dt":"2026-12-10","tu":65,"wm":17.64,"ui":130,"cw":223621,"cr":9624814,"ti":9848565,"ot":107718,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"rf_hackrf_pro_24ghz_lna_vswr","tr":"mid","d":"rf","v":"FAIL","dt":"2026-12-10","tu":20,"wm":4.28,"ui":40,"cw":45424,"cr":759580,"ti":805044,"ot":18896,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"rf_iosdr_ad9361_mimo","tr":"mid","d":"rf","v":"FAIL","dt":"2026-12-13","tu":42,"wm":8.63,"ui":84,"cw":79176,"cr":2295430,"ti":2374690,"ot":36231,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"rf_macbeth_timiq_2856ghz_iq","tr":"mid","d":"rf","v":"FAIL","dt":"2026-12-13","tu":48,"wm":22.86,"ui":96,"cw":102825,"cr":3041288,"ti":3144209,"ot":35945,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"rf_tfgps01_gnss_lna_saw","tr":"mid","d":"rf","v":"FAIL","dt":"2026-12-13","tu":28,"wm":5.25,"ui":56,"cw":79323,"cr":1528193,"ti":1607572,"ot":33006,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"rf_ubertooth_24ghz_transceiver","tr":"mid","d":"rf","v":"FAIL","dt":"2026-12-13","tu":23,"wm":3.12,"ui":46,"cw":87530,"cr":1561720,"ti":1649296,"ot":24896,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"rf_vwssdr_tayloe_iq_lna","tr":"mid","d":"rf","v":"FAIL","dt":"2026-12-13","tu":24,"wm":2.52,"ui":48,"cw":50088,"cr":878360,"ti":928496,"ot":16368,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"sheetmetal_5u_das_chassis","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-13","tu":10,"wm":2.77,"ui":20,"cw":35533,"cr":302874,"ti":338427,"ot":18495,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"sheetmetal_eez_modular_psu_chassis","tr":"easy","d":"cad","v":"PASS","dt":"2026-12-13","tu":12,"wm":3.94,"ui":24,"cw":50230,"cr":468477,"ti":518731,"ot":27993,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"sheetmetal_hevort_corexy_zframe","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-13","tu":8,"wm":1.36,"ui":16,"cw":21818,"cr":168016,"ti":189850,"ot":8371,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"sheetmetal_homelab_pdu_rack","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-13","tu":14,"wm":6.03,"ui":28,"cw":45409,"cr":515515,"ti":560952,"ot":26623,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"sheetmetal_minipc_folded_case","tr":"easy","d":"cad","v":"PASS","dt":"2026-12-14","tu":8,"wm":3.57,"ui":16,"cw":41473,"cr":235145,"ti":276634,"ot":25930,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"sheetmetal_nanoels_lathe_console","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-14","tu":11,"wm":3.52,"ui":22,"cw":36449,"cr":341494,"ti":377965,"ot":22702,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"sheetmetal_openamr_rover_chassis","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-14","tu":18,"wm":3.86,"ui":36,"cw":38651,"cr":615105,"ti":653792,"ot":22322,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"sheetmetal_openframe5f_cnc_airframe","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-13","tu":12,"wm":3.41,"ui":24,"cw":34530,"cr":362980,"ti":397534,"ot":20639,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"sheetmetal_openslider_carriage_tray","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-14","tu":10,"wm":2.87,"ui":20,"cw":31042,"cr":254877,"ti":285939,"ot":17134,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"sheetmetal_prusa_chamber_enclosure","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-14","tu":8,"wm":2.39,"ui":16,"cw":28323,"cr":189561,"ti":217900,"ot":15482,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"sheetmetal_remix_mixer_chassis","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-14","tu":9,"wm":2.41,"ui":18,"cw":25995,"cr":214143,"ti":240156,"ot":13406,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"sheetmetal_rover_canopy_shell","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-14","tu":11,"wm":4.53,"ui":22,"cw":58596,"cr":403597,"ti":462215,"ot":31154,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"sheetmetal_wraith_pem_enclosure","tr":"mid","d":"cad","v":"FAIL","dt":"2026-12-13","tu":7,"wm":5.12,"ui":14,"cw":54350,"cr":214502,"ti":268866,"ot":39313,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"spice_bitaxe_20a_syncbuck","tr":"mid","d":"spice","v":"FAIL","dt":"2026-12-13","tu":73,"wm":22.42,"ui":146,"cw":225391,"cr":10244523,"ti":10470060,"ot":125447,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"spice_gamma_sipm_bias_4x","tr":"mid","d":"spice","v":"FAIL","dt":"2026-12-10","tu":60,"wm":15.51,"ui":122,"cw":155672,"cr":5719138,"ti":5874932,"ot":101050,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"spice_nitride_nano_240w_gan","tr":"mid","d":"spice","v":"FAIL","dt":"2026-12-13","tu":24,"wm":2.82,"ui":48,"cw":50230,"cr":966542,"ti":1016820,"ot":17415,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"spice_openvvvf_3ph_inverter","tr":"easy","d":"spice","v":"PASS","dt":"2026-12-13","tu":37,"wm":3.44,"ui":74,"cw":68480,"cr":1964878,"ti":2033432,"ot":22548,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"spice_owntech_microinverter","tr":"mid","d":"spice","v":"FAIL","dt":"2026-12-10","tu":10,"wm":22.92,"ui":20,"cw":63590,"cr":292466,"ti":356076,"ot":4537,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"spice_preferlinux_dmm_afe","tr":"mid","d":"spice","v":"FAIL","dt":"2026-12-13","tu":55,"wm":15.58,"ui":110,"cw":201606,"cr":7487575,"ti":7689291,"ot":118090,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"spice_rootthecause_600v_llc","tr":"mid","d":"spice","v":"FAIL","dt":"2026-12-13","tu":60,"wm":5.66,"ui":120,"cw":126038,"cr":4886365,"ti":5012523,"ot":30143,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"spice_twisted_bldc_snubber","tr":"mid","d":"spice","v":"FAIL","dt":"2026-12-13","tu":59,"wm":10.68,"ui":120,"cw":114253,"cr":4187327,"ti":4301700,"ot":50748,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"takto_pip_mt6701_encoder","tr":"easy","d":"joint","v":"PASS","dt":"2026-12-10","tu":47,"wm":18.44,"ui":94,"cw":163190,"cr":4803466,"ti":4966750,"ot":97487,"ro":null,"na":1},{"m":"claude-sonnet-5-5","id":"usbc_splitter_midmount","tr":"easy","d":"joint","v":"PASS","dt":"2026-12-10","tu":69,"wm":21.13,"ui":138,"cw":221270,"cr":9293440,"ti":9514848,"ot":131625,"ro":null,"na":1}]}</script>
+<script>
+(function(){
+  const DATA = JSON.parse(document.getElementById('audit-data').textContent);
+  const DEFAULT_PRICING = JSON.parse(JSON.stringify(DATA.pricing));
+  let pricing = JSON.parse(JSON.stringify(DATA.pricing));
+  let statMode = 'mean'; // 'mean' | 'median'
+  let showExtra = false;
+  let sortKey = 'cost', sortDir = -1;
+
+  // Theme toggle
+  const themeBtn = document.getElementById('themeBtn');
+  themeBtn.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const dark = cur ? cur === 'dark' : window.matchMedia('(prefers-color-scheme:dark)').matches;
+    document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+  });
+
+  function costOf(t, pr) {
+    const p = pr[t.m];
+    const ca = (t.ui * p.input + t.cr * p.cache_read + t.cw * p.cache_write + t.ot * p.output) / 1e6;
+    const nc = (t.ti * p.input + t.ot * p.output) / 1e6;
+    return {
+      ca, nc,
+      c_ui: t.ui * p.input / 1e6,
+      c_cw: t.cw * p.cache_write / 1e6,
+      c_cr: t.cr * p.cache_read / 1e6,
+      c_ot: t.ot * p.output / 1e6,
+    };
+  }
+
+  function median(arr) {
+    if (!arr.length) return 0;
+    const s = arr.slice().sort((a,b) => a - b);
+    const m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2;
+  }
+  function mean(arr) { return arr.length ? arr.reduce((a,b)=>a+b,0) / arr.length : 0; }
+  function fM(v) { return (v / 1e6).toFixed(2) + 'M'; }
+  function fM1(v) { return (v / 1e6).toFixed(1) + 'M'; }
+  function fK(v) { return (v / 1e3).toFixed(0) + 'K'; }
+  function fK1(v) { return (v / 1e3).toFixed(1) + 'K'; }
+  function fUsd(v) { return '$' + v.toFixed(2); }
+  function fUsd0(v) { return '$' + Math.round(v).toLocaleString('en-US'); }
+
+  function summarize(list) {
+    if (!list.length) return null;
+    const costs = list.map(t => costOf(t, pricing));
+    const ti = list.map(t => t.ti);
+    const cr = list.map(t => t.cr);
+    const fr = list.map(t => t.ui + t.cw);
+    const ot = list.map(t => t.ot);
+    const wm = list.map(t => t.wm).filter(v => v != null);
+    const sumTi = ti.reduce((a,b)=>a+b,0);
+    const sumCr = cr.reduce((a,b)=>a+b,0);
+    return {
+      n: list.length,
+      ch: sumTi > 0 ? 100 * sumCr / sumTi : 0,
+      fr_med: median(fr), fr_mean: mean(fr),
+      cr_med: median(cr), cr_mean: mean(cr),
+      ti_med: median(ti), ti_mean: mean(ti),
+      ot_med: median(ot), ot_mean: mean(ot),
+      wm_med: wm.length ? median(wm) : null,
+      ca_med: median(costs.map(c=>c.ca)), ca_mean: mean(costs.map(c=>c.ca)),
+      nc_mean: mean(costs.map(c=>c.nc)),
+      c_ui_mean: mean(costs.map(c=>c.c_ui)),
+      c_cw_mean: mean(costs.map(c=>c.c_cw)),
+      c_cr_mean: mean(costs.map(c=>c.c_cr)),
+      c_ot_mean: mean(costs.map(c=>c.c_ot)),
+    };
+  }
+
+  function tierPill(tr) {
+    const cls = tr === 'hard' ? 'red' : tr === 'mid' ? 'warn' : tr === 'easy' ? 'ok' : 'mute';
+    return `<span class="pill ${cls}">${tr}</span>`;
+  }
+  function verdictPill(v) {
+    const cls = v === 'PASS' ? 'ok' : v === 'FAIL' ? 'red' : v === 'ERROR' ? 'warn' : 'mute';
+    return `<span class="pill ${cls}">${v}</span>`;
+  }
+  function shortModel(m) {
+    if (m === 'gemini-4-neon-xhigh') return 'Gemini 4 Neon';
+    if (m === 'gpt-6.3-astra') return 'GPT-6.3 Astra*';
+    if (m === 'claude-opus-5-5') return 'Claude Opus 5.5';
+    if (m === 'claude-opus-5') return 'Claude Opus 5*';
+    if (m === 'claude-sonnet-5-5') return 'Claude Sonnet 5.5';
+    return m;
+  }
+
+  function renderSummary() {
+    const tbody = document.getElementById('summaryBody');
+    const models = showExtra ? DATA.model_order : DATA.model_order.filter(m => m !== 'claude-opus-5');
+    let html = '';
+    for (const m of models) {
+      const mt = DATA.trials.filter(t => t.m === m);
+      const rows = [];
+      for (const tr of ['hard', 'mid', 'easy']) {
+        const sub = mt.filter(t => t.tr === tr);
+        if (sub.length) rows.push([tr, summarize(sub)]);
+      }
+      rows.push(['all', summarize(mt)]);
+      rows.forEach(([tr, st], idx) => {
+        const isLast = idx === rows.length - 1 && !(showExtra && DATA.retired[m]);
+        const proxyMark = pricing[m].status.startsWith('proxy') ? ' <span class="pill warn" style="font-size:10px">代理价</span>' : '';
+        const modelCell = idx === 0 ? `<b>${shortModel(m)}</b>${proxyMark}<span class="sub-num"><code>${m}</code></span>` : `<span class="sub-num" style="opacity:.65">${shortModel(m)}</span>`;
+        html += `<tr class="${isLast ? 'group-end' : ''}">
+          <td>${modelCell}</td>
+          <td>${tierPill(tr === 'all' ? '全部正式' : tr)}</td>
+          <td class="r num">${st.n}</td>
+          <td class="r num">${st.ch.toFixed(1)}%</td>
+          <td class="r num">${fM(st.fr_med)}<span class="sub-num">均 ${fM(st.fr_mean)}</span></td>
+          <td class="r num">${fM1(st.cr_med)}<span class="sub-num">均 ${fM1(st.cr_mean)}</span></td>
+          <td class="r num"><b>${fM1(st.ti_med)}</b><span class="sub-num">均 ${fM1(st.ti_mean)}</span></td>
+          <td class="r num"><b>${fK(st.ot_med)}</b><span class="sub-num">均 ${fK(st.ot_mean)}</span></td>
+          <td class="r num">${st.wm_med != null ? st.wm_med.toFixed(1) + 'm' : '—'}</td>
+          <td class="r num"><b class="${tr==='hard'?'bad':tr==='mid'?'warn-t':'good'}">${fUsd(st.ca_med)}</b><span class="sub-num">均 ${fUsd(st.ca_mean)}</span></td>
+          <td class="r num" style="color:var(--mute)">${fUsd(st.nc_mean)}</td>
+        </tr>`;
+      });
+      if (showExtra && DATA.retired[m]) {
+        const rp = DATA.retired[m];
+        html += `<tr class="group-end" style="opacity:.78">
+          <td><span class="sub-num">${shortModel(m)}</span></td>
+          <td><span class="pill mute">退库/试探</span></td>
+          <td class="r num">${rp.n}</td>
+          <td class="r num">${rp.ch.toFixed(1)}%</td>
+          <td class="r num">—</td>
+          <td class="r num">—</td>
+          <td class="r num">${fM1(rp.ti_med)}<span class="sub-num">均 ${fM1(rp.ti_mean)}</span></td>
+          <td class="r num">${fK(rp.ot_med)}<span class="sub-num">均 ${fK(rp.ot_mean)}</span></td>
+          <td class="r num">—</td>
+          <td class="r num">${fUsd(rp.c_med)}<span class="sub-num">均 ${fUsd(rp.c_mean)}</span></td>
+          <td class="r num">${fUsd(rp.nc_mean)}</td>
+        </tr>`;
+      }
+    }
+    tbody.innerHTML = html;
+  }
+
+  function renderCharts() {
+    // Key model x tier bars for clear comparison
+    const specs = [
+      ['Neon · Hard (46)', 'gemini-4-neon-xhigh', 'hard'],
+      ['Neon · Mid (101)', 'gemini-4-neon-xhigh', 'mid'],
+      ['Neon · Easy (14)', 'gemini-4-neon-xhigh', 'easy'],
+      ['Astra 6.3* · Hard (5)', 'gpt-6.3-astra', 'hard'],
+      ['Opus 5.5 · Hard (18)', 'claude-opus-5-5', 'hard'],
+      ['Opus 5.5 · Mid (34)', 'claude-opus-5-5', 'mid'],
+      ['Sonnet 5.5 · Mid (123)', 'claude-sonnet-5-5', 'mid'],
+      ['Sonnet 5.5 · Easy (32)', 'claude-sonnet-5-5', 'easy'],
+    ].map(([label, m, tr]) => ({ label, m, tr, st: summarize(DATA.trials.filter(t => t.m === m && t.tr === tr)) }));
+
+    // Chart 1: Dual horizontal bars (Total In M + Output K)
+    const W = 580, rowH = 44, topPad = 10, leftW = 142, rightPad = 148, barMaxW = W - leftW - rightPad;
+    const H = topPad + specs.length * rowH + 14;
+    const maxIn = Math.max(...specs.map(s => s.st.ti_mean), 22e6);
+    const maxOut = Math.max(...specs.map(s => s.st.ot_mean), 260e3);
+
+    let s1 = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="单次 Token 体量对比">`;
+    specs.forEach((s, i) => {
+      const y = topPad + i * rowH;
+      const wIn = Math.max(3, (s.st.ti_mean / maxIn) * barMaxW);
+      const wOut = Math.max(3, (s.st.ot_mean / maxOut) * barMaxW);
+      s1 += `<text x="${leftW - 8}" y="${y + 20}" text-anchor="end" fill="currentColor" font-size="11.2" font-weight="600">${s.label}</text>`;
+      s1 += `<rect x="${leftW}" y="${y + 5}" width="${wIn.toFixed(1)}" height="11" rx="2.5" fill="#255780" opacity="0.88"/>`;
+      s1 += `<text x="${(leftW + wIn + 5).toFixed(1)}" y="${y + 14}" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="10.2">${fM1(s.st.ti_mean)} <tspan opacity="0.6">(P50 ${fM1(s.st.ti_med)})</tspan></text>`;
+      s1 += `<rect x="${leftW}" y="${y + 20}" width="${wOut.toFixed(1)}" height="11" rx="2.5" fill="#c9732a" opacity="0.90"/>`;
+      s1 += `<text x="${(leftW + wOut + 5).toFixed(1)}" y="${y + 29}" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="10.2">${fK(s.st.ot_mean)} <tspan opacity="0.6">(P50 ${fK(s.st.ot_med)})</tspan></text>`;
+      if (i < specs.length - 1) s1 += `<line x1="${leftW}" y1="${y + rowH - 4}" x2="${W - 8}" y2="${y + rowH - 4}" stroke="currentColor" opacity="0.09"/>`;
+    });
+    s1 += '</svg>';
+    document.getElementById('chartTokens').innerHTML = s1;
+
+    // Chart 2: Stacked Cost Breakdown ($/trial mean)
+    const maxCost = Math.max(...specs.map(s => s.st.ca_mean), 18);
+    let s2 = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="单题成本拆解">`;
+    specs.forEach((s, i) => {
+      const y = topPad + i * rowH;
+      const parts = [
+        [s.st.c_ui_mean, '#3a7ca5'],
+        [s.st.c_cw_mean, '#b84537'],
+        [s.st.c_cr_mean, '#2f855a'],
+        [s.st.c_ot_mean, '#d9822b'],
+      ];
+      let x = leftW;
+      s2 += `<text x="${leftW - 8}" y="${y + 21}" text-anchor="end" fill="currentColor" font-size="11.2" font-weight="600">${s.label}</text>`;
+      parts.forEach(([val, col]) => {
+        const w = (val / maxCost) * barMaxW;
+        if (w > 0.4) {
+          s2 += `<rect x="${x.toFixed(1)}" y="${y + 8}" width="${w.toFixed(1)}" height="18" rx="1.5" fill="${col}" opacity="0.90"/>`;
+          x += w;
+        }
+      });
+      s2 += `<text x="${(x + 6).toFixed(1)}" y="${y + 21}" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="10.8" font-weight="700">${fUsd(s.st.ca_mean)} <tspan font-weight="400" opacity="0.65">(P50 ${fUsd(s.st.ca_med)})</tspan></text>`;
+      if (i < specs.length - 1) s2 += `<line x1="${leftW}" y1="${y + rowH - 4}" x2="${W - 8}" y2="${y + rowH - 4}" stroke="currentColor" opacity="0.09"/>`;
+    });
+    s2 += '</svg>';
+    document.getElementById('chartCost').innerHTML = s2;
+
+    // Chart 3: Neon Domain Cost Breakdown
+    const domGroups = {};
+    DATA.trials.filter(t => t.m === 'gemini-4-neon-xhigh').forEach(t => {
+      const d = t.d.includes('+') ? 'multi-domain' : t.d;
+      (domGroups[d] = domGroups[d] || []).push(t);
+    });
+    const domList = Object.entries(domGroups).map(([d, arr]) => ({ d, st: summarize(arr) })).sort((a,b) => b.st.ca_mean - a.st.ca_mean);
+    const dW = 580, dRow = 34, dLeft = 112, dRight = 172, dBarW = dW - dLeft - dRight;
+    const dH = 12 + domList.length * dRow + 8;
+    const maxDC = Math.max(...domList.map(x => x.st.ca_mean), 12);
+    let s3 = `<svg viewBox="0 0 ${dW} ${dH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Neon 分赛道单题成本">`;
+    domList.forEach((item, i) => {
+      const y = 10 + i * dRow;
+      const w = Math.max(4, (item.st.ca_mean / maxDC) * dBarW);
+      const col = item.st.ca_mean >= 10 ? '#a63628' : item.st.ca_mean >= 7.5 ? '#c9732a' : '#1d6b47';
+      s3 += `<text x="${dLeft - 8}" y="${y + 16}" text-anchor="end" fill="currentColor" font-size="11.5" font-weight="600">${item.d} (${item.st.n})</text>`;
+      s3 += `<rect x="${dLeft}" y="${y + 4}" width="${w.toFixed(1)}" height="16" rx="3" fill="${col}" opacity="0.86"/>`;
+      s3 += `<text x="${(dLeft + w + 6).toFixed(1)}" y="${y + 16}" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="10.5">${fUsd(item.st.ca_mean)} · ${fM1(item.st.ti_med)} / ${fK(item.st.ot_med)}</text>`;
+    });
+    s3 += '</svg>';
+    document.getElementById('chartDomain').innerHTML = s3;
+  }
+
+  function renderVerdicts() {
+    const tbody = document.getElementById('verdictBody');
+    const ms = ['gemini-4-neon-xhigh', 'gpt-6.3-astra', 'claude-opus-5-5', 'claude-sonnet-5-5'];
+    let html = '';
+    ms.forEach(m => {
+      const vs = ['PASS', 'FAIL', 'ERROR'].map(v => [v, DATA.trials.filter(t => t.m === m && t.v === v)]).filter(x => x[1].length);
+      vs.forEach(([v, arr], idx) => {
+        const st = summarize(arr);
+        html += `<tr class="${idx === vs.length - 1 ? 'group-end' : ''}">
+          <td>${idx === 0 ? `<b>${shortModel(m)}</b>` : ''}</td>
+          <td>${verdictPill(v)}</td>
+          <td class="r num">${st.n}</td>
+          <td class="r num">${fM1(st.ti_med)} / ${fM1(st.ti_mean)}</td>
+          <td class="r num">${fK(st.ot_med)} / ${fK(st.ot_mean)}</td>
+          <td class="r num"><b>${fUsd(st.ca_med)}</b> / ${fUsd(st.ca_mean)}</td>
+          <td class="r num">${st.wm_med != null ? st.wm_med.toFixed(1) + 'm' : '—'}</td>
+        </tr>`;
+      });
+    });
+    tbody.innerHTML = html;
+  }
+
+  function renderCalcRows() {
+    const tbody = document.getElementById('calcBody');
+    let html = '';
+    DATA.model_order.forEach(m => {
+      const p = pricing[m];
+      const badge = p.status.startsWith('proxy')
+        ? '<span class="pill warn">代理档</span>'
+        : '<span class="pill ok">目录 12-15</span>';
+      html += `<tr data-model="${m}">
+        <td><b>${shortModel(m)}</b><span class="sub-num"><code>${m}</code></span></td>
+        <td>${badge}</td>
+        <td class="r"><input type="number" step="0.05" min="0" data-m="${m}" data-f="input" value="${p.input}"></td>
+        <td class="r"><input type="number" step="0.01" min="0" data-m="${m}" data-f="cache_read" value="${p.cache_read}"></td>
+        <td class="r"><input type="number" step="0.05" min="0" data-m="${m}" data-f="cache_write" value="${p.cache_write}"></td>
+        <td class="r"><input type="number" step="0.5" min="0" data-m="${m}" data-f="output" value="${p.output}"></td>
+        <td class="r num" id="c-${m}-hard">—</td>
+        <td class="r num" id="c-${m}-mid">—</td>
+        <td class="r num" id="c-${m}-easy">—</td>
+        <td class="r num" id="c-${m}-sweep" style="font-weight:700">—</td>
+      </tr>`;
+    });
+    tbody.innerHTML = html;
+    tbody.querySelectorAll('input[type="number"]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const val = parseFloat(inp.value);
+        pricing[inp.dataset.m][inp.dataset.f] = Number.isFinite(val) && val >= 0 ? val : 0;
+        updateAll();
+      });
+    });
+  }
+
+  function updateCalcNumbers() {
+    const nH = Math.max(0, parseInt(document.getElementById('cntHard').value || '0', 10));
+    const nM = Math.max(0, parseInt(document.getElementById('cntMid').value || '0', 10));
+    const nE = Math.max(0, parseInt(document.getElementById('cntEasy').value || '0', 10));
+    document.getElementById('sweepLabel').textContent = `${nH}H+${nM}M+${nE}E = ${nH+nM+nE} 题`;
+
+    const pick = st => statMode === 'mean' ? st.ca_mean : st.ca_med;
+    DATA.model_order.forEach(m => {
+      const mt = DATA.trials.filter(t => t.m === m);
+      const stH = summarize(mt.filter(t => t.tr === 'hard'));
+      const stM = summarize(mt.filter(t => t.tr === 'mid'));
+      const stE = summarize(mt.filter(t => t.tr === 'easy'));
+      document.getElementById(`c-${m}-hard`).textContent = stH ? fUsd(pick(stH)) : '—';
+      document.getElementById(`c-${m}-mid`).textContent = stM ? fUsd(pick(stM)) : '—';
+      document.getElementById(`c-${m}-easy`).textContent = stE ? fUsd(pick(stE)) : '—';
+
+      let tot = 0, partial = false;
+      if (nH > 0) { if (stH) tot += nH * pick(stH); else partial = true; }
+      if (nM > 0) { if (stM) tot += nM * pick(stM); else partial = true; }
+      if (nE > 0) { if (stE) tot += nE * pick(stE); else partial = true; }
+      const swEl = document.getElementById(`c-${m}-sweep`);
+      if (tot === 0) swEl.textContent = '—';
+      else if (partial) swEl.innerHTML = `<span class="warn-t">${fUsd0(tot)}*</span><span class="sub-num">仅已测档位</span>`;
+      else swEl.innerHTML = `<span class="good">${fUsd0(tot)}</span>`;
+    });
+
+    // Update top KPI strip dynamically too
+    const nh = summarize(DATA.trials.filter(t => t.m === 'gemini-4-neon-xhigh' && t.tr === 'hard'));
+    const nm = summarize(DATA.trials.filter(t => t.m === 'gemini-4-neon-xhigh' && t.tr === 'mid'));
+    const ne = summarize(DATA.trials.filter(t => t.m === 'gemini-4-neon-xhigh' && t.tr === 'easy'));
+    const ah = summarize(DATA.trials.filter(t => t.m === 'gpt-6.3-astra' && t.tr === 'hard'));
+    document.getElementById('kpi-neon-h-cost').innerHTML = `${fUsd(nh.ca_med)} <span style="font-size:14px;font-weight:500">/ 均 ${fUsd(nh.ca_mean)}</span>`;
+    document.getElementById('kpi-neon-m-cost').innerHTML = `${fUsd(nm.ca_med)} <span style="font-size:14px;font-weight:500">/ 均 ${fUsd(nm.ca_mean)}</span>`;
+    document.getElementById('kpi-hard-cmp').textContent = `Neon ${fUsd(nh.ca_med)} · Astra ${fUsd(ah.ca_med)}*`;
+    const neonTot = nH * pick(nh) + nM * pick(nm) + nE * pick(ne);
+    document.getElementById('kpi-sweep-neon').innerHTML = `${fUsd0(neonTot)} <span style="font-size:14px;font-weight:500">Neon</span>`;
+  }
+
+  function renderTrials() {
+    const fm = document.getElementById('fModel').value;
+    const ft = document.getElementById('fTier').value;
+    const fd = document.getElementById('fDomain').value;
+    const fv = document.getElementById('fVerdict').value;
+    const fq = document.getElementById('fSearch').value.trim().toLowerCase();
+
+    const rows = DATA.trials.filter(t => {
+      if (fm !== 'ALL' && t.m !== fm) return false;
+      if (ft !== 'ALL' && t.tr !== ft) return false;
+      if (fd !== 'ALL' && t.d !== fd) return false;
+      if (fv !== 'ALL') {
+        if (fv === 'UNGRADED') { if (['PASS','FAIL','ERROR'].includes(t.v)) return false; }
+        else if (t.v !== fv) return false;
+      }
+      if (fq && !t.id.toLowerCase().includes(fq)) return false;
+      return true;
+    }).map(t => {
+      const c = costOf(t, pricing);
+      return { ...t, fresh: t.ui + t.cw, ch: t.ti > 0 ? 100 * t.cr / t.ti : 0, cost: c.ca };
+    });
+
+    rows.sort((a, b) => {
+      const va = a[sortKey], vb = b[sortKey];
+      if (va == null && vb == null) return 0;
+      if (va == null) return 1;
+      if (vb == null) return -1;
+      if (typeof va === 'string') return sortDir * va.localeCompare(vb);
+      return sortDir * (va - vb);
+    });
+
+    document.getElementById('fCount').textContent = `显示 ${rows.length} / ${DATA.trials.length} 条`;
+    const tbody = document.getElementById('trialBody');
+    tbody.innerHTML = rows.map(r => `<tr>
+      <td><code>${r.id}</code></td>
+      <td>${r.d}</td>
+      <td>${tierPill(r.tr)}</td>
+      <td>${shortModel(r.m)}</td>
+      <td>${verdictPill(r.v)}</td>
+      <td class="r num">${fM(r.fresh)}</td>
+      <td class="r num">${fM1(r.cr)}</td>
+      <td class="r num">${fM1(r.ti)}</td>
+      <td class="r num">${fK1(r.ot)}</td>
+      <td class="r num">${r.ch.toFixed(1)}%</td>
+      <td class="r num">${r.tu != null ? r.tu : '—'}</td>
+      <td class="r num">${r.wm != null ? r.wm.toFixed(1) + 'm' : '—'}</td>
+      <td class="r num"><b>${fUsd(r.cost)}</b></td>
+    </tr>`).join('');
+  }
+
+  function renderCoverage() {
+    const tbody = document.getElementById('covBody');
+    tbody.innerHTML = DATA.model_order.map(m => {
+      const c = DATA.coverage[m];
+      return `<tr>
+        <td><code>${m}</code></td>
+        <td class="r num">${c.raw}</td>
+        <td class="r num"><b>${c.released}</b></td>
+        <td class="r num">${c.retired}</td>
+        <td style="font-size:12px;color:var(--mute)">${c.note}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function initFilters() {
+    const fm = document.getElementById('fModel');
+    DATA.model_order.forEach(m => {
+      const n = DATA.trials.filter(t => t.m === m).length;
+      const opt = document.createElement('option');
+      opt.value = m; opt.textContent = `${shortModel(m)} (${n})`;
+      fm.appendChild(opt);
+    });
+    const fd = document.getElementById('fDomain');
+    Array.from(new Set(DATA.trials.map(t => t.d))).sort().forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d; opt.textContent = d;
+      fd.appendChild(opt);
+    });
+    ['fModel','fTier','fDomain','fVerdict'].forEach(id => document.getElementById(id).addEventListener('change', renderTrials));
+    document.getElementById('fSearch').addEventListener('input', renderTrials);
+    document.querySelectorAll('#trialTable th.sortable').forEach(th => {
+      th.addEventListener('click', () => {
+        const k = th.dataset.k;
+        if (sortKey === k) sortDir *= -1;
+        else { sortKey = k; sortDir = ['id','d','tr','m','v'].includes(k) ? 1 : -1; }
+        renderTrials();
+      });
+    });
+  }
+
+  function updateAll() {
+    renderSummary();
+    renderCharts();
+    renderVerdicts();
+    updateCalcNumbers();
+    renderTrials();
+  }
+
+  // Wire controls
+  document.getElementById('toggleRetiredBtn').addEventListener('click', e => {
+    showExtra = !showExtra;
+    e.target.classList.toggle('active', showExtra);
+    e.target.textContent = showExtra ? '隐藏退库试探题 / Opus 5' : '显示退库试探题 / Opus 5';
+    renderSummary();
+  });
+  document.getElementById('statMeanBtn').addEventListener('click', () => {
+    statMode = 'mean';
+    document.getElementById('statMeanBtn').classList.add('active');
+    document.getElementById('statMedBtn').classList.remove('active');
+    updateCalcNumbers();
+  });
+  document.getElementById('statMedBtn').addEventListener('click', () => {
+    statMode = 'median';
+    document.getElementById('statMedBtn').classList.add('active');
+    document.getElementById('statMeanBtn').classList.remove('active');
+    updateCalcNumbers();
+  });
+  ['cntHard','cntMid','cntEasy'].forEach(id => document.getElementById(id).addEventListener('input', updateCalcNumbers));
+  document.getElementById('presetFull').addEventListener('click', () => {
+    document.getElementById('cntHard').value = 54;
+    document.getElementById('cntMid').value = 137;
+    document.getElementById('cntEasy').value = 36;
+    updateCalcNumbers();
+  });
+  document.getElementById('presetHard').addEventListener('click', () => {
+    document.getElementById('cntHard').value = 54;
+    document.getElementById('cntMid').value = 0;
+    document.getElementById('cntEasy').value = 0;
+    updateCalcNumbers();
+  });
+  document.getElementById('presetAstraLC').addEventListener('click', () => {
+    pricing['gpt-6.3-astra'].input = 16.0;
+    pricing['gpt-6.3-astra'].cache_read = 0.80;
+    pricing['gpt-6.3-astra'].output = 60.0;
+    renderCalcRows();
+    updateAll();
+  });
+  document.getElementById('presetReset').addEventListener('click', () => {
+    pricing = JSON.parse(JSON.stringify(DEFAULT_PRICING));
+    document.getElementById('cntHard').value = 54;
+    document.getElementById('cntMid').value = 137;
+    document.getElementById('cntEasy').value = 36;
+    renderCalcRows();
+    updateAll();
+  });
+
+  initFilters();
+  renderCalcRows();
+  renderCoverage();
+  updateAll();
+})();
+</script>
+</body>
+</html>
