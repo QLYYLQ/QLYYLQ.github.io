@@ -21,13 +21,13 @@
   };
   const jaws = Array.from(motion.querySelectorAll('.jaw'));
   const cache = new Map();
-  let current = 0;
-  let requested = 0;
-  let drag = null;
-  let playback = 'ready';
-  let direction = 1;
-  let timer;
-  let revision = 0;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const source = get('pose-source');
+  const originalCaption = source.textContent;
+  const difference = get('gap-difference').querySelector('b');
+  let current = 0, requested = 0, revision = 0;
+  let drag = null, scene = null;
+  let playback = 'ready', clock = 0, started, animation, manualFrame;
 
   function load(i) {
     if (!cache.has(i)) {
@@ -44,7 +44,8 @@
   }
 
   function setPlayback(state) {
-    clearTimeout(timer);
+    cancelAnimationFrame(animation);
+    if (state === playback) return;
     playback = state;
     demo.querySelector('span').textContent = {
       ready: '自动演示', playing: '暂停', paused: '继续', done: '重放'
@@ -54,54 +55,70 @@
     motion.classList.toggle('playing', state === 'playing');
   }
 
-  async function display(i) {
+  function show(i, images) {
+    const original = Number.isInteger(i);
+    const solved = scene?.render(i);
+    const n = original ? gap.neon[i] : solved.neon;
+    const r = original ? gap.ref[i] : solved.ref;
+    const position = original ? '原判 ' + (i+1) + ' / 11' : '演示 ' + Math.round(i*10) + '%';
+    const value = position + '，Neon ' + n.toFixed(2) + ' 毫米，参考解 ' + r.toFixed(2) + ' 毫米';
+    current = i;
+    motion.classList.toggle('opened', i === last);
+    jaws.forEach((jaw, k) => {
+      const tag = jaw.dataset.gripper;
+      const index = Math.min(last-1, Math.floor(i));
+      const edge = tips[tag][index];
+      const [left,right,y] = edge.map((x,j) => x+(tips[tag][index+1][j]-x)*(i-index));
+      jaw.style.setProperty('--left-tip', left / 8 + '%');
+      jaw.style.setProperty('--right-tip', right / 8 + '%');
+      jaw.style.setProperty('--tip-y', y / 7.2 + '%');
+      jaw.setAttribute('aria-valuenow', i.toFixed(3));
+      jaw.setAttribute('aria-valuetext', value);
+      if (original) {
+        const path = images ? images[k].src : 'assets/img/cases/gripper-' + tag + '-' + i + '.webp';
+        get(tag+'-view').src = path;
+      }
+      get(tag + '-gap').textContent = (k ? r : n).toFixed(2) + ' mm';
+    });
+    get('position').textContent = position;
+    difference.textContent = (r - n).toFixed(2) + ' mm';
+    slider.setAttribute('aria-valuetext', value);
+  }
+
+  function display(position) {
+    const rounded = Math.round(position);
+    const i = !scene || Math.abs(position-rounded) < 1e-8 ? rounded : position;
     const token = ++revision;
     requested = i;
     slider.value = i;
-    try {
-      const images = await load(i);
-      if (token !== revision) return;
-      current = i;
-      motion.classList.toggle('opened', i === last);
-      // Commit both original frames and their measurements together.
-      const position = '位置 ' + (i + 1) + ' / 11';
-      const value = position + '，Neon ' + gap.neon[i].toFixed(2) +
-        ' 毫米，参考解 ' + gap.ref[i].toFixed(2) + ' 毫米';
-      jaws.forEach((jaw, k) => {
-        const tag = jaw.dataset.gripper;
-        const [left, right, y] = tips[tag][i];
-        jaw.style.setProperty('--left-tip', left / 8 + '%');
-        jaw.style.setProperty('--right-tip', right / 8 + '%');
-        jaw.style.setProperty('--tip-y', y / 7.2 + '%');
-        jaw.setAttribute('aria-valuenow', i);
-        jaw.setAttribute('aria-valuetext', value);
-        get(tag + '-view').src = images[k].src;
-        get(tag + '-gap').textContent = gap[tag][i].toFixed(2) + ' mm';
-      });
-      get('position').textContent = position;
-      get('gap-difference').querySelector('b').textContent = (gap.ref[i] - gap.neon[i]).toFixed(2) + ' mm';
-      slider.setAttribute('aria-valuetext', value);
-      if (playback === 'playing') advance();
-    } catch {
+    if (scene) return show(i);
+    // With WebGL disabled, keep both original STEP renders in lockstep.
+    load(i).then(images => {
+      if (token === revision) show(i, images);
+    }).catch(() => {
       if (token !== revision) return;
       setPlayback('ready');
       requested = current;
       slider.value = current;
       get('position').textContent = '加载失败';
       get('pose-status').textContent = '图像未能加载，请再试一次。';
-    }
+    });
   }
 
-  // One outward and return stroke. Never scale or blend the rendered parts.
-  function advance() {
-    if (current === last) direction = -1;
-    if (current === 0 && direction < 0) {
+  // One shared, time-based playhead, including a brief hold at full opening.
+  // Motion speed here is illustrative, not an actuator specification.
+  function tick(now) {
+    if (started === undefined) started = now - clock;
+    clock = now - started;
+    const duration = reduced.matches ? 4200 : 2150;
+    const travel = Math.max(0, Math.min(clock, duration, 2*duration+850-clock));
+    const value = travel <= 0 ? 0 : last*(1-Math.cos(Math.PI*travel/duration))/2;
+    const next = scene ? value : Math.round(value);
+    if (requested !== next) display(next);
+    if (clock >= 2*duration+850) {
       setPlayback('done');
       get('pose-status').textContent = '演示结束，两副夹爪都已合拢。';
-      return;
-    }
-    const step = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 480 : 200;
-    timer = setTimeout(() => display(current + direction), current === last ? 950 : step);
+    } else animation = requestAnimationFrame(tick);
   }
 
   function pause() {
@@ -114,15 +131,22 @@
 
   function toggle() {
     if (playback === 'playing') return pause();
-    if (playback !== 'paused') direction = 1;
+    cancelAnimationFrame(manualFrame);
+    if (playback !== 'paused') {
+      clock = Math.acos(1-2*current/last) / Math.PI * (reduced.matches ? 4200 : 2150);
+    }
+    started = undefined;
     get('pose-status').textContent = '';
     setPlayback('playing');
-    display(current);
+    animation = requestAnimationFrame(tick);
   }
 
   function manual(i) {
+    ++revision;
     setPlayback('ready');
-    display(Math.max(0, Math.min(last, i)));
+    requested = Math.max(0, Math.min(last, i));
+    cancelAnimationFrame(manualFrame);
+    manualFrame = requestAnimationFrame(() => display(requested));
   }
 
   function dragTo(event) {
@@ -133,18 +157,28 @@
       drag.side = delta > 0 ? 1 : 0;
     }
     const {side, edges, start} = drag;
-    const target = edges[start][side] + delta;
-    let closest = 0;
-    for (let i = 1; i <= last; i++) {
-      if (Math.abs(edges[i][side] - target) < Math.abs(edges[closest][side] - target)) closest = i;
-    }
-    if (closest !== requested) manual(closest);
+    const j = Math.min(last-1, Math.floor(start));
+    const target = edges[j][side] + (edges[j+1][side]-edges[j][side])*(start-j) + delta;
+    const sign = side ? 1 : -1;
+    let i = 0;
+    while (i < last-1 && sign*(target-edges[i+1][side]) > 0) i++;
+    const position = i + (target-edges[i][side]) / (edges[i+1][side]-edges[i][side]);
+    manual(scene ? position : Math.round(position));
   }
 
   function stopDrag(event) {
     if (!drag || event.pointerId !== drag.id) return;
     drag = null;
     motion.classList.remove('dragging');
+  }
+
+  function step(event) {
+    const lower = Math.ceil(requested)-1, higher = Math.floor(requested)+1;
+    const keys = {ArrowLeft:lower, ArrowDown:lower, ArrowRight:higher, ArrowUp:higher, Home:0, End:last};
+    if (Object.hasOwn(keys, event.key)) {
+      event.preventDefault();
+      manual(keys[event.key]);
+    }
   }
 
   jaws.forEach(jaw => {
@@ -162,7 +196,7 @@
       const rect = jaw.getBoundingClientRect();
       const edges = tips[tag];
       const offset = (event.clientX - rect.left) * 800 / rect.width -
-        (edges[current][0] + edges[current][1]) / 2;
+        (edges[Math.round(current)][0] + edges[Math.round(current)][1]) / 2;
       // A pull from the seam of a closed pair can open it either way.
       const side = current === 0 && Math.abs(offset) < 36 ? null : Number(offset >= 0);
       drag = {id:event.pointerId, edges, side, x:event.clientX, width:rect.width, start:current};
@@ -173,15 +207,9 @@
     jaw.addEventListener('pointerup', stopDrag);
     jaw.addEventListener('pointercancel', stopDrag);
     jaw.addEventListener('lostpointercapture', stopDrag);
-    jaw.addEventListener('keydown', event => {
-      const keys = {ArrowLeft: requested-1, ArrowDown: requested-1,
-        ArrowRight: requested+1, ArrowUp: requested+1, Home:0, End:last};
-      if (Object.hasOwn(keys, event.key)) {
-        event.preventDefault();
-        manual(keys[event.key]);
-      }
-    });
+    jaw.addEventListener('keydown', step);
   });
+  slider.addEventListener('keydown', step);
 
   motion.addEventListener('keydown', event => {
     if (event.key === 'Escape') pause();
@@ -200,12 +228,28 @@
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) pause();
-    }).observe(motion);
+    }, {rootMargin:'-60px 0px 0px'}).observe(motion.querySelector('.pair'));
   }
   for (let i = 0; i <= last; i++) get('pose-steps').append(new Option('', String(i)));
   motion.querySelector('.motion-head').hidden = false;
   get('controls').hidden = false;
   display(0);
-  // 22 small WebP frames, about 0.5 MB in total. Warm the pair cache for drag.
-  for (let i = 1; i <= last; i++) load(i);
+  function fallback() {
+    scene = null;
+    motion.classList.remove('live');
+    slider.step = '1';
+    source.textContent = originalCaption;
+    display(Math.round(current));
+    for (let i = 1; i <= last; i++) load(i);
+  }
+
+  if (!window.createGripperScene || location.protocol === 'file:') return fallback();
+  window.createGripperScene(jaws, gap, fallback).then(viewer => {
+    if (!viewer) return fallback();
+    scene = viewer;
+    slider.step = 'any';
+    motion.classList.add('live');
+    source.textContent = '滑轨上的 11 个刻度是原判位置。刻度之间按四连杆的几何关系实时计算，未另做碰撞检查。';
+    display(requested);
+  }).catch(fallback);
 })();

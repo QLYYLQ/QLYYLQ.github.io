@@ -1,4 +1,5 @@
-import {renderer,point} from './hb-scene.js';
+import {buildPanel,bindRange,orbit,between} from './hb-controls.js';
+import {renderer,point} from './hb-scene.js?v=2';
 import {paths} from './hb-cords.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -16,12 +17,15 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 // translation about the assembly's global origin would pull the pins apart.
 function mechanism(data){
   const lookup=new Map([...data.poses,...data.extra].map(row=>[row.deg.join(),row]));
-  const original=new Set(data.poses.map(row=>row.deg.join()));
+
   const phalanges=Object.keys(data.motion).map(k=>[k,data.fingers.indexOf(k.split('_')[0])]);
   if(lookup.size!==729||phalanges.length!==15)throw Error('missing motion frames');
   function transforms(angles){
     const result={...data.fixed};
-    for(const [part,i] of phalanges)result[part]=data.motion[part][angles[i]];
+    for(const [part,i] of phalanges){
+      const f=angles[i],j=Math.floor(f),seq=data.motion[part];
+      result[part]=between(seq[j],seq[j+1],f-j);
+    }
     const exact=lookup.get(angles.join());
     if(exact)return Object.assign(result,exact.parts);
     let corners=[{idx:[],weight:1}];
@@ -48,37 +52,7 @@ function mechanism(data){
     }
     return result;
   }
-  return {transforms,lookup,original};
-}
-
-function buildPanel(mini){
-  const div=document.createElement('div');
-  div.className='live-hand'+(mini?' live-compact':'');
-  const viewNames={cover:'拆背盖',full:'整手',inside:'看传动',drive:'看杠杆',side:'侧面'};
-  div.innerHTML=`
-    <div class="live-stage">
-      <canvas tabindex="0" role="img" aria-label="Opus 义手三维模型。拖动背景或用方向键旋转，加减键缩放，Home 恢复视角。向下拖动彩色手指使它弯曲。"></canvas>
-      <div class="live-mark">HACKberry　/　Opus 5.5</div>
-      <div class="live-tools">
-        <button type="button" data-camera="plus" title="放大" aria-label="放大义手">+</button>
-        <button type="button" data-camera="minus" title="缩小" aria-label="缩小义手">−</button>
-        <button type="button" data-camera="reset" title="恢复视角" aria-label="恢复视角">↺</button>
-      </div>
-      <span class="live-help">拖背景旋转 · 上下拖彩色手指</span>
-      <a hidden class="live-pin" title="查看销孔应力" href="${mini?'case-dexterous.html':''}#measured" aria-label="打开销孔应力图"></a>
-    </div>
-    <div class="live-views" role="group" aria-label="三维视角">${Object.keys(viewNames).map(k=>'<button type="button" data-view="'+k+'">'+viewNames[k]+'</button>').join('')}</div>
-    <div class="live-transport">
-      <button type="button" class="live-play">播放</button>
-      <input class="live-range" type="range" min="0" max="80" step="10" value="80" aria-label="控制未被挡住的手指弯曲角度">
-      <span class="live-angle"></span>
-      <button type="button" class="live-reset">复位</button>
-    </div>
-    <div class="live-stops" role="group" aria-label="选择哪根手指先碰到物体">
-      ${['一起握','挡小指','挡无名指','挡中指'].map((s,i)=>'<button type="button" data-stop="'+i+'">'+s+'</button>').join('')}
-    </div>
-    ${mini?'<div class="live-foot"><span></span><a href="case-dexterous.html#start">看哪里会断 →</a></div>':''}`;
-  return div;
+  return {transforms,lookup};
 }
 
 function controls(){
@@ -86,8 +60,8 @@ function controls(){
     ${labels.map((name,i)=>`<label style="--digit:${colors[i]}"><span>${name}</span>
         <input type="range" aria-label="${name}指根转角" min="0" max="80" step="10">
         <span class="live-deg"></span><b></b></label>`).join('')}
-    <div class="live-result"><span></span><b></b></div>
-    <p class="live-detail"></p>`;
+    <div class="live-result"><span>最大与最小力矩之比</span><b></b></div>
+    <p class="live-detail">读数取最近的 10° 刻度，上限是 1.30 倍。小指停在 0°、另两指弯到 80° 时，后两指各分到小指约三成的力矩。</p>`;
 }
 
 async function load(host){
@@ -102,9 +76,9 @@ async function load(host){
     return res[method]();
   };
   const [data,bytes]=await Promise.all([request('assets/hb-live-poses.json','json'),request('assets/img/cases/hb-live.glb','arrayBuffer')]);
-  const {transforms,lookup,original}=mechanism(data);
+  const {transforms,lookup}=mechanism(data);
   const stage=renderer(canvas,gl,bytes,t=>paths(data,t));
-  let angles=[0,80,80],camera=atHome(),stop=1;
+  let angles=reduce.matches?[0,80,80]:[0,0,0],camera=atHome(),stop=1;
   let show=null,frame=0,visible=false,hasActed=false,ready=true,resetFrame=0;
   const readout=document.getElementById('live-force');
   if(readout)readout.innerHTML=controls();
@@ -112,34 +86,50 @@ async function load(host){
   const play=find('.live-play'),range=find('.live-range'),pin=find('.live-pin');
   const gripAt=value=>labels.map((_,i)=>i===stop-1?0:value);
   const place=()=>all('[data-view]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.view===camera.view));
-  const pressed=()=>all('[data-stop]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.stop===stop));
+  let shownStop;
+  function pressed(){
+    if(shownStop===stop)return;
+    shownStop=stop;
+    all('[data-stop]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.stop===stop));
+  }
+  const score=readout?.querySelector('.live-result b');
+  const summary=find('.live-foot span'),degree=find('.live-angle');
+  const digits=rows.map(row=>[row.querySelector('input'),row.querySelector('.live-deg'),row.querySelector('b')]);
+  let sampled='',prevMax='',prevPose='';
   function update(){
-    const key=angles.join(),entry=lookup.get(key),ratio=entry?.ratio;
-    const official=original.has(key),max=Math.max(...angles);
-    range.value=max;
-    const free=angles.filter((_,i)=>i!==stop-1);
-    const custom=!free.every(v=>v===max)||(stop>0&&angles[stop-1]!==0);
-    range.setAttribute('aria-valuetext',custom?'手指角度不同':max+' 度');
-    find('.live-angle').textContent=custom?'分指':max+'°';
-    rows.forEach((row,i)=>{
-      const el=row.querySelector('input');
-      el.value=angles[i];el.setAttribute('aria-valuetext',angles[i]+' 度');
-      row.querySelector('.live-deg').textContent=angles[i]+'°';
-      row.querySelector('b').textContent=entry?entry.net[i].toFixed(2):'—';
-    });
-    const exactText=official?'评分用的姿势':'补算，未计分';
-    const value=entry?ratio.toFixed(Math.abs(ratio-1.3)<.005?3:2)+' 倍':'—';
-    if(readout){
-      readout.querySelector('.live-result span').textContent='最大与最小力矩之比';
-      const score=readout.querySelector('.live-result b');
-      score.textContent=value;
-      score.className=entry?(ratio>1.3?'live-bad':'live-good'):'';
-      const more=readout.querySelector('.live-detail');
-      more.textContent=!entry?'两档之间的动作是插值演示。停在刻度上，就能看到每根手指分到的力矩。':exactText+' · '+(key==='0,80,80'?
-        '小指被挡住，另外两指各分到它约三成的力矩，差距超过了 1.30 倍的上限。':
-        (ratio>1.3?'受力差距超过 1.30 倍的上限。':'这个姿势的比值在 1.30 倍以内。')+' C6 按 27 个指定姿势中的最大值判分。');
-    }else{
-      find('.live-foot span').textContent=entry?(official?'力矩比 ':'补算 · 力矩比 ')+value+' / 上限 1.30':'转角 '+angles.join('° / ')+'°';
+    // Keep measurements on the nearest solved grid point. The model turns
+    // between samples, while both readout columns stay in the same units.
+    const max=Math.max(...angles),key=rounded(angles).join(),angleKey=angles.join();
+    const custom=stop<0;
+    if(prevMax!==max+':'+custom){
+      range.value=max;
+      range.setAttribute('aria-valuetext',custom?'手指角度不同':Math.round(max)+' 度');
+      const shown=custom?'分指':Math.round(max)+'°';
+      if(degree.textContent!==shown)degree.textContent=shown;
+      prevMax=max+':'+custom;
+    }
+    if(angleKey!==prevPose){
+      digits.forEach(([el,label],i)=>{
+        const value=Math.round(angles[i])+'°';
+        el.value=angles[i];
+        if(label.textContent===value)return;
+        el.setAttribute('aria-valuetext',Math.round(angles[i])+' 度');
+        label.textContent=value;
+      });
+      prevPose=angleKey;
+    }
+    if(sampled!==key){
+      sampled=key;
+      const {ratio,net}=lookup.get(key);
+      digits.forEach(([, ,cell],i)=>{cell.textContent=net[i].toFixed(2)});
+      const value=ratio.toFixed(Math.abs(ratio-1.3)<.005?3:2)+' 倍';
+      if(score){
+        score.textContent=value;
+        score.className=ratio>1.3?'live-bad':'live-good';
+      }else{
+        summary.textContent='力矩比 '+value+' / 上限 1.30';
+        summary.title='取最近的 10° 刻度，补算姿势不计分';
+      }
     }
     pressed();
   }
@@ -167,14 +157,17 @@ async function load(host){
     cancelAnimationFrame(frame);frame=0;show=null;
     play.textContent='演示';play.setAttribute('aria-label','播放张开再握紧的动作');
   }
-  function changePosition(deg){
-    angles=deg.map(x=>clamp(Math.round(x),0,80));
-    update();redraw();
+  function changePosition(deg,immediate=false){
+    angles=deg.map(x=>clamp(x,0,80));
+    update();
+    if(angles.join()!==lastKey){
+      if(immediate){cancelAnimationFrame(resetFrame);resetFrame=0;render()}else redraw();
+    }
   }
   function animate(now){
     if(!show||show.paused||!ready)return;
     const seg=show.segments[0],t=clamp((now-show.start)/seg.ms,0,1);
-    changePosition(seg.end.map((v,i)=>show.from[i]+(v-show.from[i])*ease(t)));
+    changePosition(seg.end.map((v,i)=>show.from[i]+(v-show.from[i])*ease(t)),true);
     if(t===1){
       show.segments.shift();
       if(!show.segments.length){stopAnimation();return}
@@ -191,15 +184,15 @@ async function load(host){
   function demo(){
     const segments=[];
     if(angles.some(v=>v))segments.push({end:[0,0,0],ms:940},{end:[0,0,0],ms:280});
-    segments.push({end:gripAt(40),ms:800},{end:gripAt(40),ms:480},{end:gripAt(80),ms:800});
+    segments.push({end:gripAt(80),ms:1950});
     start(segments);
   }
   function pause(){
     if(!show)return;
-    changePosition(rounded(angles));show.paused=true;show.elapsed=performance.now()-show.start;cancelAnimationFrame(frame);frame=0;
+    show.paused=true;show.elapsed=performance.now()-show.start;cancelAnimationFrame(frame);frame=0;
     play.textContent='继续';play.setAttribute('aria-label','继续动作');
   }
-  function takeOver(){hasActed=true;stopAnimation()}
+  function takeOver(){hasActed=true;if(show)stopAnimation()}
   play.onclick=()=>{
     hasActed=true;
     if(!show){if(stop<0){stop=0;pressed()}demo();return}
@@ -207,7 +200,16 @@ async function load(host){
     show.paused=false;show.start=performance.now()-show.elapsed;
     play.textContent='暂停';play.setAttribute('aria-label','暂停动作');frame=requestAnimationFrame(animate);
   };
-  range.oninput=()=>{takeOver();if(stop<0){stop=0;pressed()}changePosition(gripAt(+range.value))};
+  function settle(to){
+    if(stop<0){
+      const most=Math.max(...to);
+      stop=presets.findIndex(p=>same(to,p.map(v=>v?most:0)));
+    }
+    if(same(angles,to))return;
+    if(reduce.matches)changePosition(to);
+    else start([{end:to,ms:105}]);
+  }
+  bindRange(range,v=>{takeOver();if(stop<0)stop=0;changePosition(gripAt(v))},()=>settle(rounded(angles)));
   function single(i,deg){
     takeOver();
     const a=rounded(angles);a[i]=deg;
@@ -216,11 +218,11 @@ async function load(host){
     changePosition(a);
   }
   rows.forEach((row,i)=>{
-    const el=row.querySelector('input');el.oninput=()=>single(i,+el.value);
+    bindRange(row.querySelector('input'),v=>single(i,v),()=>settle(rounded(angles)));
   });
   all('[data-stop]').forEach(b=>b.onclick=()=>{
     takeOver();stop=+b.dataset.stop;pressed();
-    if(reduce.matches)changePosition(presets[stop]);else start([{end:presets[stop],ms:650}]);
+    if(reduce.matches||same(angles,presets[stop]))changePosition(presets[stop]);else start([{end:presets[stop],ms:650}]);
   });
   all('[data-view]').forEach(b=>b.onclick=()=>{hasActed=true;cameraView(b.dataset.view)});
   function adjust(k){
@@ -232,67 +234,9 @@ async function load(host){
   find('.live-reset').onclick=()=>{
     takeOver();stop=0;pressed();changePosition([0,0,0]);cameraView('cover');
   };
-  const pointers=new Map();
-  let drag;
-  function pinch(){
-    const [a,b]=[...pointers.values()];
-    return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,span:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
-  }
-  canvas.onpointerdown=e=>{
-    if(e.button!==0&&e.button!==2)return;
-    e.preventDefault();hasActed=true;canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(pointers.size>1){
-      if(drag?.finger>=0)single(drag.finger,rounded(angles)[drag.finger]);
-      drag={...pinch(),zoom:camera.zoom,pan:camera.pan};return;
-    }
-    const pan=e.button===2||e.shiftKey;
-    const finger=pan?-1:stage.hit(e.clientX,e.clientY);
-    if(finger>=0){takeOver();changePosition(rounded(angles))}
-    drag={finger,pan,x:e.clientX,y:e.clientY,angle:angles[finger],camera:{...camera}};
-    canvas.classList.add('live-dragging');
-  };
-  canvas.onpointermove=e=>{
-    if(!pointers.has(e.pointerId)||!drag)return;
-    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(pointers.size>1){
-      const p=pinch();
-      camera.zoom=clamp(drag.zoom*p.span/drag.span,.57,3.7);
-      camera.pan=[drag.pan[0]+(p.x-drag.x)/canvas.clientHeight,drag.pan[1]-(p.y-drag.y)/canvas.clientHeight];
-    }else{
-      const dx=e.clientX-drag.x,dy=e.clientY-drag.y,old=drag.camera;
-      if(drag.finger>=0){
-        single(drag.finger,clamp(Math.round(drag.angle+dy*180/canvas.clientHeight),0,80));return;
-      }
-      if(drag.pan)camera.pan=[old.pan[0]+dx/canvas.clientHeight,old.pan[1]-dy/canvas.clientHeight];
-      else{
-        camera.yaw=old.yaw-dx*4.3/canvas.clientWidth;
-        camera.pitch=clamp(old.pitch+dy*3.6/canvas.clientHeight,-1.54,1.54);
-      }
-    }
-    redraw();
-  };
-  function end(e){
-    if(!pointers.delete(e.pointerId))return;
-    if(drag?.finger>=0)single(drag.finger,rounded(angles)[drag.finger]);
-    drag=null;canvas.classList.remove('live-dragging');
-  }
-  canvas.oncontextmenu=e=>e.preventDefault();
-  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=end;
-  canvas.onkeydown=e=>{
-    if(e.key==='Home')adjust('reset');
-    else if(e.key==='+'||e.key==='=')adjust('plus');
-    else if(e.key==='-')adjust('minus');
-    else if(e.key==='ArrowLeft'||e.key==='ArrowRight')camera.yaw+=e.key==='ArrowLeft'?.16:-.16;
-    else if(e.key==='ArrowUp'||e.key==='ArrowDown')camera.pitch=clamp(camera.pitch+(e.key==='ArrowUp'?.16:-.16),-1.54,1.54);
-    else if(e.key===' ')play.click();
-    else return;
-    e.preventDefault();hasActed=true;redraw();
-  };
-  canvas.addEventListener('wheel',e=>{
-    if(document.activeElement!==canvas||e.ctrlKey||e.metaKey)return;
-    e.preventDefault();camera.zoom=clamp(camera.zoom*Math.exp(-.0016*e.deltaY),.57,3.7);redraw();
-  },{passive:false});
+  orbit({canvas,stage,view:()=>camera,adjust,redraw,play,
+    interact:()=>{hasActed=true},begin:()=>{takeOver();changePosition(rounded(angles))},
+    angle:i=>angles[i],single,release:i=>settle(rounded(angles))});
   function fallback(){
     stopAnimation();ready=false;box.remove();host.removeAttribute('data-up');
     if(readout)readout.hidden=true;
@@ -311,7 +255,7 @@ async function load(host){
     if(visible&&!hasActed&&!reduce.matches){
       hasActed=true;
       changePosition([0,0,0]);
-      start([{end:[0,0,0],ms:420},{end:[0,40,40],ms:950},{end:[0,80,80],ms:940}]);
+      start([{end:[0,0,0],ms:320},{end:[0,80,80],ms:2040}]);
     }
   },{threshold:.2});
   observer.observe(canvas);
@@ -319,4 +263,12 @@ async function load(host){
 }
 
 const host=document.querySelector('[data-hand]');
-if(host)load(host).catch(e=>console.warn('义手模型暂时无法载入，保留静态视图。',e.message));
+if(host){
+  const boot=()=>load(host).catch(e=>console.warn('义手模型暂时无法载入，保留静态视图。',e.message));
+  if(location.hash==='#trial'){
+    const lazy=new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting){lazy.disconnect();boot()}
+    },{rootMargin:'480px'});
+    lazy.observe(host);
+  }else boot();
+}

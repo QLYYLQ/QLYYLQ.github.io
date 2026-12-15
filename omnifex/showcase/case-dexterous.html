@@ -16,8 +16,9 @@
 <script defer src="assets/site.js"></script>
 <script defer src="assets/case-dexterous.js"></script>
 <script defer src="assets/hb-stress.js"></script>
-<link rel="stylesheet" href="assets/hb-live.css">
-<script type="module" src="assets/hb-live.js"></script>
+<link rel="stylesheet" href="assets/hb-live.css?v=2">
+<script type="module" src="assets/hb-live.js?v=2"></script>
+<script type="module" src="assets/hb-astra-live.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳到正文</a>
@@ -85,7 +86,7 @@
           <p><b>能握，也要能张开。</b>原来的推杆让三指一起动。改完后，一指被挡在 0°，另两指要能弯到 80°。力矩最大的一指不能超过最小一指的 1.30 倍。松手能靠弹簧回位，勾住衣袖时，舵机还要能用原来至少八成的力矩把手指拉直。</p>
           <p><b>保留原来的机身。</b>起点有 16 个可改零件。舵机摇臂、机身、手背盖、指套等 12 件沿用原件。盖好盖子，外形得和原来一样。维修只能打开手背盖，用直径 2 毫米的直镊子换件。</p>
           <p><b>按实物尺寸交卷。</b>每个零件交一个 STEP 实体，另交六种正常姿势、三种断件姿势和绳路。回位弹簧从给定清单中选。绳绕过固定件时摩擦系数取 0.10。限位得靠实体挡住，绳要绷紧，销上的零件不能滑脱。</p>
-          <p><b>演示怎么算？</b>判分程序在 0°、40°、80° 三档检查三根手指，共 27 种姿势。为了能逐档拖动，我们用同一套程序每隔 10° 补算了 702 种姿势，成绩仍按原来的 27 种算。两档之间的运动用插值画出。图里只画了拉紧手指的三根绳，数值是指根的净力矩，不能直接当成指尖的握力。<a href="assets/hb-live-poses.json">查看逐档数据</a> · <a href="render/hb_live_poses.py">计算脚本</a> · <a href="render/hb_live_mesh.py">模型导出脚本</a></p>
+          <p><b>演示怎么算？</b>判分程序在 0°、40°、80° 三档检查三根手指，共 27 种姿势。为了能逐档拖动，我们用同一套程序每隔 10° 补算了 702 种姿势，成绩仍按原来的 27 种算。两档之间的运动用插值画出。图里只画了拉紧手指的三根绳，数值是最近 10° 刻度的指根净力矩，不能直接当成指尖的握力。<a href="assets/hb-live-poses.json">查看逐档数据</a> · <a href="render/hb_live_poses.py">计算脚本</a> · <a href="render/hb_live_mesh.py">模型导出脚本</a></p>
         </div>
       </details>
     </div>
@@ -356,19 +357,28 @@
         <p>Astra 用推杆带动三组齿条和齿轮。沿着零件看，舵机一路连到了手指。可要算每根手指能出多大力，程序还得认出零件之间是怎么动的。</p>
       </div>
       <div class="hb-pair hb-astra">
-        <a href="assets/img/cases/hb-astra-drive.webp"><img src="assets/img/cases/hb-astra-drive.webp" width="1600" height="960" loading="lazy" alt="金色摇臂销在蓝色推杆的长槽里既转又滑，推杆连接三组绿色齿轮和齿条"></a>
+        <figure class="astra-view" id="astra-model">
+          <a href="assets/img/cases/hb-astra-drive.webp"><img src="assets/img/cases/hb-astra-drive.webp" width="1600" height="960" loading="lazy" alt="金色摇臂销在蓝色推杆的长槽里既转又滑，推杆连接三组绿色齿轮和齿条"></a>
+        </figure>
         <div>
-          <h3>从金色摇臂看到蓝色推杆</h3>
-          <p>从张开到半握，金色销在长槽里滑了 0.70 毫米。它会转，也会滑。程序把带头的销排除在滑动销之外，又没识别出下游的齿轮啮合，传力计算就停了。</p>
-          <p>分力、回位、强度、断件和主动张开共五项没有完整结果。相关的 S1、S2、S3、S5 按零分计入 Taste。<b>凭这些结果，没法说这只手没有握力。</b></p>
+          <h3>金色的销会在蓝色长槽里滑动</h3>
+          <div class="astra-values" hidden>
+            <div><span>小指</span><span>无名指</span><span>中指</span><span>销在槽内的位移</span></div>
+            <div><b></b><b></b><b></b><b></b></div>
+          </div>
+          <p>从张开到半握，金色销沿槽滑了 <b>0.70 毫米</b>。继续握紧，它又滑回起点。判分程序没把这种带头的销认作滑动销，也没识别出齿轮和齿条怎样咬合。</p>
+          <p>程序追不到力怎样传到手指，分力、回位、强度、断件和主动张开这五项都没算出来。Taste 的 S1、S2、S3、S5 因此各记零分。<b>这只手实际能握多紧，仍然未知。</b></p>
+          <p class="astra-source">六个姿势取自 Astra 交卷。中间的动作按关节和齿条尺寸推算。<a href="assets/img/cases/hb-astra-drive.webp">看传动标注图</a></p>
         </div>
       </div>
       <div class="hb-pair hb-astra">
-        <a href="assets/img/cases/hb-astra-pin.webp"><img src="assets/img/cases/hb-astra-pin.webp" width="1600" height="960" loading="lazy" alt="导向销倾斜 26.6 度。竖直拔撞上孔壁，顺着轴线移动 3 毫米没有重叠。"></a>
+        <figure class="astra-view" id="astra-pin">
+          <a href="assets/img/cases/hb-astra-pin.webp"><img src="assets/img/cases/hb-astra-pin.webp" width="1600" height="960" loading="lazy" alt="导向销倾斜 26.6 度。竖直拔撞上孔壁，顺着轴线移动 3 毫米没有重叠。"></a>
+        </figure>
         <div>
           <h3>另一根销，程序拔错了方向</h3>
-          <p>原报告把维修 C10 判为失败。图中红色导向销斜了 26.6°。程序竖直往外拔，销会撞上孔壁。按原始模型顺着销轴移同样的 3 毫米，销与掌壁没有重叠。</p>
-          <p>用真实轴线复查这根销，张开、半握、握紧三种姿势都通过了夹取检查。整套机构的拆装顺序还没验证，成绩单保留原判。<a href="assets/hb-astra.json">查看这次复核</a></p>
+          <p>C10 检查维修时能不能取出导向销。销斜了 <b>26.6°</b>。竖直往外拔 3 毫米，销会撞进孔壁，重叠体积为 <b>20.66 mm³</b>。顺着销轴移同样的距离，重叠体积为零。</p>
+          <p>用真实轴线复查这根销，张开、半握、握紧三种姿势都通过了夹取检查。整套机构的拆装顺序还没验证，成绩单保留原判。<a href="assets/hb-astra.json">查看复核数据</a> · <a href="assets/img/cases/hb-astra-pin.webp">看剖面标注图</a></p>
         </div>
       </div>
     </div>

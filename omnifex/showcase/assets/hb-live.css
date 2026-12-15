@@ -24,7 +24,7 @@
 .live-transport .live-play { color:var(--paper-2); background:var(--ink); border-color:var(--ink) }
 .live-hand input,.hb-cover input { min-width:0; width:100%; margin:0; height:32px; accent-color:var(--digit,var(--ink)); cursor:pointer; touch-action:pan-y }
 .live-transport input { flex:1 }
-.live-angle { font:500 14px var(--font-mono); width:3em; text-align:right; white-space:nowrap }
+.live-angle { font:500 14px/22px var(--font-mono); width:3em; text-align:right; white-space:nowrap }
 .live-foot { justify-content:space-between; padding:10px 14px; color:var(--ink-2); font-size:13px; flex-wrap:wrap; gap:6px }
 .live-foot a { color:var(--signal-ink); text-decoration:none; font-weight:600 }
 .live-foot span,.live-detail { font-variant-numeric:tabular-nums }
@@ -34,7 +34,7 @@
 #live-force label { color:var(--digit); display:grid; grid-template-columns:3.5em minmax(50px,1fr) 3em 4em; gap:10px; align-items:center; font-weight:600; min-height:36px }
 #live-force label b,.live-deg { text-align:right; font:600 14px var(--font-mono) }
 .live-result { border-top:1px solid var(--rule); margin-top:6px; padding-top:6px; font-weight:550 }
-.live-result b { font:600 21px var(--font-mono) }
+.live-result b { font:600 21px/32px var(--font-mono); text-align:right; white-space:nowrap }
 .live-bad { color:var(--fail) }
 .live-good { color:var(--pass) }
 .live-detail { margin:5px 0 0; min-height:3em; color:var(--ink-2); text-wrap:pretty }
@@ -76,4 +76,29 @@
   .live-foot { padding:9px 7px; font-size:11.5px }
   .live-mark { left:8px; font-size:10px }
   .live-tools button { width:34px }
+}
+/* Astra's fork and the separate guide-pin inspection. */
+.astra-panel[data-view=slot] .live-mark { background:var(--paper-2); padding:3px 6px }
+.astra-view { min-width:0; background:var(--paper-2); border:1px solid var(--rule); overflow:hidden }
+.astra-view > a { display:block; cursor:zoom-in }
+.astra-view[data-up] > a { display:none }
+.astra-values { margin:24px 0 18px; border-block:1px solid var(--rule); padding:13px 0; font-size:13px }
+.astra-values div { display:grid; grid-template-columns:repeat(3,1fr) 1.5fr; align-items:center; gap:4px; color:var(--ink-2) }
+.astra-values div :last-child { text-align:right }
+.astra-values b { font:600 clamp(15px,1.44vw,20px)/1.7 var(--font-mono) }
+.astra-values b:first-child { color:#ae501b }
+.astra-values b:nth-child(2) { color:#147455 }
+.astra-values b:nth-child(3) { color:#3265a8 }
+.astra-cuts { display:grid; grid-template-columns:1fr 1fr; background:linear-gradient(#f9f8f4,#eeece5) }
+.astra-cuts > div { text-align:center; padding:14px 0 11px; min-width:0 }
+.astra-cuts > div+div { border-left:1px solid var(--rule) }
+.astra-cuts svg { display:block; width:100%; height:auto; margin:9px 0 }
+.astra-cuts span { display:block; color:var(--ink-2); font-variant-numeric:tabular-nums; line-height:24px }
+.astra-cut output { width:7ch; white-space:nowrap; font:500 14px/22px var(--font-mono) }
+.hb-astra .astra-source,.astra-note { font-size:13px; color:var(--ink-2); line-height:1.6 }
+.astra-note { padding:10px 14px; border-top:1px solid var(--rule) }
+@media (max-width:500px) {
+  .astra-cuts span,.astra-note,.astra-values { font-size:12px }
+  .astra-cuts strong { font-size:13px }
+  .astra-cut output { font-size:12px }
 }

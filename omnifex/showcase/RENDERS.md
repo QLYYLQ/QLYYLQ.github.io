@@ -39,7 +39,7 @@ CAD 图由 `render/studio.py` 读取 STEP 或 STL、三角化并渲染。脚本�
 | 检查 | 图片和数据 | 怎么读 |
 |---|---|---|
 | C6 | `hb-grip-*.webp`、`assets/hb-grip.json` | 六张图对应六个交付姿势。判分计算了 27 组角度下的三指净力矩。 |
-| C6 交互 | `hb-live.glb`、`assets/hb-live-poses.json` | 45 个独立零件。原判 27 个姿势和补算的 702 个姿势分别存入 `poses` 和 `extra`。转动时按各自销轴插值，只在 10° 的刻度上显示力矩。|
+| C6 交互 | `hb-live.glb`、`assets/hb-live-poses.json` | 45 个独立零件。原判 27 个姿势和补算的 702 个姿势分别存入 `poses` 和 `extra`。转动时按各自销轴插值。力矩始终显示最近一个 10° 刻度的解。|
 | C9 | `hb-stress*.png`、`hb-stress.glb`、`assets/hb-stress.json` | 三指都伸直，舵机向合拢方向堵转。按 C9 原载荷重算最大主拉应力。旧的 50 N 示意图没有用于本页。 |
 | C10 | `hb-view-*.webp`、`hb-view-cut.svg` | 整手、零件、同视角对照和 z = −11 毫米的掌壁剖面。 |
 | C11 | `hb-break-*.webp`、`assets/hb-break.json` | 完好和三种断绳姿势。复算的最小张力下限只用于解释平衡条件。 |
@@ -70,15 +70,18 @@ export OMNIFEX_TASTE_DIR="$WORK/tools/taste"
 
 首页和案例 01 共用 `assets/hb-live.js`。用本地 HTTP 服务预览。WebGL 2 读取模型和逐档数据，`hb-cords.js` 按各姿势的鼓轮切点和绕向画三根闭合绳。红圈链接到单独计算的 C9 堵转应力图。
 
-Astra 的两份脚本另需解压后的原始工作区 `ASTRA`。复核时只保留导向销和题目规定不能拆的零件。
+Astra 的脚本另需解压后的原始工作区 `ASTRA`。C10 单销复查只保留导向销和题目规定不能拆的零件。
 
 ```sh
 REPORT="$PROJECT/data/continuation_20261212/astra63_hard/results/relay_hackberry_layer2b/release/verifier/report.json"
 "$PY" -B render/hb_astra_probe.py "$ASTRA" "$WORK" "$REPORT"
 "$PY" -B render/hb_astra.py "$ASTRA"
+"$PY" -B render/hb_astra_live.py "$ASTRA" "$PKG"
 ```
 
-交互图的 GLB 保留了毫米坐标、原始着色和每个顶点的应力与判分掩码。滑杆在固定接触条件下按比例缩放线弹性解，随后按原色标着色。100% 对应归档工况。网页不预测裂纹扩展或寿命。
+Astra 小窗加载 `hb-astra-live.glb` 和 `assets/hb-astra-live.json`。58 个零件中有 56 个带姿势矩阵，另两件为固定机身和背盖。脚本用交卷的销轴中心、齿条行程和指关节几何重建动作，核对六个指定姿势下的全部矩阵。长槽剖面以推杆为基准。试拔图把销与掌壁在同一平面内切开，红色表示截面重叠。3 mm 处的体积来自独立的三维布尔求交。演示不补算五项缺失的受力结果。
+
+C9 应力图的 GLB 保留了毫米坐标、原始着色和每个顶点的应力与判分掩码。滑杆在固定接触条件下按比例缩放线弹性解，随后按原色标着色。100% 对应归档工况。网页不预测裂纹扩展或寿命。
 
 首页的义手封面用 `"$PY" -B render/hb_explorer.py "$PROJECT" --cover` 单独生成。画面取自小指被挡住时的姿势，移去背盖以便看清传动件。
 
@@ -126,7 +129,7 @@ C2 的 14 条短射线从实体内部出发，长度不能当作完整壁厚。C
 
 | 案例 | 文件 | 画面和来源 |
 |---|---|---|
-| SSG-48 夹爪 | `gripper.py`、`gripper_section.py` | 用判分器的 11 个开合姿势同步渲染两副夹爪，并对支架根部剖切。拖动任一夹指时，两副夹爪显示同一档。 |
+| SSG-48 夹爪 | `gripper.py`、`gripper_section.py`、`gripper_live.py` | `gripper_live.py` 和 `gripper.py` 接收相同的题包与 Neon 试做目录。浏览器读取 `assets/gripper-live.bin` 中的八件 STEP 网格和四连杆参数，按曲柄角实时求解。碰撞判分和无 WebGL 时的渲染图仍用原来的 11 档。 |
 | BekantX 桌沿控制器 | `enclosure.py` | 从两份交卷的 STEP 渲染护罩、装配和拆开后的零件。 |
 | MRF2 测距罩 | `rangefinder.py` | 遮光罩正反两面和电容槽底厚度。 |
 | LGAL 加药泵 | `doser.py` | 按原始模型显示盖板、按键和开口的位置。单独的朝向诊断保留在数据文件中。 |

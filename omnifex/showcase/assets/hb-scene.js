@@ -206,9 +206,9 @@ export function renderer(canvas,gl,bytes,makeCords){
       alloc(depth,gl.DEPTH_ATTACHMENT,gl.DEPTH_COMPONENT24,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT);
       if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('framebuffer');
     }
-    const origin=drive?[17,-94,0]:inside?[8,-123,-15]:[0,-108,-9];
+    const origin=camera.origin??(drive?[17,-94,0]:inside?[8,-123,-15]:[0,-108,-9]);
     const narrow=width/height<1.25;
-    const scale=(drive?(narrow?61:46):inside?(narrow?168:137):max(154,214*height/width))/zoom;
+    const scale=(camera.scale??(drive?(narrow?61:46):inside?(narrow?168:137):max(154,214*height/width)))/zoom;
     const targetPoint=origin.map((x,i)=>x-(dx[i]*pan[0]+dy[i]*pan[1])*scale);
     const half=[scale*width/height/2,scale/2];
     gl.viewport(0,0,width,height);gl.enable(gl.DEPTH_TEST);
@@ -226,6 +226,7 @@ export function renderer(canvas,gl,bytes,makeCords){
       gl.drawElements(gl.TRIANGLES,p.count,p.type,p.start);
     }
     for(const p of parts){
+      if(camera.filter&&!camera.filter(p.name))continue;
       if(p.name==='back_cover'&&view!=='full')continue;
       if((inside||drive)&&shells.has(p.name))continue;
       if(drive&&p.digit>=0)continue;
@@ -250,6 +251,7 @@ export function renderer(canvas,gl,bytes,makeCords){
     gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,depth);gl.uniform1i(post.u.depths,1);
     gl.uniform2f(post.u.pixel,1/width,1/height);gl.uniform1f(post.u.size,height/scale);
     gl.drawArrays(gl.TRIANGLES,0,3);
+    if(!transforms.lever_l1)return;
     const pin=sub(point(transforms.lever_l1,[23.175,-100.5,3.5]),targetPoint);
     return [50+50*dot(pin,dx)/half[0],50-50*dot(pin,dy)/half[1]];
   }

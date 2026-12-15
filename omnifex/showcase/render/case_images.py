@@ -18,14 +18,14 @@ MANIFEST = ROOT/'assets/case-images.json'
 # loads only after interaction and assets used just on the showcase homepage.
 GROUPS = [
  ('dexterous','交卷和参考解的 STEP、绳路、姿势表与原始受力计算',
-  'hb_explorer.py hb_cut.py hb_grip.py hb_grip_data.py hb_break_probe.py hb_break_render.py hb_stress_solve.py hb_stress.py hb_astra_probe.py hb_astra.py assets/hb-stress.js hb_live_mesh.py hb_live_poses.py assets/hb-live.js assets/hb-scene.js assets/hb-cords.js',
-  'hb-grip hb-break hb-stress hb-astra hb-live-poses', 'hb-*.webp hb-view-cut.svg hb-stress*.png hb-stress.glb hb-live.glb'),
+  'hb_explorer.py hb_cut.py hb_grip.py hb_grip_data.py hb_break_probe.py hb_break_render.py hb_stress_solve.py hb_stress.py hb_astra_probe.py hb_astra.py assets/hb-stress.js hb_live_mesh.py hb_live_poses.py hb_astra_live.py assets/hb-controls.js assets/hb-astra-live.js assets/hb-live.js assets/hb-scene.js assets/hb-cords.js',
+  'hb-grip hb-break hb-stress hb-astra hb-live-poses hb-astra-live', 'hb-*.webp hb-view-cut.svg hb-stress*.png hb-stress.glb hb-live.glb hb-astra-live.glb'),
  ('mid','OpenSCAD 外壳、KiCad 主板和窗口左移实验。屏幕为自绘的 250 × 122 像素测试图。',
   'epaper_product.py mid_board.py mid_window.py','epaper-render mid-window','epaper-*.webp mid-board-*.webp'),
  ('pifinder','原始 STEP、排线路径和壁厚采样点','pifinder_models.py pifinder_details.py c3_pifinder_split.py','','pifinder-*.webp thumb-pifinder-01.png'),
  ('pwrman','固件仿真的采样次数、首报电流和恢复时刻。正文为交互式数据图。','c4_pwrman.py case-pwrman.html assets/case-pwrman.js','','thumb-pwrman-01.png'),
  ('glider','两份 KiCad 交卷的焊盘、过孔、走线和未连端点','glider_extract.py glider.cjs assets/glider-board.js','','glider-*.png'),
- ('gripper','两组 STEP 在 11 个受检姿势下的投影和实际支架截面','gripper.py gripper_section.py assets/case-gripper.js','','gripper-*.webp gripper-section.svg'),
+ ('gripper','两套 STEP 装配和支架截面。浏览器按四连杆尺寸计算中间姿势。碰撞检查只覆盖原来的 11 个位置。','gripper.py gripper_section.py gripper_live.py assets/gripper-live.js assets/case-gripper.js','','gripper-*.webp gripper-section.svg assets/gripper-live.bin'),
  ('enclosure','两份 STEP 的装配、护罩和分解图','enclosure.py','','enclosure-*.png'),
  ('rangefinder','两份 STEP 的正反面和电容槽特写','rangefinder.py','','rangefinder-*.png'),
  ('doser','两套原始 CAD 的装配与分解图','doser.py','','doser-*.webp doser-thumb.png'),
@@ -74,7 +74,7 @@ def build():
             assert (ROOT/f).is_file(), f
         files = {}
         for pattern in families.split():
-            entries = sorted((ROOT/ART).glob(pattern))
+            entries = sorted((ROOT if pattern.startswith('assets/') else ROOT/ART).glob(pattern))
             assert entries, pattern
             for f in entries:
                 path = f.relative_to(ROOT).as_posix()

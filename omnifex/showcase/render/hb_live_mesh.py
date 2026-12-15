@@ -15,11 +15,7 @@ from OCP.BRepLib import BRepLib_ToolTriangulatedShape
 from OCP.TopAbs import TopAbs_FACE, TopAbs_REVERSED
 import studio as s
 
-ROOT = Path(sys.argv[1]).resolve()/'data/hard_tasks_20261204/relay_hackberry/layer2b'
-SRC = ROOT/'grader_only/samples/opus_layer2b_new'
-OUT = Path(__file__).resolve().parents[1]/'assets/img/cases/hb-live.glb'
-POSES = json.loads((SRC/'poses.json').read_text())
-GRIP = json.loads((OUT.parents[2]/'hb-grip.json').read_text())
+ASSETS = Path(__file__).resolve().parents[1]/'assets'
 CREDIT = ('HACKberry left hand by exiii Inc., maintained by Mission ARM Japan. '
           'https://github.com/mission-arm/HACKberry/tree/de1e6d2e | CC BY-NC-SA 4.0 '
           'https://creativecommons.org/licenses/by-nc-sa/4.0/ | Omnifex: split assembly, '
@@ -29,8 +25,9 @@ COLORS = dict(little='e88139',ring='259d78',middle='407cc9',palm='e7e4d8',body='
               rocker_l2='32536b',servo_horn='445c6b',guide_link='7f9ca6',push_rod='708f9e')
 
 
-def shape(f):
-    body = s.load_step(f)
+def shape(f,body=None):
+    if body is None:
+        body = s.load_step(f)
     detailed = f.stem not in ['body','back_cover','palm']
     s.BRepMesh_IncrementalMesh(body, .055 if detailed else .17, False, .25 if detailed else .45, True)
     faces = s.TopExp_Explorer(body, TopAbs_FACE)
@@ -59,9 +56,9 @@ def shape(f):
     return p,n,np.asarray(indices)
 
 
-def export():
+def export(src, fixed, out, poses, hashes, colors=COLORS, cuts=None, credit=CREDIT):
     raw = bytearray()
-    docs = dict(asset=dict(version='2.0',generator='Omnifex · hb_live_mesh.py',copyright=CREDIT),
+    docs = dict(asset=dict(version='2.0',generator='Omnifex · hb_live_mesh.py',copyright=credit),
                 extensionsUsed=['KHR_mesh_quantization'],extensionsRequired=['KHR_mesh_quantization'],
                 scenes=[dict(nodes=[0])],scene=0,materials=[],meshes=[],accessors=[],bufferViews=[],
                 nodes=[dict(name='HACKberry',children=[],rotation=[-2**-.5,0,0,2**-.5],scale=[.001]*3)])
@@ -77,13 +74,16 @@ def export():
         raw.extend(bytes(-len(raw)%4))
         return entry('accessors',dict(bufferView=entry('bufferViews',args),componentType=ct,
                                      count=size,type=kind,**extra))
-    files = sorted((SRC/'hand').glob('*.step')) + sorted((ROOT/'public/fixed').glob('*.step'))
-    for f in files:
-        name = f.stem
+    files = {p.stem:p for path in (src/'hand', fixed) for p in sorted(path.glob('*.step'))}
+    # Optional cutaways are separate derived nodes, kept out of the assembly.
+    parts = {k:(f,None) for k,f in files.items()}
+    for k,(base,body) in (cuts or {}).items():
+        parts[k]=(files[base],body)
+    for name,(f,body) in parts.items():
         digest = hashlib.sha256(f.read_bytes()).hexdigest()
         if f.parent.name=='hand':
-            assert digest == GRIP['sha256']['hand'][f.name]
-        p,n,idx = shape(f)
+            assert digest == hashes[f.name]
+        p,n,idx = shape(f,body)
         center = (p.max(0)+p.min(0))/2
         scale = float((p.max(0)-p.min(0)).max()/2)
         pos = np.zeros((len(p),4),dtype='<i2')
@@ -96,8 +96,8 @@ def export():
         na = buffer(norm,'VEC3',5120,4,normalized=True)
         ia = buffer(idx.astype('<u2' if len(p)<=65535 else '<u4'),'SCALAR',5123 if len(p)<=65535 else 5125,0)
         finger = name.split('_')[0]
-        metal = name in POSES['steel']
-        color = COLORS.get(name, COLORS.get(finger,'607c8c' if metal else 'a7bcc1'))
+        metal = f.stem in poses['steel']
+        color = colors.get(name, colors.get(finger,'607c8c' if metal else 'a7bcc1'))
         mat = dict(baseColorFactor=[(x/255)**2.2 for x in bytes.fromhex(color)]+[1],
                    metallicFactor=.44 if metal else .04,roughnessFactor=.46 if metal else .64)
         mi = entry('materials',dict(name=name,pbrMetallicRoughness=mat))
@@ -106,19 +106,24 @@ def export():
         loc = np.eye(4)
         loc[:3,:3] *= scale
         loc[:3,3] = center
-        matrix = np.asarray(POSES['open'].get(name,np.eye(4)))@loc
+        matrix = np.asarray(poses['open'].get(f.stem,np.eye(4)))@loc
         meta = dict(center=center.tolist(),scale=scale,color=color,steel=metal,source_sha256=digest)
         ni = entry('nodes',dict(name=name,mesh=mesh,matrix=matrix.T.flatten().tolist(),extras=meta))
-        docs['nodes'][0]['children'].append(ni)
+        if body is None:
+            docs['nodes'][0]['children'].append(ni)
         print(name,len(p),len(idx)//3,p.min(0).round(1),p.max(0).round(1),flush=True)
     docs['buffers'] = [dict(byteLength=len(raw))]
     hdr = json.dumps(docs,separators=(',',':')).encode()
     hdr += b' '*(-len(hdr)%4)
     total = 28+len(raw)+len(hdr)
-    OUT.write_bytes(struct.pack('<4sIII4s',b'glTF',2,total,len(hdr),b'JSON')+hdr+
+    out.write_bytes(struct.pack('<4sIII4s',b'glTF',2,total,len(hdr),b'JSON')+hdr+
                     struct.pack('<I4s',len(raw),b'BIN\0')+raw)
     print(len(files),'parts',total,'bytes')
 
 
 if __name__ == '__main__':
-    export()
+    root = Path(sys.argv[1]).resolve()/'data/hard_tasks_20261204/relay_hackberry/layer2b'
+    src = root/'grader_only/samples/opus_layer2b_new'
+    poses = json.loads((src/'poses.json').read_text())
+    grip = json.loads((ASSETS/'hb-grip.json').read_text())
+    export(src,root/'public/fixed',ASSETS/'img/cases/hb-live.glb',poses,grip['sha256']['hand'])
