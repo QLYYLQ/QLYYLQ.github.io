@@ -2212,7 +2212,7 @@ tr:last-child td { border-bottom: 0; }
         <h2>四条 P0 主线实时推进状态（2026-12-14 晚）</h2>
         <p class="sec-desc">方案 B 全库 227 题发布与 <strong>V4 产线升级均已完成验收</strong>；当前锁定镜像升级与 Harbor Rollout 冻结包正在后台并行推进，验收后即迁移旧固件真 ELF 并开启 V4 新赛道扩题。</p>
       </div>
-      <span class="pill green">已完成 2 / 4 · 镜像与 Harbor 并行中</span>
+      <span class="pill green">已完成 4 / 4 · P0 全清零 &amp; Taste 4.0 已收官</span>
     </div>
 
     <div class="grid-2">
@@ -2243,22 +2243,23 @@ tr:last-child td { border-bottom: 0; }
         </ul>
       </article>
 
-      <article class="road-card p1">
-        <h3><span>P0-3 · 旧固件题迁到真 ELF</span><span class="pill blue">换镜即做</span></h3>
-        <p><code>fw_logicanalyzer_rp2040_hardening</code> 的 31 个宿主机手写假 Pico SDK 头文件存在 12 处标准 API 缺口，待新镜像落地后直接复用刚上线的 <code>tools/judge_lib/fw_emu.py</code> 治本迁移。</p>
+      <article class="road-card p0">
+        <h3><span>P0-3 · 旧固件题迁到真 ELF + Taste 4.0 Phase 2 全库落地</span><span class="pill green">已收官 · 19/19 零漂移</span></h3>
+        <p><code>fw_logicanalyzer_rp2040_hardening</code> 已彻底淘汰 31 个宿主机手写假 Pico SDK 头文件，复用 <code>tools/judge_lib/fw_emu.py</code> 迁至 Unicorn 2.1.4 真 RP2040 ARM ELF 仿真；同步完成 <strong>Taste 4.0 Phase 2 全库 227 题收官</strong>（<a href="../taste-4-0-results-20261215/">查看 227 题分离度与 6 轴雷达 →</a>）。</p>
         <ul>
-          <li>把 <code>C2</code> 到 <code>C7</code> 从宿主机 <code>clang</code> 假桩整体迁到 Unicorn 2.1.4 真 RP2040 ARM ELF 仿真，彻底消除假桩黑洞。</li>
-          <li>用新锁定镜像 2× 零漂移复验矩阵，并回判 Neon 与 Astra 6.3 历史留档交卷。</li>
+          <li><strong>真 ELF 闭环：</strong><code>C2–C7</code> 全走真 Cortex-M0+ 指令仿真，<code>omnifex-judge:20261215</code> 19/19 矩阵 0 漂移（Ref <code>53.63%</code>、Alt1 <code>60.69%</code>、Alt2 <code>55.18%</code>；Astra 6.3 历史交卷实判 8/9 仅挂 C7、Taste <code>47.88%</code>）。</li>
+          <li><strong>Taste 4.0 全库验收：</strong>217/217 可跑正式题 0 必过回归、0 报错、0 题 ≥80%，PASS vs FAIL ROC-AUC 升至 <strong>0.9837</strong>（无权重仍达 0.9264），6 大新正交物理域 Judge <strong>203/203</strong> 单测全绿。</li>
         </ul>
       </article>
     </div>
   </section>
 
   <footer class="page-foot">
-    <div>数据口径：2026-12-14 晚，核自 <code>RELEASED.json</code>（227/227 ok）、<code>packages.json</code>（168 包）、<code>tasks_meta.json</code> 与 V4 产线实测记录。</div>
+    <div>数据口径：2026-12-15，核自 <code>RELEASED.json</code>（227/227 ok）、<code>omnifex-judge:20261215</code>（217/217 实跑全过）、<code>tasks_meta.json</code> 与 Taste 4.0 Phase 2 实测记录。</div>
     <div class="links">
       <a href="../">返回 Omnifex 主页</a>
-      <a href="../requirement_report/">标准与工具链看板 (r8)</a>
+      <a href="../taste-4-0-results-20261215/">Taste 4.0 分离度与 6 轴雷达</a>
+      <a href="../requirement_report/">标准与工具链看板 (r12)</a>
       <a href="../v3-factory-20261210/">V3 实时大盘</a>
       <a href="../taste-3-0-progress-20261210/">Taste 3.5 看板</a>
       <a href="../showcase/">四案例展示站</a>
