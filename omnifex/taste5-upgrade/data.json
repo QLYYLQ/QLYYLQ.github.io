@@ -1,7 +1,7 @@
 {
   "schema": "omnifex.taste5_upgrade_dashboard/2",
-  "updated_at": "2026-12-17 02:07 CST",
-  "disk_free_gib": 15.79,
+  "updated_at": "2026-12-17 03:29 CST",
+  "disk_free_gib": 28.45,
   "disk_guard_threshold_gib": 15.0,
   "corpus": {
     "total_tasks": 227,
@@ -22,16 +22,16 @@
   },
   "progress": {
     "dispositions": {
-      "修验证器": 85,
-      "暂缓": 64,
+      "修验证器": 97,
+      "暂缓": 52,
       "补证据或样本": 77,
       "修任务契约": 1
     },
     "stages": {
-      "v5_audited": 140,
-      "held_missing_standard": 64,
-      "holdout_verified": 15,
-      "batch1_verified": 8
+      "v5_audited": 146,
+      "held_missing_standard": 52,
+      "holdout_verified": 19,
+      "batch1_verified": 10
     },
     "batch1_verified": 16,
     "full_227_completed": 227,
@@ -162,24 +162,6 @@
   ],
   "missing_standards": [
     {
-      "id": "R25",
-      "priority": "P0",
-      "status": "待补（paid_standard · 相关项暂缓）",
-      "name": "IPC-9592B (November 2012) — Requirements for Power Conversion Devices for the Computer and Telecommunications Industries",
-      "affected_count": 12,
-      "affected_must_pass": [
-        "joint_hvgene_plasma_creepage_panel",
-        "joint_lgal_peristaltic_doser",
-        "joint_moss_rover_seal_stack",
-        "pcb_daq_ad9288_mixed_afe",
-        "pcb_jetson_orin_poe_hs",
-        "rf_iosdr_ad9361_mimo",
-        "rf_vwssdr_tayloe_iq_lna",
-        "spice_nitride_nano_240w_gan"
-      ],
-      "note": "需要条款：['§4.4 Component Derating Guidelines', 'Appendix A Component Derating Tables (semiconductor Vds/Tj/Id, capacitor voltage, passive resistor power derating by Category/Class)', 'Output voltage ripple & efficiency acceptance limits (if normatively specified)']；库状态：MISSING from ~/.local/share/omnifex_refs/all_search_20261216/ (0/297 PDFs; only public publisher ToC verified showing derating is in §4.4 & Appendix A, whereas §5.2 is Environmental Stress Testing).；保留既有安全保护拦截。"
-    },
-    {
       "id": "R26",
       "priority": "P0",
       "status": "待补（paid_standard · 相关项暂缓）",
@@ -216,21 +198,6 @@
       "note": "需要条款：['High-frequency (>30 kHz) clearance, creepage, and partial-discharge reduction rules (Ed.3.0 Clauses 5/6 & Annex F)', 'Updated Table F.2 (clearance), Table F.4 (creepage), Clause 6.2 solid insulation barrier gap rules, Table A.2 altitude correction']；库状态：OUTDATED EDITION in ~/.local/share/omnifex_refs/all_search_20261216/ — library contains only IEC-60664-1-2007.pdf (Ed.2.0, valid <=30 kHz; lacks 2020 Ed.3.0 merged high-frequency >30 kHz insulation coordination rules formerly in IEC 60664-4).；保留既有安全保护拦截。"
     },
     {
-      "id": "R29",
-      "priority": "P1",
-      "status": "待补（paid_standard · 相关项暂缓）",
-      "name": "ASME Y14.5-2018 (Dimensioning and Tolerancing) & IPC-2251 (Design Guide for the Packaging of High Speed Electronic Circuits)",
-      "affected_count": 5,
-      "affected_must_pass": [
-        "f85aa8d6_ddr_closure",
-        "joint_mid360_lidar_sensor_head",
-        "joint_mrf2_tof_rangefinder",
-        "joint_vorontap_opto_carriage",
-        "sheetmetal_rover_canopy_shell"
-      ],
-      "note": "需要条款：['ASME Y14.5-2018: §4 datum feature qualification (cylindrical & planar datums), §5.4 flatness/coplanarity, §7 fastener pattern position tolerance, Rule #1 envelope principle', 'IPC-2251 (plus Micron TN-41-13 / DRAM layout guide): DDR3 3W trace/serpentine spacing & length-matching guidelines']；库状态：BOTH MISSING from ~/.local/share/omnifex_refs/all_search_20261216/ — ASME Y14.5 has only a 1995 workbook based on ASME Y14.5M-1994 (ASME-Y14.5M-1994-GDT-Workbook-Al-Neumann-1995.pdf); IPC-2251 has 0 copies (only cross-referenced in 12 other IPC PDFs).；保留既有安全保护拦截。"
-    },
-    {
       "id": "R30",
       "priority": "P0",
       "status": "待补（vendor_datasheet_or_process_table · 相关项暂缓）",
@@ -247,8 +214,8 @@
       "id": "R31",
       "priority": "P0",
       "status": "待补（free_public_spec · 相关项暂缓）",
-      "name": "MIL-HDBK-217F Notice 2 (US DoD, Reliability Prediction of Electronic Equipment) & JEDEC JESD51-2A / JESD51-7 / JESD51-9 (IC Thermal Test Method & 2s2p Test Board)",
-      "affected_count": 16,
+      "name": "JEDEC JESD51-2A / JESD51-7 / JESD51-9（注：MIL-HDBK-217F Notice 2 已于 r15 结项入库）",
+      "affected_count": 4,
       "affected_must_pass": [
         "joint_hvgene_plasma_creepage_panel",
         "joint_laserproj_optomech_endstop",
@@ -259,7 +226,7 @@
         "joint_pifinder_optics_baffle",
         "pcb_daq_ad9288_mixed_afe"
       ],
-      "note": "需要条款：['MIL-HDBK-217F Notice 2 part stress / semiconductor thermal & electrical derating equations (paired with R25 IPC-9592B in AB01)', 'JEDEC JESD51-2A natural convection chamber conditions & JESD51-7 2s2p high-conductivity test board copper spreading / h_conv assumptions (PB30 & task thermal models)']；库状态：MISSING from ~/.local/share/omnifex_refs/all_search_20261216/ (0 copies; both are directly cited by Taste 3.5 shared pools AB01 & PB30 in tools/taste/THRESHOLD_SOURCES_taste_3_5.json plus 29 unique tasks).；保留既有安全保护拦截。"
+      "note": "需要条款：['MIL-HDBK-217F Notice 2 part stress / semiconductor thermal & electrical derating equations (paired with R25 IPC-9592B in AB01)', 'JEDEC JESD51-2A natural convection chamber conditions & JESD51-7 2s2p high-conductivity test board copper spreading / h_conv assumptions (PB30 & task thermal models)']；库状态：MIL-HDBK-217F Notice 2 已入库 public_docs/；仅剩 JEDEC JESD51 系列热阻测试板标准待补（注：IPC/JEDEC J-STD-020/033 已在库）；保留既有安全保护拦截。"
     },
     {
       "id": "R32",
@@ -353,7 +320,7 @@
       "id": "R38",
       "priority": "P2",
       "status": "待补（mixed_free_public_and_niche_paid · 相关项暂缓）",
-      "name": "Aerospace, High-Power PoE++, EFT/Audio/RF & PDQ Extension Bundle (Free Public: NASA-STD-5001B, NASA-STD-4003, ECSS-E-ST-32-10C, ECSS-Q-ST-70-12C, MIL-STD-464, MIL-STD-810H, MIL-DTL-24308, ANSI/AISC 360-16, FCC 47 CFR 15.247 / ETSI EN 300 328; Niche Paid: IPC/JEDEC-9704, IEEE 802.3bt-2018 Cl.145, IEC 61000-4-4, AES17, SASIG PDQ v3.0, ANSI X3.131-1994)",
+      "name": "Aerospace, High-Power PoE++, EFT/Audio/RF & PDQ Extension Bundle (Free Public: NASA-STD-5001B, NASA-STD-4003, ECSS-E-ST-32-10C, ECSS-Q-ST-70-12C, MIL-STD-464, MIL-STD-810H, MIL-DTL-24308, ANSI/AISC 360-16, FCC 47 CFR 15.247 / ETSI EN 300 328; Niche Paid: IEEE 802.3bt-2018 Cl.145, IEC 61000-4-4, AES17, SASIG PDQ v3.0, ANSI X3.131-1994)",
       "affected_count": 11,
       "affected_must_pass": [
         "fem_quiver_lower_chassis",
@@ -365,7 +332,7 @@
         "joint_satnogs_pc104_shield_thermal",
         "relay_hackberry_layer2b"
       ],
-      "note": "需要条款：['NASA-STD-5001B & ECSS-E-ST-32-10C (metallic structural yield safety factors 1.25 / 1.50 / 2.0)', 'NASA-STD-4003 & MIL-STD-464 (<=10 mOhm DC EMI shield bonding resistance)', 'IPC/JEDEC-9704 (600 microstrain SMD PCB strain limit), ECSS-Q-ST-70-12C (vacuum current derating), MIL-DTL-24308 (DE-9 cutout)', 'ANSI/AISC 360-16 D5.1/J7 (pin-connected steel member), FCC 15.247 / ETSI EN 300 328 (2.4 GHz ISM LO spurious), IEEE 802.3bt-2018 Cl.145 (60 W 4-pair PoE++), IEC 61000-4-4 (5/50 ns EFT), AES17 (-12/-6 dBFS audio), SASIG PDQ v3.0 Attachment C (CB06 0.020 mm tiny-edge threshold)']；库状态：MISSING from ~/.local/share/omnifex_refs/all_search_20261216/ (0 copies; free aerospace/regulatory specs can be archived immediately with zero purchase cost; IEEE 802.3bt & SASIG PDQ were previously disclosed as non-blocking boundaries in requirement_report r5/r10/r12).；保留既有安全保护拦截。"
+      "note": "需要条款：['NASA-STD-5001B & ECSS-E-ST-32-10C (metallic structural yield safety factors 1.25 / 1.50 / 2.0)', 'NASA-STD-4003 & MIL-STD-464 (<=10 mOhm DC EMI shield bonding resistance)', 'IPC/JEDEC-9704 (600 microstrain SMD PCB strain limit), ECSS-Q-ST-70-12C (vacuum current derating), MIL-DTL-24308 (DE-9 cutout)', 'ANSI/AISC 360-16 D5.1/J7 (pin-connected steel member), FCC 15.247 / ETSI EN 300 328 (2.4 GHz ISM LO spurious), IEEE 802.3bt-2018 Cl.145 (60 W 4-pair PoE++), IEC 61000-4-4 (5/50 ns EFT), AES17 (-12/-6 dBFS audio), SASIG PDQ v3.0 Attachment C (CB06 0.020 mm tiny-edge threshold)']；库状态：MISSING from ~/.local/share/omnifex_refs/all_search_20261216/ (0 copies; free aerospace/regulatory specs can be archived immediately with zero purchase cost; IEEE 802.3bt & SASIG PDQ were previously disclosed as non-blocking boundaries in requirement_report r5/r10/r12).（注：IPC-9704:2005 已核实在个人 Mac 210份IPC标准合集内）；保留既有安全保护拦截。"
     }
   ],
   "batch1_highlights": [
@@ -455,51 +422,47 @@
         "修验证器",
         "暂缓（待补标准）"
       ],
-      "state": "held_missing_standard_R25_with_datasheet_and_ab01_fixed",
+      "state": "r15_ipc9592b_closed_held_R28_R30",
       "defect_classes": [
         "wrong_datasheet_tjmax_175_vs_150",
         "ab01_celsius_ratio_bug",
-        "missing_ipc_9592b"
+        "ipc9592b_table_a3_calibrated_125C"
       ],
       "v5_changes": [
-        "契约与数据更正：确认 IRFI4321PbF 原厂结温上限为 150 °C（非 175 °C）；同步修 AB01 温标不变性。",
-        "标准缺失暂缓：135 °C 降额门槛所引 IPC-9592B 正文未入库，已同步至 requirement_report R25，待补齐标准后闭环降额判据。"
+        "r15 实核结项 R25：IPC-9592B 表 A-3（p.59）明确 Power MOSFET Tj <= Tj_max - 25 °C；结合 IRFI4321PbF 150 °C 上限，真实降额线为 125 °C（原 135 °C 既用错器件上限又比标准松 10 °C）。",
+        "同步修 AB01 温标不变性；因另涉 R28（>30 kHz 60664-1:2020）等次级标准暂留暂缓。"
       ],
       "proxy_judgment": null,
       "key_numbers": {}
     },
     {
       "task_id": "rf_iosdr_ad9361_mimo",
-      "disposition": "暂缓",
+      "disposition": "修验证器",
       "work_types": [
-        "修验证器",
-        "暂缓（待补标准）"
+        "修验证器"
       ],
-      "state": "held_missing_standard_R25",
+      "state": "r15_unblocked_ipc9592b_verified",
       "defect_classes": [
-        "missing_ipc_9592b",
-        "project_budget_105C_vs_recommended_125C"
+        "ipc9592b_section_5_2_miscitation_fixed_to_table_a5"
       ],
       "v5_changes": [
-        "区分 TPS7A8101 原厂推荐上限 125 °C 与 105 °C 额外 20 K 余量；降额条款待 R25 补齐后闭环。"
+        "r15 解除暂缓：核清 IPC-9592B 表 A-5（p.62）LDO 降额条款（Tj_max - 25 °C 且固定稳压器免输出电压降额），修正原 §5.2 错引并明确标注 105 °C 为项目热预算（低于推荐上限 20 K）。"
       ],
       "proxy_judgment": null,
       "key_numbers": {}
     },
     {
       "task_id": "spice_nitride_nano_240w_gan",
-      "disposition": "暂缓",
+      "disposition": "修验证器",
       "work_types": [
-        "修验证器",
-        "暂缓（待补标准）"
+        "修验证器"
       ],
-      "state": "held_missing_standard_R25",
+      "state": "r15_unblocked_ipc9592b_verified",
       "defect_classes": [
-        "missing_ipc_9592b",
-        "unverified_75V_120C_derating"
+        "ipc9592b_section_5_2_miscitation_fixed_to_table_a3"
       ],
       "v5_changes": [
-        "保留 100 V / 150 °C 原厂极限与 64 次补充仿真原始裕量；75 V / 120 °C 降额比例待 R25 补齐后裁定。"
+        "r15 解除暂缓：核清 IPC-9592B 表 A-3（p.59）<200 V 功率管为 Vds <= 90%（90 V）与 Tj <= Tj_max - 25 °C（125 °C），证实原题 75 V/120 °C 为更严项目保守预算并修正 §5.2 错引。"
       ],
       "proxy_judgment": null,
       "key_numbers": {}
@@ -511,13 +474,13 @@
         "修验证器",
         "暂缓（待补标准）"
       ],
-      "state": "held_missing_standard_R25_R30_safety_retained",
+      "state": "r15_ipc9592b_closed_held_R28_R30_safety_retained",
       "defect_classes": [
-        "missing_ipc_9592b",
+        "ipc9592b_table_a2_60pct_vs_claimed_50pct",
         "missing_resistor_part_rating_R30"
       ],
       "v5_changes": [
-        "保留热功耗保护拦截（436.56 mW 故障绝不误收）；50% 降额比例与电阻料号评级同步至 requirement_report R25/R30 暂缓。"
+        "r15 核清 IPC-9592B 表 A-2（p.56）：贴片固定膜电阻降额为 Class II ≤ 60%（150 mW）/ Class I ≤ 70%（175 mW），非原题所称 50%（125 mW）；保留 436.56 mW 故障拦截，待补电阻 MPN（R30）与 R28 后最终闭环。"
       ],
       "proxy_judgment": null,
       "key_numbers": {}
@@ -719,10 +682,15 @@
     },
     "standards": {
       "threshold_entries": 39575,
-      "hold_missing_standard": 64,
-      "fix_citation_or_scope": 136,
-      "verified_or_derivable": 27,
-      "requirement_report_r14": "R25-R38 (14 items)"
+      "hold_missing_standard": 52,
+      "r15_unblocked": 12,
+      "r15_closed": [
+        "R25",
+        "R29",
+        "R31:MIL-HDBK-217F-N2",
+        "R38:IPC-9704"
+      ],
+      "requirement_report_r15": "12 open items"
     },
     "asset_recovery": {
       "already_has_feasible_pair_and_faults": 218,
@@ -1823,10 +1791,9 @@
       "upstream_family": "https://github.com/olimex/olinuxino [dev]",
       "tier": "easy",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "v5_audited",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器",
         "补证据或样本"
       ],
@@ -1838,9 +1805,7 @@
       "non_equal_local_weights": 0,
       "ref_gaps_open": 0,
       "source_notes": [],
-      "hold_standards": [
-        "R29"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "PB01",
         "PB02",
@@ -1862,7 +1827,7 @@
         "PB32"
       ],
       "proxy_choice": null,
-      "summary_note": "标准缺失暂缓(R29)"
+      "summary_note": "共享库正交化(2项) + 资产(ready_via_in_package_deterministic_generator)"
     },
     {
       "task_id": "fem_asimov1_joint_bracket",
@@ -4236,10 +4201,9 @@
       "upstream_family": "https://github.com/hubertciebiada/open-ambient-sensor [dev]",
       "tier": "mid",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "v5_audited",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器",
         "补证据或样本"
       ],
@@ -4251,9 +4215,7 @@
       "non_equal_local_weights": 0,
       "ref_gaps_open": 0,
       "source_notes": [],
-      "hold_standards": [
-        "R25"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "FB04",
         "PB01",
@@ -4279,7 +4241,7 @@
         "PB32"
       ],
       "proxy_choice": null,
-      "summary_note": "标准缺失暂缓(R25)；题内去权3处"
+      "summary_note": "题内去权3处"
     },
     {
       "task_id": "hp_oas_devkit_fit",
@@ -5287,7 +5249,6 @@
         "derating_section"
       ],
       "hold_standards": [
-        "R25",
         "R28",
         "R30",
         "R36",
@@ -5319,7 +5280,7 @@
         "PB32"
       ],
       "proxy_choice": null,
-      "summary_note": "标准缺失暂缓(R25,R28,R30,R36,R37)；Batch1闭环(wrong_datasheet_tjmax_175_vs_150,ab01_celsius_ratio_bug)；题内去权4处；依赖裁定(retain:3)"
+      "summary_note": "标准缺失暂缓(R28,R30,R36,R37)；Batch1闭环(wrong_datasheet_tjmax_175_vs_150,ab01_celsius_ratio_bug)；题内去权4处；依赖裁定(retain:3)"
     },
     {
       "task_id": "joint_laserproj_optomech_endstop",
@@ -5445,10 +5406,9 @@
       "upstream_family": "https://github.com/ssiergl/lgal-doser [dev]",
       "tier": "hard",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "v5_audited",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器",
         "补证据或样本"
       ],
@@ -5462,9 +5422,7 @@
       "source_notes": [
         "CB19_source_scope"
       ],
-      "hold_standards": [
-        "R25"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "CB06",
         "CB07",
@@ -5494,7 +5452,7 @@
         "PB30"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R25)；参考缺口1行已定位修复"
+      "summary_note": "参考缺口1行已定位修复"
     },
     {
       "task_id": "joint_librevna_cnc_rf_shield",
@@ -5645,7 +5603,6 @@
         "printing_limit_not_defined_by_design_guide"
       ],
       "hold_standards": [
-        "R29",
         "R30"
       ],
       "basic_items": [
@@ -5684,7 +5641,7 @@
         "PB32"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R29,R30)；依赖裁定(restore:1/retain:4)"
+      "summary_note": "标准缺失暂缓(R30)；依赖裁定(restore:1/retain:4)"
     },
     {
       "task_id": "joint_minipic_vacuum_station",
@@ -5759,10 +5716,9 @@
       "upstream_family": "https://github.com/metrox-eth/moss [holdout]",
       "tier": "hard",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "v5_audited",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器",
         "补证据或样本"
       ],
@@ -5776,9 +5732,7 @@
       "source_notes": [
         "CB19_source_scope"
       ],
-      "hold_standards": [
-        "R25"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "CB07",
         "CB12",
@@ -5799,7 +5753,7 @@
         "PB32"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R25)；题内去权1处"
+      "summary_note": "题内去权1处"
     },
     {
       "task_id": "joint_mrf2_tof_rangefinder",
@@ -5827,7 +5781,6 @@
         "CB19_source_scope"
       ],
       "hold_standards": [
-        "R29",
         "R32"
       ],
       "basic_items": [
@@ -5847,7 +5800,7 @@
         "PB32"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R29,R32)"
+      "summary_note": "标准缺失暂缓(R32)"
     },
     {
       "task_id": "joint_mynd_acoustic_heatsink",
@@ -6559,10 +6512,9 @@
       "upstream_family": "family:voron [dev]",
       "tier": "hard",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "holdout_verified",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器",
         "补证据或样本"
       ],
@@ -6577,9 +6529,7 @@
         "AB01_source_scope",
         "CB19_source_scope"
       ],
-      "hold_standards": [
-        "R29"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "AB01",
         "CB06",
@@ -6618,7 +6568,7 @@
         "PB32"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R29)；题内去权3处；跨族留出探针1/1 PASS"
+      "summary_note": "题内去权3处；跨族留出探针1/1 PASS"
     },
     {
       "task_id": "joint_welld_ip67_pressure_node",
@@ -8997,10 +8947,9 @@
       "upstream_family": "https://github.com/blaze-pascal/masters-multi-channel_daq [holdout]",
       "tier": "hard",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "holdout_verified",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器",
         "补证据或样本"
       ],
@@ -9014,9 +8963,7 @@
       "source_notes": [
         "AB01_source_scope"
       ],
-      "hold_standards": [
-        "R25"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "AB01",
         "AB02",
@@ -9037,7 +8984,7 @@
         "PB31"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R25)；跨族留出探针2/2 PASS"
+      "summary_note": "跨族留出探针2/2 PASS"
     },
     {
       "task_id": "pcb_jetson_orin_poe_hs",
@@ -9047,10 +8994,9 @@
       "upstream_family": "https://github.com/antmicro/jetson-orin-baseboard [holdout]",
       "tier": "easy",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "holdout_verified",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器",
         "补证据或样本"
       ],
@@ -9066,9 +9012,7 @@
         "PB30_exposed_pad",
         "retain_valid_interlayer_returns"
       ],
-      "hold_standards": [
-        "R25"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "AB01",
         "AB02",
@@ -9089,7 +9033,7 @@
         "PB32"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R25)；跨族留出探针1/1 PASS"
+      "summary_note": "跨族留出探针1/1 PASS"
     },
     {
       "task_id": "pcb_librevna_fpga_dense",
@@ -9688,10 +9632,9 @@
       "upstream_family": "https://github.com/rishivg/io-sdr [dev]",
       "tier": "mid",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "batch1_verified",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器",
         "补证据或样本"
       ],
@@ -9707,9 +9650,7 @@
         "AB01_source_scope",
         "derating_section"
       ],
-      "hold_standards": [
-        "R25"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "AB01",
         "AB03",
@@ -9729,7 +9670,7 @@
         "PB31"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R25)；Batch1闭环(missing_ipc_9592b,project_budget_105C_vs_recommended_125C)；题内去权1处；参考缺口2行已定位修复；依赖裁定(retain:2)"
+      "summary_note": "Batch1闭环(ipc9592b_section_5_2_miscitation_fixed_to_table_a5)；题内去权1处；参考缺口2行已定位修复；依赖裁定(retain:2)"
     },
     {
       "task_id": "rf_macbeth_timiq_2856ghz_iq",
@@ -9875,10 +9816,9 @@
       "upstream_family": "https://github.com/ki3p/vws-sdr [holdout]",
       "tier": "mid",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "holdout_verified",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器",
         "补证据或样本"
       ],
@@ -9892,9 +9832,7 @@
       "source_notes": [
         "AB01_source_scope"
       ],
-      "hold_standards": [
-        "R25"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "AB01",
         "AB02",
@@ -9921,7 +9859,7 @@
         "PB32"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R25)；依赖裁定(retain:1)；跨族留出探针1/1 PASS"
+      "summary_note": "依赖裁定(retain:1)；跨族留出探针1/1 PASS"
     },
     {
       "task_id": "sheetmetal_5u_das_chassis",
@@ -10462,7 +10400,6 @@
         "CB19_source_scope"
       ],
       "hold_standards": [
-        "R29",
         "R37"
       ],
       "basic_items": [
@@ -10476,7 +10413,7 @@
         "CB21"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R29,R37)；Batch1闭环(wrong_violated_constraints_dict_keys,folded_sheetmetal_cost_model_unverified)；参考缺口1行已定位修复；依赖裁定(retain:2/verifier_fix_needed:2)"
+      "summary_note": "标准缺失暂缓(R37)；Batch1闭环(wrong_violated_constraints_dict_keys,folded_sheetmetal_cost_model_unverified)；参考缺口1行已定位修复；依赖裁定(retain:2/verifier_fix_needed:2)"
     },
     {
       "task_id": "sheetmetal_syringe_pump_bend",
@@ -10743,10 +10680,9 @@
       "upstream_family": "https://github.com/novaprime18/nitride-nano [dev]",
       "tier": "mid",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "batch1_verified",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器",
         "补证据或样本"
       ],
@@ -10762,9 +10698,7 @@
         "AB01_source_scope",
         "derating_section"
       ],
-      "hold_standards": [
-        "R25"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "AB01",
         "AB02",
@@ -10785,7 +10719,7 @@
         "PB32"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R25)；Batch1闭环(missing_ipc_9592b,unverified_75V_120C_derating)；依赖裁定(unresolved_needs_perturbation:1)"
+      "summary_note": "Batch1闭环(ipc9592b_section_5_2_miscitation_fixed_to_table_a3)；依赖裁定(unresolved_needs_perturbation:1)"
     },
     {
       "task_id": "spice_openvvvf_3ph_inverter",
@@ -10950,10 +10884,9 @@
       "upstream_family": "https://github.com/rootthecause/dcdc [dev]",
       "tier": "mid",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "v5_audited",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器",
         "补证据或样本"
       ],
@@ -10968,9 +10901,7 @@
         "AB01_source_scope",
         "PB30_exposed_pad"
       ],
-      "hold_standards": [
-        "R25"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "AB01",
         "AB02",
@@ -10986,7 +10917,7 @@
         "PB30"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R25)；题内去权4处"
+      "summary_note": "题内去权4处"
     },
     {
       "task_id": "spice_thunderscope_1ghz_afe",
@@ -10996,10 +10927,9 @@
       "upstream_family": "https://github.com/eevengers/thunderscope [holdout]",
       "tier": "hard",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "v5_audited",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器",
         "补证据或样本"
       ],
@@ -11013,9 +10943,7 @@
       "source_notes": [
         "AB01_source_scope"
       ],
-      "hold_standards": [
-        "R25"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "AB01",
         "AB03",
@@ -11043,7 +10971,7 @@
         "PB32"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R25)"
+      "summary_note": "共享库正交化(2项) + 资产(ready_on_disk_pair_and_faults)"
     },
     {
       "task_id": "spice_tpa3255_classd_pbtl",
@@ -11072,7 +11000,6 @@
         "derating_section"
       ],
       "hold_standards": [
-        "R25",
         "R28"
       ],
       "basic_items": [
@@ -11088,7 +11015,7 @@
         "PB32"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R25,R28)；Batch1闭环(missing_ipc_9592b,missing_resistor_part_rating_R30)；题内去权1处"
+      "summary_note": "标准缺失暂缓(R28)；Batch1闭环(ipc9592b_table_a2_60pct_vs_claimed_50pct,missing_resistor_part_rating_R30)；题内去权1处"
     },
     {
       "task_id": "spice_twisted_bldc_snubber",
