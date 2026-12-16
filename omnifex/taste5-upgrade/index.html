@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Taste 5.0 演进与 227 题验证器统一升级实时看板 · Omnifex</title>
+<meta name="description" content="Omnifex Taste 5.0 验证体系构建与现有 227 题逐题审核、去权重、不变量修复、标准缺失暂缓与反事实测试的详细实时进度看板。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f6f7f5; --paper:#ffffff; --paper-soft:#eef1ee;
+  --fg:#19221d; --mute:#56645d; --line:#d2dad4; --line-strong:#b6c2ba;
+  --accent:#9a3b2e; --accent-bg:rgba(154,59,46,.08);
+  --ok:#1d6b47; --ok-bg:rgba(29,107,71,.10);
+  --warn:#9a5b13; --warn-bg:rgba(154,91,19,.11);
+  --info:#255780; --info-bg:rgba(37,87,128,.10);
+  --purple:#6b3fa0; --purple-bg:rgba(107,63,160,.10);
+  --shadow:0 1px 2px rgba(20,32,25,.04),0 6px 20px rgba(20,32,25,.04);
+  --sans:Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121815; --paper:#19211d; --paper-soft:#202a25;
+    --fg:#e6ece8; --mute:#98a79f; --line:#2e3a34; --line-strong:#43534b;
+    --accent:#e88c7b; --accent-bg:rgba(232,140,123,.13);
+    --ok:#63c794; --ok-bg:rgba(99,199,148,.14);
+    --warn:#e5ae5b; --warn-bg:rgba(229,174,91,.14);
+    --info:#7db7e8; --info-bg:rgba(125,183,232,.14);
+    --purple:#c09ef2; --purple-bg:rgba(192,158,242,.15);
+    --shadow:0 1px 2px rgba(0,0,0,.25); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121815; --paper:#19211d; --paper-soft:#202a25;
+  --fg:#e6ece8; --mute:#98a79f; --line:#2e3a34; --line-strong:#43534b;
+  --accent:#e88c7b; --accent-bg:rgba(232,140,123,.13);
+  --ok:#63c794; --ok-bg:rgba(99,199,148,.14);
+  --warn:#e5ae5b; --warn-bg:rgba(229,174,91,.14);
+  --info:#7db7e8; --info-bg:rgba(125,183,232,.14);
+  --purple:#c09ef2; --purple-bg:rgba(192,158,242,.15);
+  --shadow:0 1px 2px rgba(0,0,0,.25); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{max-width:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.68 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:var(--mono);font-size:.83em;background:var(--paper-soft);padding:.1em .38em;border-radius:5px;overflow-wrap:anywhere;word-break:break-word}
+.wrap{max-width:1320px;width:100%;margin:0 auto;padding:24px max(18px,env(safe-area-inset-left,0px)) 88px max(18px,env(safe-area-inset-right,0px))}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+.topbar .crumb,.topbar .right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line-strong);background:var(--paper);color:var(--fg);border-radius:8px;padding:6px 12px;font:500 13px/1.2 var(--sans);cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+header.hero{padding:24px 0 16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-size:clamp(24px,3.4vw,34px);line-height:1.22;margin:8px 0 10px;letter-spacing:-.015em}
+.lead{color:var(--mute);max-width:1040px;margin:0}
+
+.nav-pills{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 6px}
+.nav-pills a{display:inline-block;padding:5px 12px;border-radius:999px;background:var(--paper);border:1px solid var(--line);font-size:13px;color:var(--fg)}
+.nav-pills a:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:13px;margin:18px 0 22px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:15px 17px;box-shadow:var(--shadow);min-width:0}
+.kpi .k{font-size:12.5px;color:var(--mute);margin-bottom:4px}
+.kpi .v{font-size:25px;font-weight:700;line-height:1.15;font-family:var(--mono)}
+.kpi .s{font-size:12px;color:var(--mute);margin-top:6px;line-height:1.45}
+.kpi.ok .v{color:var(--ok)}
+.kpi.warn .v{color:var(--warn)}
+.kpi.info .v{color:var(--info)}
+.kpi.p0 .v{color:var(--accent)}
+.kpi.purple .v{color:var(--purple)}
+
+.banner{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--info);border-radius:10px;padding:13px 17px;margin:0 0 14px;box-shadow:var(--shadow);font-size:13.8px}
+.banner.warn{border-left-color:var(--warn)}
+.banner.ok{border-left-color:var(--ok)}
+
+section{margin-top:34px}
+h2{font-size:19.5px;line-height:1.3;margin:0 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;font-family:var(--mono);white-space:nowrap}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.p0{background:var(--accent-bg);color:var(--accent)}
+.badge.info{background:var(--info-bg);color:var(--info)}
+.badge.purple{background:var(--purple-bg);color:var(--purple)}
+.badge.mute{background:var(--paper-soft);color:var(--mute)}
+
+.step-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.step-card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+.step-card.done{border-top:3px solid var(--ok)}
+.step-card.in_progress{border-top:3px solid var(--info)}
+.step-card.pending{border-top:3px solid var(--line-strong)}
+.step-card .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.step-card .ttl{font-weight:700;font-size:14.2px}
+.step-card .desc{font-size:13px;color:var(--mute);margin:0}
+
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(370px,1fr));gap:14px}
+.case-card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:15px 17px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.case-card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.case-card .tid{font-family:var(--mono);font-weight:700;font-size:13.5px}
+.case-card ul{margin:0;padding-left:18px;font-size:13px;color:var(--fg)}
+.case-card li{margin-bottom:3px}
+.proxy-box{background:var(--paper-soft);border-left:3px solid var(--purple);border-radius:6px;padding:8px 11px;font-size:12.5px}
+
+.table-wrap{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-x:auto;max-width:100%;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:920px}
+thead th{text-align:left;background:var(--paper-soft);color:var(--mute);font-weight:600;font-size:12px;padding:10px 11px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(128,128,128,.035)}
+
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:11px 14px}
+.filter-bar input,.filter-bar select{background:var(--bg);color:var(--fg);border:1px solid var(--line-strong);border-radius:7px;padding:6px 10px;font:13px var(--sans)}
+.filter-bar input{min-width:220px;flex:1}
+.pill-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.mini-tag{font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:4px;background:var(--paper-soft);color:var(--mute)}
+.mini-tag.hold{background:var(--warn-bg);color:var(--warn)}
+.mini-tag.ok{background:var(--ok-bg);color:var(--ok)}
+.mini-tag.p0{background:var(--accent-bg);color:var(--accent)}
+
+.bar-wrap{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--paper-soft);border:1px solid var(--line);margin:10px 0 8px}
+.bar-seg{height:100%;transition:width .3s ease}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+footer{margin-top:46px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:640px){
+  .card-grid,.step-grid,.kpi-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="crumb">
+      <a href="../../">QLYYLQ</a><span>/</span>
+      <a href="../">omnifex</a><span>/</span>
+      <strong>taste5-upgrade</strong>
+    </div>
+    <div class="right">
+      <span id="updatedBadge">加载中…</span>
+      <a class="btn" href="../requirement_report/">缺失标准清单 (r13) ↗</a>
+      <a class="btn" href="../taste5/">前序审计 (RC4) ↗</a>
+      <button class="btn" id="themeBtn" type="button">切换深/浅色</button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="eyebrow">Omnifex · Taste 5.0 演进与全库 227 题 Verifier 统一升级实时工程看板</div>
+    <h1>Taste 5.0 验证体系构建与 227 题逐题升级进度</h1>
+    <p class="lead">围绕「<strong>Engineering 是 trade-off 的艺术与哲学</strong>」核心口径，本看板按唯一题号实时追踪 227 题向 Taste 5.0（并行候选、0 覆盖历史台账/HF/榜单）的迁移进度：消除跨行与行内人工权重、显式建模收益饱和与工况翻转、补齐正负/等价/反事实样本、遇缺失标准严格标暂缓并同步至 <a href="../requirement_report/">requirement_report</a>，以及接入 Pipeline V4 持续 Taste Update 闭环。</p>
+    <div class="nav-pills">
+      <a href="#stages">8 阶段路线</a>
+      <a href="#shared">共享验证器不变量 (8)</a>
+      <a href="#standards">标准缺失暂缓 &amp; r13</a>
+      <a href="#batch1">Batch 1 端到端闭环 (16 题)</a>
+      <a href="#step4">全库专项深审</a>
+      <a href="#ledger227">227 题实时逐题台账</a>
+    </div>
+  </header>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="banner ok" id="progressBarBox">
+    <strong>227 题主处置分布（按唯一题号计数，每题只计一次，绝不将“已审”写作“已上线”）：</strong>
+    <div class="bar-wrap" id="dispBar"></div>
+    <div class="legend" id="dispLegend"></div>
+  </div>
+
+  <div class="banner warn">
+    <strong>公开边界与诚实口径：</strong>本页仅展示脱敏统计、架构验证结果与匿名工程量，不包含原始模型交卷、参考代码、判分器源码、受版权保护标准正文或任何密钥。所有由模型代行的取舍判断均显式标注 <code>qly_proxy_model</code>（<code>is_independent_human_vote=false</code>、<code>used_by_programmatic_grader=false</code>）。历史 <code>RELEASED.json</code>、HF 与榜单保持只读未改动。
+  </div>
+
+  <section id="stages">
+    <h2><span class="badge info">阶段路线</span>8 阶段执行看板（实时刷新）</h2>
+    <div class="step-grid" id="stepGrid"></div>
+  </section>
+
+  <section id="shared">
+    <h2><span class="badge ok">共享引擎</span>Taste 5.0 共享验证器与不变量库（<code>tools/taste5_lib/</code>）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>模块</th><th>升级能力</th><th>状态</th><th>影响题数</th><th>核心工程机理与不变量</th><th>实测证据</th></tr>
+        </thead>
+        <tbody id="sharedTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="standards">
+    <h2><span class="badge warn">标准缺口联动</span>标准缺失暂缓项（已同步至 <a href="../requirement_report/">requirement_report r13</a>）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>编号</th><th>优先级</th><th>状态</th><th>缺失标准 / 工艺资料</th><th>受影响题数与关键题号</th><th>暂缓边界与安全保护说明</th></tr>
+        </thead>
+        <tbody id="stdTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="batch1">
+    <h2><span class="badge ok">代表性闭环</span>Batch 1 端到端验证（16 题 · 覆盖全部 8 类失效机制）</h2>
+    <div class="card-grid" id="batch1Grid"></div>
+  </section>
+
+  <section id="step4">
+    <h2><span class="badge purple">全库专项深审</span>166 依赖行 · 52 题权重 · 43 题缺口 · 227 题标准 OCR · 资产找回</h2>
+    <div class="step-grid" id="step4Grid"></div>
+  </section>
+
+  <section id="ledger227">
+    <h2><span class="badge info">全量台账</span>全部 227 题逐题实时审核与升级状态表</h2>
+    <div class="filter-bar">
+      <input id="qInput" type="search" placeholder="搜索 task_id、标题、来源标签、备注…">
+      <select id="famSel"><option value="">全部领域 (227)</option></select>
+      <select id="dispSel"><option value="">全部主处置</option></select>
+      <select id="stageSel"><option value="">全部阶段</option></select>
+      <select id="flagSel">
+        <option value="">全部特征</option>
+        <option value="hold">仅看标准缺失暂缓</option>
+        <option value="dep">仅看待核依赖 (&gt;0)</option>
+        <option value="wt">仅看题内非等权 (&gt;0)</option>
+        <option value="gap">仅看参考缺口 (&gt;0)</option>
+        <option value="no_pair">仅看尚缺可行对</option>
+      </select>
+      <span id="matchCount" style="font-family:var(--mono);font-size:12.5px;color:var(--mute)">227 / 227</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>题号 / 项目族</th>
+            <th>领域 / 旧档</th>
+            <th>主处置 / 阶段</th>
+            <th>正反资产 &amp; 探针</th>
+            <th>待核项（依赖 / 权重 / 缺口）</th>
+            <th>标准与共享组件标签</th>
+            <th>实审结论与升级动作</th>
+          </tr>
+        </thead>
+        <tbody id="tasksTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <div id="footerInfo">Omnifex Taste 5.0 Upgrade Dashboard · 数据驱动自 <code>data.json</code></div>
+    <div><a href="../">Omnifex 首页</a> · <a href="../requirement_report/">缺失标准清单 (r13)</a> · <a href="../taste5/">Taste 5 RC4 审计</a> · <a href="../taste-4-0-results-20261215/">Taste 4.0 历史基线</a></div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const root = document.documentElement;
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    const cur = root.getAttribute('data-theme');
+    if (cur === 'dark') root.setAttribute('data-theme', 'light');
+    else if (cur === 'light') root.setAttribute('data-theme', 'dark');
+    else root.setAttribute('data-theme', matchMedia('(prefers-color-scheme:dark)').matches ? 'light' : 'dark');
+  });
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const badgeClass = (txt) => {
+    if (!txt) return 'mute';
+    if (txt.includes('沿用') || txt.includes('done') || txt.includes('已验证') || txt.includes('已落地') || txt.includes('verified')) return 'ok';
+    if (txt.includes('暂缓') || txt.includes('待补') || txt.includes('P1')) return 'warn';
+    if (txt.includes('修验证器') || txt.includes('修任务契约') || txt.includes('P0')) return 'p0';
+    if (txt.includes('补证据') || txt.includes('in_progress') || txt.includes('step4')) return 'info';
+    return 'mute';
+  };
+  const DISP_COLORS = {
+    '验证后沿用': '#1d6b47',
+    '补证据或样本': '#255780',
+    '修验证器': '#9a3b2e',
+    '修任务契约': '#c2543e',
+    '暂缓': '#d98a1e',
+    '暂缓（待补标准）': '#d98a1e',
+    '审核中': '#8c9992'
+  };
+
+  fetch('data.json?t=' + Date.now()).then(r => r.json()).then(D => {
+    document.getElementById('updatedBadge').innerHTML = `更新于 <code>${esc(D.updated_at)}</code> · 本机磁盘余量 <code>${D.disk_free_gib} GiB</code>（阈值 ${D.disk_guard_threshold_gib} GiB）`;
+
+    const c = D.corpus, p = D.progress;
+    const holdN = (p.dispositions['暂缓']||0) + (p.dispositions['暂缓（待补标准）']||0);
+    const kpis = [
+      {cls:'info', k:'唯一题号对齐（0 差异）', v:`${c.total_tasks}`, s:`RELEASED 217 ok + 10 归档恢复；覆盖 ${c.unique_upstream_families} 个上游项目族`},
+      {cls:'ok', k:'盘上已有可行对资产', v:`${c.assets_feasible_pair_on_disk} / 227`, s:`较 RC4 仅收录 110 题新增发掘 82 题；故障样本 ${c.assets_fault_on_disk} / 227`},
+      {cls:'ok', k:'Batch 1 端到端闭环', v:`${p.batch1_verified} 题`, s:`覆盖全部 8 类失效机制 + 共享库 8/8 单测 + 几何 38/38 + 旋转 218/218`},
+      {cls: p.full_227_completed === 227 ? 'ok' : 'purple', k:'227 题全量逐题记录', v:`${p.full_227_completed} / 227`, s: p.full_227_completed === 227 ? '全部 227 题已完成新版逐题审核与处置登记' : 'Step 4 四路专项深审并发推进中，合流后批量生成 227 份终审记录'},
+      {cls:'warn', k:'标准缺失暂缓项（r13）', v:`${holdN} 题 / ${D.missing_standards.length} 项标准`, s:`已同步至 requirement_report r13（R25–R30），保留原有安全拦截`},
+      {cls: D.disk_free_gib >= D.disk_guard_threshold_gib ? 'ok' : 'warn', k:'工作机磁盘余量监控', v:`${D.disk_free_gib} GiB`, s:`自动监控阈值 ${D.disk_guard_threshold_gib} GiB；低于阈值自动经雷电口归档至个人 Mac SSD`},
+    ];
+    document.getElementById('kpiGrid').innerHTML = kpis.map(x =>
+      `<div class="kpi ${x.cls}"><div class="k">${esc(x.k)}</div><div class="v">${esc(x.v)}</div><div class="s">${esc(x.s)}</div></div>`
+    ).join('');
+
+    // Disposition bar
+    const dispEntries = Object.entries(p.dispositions).sort((a,b) => b[1]-a[1]);
+    document.getElementById('dispBar').innerHTML = dispEntries.map(([k,n]) =>
+      `<div class="bar-seg" style="width:${(100*n/c.total_tasks).toFixed(2)}%;background:${DISP_COLORS[k]||'#778'}" title="${esc(k)}: ${n}"></div>`
+    ).join('');
+    document.getElementById('dispLegend').innerHTML = dispEntries.map(([k,n]) =>
+      `<span><i class="dot" style="background:${DISP_COLORS[k]||'#778'}"></i>${esc(k)}：<strong>${n}</strong>（${(100*n/c.total_tasks).toFixed(1)}%）</span>`
+    ).join('');
+
+    // Stages
+    const stLabel = {done:'已完成', in_progress:'进行中', pending:'待推进'};
+    document.getElementById('stepGrid').innerHTML = D.pipeline_steps.map(s =>
+      `<div class="step-card ${esc(s.status)}">
+        <div class="hd"><span class="ttl">${esc(s.id)} · ${esc(s.title)}</span><span class="badge ${badgeClass(s.status)}">${stLabel[s.status]||s.status}</span></div>
+        <p class="desc">${esc(s.detail)}</p>
+      </div>`
+    ).join('');
+
+    // Shared modules
+    document.getElementById('sharedTbody').innerHTML = D.shared_modules.map(m =>
+      `<tr>
+        <td><code>${esc(m.module)}</code></td>
+        <td><strong>${esc(m.title)}</strong></td>
+        <td><span class="badge ${badgeClass(m.status)}">${esc(m.status)}</span></td>
+        <td style="font-family:var(--mono)">${m.scope_tasks} 题</td>
+        <td>${esc(m.detail)}</td>
+        <td><code>${esc(m.evidence)}</code></td>
+      </tr>`
+    ).join('');
+
+    // Missing standards
+    document.getElementById('stdTbody').innerHTML = D.missing_standards.map(s =>
+      `<tr>
+        <td style="font-family:var(--mono);font-weight:700">${esc(s.id)}</td>
+        <td><span class="badge ${badgeClass(s.priority)}">${esc(s.priority)}</span></td>
+        <td><span class="badge warn">${esc(s.status)}</span></td>
+        <td><strong>${esc(s.name)}</strong></td>
+        <td><span style="font-family:var(--mono)">${s.affected_count} 题</span><div class="pill-row">${(s.affected_must_pass||[]).map(t => `<span class="mini-tag hold">${esc(t)}</span>`).join('')}</div></td>
+        <td>${esc(s.note)}</td>
+      </tr>`
+    ).join('');
+
+    // Batch 1 highlights
+    document.getElementById('batch1Grid').innerHTML = D.batch1_highlights.map(b => {
+      const proxyHtml = b.proxy_judgment ? `<div class="proxy-box"><strong>模型代理评审（<code>${esc(b.proxy_judgment.origin)}</code> · ${esc(b.proxy_judgment.reviewer_or_model_version)} · 非真人票/不入自动判分）：</strong><br>初选：<code>${esc(b.proxy_judgment.choice_before_reveal)}</code> · 依据：${esc((b.proxy_judgment.decisive_evidence||[]).join('；'))}<br>改选条件：${esc(b.proxy_judgment.what_would_change_choice)}</div>` : '';
+      return `<div class="case-card">
+        <div class="top">
+          <div class="tid">${esc(b.task_id)}</div>
+          <div><span class="badge ${badgeClass(b.disposition)}">${esc(b.disposition)}</span> <span class="badge mute">${esc(b.state)}</span></div>
+        </div>
+        <div class="pill-row">${(b.defect_classes||[]).map(d => `<span class="mini-tag p0">${esc(d)}</span>`).join('')}</div>
+        <ul>${(b.v5_changes||[]).map(ch => `<li>${esc(ch)}</li>`).join('')}</ul>
+        ${proxyHtml}
+      </div>`;
+    }).join('');
+
+    // Step 4 summaries
+    const s4 = D.step4_summaries || {};
+    const s4Cards = [
+      {k:'166 条待核依赖行（59 失败卷）', v:s4.dependencies, desc:'逐行核验 checks/*.py 物理因果：区分 retain / restore / verifier_fix_needed / 需微扰实验。'},
+      {k:'52 题 99 处题内非等权 + 43 题参考缺口', v:s4.weights_and_gaps, desc:'逐行区分真实物理公式（保留）与人工混合系数（拆正交/去权）以及 55 条参考缺口修复方案。'},
+      {k:'227 题 THRESHOLD_SOURCES 标准 OCR 全扫', v:s4.standards, desc:'交叉比对本机 297 份 PDF 检索库：区分缺失标准（暂缓并入 r13）与库内可纠错引。'},
+      {k:'35 题历史资产找回与跨项目族留出切分', v:s4.asset_recovery, desc:'扫描公司 Mac 与个人 Mac SSD 归档，定位历史交付与矩阵，规划独立留出项目族。'},
+    ];
+    document.getElementById('step4Grid').innerHTML = s4Cards.map(card => {
+      const done = !!card.v;
+      return `<div class="step-card ${done ? 'done' : 'in_progress'}">
+        <div class="hd"><span class="ttl">${esc(card.k)}</span><span class="badge ${done ? 'ok' : 'info'}">${done ? '已完成' : '子 Agent 并发执行中'}</span></div>
+        <p class="desc">${done ? '<code>' + esc(JSON.stringify(card.v)).slice(0, 320) + '</code>' : esc(card.desc)}</p>
+      </div>`;
+    }).join('');
+
+    // Populate filter selects for 227 tasks
+    const fams = [...new Set(D.tasks.map(t => t.family))].sort();
+    const disps = [...new Set(D.tasks.map(t => t.disposition))].sort();
+    const stgs = [...new Set(D.tasks.map(t => t.stage))].sort();
+    document.getElementById('famSel').innerHTML = '<option value="">全部领域 (227)</option>' + fams.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+    document.getElementById('dispSel').innerHTML = '<option value="">全部主处置</option>' + disps.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+    document.getElementById('stageSel').innerHTML = '<option value="">全部阶段</option>' + stgs.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+
+    function renderTasks() {
+      const q = document.getElementById('qInput').value.trim().toLowerCase();
+      const fam = document.getElementById('famSel').value;
+      const disp = document.getElementById('dispSel').value;
+      const stg = document.getElementById('stageSel').value;
+      const flg = document.getElementById('flagSel').value;
+      const filtered = D.tasks.filter(t => {
+        if (fam && t.family !== fam) return false;
+        if (disp && t.disposition !== disp) return false;
+        if (stg && t.stage !== stg) return false;
+        if (flg === 'hold' && !(t.hold_standards && t.hold_standards.length)) return false;
+        if (flg === 'dep' && !(t.pending_dep_rows > 0)) return false;
+        if (flg === 'wt' && !(t.non_equal_local_weights > 0)) return false;
+        if (flg === 'gap' && !(t.ref_gaps_open > 0)) return false;
+        if (flg === 'no_pair' && t.has_feasible_pair_asset) return false;
+        if (q) {
+          const hay = (t.task_id + ' ' + t.title + ' ' + t.upstream_family + ' ' + (t.source_notes||[]).join(' ') + ' ' + t.summary_note).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      document.getElementById('matchCount').textContent = `${filtered.length} / ${D.tasks.length}`;
+      document.getElementById('tasksTbody').innerHTML = filtered.map(t => {
+        const holds = (t.hold_standards||[]).map(h => `<span class="mini-tag hold">${esc(h)} 暂缓</span>`).join('');
+        const notes = (t.source_notes||[]).slice(0,4).map(n => `<span class="mini-tag">${esc(n)}</span>`).join('');
+        return `<tr>
+          <td><code>${esc(t.task_id)}</code><div style="font-size:12px;color:var(--mute);margin-top:2px">${esc(t.title).slice(0,56)}</div><div class="mini-tag" style="display:inline-block;margin-top:3px">族：${esc(t.upstream_family).slice(0,32)}</div></td>
+          <td>${esc(t.family)}<br><span class="mini-tag">${esc(t.domain)} · ${esc(t.tier)}</span></td>
+          <td><span class="badge ${badgeClass(t.disposition)}">${esc(t.disposition)}</span><br><span class="mini-tag" style="display:inline-block;margin-top:4px">${esc(t.stage)}</span></td>
+          <td style="font-family:var(--mono);font-size:12px">
+            <span class="mini-tag ${t.has_feasible_pair_asset?'ok':'hold'}">${t.has_feasible_pair_asset?'✓ 可行对':'✗ 缺对'}</span>
+            <span class="mini-tag ${t.has_fault_asset?'ok':'hold'}">${t.has_fault_asset?'✓ 故障':'✗ 缺故障'}</span><br>
+            <span style="color:var(--mute)">RC4对=${t.rc4_pairs} · 探针=${t.verified_probes}</span>
+          </td>
+          <td style="font-family:var(--mono);font-size:12px">依赖:${t.pending_dep_rows}<br>权重:${t.non_equal_local_weights}<br>缺口:${t.ref_gaps_open}</td>
+          <td><div class="pill-row">${holds}${notes}</div></td>
+          <td style="font-size:12.5px">${esc(t.summary_note)}${t.proxy_choice ? `<div class="mini-tag" style="margin-top:4px;display:inline-block">proxy: ${esc(t.proxy_choice)}</div>` : ''}</td>
+        </tr>`;
+      }).join('');
+    }
+    ['qInput','famSel','dispSel','stageSel','flagSel'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderTasks);
+      document.getElementById(id).addEventListener('change', renderTasks);
+    });
+    renderTasks();
+  }).catch(err => {
+    document.getElementById('updatedBadge').textContent = '数据加载失败：' + err;
+  });
+})();
+</script>
+</body>
+</html>

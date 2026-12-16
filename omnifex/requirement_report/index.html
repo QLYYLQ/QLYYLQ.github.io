@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>资料、标准与新赛道工具链需求清单（Requirement Report r12）· Omnifex</title>
-<meta name="description" content="Omnifex 227 题全库与下阶段新赛道所需缺失标准、手册及镜像升级/V4 产线/Harbor 工具链的持续追踪清单（r12 全量清零：R01–R24 标准 PDF 与 T01–T07 统一镜像 + 真 Unicorn ELF 全部 100% 闭环）。">
+<title>资料、标准与新赛道工具链需求清单（Requirement Report r13 · Taste 5.0 增量）· Omnifex</title>
+<meta name="description" content="Omnifex 227 题全库向 Taste 5.0 演进及新赛道所需缺失标准、手册及工具链的持续追踪清单（r13 同步 Taste 5.0 审计新增 6 项标准/手册缺口 R25–R30，相关条目已标暂缓待补齐）。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -133,7 +133,8 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
       <strong>requirement_report</strong>
     </div>
     <div class="right">
-      <span>更新基准：<code>2026-12-15 r12</code></span>
+      <span>更新基准：<code>2026-12-17 r13（Taste 5.0 增量）</code></span>
+      <a class="btn" href="../taste5-upgrade/">Taste 5.0 升级进度看板 ↗</a>
       <button class="btn" id="themeBtn" type="button">切换深/浅色</button>
     </div>
   </div>
@@ -141,29 +142,29 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   <header class="hero">
     <div class="eyebrow">Omnifex · 资料、标准与新赛道需求总表（供 qly 随时查阅、人工下载与排期拍板）</div>
     <h1>缺失标准、工程手册与下阶段工具链需求清单</h1>
-    <p class="lead">本页统一追踪 Omnifex 全库（<strong>227 题已全量定档、Taste 4.0 全量落地并推送 HF 双分支</strong>：<code>54 hard / 137 mid / 36 easy</code>，0 漂移）在品味扩充、红队审计与下一阶段新赛道拓展中缺失的原始标准 PDF 与镜像/产线工具链。<strong>r12 全部清零（2026-12-15）</strong>：继 r11 完成 <strong>R01–R24 全部 24 项标准 PDF 100% 清零（P0: 0 / P1: 0 / P2: 0）</strong> 后，最后一项工具链任务 <strong>T07（<code>fw_logicanalyzer_rp2040_hardening</code> 真 Unicorn 2.1.4 RP2040 ARM ELF 迁移）已于锁定镜像 <code>omnifex-judge:20261215</code> 闭环</strong>（19/19 矩阵 0 漂移，Astra 6.3 历史交卷实判 8/9 仅挂 C7），同时 <strong>Taste 4.0 全库 227 题分离度与 6 轴聚类雷达看板</strong>（<a href="../taste-4-0-results-20261215/">点击查阅实测结果 →</a>）已上线。至此 <strong>R01–R24 + T01–T07 100% 全部清零</strong>！</p>
+    <p class="lead">本页统一追踪 Omnifex 227 题全库在 <strong>Taste 5.0 演进与逐题 Verifier 升级</strong>（<a href="../taste5-upgrade/">查看实时升级进度看板 →</a>）及新赛道拓展中缺失的原始标准 PDF、器件手册与工具链。前期 <strong>R01–R24 + T01–T07</strong> 已于 r12 全部闭环；<strong>2026-12-17 r13 新增 Taste 5.0 深度审计暴露的 6 项标准/工艺资料缺口（<code>R25–R30</code>：P0 1 项 + P1 4 项 + P2 1 项）</strong>。按 qly 指令，凡涉及下述缺失标准的特定判分条款均已标记为 <strong>暂缓（待补标准）</strong>，绝不凭空编造系数，也不直接删除安全保护拦截，待标准补齐后立即闭环。</p>
   </header>
 
   <div class="kpi-grid">
-    <div class="kpi ok">
-      <div class="k">P0 急缺标准 PDF（已清零）</div>
-      <div class="v">0</div>
-      <div class="s">r11 入库 MISRA C:2012 正本，与 ISO 26262-6:2018 / IEC 61508-3 达成 R03 核心闭环</div>
+    <div class="kpi p0">
+      <div class="k">P0 急缺标准 PDF（Taste 5.0 新增）</div>
+      <div class="v">1</div>
+      <div class="s"><code>R25 IPC-9592B</code> 正本（§4.4 + Annex A 降额表），影响 12 题出处 / 4 题 5 条必过降额线（相关降额裁定已暂缓）</div>
     </div>
-    <div class="kpi ok">
-      <div class="k">P1 重要补强 PDF（已清零）</div>
-      <div class="v">0</div>
-      <div class="s">r11 入库 IEC 61000-4-2:2008 与 IEC 61000-4-5:2014 官方正本，R18 彻底结项</div>
+    <div class="kpi p1">
+      <div class="k">P1 重要补强标准/工艺（Taste 5.0 新增）</div>
+      <div class="v">4</div>
+      <div class="s"><code>R26 IPC-2223C</code> · <code>R27 IEC 62368-1:2018 全本</code> · <code>R28 IEC 60664-1:2020</code> · <code>R30 增材工艺表与 TPA3255 料号</code></div>
     </div>
-    <div class="kpi ok">
-      <div class="k">P2 新赛道标准 + 镜像工具链</div>
-      <div class="v">0 + 0</div>
-      <div class="s">R01–R24 + T01–T07 <strong>100% 全部清零</strong>（20261215 统一镜像 + T07 Unicorn 真 ELF + Taste 4.0 均已闭环）</div>
+    <div class="kpi info">
+      <div class="k">P2 长期补全 + 历史已闭环</div>
+      <div class="v">1 / 31</div>
+      <div class="s"><code>R29</code>（ASME Y14.5-2018 / IPC-2251 / ISO 4762 M3.5）；前期 <code>R01–R24 + T01–T07</code> 全部已闭环</div>
     </div>
     <div class="kpi ok">
       <div class="k">全盘已入库核销（去重）</div>
       <div class="v">359+</div>
-      <div class="s">本机 128（含镜像 133，r11 净增 4 份：3 份官方标准 + Silicon Labs AN895）+ SSD IPC 210 + <code>pcb_support</code> 21+</div>
+      <div class="s">本机 297 PDF 检索库（38,302 页）+ SSD IPC 210 + <code>pcb_support</code> 21+；<code>tools/ocr/lookup.py</code> 可离线秒查</div>
     </div>
   </div>
 
@@ -182,6 +183,70 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
     </div>
     <div style="font-size:13px;color:var(--ok);font-weight:600">R01–R24 + T01–T07 100% 清零（P0=0 / P1=0 / P2=0 / 工具链 7/7 闭环）</div>
   </div>
+
+  <section id="taste5-r13">
+    <h2><span class="badge p0">r13 · Taste 5.0 缺失标准待补</span>6 项新增缺口（<code>R25–R30</code> · 相关条款已标暂缓）</h2>
+    <div class="banner" style="border-left-color:var(--accent)">
+      <strong>暂缓原则（2026-12-17）：</strong>以下 6 项经 297 份 PDF 全库检索确认缺失正本或对应条款。Taste 5.0 升级中对依赖下述标准的判分项统一标记 <strong><code>暂缓（待补标准）</code></strong>（其余独立功能、不变量修复与正负对照正常推进），并保留既有安全保护阈值（绝不因缺标准而直接放行已知故障，如 TPA3255 436.56 mW 故障）。详见 <a href="../taste5-upgrade/#standards">Taste 5.0 升级看板联动表 →</a>。
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>编号</th><th>优先级</th><th>缺失标准 / 工艺原件</th><th>核心需求条款与页表</th><th>受影响题号（含暂缓项）</th><th>当前处理方式与复查说明</th></tr>
+        </thead>
+        <tbody>
+          <tr data-domain="taste5">
+            <td class="id-col">R25<br><span class="badge p0">P0 · 急缺</span></td>
+            <td><span class="badge p0">P0</span></td>
+            <td class="title-cell"><strong>IPC-9592B（完整官方正本）</strong><span class="sub">Requirements for Power Conversion Devices for the Computer and Telecommunications Industries</span></td>
+            <td>§4.4 降额规则 + Annex A（元件分类降额表，含 MOSFET/GaN 电压与结温、LDO、电阻功率降额）</td>
+            <td><strong>12 题</strong>出处（含 4 题 5 条必过线）：<code>joint_hvgene_plasma_creepage_panel</code>（C4，同时已更正 IRFI4321PbF 原厂上限 150 °C）、<code>rf_iosdr_ad9361_mimo</code>（C5）、<code>spice_nitride_nano_240w_gan</code>（C3/C4）、<code>spice_tpa3255_classd_pbtl</code>（C5）及 8 题 <code>AB01</code> 共享说明</td>
+            <td>目前 297 PDF 库与个人 Mac 210 份 IPC 合集均未定位正文，仅公开 TOC 可证实 §5.2 为环境应力试验、降额在 §4.4/Annex A。相关额外降额比例暂缓，保留原厂极限与物理温差 <code>margin_K</code>。</td>
+          </tr>
+          <tr data-domain="taste5">
+            <td class="id-col">R26<br><span class="badge p1">P1 · 待补</span></td>
+            <td><span class="badge p1">P1</span></td>
+            <td class="title-cell"><strong>IPC-2223C（官方正本）+ 180° 静态折弯依据</strong><span class="sub">Sectional Design Standard for Flexible/Rigid-Flexible Printed Boards</span></td>
+            <td>静态 180° 折弯最小弯曲半径倍数条款（及 GDEY0213B74 裸挠性区叠层厚度确认）</td>
+            <td><code>epaper_logger_213_18650</code>（TS04 专项）</td>
+            <td>现库仅 <code>IPC-2223E-CN:2020</code>（§5.2.3.3 仅覆盖 90° 静态），且原题误将带补强片插接端 0.30 mm 当作折弯区厚度。TS04 暂缓，保留 M11 必过项。</td>
+          </tr>
+          <tr data-domain="taste5">
+            <td class="id-col">R27<br><span class="badge p1">P1 · 待补</span></td>
+            <td><span class="badge p1">P1</span></td>
+            <td class="title-cell"><strong>IEC 62368-1:2018（Ed.3.0 完整正文）</strong><span class="sub">Audio/video, information and communication technology equipment — Safety requirements</span></td>
+            <td>Table 38（接触温度上限按表面材料、接触时长与能量源分类）完整正文与脚注</td>
+            <td><code>joint_beepy_handheld_thermal</code>（C5 及对应专项）</td>
+            <td>现库仅有 2018 节选 133 页 TXT 与 2023 Ed.4.0 红线扫描版（表号为 Table 37，1,227 页无嵌入文字层）。C5 52/62 °C 限值与接触时长口径暂缓待核。</td>
+          </tr>
+          <tr data-domain="taste5">
+            <td class="id-col">R28<br><span class="badge p1">P1 · 待补</span></td>
+            <td><span class="badge p1">P1</span></td>
+            <td class="title-cell"><strong>IEC 60664-1:2020（Ed.3.0 完整正本）</strong><span class="sub">Insulation coordination for equipment within low-voltage supply systems — Part 1</span></td>
+            <td>爬电距离与电气间隙表（PD2/PD3、材料组 I–IIIb、交直流与 400–600 V 行）相对 2007 版修订核对</td>
+            <td><strong>8 题</strong>高压/微逆变/HV-BMS 题（<code>spice_owntech_microinverter</code>、<code>joint_hvgene_plasma_creepage_panel</code>、<code>joint_faraday_hv_bms_enclosure</code>、<code>spice_rootthecause_600v_llc</code> 等）</td>
+            <td>现库仅有 <code>IEC 60664-1:2007</code> Ed.2.0。OwnTech 已有上游板规独立支持 6.3 mm（已更正 400 V 行号）；凡引用 2020 版表号的高压条目暂缓待对照。</td>
+          </tr>
+          <tr data-domain="taste5">
+            <td class="id-col">R30<br><span class="badge p1">P1 · 待补</span></td>
+            <td><span class="badge p1">P1</span></td>
+            <td class="title-cell"><strong>增材制造材料打印窗口实测表 + TPA3255 电阻规格</strong><span class="sub">厂商公开发布的 FDM/PC-CF/PETG 最小壁厚与首层附着设计规范 + 具体电阻 MPN 额定功率手册</span></td>
+            <td>0.4 mm 喷嘴 PC-CF / PETG 最小壁厚与活铰工艺窗口（替代不能推出具体数值的 <code>ISO/ASTM 52910:2018</code>）；TPA3255 滤波器电阻 MPN 额定功率</td>
+            <td><code>joint_mid360_lidar_sensor_head</code>（C1）、<code>mech_openflexure_3axis_stage</code>（C1）、<code>spice_tpa3255_classd_pbtl</code>（C5）</td>
+            <td><code>ISO/ASTM 52910:2018</code> §1.3 仅为原则性设计指南；TPA3255 故障样本 436.56 mW 仍超过题内 250 mW 假设，故保留安全拦截、将额外折减比例标暂缓。</td>
+          </tr>
+          <tr data-domain="taste5">
+            <td class="id-col">R29<br><span class="badge info">P2 · 长期补全</span></td>
+            <td><span class="badge info">P2</span></td>
+            <td class="title-cell"><strong>ASME Y14.5-2018 正本 + IPC-2251 + ISO 4762 M3.5 核表</strong><span class="sub">GD&amp;T 官方标准正本、高速数字板级设计指南、补充紧固件规格表</span></td>
+            <td>ASME Y14.5-2018 基准/位置度正文（替代 1994 教材）；IPC-2251 完整正文；ISO 4762 M3.5 外径核表</td>
+            <td>4 题 GD&amp;T 引用 + <code>tools/taste/domains/joint_judge.py</code> JB08 M3.5（非当前必过阻塞项）</td>
+            <td>非阻塞长期补全项；不涉及当前必过翻判，补齐后可完善新赛道与形位公差溯源。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
   <section id="p0">
     <h2><span class="badge ok">P0 急缺标准 PDF</span>0 项待补（R03 已于 r11 达成核心闭环，全库 P0 标准全部清零）</h2>
@@ -752,6 +817,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   <section id="changelog">
     <h2><span class="badge mute">更新日志</span>增量记录</h2>
     <ul class="log-list">
+      <li><span class="dt">2026-12-17 r13</span><strong>同步 Taste 5.0 227 题深度审计新增 6 项标准/工艺资料缺口（<code>R25–R30</code>：P0 1 项 + P1 4 项 + P2 1 项）</strong>：前期 R01–R24 + T01–T07 仍保持 100% 已闭环；本轮在 297 份 PDF 全库检索复核中确认 <code>R25 IPC-9592B</code>（12 题降额出处 / 4 题 5 条必过线）、<code>R26 IPC-2223C</code>（ePaper 180° FPC 折弯）、<code>R27 IEC 62368-1:2018 全本</code>（Beepy Table 38）、<code>R28 IEC 60664-1:2020</code>（8 题高压爬电新版核对）、<code>R30</code>（增材制造打印窗口与 TPA3255 电阻料号评级）及 <code>R29</code>（ASME Y14.5-2018 / IPC-2251 / M3.5）存在正本/条款缺口。相关判分项已在 <a href="../taste5-upgrade/">Taste 5.0 升级进度看板</a> 中全部标记为暂缓，同时保留所有安全保护拦截。</li>
       <li><span class="dt">2026-12-15 r12</span><strong>R01–R24 + T01–T07 100% 清零闭环</strong>：完成最后一项工具链任务 <strong>T07</strong>（<code>fw_logicanalyzer_rp2040_hardening</code> 迁至 Unicorn 2.1.4 真 RP2040 ELF，<code>omnifex-judge:20261215</code> 19/19 矩阵 0 漂移，Astra 6.3 回判 8/9 仅挂 C7、Taste 47.88%），并同步上线 <strong>Taste 4.0 全库 227 题分离度与 6 轴正交聚类雷达看板</strong>（<a href="../taste-4-0-results-20261215/">taste-4-0-results-20261215</a>，217/217 实跑全过，PASS vs FAIL AUC 0.9837，6 大新物理域 Judge 203/203 单测全绿）。</li>
       <li><span class="dt">2026-12-15 r11</span><strong>终章收官：入库最后 3 份官方标准 + 1 份原厂 ESD 指南（4 份 / 549 页全原生矢量文本），R01–R24 标准 PDF 全部清零（P0=0 / P1=0 / P2=0）</strong>：入库 <code>MISRA-C-2012.pdf</code>（236 页 March 2013 正本，视觉核清 Dir 4.7/4.12、Rules 2.1–2.7、Rule 17.7）使 <strong>R03 核心闭环</strong>（诚实注明不含可选 2023 AMD4 并发规则）；入库 <code>IEC-61000-4-2-2008.pdf</code>（134 页 Ed.2.0，表 1–3 与 0.8 ns / 30 ns / 60 ns 波形公式）与 <code>IEC-61000-4-5-2014.pdf</code>（160 页 Ed.3.0，表 1–3 组合波与 2/12/42 Ω 源阻抗）加 <code>SiliconLabs-AN895</code>（19 页）彻底结项 <strong>R18</strong>。校准条目追加写入 <code>verified_standards_tables_20261215.json</code>，<code>standards/SHA256SUMS</code> 刷新至 42 份全通过。</li>
       <li><span class="dt">2026-12-15 r10</span><strong>经雷电 4 批量入库 13 份文档（2,937 页：10 份官方标准 + 3 份原厂/第三方资料）并完成 364 页 Apple Vision OCR 与高清目视核表</strong>：一次性结项 <strong>6 项</strong>——<strong>R16</strong>（<code>EN 1993-1-8:2005</code> 135 页主标准 §3.5 表 3.3 <code>1.2 d₀ / 2.2 d₀ / 2.4 d₀</code>，OCR 0.9672）、<strong>R20</strong>（<code>IS/IEC 60529:2001</code> IP6X/IPX7，OCR 0.9978）、<strong>R21</strong>（<code>NEMA ICS 16-2001</code> NEMA-17/23 法兰表 2/4 + <code>VDI 2230-1:2015</code> 182 页全本预紧/表 A1/表 A9，OCR 0.9849）、<strong>R22</strong>（<code>IEEE 802.3at-2009</code> §33.4.1 1500 Vrms 隔离与 PD 检测/分级表）、<strong>R23</strong>（<code>IEEE 1800-2023</code> + <code>IEEE 1364-2005</code> 1,944 页双 LRM）及 <strong>R24</strong>（<code>IEEE 145-2013</code> 天线术语）；另闭环 <strong>R03</strong> <code>ISO 26262-6:2018</code> 第 2 版（表 7–11）与 <strong>R18</strong> <code>IEC 60664-1:2007</code> Ed.2.0（表 F.1/F.2/F.4），写入 <code>verified_standards_tables_20261215.json</code> 并刷新 <code>SHA256SUMS</code>（39 份）。诚实核验并归入 <code>public_docs/</code> 3 份非官方标准正文（Richard Kaiser MISRA C++ 讲义、TI <code>SBAA801</code> 浪涌简报、TI <code>SSZT871</code> ESD 短文），全库待补付费标准压降至 <strong>2 项（P0: 1 <code>MISRA C:2023</code> / P1: 1 <code>IEC 61000-4-2/-4-5</code> / P2: 0）</strong>。</li>
@@ -769,7 +835,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);font-si
   </section>
 
   <footer>
-    <div>Omnifex Requirement Report r12 · 仓库副本 <code>docs/requirement_report_20261209.html</code></div>
+    <div>Omnifex Requirement Report r13（Taste 5.0 增量同步）· <a href="../taste5-upgrade/">Taste 5.0 升级实时看板</a></div>
     <div><a href="../">返回 Omnifex 首页</a> · <a href="../taste-4-0-results-20261215/">Taste 4.0 分离度与雷达</a> · <a href="../pipeline-architecture/">V3/V4 架构复盘</a> · <a href="../v3-factory-20261210/">V3 90 题工厂看板</a></div>
   </footer>
 </div>
