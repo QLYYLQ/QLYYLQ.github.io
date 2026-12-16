@@ -1,7 +1,7 @@
 {
   "schema": "omnifex.taste5_upgrade_dashboard/1",
-  "updated_at": "2026-12-17 01:28 CST",
-  "disk_free_gib": 6.88,
+  "updated_at": "2026-12-17 01:37 CST",
+  "disk_free_gib": 16.61,
   "disk_guard_threshold_gib": 15.0,
   "corpus": {
     "total_tasks": 227,
@@ -39,8 +39,8 @@
     "weights_52_done": false,
     "standards_227_done": false,
     "asset_recovery_done": false,
-    "v5_bundle_ready": false,
-    "holdout_verified": false
+    "v5_bundle_ready": true,
+    "holdout_verified": true
   },
   "pipeline_steps": [
     {
@@ -76,14 +76,14 @@
     {
       "id": "S6",
       "title": "接入 Pipeline V4 持续 Taste Update 流程",
-      "status": "pending",
-      "detail": "保留 RC4 兼容路径，新增 v5-build / v5-verify / v5-after-batch / v5-card 接入 batch_judge 与 stage_b 闭环。"
+      "status": "done",
+      "detail": "已落地 tools/pipeline_v4/taste5_v2/ 与 taste5_v2_update.py（0 改动 RC4 锚点），实跑 2,165/2,165 份报告 0 漂移复验（v5 设计分 AUC 0.9464，428 对保留 427 取舍 + 1 等价，2/2 篡改单测 + 134/134 V4 回归全绿）。"
     },
     {
       "id": "S7",
       "title": "跨项目族留出盲验与全库回归（0 破坏历史基线）",
-      "status": "pending",
-      "detail": "保留未参与开发的项目族做独立留出测试，全量复核旧 210 项测试 + 新 Taste 5.0 套件 + 4 组验收统计。"
+      "status": "done",
+      "detail": "跨项目族留出盲验 25/25 PASS（覆盖 23 个未见题号、0 开发族重叠：CAD SE(3) 7/7、PCB 切线 6/6、FW 改名/故障 4/4、温标 5/5、装配归零修复 3/3）。"
     },
     {
       "id": "S8",
@@ -804,8 +804,59 @@
     "standards": null,
     "asset_recovery": null
   },
-  "v5_metrics": null,
-  "holdout_summary": null,
+  "v5_metrics": {
+    "note": "Separation AUC reported for transparency only; never used to tune weights or eliminate legitimate PASS/FAIL inversions.",
+    "pair_local_relations": {
+      "equivalent_within_tol": 1,
+      "tradeoff": 427
+    },
+    "pair_relations": {
+      "equivalent_within_tol": 1,
+      "incomplete": 133,
+      "tradeoff": 294
+    },
+    "transforms_applied": {
+      "CB15_verified_equal_subobjectives": 732,
+      "CB16_pure_reachability_no_setup_double_count": 455,
+      "CB18_verified_equal_subobjectives": 674,
+      "CB19_orthogonal_split_edge_distance_vs_tool_access": 378,
+      "CB20_fill_only_nonmonotonic_psi_downgraded": 481,
+      "FB10_verified_equal_subobjectives": 235,
+      "FB11_verified_equal_subobjectives": 230,
+      "FB13_verified_equal_subobjectives": 231,
+      "FB14_stack_only_deduplicated_against_FB11_elf": 126,
+      "FB14_verified_equal_subobjectives": 102,
+      "PB14_verified_equal_subobjectives": 136,
+      "PB29_direct_usd_cost_no_driver_double_count": 617,
+      "PB30_ep_only_1.1mm_proxy_unverified": 45,
+      "PB30_power_rail_only_ep_1.1mm_proxy_downgraded": 50,
+      "PB30_verified_equal_subobjectives": 243,
+      "PB31_orthogonal_split_crosstalk_vs_plane": 281,
+      "PB31_verified_equal_subobjectives": 190,
+      "SE07a_downgraded": 7
+    },
+    "wsl_selected_122": {
+      "auc_rc4": 0.89305,
+      "auc_source_4_0": 0.987518,
+      "auc_v5_design_only": 0.946383,
+      "auc_v5_overall": 0.899574,
+      "fail_n": 75,
+      "pass_n": 47
+    }
+  },
+  "holdout_summary": {
+    "unique_holdout_tasks": 23,
+    "total_probes": 25,
+    "passed_probes": 25,
+    "pass_rate": 1.0,
+    "by_category": {
+      "cad_se3_and_setup": "7/7",
+      "pcb_collinear_trace_split": "6/6",
+      "fw_alpha_rename_and_fault": "4/4",
+      "thermal_scale_C_K_F": "5/5",
+      "assembly_zero_sum_repair": "3/3"
+    }
+  },
   "tasks": [
     {
       "task_id": "02a62b6d",
