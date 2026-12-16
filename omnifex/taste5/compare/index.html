@@ -68,23 +68,50 @@ footer button{padding:2px;font-size:12px;text-decoration:underline;flex-shrink:0
 .home{display:inline-block;margin-top:15px;color:#08635b;font-weight:620;font-size:14px;text-decoration:none}
 .home:hover{text-decoration:underline}.mast{margin:8px 0 16px}header{background:#0b3236}body{background:#f3f6f3}
 @media(max-width:600px){textarea,select,#pick{font-size:16px}textarea{min-height:62px}.pager button,#export{min-height:40px}.wrap{width:92%}}
+
+#caseContext{margin:0 0 18px}
+#caseContext p,#rationale p{margin:5px 0 10px;font-size:14px;color:#284751}
+#caseContext .topic{font:650 15px/1.5 system-ui;color:#13494b;margin-top:13px}
+.chain{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:13px 0}
+.chain b{background:#edf6f3;color:#185c54;border-radius:6px;font-size:13px;padding:4px 9px}
+.chain span{color:#7b999c}.ask{margin:14px 0 0;background:#e8f5ed;border-left:3px solid #08796b;padding:12px 14px;border-radius:0 8px 8px 0;font-size:15px;font-weight:650;line-height:1.6}
+.spec{font-size:13px;line-height:1.55;color:#4c656c;margin-top:5px}.spec b{color:#29525a}
+article details.docs{margin:12px 0 4px;background:#f6f8f8;border:1px solid #dce6e4;border-radius:9px;overflow:hidden}
+article details.docs summary{font-size:14px;font-weight:650;padding:10px 13px;cursor:pointer;color:#08635b;list-style:revert}
+.docrow{padding:10px 13px;border-top:1px solid #dce6e4;font-size:13px;color:#4c6368;overflow-wrap:anywhere}
+.docrow span{font-size:11px;display:inline-block;padding:1px 6px;background:#dfece9;color:#32605b;border-radius:4px;margin-right:6px}
+.docrow a{color:#08635b;font-weight:630;text-decoration:underline;text-underline-offset:3px}
+.docrow small{display:block;margin-top:3px;font-size:12px}
+.panes{align-items:start}aside{position:sticky;top:12px}
+#priority{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+#priority button{background:#1f4851;color:#e3f6f4;border:1px solid #56747a;padding:6px 9px;font-size:13px}
+#priority button[aria-pressed=true]{color:#17363d;background:#c0e8da;border-color:#c0e8da}
+#brief{display:none}
+#askHint{font-size:14px}#gap{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+#gap b{color:#914426}#gap p{margin:4px 0 0;color:#4f5f64}
+#blind h3{margin-top:12px}#blind p{margin-top:7px}
+#choices{margin:12px 0}#priorityLabel{font-weight:650;color:#b5e7d7;font-size:13px}
+#rationale{font-size:13px}.refsTop{font-size:12px;color:#5b716e}.casejump{display:inline-block;font-size:13px;color:#09635b;font-weight:650;cursor:pointer}
+@media(max-width:880px){aside{position:static}#caseContext .topic{font-size:14px}.chain b{font-size:12px;padding:3px 6px}.chain{gap:5px}.ask{font-size:14px}.panes{gap:12px}#caseContext p,.spec,#gap{font-size:13px}.plot .line{gap:4px;flex-wrap:wrap}}
 </style>
 </head>
 <body>
 <header><div class="wrap top"><div class="brand"><svg width="25" height="25" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 9 15 2 27 9 27 22 15 28 3 22Z M3 9 15 16 27 9 M15 16 15 28 M9 6 21 13 21 19" fill="none" stroke="#aaf5dd" stroke-width="2"/></svg>OMNIFEX<span> / TASTE 5</span></div><div class="line"><span id="counter"></span><button id="export">导出 JSON ↓</button></div></div></header>
 <main class="wrap"><a class="home" href="../">← 返回 Taste 5 实验进度</a>
-<div class="line mast"><h1>工程取舍对照</h1><p>先看工程量，再看来源和候选分。选择和备注仅保存在当前浏览器。</p></div>
+<div class="line mast"><h1>工程取舍对照</h1><p>先看任务背景和依据，再选方案。只有身份与得分留到揭晓时显示。</p></div>
 <nav id="tabs" aria-label="选取对照组"></nav>
 <select id="pick" aria-label="选取对照组"></select>
 <div class="panes">
 <article><div class="line intro"><span id="code" class="eyebrow"></span><span class="badge" id="scope"></span></div>
-<h2 id="heading"></h2><p id="brief"></p>
+<h2 id="heading"></h2><p id="brief"></p><div id="caseContext"></div>
 <div class="labels"><span class="a"><span class="dot">●</span>方案 A</span><span class="b"><span class="dot">◆</span>方案 B</span><small>同一项共用零起点，条长表示数值</small></div>
-<div id="chart"></div></article>
+<div id="chart"></div><div id="gap"></div></article>
 <aside>
 <div class="eyebrow" id="mode"></div>
-<section id="blind"><h3>按你的工程判断，倾向哪一件？</h3>
-<p>可以按你最在意的使用条件做选择。揭晓后可看方案来源、工程取舍和可用的候选分。</p>
+<section id="blind"><h3>按什么条件判断？</h3>
+<p id="askHint"></p>
+<p id="priorityLabel">选定你的评审前提（可选）</p><div id="priority"></div>
+<h3>在这个前提下，你倾向哪一件？</h3><p>题面没有指定偏好，两件都有合理用途时选“各有取舍”。若缺关键测量，选“证据不足”。都可跳过。</p>
 <div id="choices" role="group" aria-label="初次选择"></div>
 </section>
 <section id="reveal" hidden></section>
@@ -99,12 +126,12 @@ footer button{padding:2px;font-size:12px;text-decoration:underline;flex-shrink:0
 </main>
 <script>
 'use strict';
-const data={"cards": [{"brief": "两块玻璃压板采用同样的固定方式，在相同压力下比较材料用量、最大位移和峰值应力。", "code": "OS1", "evidence": "替代设计 · 线性静力仿真", "id": "os1", "limits": "两份替代设计的原版必过项都通过。本轮用有限元复验压板，候选分按历史整卷测量项重算。", "meaning": "A 的最大位移约为 B 的五分之一，B 少用约 46% 的材料。更需要刚度余量，还是更在意减轻结构，取决于使用场景。", "names": ["压板设计甲", "压板设计乙"], "relation": "tradeoff", "rows": [{"d": -1, "dec": 3, "label": "最大位移", "unit": "µm", "x": [2.5309999999999997, 13.195]}, {"d": -1, "dec": 2, "label": "材料体积", "unit": "cm³", "x": [152.35108700093787, 81.63326667363303]}, {"d": -1, "dec": 3, "label": "峰值等效应力", "unit": "MPa", "x": [3.702, 11.444]}], "scope": "原题均通过 · 局部复验", "scores": [73.8157, 73.844294], "task": "OS1", "theme": "刚度与用料", "title": "玻璃压板"}, {"brief": "压力矩阵切换采样行后，要尽快消除上一行残留的信号，同时要压制高频干扰。两种前端采用不同的滤波设计。", "code": "FlexGrid", "evidence": "受控电路变体 · KiCad 与 ngspice", "id": "emi", "limits": "原理图与电路板同步变更，经过连接检查与电路仿真。残差按各行中最差的一行统计。", "meaning": "A 的高频抑制强 7.86 dB，B 的切换残差更小。只展示抑制效果会漏掉两种方案在响应速度上的差异。", "names": ["滤波方案甲", "滤波方案乙"], "relation": "tradeoff", "rows": [{"d": 1, "dec": 2, "label": "1 MHz 最小抑制", "unit": "dB", "x": [29.19, 21.33]}, {"d": -1, "dec": 3, "label": "50 µs 最坏残差", "unit": "mV", "x": [2.59, 0.079]}, {"d": -1, "dec": 2, "label": "采样回冲误差", "unit": "mV", "x": [0.12, 0.12]}], "scope": "两件均通过整题复判", "scores": [50.049654, 48.953069], "task": "FlexGrid", "theme": "抗干扰与响应", "title": "矩阵采样"}, {"brief": "两份无刷伺服控制固件。正常运行时看电流跟踪和编码器回绕时的转矩波动，出现故障时看最慢一次关断。", "code": "Moteus", "evidence": "历史模型交卷 · 指令级仿真", "id": "foc", "limits": "两份原交卷在同一仿真环境复判，Flash 取链接后的固件读数。延迟未在实机测量，解题条件没有统一，结果不作模型排名。", "meaning": "B 的电流跟踪误差更小。A 关断快 30.4 µs，回绕纹波更低，程序占用也少了 800 B。", "names": ["Sonnet 5.5", "Gemini 4 Neon"], "relation": "tradeoff", "rows": [{"d": -1, "dec": 1, "label": "d 轴电流均方根误差", "unit": "mA", "x": [323.1, 28.1]}, {"d": -1, "dec": 1, "label": "最坏关断延迟", "unit": "µs", "x": [4.2, 34.6]}, {"d": -1, "dec": 2, "label": "编码器回绕转矩纹波", "unit": "%", "x": [0.7121, 1.3319]}, {"d": -1, "dec": 0, "label": "固件 Flash 占用", "unit": "B", "x": [6796.0, 7596.0]}], "scope": "两件均通过整题复判", "scores": [72.584793, 72.968807], "task": "Moteus", "theme": "精度与关断", "title": "电机控制"}, {"brief": "给万用表选择抗混叠滤波器。希望降低带外信号的影响，也希望切换输入后尽快读到稳定值。两种方案只做了局部仿真。", "code": "DMM", "evidence": "受控电路变体 · ngspice 局部仿真", "id": "dmm", "limits": "只模拟滤波子电路。没有重新验证整机其余功能，不给出整题总分。", "meaning": "B 在 500 kHz 多衰减约 5.71 dB，代价是多等约 16.55 µs。采样节拍紧时，A 留有更多时间余量。", "names": ["滤波方案甲", "滤波方案乙"], "relation": "tradeoff", "rows": [{"d": 1, "dec": 2, "label": "500 kHz 衰减", "unit": "dB", "x": [45.05573218374978, 50.762329976834394]}, {"d": -1, "dec": 2, "label": "阶跃建立时间", "unit": "µs", "x": [40.7681118, 57.318205000000006]}, {"d": 0, "dec": 2, "label": "截止频率", "unit": "kHz", "x": [37.31452151223226, 26.866280868287177]}], "scope": "仅滤波子项合格", "scores": null, "task": "DMM", "theme": "抑制与等待时间", "title": "万用表前端"}, {"brief": "两块主控板均已接通。比较电源引脚的平均去耦回路、主控裸露焊盘内的接地过孔和单板制造成本估计。", "code": "PD240W", "evidence": "历史模型交卷 · KiCad 板级检查", "id": "pd", "limits": "原生板文件使用同版 KiCad 复判。长度取布局估算，成本取模型估值，未实测噪声、温升或报价。试做条件不同，结果不作模型排名。", "meaning": "B 的平均回路短 4.020 mm，估算成本更低。A 在裸露焊盘内有更多接地过孔。仅凭孔数无法推断实际散热或良率。", "names": ["Gemini 4 Neon", "GPT-6.3 Astra"], "relation": "tradeoff", "rows": [{"d": -1, "dec": 3, "label": "平均去耦回路", "unit": "mm", "x": [9.571, 5.551]}, {"d": 1, "dec": 0, "label": "裸露焊盘内接地孔", "unit": "个", "x": [4, 0]}, {"d": -1, "dec": 2, "label": "估算单板成本", "unit": "USD", "x": [12.8657, 11.6817]}], "scope": "两件均通过整题复判", "scores": [72.117924, 76.908148], "task": "PD240W", "theme": "回流与焊盘过孔", "title": "主控布线"}, {"brief": "同一块矩阵板采用不同的电源设计。比较接入时的待机功耗，以及断开 USB 瞬间电源轨能维持的最低电压。", "code": "FlexGrid", "evidence": "受控电路变体 · KiCad 与 ngspice", "id": "usb", "limits": "两种电路均完成原理图与板级检查。待机功耗和瞬态电压由仿真估算，未作实物量测。", "meaning": "A 的待机功耗低 16.37 mW，B 在拔出时能把最低电压抬高 102.4 mV。两件均合格，常供电和频繁插拔场景下的选择可能不同。", "names": ["电源方案甲", "电源方案乙"], "relation": "tradeoff", "rows": [{"d": -1, "dec": 3, "label": "待机总功耗", "unit": "mW", "x": [36.799, 53.169]}, {"d": 1, "dec": 4, "label": "热拔出最低电压", "unit": "V", "x": [3.1886, 3.291]}], "scope": "两件均通过整题复判", "scores": [49.7982, 51.053527], "task": "FlexGrid", "theme": "功耗与电压余量", "title": "USB 热拔出"}], "version": "5.0-rc2"};
-const sha='29de1c90a118bf03ba5b606c360f00057f862fa3b958c36259ae36955e67e961';
+const data={"cards": [{"brief": "两块玻璃压板采用同样的固定方式，在相同压力下比较材料用量、最大位移和峰值应力。", "code": "OS1", "context": {"chain": ["螺钉夹紧", "压板传力", "玻璃周边密封"], "decision": "如果密封和光学容限尚未量清，值得多留变形余量。如果较轻的结构已通过装配与密封验证，节材才更有说服力。", "duty": "树脂槽靠一块透明玻璃形成光学窗口。你要评的是压住玻璃和密封圈的铝框。压板变形过大，玻璃周边可能受力不均；加厚压板又可能增加用料和整机质量。", "evidence": "两件同受约 944 N 等效载荷。有限元求的是铝框最大位移和应力。20 µm、45 MPa 是本题预算，原题只要求足够刚度与强度。", "limits": ["本题 ≤20 µm。A 余 17.47 µm，B 余 6.81 µm。", "同材质可比较成品用料。B 少约 46%，不能直接换成采购价或加工费。", "本题 ≤45 MPa。两者都有较大余量。"], "missing": "缺密封压缩试验、装配公差、玻璃面形误差与整机质量预算。铝框位移不能直接当成玻璃变形或漏液率。", "options": ["压板变形余量", "成品质量和用料"], "product": "微流控芯片用的光固化打印机", "question": "为同一台打印机选压板。在两者都达到题内要求后，还值得为更小的变形多用铝吗？", "refs": [["原项目", "OS1 装配手册 · 第 87–93 页", "https://raw.githubusercontent.com/3D-Printing-for-Microfluidics/OS1-An-Open-Source-Automated-High-Resolution-DLP-Printer-for-Microfluidic-Device-Fabrication/a4ba274016e984e6f4db714d0a2191526c7b18ef/OS1%20Building%20Instructions.pdf#page=87", "原机玻璃、密封圈与压板怎样装配。这里的题目改变了固定方式。"], ["标准范围", "SAE AS568E · Scope", "https://www.sae.org/standards/content/as568e/", "规定 O 形圈规格与尺寸公差。未规定本压板的位移或应力限值。标准全文可能需订阅。"], ["设计手册", "Apple Rubber · 静密封沟槽表 A", "https://www.applerubber.com/src/pdf/table-a-static.pdf", "可查静态轴向沟槽尺寸和压缩率。单凭表格不能推出本次仿真的夹紧载荷。"], ["材料数据", "Smiths · 6082 铝合金，第 2 页", "https://www.smithshp.com/assets/pdf/aluminium/commercial-aluminium/6082-aluminium-english.pdf#page=2", "强度有厚度、状态和产品形式条件。45 MPa 是项目取的允许值。"]], "scope": "本题改版采用 6082-T6 铝，6 个 M2.5 固定点，2.62 mm 截面密封圈。两件均过原题 7 项检查，本次比较只聚焦压板。上游原机用 4 个 M4，不能照搬原机拧紧条件。"}, "evidence": "替代设计 · 线性静力仿真", "id": "os1", "limits": "两份替代设计的原版必过项都通过。本轮用有限元复验压板，候选分按历史整卷测量项重算。", "meaning": "A 的最大位移约为 B 的五分之一，B 少用约 46% 的材料。更需要刚度余量，还是更在意减轻结构，取决于使用场景。", "names": ["压板设计甲", "压板设计乙"], "relation": "tradeoff", "rows": [{"d": -1, "dec": 3, "label": "最大位移", "unit": "µm", "x": [2.5309999999999997, 13.195]}, {"d": -1, "dec": 2, "label": "材料体积", "unit": "cm³", "x": [152.35108700093787, 81.63326667363303]}, {"d": -1, "dec": 3, "label": "峰值等效应力", "unit": "MPa", "x": [3.702, 11.444]}], "scope": "原题均通过 · 局部复验", "scores": [73.8157, 73.844294], "task": "OS1", "theme": "刚度与用料", "title": "玻璃压板"}, {"brief": "压力矩阵切换采样行后，要尽快消除上一行残留的信号，同时要压制高频干扰。两种前端采用不同的滤波设计。", "code": "FlexGrid", "context": {"chain": ["逐列切换", "模拟滤波", "采样识别"], "decision": "看高频抑制时先问现场有没有强干扰。若主要问题是松手后仍误报，优先看重压切至空闲的残差。", "duty": "15 列压力点轮流接到同一个采样前端。刚读完重压点就去读空闲点，残留电压会像一个不存在的按压。滤波太弱又会让高频干扰混入读数。", "evidence": "1 MHz 是题设干扰点。项目要求抑制至少 20 dB，切换两个方向的残差均不超过 5 mV。采样回冲又是另一项，限值 2 mV。", "limits": ["相对 100 Hz 的最小抑制。两件比本题下限分别多 9.19、1.33 dB。", "重压切至空闲，等待 50 µs。两件均低于 5 mV。", "空闲切至轻触，同样等待 50 µs。这一次两者的优劣方向相反。", "采样瞬间的反冲，与前两项切换残差不同。两件均为 0.12 mV。"], "missing": "缺现场干扰幅值、压力转换曲线、误触代价和两种切换的出现频率。无法从几个电压数推算误识别率。", "options": ["相邻点残影", "高频干扰"], "product": "前臂压力传感手环", "question": "手环是更怕邻点残影，还是更怕外部高频干扰？哪项更可能先影响触觉识别？", "refs": [["原项目", "OpenMuscle · FlexGrid 上游版本", "https://github.com/Open-Muscle/OpenMuscle-FlexGrid/tree/d3529287a8998dba79bdf6f593d1d67532386edc", "了解手环与矩阵的实际用途。扫描工况与动态误差预算来自这道改版题。"], ["技术手册", "ADI MT-088 · 第 9–13 页，图 13–21", "https://www.analog.com/media/en/training-seminars/tutorials/MT-088.pdf#page=9", "解释开关电荷注入、前一通道残留和系统建立时间。没有指定这里的 50 µs 或 5 mV。"], ["芯片手册", "乐鑫 ESP32-S3 · §5.5，表 5-5 与 5-6", "https://documentation.espressif.com/esp32-s3_datasheet_en.pdf#page=66", "表格列校准条件下的 ADC 性能。不能把本题的 5 mV 动态残差要求当成芯片精度保证。"]], "scope": "每秒最多扫 500 帧，每列约 133 µs，留给模拟电路稳定的时间是 50 µs。比较只改变前端滤波电容，四行取最差值。两件均通过 13 项。"}, "evidence": "受控电路变体 · KiCad 与 ngspice", "id": "emi", "limits": "原理图与电路板同步变更，经过连接检查与电路仿真。残差按各行中最差的一行统计。", "meaning": "A 的高频抑制强 7.86 dB，B 的切换残差更小。只展示抑制效果会漏掉两种方案在响应速度上的差异。", "names": ["滤波方案甲", "滤波方案乙"], "relation": "tradeoff", "rows": [{"d": 1, "dec": 2, "label": "1 MHz 最小抑制", "unit": "dB", "x": [29.19, 21.33]}, {"d": -1, "dec": 3, "label": "重压 → 空闲残差", "unit": "mV", "x": [2.59, 0.079]}, {"d": -1, "dec": 3, "label": "空闲 → 轻触残差", "unit": "mV", "x": [0.44, 0.51]}, {"d": -1, "dec": 2, "label": "采样回冲误差", "unit": "mV", "x": [0.12, 0.12]}], "scope": "两件均通过整题复判", "scores": [50.049654, 48.953069], "task": "FlexGrid", "theme": "抗干扰与响应", "title": "矩阵采样"}, {"brief": "两份无刷伺服控制固件。正常运行时看电流跟踪和编码器回绕时的转矩波动，出现故障时看最慢一次关断。", "code": "Moteus", "context": {"chain": ["角度与电流采样", "闭环控制", "驱动输出与关断"], "decision": "若精度影响工艺质量，先看电流误差。若整机还要为外部保护链留时间，则比较最坏关断延迟。题面没有给出两者的相对代价。", "duty": "控制器根据编码器角度调节三相电流。正常运转时，d 轴电流应跟随零指令。编码器计数回绕时，希望电机不要突然抖动。异常时则要及时关闭驱动并锁存故障。", "evidence": "题面要求在 2 个 PWM 周期内关断，按额定频率约 66.7 µs。0.8 A 电流误差和 8% 回绕纹波是此项目的测试界限。", "limits": ["目标 d 轴电流为零。A、B 的均方根误差都低于本题 800 mA。", "对比最慢一次仿真关断。按 66.7 µs 计，A 余约 62.5 µs，B 余约 32.1 µs。", "回绕窗口内转矩标准差除以平均转矩绝对值。两者都低于 8%。", "题设容量 512 KiB。两者均未占到 2%，单看 800 B 差距难以决定选型。"], "missing": "缺实际负载分布、保护链路延时、可容许的异常能量和电流精度对产品的影响。仿真不能替代实机安全验证。", "options": ["稳态和阶跃精度", "异常响应余量"], "product": "无刷伺服电机的控制固件", "question": "选固件时，你更看重长期电流控制精度，还是短时异常下的关断余量和转矩平稳性？", "refs": [["原项目", "mjbots · moteus 固件版本", "https://github.com/mjbots/moteus/tree/dfd74db65ce33b8e8a7bd9c37afc32e2ed7a1fe5", "本题借用上游伺服架构，使用定制的离线工程和测试工况。"], ["厂商实现", "ST · STM32G4 定时器接口，查找 BREAK 与 MOE", "https://github.com/STMicroelectronics/stm32g4xx-hal-driver/blob/master/Inc/stm32g4xx_hal_tim.h", "可检查定时器接口与硬件刹车相关定义。它不规定精度与关断余量应当怎样取舍。"], ["应用笔记", "ST AN4277 · 定时器刹车与 PWM 关断", "https://www.st.com/content/st_com/en/technical-documents/an4277-how-to-use-pwm-shutdown-for-motor-control-and-digital-power-conversion-on-stm32-mcus-stmicroelectronics.html", "STM32G4 在适用范围内。介绍关断机制，未要求这道题一律采用两个周期的预算。若厂商页面受限，可查看下一条官方实现。"]], "scope": "两件均为 STM32G474 的真实固件交卷。相同指令集仿真环境，30 kHz PWM，在 4,000 rpm 下测试正负电流阶跃，另测回绕和故障注入。两件均通过 6 项。"}, "evidence": "历史模型交卷 · 指令级仿真", "id": "foc", "limits": "两份原交卷在同一仿真环境复判，Flash 取链接后的固件读数。延迟未在实机测量，解题条件没有统一，结果不作模型排名。", "meaning": "B 的电流跟踪误差更小。A 关断快 30.4 µs，回绕纹波更低，程序占用也少了 800 B。", "names": ["Sonnet 5.5", "Gemini 4 Neon"], "relation": "tradeoff", "rows": [{"d": -1, "dec": 1, "label": "d 轴电流均方根误差", "unit": "mA", "x": [323.1, 28.1]}, {"d": -1, "dec": 1, "label": "最坏关断延迟", "unit": "µs", "x": [4.2, 34.6]}, {"d": -1, "dec": 2, "label": "编码器回绕转矩纹波", "unit": "%", "x": [0.7121, 1.3319]}, {"d": -1, "dec": 0, "label": "固件 Flash 占用", "unit": "B", "x": [6796.0, 7596.0]}], "scope": "两件均通过整题复判", "scores": [72.584793, 72.968807], "task": "Moteus", "theme": "精度与关断", "title": "电机控制"}, {"brief": "给万用表选择抗混叠滤波器。希望降低带外信号的影响，也希望切换输入后尽快读到稳定值。两种方案只做了局部仿真。", "code": "DMM", "context": {"chain": ["量程切换", "低通滤波", "等待稳定读数"], "decision": "若测量节拍已经很紧，比较建立时间。若等待时间足够，现场高频干扰又明显，再看多出的衰减能否改善读数。", "duty": "万用表切换量程后，前一次读数会短暂影响下一次读数。低通滤波能减少高频信号混入，但滤得越强，稳定到可读精度通常越慢。", "evidence": "项目要求近 500 kHz 衰减至少 35 dB，阶跃后 150 µs 内进入并保持在总阶跃的 ±0.1% 范围，截止频率在 10–60 kHz。三项均为项目预算。", "limits": ["相对 100 Hz，仿真最近点约 499.8 kHz。A、B 的残余幅度约为 0.56%、0.29%。", "同一阶跃误差带。距离 150 µs 上限还剩 109.23、92.68 µs。", "两件均落在允许区间。截止频率本身没有统一的优先方向。"], "missing": "缺 ADC 型号、实际干扰频谱、切换频率和每次转换可等待时间。没有重验整机保护、布局与安全等级。", "options": ["量程切换速度", "带外干扰抑制"], "product": "精密台式万用表的输入滤波器", "question": "仪表更常用于快速轮询多个通道，还是在强干扰下读微弱信号？", "refs": [["原项目", "PreferLinux · 开源万用表", "https://github.com/PreferLinux/open-source-multimeter/tree/3f8c0237ae352526f40b65bb3090b7c152f7e8e8", "本题沿用高阻分压思路，比较只限前端滤波器。"], ["应用实例", "TI OPA357 · §8.2.4，第 25 页图 46", "https://www.ti.com/lit/ds/symlink/opa357.pdf#page=25", "给出巴特沃斯滤波阶数与阻带滚降的关系。单颗运放的建立时间不能当成这道题整条滤波链的读数。"], ["器件示例", "TI ADS111x · §9.1.5，第 30 页", "https://www.ti.com/lit/ds/symlink/ads1115.pdf#page=30", "说明调制频率整数倍附近的干扰如何混叠。举例用，题目未限定采用该 ADC。"]], "scope": "只比较二阶巴特沃斯滤波子电路。固定 10:1 分压抽头，在滤波器输出读取幅频响应和阶跃。仿真输入从 100 V 变到 1 V。两件均过该子项，没有整机结论。"}, "evidence": "受控电路变体 · ngspice 局部仿真", "id": "dmm", "limits": "只模拟滤波子电路。没有重新验证整机其余功能，不给出整题总分。", "meaning": "B 在 500 kHz 多衰减约 5.71 dB，代价是多等约 16.55 µs。采样节拍紧时，A 留有更多时间余量。", "names": ["滤波方案甲", "滤波方案乙"], "relation": "tradeoff", "rows": [{"d": 1, "dec": 2, "label": "500 kHz 衰减", "unit": "dB", "x": [45.05573218374978, 50.762329976834394]}, {"d": -1, "dec": 2, "label": "阶跃建立时间", "unit": "µs", "x": [40.7681118, 57.318205000000006]}, {"d": 0, "dec": 2, "label": "截止频率", "unit": "kHz", "x": [37.31452151223226, 26.866280868287177]}], "scope": "仅滤波子项合格", "scores": null, "task": "DMM", "theme": "抑制与等待时间", "title": "万用表前端"}, {"brief": "两块主控板均已接通。比较电源引脚的平均去耦回路、主控裸露焊盘内的接地过孔和单板制造成本估计。", "code": "PD240W", "context": {"chain": ["供电脚与电容", "芯片地焊盘", "地平面与制板工艺"], "decision": "先核对工厂是否支持相应的盘内孔工艺。再结合电源完整性与热试验评价回流路径，不能只数孔。", "duty": "板上其余电路已经固定，需把 RP2040 和周围 23 个器件摆回板内并完成布线。电源脚到电容的回路影响高频去耦，芯片底部地焊盘的连接也会影响回流与散热。", "evidence": "手册建议就近去耦，中央焊盘用于接地。4 孔是本题的数量评分封顶值，没有查到要求每块 RP2040 都打 4 孔的强制条款。", "limits": ["九组引脚的几何估算，可复用同网电容。只认 57 脚回流时重算为 9.670、5.737 mm，排序不变。", "只数焊盘内部。B 附近仍有接地孔，0 不等于未接地。盘内孔也要考虑填孔与焊接工艺。", "单板估算，不是订单报价。两件同口径差约 1.18 美元。"], "missing": "没有电源瞬态、结温、焊接空洞或真实批量报价。若这些决定选型，现有几何和成本代理不足以判定优胜。", "options": ["去耦回路与成本", "焊盘接地与热路径"], "product": "可调 USB-PD 电源上的六层主控板", "question": "在现有制造工艺下，怎样权衡较短的去耦回路、裸焊盘附近的接地路径和制板费用？", "refs": [["原项目", "PD240W · 上游电路与板卡", "https://github.com/theohg/PD240W", "提供整板背景。此次只重新布局主控区。"], ["厂商指南", "Raspberry Pi · Hardware design with RP2040，§2.1.2–3", "https://datasheets.raspberrypi.com/rp2040/hardware-design-with-rp2040.pdf#page=7", "第 7–8 页解释电源脚旁的去耦安排。没有规定九组路径的平均长度。"], ["芯片手册", "RP2040 Datasheet · §5.5.2，表 642", "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=591", "57 脚是公共地焊盘。19 脚 TESTEN 虽接地，仍是数字输入。"], ["封装指南", "TI SLUA271C · §3.4，第 7 页", "https://www.ti.com/lit/an/slua271c/slua271c.pdf#page=7", "解释裸焊盘热过孔设计与制造取舍。通用封装指引不能替代本板的热测试。"], ["行业标准", "IPC-7093A · §6.10.3.1，公开目录", "https://www.ipc.org/TOC/IPC-7093A-toc.pdf#page=3", "底部端接元件的设计和组装指南。公开链接仅为目录，全文需另行获取。未规定这块板必须打四个孔。"]], "scope": "不换器件、封装和层叠，保留其它区域。两块板均通过 11 项检查，包括全连通、没有新增 DRC 错误和孔不重叠。这里比较的是主控区域。"}, "evidence": "历史模型交卷 · KiCad 板级检查", "id": "pd", "limits": "原生板文件使用同版 KiCad 复判。长度取布局估算，成本取模型估值，未实测噪声、温升或报价。试做条件不同，结果不作模型排名。", "meaning": "B 的平均回路短 4.020 mm，估算成本更低。A 在裸露焊盘内有更多接地过孔。仅凭孔数无法推断实际散热或良率。", "names": ["Gemini 4 Neon", "GPT-6.3 Astra"], "relation": "tradeoff", "rows": [{"d": -1, "dec": 3, "label": "平均去耦回路", "unit": "mm", "x": [9.571, 5.551]}, {"d": 0, "dec": 0, "label": "裸露焊盘内接地孔", "unit": "个", "x": [4, 0]}, {"d": -1, "dec": 2, "label": "估算单板成本", "unit": "USD", "x": [12.8657, 11.6817]}], "scope": "两件均通过整题复判", "scores": [72.117924, 76.908148], "task": "PD240W", "theme": "回流与焊盘过孔", "title": "主控布线"}, {"brief": "同一块矩阵板采用不同的电源设计。比较接入时的待机功耗，以及断开 USB 瞬间电源轨能维持的最低电压。", "code": "FlexGrid", "context": {"chain": ["USB 断开", "电源切换", "3.3 V 供电轨"], "decision": "若设备长时间插电，先看这条支路在总功耗中的比例。频繁插拔且丢帧代价高时，更高的电压余量值得单独验证。", "duty": "用户拔掉 USB 继续佩戴，控制器需要过渡到电池供电。电压下陷太深可能中断采集。反过来，插着 USB 时，检测与泄放支路也一直耗电。", "evidence": "模组手册推荐供电下限 3.00 V，项目另留 50 mV，取 3.05 V 作本工况验收线。它不能用作实测复位电压。", "limits": ["5 V 接入时仅计算泄放与检测支路。两件相差 16.37 mW；无法据此推算电池续航。", "仿真第 10 ms 拔线，观察到第 55 ms。A 高出验收线 138.6 mV，B 高出 241.0 mV。"], "missing": "没有老化电池、无线发射电流尖峰或低电量实测。单次 150 mA 工况不能保证所有插拔都不中断。", "options": ["插电支路耗电", "拔线电压余量"], "product": "支持 USB 与电池切换的压力手环", "question": "平时插着 USB 的支路功耗，与拔线瞬间的供电余量，哪一个是这个产品更在意的约束？", "refs": [["原项目", "OpenMuscle · FlexGrid 上游版本", "https://github.com/Open-Muscle/OpenMuscle-FlexGrid/tree/d3529287a8998dba79bdf6f593d1d67532386edc", "手环与电源切换的使用背景。"], ["模组手册", "乐鑫 ESP32-S3-WROOM-1 / 1U · §6.2，表 6-2", "https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf#page=27", "推荐工作电压为 3.0–3.6 V。不能从手册得出项目额外的 50 mV 或复位触发点。"], ["器件手册", "TI TPS7A03 · §5.3，第 5 页", "https://www.ti.com/lit/ds/symlink/tps7a03.pdf#page=5", "可查稳压器推荐工作条件。这里的 150 mA 是单一负载工况。"]], "scope": "只改变泄放支路。仿真中 USB 5 V 断开，电池为 3.60 V、等效串联电阻 0.25 Ω，系统负载 150 mA。两件均通过原题 13 项。"}, "evidence": "受控电路变体 · KiCad 与 ngspice", "id": "usb", "limits": "这里只量 USB 检测与泄放支路。整机待机功耗和续航均未测量。", "meaning": "A 在插电时少耗 16.37 mW，B 在拔出时的最低供电电压高 102.4 mV。两者均符合这个工况。", "names": ["电源方案甲", "电源方案乙"], "relation": "tradeoff", "rows": [{"d": -1, "dec": 3, "label": "USB 泄放与检测支路功耗", "unit": "mW", "x": [36.799, 53.169]}, {"d": 1, "dec": 4, "label": "热拔出最低电压", "unit": "V", "x": [3.1886, 3.291]}], "scope": "两件均通过整题复判", "scores": [49.7982, 51.053527], "task": "FlexGrid", "theme": "功耗与电压余量", "title": "USB 热拔出"}], "version": "5.0-rc3"};
+const sha='9da8c7b7909c3522a13e5417a210cef5d7f32ae3f9320717a2cd5de21c01339a';
 const el=id=>document.getElementById(id);
 const cards=data.cards, key='omnifex-compare-public-v1-'+sha;
 const ch={A:'选择 A',B:'选择 B',tradeoff:'各有取舍',uncertain:'证据不足'};
-let current=0, decisions={}, persisted=true;
+let current=Math.max(0,cards.findIndex(c=>c.id===location.hash.slice(1))), decisions={}, persisted=true;
 function unavailable(){persisted=false;el('privacy').textContent='浏览器未提供本地存储，记录仅在本次打开时可用。关闭前可导出 JSON。'}
 try{decisions=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{unavailable()}
 function record(c){return decisions[c.id]??={choice:null,note:'',shown:false,afterNote:''}}
@@ -118,6 +145,29 @@ function bars(r){
  return '<div class="plot"><div class="line"><b>'+r.label+'</b><small>'+(r.d<0?'↓ 越低越好':r.d>0?'↑ 越高越好':'取决于需求')+'</small></div>'+
  r.x.map((x,i)=>'<div class="measure '+(i?'b':'a')+'"><span>'+(i?'B':'A')+'</span><span class="track" aria-hidden="true"><span class="bar" style="width:'+(max?100*x/max:0)+'%"></span></span><span class="reading">'+num(x,r.dec)+' <em>'+r.unit+'</em></span></div>').join('')+'</div>';
 }
+
+function pref(c,d){
+ const names=['只按题面',...c.context.options];
+ el('priority').replaceChildren(...names.map(n=>{
+  const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',(d.condition||names[0])===n);
+  b.onclick=()=>{d.condition=n;pref(c,d);save()};return b;
+ }));
+}
+function taskBrief(c,d){
+ const k=c.context;
+ const links=k.refs.map(([type,title,href,basis])=>'<div class="docrow"><span>'+type+'</span><a target="_blank" rel="noreferrer noopener" href="'+href+'">'+title+' ↗</a><small>'+basis+'</small></div>').join('');
+ el('caseContext').innerHTML='<div class="topic">'+k.product+'</div><p>'+k.duty+'</p>'+
+ '<div class="chain">'+k.chain.map(p=>'<b>'+p+'</b>').join('<span>→</span>')+'</div>'+
+ '<p><b>这次只比什么　</b>'+k.scope+'</p><div class="ask">'+k.question+'</div>'+
+ '<div class="topic">验收依据</div><p>'+k.evidence+'</p>'+
+ '<details class="docs" id="docs"><summary>查看原项目与技术资料 · '+k.refs.length+' 份</summary>'+links+'</details>'+
+ '<div class="refsTop">资料标出适用范围。项目预算只用于本题，不代表行业统一要求。</div>';
+ el('chart').innerHTML=c.rows.map((r,i)=>bars(r)+'<div class="spec">'+k.limits[i]+'</div>').join('');
+ el('gap').innerHTML='<b>哪些信息还没有？</b><p>'+k.missing+'</p>';
+ el('askHint').textContent=k.decision;
+ pref(c,d);
+}
+
 function render(){
  const c=cards[current], d=record(c);el('notice').textContent='';
  el('tabs').innerHTML=cards.map((v,i)=>'<button data-i="'+i+'" aria-current="'+(current===i)+'" data-done="'+Boolean(decisions[v.id]?.shown)+'"><small>0'+(i+1)+' / '+v.code+'</small><b>'+v.title+'</b></button>').join('');
@@ -126,7 +176,7 @@ function render(){
  el('heading').textContent=c.title+' · '+c.theme;
  el('code').textContent='0'+(current+1)+' / '+c.code;
  el('scope').textContent=c.scope;
- el('brief').textContent=c.brief;el('chart').innerHTML=c.rows.map(bars).join('');
+ el('brief').textContent=c.brief;taskBrief(c,d);
  el('mode').textContent=d.shown?(d.choice?'已揭晓　·　初选 '+ch[d.choice]:'已直接查看　·　无盲选'):'匿名对照　/　未揭晓';
  el('blind').hidden=!!d.shown;el('reveal').hidden=!d.shown;
  el('note').value=d.shown?d.afterNote:d.note;el('noteLabel').textContent=d.shown?'查看后的补充（可选）':'依据或工况（可选，请勿填写敏感信息）';
@@ -138,7 +188,7 @@ function render(){
    '<small>'+(vals?'Taste '+data.version+' · 全部有效项等权重算，非正式成绩':'仅有局部仿真，不计算总分')+'</small>'+
    '<p>'+c.meaning+'</p><small>'+c.limits+'</small>'+
    '<details><summary>查看来源与初选记录</summary><div class="mono">'+c.task+'<br>'+c.evidence+'</div><div id="original"></div></details><hr style="border:0;border-top:1px solid #44626a;margin:12px 0">';
-   el('original').textContent=d.note||'未填写初选备注';
+   el('original').textContent='评审前提 · '+(d.condition||'只按题面')+' ｜ '+(d.note||'未填写初选备注');
  }else{el('reveal').replaceChildren()}
  el('prev').disabled=current===0;el('next').disabled=current===cards.length-1;
  el('position').textContent='0'+(current+1)+' / 0'+cards.length+'　·　盲选 '+cards.filter(c=>decisions[c.id]?.shown&&decisions[c.id]?.choice).length+' 组';
@@ -149,7 +199,7 @@ function buttons(){
  el('choices').innerHTML=Object.entries(ch).map(([k,v])=>'<button data-key="'+k+'" aria-pressed="'+(d.choice===k)+'">'+v+'</button>').join('');
  el('open').textContent=d.choice?'记录初选并揭晓 →':'直接看依据与来源 →';
 }
-function go(i){current=i;render();window.scrollTo(0,0)}
+function go(i){current=i;history.replaceState(null,'','#'+cards[i].id);render();window.scrollTo(0,0)}
 el('tabs').onclick=e=>{let b=e.target.closest('button');if(b)go(Number(b.dataset.i))};
 el('pick').onchange=e=>go(Number(e.target.value));
 el('prev').onclick=()=>go(current-1);el('next').onclick=()=>go(current+1);
@@ -169,7 +219,7 @@ el('export').onclick=()=>{
  const reviews=cards.map(c=>{
   const d=record(c), locked=d.shown&&d.choice;
   return {id:c.id,task_id:c.task,scope:c.scope,status:d.shown?(locked?'blind_choice':'direct_view'):(d.choice||d.note?'draft':'unseen'),
-          blind_choice:locked||null,pre_note:d.note,post_note:d.afterNote,revealed_at:d.openedAt||null,
+          blind_choice:locked||null,condition:d.condition||"只按题面",pre_note:d.note,post_note:d.afterNote,revealed_at:d.openedAt||null,
           identities:d.shown?c.names:null,score:d.shown?c.scores:null,
           engineering_relation:d.shown?c.relation:null};
  });
