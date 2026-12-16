@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3236"><meta name="robots" content="noindex">
+<title>Taste 5 · 实验进度 | Omnifex</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#143036;--sea:#00776f;--lime:#b9f3c9;--muted:#586c71;--line:#dce5e1;--fire:#da7940;--paper:#f3f6f3}
+body{margin:auto;background:var(--paper);color:var(--ink);font:15px/1.62 system-ui,-apple-system,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}b,strong{font-weight:660}a{color:var(--sea);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{width:min(1100px,92%);margin:auto}header{background:#0b3236;color:#edf9f3}header .wrap,.line{display:flex;justify-content:space-between;align-items:center;gap:12px}header .wrap{height:62px}
+.brand{display:flex;align-items:center;color:#fff;gap:10px;font:750 16px/1.2 system-ui;letter-spacing:.07em}header span{color:#a7c9c7;font-size:12px;letter-spacing:1px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:30px auto 21px}
+h1{font-size:clamp(28px,4vw,39px);letter-spacing:-.04em;line-height:1.25}h1 em{font-style:normal;font-size:13px;vertical-align:middle;background:#dcece7;color:#09665f;padding:5px 9px;border-radius:6px;letter-spacing:.025em;margin-left:10px;white-space:nowrap}h2{font-size:19px;letter-spacing:-.02em}h3{font-size:15px;margin-bottom:6px}
+small,.note{display:block;color:var(--muted);font-size:13px}.hero small{margin-top:6px}.refresh{display:flex;align-items:center;gap:12px}.refresh small{margin:0}.refresh b{font-size:13px}
+button{border:1px solid #c8d7d3;background:white;border-radius:9px;padding:8px 13px;cursor:pointer;color:var(--ink);font:600 13px system-ui}
+button:hover,button.active{background:#d6ede5;border-color:#86b8ac}button:disabled{opacity:.6}
+section,article{border-radius:15px;border:1px solid var(--line);background:white;padding:23px;min-width:0}
+.main{background:#103b40;color:white;padding:26px 30px;border:0;display:grid;grid-template-columns:1.05fr 1fr;gap:5%}
+.main small{color:#b3d4cf}.flag{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--lime)}.flag:before{content:"";width:8px;height:8px;background:currentColor;border-radius:50%;box-shadow:0 0 0 4px #ffffff15}
+.flag.warn{color:#ffbc87}
+.huge{display:flex;align-items:baseline;gap:11px;font:600 23px/1.35 system-ui;color:#adc9c8;margin:6px 0}.huge strong{font-size:clamp(54px,6vw,72px);color:#fff;line-height:1.2;letter-spacing:-.04em}.huge b{color:var(--lime);margin-left:auto;font-size:28px}
+.rail{height:8px;background:#e5ece9;display:flex;border-radius:3px;overflow:hidden}.rail i{display:block;background:var(--sea);transition:width .3s}.rail i+i{background:var(--fire)}
+.main .rail{background:#345b5e;height:10px}.main .rail i:first-child{background:var(--lime)}.main .rail i+i{background:#ffb47d}
+.meter{margin-top:22px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.meter b{display:block;font:600 25px/1.45 system-ui}
+#chart{display:block;width:100%;height:auto;margin-top:14px}.chartbox{border-left:1px solid #3e6667;padding-left:7%;align-self:center}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;margin-top:16px}
+.key{color:var(--muted);font-size:12px;margin:12px 0}.key i{display:inline-block;width:8px;height:8px;border-radius:2px;margin:0 4px 0 10px;background:var(--sea)}.key i:first-child{margin-left:0}.key i+i{background:var(--fire)}
+.dom{display:grid;grid-template-columns:84px 1fr 77px;gap:12px;align-items:center;min-height:37px}.dom b{font-weight:550;font-size:14px}.dom .count{text-align:right;font:500 13px ui-monospace,monospace}
+#lanes{border-top:1px solid var(--line);margin-top:13px;padding-top:12px}.event{display:grid;grid-template-columns:68px auto max-content;gap:8px;font-size:14px;padding:10px 0;align-items:center;border-bottom:1px solid #eaf0ec}.event:last-child{border:0}.event time{font:13px ui-monospace,monospace;color:#50666c}
+.good,.miss{font-weight:560;font-size:12px;padding:2px 8px;border-radius:5px;background:#def4ea;color:#106749}.miss{background:#faecdf;color:#904320}
+.split{display:flex;align-items:center;justify-content:space-between;padding:13px 0;gap:16px;border-bottom:1px solid var(--line)}.split b{font-size:21px}.split:last-child{border:0}
+section+.grid,.spacer{margin-top:16px}.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:17px}.cols>div{border-top:2px solid #98caba;padding-top:12px}.cols p,.sub{color:#475f64;font-size:14px}
+footer{font-size:13px;color:var(--muted);padding:26px 0 44px}.tabs{display:flex;gap:5px}.tabs button{padding:5px 9px}
+@media(max-width:780px){.grid,.main,.cols{grid-template-columns:1fr}.main{gap:18px}.chartbox{border-left:0;border-top:1px solid #3e6667;padding:14px 0 0}#chart{max-height:150px;margin:0 auto}.hero{margin:22px auto 15px}.refresh{width:100%;justify-content:space-between}header .wrap{height:54px}.main,section,article{padding:18px}.cols{gap:13px}.grid{gap:12px;margin-top:12px}.dom{grid-template-columns:67px 1fr 66px;gap:9px}.brand{font-size:14px}.huge strong{font-size:54px}.meter{margin-top:13px}.meter small{font-size:12px}.line{gap:4px}h2{font-size:17px}.main .line small{font-size:12px}.tabs button{font-size:12px}.hero small{font-size:12px}.event{padding:8px 0}}
+</style></head>
+<body>
+<header><div class="wrap"><a class="brand" href="../"><svg width="26" height="26" viewBox="0 0 30 30" fill="none" stroke="#9ae7cc" stroke-width="1.7"><path d="M15 2 27 9v13l-12 6-12-6V9Z M3 9l12 7 12-7M15 16v12M9 6l12 7v6M21 6 9 13v5"/><circle cx="9" cy="19" r="1.4"/></svg>OMNIFEX</a><span>验证器研发进度</span></div></header>
+<main class="wrap">
+<div class="hero"><div><h1>Taste 5 实验进度<em id="ver">RC</em></h1><small>用已有交卷验证工程取舍，不重复调用解题模型。</small></div>
+<div class="refresh"><div><b id="stamp">读取最近数据…</b><small id="sync" aria-live="polite">正在同步</small></div><button id="reload">刷新 ↻</button></div></div>
+<section class="main">
+<div><div class="line"><b>历史交卷复判</b><div id="state" class="flag">读取中</div></div>
+<div class="huge"><strong id="done">—</strong><span id="total"></span><b id="pct"></b></div>
+<div class="rail" id="progress"></div>
+<div class="meter"><div><small>运行中</small><b id="running">—</b></div><div><small>待运行</small><b id="waiting">—</b></div><div><small>验收待查</small><b id="review">—</b></div><div><small>必过全过</small><b id="passed">—</b></div></div>
+</div>
+<div class="chartbox"><div class="line"><b>累计完成</b><small>每笔按验收时间计入</small></div><svg id="chart" aria-label="累计完成数量折线图" viewBox="0 0 430 158" role="img"></svg></div>
+</section>
+<div class="grid">
+<section><div class="line"><h2>分领域进度</h2><div class="tabs"><button id="all" class="active">全部</button><button id="todo">未完成</button></div></div>
+<div class="key"><i></i>已复判<i></i>运行中　右侧为完成数 / 本批卷数</div><div id="domains"></div><div id="lanes"></div>
+</section>
+<section><div class="line"><h2>最近验收</h2><small>北京时间</small></div><div id="events"></div><small id="legend" style="margin-top:9px"></small></section>
+</div>
+<section class="spacer"><h2>本批怎样计数</h2><div class="cols">
+<div><h3>124 份旧卷 · 92 题</h3><p>121 份可追溯的历史卷和 3 份补裁卷。已复判指测量和验收已完成，包含必过失败的交卷。未解决的评分依赖另列诊断。</p></div>
+<div><h3>227 题 · 参考解有据</h3><p>217 题通过现有登记检查，另 10 题从归档恢复后通过 240 项必过。恢复件还未更新正式台账。</p></div>
+<div><h3>55 题 · 630 条对照</h3><p>包含现行检查、候选修法和保留的失败反例。覆盖同形变换、工程量扰动、测量稳定性和设计取舍，不能按整题通过率解读。</p></div>
+</div></section>
+<section class="spacer"><div class="line"><h2>去掉人工权重后</h2><small>候选分析 · 分值 0–100</small></div><div class="cols">
+<div><h3>一项一票</h3><p>去掉基础与专项的 35/65 配比、跨域权重和卫生乘子。保留物理量、适用范围及依赖证据。检查项内部的旧混合公式仍在单独验证。</p></div>
+<div><h3>同题合格替代解</h3><p>91 对旧版合格设计，按相同测量行重算，平均绝对分差从 5.65 降到 3.24，7 对翻序。分差大小不能单独说明设计好坏。</p></div>
+<div><h3>允许合理的倒挂</h3><p>局部电气故障不会自动抹去其它工程优点。12 组只改固件的故障实验里，候选判分保留了不变的制板成本，必过仍判失败。</p></div>
+</div></section>
+<footer><a href="../">Omnifex 首页</a>　·　<a href="../showcase/">工程案例</a>　·　<a href="../taste-4-0-results-20261215/">4.0 历史看板</a><p>数据来自已落盘回执，非排行榜。网页每 45 秒检查更新，源端通常每两分钟同步，有网络和缓存延迟。无新数据时以页面时间为准。</p></footer>
+</main>
+<script>
+const $=s=>document.getElementById(s), pad=n=>String(n).padStart(2,'0');
+let data=null,onlyOpen=false,remote=false;
+const fmt=(n,full=false)=>{let d=new Date((n+8*3600)*1000);return (full?pad(d.getUTCMonth()+1)+'/'+pad(d.getUTCDate())+' ':'')+pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())};
+function bar(x){return '<i style="width:'+x.done*100/x.total+'%"></i><i style="width:'+x.running*100/x.total+'%"></i>'}
+function line(x){let dom=document.createElement('div');dom.className='dom';dom.innerHTML='<b></b><div class="rail">'+bar(x)+'</div><span class="count">'+x.done+' / '+x.total+'</span>';dom.firstChild.textContent=x.name;return dom}
+function domains(){let list=data.domains.filter(x=>!onlyOpen||x.total!==x.done);$('domains').replaceChildren(...list.map(line));if(!list.length)$('domains').textContent='所有领域已完成';$('lanes').replaceChildren(...data.lanes.map(line))}
+function draw(d){
+let z=d.trend;if(!z.length)return;
+let end=z[z.length-1][0],t0=z[0][0]-60,h=Math.max(10,Math.ceil(d.done/10)*10),x=t=>33+379*(t-t0)/(end-t0),y=n=>124-104*n/h;
+let path='M33 124'+z.map(([t,n])=>' H'+x(t)+' V'+y(n)).join('');
+$('chart').innerHTML=[0,h/2,h].map(n=>'<path d="M33 '+y(n)+'H412" stroke="#416267" stroke-dasharray="3 4"/><text x="23" y="'+(y(n)+4)+'" text-anchor="end" fill="#b5d3cf" font-size="13">'+n+'</text>').join('')+'<path d="'+path+'V124Z" fill="#54c7a5" opacity=".14"/><path d="'+path+'" fill="none" stroke="#9eebc6" stroke-width="2.5"/><circle cx="412" cy="'+y(d.done)+'" r="4.5" fill="#c7ffd6"/>'+[0,.5,1].map((n,i)=>'<text x="'+(33+379*n)+'" y="147" fill="#bfdad6" font-size="13" text-anchor="'+['start','middle','end'][i]+'">'+fmt(t0+n*(end-t0))+'</text>').join('')}
+function freshness(){if(!data)return;let stale=Date.now()/1000-data.generated>420, done=data.phase==='complete';$('state').textContent=done?'本批复判完成':data.phase==='review'?'本轮已收尾 · 有待查项':stale?'等候新数据':'复判进行中';$('state').className='flag'+(!done&&(stale||!remote)?' warn':'');$('sync').textContent=done?'已归档本批结果':!remote?'保留最近快照，稍后重试':stale?'超过七分钟未收到更新':'自动同步中 · 每 45 秒检查'}
+function show(d){
+const valid=x=>[x.total,x.done,x.running,x.waiting,x.review].every(v=>Number.isInteger(v)&&v>=0)&&x.total===x.running+x.waiting+x.review+x.done;
+if(d.schema!=='omnifex.taste5.public/1'||!valid(d)||d.passed+d.failed!==d.done||!d.domains.every(valid)||!d.lanes.every(valid)||!d.trend.every(a=>a.length===2&&a.every(Number.isFinite)))throw Error();
+if(data&&data.generated>d.generated)return;
+data=d;for(let k of ['done','running','waiting','review','passed'])$(k).textContent=d[k];$('ver').textContent=d.version;$('total').textContent='/ '+d.total+' 卷';$('pct').textContent=(100*d.done/d.total).toFixed(1)+'%';$('progress').innerHTML=bar(d);$('stamp').textContent=fmt(d.generated,true)+' 更新 · 北京时间';
+$('legend').textContent='已验收 '+d.done+' 份，其中 '+d.passed+' 份必过全过、'+d.failed+' 份未全过。未全过仍保留独立品味分。';
+$('events').replaceChildren(...d.events.slice(0,8).map(([t,domain,s])=>{let a=document.createElement('div');a.className='event';a.innerHTML='<time>'+fmt(t)+'</time><span></span><span class="'+(s==='PASS'?'good':'miss')+'">'+(s==='PASS'?'必过全过':'未全过')+'</span>';a.children[1].textContent=domain;return a}));
+domains();draw(d);freshness()}
+async function sync(){if($('reload').disabled)return;$('reload').disabled=true;try{let url='https://raw.githubusercontent.com/QLYYLQ/QLYYLQ.github.io/taste5-live/progress.json?m='+Math.floor(Date.now()/30000);let res=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!res.ok)throw Error();show(await res.json());remote=true}catch{remote=false}finally{$('reload').disabled=false;freshness()}}
+for(let id of ['all','todo'])$(id).onclick=()=>{onlyOpen=id==='todo';$('all').classList.toggle('active',!onlyOpen);$('todo').classList.toggle('active',onlyOpen);domains()};
+$('reload').onclick=sync;
+show(/*SNAPSHOT*/{"total":124,"done":39,"running":5,"waiting":80,"review":0,"schema":"omnifex.taste5.public/1","generated":1797408031,"phase":"running","version":"5.0 RC2","passed":22,"failed":17,"refs":{"registered":217,"recovered":10},"probes":{"tasks":55,"tests":630,"groups":{"电路板与联合":74,"机械与钣金":356,"固件":97,"模拟电路":65,"几何判据":38}},"domains":[{"name":"结构仿真","total":5,"done":3,"running":0,"waiting":2,"review":0},{"name":"机械设计","total":24,"done":7,"running":3,"waiting":14,"review":0},{"name":"钣金","total":19,"done":0,"running":0,"waiting":19,"review":0},{"name":"电路板","total":3,"done":2,"running":0,"waiting":1,"review":0},{"name":"射频","total":8,"done":3,"running":0,"waiting":5,"review":0},{"name":"板壳联合","total":26,"done":2,"running":0,"waiting":24,"review":0},{"name":"固件","total":26,"done":17,"running":1,"waiting":8,"review":0},{"name":"电路仿真","total":13,"done":5,"running":1,"waiting":7,"review":0}],"lanes":[{"name":"本地判卷","total":76,"done":39,"running":5,"waiting":32,"review":0},{"name":"云端判卷","total":48,"done":0,"running":0,"waiting":48,"review":0}],"trend":[[1797406020,1],[1797406080,3],[1797406140,4],[1797406200,5],[1797406260,7],[1797406320,8],[1797406440,9],[1797406500,11],[1797406560,12],[1797406740,13],[1797406800,14],[1797406860,15],[1797407040,17],[1797407100,18],[1797407160,20],[1797407220,21],[1797407280,22],[1797407340,23],[1797407460,25],[1797407520,26],[1797407580,27],[1797407640,29],[1797407700,31],[1797407760,34],[1797407820,35],[1797407880,37],[1797407940,39]],"events":[[1797407977,"固件","FAIL"],[1797407953,"电路仿真","PASS"],[1797407883,"射频","FAIL"],[1797407880,"固件","PASS"],[1797407823,"机械设计","PASS"],[1797407810,"固件","PASS"],[1797407806,"射频","PASS"],[1797407779,"机械设计","PASS"],[1797407741,"固件","FAIL"],[1797407737,"电路仿真","FAIL"],[1797407667,"电路仿真","FAIL"],[1797407643,"固件","PASS"]]}/*END*/);sync();setInterval(()=>{if(!document.hidden)sync()},45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+</script></body></html>
