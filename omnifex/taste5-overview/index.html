@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Taste 5.0 升级说明：核心架构、具体改动与前后对比 · Omnifex</title>
+<meta name="description" content="系统介绍 Omnifex Taste 5.0 从 3.5/4.0 到 RC4 再到 v5.0.0 究竟升级了什么、为何如此设计、具体做了哪些验证器/权重/不变量/标准/Pipeline V4 改动及真实案例前后对比。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f6f7f5; --paper:#ffffff; --paper-soft:#eef1ee;
+  --fg:#19221d; --mute:#55635c; --line:#d2dad4; --line-strong:#b6c2ba;
+  --accent:#9a3b2e; --accent-bg:rgba(154,59,46,.08);
+  --ok:#1d6b47; --ok-bg:rgba(29,107,71,.10);
+  --warn:#9a5b13; --warn-bg:rgba(154,91,19,.11);
+  --info:#255780; --info-bg:rgba(37,87,128,.10);
+  --purple:#6b3fa0; --purple-bg:rgba(107,63,160,.10);
+  --shadow:0 1px 2px rgba(20,32,25,.04),0 6px 20px rgba(20,32,25,.04);
+  --sans:Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121815; --paper:#19211d; --paper-soft:#202a25;
+    --fg:#e6ece8; --mute:#98a79f; --line:#2e3a34; --line-strong:#43534b;
+    --accent:#e88c7b; --accent-bg:rgba(232,140,123,.13);
+    --ok:#63c794; --ok-bg:rgba(99,199,148,.14);
+    --warn:#e5ae5b; --warn-bg:rgba(229,174,91,.14);
+    --info:#7db7e8; --info-bg:rgba(125,183,232,.14);
+    --purple:#c09ef2; --purple-bg:rgba(192,158,242,.15);
+    --shadow:0 1px 2px rgba(0,0,0,.25); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121815; --paper:#19211d; --paper-soft:#202a25;
+  --fg:#e6ece8; --mute:#98a79f; --line:#2e3a34; --line-strong:#43534b;
+  --accent:#e88c7b; --accent-bg:rgba(232,140,123,.13);
+  --ok:#63c794; --ok-bg:rgba(99,199,148,.14);
+  --warn:#e5ae5b; --warn-bg:rgba(229,174,91,.14);
+  --info:#7db7e8; --info-bg:rgba(125,183,232,.14);
+  --purple:#c09ef2; --purple-bg:rgba(192,158,242,.15);
+  --shadow:0 1px 2px rgba(0,0,0,.25); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{max-width:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.72 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:var(--mono);font-size:.83em;background:var(--paper-soft);padding:.1em .38em;border-radius:5px;overflow-wrap:anywhere;word-break:break-word}
+.wrap{max-width:1240px;width:100%;margin:0 auto;padding:24px max(18px,env(safe-area-inset-left,0px)) 88px max(18px,env(safe-area-inset-right,0px))}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+.topbar .crumb,.topbar .right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line-strong);background:var(--paper);color:var(--fg);border-radius:8px;padding:6px 12px;font:500 13px/1.2 var(--sans);cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+
+header.hero{padding:28px 0 18px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-size:clamp(26px,3.6vw,38px);line-height:1.2;margin:8px 0 12px;letter-spacing:-.02em}
+.lead{color:var(--mute);max-width:980px;margin:0;font-size:15.5px}
+
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}
+.toc a{display:inline-block;padding:5px 12px;border-radius:999px;background:var(--paper);border:1px solid var(--line);font-size:13px;color:var(--fg)}
+.toc a:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+
+.quote-band{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:12px;padding:16px 20px;margin:18px 0 24px;box-shadow:var(--shadow)}
+.quote-band strong{font-size:15.5px;color:var(--fg)}
+.quote-band p{margin:6px 0 0;color:var(--mute);font-size:14px}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 24px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:15px 17px;box-shadow:var(--shadow)}
+.kpi .k{font-size:12.5px;color:var(--mute);margin-bottom:4px}
+.kpi .v{font-size:24px;font-weight:700;line-height:1.15;font-family:var(--mono)}
+.kpi .s{font-size:12px;color:var(--mute);margin-top:6px;line-height:1.45}
+.kpi.ok .v{color:var(--ok)}
+.kpi.info .v{color:var(--info)}
+.kpi.p0 .v{color:var(--accent)}
+.kpi.warn .v{color:var(--warn)}
+.kpi.purple .v{color:var(--purple)}
+
+section{margin-top:42px}
+h2{font-size:21px;line-height:1.3;margin:0 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h3{font-size:16px;line-height:1.35;margin:18px 0 8px}
+p.sec-lead{color:var(--mute);margin:0 0 14px;max-width:960px;font-size:14.5px}
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;font-family:var(--mono);white-space:nowrap}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.p0{background:var(--accent-bg);color:var(--accent)}
+.badge.info{background:var(--info-bg);color:var(--info)}
+.badge.purple{background:var(--purple-bg);color:var(--purple)}
+.badge.mute{background:var(--paper-soft);color:var(--mute)}
+
+.diagram-box{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);overflow-x:auto}
+.diagram-box svg{display:block;width:100%;max-width:1160px;height:auto;margin:0 auto}
+
+.table-wrap{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-x:auto;max-width:100%;box-shadow:var(--shadow);margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13.3px;min-width:860px}
+thead th{text-align:left;background:var(--paper-soft);color:var(--mute);font-weight:600;font-size:12px;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(128,128,128,.03)}
+
+.pillar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(350px,1fr));gap:14px;margin-top:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+.card.accent-top{border-top:3px solid var(--accent)}
+.card.ok-top{border-top:3px solid var(--ok)}
+.card.info-top{border-top:3px solid var(--info)}
+.card.warn-top{border-top:3px solid var(--warn)}
+.card.purple-top{border-top:3px solid var(--purple)}
+.card .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.card .ttl{font-weight:700;font-size:15px}
+.card ul{margin:8px 0 0;padding-left:18px;font-size:13.4px}
+.card li{margin-bottom:4px}
+
+.diff-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.diff-old{background:var(--accent-bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px}
+.diff-new{background:var(--ok-bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px}
+.diff-lbl{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;margin-bottom:4px;display:block}
+.diff-old .diff-lbl{color:var(--accent)}
+.diff-new .diff-lbl{color:var(--ok)}
+
+.code-block{background:#121815;color:#d9e5de;border-radius:10px;padding:14px 16px;font:12.5px/1.6 var(--mono);overflow-x:auto;margin:10px 0}
+.note-box{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:10px;padding:13px 16px;font-size:13.5px;margin-top:14px}
+
+footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:760px){
+  .diff-grid{grid-template-columns:1fr}
+  .pillar-grid{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="crumb">
+      <a href="../../">QLYYLQ</a><span>/</span>
+      <a href="../">omnifex</a><span>/</span>
+      <strong>taste5-overview</strong>
+    </div>
+    <div class="right">
+      <span>版本：<code>Taste 5.0 (v5.0.0-candidate · 2026-12-17)</code></span>
+      <a class="btn" href="../taste5-upgrade/">227 题实时进度看板 ↗</a>
+      <a class="btn" href="../requirement_report/">缺失标准清单 (r14) ↗</a>
+      <button class="btn" id="themeBtn" type="button">切换深/浅色</button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="eyebrow">Omnifex · Taste 5.0 架构演进与具体改动总览</div>
+    <h1>Taste 5.0 到底升级了什么？做了哪些具体改动？</h1>
+    <p class="lead">一页看懂 Omnifex 验证体系从 <strong>Taste 3.5 / 4.0</strong> 经 <strong>5.0 RC4 审计</strong> 到 <strong>Taste 5.0（v5.0.0-candidate）</strong> 的全部核心变化：为什么不再用一个加权总分代替工程判断、具体改掉了哪些人工权重与验证器漏洞、我们如何独立纠偏历史结论、以及 227 题与 Pipeline V4 实际落地了什么。</p>
+    <div class="toc">
+      <a href="#arch">四层新架构</a>
+      <a href="#versions">3.5 → 4.0 → RC4 → 5.0 对比</a>
+      <a href="#weights">去权重与正交化</a>
+      <a href="#invariants">8 项不变量修复</a>
+      <a href="#saturation">收益饱和与工况翻转</a>
+      <a href="#audit-fixes">双向纠偏与标准暂缓</a>
+      <a href="#cases">6 组实盘前后对比</a>
+      <a href="#v4-code">代码落点与零回归</a>
+    </div>
+  </header>
+
+  <div class="quote-band">
+    <strong>核心设计哲学：Engineering 是 trade-off 的艺术与哲学。</strong>
+    <p>旧版 Taste 试图通过多层人工系数把一个复杂工程设计压缩成一个总分；Taste 5.0 把它拆回工程师真正关心的四个独立问题：<strong>① 能不能用（必过与失败归因）→ ② 哪方面更好（带单位的真实物理量）→ ③ 好到什么程度就够了（收益饱和与过设计）→ ④ 换一个合理工况会不会改选（边界鲁棒性与取舍前沿）</strong>。允许失败方案在局部物理指标上优于通过方案，绝不为了“拉高 AUC”或“让参考解第一”反调规则。</p>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi ok"><div class="k">跨行 + 行内去权生效</div><div class="v">2,240+ 行</div><div class="s">覆盖 2,165 份全库报告：PB29 618 · CB20 481 · CB16 455 · CB19 378 · PB31 281 · FB14 127 · PB30/SE07a 102</div></div>
+    <div class="kpi info"><div class="k">题内权重 &amp; 物理公式区分</div><div class="v">99 去 / 7 保</div><div class="s">52 题 99 处活跃人工混合 + 新域 20 处待去权；精准保留 6 处题内 + 1 处 RTL 真实物理公式</div></div>
+    <div class="kpi ok"><div class="k">跨项目族留出不变量验证</div><div class="v">25 / 25</div><div class="s">23 个未见题号（0 开发族重叠）：SE(3) 7/7 · KiCad 切线 6/6 · FW 改名 4/4 · 温标 5/5 · 装配 3/3</div></div>
+    <div class="kpi purple"><div class="k">WSL2 原生替代复判 + V4 闭环</div><div class="v">16 / 16 PASS</div><div class="s">6 域全覆盖，直通 <code>after-batch</code> 32/32 零漂移，实证 16/16 真实多轴取舍（多题 alt &gt; ref）</div></div>
+    <div class="kpi warn"><div class="k">标准 OCR 溯源与暂缓</div><div class="v">64 题 / R25–R38</div><div class="s">39,575 条阈值全扫；缺正本标准标暂缓并同步 r14，保留全部安全拦截不放宽</div></div>
+    <div class="kpi ok"><div class="k">全库零回归与基线只读</div><div class="v">12 / 12 PASS</div><div class="s"><code>RELEASED.json</code> 0 新漂移、<code>source_pins</code> 58/58、既有 210 验收 + 134 V4 单测 + 38 几何全绿</div></div>
+  </div>
+
+  <!-- SECTION 1: Architecture Diagram -->
+  <section id="arch">
+    <h2><span class="badge info">一 · 架构范式跃迁</span>从“多层人工加权坍缩”到“四层分离的可复核工程证据”</h2>
+    <p class="sec-lead">Taste 5.0 最大的变化不是“换了一组更好看的系数”，而是彻底改变了验证器的输出契约：把过去混在一个总分里的可行性、物理性能、工程卫生、主观偏好与缺失状态全部拆清。</p>
+    <div class="diagram-box">
+      <svg viewBox="0 0 1120 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Taste 3.5/4.0 与 Taste 5.0 四层分离架构对比图">
+        <rect x="0" y="0" width="1120" height="340" rx="12" fill="#131b17"/>
+        <text x="26" y="30" fill="#e88c7b" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">LEGACY: TASTE 3.5 / 4.0（多层人工加权坍缩为单分）</text>
+        <text x="580" y="30" fill="#63c794" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">NEW: TASTE 5.0 v5.0.0（四层分离 · 正交去权 · 工况可翻转）</text>
+
+        <!-- Left Legacy Pipeline -->
+        <rect x="26" y="48" width="490" height="58" rx="8" fill="#231919" stroke="#7d3b32"/>
+        <text x="42" y="70" fill="#f3b2a6" font-family="Noto Sans SC,sans-serif" font-size="13" font-weight="700">1. 共享项 &amp; 专项行内暗藏人工配比</text>
+        <text x="42" y="92" fill="#b7a4a1" font-family="JetBrains Mono,monospace" font-size="10.2">PB29(45/25/15/15) · CB19(70/30) · PB31(65/35) · 52题99处</text>
+
+        <path d="M271 106 L271 124" stroke="#9a554c" stroke-width="2"/>
+        <rect x="26" y="124" width="490" height="58" rx="8" fill="#231919" stroke="#7d3b32"/>
+        <text x="42" y="146" fill="#f3b2a6" font-family="Noto Sans SC,sans-serif" font-size="13" font-weight="700">2. 跨行人工池权 + 域权 + 卫生指数乘子</text>
+        <text x="42" y="168" fill="#b7a4a1" font-family="JetBrains Mono,monospace" font-size="10.2">M_hyg(0.35/0.22/0.12,≥0.40) × [0.35 Basic(√n,20%) + 0.65 Special]</text>
+
+        <path d="M271 182 L271 200" stroke="#9a554c" stroke-width="2"/>
+        <rect x="26" y="200" width="490" height="58" rx="8" fill="#231919" stroke="#7d3b32"/>
+        <text x="42" y="222" fill="#f3b2a6" font-family="Noto Sans SC,sans-serif" font-size="13" font-weight="700">3. 粗粒度联动门控 + 坐标/改名/温标敏感</text>
+        <text x="42" y="244" fill="#b7a4a1" font-family="JetBrains Mono,monospace" font-size="11">重复门控覆写原分 · 斜转漂移 109/109 · 改名误罚 29/131 · 无饱和/工况建模</text>
+
+        <path d="M271 258 L271 274" stroke="#9a554c" stroke-width="2"/>
+        <rect x="136" y="274" width="270" height="44" rx="8" fill="#3a201e" stroke="#e88c7b"/>
+        <text x="271" y="301" text-anchor="middle" fill="#ffffff" font-family="Noto Sans SC,sans-serif" font-size="13.5" font-weight="700">单一总分（隐藏真实取舍与代价）</text>
+
+        <!-- Divider arrow -->
+        <path d="M530 172 L566 172" stroke="#63c794" stroke-width="3"/>
+        <polygon points="566,165 578,172 566,179" fill="#63c794"/>
+
+        <!-- Right Taste 5.0 4 Layers -->
+        <rect x="580" y="48" width="514" height="58" rx="8" fill="#172820" stroke="#3c8d67"/>
+        <text x="596" y="70" fill="#7be0ae" font-family="Noto Sans SC,sans-serif" font-size="13" font-weight="700">层 1 · 必过可行性与精准错误归因（Must-Pass）</text>
+        <text x="596" y="92" fill="#b1cbc0" font-family="JetBrains Mono,monospace" font-size="11">区分设计失败 / 缺交 / 合法不适用 / 工具错(fail-closed) / 标准暂缓；绝不把缺测当 0</text>
+
+        <rect x="580" y="116" width="514" height="58" rx="8" fill="#162430" stroke="#4f88b8"/>
+        <text x="596" y="138" fill="#8bc4f2" font-family="Noto Sans SC,sans-serif" font-size="13" font-weight="700">层 2 · 带单位/角色/饱和/出处的正交物理量（Physical Axes）</text>
+        <text x="596" y="160" fill="#b3c7d8" font-family="JetBrains Mono,monospace" font-size="11">7 类角色(含饱和/条件/仅描述) · 12 类权威分级 · SE(3)/改名/ELF/温标/切线全不变</text>
+
+        <rect x="580" y="184" width="514" height="58" rx="8" fill="#251d33" stroke="#8f6cc4"/>
+        <text x="596" y="206" fill="#ceb3f7" font-family="Noto Sans SC,sans-serif" font-size="13" font-weight="700">层 3 · 同工况 Pareto 取舍前沿与边界翻转（Trade-Off &amp; Flip）</text>
+        <text x="596" y="228" fill="#c6bad8" font-family="JetBrains Mono,monospace" font-size="10.2">dominates / tradeoff / equivalent / incomplete · 边界翻转表 + 一页盲评卡</text>
+
+        <rect x="580" y="252" width="514" height="66" rx="8" fill="#2a2216" stroke="#c78a3a"/>
+        <text x="596" y="274" fill="#f0bf78" font-family="Noto Sans SC,sans-serif" font-size="13" font-weight="700">层 4 · 零权重正交诊断分并列对照（Diagnostic Scores）</text>
+        <text x="596" y="295" fill="#d8c7ad" font-family="JetBrains Mono,monospace" font-size="11">4.0 | RC4 | v5_overall | v5_design_only | v5_hygiene 并列，允许合理过挂倒挂</text>
+        <text x="596" y="311" fill="#d8c7ad" font-family="JetBrains Mono,monospace" font-size="11">无损门控前原分 + 51 条物理依赖规则 + 确定性防篡改 SHA256 校验</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- SECTION 2: Generation Comparison Matrix -->
+  <section id="versions">
+    <h2><span class="badge ok">二 · 版本代际对比</span>Taste 3.5 → 4.0 → 5.0 RC4 → 5.0 (v5.0.0-candidate)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>维度</th><th>Taste 3.5（12-10）</th><th>Taste 4.0（12-15）</th><th>Taste 5.0 RC4（Codex 12-16）</th><th>Taste 5.0 v5.0.0（本轮升级）</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>跨行聚合权重</strong></td>
+            <td><code>0.35 Basic + 0.65 Special</code> + 域等权</td>
+            <td>同左 + 域内 <code>√n</code> 与 20% 封顶</td>
+            <td>移除 35/65 与域权，有效行等权</td>
+            <td><strong>继承无跨行权重</strong>，并进一步拆分正交子轴、消除跨项双计</td>
+          </tr>
+          <tr>
+            <td><strong>行内隐藏权重</strong></td>
+            <td>未清理（45/25/15/15、70/30、65/35 等）</td>
+            <td>未清理（另新域 Judge 新增 20 处）</td>
+            <td>仅做敏感性试算（简单换 50/50）；52 题仅静态扫描</td>
+            <td><strong>实装引擎正交化</strong>（PB29 直取美元、CB16 纯可达、CB19/PB31 拆双轴、CB20 降级 ψ、FB14 去 ELF 双计）；完成 99/99 题内非等权与 7 处真实物理公式裁定</td>
+          </tr>
+          <tr>
+            <td><strong>卫生项（Hygiene）</strong></td>
+            <td>指数乘子（0.35/0.22/0.12，下限 0.40）</td>
+            <td>同左（移出 CB16）</td>
+            <td>去掉乘子，与设计项混在总分中另报 <code>design_pct</code></td>
+            <td><strong>设计轴与卫生轴严格分列</strong>（<code>v5_design_pct</code> / <code>v5_hygiene_pct</code>），避免卫生满分稀释设计取舍</td>
+          </tr>
+          <tr>
+            <td><strong>收益饱和与工况翻转</strong></td>
+            <td>无显式建模（单向爬坡到无穷）</td>
+            <td>无显式建模</td>
+            <td>案例报告定性讨论（OS1、FlexGrid）</td>
+            <td><strong>结构化进入语义引擎</strong>（<code>saturating_after_threshold</code> + <code>analyze_scenario_flips</code>），饱和区判名义等价、边界工况显式触发翻转</td>
+          </tr>
+          <tr>
+            <td><strong>共享测量不变量</strong></td>
+            <td>世界 AABB 成本、词法改名敏感、°C/°C 温标、切线敏感</td>
+            <td>同左</td>
+            <td>各自独立实验脚本（未统一封装进共享库）</td>
+            <td><strong>统一封装进 <code>tools/taste5_lib/</code></strong> 并新增 18 款 MCU 通用 <code>PT_LOAD</code> ELF、<code>LosslessGateTracker</code>、ngspice fail-closed、PCB 共线切线与装配修复，跨族留出 <strong>25/25 PASS</strong></td>
+          </tr>
+          <tr>
+            <td><strong>失败卷物理依赖</strong></td>
+            <td>粗粒度联动清零</td>
+            <td>集中式门控清零（致高 AUC）</td>
+            <td>已有部分策略，但仍留 59 卷 166 行未决 + <code>refine_joint</code> 死代码</td>
+            <td><strong>166/166 行全量源码裁定</strong>（99 retain / 24 restore / 40 修验证器 / 3 待微扰），写入 <strong>51 条</strong> <code>policies_v5.json</code>，揭露 RC4 自身策略缺陷</td>
+          </tr>
+          <tr>
+            <td><strong>标准出处与缺失处理</strong></td>
+            <td>局部条号误引（如 IPC-9592B §5.2、1.1 mm 四孔）</td>
+            <td>同左</td>
+            <td>复核重点案例（IPC-7093A / 9592B / 6012E 等）</td>
+            <td><strong>全库 227 题 39,575 条阈值全扫 OCR</strong>，核清 <strong>R25–R38（14 项）</strong>同步至 r14；缺标准项标<strong>暂缓</strong>同时保安全拦截，另新抓 2 处 <code>ISO 273</code> 错写</td>
+          </tr>
+          <tr>
+            <td><strong>样本覆盖与盲评协议</strong></td>
+            <td>按历史矩阵各自维护</td>
+            <td>227 题参考刷新，未统一配对账</td>
+            <td>RC4 仅收录 110 题可行对（缺 117 题）</td>
+            <td><strong>盘上发掘 218/227 + 6 个人 Mac 归档</strong>；WSL2 实跑 <strong>16/16 替代解 PASS</strong> 直通 V4 <code>after-batch</code>；产出 <strong>227 份逐题记录 + 126 张一页盲评卡</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 3: De-weighting & Orthogonalization -->
+  <section id="weights">
+    <h2><span class="badge p0">三 · 具体改动 1</span>去除人工权重与跨项双计（绝不止于把 60/40 换成 50/50）</h2>
+    <p class="sec-lead">遵循「先问每个计分单元代表什么独立工程问题，再决定拆分、合并还是保留物理公式」的原则，在 <code>tools/pipeline_v4/taste5_v2/v5_engine.py</code> 中实装并在全库 2,165 份报告上完成零漂移复算：</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>共享检查项</th><th>旧版人工混合 / 双计问题</th><th>Taste 5.0 v5.0.0 具体改动</th><th>全库生效行数（2,165 份）</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>PB29</code> PCB 制造经济性</td><td><code>45% 成本 + 25% 工艺面数 + 15% 钻具 + 15% BOM</code>，而美元成本本身已计入后三项</td><td><strong>直取美元成本轴 <code>c_cost</code></strong>，工艺/钻具/BOM 退回描述性遥测，消除重复奖励</td><td style="font-family:var(--mono)">618 行</td></tr>
+          <tr><td><code>CB16</code> CNC 可达性</td><td><code>access × (0.8 + 0.2 × setup)</code>，且 <code>CB18</code> 又计一次装夹费</td><td><strong>保留纯几何可达性 <code>c_access</code></strong>，装夹成本归口 <code>CB18</code> 统一计量</td><td style="font-family:var(--mono)">455 行</td></tr>
+          <tr><td><code>CB19</code> 紧固件边距与可达</td><td><code>70% 孔边距 e/D + 30% 工具可达性</code>，且旧报告仅存 <code>worst_bores[:8]</code></td><td><strong>正交拆分为两条独立轴</strong>（<code>CB19::edge_distance</code> + <code>CB19::tool_access</code>）；消除 <code>[:8]</code> 截断</td><td style="font-family:var(--mono)">378 行</td></tr>
+          <tr><td><code>PB31</code> 串扰与参考平面</td><td>四层以上强行混合 <code>65% 3W 串扰 + 35% 参考平面连续性</code></td><td><strong>正交拆分为两条独立轴</strong>（<code>PB31::crosstalk_3w</code> + <code>PB31::plane_continuity</code>）</td><td style="font-family:var(--mono)">281 行</td></tr>
+          <tr><td><code>CB20</code> 轻量化与细长比</td><td><code>55% 填充 + 45% ψ</code>，但 ψ 曲线非单调却被旧版标成 <code>maximize</code></td><td><strong>非单调 ψ 降级为 <code>descriptive_only</code></strong>，仅保留已验证填充/减重轴 <code>c_fill</code></td><td style="font-family:var(--mono)">481 行</td></tr>
+          <tr><td><code>FB14</code> 栈与 ELF 预算</td><td><code>50% 栈 + 25% Flash + 25% RAM</code>，与 <code>FB11</code> 重复计量同一份 ELF</td><td>当 <code>FB11</code> 已按芯片容量计 ELF 时，<strong><code>FB14</code> 仅保留独立静态调用链栈深</strong></td><td style="font-family:var(--mono)">127 行</td></tr>
+          <tr><td><code>PB30</code> / <code>SE07a</code> 热孔代理</td><td>无依据的 <code>1.1 mm</code> 网格取整（RP2040 变 4 孔、改 1.0 mm 变 9 孔）与跨级 <code>25 µm</code> 镀铜假设</td><td><strong>1.1 mm 热孔代理降级为 <code>descriptive_only</code></strong>，同时精准保留 <code>PB30</code> 独立电源线宽分</td><td style="font-family:var(--mono)">102 行（50+45+7）</td></tr>
+          <tr><td><code>CB15/CB18/PB14/FB10/11/13</code></td><td>60/40、45/35/20、45/30/25、45/40/15 等人工混合比例</td><td>经原分精确重建校验后转为等权子目标；<strong>15 题折弯钣金与 3 题挤压/铸造不再错套 CNC 矩形毛坯公式</strong></td><td style="font-family:var(--mono)">2,241 行</td></tr>
+          <tr><td><strong>52 题题内权重 + 新域模块</strong></td><td>52 题 99 处活跃题内非等权（如 <code>85/15</code>、<code>35/35/30</code>、对称 Pod 给 <code>0.40/0.30</code>）+ Taste 4.0 新域 20 处混合</td><td>逐行给出正交拆分/等权方案（93 拆正交 + 6 同分布等权）；<strong>精准保留 7 处真实物理/色彩公式</strong>（BT.709 亮度、2×2 热导克莱默解、HMC705 功耗、ISO 53 分度圆、iCE40 进位链 <code>0.15</code>）</td><td style="font-family:var(--mono)">99+20 处定位<br>7 处物理公式保留</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 4: 8 Shared Invariant Upgrades -->
+  <section id="invariants">
+    <h2><span class="badge ok">四 · 具体改动 2</span>8 项共享验证器工程不变量修复（<code>tools/taste5_lib/</code>）</h2>
+    <p class="sec-lead">工程量不应该因为“把零件斜着放”“把局部变量改个名”“把直走线从中间切成两段”或“把摄氏度换成开尔文”就变分。Taste 5.0 将全部 8 项不变量统一封装并在未见跨项目族留出集上完成盲验：</p>
+    <div class="pillar-grid">
+      <div class="card ok-top">
+        <div class="hd"><span class="ttl">1. SE(3) 坐标不变 CNC 成本与装夹</span><span class="badge ok">开发 218/218 · 留出 7/7</span></div>
+        <p style="margin:0;font-size:13.3px;color:var(--mute)">替换世界轴对齐包围盒（AABB）与镶嵌缓存敏感测量，改为按工艺契约（<code>free</code>/<code>axial</code>/<code>fixture</code>/<code>stock_mm</code>）构建局部制造基准 + <code>AddOptimal_s</code> 并同步校准 <code>CB16</code> 装夹次数。</p>
+        <ul>
+          <li>109 件 STEP 经复合旋转平移，价格漂移 <strong>109 → 0</strong>；16/16 动态装夹稳定。</li>
+          <li>固定工装下仅转零件 35° 或增加装夹仍严格涨价（58/58 控制断言 + 7/7 留出 STEP 全过）。</li>
+        </ul>
+      </div>
+      <div class="card ok-top">
+        <div class="hd"><span class="ttl">2. 固件等待循环退出路径与改名不变性（FB08）</span><span class="badge ok">131 对 0 误罚 · 留出 4/4</span></div>
+        <p style="margin:0;font-size:13.3px;color:var(--mute)">摒弃“变量名含 timeout 就放行”的词法启发式，改为追踪退出条件里的真实计数器推进、整数位宽回绕、陈旧时钟快照，并区分纯局部改名与真实逻辑变化。</p>
+        <ul>
+          <li>131 对 ARM 指令等价纯改名误罚从 <strong>29 → 0</strong>；24 对真实逻辑退化 100% 保留告警。</li>
+          <li>未见 4 个固件族留出测试：纯改名 0 误报，删超时/<code>uint8_t</code> 溢出/陈旧快照 100% 拦截。</li>
+        </ul>
+      </div>
+      <div class="card ok-top">
+        <div class="hd"><span class="ttl">3. 18 款 MCU 通用 PT_LOAD ARM ELF 解析</span><span class="badge ok">单测 + 真机 ELF 闭环</span></div>
+        <p style="margin:0;font-size:13.3px;color:var(--mute)">按 ELF32 程序头 <code>PT_LOAD</code> 的物理加载地址（Flash 镜像）与虚拟运行地址（SRAM 链接分配含堆栈预留）精确分离两类内存，不再把 <code>GNU size</code> 混为一谈。</p>
+        <ul>
+          <li>覆盖 RP2040/RP2350/RP2354B/STM32F0-H7-L4/SAML22 共 18 款 MCU 内存映射。</li>
+          <li>越界、重叠或截断 ELF 直接 fail-closed 报错，绝不静默退回错误分母。</li>
+        </ul>
+      </div>
+      <div class="card ok-top">
+        <div class="hd"><span class="ttl">4. 温标不变热裕量与有据温升占比（AB01）</span><span class="badge ok">C/K/°F 0 漂移 · 留出 5/5</span></div>
+        <p style="margin:0;font-size:13.3px;color:var(--mute)">消除 5 题 10 份报告中用摄氏度直接相除（<code>74.25/125 = 0.594</code>，换开尔文变成 <code>0.873</code>）的物理谬误。</p>
+        <ul>
+          <li>统一输出物理温差 <code>margin_K = T_max - T_meas</code>（超限保留负值不截断）。</li>
+          <li>仅在具备明确共同环境温度基准时输出 <code>rise_fraction = (T - T_amb)/(T_max - T_amb)</code>，C/K/°F 完全一致。</li>
+        </ul>
+      </div>
+      <div class="card ok-top">
+        <div class="hd"><span class="ttl">5. 无损门控前原分与多子因追踪</span><span class="badge ok">根治 OpenLinear / Tinta / Rover</span></div>
+        <p style="margin:0;font-size:13.3px;color:var(--mute)"><code>LosslessGateTracker</code> 在首次门控前强锁 <code>raw_credit</code>，多次门控只追加 <code>violated_constraints</code> 与物理子因，永不覆写零分。</p>
+        <ul>
+          <li>根治 Tinta 二次门控把原分覆写成 0、OpenLinear 仅导汇总丢 10 项原分、Rover 传错专项字典键三大缺陷。</li>
+        </ul>
+      </div>
+      <div class="card ok-top">
+        <div class="hd"><span class="ttl">6. ngspice Fail-Closed + 共线切线 + 几何/装配修复</span><span class="badge ok">留出 9/9 + 几何 38/38</span></div>
+        <p style="margin:0;font-size:13.3px;color:var(--mute)">补齐四大高频测量漏洞：SPICE 缺向量、PCB 切线段漂移、光学/槽孔几何误拒、装配总量归零。</p>
+        <ul>
+          <li><code>enforce_ngspice_vectors()</code>：缺向量或 <code>meas failed</code> 必报 <code>tool_error</code>（绝不填 0.0）。</li>
+          <li><code>canonicalize_collinear_segments()</code>：6 块真实 KiCad 10 未见板切线 <strong>0.000000 mm</strong> 漂移。</li>
+          <li>投影通光孔与长圆槽回归 <strong>38/38 PASS</strong>；SatNOGS/Tympan/OBI 装配归零修复 <strong>3/3 PASS</strong>。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: Saturation & Scenario Flip -->
+  <section id="saturation">
+    <h2><span class="badge purple">五 · 具体改动 3</span>需求满足、收益饱和与边界工况翻转</h2>
+    <p class="sec-lead">“一个指标数值更好，不代表它对最终产品仍有实际价值。”Taste 5.0 在 <code>semantics.py</code> 中正式引入 <strong>7 类指标角色</strong>与<strong>多工况翻转分析器</strong>：</p>
+    <div class="pillar-grid">
+      <div class="card purple-top">
+        <div class="hd"><span class="ttl">收益饱和示例：OS1 微流控光学压板</span><span class="badge purple">saturating_after_threshold</span></div>
+        <p style="margin:0;font-size:13.3px">原题在 <code>80 × 80 mm</code> 测试窗下，A/B 方案分别通光 <code>593</code> 与 <code>861</code> 条光线；但切换至上游 OS1 真实居中成形视场（<code>19.5 × 12.2 mm</code>）后，双方均为 <strong><code>1,681 / 1,681</code> 全部畅通</strong>。</p>
+        <ul>
+          <li><strong>Taste 5.0 处理</strong>：在居中视场场景将通光量标记为 <code>saturated_equivalent</code>（继续扩孔无新增视场覆盖收益），把真实取舍聚焦到铝压板刚度（<code>2.531 vs 13.195 µm</code>）与厚度/质量（<code>15.5 vs 8.5 mm</code>），同时诚实注明未建模玻片/FEP 接触传递链。</li>
+          <li>与 <code>80 × 80 mm</code> 窗口并列报告，不悄悄改写旧合同。</li>
+        </ul>
+      </div>
+      <div class="card purple-top">
+        <div class="hd"><span class="ttl">边界工况翻转示例：FlexGrid 穿戴压力矩阵</span><span class="badge purple">analyze_scenario_flips</span></div>
+        <p style="margin:0;font-size:13.3px">同一对均 13/13 通过的合法设计，在名义工况与边界工况下会发生<strong>实质性改选</strong>：</p>
+        <ul>
+          <li><strong>扫描前端</strong>：50 µs 名义采样时 A（45.28 µs, 29.19 dB）与 B（19.05 µs, 21.33 dB）均在 ±5 mV 内（饱和等价，A 抗干扰占优）；若采样提早至 <strong>45 µs</strong>，A 残差越界（<code>5.197 mV &gt; 5 mV</code>），选择翻转至 B。</li>
+          <li><strong>USB 热拔出</strong>：5.00 V 名义下双方均维持 3.3 V 轨且 A 插电省 <code>16.37 mW</code>；但换用手册内带载低端线缆 <strong>4.50 V / 150 mA</strong> 拔出时，A 跌至 <strong><code>2.960 V</code></strong>（低于 ESP32-S3 推荐下限 3.00 V 持续 59.2 µs），B 仍稳守 <strong><code>3.265 V</code></strong>。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: Independent Bi-Directional Audit & Standards Hold -->
+  <section id="audit-fixes">
+    <h2><span class="badge warn">六 · 具体改动 4</span>双向独立纠偏（不盲信 4.0 也不盲信 RC4）+ 标准缺失暂缓</h2>
+    <p class="sec-lead">本轮严格核对原始源码与原件，既修正了旧 Taste 4.0 的问题，也发现了 Codex RC4 与既有题包中尚未暴露的深层缺陷：</p>
+    <div class="pillar-grid">
+      <div class="card accent-top">
+        <div class="hd"><span class="ttl">抓出并记录的隐藏实盘缺陷</span><span class="badge p0">源码逐行实证</span></div>
+        <ul>
+          <li><strong>Codex RC4 策略死代码</strong>：<code>refine_joint.py:285</code> 对不在 <code>BOARD</code> 的 6 题（含 <code>joint_buspirate5</code>）提前返回 <code>None</code>，静默绕过第 231 行 <code>PB29</code> 保留门控规则；<code>mechanical.json</code> 对 <code>CB15</code> 存在 4 组过宽 <code>restore</code> 规则。</li>
+          <li><strong>工艺错配 Bug</strong>：<code>sheetmetal_openslider_carriage_tray/checks/check.py:1046</code> 将 5052 铝折弯钣金传成 <code>process="FDM"</code>（按 3D 打印耗材估价！）。</li>
+          <li><strong>2 处验证器早退 Bug</strong>：<code>rf_ubertooth</code> C2 提前返回跳过 RF 地孔围栏检查；<code>joint_firefish</code> C3 提前返回跳过 <code>oring_endcap</code> 螺栓孔（且 S4 误标已通过的 C2）。</li>
+          <li><strong>2 处新抓 <code>ISO 273</code> 孔系错写</strong>：<code>joint_mrf2_tof_rangefinder</code> M2 粗孔写 2.40（应 2.60 mm）；<code>sheetmetal_openamr_rover_chassis</code> M12 精孔写 12.5（应 13.0 mm）。</li>
+          <li><strong>3 题丢失全部品味行</strong>：<code>joint_laserproj</code>、<code>joint_mynd</code>、<code>joint_opengammakit</code> 在 <code>finalize()</code> 后仅把必过 C1–C5 写入报告。</li>
+        </ul>
+      </div>
+      <div class="card warn-top">
+        <div class="hd"><span class="ttl">227 题标准 OCR 与“遇缺暂缓”机制</span><span class="badge warn">同步 requirement_report r14</span></div>
+        <ul>
+          <li>全扫 227 题 230 份去重 <code>THRESHOLD_SOURCES.json</code>（<strong>39,575 条阈值、315 份标准</strong>），交叉比对本机 297 PDF 库与个人 Mac 双外置 SSD。</li>
+          <li><strong>64 题标暂缓（待补标准）</strong>：45 题涉及付费/未核标准（<code>R25 IPC-9592B</code>、<code>R26 IPC-2223C</code>、<code>R27 IEC 62368-1:2018</code>、<code>R28 IEC 60664-1:2020</code>、<code>R29</code>、<code>R30</code>、<code>R33 EN 1999-1-1 铝结构</code>、<code>R34–R37</code>）+ 19 题涉及免费公开规范待归档（<code>R31 MIL-HDBK-217F/JESD51</code>、<code>R32 NXP UM10204/CERT C</code>、<code>R38</code>）。</li>
+          <li><strong>安全底线不退让</strong>：暂缓条款绝不放行真实故障（例如 TPA3255 故障样本 436.56 mW 仍超过题内 250 mW 假设，继续严格拦截）。</li>
+          <li><strong>16 题库内可直修错引</strong> + <strong>120 题共享池说明同步</strong> + <strong>27 题完全自足</strong>。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 7: 6 Concrete Before/After Cases -->
+  <section id="cases">
+    <h2><span class="badge ok">七 · 6 组代表性实盘前后对比</span>升级到底改变了什么？</h2>
+    <div class="pillar-grid">
+      <div class="card">
+        <div class="hd"><span class="ttl">1. <code>spice_fugu2_mppt_4sw</code>（消灭误收）</span><span class="badge p0">防作弊/误收闭环</span></div>
+        <div class="diff-grid">
+          <div class="diff-old"><span class="diff-lbl">旧版（4.0）</span>预写 27 µs 关断时刻，分流器电流被旁路（0.00021 A）。把反馈电阻 R41 放大 10 倍导致空载即饱和（需 6.266 V &gt; 3.3 V），原判依然给出 <strong>5/5（60.3741）</strong>。</div>
+          <div class="diff-new"><span class="diff-lbl">Taste 5.0 候选</span>接入 <code>sense_guard</code> 空载线性守卫 <strong>100% 拦截 10×R41</strong>；修正回流使分流器实载 <code>29.377 A</code>；2×R/0.5×C 等价网络 0 漂移；74.5/80 V 与闭环时序单列契约。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hd"><span class="ttl">2. <code>fw_logicanalyzer_rp2040_hardening</code>（契约+内存+因果）</span><span class="badge p0">修契约 + 修验证器</span></div>
+        <div class="diff-grid">
+          <div class="diff-old"><span class="diff-lbl">旧版（4.0）</span>公开协议漏写旧 C# 客户端所需的 4 B 启动同步；<code>flash_limit/ram_limit</code> 键名错且均传 SRAM 导致 FB11 丢失 ELF 分母并被 C7 联动清零。</div>
+          <div class="diff-new"><span class="diff-lbl">Taste 5.0 候选</span>明确协议需首条启动同步（保留原 Astra 8/9，补真实同步受控副本 9/9 且 C# 实收 771 B）；<code>PT_LOAD</code> 实测 Flash 42,604 B / SRAM 185,780 B；解除 C7 对 FB11 非因果门控。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hd"><span class="ttl">3. <code>joint_ligra</code> &amp; <code>mech_ac_rotary_trunnion_table</code>（消灭误拒）</span><span class="badge ok">几何 38/38 回归</span></div>
+        <div class="diff-grid">
+          <div class="diff-old"><span class="diff-lbl">旧版（4.0）</span>Ligra 把入口锥面与直喉混拟合致通光孔误量（37.64 vs 36.98 mm）；回转工作台只认 270° 圆孔，把 4 个合法长圆安装槽判成 0 个安装点。</div>
+          <div class="diff-new"><span class="diff-lbl">Taste 5.0 候选</span>改用全厚度投影内接圆（Ligra C1 过，保留独立 C3 间隙/壁厚失败）与闭合胶囊贯穿槽检测（找到 4 槽最小 e/D=1.212，保留带轮 0.837 mm 薄壁失败），<strong>38/38 回归全过</strong>。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hd"><span class="ttl">4. <code>natb_pd240w_mcu</code>（去魔数 + 切线不变）</span><span class="badge info">PB30/SE07a 治理</span></div>
+        <div class="diff-grid">
+          <div class="diff-old"><span class="diff-lbl">旧版（4.0）</span>拿无依据的 <code>1.1 mm</code> 节距算出 RP2040 “4 孔最优”（改成 1.0 mm 就变 9 孔）；将同一直走线从中平分成两段竟多算 <code>1.16 mm</code> 线长。</div>
+          <div class="diff-new"><span class="diff-lbl">Taste 5.0 候选</span><code>PB30</code>/<code>SE07a</code> 1.1 mm 热孔代理降为仅描述（保留独立电源线宽、去耦回路 9.57 vs 5.55 mm 与成本 12.87 vs 11.68 USD）；共线切线规范化消除 1.16 mm 漂移。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hd"><span class="ttl">5. <code>joint_hvgene_plasma_creepage_panel</code>（勘误 + 温标 + 暂缓）</span><span class="badge warn">R25/R30 暂缓</span></div>
+        <div class="diff-grid">
+          <div class="diff-old"><span class="diff-lbl">旧版（4.0）</span>将 IRFI4321PbF 结温上限错写为 175 °C（原厂手册为 150 °C），AB01 使用 °C/°C 温标，且降额引用写错为 IPC-9592B §5.2。</div>
+          <div class="diff-new"><span class="diff-lbl">Taste 5.0 候选</span>更正器件上限为 150 °C（参考分变 −0.2509）并换温标不变 <code>margin_K</code>；缺失的 IPC-9592B 正本标为 <strong>暂缓并同步至 r14 R25</strong>。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hd"><span class="ttl">6. WSL2 16 题原生复判（打破“参考解必须第一”）</span><span class="badge ok">16/16 真实取舍</span></div>
+        <div class="diff-grid">
+          <div class="diff-old"><span class="diff-lbl">旧版（RC4 冻结快照）</span>这 16 道跨 6 域题全部标 <code>no_feasible_pair</code>（旧矩阵为 Taste 2.0/3.0，未与 4.0 同版对齐）。</div>
+          <div class="diff-new"><span class="diff-lbl">Taste 5.0 + V4 after-batch</span>在 <code>omnifex-judge:20261215</code> 实跑 <strong>16/16 PASS</strong>，全部呈现多轴真实取舍：如 <code>fem_asimov1</code>（7 vs 6 轴，<code>alt 72.80 &gt; ref 72.74</code>）、<code>quiver_14s</code>（纯设计轴 <code>alt 43.17 &gt; ref 42.24</code>）、<code>fw_usbsid</code>（<code>alt 75.10 &gt; ref 72.16</code>）。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 8: Quantitative & Code Architecture -->
+  <section id="v4-code">
+    <h2><span class="badge info">八 · 代码落点、量化指标与零回归边界</span>一切皆可一条命令复跑</h2>
+    <p class="sec-lead">所有新增代码与证据均采用<strong>并行无侵入设计</strong>：不覆写正式 <code>RELEASED.json</code>（保持 217 ok / 10 drifted / 0 missing）、不覆写旧 <code>tools/taste/</code> 与 RC4（<code>source_pins.json</code> 58/58 零漂移）、不推 HF、不改榜单。</p>
+
+    <div class="diagram-box" style="margin-bottom:16px">
+      <svg viewBox="0 0 1120 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="122 份 WSL 交卷自然分离度与 227 题主处置分布图">
+        <rect x="0" y="0" width="1120" height="215" rx="12" fill="#131b17"/>
+        <!-- Left: Natural AUC comparison -->
+        <text x="24" y="28" fill="#8bc4f2" font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="700">122 份 WSL 实判交卷（47 PASS / 75 FAIL）自然分离度（仅诊断，0 调权）</text>
+        <text x="24" y="62" fill="#cbd7d1" font-family="JetBrains Mono,monospace" font-size="11.5">Taste 4.0（含乘子+门控）</text>
+        <rect x="215" y="48" width="296" height="18" rx="4" fill="#7d3b32"/><text x="519" y="61" fill="#f3b2a6" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">0.9875</text>
+
+        <text x="24" y="96" fill="#cbd7d1" font-family="JetBrains Mono,monospace" font-size="11.5">Taste 5.0 RC4（去跨行权）</text>
+        <rect x="215" y="82" width="267" height="18" rx="4" fill="#9a6b2e"/><text x="490" y="95" fill="#f0bf78" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">0.8911</text>
+
+        <text x="24" y="130" fill="#cbd7d1" font-family="JetBrains Mono,monospace" font-size="11.5">Taste 5.0 v5_overall</text>
+        <rect x="215" y="116" width="269" height="18" rx="4" fill="#2e6f9e"/><text x="492" y="129" fill="#8bc4f2" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">0.8982</text>
+
+        <text x="24" y="164" fill="#7be0ae" font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="700">Taste 5.0 v5_design_only</text>
+        <rect x="215" y="150" width="282" height="18" rx="4" fill="#1d6b47"/><text x="505" y="163" fill="#7be0ae" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">0.9416</text>
+        <text x="24" y="194" fill="#8da096" font-family="Noto Sans SC,sans-serif" font-size="11.5">注：去除卫生项稀释与行内双计后，纯设计轴自然区分度回升至 0.9416，同时允许合理过挂倒挂。</text>
+
+        <!-- Right: 227 Dispositions -->
+        <line x1="590" y1="18" x2="590" y2="198" stroke="#2a3831" stroke-width="1"/>
+        <text x="616" y="28" fill="#7be0ae" font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="700">227 题按唯一题号主处置分布（互斥计数，合计 227）</text>
+
+        <text x="616" y="64" fill="#cbd7d1" font-family="Noto Sans SC,sans-serif" font-size="12">修验证器</text>
+        <rect x="740" y="50" width="187" height="18" rx="4" fill="#9a3b2e"/><text x="935" y="63" fill="#f3b2a6" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">85 题（37.4%）</text>
+
+        <text x="616" y="98" fill="#cbd7d1" font-family="Noto Sans SC,sans-serif" font-size="12">补证据或样本</text>
+        <rect x="740" y="84" width="170" height="18" rx="4" fill="#255780"/><text x="918" y="97" fill="#8bc4f2" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">77 题（33.9%）</text>
+
+        <text x="616" y="132" fill="#cbd7d1" font-family="Noto Sans SC,sans-serif" font-size="12">暂缓（待补标准）</text>
+        <rect x="740" y="118" width="141" height="18" rx="4" fill="#b8741e"/><text x="889" y="131" fill="#f0bf78" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">64 题（28.2%）</text>
+
+        <text x="616" y="166" fill="#cbd7d1" font-family="Noto Sans SC,sans-serif" font-size="12">修任务契约</text>
+        <rect x="740" y="152" width="10" height="18" rx="3" fill="#c2543e"/><text x="758" y="165" fill="#f3b2a6" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">1 题（多选动作共 3 题）</text>
+
+        <text x="616" y="194" fill="#8da096" font-family="Noto Sans SC,sans-serif" font-size="11.5">切分：171 dev / 56 holdout（0 家族重叠、0 上游组织重叠）；已生成 126 张脱敏一页盲评卡。</text>
+      </svg>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>新增/更新位置</th><th>定位与职责</th><th>验证入口与结果</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>tools/taste5_lib/</code></td><td>共享语义引擎、8 项不变量原语、盲评一页题卡与 <code>qly_proxy_model</code> 治理</td><td><code>unittest discover -s tools/taste5_lib</code>（8/8 PASS）</td></tr>
+          <tr><td><code>tools/pipeline_v4/taste5_v2/</code> + <code>taste5_v2_update.py</code></td><td>Pipeline V4 持续 Taste Update 入口（<code>build</code> / <code>after-batch</code> / <code>verify</code> / <code>diff</code> / <code>score</code>）+ <code>policies_v5.json</code>（51 条规则）</td><td><code>v5_bundle_final</code> 2,165/2,165（0 漂移）+ <code>wsl_alt_batch/v5_after_batch</code> 32/32（0 漂移）</td></tr>
+          <tr><td><code>data/continuation_20261217/taste5_v5/</code></td><td>227 份逐题 JSON 记录、<code>ledger_227.csv</code>、126 张盲评卡、Batch 1（16 题）、4 路深审、跨族留出（25/25）、12 套件回归报告与 <code>DELIVERY_REPORT.md</code></td><td><code>run_full_regression.py</code>（<strong>12/12 ALL PASS</strong>，29s）</td></tr>
+          <tr><td><code>omnifex/taste5-upgrade/</code> &amp; <code>omnifex/requirement_report/</code></td><td>227 题实时进度看板（数据驱动自动更新）与 r14 缺失标准需求表（<code>R25–R38</code>）</td><td><code>scripts/check_site.py</code> 0 错 + Chrome 渲染目视核查</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>一条命令复跑全套 12 套件零回归与 V4 试后更新</h3>
+    <div class="code-block"># 1) 复跑全部 12 套件零回归（含旧 210 验收 + RC4 2,165 + V4 134 单测 + 几何 38 + 留出 25/25 + 227 Schema）
+.venv/bin/python -I -B data/continuation_20261217/taste5_v5/run_full_regression.py
+
+# 2) Pipeline V4 试后持续 Taste 5.0 更新（直读 batch_judge.py 收据）
+.venv/bin/python -I -B tools/pipeline_v4/taste5_v2_update.py after-batch \
+  --batch-summary path/to/batch_summary.json \
+  --references data/continuation_20261216/taste5/iterations/final/inputs.jsonl \
+  --out path/to/new_v5_bundle
+.venv/bin/python -I -B tools/pipeline_v4/taste5_v2_update.py verify path/to/new_v5_bundle</div>
+
+    <div class="note-box">
+      <strong>下一步待办（需待标准补齐或正式合入窗口拍板）：</strong>① 按 <a href="../requirement_report/">requirement_report r14</a> 优先补齐 P0 付费标准（<code>R25 IPC-9592B</code>、<code>R26 IPC-2223C</code>、<code>R27 IEC 62368-1:2018</code>、<code>R30</code>）并归档免费公开规范（<code>R31/R32/R38</code>）以解除 64 题暂缓；② 完成 3 条物理耦合单因素微扰（<code>spice_nitride</code> PB29、<code>joint_oresat</code> CB18、<code>joint_os1</code> CB20）；③ 待你确认正式合入窗口后，按版本流程将候选合入正式题包并统一刷新 <code>RELEASED.json</code> 与 HF 双分支。
+    </div>
+  </section>
+
+  <footer>
+    <div>Omnifex Taste 5.0 Overview（v5.0.0-candidate · 2026-12-17）· 严格脱敏公开说明页</div>
+    <div><a href="../">Omnifex 首页</a> · <a href="../taste5-upgrade/">227 题实时进度看板</a> · <a href="../requirement_report/">缺失标准清单 (r14)</a> · <a href="../taste5/">前序 RC4 审计</a></div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const root = document.documentElement;
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    const cur = root.getAttribute('data-theme');
+    if (cur === 'dark') root.setAttribute('data-theme', 'light');
+    else if (cur === 'light') root.setAttribute('data-theme', 'dark');
+    else root.setAttribute('data-theme', matchMedia('(prefers-color-scheme:dark)').matches ? 'light' : 'dark');
+  });
+})();
+</script>
+</body>
+</html>
