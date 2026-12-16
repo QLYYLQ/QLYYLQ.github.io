@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex"><meta name="theme-color" content="#0b3236"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Omnifex · 工程取舍对照</title>
+<style>
+:root{--ink:#122f38;--paper:#eff3f1;--teal:#08756f;--ochre:#b84c26;--line:#d5e0dc;--dim:#52686c}
+[hidden]{display:none!important}*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.66 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+button,textarea,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:1px solid transparent;background:none;border-radius:8px;transition:background .12s}
+button:disabled{opacity:.45;cursor:default}button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #e8af60;outline-offset:3px}
+header{background:#102d36;color:white}
+.wrap{width:min(1180px,94%);margin:auto}
+.top,.line,.pager,.brand,.labels,.scores{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top{min-height:64px}.brand{font-weight:750;letter-spacing:.07em}.brand span{font-weight:450;color:#a7c3c6;font-size:13px;letter-spacing:.02em}
+#export{background:#d8f6db;color:#113f39;font-weight:620;padding:6px 15px;font-size:14px}#export:hover{background:white}
+#counter{font-size:13px;color:#c8dbd9}
+.mast{margin:26px 0 18px;align-items:baseline}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,34px);letter-spacing:-.04em}
+h2{font-size:clamp(21px,2.3vw,29px);line-height:1.45}h3{font-size:18px;line-height:1.5}
+.mast p,footer,p.dim{color:var(--dim);font-size:14px}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:16px}
+nav button{padding:10px 13px;text-align:left;border-color:var(--line);background:#f8faf9;position:relative}
+nav button:hover{background:#fff}nav button[aria-current=true]{background:#d9eee9;border-color:#21847e;color:#085954}
+nav button[data-done=true]::after{content:"✓";color:#07655d;position:absolute;right:10px;top:5px}
+nav small,.mono{font:12px/1.5 ui-monospace,monospace;letter-spacing:.02em}
+nav small{display:block;color:var(--dim)}nav b{font-size:14px}#pick{display:none}
+.panes{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(325px,1fr);gap:16px}
+article,aside{background:white;border-radius:14px;border:1px solid var(--line);padding:clamp(20px,2.3vw,32px);min-width:0}
+aside{background:#143640;color:#f7fcfb;border-color:transparent}
+.eyebrow{color:var(--teal);font-weight:650;letter-spacing:.04em;font-size:13px}
+.badge{background:#edf4f1;color:#345858;font-size:12px;border-radius:5px;padding:4px 9px}
+#brief{margin:9px 0 18px;color:#425962;font-size:14px;min-height:44px}
+.labels{padding:12px 0;border-block:1px solid var(--line);font-size:13px}
+.a,.b{display:inline-flex;align-items:center;gap:7px;font-weight:680}.a{color:var(--teal)}.b{color:var(--ochre)}
+.dot{display:inline-block;font-size:12px}.a .dot{color:#067870}.b .dot{color:#c45a2c}
+.plot{margin-top:18px}.plot:first-child{margin-top:14px}.plot .line{font-size:14px;margin-bottom:5px}
+.plot small,.labels small{font-size:12px;color:var(--dim)}
+.measure{display:grid;grid-template-columns:14px 1fr 112px;gap:10px;align-items:center;margin:2px 0;font-size:13px;line-height:1.5}
+.track{height:10px;background:repeating-linear-gradient(to right,#edf1f0 0,#edf1f0 calc(25% - 1px),#d9e2df calc(25% - 1px),#d9e2df 25%);border-radius:2px}
+.bar{display:block;height:100%;background:currentColor;border-radius:2px}
+.measure.b .bar{background:repeating-linear-gradient(120deg,#ba4c26 0 4px,#d57545 4px 6px)}
+.reading{text-align:right;white-space:nowrap}.reading em{font-style:normal;font-size:12px;font-weight:480}
+aside .eyebrow{color:#a6dfcd}aside p{font-size:14px;margin-top:10px;color:#d1e1e5}
+aside h3{margin-top:8px}
+#choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:19px 0}
+#choices button{padding:13px 4px;border-color:#52717b;color:#f5fbfc;background:#204550;font-size:14px;font-weight:560}
+#choices button:hover{background:#2f5661}#choices button[aria-pressed=true]{background:#d7f3de;color:#123a38;border-color:#b9eeca}
+label{font-size:13px;color:#d8eaea}
+textarea{display:block;width:100%;min-height:76px;resize:vertical;padding:10px;background:#0e2b34;border:1px solid #52717b;color:white;border-radius:8px;margin:6px 0 14px;font-size:14px}textarea::placeholder{color:#90aeb6}
+.full{display:block;width:100%;background:#d8f6db;color:#113f39;padding:11px;font-weight:650}.full:hover{background:white}
+#hint{font-size:12px;color:#b3cbd1}
+#reveal{overflow-wrap:anywhere}#reveal .scores{padding:10px 0 14px;border-bottom:1px solid #40616c;align-items:flex-start}
+.scores>div{flex:1;min-width:0}.scores b{font-size:24px;display:block;line-height:1.4}.scores span{font-size:13px}
+.scores>div:first-child{color:#95e9d1}.scores>div:last-child{color:#ffb185}
+#reveal small{font-size:12px;color:#b8d0d6;display:block;padding-top:7px}
+#reveal details{margin-top:10px;font-size:12px;color:#d1e2e2}summary{cursor:pointer}
+#reveal .mono{font-size:11px;overflow-wrap:anywhere}
+.pager{padding:16px 1px}.pager button{background:#fff;padding:8px 20px;border-color:#cad7d1;font-weight:550;font-size:14px}
+.pager button:not(:disabled):hover{border-color:#08756f}.pager>#next{background:#126962;color:white}
+footer{font-size:12px;border-top:1px solid #cfdbd6;padding:14px 0 22px}
+footer button{padding:2px;font-size:12px;text-decoration:underline;flex-shrink:0}
+#notice{color:var(--teal);font-size:13px}
+@media(max-width:880px){.mast{display:block}.panes{grid-template-columns:1fr}.mast{margin:16px 0}nav{grid-template-columns:repeat(3,1fr)}.plot{margin-top:13px}}
+@media(max-width:600px){.wrap{width:92%}.top{min-height:55px}.brand{font-size:13px;gap:6px}.brand span{display:none}.top .line{gap:8px}#counter,#export{font-size:12px}#export{padding:6px 10px}.mast p{font-size:13px}nav{display:none}#pick{display:block;background:white;width:100%;border:1px solid #c8d6d3;border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:14px}.panes{gap:12px}article,aside{padding:16px}.measure{grid-template-columns:12px 1fr 93px;font-size:12px;gap:6px}.reading em,.plot small,.labels small{font-size:11px}.labels{flex-wrap:wrap;padding:9px 0;gap:4px 10px}.labels small{width:100%}.badge{font-size:11px}#brief{margin-bottom:12px;min-height:auto;font-size:13px}.plot .line{font-size:13px}.pager button{padding:8px 13px}.scores b{font-size:21px}.pager .mono{letter-spacing:0;font-size:11px}.line.intro{align-items:start;gap:4px;flex-wrap:wrap}.pager{gap:3px}footer.line{align-items:start}#choices{margin:13px 0}}
+.home{display:inline-block;margin-top:15px;color:#08635b;font-weight:620;font-size:14px;text-decoration:none}
+.home:hover{text-decoration:underline}.mast{margin:8px 0 16px}header{background:#0b3236}body{background:#f3f6f3}
+@media(max-width:600px){textarea,select,#pick{font-size:16px}textarea{min-height:62px}.pager button,#export{min-height:40px}.wrap{width:92%}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><div class="brand"><svg width="25" height="25" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 9 15 2 27 9 27 22 15 28 3 22Z M3 9 15 16 27 9 M15 16 15 28 M9 6 21 13 21 19" fill="none" stroke="#aaf5dd" stroke-width="2"/></svg>OMNIFEX<span> / TASTE 5</span></div><div class="line"><span id="counter"></span><button id="export">导出 JSON ↓</button></div></div></header>
+<main class="wrap"><a class="home" href="../">← 返回 Taste 5 实验进度</a>
+<div class="line mast"><h1>工程取舍对照</h1><p>先看工程量，再看来源和候选分。选择和备注仅保存在当前浏览器。</p></div>
+<nav id="tabs" aria-label="选取对照组"></nav>
+<select id="pick" aria-label="选取对照组"></select>
+<div class="panes">
+<article><div class="line intro"><span id="code" class="eyebrow"></span><span class="badge" id="scope"></span></div>
+<h2 id="heading"></h2><p id="brief"></p>
+<div class="labels"><span class="a"><span class="dot">●</span>方案 A</span><span class="b"><span class="dot">◆</span>方案 B</span><small>同一项共用零起点，条长表示数值</small></div>
+<div id="chart"></div></article>
+<aside>
+<div class="eyebrow" id="mode"></div>
+<section id="blind"><h3>按你的工程判断，倾向哪一件？</h3>
+<p>可以按你最在意的使用条件做选择。揭晓后可看方案来源、工程取舍和可用的候选分。</p>
+<div id="choices" role="group" aria-label="初次选择"></div>
+</section>
+<section id="reveal" hidden></section>
+<div id="inputs"><label id="noteLabel" for="note">依据或工况（可选，请勿填写敏感信息）</label>
+<textarea id="note" maxlength="600" rows="2" placeholder="例如，更在意长期运行时的响应余量"></textarea>
+<button class="full" id="open">直接看依据与来源</button>
+<p id="hint">直接查看的案例不计入盲选。点击已选项可撤回选择。</p></div>
+</aside></div>
+<div class="pager"><button id="prev">← 上一组</button><span class="mono" id="position"></span><button id="next">下一组 →</button></div>
+<div role="status" aria-live="polite" id="notice"></div>
+<footer class="line"><span id="privacy">六组均选自有取舍的案例，不能据此估计总体偏好。导出仅保存到本机。</span><button id="clear">清除本页记录</button></footer>
+</main>
+<script>
+'use strict';
+const data={"cards": [{"brief": "两块玻璃压板采用同样的固定方式，在相同压力下比较材料用量、最大位移和峰值应力。", "code": "OS1", "evidence": "替代设计 · 线性静力仿真", "id": "os1", "limits": "两份替代设计的原版必过项都通过。本轮用有限元复验压板，候选分按历史整卷测量项重算。", "meaning": "A 的最大位移约为 B 的五分之一，B 少用约 46% 的材料。更需要刚度余量，还是更在意减轻结构，取决于使用场景。", "names": ["压板设计甲", "压板设计乙"], "relation": "tradeoff", "rows": [{"d": -1, "dec": 3, "label": "最大位移", "unit": "µm", "x": [2.5309999999999997, 13.195]}, {"d": -1, "dec": 2, "label": "材料体积", "unit": "cm³", "x": [152.35108700093787, 81.63326667363303]}, {"d": -1, "dec": 3, "label": "峰值等效应力", "unit": "MPa", "x": [3.702, 11.444]}], "scope": "原题均通过 · 局部复验", "scores": [73.8157, 73.844294], "task": "OS1", "theme": "刚度与用料", "title": "玻璃压板"}, {"brief": "压力矩阵切换采样行后，要尽快消除上一行残留的信号，同时要压制高频干扰。两种前端采用不同的滤波设计。", "code": "FlexGrid", "evidence": "受控电路变体 · KiCad 与 ngspice", "id": "emi", "limits": "原理图与电路板同步变更，经过连接检查与电路仿真。残差按各行中最差的一行统计。", "meaning": "A 的高频抑制强 7.86 dB，B 的切换残差更小。只展示抑制效果会漏掉两种方案在响应速度上的差异。", "names": ["滤波方案甲", "滤波方案乙"], "relation": "tradeoff", "rows": [{"d": 1, "dec": 2, "label": "1 MHz 最小抑制", "unit": "dB", "x": [29.19, 21.33]}, {"d": -1, "dec": 3, "label": "50 µs 最坏残差", "unit": "mV", "x": [2.59, 0.079]}, {"d": -1, "dec": 2, "label": "采样回冲误差", "unit": "mV", "x": [0.12, 0.12]}], "scope": "两件均通过整题复判", "scores": [50.049654, 48.953069], "task": "FlexGrid", "theme": "抗干扰与响应", "title": "矩阵采样"}, {"brief": "两份无刷伺服控制固件。正常运行时看电流跟踪和编码器回绕时的转矩波动，出现故障时看最慢一次关断。", "code": "Moteus", "evidence": "历史模型交卷 · 指令级仿真", "id": "foc", "limits": "两份原交卷在同一仿真环境复判，Flash 取链接后的固件读数。延迟未在实机测量，解题条件没有统一，结果不作模型排名。", "meaning": "B 的电流跟踪误差更小。A 关断快 30.4 µs，回绕纹波更低，程序占用也少了 800 B。", "names": ["Sonnet 5.5", "Gemini 4 Neon"], "relation": "tradeoff", "rows": [{"d": -1, "dec": 1, "label": "d 轴电流均方根误差", "unit": "mA", "x": [323.1, 28.1]}, {"d": -1, "dec": 1, "label": "最坏关断延迟", "unit": "µs", "x": [4.2, 34.6]}, {"d": -1, "dec": 2, "label": "编码器回绕转矩纹波", "unit": "%", "x": [0.7121, 1.3319]}, {"d": -1, "dec": 0, "label": "固件 Flash 占用", "unit": "B", "x": [6796.0, 7596.0]}], "scope": "两件均通过整题复判", "scores": [72.584793, 72.968807], "task": "Moteus", "theme": "精度与关断", "title": "电机控制"}, {"brief": "给万用表选择抗混叠滤波器。希望降低带外信号的影响，也希望切换输入后尽快读到稳定值。两种方案只做了局部仿真。", "code": "DMM", "evidence": "受控电路变体 · ngspice 局部仿真", "id": "dmm", "limits": "只模拟滤波子电路。没有重新验证整机其余功能，不给出整题总分。", "meaning": "B 在 500 kHz 多衰减约 5.71 dB，代价是多等约 16.55 µs。采样节拍紧时，A 留有更多时间余量。", "names": ["滤波方案甲", "滤波方案乙"], "relation": "tradeoff", "rows": [{"d": 1, "dec": 2, "label": "500 kHz 衰减", "unit": "dB", "x": [45.05573218374978, 50.762329976834394]}, {"d": -1, "dec": 2, "label": "阶跃建立时间", "unit": "µs", "x": [40.7681118, 57.318205000000006]}, {"d": 0, "dec": 2, "label": "截止频率", "unit": "kHz", "x": [37.31452151223226, 26.866280868287177]}], "scope": "仅滤波子项合格", "scores": null, "task": "DMM", "theme": "抑制与等待时间", "title": "万用表前端"}, {"brief": "两块主控板均已接通。比较电源引脚的平均去耦回路、主控裸露焊盘内的接地过孔和单板制造成本估计。", "code": "PD240W", "evidence": "历史模型交卷 · KiCad 板级检查", "id": "pd", "limits": "原生板文件使用同版 KiCad 复判。长度取布局估算，成本取模型估值，未实测噪声、温升或报价。试做条件不同，结果不作模型排名。", "meaning": "B 的平均回路短 4.020 mm，估算成本更低。A 在裸露焊盘内有更多接地过孔。仅凭孔数无法推断实际散热或良率。", "names": ["Gemini 4 Neon", "GPT-6.3 Astra"], "relation": "tradeoff", "rows": [{"d": -1, "dec": 3, "label": "平均去耦回路", "unit": "mm", "x": [9.571, 5.551]}, {"d": 1, "dec": 0, "label": "裸露焊盘内接地孔", "unit": "个", "x": [4, 0]}, {"d": -1, "dec": 2, "label": "估算单板成本", "unit": "USD", "x": [12.8657, 11.6817]}], "scope": "两件均通过整题复判", "scores": [72.117924, 76.908148], "task": "PD240W", "theme": "回流与焊盘过孔", "title": "主控布线"}, {"brief": "同一块矩阵板采用不同的电源设计。比较接入时的待机功耗，以及断开 USB 瞬间电源轨能维持的最低电压。", "code": "FlexGrid", "evidence": "受控电路变体 · KiCad 与 ngspice", "id": "usb", "limits": "两种电路均完成原理图与板级检查。待机功耗和瞬态电压由仿真估算，未作实物量测。", "meaning": "A 的待机功耗低 16.37 mW，B 在拔出时能把最低电压抬高 102.4 mV。两件均合格，常供电和频繁插拔场景下的选择可能不同。", "names": ["电源方案甲", "电源方案乙"], "relation": "tradeoff", "rows": [{"d": -1, "dec": 3, "label": "待机总功耗", "unit": "mW", "x": [36.799, 53.169]}, {"d": 1, "dec": 4, "label": "热拔出最低电压", "unit": "V", "x": [3.1886, 3.291]}], "scope": "两件均通过整题复判", "scores": [49.7982, 51.053527], "task": "FlexGrid", "theme": "功耗与电压余量", "title": "USB 热拔出"}], "version": "5.0-rc2"};
+const sha='29de1c90a118bf03ba5b606c360f00057f862fa3b958c36259ae36955e67e961';
+const el=id=>document.getElementById(id);
+const cards=data.cards, key='omnifex-compare-public-v1-'+sha;
+const ch={A:'选择 A',B:'选择 B',tradeoff:'各有取舍',uncertain:'证据不足'};
+let current=0, decisions={}, persisted=true;
+function unavailable(){persisted=false;el('privacy').textContent='浏览器未提供本地存储，记录仅在本次打开时可用。关闭前可导出 JSON。'}
+try{decisions=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{unavailable()}
+function record(c){return decisions[c.id]??={choice:null,note:'',shown:false,afterNote:''}}
+function save(){
+ if(persisted)try{localStorage.setItem(key,JSON.stringify(decisions))}catch{unavailable()}
+ el('counter').textContent='已看 '+cards.filter(c=>decisions[c.id]?.shown).length+' / '+cards.length;
+}
+const num=(x,n)=>x.toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n});
+function bars(r){
+ const max=Math.max(...r.x);
+ return '<div class="plot"><div class="line"><b>'+r.label+'</b><small>'+(r.d<0?'↓ 越低越好':r.d>0?'↑ 越高越好':'取决于需求')+'</small></div>'+
+ r.x.map((x,i)=>'<div class="measure '+(i?'b':'a')+'"><span>'+(i?'B':'A')+'</span><span class="track" aria-hidden="true"><span class="bar" style="width:'+(max?100*x/max:0)+'%"></span></span><span class="reading">'+num(x,r.dec)+' <em>'+r.unit+'</em></span></div>').join('')+'</div>';
+}
+function render(){
+ const c=cards[current], d=record(c);el('notice').textContent='';
+ el('tabs').innerHTML=cards.map((v,i)=>'<button data-i="'+i+'" aria-current="'+(current===i)+'" data-done="'+Boolean(decisions[v.id]?.shown)+'"><small>0'+(i+1)+' / '+v.code+'</small><b>'+v.title+'</b></button>').join('');
+ el('pick').innerHTML=cards.map((v,i)=>'<option value="'+i+'">'+(decisions[v.id]?.shown?'✓ ':'')+(i+1)+' / '+cards.length+'　'+v.code+' · '+v.title+'</option>').join('');
+ el('pick').value=String(current);
+ el('heading').textContent=c.title+' · '+c.theme;
+ el('code').textContent='0'+(current+1)+' / '+c.code;
+ el('scope').textContent=c.scope;
+ el('brief').textContent=c.brief;el('chart').innerHTML=c.rows.map(bars).join('');
+ el('mode').textContent=d.shown?(d.choice?'已揭晓　·　初选 '+ch[d.choice]:'已直接查看　·　无盲选'):'匿名对照　/　未揭晓';
+ el('blind').hidden=!!d.shown;el('reveal').hidden=!d.shown;
+ el('note').value=d.shown?d.afterNote:d.note;el('noteLabel').textContent=d.shown?'查看后的补充（可选）':'依据或工况（可选，请勿填写敏感信息）';
+ el('note').placeholder=d.shown?'补充可能改变取舍的条件':'例如，更在意长期运行时的响应余量';
+ el('open').hidden=!!d.shown;el('hint').hidden=!!d.shown;
+ if(d.shown){
+   const vals=c.scores;
+   el('reveal').innerHTML='<div class="scores">'+c.names.map((n,i)=>'<div><span>'+(i?'B · ':'A · ')+n+'</span><b>'+(vals?num(vals[i],3):'仅子项')+'</b></div>').join('')+'</div>'+
+   '<small>'+(vals?'Taste '+data.version+' · 全部有效项等权重算，非正式成绩':'仅有局部仿真，不计算总分')+'</small>'+
+   '<p>'+c.meaning+'</p><small>'+c.limits+'</small>'+
+   '<details><summary>查看来源与初选记录</summary><div class="mono">'+c.task+'<br>'+c.evidence+'</div><div id="original"></div></details><hr style="border:0;border-top:1px solid #44626a;margin:12px 0">';
+   el('original').textContent=d.note||'未填写初选备注';
+ }else{el('reveal').replaceChildren()}
+ el('prev').disabled=current===0;el('next').disabled=current===cards.length-1;
+ el('position').textContent='0'+(current+1)+' / 0'+cards.length+'　·　盲选 '+cards.filter(c=>decisions[c.id]?.shown&&decisions[c.id]?.choice).length+' 组';
+ buttons();save();
+}
+function buttons(){
+ const d=record(cards[current]);
+ el('choices').innerHTML=Object.entries(ch).map(([k,v])=>'<button data-key="'+k+'" aria-pressed="'+(d.choice===k)+'">'+v+'</button>').join('');
+ el('open').textContent=d.choice?'记录初选并揭晓 →':'直接看依据与来源 →';
+}
+function go(i){current=i;render();window.scrollTo(0,0)}
+el('tabs').onclick=e=>{let b=e.target.closest('button');if(b)go(Number(b.dataset.i))};
+el('pick').onchange=e=>go(Number(e.target.value));
+el('prev').onclick=()=>go(current-1);el('next').onclick=()=>go(current+1);
+el('choices').onclick=e=>{
+ const k=e.target.dataset.key,d=record(cards[current]);
+ if(!ch[k]||d.shown)return;
+ d.choice=d.choice===k?null:k;buttons();save();el('choices').querySelector('[data-key="'+k+'"]').focus({preventScroll:true});
+};
+el('open').onclick=()=>{
+ const d=record(cards[current]);if(d.shown)return;
+ d.shown=true;d.openedAt=new Date().toISOString();render();
+ if(innerWidth<880)el('mode').scrollIntoView({block:'start'});
+};
+el('note').oninput=e=>{el('notice').textContent='';const d=record(cards[current]);d[d.shown?'afterNote':'note']=e.target.value;save()};
+el('clear').onclick=()=>{if(confirm('清除本页全部选择和备注？已导出的文件不受影响。')){decisions={};go(0);el('notice').textContent='本页记录已清除。'}};
+el('export').onclick=()=>{
+ const reviews=cards.map(c=>{
+  const d=record(c), locked=d.shown&&d.choice;
+  return {id:c.id,task_id:c.task,scope:c.scope,status:d.shown?(locked?'blind_choice':'direct_view'):(d.choice||d.note?'draft':'unseen'),
+          blind_choice:locked||null,pre_note:d.note,post_note:d.afterNote,revealed_at:d.openedAt||null,
+          identities:d.shown?c.names:null,score:d.shown?c.scores:null,
+          engineering_relation:d.shown?c.relation:null};
+ });
+ const doc={schema:'omnifex.public_review/1',dataset_sha256:sha,taste_version:data.version,exported_at:new Date().toISOString(),reviews};
+ const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}));
+ a.href=u;a.download='omnifex-review-'+sha.slice(0,8)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);
+ el('notice').textContent='已请求保存本地文件。包含 '+reviews.filter(r=>r.blind_choice).length+' 组盲选。未揭晓的来源和分数不导出。';
+};
+render();
+</script></body></html>
