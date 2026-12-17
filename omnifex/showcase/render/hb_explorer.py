@@ -78,7 +78,7 @@ def parts(source, mode, pose_name='open'):
             color = finger if mode in ('cover', 'full') or name.endswith('tip') else IVORY
         yield transform(m), [transform(e) for e in edges], color
     if mode not in ('pin', 'full'):
-        for name, cord in poses['cords'].items():
+        for name, cord in poses.get('cords',{}).items():
             color = next((c for k,c in FINGERS.items() if k in name), STEEL)
             yield tube(cord['paths'][pose_name], cord['d']/2), [], color
 

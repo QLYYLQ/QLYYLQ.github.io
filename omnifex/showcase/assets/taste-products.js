@@ -12,11 +12,15 @@
     panels[n].dispatchEvent(new Event('viewchange'));
   }
   function jump(init) {
-    const proof=location.hash.startsWith('#basis-') && document.getElementById(location.hash.slice(1));
-    const idx=links.findIndex(a=>a.hash===location.hash.replace('#basis-','#design-'));
+    const proof=/^#(basis|compare)-/.test(location.hash) && document.getElementById(location.hash.slice(1));
+    const idx=links.findIndex(a=>a.hash===location.hash.replace(/^#(basis|compare)-/,'#design-'));
     if(idx>=0){
       select(idx);
-      if(proof) proof.open=true;
+      if(proof && proof.classList.contains('tc-compare')){
+        const ref=panels[idx].querySelector('[data-series="ref"]');
+        if(ref.getAttribute('aria-pressed')==='false')ref.click();
+      }
+      if(proof?.tagName==='DETAILS') proof.open=true;
       requestAnimationFrame(()=>(proof||lab).scrollIntoView({behavior:'instant'}));
     }else if(init)select(0);
   }
@@ -53,6 +57,33 @@
       };
     }
     change(0);
+    const buttons=all('[data-series]');
+    buttons.forEach(button=>{
+      const tag=button.dataset.series;
+      button.addEventListener('click',()=>{
+        const willHide=button.getAttribute('aria-pressed')==='true';
+        if(willHide && buttons.filter(b=>b.getAttribute('aria-pressed')==='true').length===1)return;
+        button.setAttribute('aria-pressed',String(!willHide));
+        all('[data-line="'+tag+'"]').forEach(el=>el.toggleAttribute('hidden',willHide));
+        if(!willHide){
+          const trace=panel.querySelector('svg [data-line="'+tag+'"]');
+          trace.parentNode.append(trace);
+          const table=panel.querySelector('.tc-scroll');
+          const th=table.querySelector('th[data-line="'+tag+'"]');
+          const col=th.getBoundingClientRect(),box=table.getBoundingClientRect();
+          if(col.right>box.right)table.scrollLeft+=col.right-box.right;
+          if(col.left<box.left)table.scrollLeft=0;
+        }
+      });
+    });
+    all('.tc-part-switch').forEach(b=>{
+      const other=b.nextElementSibling;
+      b.onclick=()=>{
+        const current=[...b.children];
+        b.replaceChildren(...other.children);
+        other.replaceChildren(...current);
+      };
+    });
     const metrics=all('[data-metric]');
     function focus(i) {
       metrics.forEach((b,j)=>{

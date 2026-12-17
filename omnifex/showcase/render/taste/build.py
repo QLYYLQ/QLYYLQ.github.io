@@ -159,6 +159,10 @@ def write(path,content):
         path.write_text(content)
 
 images.update(products.files())
+for group,entry in read('sources').items():
+    assert images['assets/img/taste/doc-'+group+'.png']==entry['fragment_sha256']
+assert all(not any(v is None for v in (row[a[0]] for a in products.copy[group]['axes']))
+           for group,base in products.baselines.items() for row in base.values())
 for page in ('index.html','taste.html'):
     f=ROOT/page
     s=f.read_text()

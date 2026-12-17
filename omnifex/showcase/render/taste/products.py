@@ -30,7 +30,7 @@ copy={
  source='两次交卷独立完成。图中两组零件各自按相同比例渲染，变形来自 2.5 倍过载工况。切到 Y 滑车可见另一处取舍，Neon 的滑车位移反而更小。',
  axes=[
  ('mass','三件总重','g',2,'包含 X 滑车、Y 滑车和角部惰轮座。整组质量更低，不能抵消某一个零件的疲劳失效风险。'),
- ('edge','孔心边距','mm',2,'这里只看惰轮座的安装孔。图中小孔到自由边的距离按孔心计算。6.75 毫米是这道题的验收线。'),
+ ('edge','孔心边距','mm',2,'这里只看惰轮座的安装孔。图中小孔到自由边的距离按孔心计算。要求按孔径的 1.5 倍计算。模型的孔径为 4.5 毫米，参考解为 3.4 毫米。'),
  ('fatigue','疲劳系数','',3,'惰轮座的 Goodman 疲劳安全系数要求至少 1.50。DeepSeek 有余量，Neon 的 1.345 低于验收线。'),
  ('deflection','轮座位移','mm',4,'同一过载条件下，Neon 惰轮座的最大位移超过 DeepSeek 的两倍。比较的是变形，不能据此直接推断使用寿命。'),
  ('y_deflection','滑车位移','mm',4,'换到 Y 滑车，结果反过来。Neon 的滑车最大位移约为 DeepSeek 的 45%。')]),
@@ -39,13 +39,13 @@ copy={
  badge='一个电机 · 两种传动',
  takeaway='两套机构都能摆出夹住杯子的姿势。小指被挡、另两指弯到 80° 时，拉绳方案最强一指的力矩是最弱一指的 3.27 倍，超过 1.30 倍上限。齿轮方案的销在长槽里边转边滑，程序未能算出三指分别受了多少力。',
  detail='Opus 的分力、堵转强度、拆装和断绳检查未过。Astra 原判一项拆装失败，还有五项未算出。沿真实轴线试拔一根导向销时没有重叠，整套拆装顺序仍待验证。这些记录不足以断言齿轮或拉绳哪一种更可靠。',
- source='两份报告的判分器摘要一致。图中只比较各自的机构，滑杆按交卷姿势和关节几何重建动作，不做新的受力仿真。图表只画双方都有的几何读数。传动件质量和数量不含整只手。HACKberry 原作 exiii Inc.，Mission ARM Japan 维护，派生模型沿用 CC BY-NC-SA 4.0。',
+ source='两份报告的判分器摘要一致。图中只比较各自的机构，滑杆按交卷姿势和关节几何重建动作，不做新的受力仿真。齿轮方案的受力轴留空。传动件质量和数量不含整只手。HACKberry 原作 exiii Inc.，Mission ARM Japan 维护，派生模型沿用 CC BY-NC-SA 4.0。',
  axes=[
  ('mass','传动质量','g',3,'Astra 的传动机构约为 Opus 的 10 倍重。没有电机负载和整机能耗测试，不能把这个比例当作续航之比。'),
  ('pieces','传动件数','件',0,'按两份原始装配记录计数。齿条和齿轮增加了零件，拉绳方案也有导向件。件数没有衡量穿绳和调试的工时。'),
  ('protrusion','凸出掌面','mm',1,'Astra 握紧时，中指的传动件凸出掌面 8.4 毫米。Opus 的 0 毫米是几何检查结果，和下方未算出的受力项不同。'),
- ('imbalance','力矩比','倍',2,'按多种受阻姿势，取三指净力矩最大值与最小值之比。Astra 的传动关系未识别，无法比较。'),
- ('stress','堵转应力','MPa',1,'Opus 的中间销孔两侧各剩 0.05 毫米材料，堵转应力超过这道题的树脂强度上限 53.7 MPa。Astra 没有对应的载荷解。')]),
+ ('imbalance','力矩比','倍',3,'按多种受阻姿势，取三指净力矩最大值与最小值之比。Astra 的传动关系未识别，无法比较。'),
+ ('load_ratio','应力比','倍',3,'把各部位的应力与其材料限值相比，取最不利的一处。超过 1 倍意味着至少有一处强度不足。Astra 缺少完整传力路径，此处断开。')]),
 'motor':dict(name='电机控制',model='moteus',title='电流跟得快，故障时也关得快吗？',
  intro='同一块电机控制板，两份固件都通过了六项检查。给电机一个新的转矩指令，再分别注入过流、过热等故障。看控制电流需要多久稳定，出故障后又需要多久切断驱动。',
  badge='两份均通过 · 各有优势',
@@ -67,9 +67,29 @@ def num(v,n):
 def identity(k):
     return f'<span class="tc-key tc-{k}">{names[k]}</span>'
 
+baselines=json.loads((root/'assets/taste-controls.json').read_text())
+names.update(ref='参考解',alt='替代解',adv='对抗样本')
+controls={
+'hand':[
+ ('钢片分力，拉绳带动手指','两片钢板把拉力分给三根手指，传动机构共 5 件、3.033 克。最大力矩比为 1.232，低于 1.30 的验收线。'),
+ ('用刚性连杆分力','小指连杆的销耳厚 1 毫米，堵转时局部应力为 14.0 MPa。力矩比降到 1.175，但传动件增至 14 件，机构也更重了。'),
+ ('力分得很匀，销耳却太薄','把小指连杆上的两片销耳削到 0.10 毫米，力矩比仍为 1.175。堵转时小指连杆的局部应力为 98.2 MPa，超过题内树脂上限 53.7 MPa。')],
+'storage':[
+ ('用 10 个安装孔固定支撑板','参考解在冲击下最大位移 4.55 毫米。Neon 的位移更小，但需要核查底部的 20 处约束能否在实物中实现。'),
+ ('给窗口之间多留一些铝材','最窄连料由 20 增至 24 毫米，冲击位移降到 3.41 毫米。开窗总面积也变小了，通风效果需要另测。'),
+ ('支撑板合格，底盘文件却对不上','图中支撑板和参考解几乎相同。用提交的脚本重建底盘，实体体积与提交的 STEP 不一致。只看支撑板应力会漏掉这个问题。')],
+'gantry':[
+ ('用连续折边支撑惰轮','参考解安装孔径 3.4 毫米，最小边距要求 5.10 毫米。两份模型交卷用 4.5 毫米孔，对应 6.75 毫米。图表按实际孔心距离比较。'),
+ ('让安装孔离边缘更远','替代解把最小边距增至 16 毫米。三件总重增加到 143.47 克，展开下料所需的最大尺寸也增加了。'),
+ ('单件没坏，总装却错了位','惰轮座本身与参考解一致，但 Y 滑车的安装面抬高了 50 毫米，已经对不上导轨。只检查单个零件会放过这个装配错误。')],
+'motor':[
+ ('在速度和超调之间取平衡','参考固件用 0.367 毫秒稳定电流，最慢关断用 34.4 微秒，两项均满足任务要求。'),
+ ('改用定点运算','这份替代程序在同一阶跃测试中没有测到超调，编码器跨圈时的转速波动也更小。直轴电流误差略高于参考解。'),
+ ('主循环卡住也可能报平安','样本在中断里重置看门狗。即使主循环卡住，监控仍可能误以为程序正常。电流曲线与参考解接近，但两项故障保护检查未过。')]}
+
 def radar(key):
-    info=copy[key]; rows=data[key]; axes=info['axes']
-    chart=[a for a in axes if all(r[a[0]] is not None for r in rows.values())]
+    chart=copy[key]['axes']
+    rows={**data[key],**baselines[key]}
     def point(i,radius):
         a=2*pi*i/len(chart)
         return (190+radius*sin(a),148-radius*cos(a))
@@ -82,35 +102,66 @@ def radar(key):
         u,v=point(i,118)
         if i: u+=25 if u>190 else -25
         parts.append(f'<path class="tc-grid" d="M190 148L{x:.2f} {y:.2f}"/><text x="{u:.2f}" y="{v+5:.2f}" data-ray="{i}">{label}</text>')
-    table=[]
+    def attrs(tag):
+        hidden=' hidden' if tag in ('alt','adv') else ''
+        return f'data-line="{tag}"{hidden}'
+    keys=[];samples=[]
+    shapes=['<circle r="4"/>','<rect x="-4" y="-4" width="8" height="8"/>','<path d="M0 -5L5 4H-5Z"/>']
     for j,(tag,row) in enumerate(rows.items()):
-        coords=[point(i,104*row[field]/max(r[field] for r in rows.values())) for i,(field,*_) in enumerate(chart)]
-
-        parts.append(f'<g class="tc-{tag}"><polygon class="tc-line tc-line-{j}" points="{points(coords)}"/>')
-        for i,(x,y) in enumerate(coords):
-            shape=['<circle r="4"/>','<rect x="-4" y="-4" width="8" height="8"/>','<path d="M0 -5L5 4H-5Z"/>'][j]
-            parts.append(f'<g class="tc-dot" transform="translate({x:.2f} {y:.2f})">{shape}</g>')
+        xy=[]
+        for i,(field,*_) in enumerate(chart):
+            v=row[field]
+            largest=max(r[field] for r in rows.values() if r[field] is not None)
+            xy.append(point(i,104*v/largest) if v is not None else None)
+        parts.append(f'<g class="tc-{tag}" {attrs(tag)}>')
+        if None not in xy:
+            parts.append(f'<polygon class="tc-line" points="{points(xy)}"/>')
+        else:
+            for idx,a in enumerate(xy):
+                b=xy[(idx+1)%len(xy)]
+                if a and b:parts.append(f'<polyline class="tc-line" points="{points([a,b])}"/>')
+        shape={'ref':'<path d="M0 -5L5 0L0 5L-5 0Z"/>','alt':'<circle r="5" class="tc-ring"/>','adv':'<path d="M-4 -4L4 4M-4 4L4 -4" class="tc-cross"/>'}.get(tag,shapes[j%3])
+        for pt in xy:
+            if pt:
+                x,y=pt
+                parts.append(f'<g class="tc-dot" transform="translate({x:.2f} {y:.2f})">{shape}</g>')
         parts.append('</g>')
-    header=''.join(f'<th scope="col">{identity(k)}</th>' for k in rows)
-    for i,(field,label,unit,n,discuss) in enumerate(axes):
-        cells=''.join(f'<td>{num(row[field],n)}</td>' for row in rows.values())
+        on='false' if tag in ('alt','adv') else 'true'
+        keys.append(f'<button type="button" data-series="{tag}" aria-pressed="{on}">{identity(tag)}</button>')
+        if tag in baselines[key]:
+            title,detail=controls[key][['ref','alt','adv'].index(tag)]
+            img='' if key=='motor' else f'<img loading="lazy" width="840" height="540" src="assets/img/taste/{key}-{tag}.webp" alt="{names[tag]} · {title}">'
+            if key=='hand' and tag!='ref':
+                label='1.00 mm' if tag=='alt' else '0.10 mm'
+                img=f'''<div class="tc-macro"><button type="button" class="tc-part-switch" aria-label="切换{names[tag]}的销耳与机构全貌">
+                  <img width="910" height="630" src="assets/img/taste/eye-{tag}.webp" alt="小指连杆两侧的销耳厚度为 {label}"><span>销耳厚 {label} · 看机构全貌</span></button>
+                  <div hidden>{img}<span>看销耳特写</span></div></div>'''
+            state='验收通过' if not row['failed'] else '未通过 · '+'、'.join(row['failed'])
+            samples.append(f'''<div class="tc-example" {attrs(tag)}>{img}
+              <div><div class="tc-status">{identity(tag)}<span>{state}</span></div>
+              <h4>{title}</h4><p>{detail}</p></div></div>''')
+    header=''.join(f'<th scope="col" {attrs(k)}>{identity(k)}</th>' for k in rows)
+    table=[]
+    for i,(field,label,unit,n,discuss) in enumerate(chart):
+        cells=''.join(f'<td {attrs(k)}>{num(row[field],n)}</td>' for k,row in rows.items())
         table.append(f'<tr><th scope="row"><button type="button" data-metric="{i}">{label} <small>{unit}</small></button></th>{cells}</tr>')
-    notes=''.join(f'<p data-explain="{i}">{a[-1]}</p>' for i,a in enumerate(axes))
-    return f'''<div class="tc-evidence">
+    notes=''.join(f'<p data-explain="{i}">{a[-1]}</p>' for i,a in enumerate(chart))
+    return f'''<div class="tc-legend" role="group" aria-label="选择对照方案">{''.join(keys)}</div>
+    <div class="tc-evidence">
     <div class="tc-plot">
-      <svg viewBox="0 0 380 278" role="img" aria-label="各轴表示测量值的相对大小，原值见同组表格。">{''.join(parts)}</svg>
-      <div class="tc-legend">{''.join(identity(k) for k in rows)}</div>
+      <svg viewBox="0 0 380 278" role="img" aria-label="原始读数雷达图，单位和数值见表格。">{''.join(parts)}</svg>
     </div>
     <div class="tc-values">
-      <table><thead><tr><th scope="col">原判读数</th>{header}</tr></thead><tbody>{''.join(table)}</tbody></table>
+      <div class="tc-scroll"><table><thead><tr><th scope="col">读数</th>{header}</tr></thead><tbody>{''.join(table)}</tbody></table></div>
       <div class="tc-explain" aria-live="polite">{notes}</div>
-    </div></div>'''
+    </div></div>
+    <div class="tc-examples">{''.join(samples)}</div>'''
 
 def buttons(options):
     return '<div class="tc-views" hidden>'+''.join(f'<button type="button" aria-pressed="{str(i==0).lower()}">{s}</button>' for i,s in enumerate(options))+'</div>'
 
 def drawings(key):
-    info=copy[key]; rows=data[key]
+    rows=data[key]
     choices={'storage':['全部孔固定','只固定侧边','看底面孔位'],'gantry':['惰轮座','俯视孔位','Y 滑车'],'hand':['看整手','挡住小指','拆开看传动'],'motor':['过流','过压','欠压','过热','驱动器报警']}[key]
     imgs=[];end=''
     for tag,r in rows.items():
@@ -154,7 +205,7 @@ def basis(key):
       'hand':('为什么看三指受力，还要检查销孔？',[
         ('产品要求','握住不同形状的物体时，三根手指要分担负载。项目用三指净力矩的最大值除以最小值，要求不超过 1.30 倍。挡住小指时，拉绳方案三指净力矩分别为 56.29、17.24、17.24 牛·毫米。','56.29 ÷ 17.24 ≈ 3.27'),
         ('材料手册','Opus 杠杆宽 2.20 毫米，销孔直径 2.10 毫米，两侧各剩 0.05 毫米。电机堵转时，仿真得到的局部拉应力为 264.5 MPa，超过题内采用的 53.7 MPa。这里判断的是断裂风险，尚未做实物破坏试验。','(2.20 − 2.10) ÷ 2 = 0.05 mm'),
-        ('原页核对','Xometry《9400E》材料表第 2 页把 53.7 MPa 列在 UTR8360X 栏。封面与表头名称不同，材料对应关系仍需核实。ASTM D638M 是表中标注的试验方法，不能单独给出材料强度。','<a href="https://xometry.asia/wp-content/uploads/2023/06/1774335606-9400E-SLA%E6%9D%90%E6%96%99%E6%95%B0%E6%8D%AE.pdf#page=2">Xometry 材料表 · 第 2 页 ↗</a>　<a href="case-dexterous.html#measured">销孔受力特写 ↗</a>')]),
+        ('原页核对','题内材料手册的封面写 9400E，表头写 UTR8360X，材料对应关系仍需核实。ASTM D638M 是表中标注的试验方法，不能单独给出材料强度。','<a href="https://xometry.asia/wp-content/uploads/2023/06/1774335606-9400E-SLA%E6%9D%90%E6%96%99%E6%95%B0%E6%8D%AE.pdf#page=2">Xometry 材料表 · 第 2 页 ↗</a>　<a href="case-dexterous.html#measured">完整交卷记录 ↗</a>')]),
       'storage':('冲击载荷和变形上限从哪里来？',[
         ('使用场景','按 16 块硬盘合计 11 千克计算，冲击取重力加速度的 5 倍。以等效静力加载支撑板，检查位移和应力。','11 × 9.81 × 5 = 539.55 N'),
         ('项目要求','本题按约 440 毫米跨度的 1/55 设定 8 毫米位移上限，用来限制支撑板弯曲。装机时还要确认板下是否真的有相应支柱。','440 ÷ 55 = 8 mm'),
@@ -165,13 +216,30 @@ def basis(key):
         ('疲劳校核','另按题内载荷和热应力做 Goodman 疲劳估算。项目要求疲劳安全系数至少 1.50。这是独立的疲劳检查，和孔边距倍数无关。材料参数可查 5052 栏的抗拉强度和疲劳强度。','<a href="https://www.cctprecision.com/wp-content/uploads/Aluminum-Data-Sheet.pdf#page=1">CCT 铝材数据表 · 第 1 页 ↗</a>')]),
       'motor':('多快切断驱动才算及时？',[
         ('产品要求','控制板每秒开关 30,000 次。项目要求故障发生后两个周期内关闭输出，程序按微秒取整，验收上限 67 微秒。即使满足这个时限，转子仍可能继续转动。','2 ÷ 30,000 秒 ≈ 66.67 微秒'),
-        ('芯片手册','ST 的 STM32G4 参考手册 RM0440 第 9 版，图 344 展示定时器在刹车事件下如何关闭主输出。它解释了芯片的关断机制。两个周期是这道题对整套保护逻辑的要求。','<a href="https://www.st.com/resource/en/reference_manual/dm00355726-stm32g4-series-advanced-armbased-32bit-mcus-stmicroelectronics.pdf#page=1196">ST RM0440 · 第 1196 页，图 344 ↗</a>　<a href="https://www.st.com/content/st_com/en/technical-documents/an4277-how-to-use-pwm-shutdown-for-motor-control-and-digital-power-conversion-on-stm32-mcus-stmicroelectronics_asset/chunk-001-topic-an4277-break-function-overview.html">ST 关断原理网页版 ↗</a>')])
+        ('芯片手册','STM32G474 的数据手册表 7 列出电机控制定时器 TIM1。判分程序观察的是驱动信号何时切断。两个周期是这道题对整套保护逻辑的要求。','ST · DS12288 Rev 6 · 表 7')])
     }
     title,why=entries[key]
     lines=''.join(f'<div><span>{label}</span><p>{body}</p><div>{source}</div></div>' for label,body,source in why)
-    proof=''
+    labels={
+        'hand':('Xometry · 9400E 材料手册','第 2 页 · 拉伸强度一行','表内 53.7 MPa 来自 UTR8360X 栏。'),
+        'storage':('CCT Precision · Aluminum Data Sheet','第 1 页 · 5052 铝材','取屈服强度 193 MPa，再除以项目安全系数 1.5。'),
+        'gantry':('EN 1993-1-8:2005 · 表 3.3','印刷第 23 页 · PDF 第 25 页','表中普通圆孔采用 1.2 倍孔径。铝板任务的 1.5 倍由项目另定。'),
+        'motor':('ST · STM32G474 数据手册 DS12288 Rev 6','第 35 页 · 表 7','TIM1 属于电机控制定时器。30 kHz 和两个周期的时限来自任务要求。')}
+    doc,loc,caption=labels[key]
+    original=f'assets/img/taste/doc-{key}.png'
+    proof=f'''<figure class="tc-fragment">
+      <a href="{original}" target="_blank" rel="noopener"><img loading="lazy" src="{original}" alt="{doc}，{loc}，{caption}"></a>
+      <figcaption><span>原页节选　/　{loc}</span><h4>{doc}</h4><p>{caption}</p>
+        <a href="{original}" target="_blank" rel="noopener">放大原页局部 ↗</a>　<a href="assets/taste-sources.json">校验值 ↗</a></figcaption></figure>'''
     if key=='hand':
-        proof='<a class="tc-proof" href="case-dexterous.html#measured"><img loading="lazy" src="assets/img/cases/hb-stress.png" width="1800" height="1000" alt="Opus 杠杆的销孔和受力特写，孔边仅余 0.05 毫米。"></a>'
+        proof='''<div class="tc-stress">
+        <div><img src="assets/img/taste/load-link.webp" loading="lazy" width="1000" height="728" alt="Opus 拉绳机构的分力杠杆，红色集中在中间销孔旁。"><b>杠杆整体</b></div>
+        <div><img src="assets/img/taste/load-bore.webp" loading="lazy" width="1000" height="728" alt="中间销孔的局部受力特写，右边出现高应力区。"><b>中间销孔放大</b></div>
+        <div class="tc-load-info"><span>三指伸直 · 电机堵转</span>
+          <h4>31.66 牛的力，压在销孔边上</h4>
+          <p>颜色表示拉应力。最薄处只剩 0.05 毫米，孔边一小片区域的应力已达 264.5 MPa。取值按受力体积计算，单个网格点的峰值更高。</p>
+          <div class="tc-load-bar"></div><div class="tc-load-ticks"><span>0</span><span>53.7</span><span>426.7 MPa</span></div>
+        </div></div>'''+proof
     return f'<details class="tc-basis" id="basis-{key}"><summary>{title}<span>判据与出处</span></summary><div>{lines}</div>{proof}</details>'
 
 def panel(k,full):
@@ -186,17 +254,18 @@ def panel(k,full):
     if full:
         tail=f'''<details class="tc-data"><summary>哪些检查没过？</summary>
         <ul>{''.join(outcomes)}</ul><p>{c['detail']}</p><p>{c['source']}</p>{extra}
-        <p><a href="assets/taste-measurements.json">读数和报告校验值 ↗</a></p></details>'''
+        <p><a href="assets/taste-measurements.json">交卷读数 ↗</a>　<a href="assets/taste-controls.json">参考解与测试样本 ↗</a></p></details>'''
         if k=='motor':tail=tail.replace('哪些检查没过？','两份固件如何验收？')
     else:tail=f'<a class="td-jump" href="taste.html#design-{k}">查看这道题的判据与复核说明 →</a>'
     return f'''<article id="design-{k}" class="tc-panel" aria-labelledby="tc-{k}">
-      <div class="tc-head">{c['model']}　/　{c['badge']}</div>
+      <div class="tc-head"><span>{c['model']}　/　{c['badge']}</span><a href="#compare-{k}">对照参考解 ↓</a></div>
       <h3 id="tc-{k}">{c['title']}</h3>
       <p class="td-context">{c['intro']}</p>
       {drawings(k)}
       <p class="td-why">{c['takeaway']}</p>
       {basis(k)}
-      <p class="tc-note">雷达图只画共同测得的原判数据。每条轴从零到本组最大读数，向外表示数值更大。点击指标看含义，面积不用于排名。</p>
+      <div class="tc-compare" id="compare-{k}"><h4>和参考解相比，差在哪？</h4>
+      <p class="tc-note">点名称显示或隐藏实线。每条轴从零到所有方案中的最大读数，缺测处断开。替代解和对抗样本用于检验判据，单独列出。</p></div>
       {radar(k)}{tail}</article>'''
 
 def products(full):
