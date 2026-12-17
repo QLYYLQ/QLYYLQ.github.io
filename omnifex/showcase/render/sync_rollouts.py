@@ -76,7 +76,7 @@ def render(s, data):
     s=table('behavior',[tr(label,bar(t/max(times)),f'{t} 道',f'{w} 道') for label,t,w in zip(labels,times,wins)])
     swap(r'分母为 \d+ 道，分子为其中 Sonnet 通过的 \d+ 道。',f'分母为 {n} 道，分子为其中 Sonnet 通过的 {good} 道。')
     # Do not infer a total for excluded tasks from the two original manifests.
-    swap(r'<li id="fn2">.*?</li>','<li id="fn2"><p>还在复核的题和 Hard 题都不计入分母。比如有一道电机传动题，Neon 的设计在受力后只剩 0.299 毫米间隙，低于 0.300 毫米的下限，定为 Hard。</p></li>')
+    swap(r'<li id="fn2">.*?</li>','<li id="fn2"><p>这组历史样本不包含统计当时仍在复核的题和 Hard 题。比如有一道电机传动题，Neon 的设计在受力后只剩 0.299 毫米间隙，低于 0.300 毫米的下限，定为 Hard。</p></li>')
     swap(r'数据表列出 \d+ 道题的定档',f'数据表列出 {n} 道题的定档')
     return s
 

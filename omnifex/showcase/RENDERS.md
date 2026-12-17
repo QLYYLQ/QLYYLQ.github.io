@@ -1,6 +1,6 @@
 # Omnifex 展示页的构成图与案例图
 
-页面、图表和判分摘录按 2026 年 12 月 14 日 10:16（北京时间）的记录生成。归档目录按题号去重。复核未结束时沿用最近一次确认的难度，还没有确认结果的题标为待定。每项检查的分数和测量值见 `assets/content.json` 中 `cases.list` 对应的 `evidence` 文件。
+题目分布按当前清单的唯一题号统计。难度取自同一次导出。历史试做与案例按各自的记录时间展示。每项检查的分数和测量值见 `assets/content.json` 中 `cases.list` 对应的 `evidence` 文件。
 
 ## 核对案例图
 
@@ -12,14 +12,15 @@
 
 ```sh
 python3 render/sankey_build.py
+"$PROJECT/.venv/bin/python" -B render/c6_taxonomy.py
 python3 render/sync_rollouts.py
 python3 -I render/novelty_check.py
 ```
 
-需要刷新数据时，先运行 `python3 render/tier_snapshot.py "$PROJECT"`。其中 `PROJECT` 是本地 Omnifex 工程根目录。题名在 `render/task_titles.txt`。按题号合并已导出的难度、Neon 确认结果和 Sonnet 同题报告。总表尚未更新时，抽取有完整判分和明确复核结论的逐题报告。导出到网站的字段只有题号、题名、分类、难度及同题统计所需的读数。
+需要刷新数据时，先运行 `python3 render/tier_snapshot.py "$PROJECT"`。其中 `PROJECT` 是本地 Omnifex 工程根目录。题号按 `data/registry/RELEASED.json` 与 Harbor 的 `build/tasks_meta.json` 逐一核对。只读取本次导出的难度和对应的公开题名、分类。旧题名只保留在 `render/task_titles.txt`，不会单独计入题库。两份清单不一致、难度未确认或缺少公开题名时，脚本会提示需要核对的内容。
 
 - `assets/mix.json` 生成 06 / MIX、题目清单、按领域和题型的数量表，以及 `render/sankey.svg`。小屏保留五个领域与难度，展开明细表可查看 18 类题型。色带端点与相应色块共用一套坐标。
-- `assets/rollouts.json` 只统计 Neon 已通过且 Sonnet 5.5 也有明确结果的同题试做。每道题只计一次。四组配对品味分附两份报告的 SHA-256。
+- `assets/rollouts.json` 保留 2026 年 12 月 14 日 10:16 的历史样本。刷新当前题库不改变这组记录。只统计当时 Neon 已通过且 Sonnet 5.5 也有明确结果的同题试做。每道题只计一次。四组配对品味分附两份报告的 SHA-256。
 - `assets/img/cases/taxonomy.png` 由 `render/c6_taxonomy.py` 读取同一份构成数据生成。此图和下列渲染脚本使用本地工程的 Python 环境。
 
 ## 出图环境

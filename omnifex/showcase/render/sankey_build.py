@@ -13,8 +13,8 @@ CONTENT = json.loads((ASSETS / 'content.json').read_text())
 DOMAINS = {'PCB': 'PCB', 'CAD': 'CAD', 'Joint': '联合', 'Firmware': '固件', 'SPICE-RF': 'SPICE/RF'}
 NAMES = {'elf_behavior': '固件行为', 'dfm_manufacturing': '制造与下单', 'fem_stiffness': '结构强度与刚度',
          'board_enclosure': '电路板与外壳', 'high_speed_rf': '高速与射频', 'board_firmware': '电路板与固件'}
-LABELS = {'hard': 'Hard', 'mid': 'Mid', 'easy': 'Easy', 'pending': '待定'}
-COLORS = {'hard': '#b7410e', 'mid': '#206ba5', 'easy': '#09764e', 'pending': '#737873'}
+LABELS = {'hard': 'Hard', 'mid': 'Mid', 'easy': 'Easy'}
+COLORS = {'hard': '#b7410e', 'mid': '#206ba5', 'easy': '#09764e'}
 CASES = {'natb_hx_glider_hdmirx': 'glider', 'relay_hackberry_layer2b': 'dexterous',
          'epaper_logger_213_18650': 'mid', 'joint_pifinder_optics_baffle': 'pifinder',
          'hp_pwrman_bus_sag': 'pwrman', 'mech_ssg48_adaptive_gripper': 'gripper',
@@ -23,9 +23,10 @@ CASES = {'natb_hx_glider_hdmirx': 'glider', 'relay_hackberry_layer2b': 'dexterou
          'fw_sensorwatch_saml22_slcd_rtc': 'watch', 'racer_tcs3472_optical_shroud': 'racer'}
 ROWS = DATA['rows']
 TOTALS = Counter(r['verdict'] for r in ROWS)
+assert set(TOTALS) == set(LABELS), 'Expected three confirmed tiers'
 LEVELS = list(LABELS)
 assert len({r['id'] for r in ROWS}) == len(ROWS)
-assert set(CASES).issubset(r['id'] for r in ROWS if r['verdict'] != 'pending')
+assert set(CASES).issubset(r['id'] for r in ROWS)
 
 def groups():
     result = []
@@ -208,7 +209,7 @@ def directory():
         <input type="search" placeholder="搜题名、题号或领域" aria-label="搜索归档题目">
         <select aria-label="按难度筛选题目">
           <option value="">全部难度</option><option value="hard">Hard</option>
-          <option value="mid">Mid</option><option value="easy">Easy</option><option value="pending">待定</option>
+          <option value="mid">Mid</option><option value="easy">Easy</option>
         </select>
         <output aria-live="polite">{len(ROWS)} 道</output>
       </div>
@@ -217,16 +218,18 @@ def directory():
 
 def render():
     output = panel() + '''
-    <p class="mix-foot">每道题只统计一次，复核期间沿用已确认的难度。灰色表示尚未定档。<a href="assets/mix.json" download>下载题目清单（JSON）</a>　<a href="render/sankey.svg" download>构成图（SVG）</a>　<a href="assets/img/cases/taxonomy.png" download>分布条形图（PNG）</a></p>'''
-    values = dict(total=len(ROWS), graded=len(ROWS)-TOTALS['pending'],
+    <p class="mix-foot">每道题按题号统计一次。选择难度可同步筛选题目清单。<a href="assets/mix.json" download>下载题目清单（JSON）</a>　<a href="render/sankey.svg" download>构成图（SVG）</a>　<a href="assets/img/cases/taxonomy.png" download>分布条形图（PNG）</a></p>'''
+    values = dict(total=len(ROWS), graded=len(ROWS),
                   when=DATA['as_of'].replace(' CST', ''), **TOTALS)
-    sample = json.loads((ASSETS/'rollouts.json').read_text())['sample']
+    trials = json.loads((ASSETS/'rollouts.json').read_text())
+    sample = trials['sample']
+    values['paired-date'] = trials['as_of'].split()[0]
     count = len(sample)
     passed = sum(r['tier']=='easy' for r in sample)
     short = sum(r['total'] - r['passed'] == 1 for r in sample)
     values.update(pairs=count, passed=passed, failed=count-passed, short=short,
                   passpct=f'{100*passed/count:.1f}%', failpct=f'{100*(count-passed)/count:.1f}%')
-    CONTENT['rollouts'].update(n=count, passed=passed, one_short=short)
+    CONTENT['rollouts'].update(as_of=trials['as_of'], n=count, passed=passed, one_short=short)
     for item in CONTENT['taxonomy']['domains']:
         values[item['name'].lower()] = item['count']
     for page in ('index.html', 'novelty.html'):
@@ -250,7 +253,7 @@ def render():
         target.write_text(html)
     CONTENT['taxonomy'] = dict(total=len(ROWS), tiers=[dict(name=k, count=TOTALS[k]) for k in LABELS],
                                domains=CONTENT['taxonomy']['domains'], source='assets/mix.json')
-    CONTENT['scale'] = dict(as_of=DATA['as_of'], total=len(ROWS), graded=values['graded'], pending=TOTALS['pending'])
+    CONTENT['scale'] = dict(as_of=DATA['as_of'], total=len(ROWS), graded=values['graded'], pending=0)
     CONTENT['hero']['numbers'] = [dict(label=name, value=n, unit=unit) for name,n,unit in
                                   [('归档题目',len(ROWS),'道'), ('已定档',values['graded'],'道'), ('案例',len(CASES),'个')]]
     for c in CONTENT['cases']['list']:

@@ -16,13 +16,13 @@ NSUB = sum(len(dm.get('subs', [])) for dm in domains)
 
 W, H = 1600, 950
 INK, MUT = P.INK, P.MUT
-COL = {'hard': '#b7410e', 'mid': '#206ba5', 'easy': '#09764e', 'pending': '#737873'}
-NAME = {'hard': 'Hard', 'mid': 'Mid', 'easy': 'Easy', 'pending': '待定'}
+COL = {'hard': '#b7410e', 'mid': '#206ba5', 'easy': '#09764e'}
+NAME = {'hard': 'Hard', 'mid': 'Mid', 'easy': 'Easy'}
 
 im, d = P.canvas(W, H)
 y = P.header(d, W, 'COMPOSITION / ' + data['scale']['as_of'],
              f'{total} 道归档题，五个领域，{NSUB} 类题型',
-             '每一行代表一个领域，颜色代表难度。灰色表示尚未定档。右侧列出各题型的数量。')
+             '每一行代表一个领域，颜色代表难度。右侧列出各题型的数量。')
 X0, X1 = 250, 980
 maximum = max(dom['count'] for dom in domains)
 TOP = int(y) + 40
@@ -35,7 +35,7 @@ for i, dom in enumerate(domains):
     P.text(d, (44, cy + 40), '%d 题' % dom['count'], 17, MUT)
     x = X0
     span = X1 - X0
-    for t in ('hard', 'mid', 'easy', 'pending'):
+    for t in NAME:
         n = dom['tier_split'][t]
         if not n:
             continue
@@ -56,7 +56,7 @@ for i, dom in enumerate(domains):
 ly = TOP + len(domains) * RH + 8
 d.line([44, ly, 1556, ly], fill=P.LINE, width=1)
 lx = 44
-for t in ('hard', 'mid', 'easy', 'pending'):
+for t in NAME:
     d.rectangle([lx, ly + 22, lx + 16, ly + 38], fill=COL[t])
     P.text(d, (lx + 24, ly + 20), '%s %d' % (NAME[t], tiers.get(t, 0)), 18, INK)
     lx += 170
