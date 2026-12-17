@@ -52,8 +52,11 @@
 .tc-evidence{display:grid;grid-template-columns:minmax(280px,4fr) minmax(0,6fr);align-items:center;border-block:1px solid var(--rule-2);padding:16px 0 20px;gap:clamp(15px,3vw,52px);margin-top:10px}
 .tc-plot{width:100%;max-width:440px;justify-self:center}
 .tc-plot svg{display:block;width:100%;overflow:visible}
-.tc-plot text{font:550 13px var(--font-sans);text-anchor:middle;cursor:pointer;fill:var(--ink-2)}
-.tc-plot text.tc-active,.tc-plot text:hover{fill:var(--signal-ink);font-weight:700;text-decoration:underline}
+.tc-plot [data-ray]{cursor:pointer}
+.tc-plot text{font:600 15px var(--font-sans);text-anchor:middle;fill:var(--ink)}
+.tc-plot .tc-hint{font-size:13px;font-weight:500;fill:var(--ink-2)}
+.tc-plot :is(.tc-active,[data-ray]:hover) text{fill:var(--signal-ink)}
+.tc-plot .tc-active .tc-axis{font-weight:700;text-decoration:underline}
 .tc-grid,.tc-line{fill:none;stroke:var(--rule-2);stroke-width:.9}
 .tc-line{stroke:var(--tone);stroke-width:2.2;stroke-linejoin:round}
 .tc-dot{fill:var(--tone);stroke:var(--paper);stroke-width:1}
@@ -221,7 +224,36 @@
 .tc-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px}
 .tc-head a{font:550 14px var(--font-sans);text-underline-offset:4px;color:var(--signal-ink)}
 .tc-compare{scroll-margin-top:94px}
-.tc-compare h4{font-size:21px;letter-spacing:-.02em;margin-bottom:4px}
+.tc-compare{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 22px;align-items:baseline;margin-top:26px}
+.tc-pick{font-size:14px;font-weight:600;color:var(--signal-ink);letter-spacing:.05em}
+.tc-compare h4{font-size:clamp(18px,1.75vw,22px);letter-spacing:-.02em;line-height:1.45;padding:0;display:block;text-wrap:pretty}
+.tc-compare p{grid-column:2;font-size:16px;line-height:1.65;max-width:none}
+.tc-panel .tc-read-guide{margin-top:16px;color:var(--ink-2)}
+.tc-field{white-space:nowrap}
+.tc-context{display:block;font:400 12.5px/1.45 var(--font-sans);color:var(--ink-2);margin-top:2px}
+.tc-values :is(td,th){padding-block:8px;vertical-align:top}
+.tc-values tbody td{padding-top:10px}
+.tc-values button small{display:inline;white-space:nowrap}
+.tc-values tr.tc-current .tc-context,.tc-explain b{color:var(--signal-ink)}
+.tc-explain b{font-weight:600}
+@media(max-width:820px){
+  .tc-compare{display:block;margin-top:20px}
+  .tc-compare h4{margin:4px 0}
+  .tc-compare p{font-size:15px}
+  .tc-context{font-size:12px}
+  .tc-plot svg{max-width:410px;margin:auto}
+}
+@media(max-width:620px){
+  .tc-plot .tc-hint{font-size:14px}
+  .tc-values th:first-child{min-width:95px}
+  .tc-values button{white-space:normal;max-width:115px}
+  .tc-plot text.tc-axis{font-size:16px}
+}
+@media(max-width:370px){
+  .tc-plot text.tc-axis{font-size:17px}
+  .tc-plot .tc-hint{font-size:15px}
+  .tc-values th:first-child{min-width:90px}
+}
 .tc-example>div:not(.tc-macro){flex:1}
 @media(max-width:620px){.tc-head a{font-size:12px}}
 
@@ -233,3 +265,13 @@
 .tc-examples:has(.tc-example:not([hidden])~.tc-example:not([hidden])) .tc-macro{margin-bottom:12px}
 .tc-plot .tc-line{stroke-linecap:round}
 @media(max-width:620px){.tc-macro{margin-bottom:14px}.tc-part-switch img{margin-bottom:3px}}
+.tc-flag{display:block;color:var(--signal-ink);font:550 12px/1.4 var(--font-sans);margin-top:2px}
+@media(max-width:389px){
+  .tc-values th,.tc-values td{min-width:0;padding-inline:2px}
+  .tc-values th:first-child{min-width:0;width:28%;white-space:normal}
+  .tc-values button small{font-size:10px}
+  .tc-values .tc-key{font-size:11px}
+  .tc-values .tc-context,.tc-flag{font-size:11px;white-space:normal;text-wrap:pretty}
+  .tc-values .tc-flag{white-space:nowrap}
+  .tc-values td{font-size:12px;letter-spacing:-.045em}
+}

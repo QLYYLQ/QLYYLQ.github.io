@@ -1,7 +1,9 @@
 """Render selected model runs using engineering units only. No aggregate scores."""
+from __future__ import annotations
 from pathlib import Path
 from hashlib import sha256
 from math import sin, cos, pi
+from typing import NamedTuple
 from html import escape
 import json
 
@@ -21,7 +23,7 @@ copy={
  ('stress','冲击应力','MPa',2,'取支撑板等效应力的第 99.5 百分位，上限 128.67 MPa。Sonnet 的应力合格，最大位移仍超限。'),
  ('holes','安装孔数','个',0,'多开孔只有在对应位置有支承时才有意义。切换上方固定方式，可以看到结果有多依赖这个条件。'),
  ('cutout_mm2','开窗面积','mm²',0,'DeepSeek 的开窗总面积最大。开窗给气流留下通道，也会移走承力的材料。这里没有测风量。'),
- ('web','最窄连料','mm',1,'窗口之间剩余的铝条负责把力传到安装点。Neon 最窄处还留了 28 毫米，三套设计也有不同的孔位和折弯半径。')]),
+ ('web','最窄连接处','mm',1,'窗口之间的铝条把力传到安装点。太窄容易变形，加宽又会挤占通风空间。最终还要看受载时的位移和应力。')]),
 'gantry':dict(name='龙门架',model='JXY1-300 · HARD',title='皮带突然绷紧，哪只惰轮座能扛住？',
  intro='3D 打印机的皮带绕过角上的惰轮。把钢板换成 2 毫米铝板后，既要对准轮轴，又要让安装孔周围留够材料。两份设计的轮轴都对准了。',
  badge='同一道 Hard · 一份通过',
@@ -30,8 +32,8 @@ copy={
  source='两次交卷独立完成。图中两组零件各自按相同比例渲染，变形来自 2.5 倍过载工况。切到 Y 滑车可见另一处取舍，Neon 的滑车位移反而更小。',
  axes=[
  ('mass','三件总重','g',2,'包含 X 滑车、Y 滑车和角部惰轮座。整组质量更低，不能抵消某一个零件的疲劳失效风险。'),
- ('edge','孔心边距','mm',2,'这里只看惰轮座的安装孔。图中小孔到自由边的距离按孔心计算。要求按孔径的 1.5 倍计算。模型的孔径为 4.5 毫米，参考解为 3.4 毫米。'),
- ('fatigue','疲劳系数','',3,'惰轮座的 Goodman 疲劳安全系数要求至少 1.50。DeepSeek 有余量，Neon 的 1.345 低于验收线。'),
+ ('edge','孔心边距','mm',2,'孔越大，孔心离板边就要越远。模型的安装孔直径为 4.5 毫米，边距至少 6.75 毫米。参考解用 3.4 毫米孔，留够 5.10 毫米即可。'),
+ ('fatigue','疲劳安全系数','',3,'系数越大，承受反复拉力的余量越多。DeepSeek 达到 2.510，Neon 只有 1.345，低于 1.50 的验收线。'),
  ('deflection','轮座位移','mm',4,'同一过载条件下，Neon 惰轮座的最大位移超过 DeepSeek 的两倍。比较的是变形，不能据此直接推断使用寿命。'),
  ('y_deflection','滑车位移','mm',4,'换到 Y 滑车，结果反过来。Neon 的滑车最大位移约为 DeepSeek 的 45%。')]),
 'hand':dict(name='灵巧手',model='HACKberry',title='小指先碰到杯子，另外两指还能握紧吗？',
@@ -42,9 +44,9 @@ copy={
  source='两份报告的判分器摘要一致。图中只比较各自的机构，滑杆按交卷姿势和关节几何重建动作，不做新的受力仿真。齿轮方案的受力轴留空。传动件质量和数量不含整只手。HACKberry 原作 exiii Inc.，Mission ARM Japan 维护，派生模型沿用 CC BY-NC-SA 4.0。',
  axes=[
  ('mass','传动质量','g',3,'Astra 的传动机构约为 Opus 的 10 倍重。没有电机负载和整机能耗测试，不能把这个比例当作续航之比。'),
- ('pieces','传动件数','件',0,'按两份原始装配记录计数。齿条和齿轮增加了零件，拉绳方案也有导向件。件数没有衡量穿绳和调试的工时。'),
+ ('pieces','传动件数','件',0,'按两份原始装配记录计数。齿条和齿轮增加了零件，拉绳方案也有导向件。零件少通常更易装配，但穿绳和调试也要花时间。'),
  ('protrusion','凸出掌面','mm',1,'Astra 握紧时，中指的传动件凸出掌面 8.4 毫米。Opus 的 0 毫米是几何检查结果，和下方未算出的受力项不同。'),
- ('imbalance','力矩比','倍',3,'按多种受阻姿势，取三指净力矩最大值与最小值之比。Astra 的传动关系未识别，无法比较。'),
+ ('imbalance','三指力矩比','倍',3,'三指中最大的净力矩除以最小的，越接近 1，三指分力越均匀。Astra 缺少受力结果，无法比较。'),
  ('load_ratio','应力比','倍',3,'把各部位的应力与其材料限值相比，取最不利的一处。超过 1 倍意味着至少有一处强度不足。Astra 缺少完整传力路径，此处断开。')]),
 'motor':dict(name='电机控制',model='moteus',title='电流跟得快，故障时也关得快吗？',
  intro='同一块电机控制板，两份固件都通过了六项检查。给电机一个新的转矩指令，再分别注入过流、过热等故障。看控制电流需要多久稳定，出故障后又需要多久切断驱动。',
@@ -53,9 +55,9 @@ copy={
  detail='两版以 30 kHz 驱动电机。保护要求在两个开关周期内切断输出，约 66.67 微秒。上图把故障触发时刻对齐到零，每条线只表示触发到关断的间隔。关断驱动和转子完全停下是两个时刻。',
  source='两份固件用同一判分器和镜像复判。比较器在双方都通过后逐项核对有效读数，确认双方各有优势。下图精选控制与保护的五项测量，保留单位。控制响应和故障注入分开测试。',
  axes=[
- ('settle','稳定时间','ms',4,'转矩电流跟随阶跃指令，进入稳定范围需要多久？Neon 约需 Sonnet 的十分之一。'),
+ ('settle','稳定时间','ms',4,'转矩指令突然改变时，Neon 只需约 0.33 毫秒就能把电流稳住，Sonnet 需要约 3.17 毫秒。'),
  ('overshoot','电流超调','%',2,'电流逼近目标时会冲过头。Sonnet 只超过目标约 1.09%，Neon 约 4.97%。两者都低于本题 10% 的上限。'),
- ('current','直轴误差','A',4,'控制器希望直轴电流接近零。看这一分量的均方根，Neon 的偏差更小。'),
+ ('current','直轴电流误差','A',4,'控制器希望直轴电流接近零。看这一分量的均方根，Neon 的偏差更小。'),
  ('ripple','转速波动','%',3,'编码器读数从一圈末尾回到起点时，估算转速可能跳动。这里取正反两个方向中更大的一次波动。'),
  ('delay','关断延迟','µs',1,'取五种故障中最慢的一次。切换上方的故障类型可以看到，驱动芯片直接报警时，两版只差 0.2 微秒。')])}
 
@@ -76,7 +78,7 @@ controls={
  ('力分得很匀，销耳却太薄','把小指连杆上的两片销耳削到 0.10 毫米，力矩比仍为 1.175。堵转时小指连杆的局部应力为 98.2 MPa，超过题内树脂上限 53.7 MPa。')],
 'storage':[
  ('用 10 个安装孔固定支撑板','参考解在冲击下最大位移 4.55 毫米。Neon 的位移更小，但需要核查底部的 20 处约束能否在实物中实现。'),
- ('给窗口之间多留一些铝材','最窄连料由 20 增至 24 毫米，冲击位移降到 3.41 毫米。开窗总面积也变小了，通风效果需要另测。'),
+ ('给窗口之间多留一些铝材','最窄连接处由 20 增至 24 毫米，冲击位移降到 3.41 毫米。开窗总面积也变小了，通风效果需要另测。'),
  ('支撑板合格，底盘文件却对不上','图中支撑板和参考解几乎相同。用提交的脚本重建底盘，实体体积与提交的 STEP 不一致。只看支撑板应力会漏掉这个问题。')],
 'gantry':[
  ('用连续折边支撑惰轮','参考解安装孔径 3.4 毫米，最小边距要求 5.10 毫米。两份模型交卷用 4.5 毫米孔，对应 6.75 毫米。图表按实际孔心距离比较。'),
@@ -87,21 +89,80 @@ controls={
  ('改用定点运算','这份替代程序在同一阶跃测试中没有测到超调，编码器跨圈时的转速波动也更小。直轴电流误差略高于参考解。'),
  ('主循环卡住也可能报平安','样本在中断里重置看门狗。即使主循环卡住，监控仍可能误以为程序正常。电流曲线与参考解接近，但两项故障保护检查未过。')]}
 
+# Reading aids only. These never change raw values, chart bounds or verdicts.
+# For a limit use the task's own unit, not the display range of the radar.
+class Guide(NamedTuple):
+    direction: str
+    context: str
+    upper: float | None = None
+    lower: float | None = None
+
+    def note(self, reading):
+        if reading is None:
+            return ''
+        if self.upper is not None and reading > self.upper:
+            return '超上限'
+        if self.lower is not None and reading < self.lower:
+            return '低于下限'
+        return ''
+
+guides={
+ 'hand':{
+   'mass':Guide('越轻越好','强度达标后'),
+   'pieces':Guide('越少越好','维护难度相同时'),
+   'protrusion':Guide('越小越好','理想为 0 mm'),
+   'imbalance':Guide('越接近 1 越好','上限 1.30',upper=1.30),
+   'load_ratio':Guide('越小越好','上限 1',upper=1)},
+ 'storage':{
+   'deflection':Guide('越小越好','上限 8 mm',upper=8),
+   'stress':Guide('越低越好','上限 128.67 MPa',upper=128.67),
+   'holes':Guide('看支撑位置','要有对应支柱'),
+   'cutout_mm2':Guide('兼顾通风和承重','至少 25,000 mm²',lower=25000),
+   'web':Guide('够宽即可','至少 2.032 mm',lower=2.032)},
+ 'gantry':{
+   'mass':Guide('越轻越好','强度达标后'),
+   'edge':Guide('留足即可','≥ 1.5 倍孔径',lower=1.5),
+   'fatigue':Guide('越大越好','最低 1.50',lower=1.50),
+   'deflection':Guide('越小越好','上限 2 mm',upper=2),
+   'y_deflection':Guide('越小越好','上限 2 mm',upper=2)},
+ 'motor':{
+   'settle':Guide('越短越好','上限 10 ms',upper=10),
+   'overshoot':Guide('越小越好','上限 10%',upper=10),
+   'current':Guide('越小越好','上限 0.80 A',upper=0.8),
+   'ripple':Guide('越小越好','上限 8%',upper=8),
+   'delay':Guide('越短越好','上限 67 µs',upper=67)}}
+
+# One product decision per case. The initial explanation follows that decision.
+choices={
+ 'hand':('imbalance','先看三指能否均匀出力，再比重量。','两份模型交卷都没通过全部检查。在通过验收的方案里，参考解更轻，替代解的三指分力更均匀。'),
+ 'storage':('deflection','先确认支撑板能固定在哪里。','底面能装齐支柱时，Neon 的变形最小。如果只能固定两侧，三份交卷的位移都超过了 8 毫米。'),
+ 'gantry':('fatigue','先看能否承受反复拉力，再比重量。','这两份交卷中，建议选 DeepSeek。Neon 虽轻了 24.24 克，孔边距和疲劳安全系数却都没达到要求。'),
+ 'motor':('settle','响应要快，还是故障时要更快关断？','频繁改变转矩时，Neon 的电流稳定得更快。更在意故障保护时，Sonnet 关断更快，电流超调也更小。')}
+
 def radar(key):
     chart=copy[key]['axes']
+    guide=guides[key]
+    assert set(guide)=={a[0] for a in chart}
+    preferred=choices[key][0]
     rows={**data[key],**baselines[key]}
     def point(i,radius):
         a=2*pi*i/len(chart)
-        return (190+radius*sin(a),148-radius*cos(a))
+        return (202+radius*sin(a),160-radius*cos(a))
     def points(coords):return ' '.join(f'{x:.2f},{y:.2f}' for x,y in coords)
     parts=[]
     for r in (26,52,78,104):
         parts.append(f'<polygon class="tc-grid" points="{points(point(i,r) for i in range(len(chart)))}"/>')
-    for i,(_,label,*_) in enumerate(chart):
+    # Keep the names and hints outside the largest possible polygon.
+    positions=[(202,21),(351,104),(294,276),(110,276),(53,104)]
+    for i,(field,label,*_) in enumerate(chart):
         x,y=point(i,104)
-        u,v=point(i,118)
-        if i: u+=25 if u>190 else -25
-        parts.append(f'<path class="tc-grid" d="M190 148L{x:.2f} {y:.2f}"/><text x="{u:.2f}" y="{v+5:.2f}" data-ray="{i}">{label}</text>')
+        u,v=positions[i]
+        hint=guide[field].direction
+        parts.append(f"""<path class="tc-grid" d="M202 160L{x:.2f} {y:.2f}"/>
+          <g data-ray="{i}" transform="translate({u} {v})">
+            <rect x="-50" y="-17" width="100" height="42" fill="transparent"/>
+            <text class="tc-axis">{label}</text><text class="tc-hint" y="18">{hint}</text>
+          </g>""")
     def attrs(tag):
         hidden=' hidden' if tag in ('alt','adv') else ''
         return f'data-line="{tag}"{hidden}'
@@ -143,13 +204,28 @@ def radar(key):
     header=''.join(f'<th scope="col" {attrs(k)}>{identity(k)}</th>' for k in rows)
     table=[]
     for i,(field,label,unit,n,discuss) in enumerate(chart):
-        cells=''.join(f'<td {attrs(k)}>{num(row[field],n)}</td>' for k,row in rows.items())
-        table.append(f'<tr><th scope="row"><button type="button" data-metric="{i}">{label} <small>{unit}</small></button></th>{cells}</tr>')
-    notes=''.join(f'<p data-explain="{i}">{a[-1]}</p>' for i,a in enumerate(chart))
+        g=guide[field]
+        cells=''
+        for tag,row in rows.items():
+            reading=row[field]
+            # C2 compares the ratio for each hole size. Keep millimetres on the plot.
+            test_value=reading
+            if key=='gantry' and field=='edge' and reading is not None:
+                test_value=reading/row['diameter']
+            note=g.note(test_value)
+            flag=f'<span class="tc-flag">{note}</span>' if note else ''
+            cells+=f'<td {attrs(tag)}>{num(reading,n)}{flag}</td>'
+        initial=' data-initial' if field==preferred else ''
+        table.append(f"""<tr><th scope="row"><button type="button" data-metric="{i}"{initial}>
+          <span class="tc-field">{label}</span> <small>{unit}</small><span class="tc-context">{g.context}</span>
+        </button></th>{cells}</tr>""")
+    notes=''.join(f'<p data-explain="{i}"><b>{label} · {guide[field].direction}</b>　{discuss}</p>'
+                  for i,(field,label,unit,n,discuss) in enumerate(chart))
+    summary='。'.join(label+'，'+guide[field].direction for field,label,*_ in chart)
     return f'''<div class="tc-legend" role="group" aria-label="选择对照方案">{''.join(keys)}</div>
     <div class="tc-evidence">
     <div class="tc-plot">
-      <svg viewBox="0 0 380 278" role="img" aria-label="原始读数雷达图，单位和数值见表格。">{''.join(parts)}</svg>
+      <svg viewBox="0 0 404 305" role="img" aria-label="越靠外数值越大。{summary}。原始读数见表格。">{''.join(parts)}</svg>
     </div>
     <div class="tc-values">
       <div class="tc-scroll"><table><thead><tr><th scope="col">读数</th>{header}</tr></thead><tbody>{''.join(table)}</tbody></table></div>
@@ -264,8 +340,12 @@ def panel(k,full):
       {drawings(k)}
       <p class="td-why">{c['takeaway']}</p>
       {basis(k)}
-      <div class="tc-compare" id="compare-{k}"><h4>和参考解相比，差在哪？</h4>
-      <p class="tc-note">点名称显示或隐藏实线。每条轴从零到所有方案中的最大读数，缺测处断开。替代解和对抗样本用于检验判据，单独列出。</p></div>
+      <div class="tc-compare" id="compare-{k}">
+        <span class="tc-pick">取舍建议</span>
+        <h4>{choices[k][1]}</h4>
+        <p>{choices[k][2]}</p>
+      </div>
+      <p class="tc-note tc-read-guide">越靠外，读数越大。轴名下标出取舍方向，缺测处断开。点方案名切换实线，点指标看原因。</p>
       {radar(k)}{tail}</article>'''
 
 def products(full):

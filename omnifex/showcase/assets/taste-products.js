@@ -95,7 +95,8 @@
     }
     metrics.forEach((b,i)=>b.closest('tr').onclick=()=>focus(i));
     all('[data-ray]').forEach((node,i)=>node.onclick=()=>focus(i));
-    focus(0);
+    const initial=metrics.findIndex(b=>b.hasAttribute('data-initial'));
+    focus(initial<0?0:initial);
     if(hand){
       const lazy=new IntersectionObserver(([e])=>{
         if(!e.isIntersecting)return;
