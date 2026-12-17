@@ -228,7 +228,7 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
         <rect x="580" y="252" width="514" height="66" rx="8" fill="#2a2216" stroke="#c78a3a"/>
         <text x="596" y="274" fill="#f0bf78" font-family="Noto Sans SC,sans-serif" font-size="13" font-weight="700">层 4 · 零权重正交诊断分并列对照（Diagnostic Scores）</text>
         <text x="596" y="295" fill="#d8c7ad" font-family="JetBrains Mono,monospace" font-size="11">4.0 | RC4 | v5_overall | v5_design_only | v5_hygiene 并列，允许合理过挂倒挂</text>
-        <text x="596" y="311" fill="#d8c7ad" font-family="JetBrains Mono,monospace" font-size="11">无损门控前原分 + 51 条物理依赖规则 + 确定性防篡改 SHA256 校验</text>
+        <text x="596" y="311" fill="#d8c7ad" font-family="JetBrains Mono,monospace" font-size="11">无损门控前原分 + 53 条物理依赖规则 + 确定性防篡改 SHA256 校验</text>
       </svg>
     </div>
   </section>
@@ -282,14 +282,14 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
             <td>粗粒度联动清零</td>
             <td>集中式门控清零（致高 AUC）</td>
             <td>已有部分策略，但仍留 59 卷 166 行未决 + <code>refine_joint</code> 死代码</td>
-            <td><strong>166/166 行全量源码裁定</strong>（99 retain / 24 restore / 40 修验证器 / 3 待微扰），写入 <strong>51 条</strong> <code>policies_v5.json</code>，揭露 RC4 自身策略缺陷</td>
+            <td><strong>166/166 行全量裁定（待微扰 3→0 清零）</strong>（101 retain / 25 restore / 40 修验证器），写入 <strong>53 条</strong> <code>policies_v5.json</code> + <code>v5_refine.py</code>（修复 RC4 死代码与 4 组过宽 CB15）</td>
           </tr>
           <tr>
             <td><strong>标准出处与缺失处理</strong></td>
             <td>局部条号误引（如 IPC-9592B §5.2、1.1 mm 四孔）</td>
             <td>同左</td>
             <td>复核重点案例（IPC-7093A / 9592B / 6012E 等）</td>
-            <td><strong>全库 227 题 39,575 条阈值 OCR + DeepSeek M17 一/二期复查</strong>，核清 <strong>R25–R38（14 项）</strong>同步至 r20（索引 v13：359 PDF / 45,780 页，直接暂缓 <strong>64→0 题</strong>）；完成 ISO-273 重 OCR、一期标准 124/124 批 + 二期扩页与随题手册 354/354 批复查与 Tier 1 21 题补丁</td>
+            <td><strong>全库 227 题 39,575 条阈值 OCR + DeepSeek M17 一/二期（含 2C 补扫）复查</strong>，核清 <strong>R25–R38</strong> 同步至 r20（索引 v13：359 PDF / 45,780 页，直接暂缓 <strong>64→0 题</strong>）；并落地 <strong>Tier 1–5 共 107 道唯一题</strong>补丁与 <strong>Pipeline V4 Rev. B（B1–B6）</strong> 页锚/防呆硬门禁</td>
           </tr>
           <tr>
             <td><strong>样本覆盖与盲评协议</strong></td>
@@ -425,8 +425,8 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
       <div class="card warn-top">
         <div class="hd"><span class="ttl">227 题标准 OCR 与 DeepSeek 复查（r20 清零）</span><span class="badge ok">同步 requirement_report r20</span></div>
         <ul>
-          <li>全扫 227 题 230 份去重 <code>THRESHOLD_SOURCES.json</code>（<strong>39,575 条阈值、315 份标准</strong>），交叉比对本机 <strong>v13 检索库（359 PDF / 45,780 页）</strong>（含 ISO-273:1979 p.5 逐格重 OCR 与 R37 2 份官方免费 MuMETAL® TDS），并跑通 DeepSeek M17 一期标准 124/124 批（1,570 簇）与二期扩页+随题手册 354/354 批（246+2,331 簇）。</li>
-          <li><strong>直接暂缓由 64 题清零至 0 题（r20）</strong>：r15–r20 累计结项 12/14 项（含 Codex v12 公开补充、16 题代码级复查与 <code>spice_owntech</code> 方案 B 对齐欧标 <code>IEC 61727:2004</code>），<strong>0 新购付费标准</strong>；仅余 <code>R27</code> 与降级后的 <code>R33</code>（CB19 共享池参考）共 2 项 P2 可选非阻塞，同步落地 Tier 1 / r20 <strong>21 题</strong>补丁（15 题代码 + 6 题出处）。</li>
+          <li>全扫 227 题 230 份去重 <code>THRESHOLD_SOURCES.json</code>（<strong>39,575 条阈值、315 份标准</strong>），交叉比对本机 <strong>v13 检索库（359 PDF / 45,780 页）</strong>（含 ISO-273:1979 p.5 逐格重 OCR 与 R37 2 份官方免费 MuMETAL® TDS），并跑通 DeepSeek M17 一期标准 124/124 批（1,570 簇）+ 二期 A/B 354/354 批（246+2,331 簇）+ 二期 C 目录扩展 18/18 批（新捞回 209 条 / 131 簇）。</li>
+          <li><strong>直接暂缓由 64 题清零至 0 题（r20，无需清空需求表）</strong>：r15–r20 累计结项 12/14 项，<strong>0 新购付费标准</strong>；仅余 <code>R27</code> 与 <code>R33</code>（CB19 共享池）共 2 项 P2 可选非阻塞。累计完成 <strong>107 道唯一题</strong>（Tier 1–5）补丁与 <strong>68 个</strong>未入 manifest <code>__pycache__</code> 清理，WSL2 锁定镜像实跑 <strong>63 题 / 100/100 规范样本全符预期（0 notrun）</strong>。</li>
           <li><strong>安全底线不退让</strong>：暂缓条款绝不放行真实故障（例如 TPA3255 故障样本 436.56 mW 仍超过题内 250 mW 假设，继续严格拦截）。</li>
           <li>其余 <strong>211 题</strong>：<strong>64 题直修出处/适用范围</strong> + <strong>147 题依据已核/可推导</strong>（合计 <code>16 + 64 + 147 = 227</code>）。</li>
         </ul>
@@ -505,11 +505,11 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
         <rect x="215" y="82" width="267" height="18" rx="4" fill="#9a6b2e"/><text x="490" y="95" fill="#f0bf78" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">0.8911</text>
 
         <text x="24" y="130" fill="#cbd7d1" font-family="JetBrains Mono,monospace" font-size="11.5">Taste 5.0 v5_overall</text>
-        <rect x="215" y="116" width="269" height="18" rx="4" fill="#2e6f9e"/><text x="492" y="129" fill="#8bc4f2" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">0.8982</text>
+        <rect x="215" y="116" width="270" height="18" rx="4" fill="#2e6f9e"/><text x="493" y="129" fill="#8bc4f2" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">0.8990</text>
 
         <text x="24" y="164" fill="#7be0ae" font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="700">Taste 5.0 v5_design_only</text>
-        <rect x="215" y="150" width="282" height="18" rx="4" fill="#1d6b47"/><text x="505" y="163" fill="#7be0ae" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">0.9416</text>
-        <text x="24" y="194" fill="#8da096" font-family="Noto Sans SC,sans-serif" font-size="11.5">注：去除卫生项稀释与行内双计后，纯设计轴自然区分度回升至 0.9416，同时允许合理过挂倒挂。</text>
+        <rect x="215" y="150" width="283" height="18" rx="4" fill="#1d6b47"/><text x="506" y="163" fill="#7be0ae" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">0.9418</text>
+        <text x="24" y="194" fill="#8da096" font-family="Noto Sans SC,sans-serif" font-size="11.5">注：去除卫生项稀释、折弯 CB18 误算与行内双计后，纯设计轴自然区分度为 0.9418，同时允许合理过挂倒挂。</text>
 
         <!-- Right: 227 Dispositions -->
         <line x1="590" y1="18" x2="590" y2="198" stroke="#2a3831" stroke-width="1"/>
@@ -538,8 +538,9 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
         </thead>
         <tbody>
           <tr><td><code>tools/taste5_lib/</code></td><td>共享语义引擎、8 项不变量原语、盲评一页题卡与 <code>qly_proxy_model</code> 治理</td><td><code>unittest discover -s tools/taste5_lib</code>（8/8 PASS）</td></tr>
-          <tr><td><code>tools/pipeline_v4/taste5_v2/</code> + <code>taste5_v2_update.py</code></td><td>Pipeline V4 持续 Taste Update 入口（<code>build</code> / <code>after-batch</code> / <code>verify</code> / <code>diff</code> / <code>score</code>）+ <code>policies_v5.json</code>（51 条规则）</td><td><code>v5_bundle_final</code> 2,165/2,165（0 漂移）+ <code>wsl_alt_batch/v5_after_batch</code> 32/32（0 漂移）</td></tr>
-          <tr><td><code>data/continuation_20261217/taste5_v5/</code></td><td>227 份逐题 JSON 记录、<code>ledger_227.csv</code>、126 张盲评卡、Batch 1（16 题）、4 路深审、跨族留出（25/25）、12 套件回归报告与 <code>DELIVERY_REPORT.md</code></td><td><code>run_full_regression.py</code>（<strong>12/12 ALL PASS</strong>，29s）</td></tr>
+          <tr><td><code>tools/pipeline_v4/taste5_v2/</code> + <code>taste5_v2_update.py</code></td><td>Taste 5.0 持续更新引擎 + <code>v5_refine.py</code> + <code>domain_deweight_v5.py</code>（20 域权重）+ <code>local_weights_v5.json</code>（99/101 题内权重）+ <code>metrics_v5.json</code>（18 题 CB18 适用性）+ <code>policies_v5.json</code>（53 条）</td><td><code>v5_bundle_final</code> 2,165/2,165（0 漂移）+ 9/9 单测 PASS</td></tr>
+          <tr><td><code>tools/pipeline_v4/GATE4_SPEC_V4_REVB.md</code> + <code>verify_provenance_gate.py</code> + <code>run_v4_revb_gate.py</code></td><td>Pipeline V4 Rev. B（B1–B6：五类平等权威、页锚门禁、MPN/跨材/模板防呆、Taste 5.0 唯一基线、<code>tools/ocr/ingest_standard.py</code>）</td><td><code>pipeline_v4/tests</code> <strong>149/149 PASS</strong> + 227 题基准 + 5 题端到端冒烟 PASS</td></tr>
+          <tr><td><code>data/continuation_20261217/taste5_v5/</code></td><td>227 份逐题 JSON 记录、<code>ledger_227.csv</code>、126 张盲评卡、Batch 1（16 题）、4 路深审、全量技术债审计、3 项微扰、跨族留出（25/25）、12 套件回归报告与 <code>DELIVERY_REPORT.md</code></td><td><code>run_full_regression.py</code>（<strong>9/12 PASS</strong>，余 3 项为受“3 先不做”冻结的既有哈希锚点，<code>0</code> 逻辑回归）</td></tr>
           <tr><td><code>omnifex/taste5-upgrade/</code> &amp; <code>omnifex/requirement_report/</code></td><td>227 题实时进度看板（数据驱动自动更新）与 r20 缺失标准需求表（<code>R25–R38</code>，12 已结项 + 2 可选 P2 非阻塞）</td><td><code>scripts/check_site.py</code> 0 错 + 渲染核查</td></tr>
         </tbody>
       </table>
@@ -557,7 +558,7 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
 .venv/bin/python -I -B tools/pipeline_v4/taste5_v2_update.py verify path/to/new_v5_bundle</div>
 
     <div class="note-box">
-      <strong>下一步待办：</strong>① 完成 r20 <a href="../requirement_report/">requirement_report r20</a>（直接暂缓已清零，仅余 2 项可选 P2 <code>R27/R33</code>）中剩余 12 题轻量改标（<code>joint_picobus</code> + 11 题）及二期 DeepSeek 手册复查新抓出的重点缺陷（<code>fw_sfmotion</code> 死区 2000 vs 400 ns、<code>spice_nitride_nano</code> L1 2.2 vs 1 µH、<code>joint_satnogs</code> GapPad 0.80 mm 等）；② 完成 3 条物理耦合单因素微扰（<code>spice_nitride</code> PB29、<code>joint_oresat</code> CB18、<code>joint_os1</code> CB20）；③ 待你确认正式合入窗口后，统一刷新 <code>RELEASED.json</code> 与 HF 双分支。
+      <strong>最新收口状态（2026-12-17）：</strong>① 此前全部待定项已解决（Tier 1–5 共 <strong>107 道唯一题</strong>补丁、<strong>3 项物理耦合微扰 3→0</strong>、<strong>20/20 域权重 + 99/101 题内权重</strong>、<strong>Pipeline V4 Rev. B B1–B6</strong> 落地、全库 227 题 <code>__pycache__</code> 清零，WSL2 锁定镜像 <strong>63 题 / 100/100 样本全符预期</strong>）；<a href="../requirement_report/">requirement_report r20</a> 仅余 2 项可选非阻塞 <code>P2</code>（<code>R27/R33</code>），<strong>无需清空或新购付费标准</strong>。② 按“3 先不做”保留 <code>RELEASED.json</code>（当前 <code>110 ok / 117 drifted</code>）、<code>tools/taste/</code>（配套 7 文件 / 181 行切换补丁）、RC4、<code>source_pins.json</code>（58/58 零漂移）与 HF 双分支，待正式发版窗口确认后统一刷新。
     </div>
   </section>
 

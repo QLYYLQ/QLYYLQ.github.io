@@ -1,7 +1,7 @@
 {
   "schema": "omnifex.taste5_upgrade_dashboard/2",
-  "updated_at": "2026-12-17 18:58 CST",
-  "disk_free_gib": 21.83,
+  "updated_at": "2026-12-17 22:13 CST",
+  "disk_free_gib": 20.8,
   "disk_guard_threshold_gib": 15.0,
   "corpus": {
     "total_tasks": 227,
@@ -515,9 +515,9 @@
   ],
   "step4_summaries": {
     "dependencies": {
-      "restore": 24,
-      "retain": 99,
-      "unresolved_needs_perturbation": 3,
+      "restore": 25,
+      "retain": 101,
+      "unresolved_needs_perturbation": 0,
       "verifier_fix_needed": 40
     },
     "weights_and_gaps": {
@@ -646,7 +646,33 @@
           "total_tasks": 21,
           "code_changed_tasks": 15,
           "cite_only_tasks": 6,
+          "judge_verified": "15/15 ref PASS, 24/24 canonical samples match expected (0 notrun) in omnifex-judge:20261215",
           "dir": "data/continuation_20261217/tier1_fixes_20261217"
+        },
+        "phase2c_expanded_dir_audit": {
+          "batches_ok": 18,
+          "batches_total": 18,
+          "checked_unmatched": 1796,
+          "rescued_entries": 209,
+          "still_unmatched": 1587,
+          "ready_clusters": 131,
+          "empty_ocr_clusters": 3,
+          "verdicts": {
+            "EXACT_MATCH": 90,
+            "NOT_IN_PDF": 18,
+            "WRONG_PAGE_OR_INSUFFICIENT": 19,
+            "NUMERIC_MISMATCH": 3,
+            "SCOPE_MISMATCH": 1
+          },
+          "report": "data/continuation_20261217/ds_provenance_audit_227/phase2/phase2c/PHASE2C_TRIAGED.md"
+        },
+        "tier2_fixes_applied": {
+          "total_tasks": 31,
+          "code_changed_tasks": 7,
+          "cite_only_tasks": 24,
+          "overlap_with_tier1": 4,
+          "unique_tasks_patched_total": 48,
+          "dir": "data/continuation_20261217/tier2_fixes_20261217"
         }
       }
     },
@@ -674,28 +700,48 @@
     "transforms_applied": {
       "CB15_verified_equal_subobjectives": 732,
       "CB16_pure_reachability_no_setup_double_count": 455,
-      "CB18_verified_equal_subobjectives": 674,
+      "CB18_cnc_billet_model_inapplicable_casting": 3,
+      "CB18_cnc_billet_model_inapplicable_folded_sheetmetal": 180,
+      "CB18_mixed_assembly_cnc_parts_only_extrusion_downgraded": 28,
+      "CB18_verified_equal_subobjectives": 647,
       "CB19_orthogonal_split_edge_distance_vs_tool_access": 378,
-      "CB20_fill_only_nonmonotonic_psi_downgraded": 481,
+      "CB20_fill_only_nonmonotonic_psi_downgraded": 482,
       "FB10_verified_equal_subobjectives": 236,
       "FB11_verified_equal_subobjectives": 231,
       "FB13_verified_equal_subobjectives": 232,
       "FB14_stack_only_deduplicated_against_FB11_elf": 127,
       "FB14_verified_equal_subobjectives": 102,
       "PB14_verified_equal_subobjectives": 136,
-      "PB29_direct_usd_cost_no_driver_double_count": 618,
+      "PB29_direct_usd_cost_no_driver_double_count": 619,
       "PB30_ep_only_1.1mm_proxy_unverified": 45,
       "PB30_power_rail_only_ep_1.1mm_proxy_downgraded": 50,
       "PB30_verified_equal_subobjectives": 243,
       "PB31_orthogonal_split_crosstalk_vs_plane": 281,
       "PB31_verified_equal_subobjectives": 190,
-      "SE07a_downgraded": 7
+      "SE07a_downgraded": 7,
+      "local_ungrounded_process_proxy_downgraded": 9,
+      "local_weight_equal_mean": 2,
+      "local_weight_orthogonal_split": 93,
+      "v5_refine_beepy_CB14_C2_retain": 1,
+      "v5_refine_beepy_CB14_C3_retain": 1,
+      "v5_refine_joint_pb29_joint_buspirate5_shielded_case_C1_retain": 1,
+      "v5_refine_mech_etkt_CB15_C1_retain": 1,
+      "v5_refine_mech_modulathe_CB15_C3_retain": 1,
+      "v5_refine_mech_modulathe_CB15_C4_retain": 1,
+      "v5_refine_mech_openflexure_CB15_C2_retain": 1,
+      "v5_refine_mech_yudx_CB15_C1_retain": 1,
+      "v5_refine_mech_yudx_CB15_C3_retain": 1,
+      "v5_refine_nitride_PB29_C1_restore": 1,
+      "v5_refine_nitride_PB29_C2_restore": 1,
+      "v5_refine_openframe5f_CB15_C3_retain": 1,
+      "v5_refine_os1_CB20_C3_restore": 2,
+      "v5_refine_pifinder_CB14_C3_retain": 1
     },
     "wsl_selected_122": {
       "auc_rc4": 0.891064,
       "auc_source_4_0": 0.987518,
-      "auc_v5_design_only": 0.94156,
-      "auc_v5_overall": 0.898156,
+      "auc_v5_design_only": 0.941844,
+      "auc_v5_overall": 0.899007,
       "fail_n": 75,
       "pass_n": 47
     }
@@ -5897,8 +5943,7 @@
       "disposition": "修验证器",
       "stage": "v5_audited",
       "work_types": [
-        "修验证器",
-        "补证据或样本"
+        "修验证器"
       ],
       "has_feasible_pair_asset": true,
       "has_fault_asset": true,
@@ -5929,7 +5974,7 @@
         "PB29"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "依赖裁定(restore:1/unresolved_needs_perturbation:1)"
+      "summary_note": "依赖裁定(restore:1/retain:1)"
     },
     {
       "task_id": "joint_os1_microfluidics_optics",
@@ -5942,8 +5987,7 @@
       "disposition": "修验证器",
       "stage": "batch1_verified",
       "work_types": [
-        "修验证器",
-        "补证据或样本"
+        "修验证器"
       ],
       "has_feasible_pair_asset": true,
       "has_fault_asset": true,
@@ -5994,7 +6038,7 @@
         "PB32"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "Batch1闭环(aperture_saturation_unmodeled,proxy_displacement_overclaimed)；参考缺口1行已定位修复；依赖裁定(retain:3/unresolved_needs_perturbation:1)"
+      "summary_note": "Batch1闭环(aperture_saturation_unmodeled,proxy_displacement_overclaimed)；参考缺口1行已定位修复；依赖裁定(retain:4)"
     },
     {
       "task_id": "joint_pef1_cuvette_optics",
@@ -10520,7 +10564,7 @@
         "PB32"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "Batch1闭环(ipc9592b_section_5_2_miscitation_fixed_to_table_a3)；依赖裁定(unresolved_needs_perturbation:1)"
+      "summary_note": "Batch1闭环(ipc9592b_section_5_2_miscitation_fixed_to_table_a3)；依赖裁定(restore:1)"
     },
     {
       "task_id": "spice_openvvvf_3ph_inverter",
