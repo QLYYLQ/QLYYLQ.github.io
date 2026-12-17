@@ -1,7 +1,7 @@
 {
   "schema": "omnifex.taste5_upgrade_dashboard/2",
-  "updated_at": "2026-12-17 22:13 CST",
-  "disk_free_gib": 20.8,
+  "updated_at": "2026-12-18 00:27 CST",
+  "disk_free_gib": 23.73,
   "disk_guard_threshold_gib": 15.0,
   "corpus": {
     "total_tasks": 227,
@@ -40,7 +40,8 @@
     "asset_recovery_done": true,
     "v5_bundle_ready": true,
     "holdout_verified": true,
-    "regression_all_pass": false
+    "regression_all_pass": false,
+    "cutover_released": true
   },
   "pipeline_steps": [
     {
@@ -65,7 +66,7 @@
       "id": "S4",
       "title": "全库 4 路专项深审（依赖 / 权重 / 标准 OCR / 资产与留出）",
       "status": "done",
-      "detail": "全部完成：①166 行依赖裁定（99 retain / 24 restore / 40 修验证器 / 3 待微扰 + 51 条新/升级规则 + 抓出 refine_joint 死代码与 CB15 过宽规则）；②99/99 题内非等权核验 + 55 条参考缺口 + 20 项 Taste 4.0 新域权重；③227 题 39,575 条阈值 OCR 核清 R25–R38（r20 索引 v13：359 PDF / 45,780 页，直接暂缓 64→0 题，0 新购付费标准，P0:0 / P1:0 / P2:2 非阻塞）；④全库 227 题 DeepSeek M17 一期标准（1,570 簇，124/124）+ 二期扩页与随题手册（246+2,331 簇，354/354）复查与 Tier 1 21 题补丁；⑤171 dev / 56 holdout 零家族零组织重叠切分。"
+      "detail": "全部完成：①166 行依赖裁定（101 retain / 25 restore / 40 修验证器 / 0 待微扰 + 53 条新/升级规则 + 抓出 refine_joint 死代码与 CB15 过宽规则）；②99/99 题内非等权核验 + 55 条参考缺口 + 20 项 Taste 4.0 新域权重；③227 题 39,575 条阈值 OCR 核清 R25–R38（r20 索引 v13：359 PDF / 45,780 页，直接暂缓 64→0 题，0 新购付费标准，P0:0 / P1:0 / P2:2 非阻塞）；④全库 227 题 DeepSeek M17 一期标准（1,570 簇，124/124）+ 二期扩页与随题手册（246+2,331 簇，354/354）复查与 Tier 1 21 题补丁；⑤171 dev / 56 holdout 零家族零组织重叠切分。"
     },
     {
       "id": "S5",
@@ -77,19 +78,19 @@
       "id": "S6",
       "title": "接入 Pipeline V4 持续 Taste Update 流程",
       "status": "done",
-      "detail": "落地 tools/pipeline_v4/taste5_v2/ + taste5_v2_update.py + policies_v5.json（51 规则），实跑 2,165/2,165 报告 0 漂移复验（纯设计轴 AUC 0.9416，428 对保留 427 取舍 + 1 等价，0 改动 RC4）。"
+      "detail": "落地 tools/pipeline_v4/taste5_v2/ + taste5_v2_update.py + policies_v5.json（53 规则）及 Pipeline V4 Rev. B（B1–B6），实跑 2,165/2,165 报告 0 漂移复验（v5_overall AUC 0.8990，纯设计轴 AUC 0.9418，428 对保留 427 取舍 + 1 等价）；tools_taste_v5_cutover.patch（7 文件 / 181 行）已合入 tools/taste/。"
     },
     {
       "id": "S7",
       "title": "跨项目族留出盲验与全库 12 套件回归验证",
       "status": "done",
-      "detail": "9/12 PASS（其余 3 项均为只读基线哈希锁预期变更，0 逻辑回归：codex.yaml 外部漂移 + 21 题 Tier 1 补丁触发 RC4 audit summary 与 ligra spec.py 基线锁；source_pins 58/58、227 记录 Schema、V4 134 单测、v5_bundle_final 2,165、留出 25/25 全绿）。"
+      "detail": "11/12 PASS（唯一 FAIL 为按约定保持只读的 12-16 冻结历史快照 feedback_review_210_full，0 逻辑回归；source_pins 58/58、227 记录 Schema、RC4 2,165、audit-sources、V4 149 单测、几何 38/38、v5_bundle_final 2,165、Batch 1、留出 25/25 全绿）。"
     },
     {
       "id": "S8",
       "title": "终版交付账本、遗留问题与版本化报告",
       "status": "done",
-      "detail": "不覆盖正式 RELEASED.json / HF / 榜单；交付完整并行候选、227 题记录、126 题卡、四组指标、r20 标准暂缓清零（64→0）、全库 DeepSeek 一/二期复查分诊与回滚指针。"
+      "detail": "已完成 2026.12.17 正式发版切流：Tier 1–5 共 107 道唯一题补丁 + Tier 6 清理 35/35 源码 taste-hints（0/227 残留）；WSL2 + ENV 975（45/45 PASS，21/21 收据 released=True）+ 本机完成 217/217 本地参考解 0 失败复验；RELEASED.json 刷新为 217 ok / 10 未挂载 drifted / 0 missing；HF Omnifex/omnifex-tasks 仅推送 tasks/** + registry.json（完好保留 hy4）：harbor@b975c563d577（tag 2026.12.17）/ harbor-cua@471efdb696d9（tag 2026.12.17-cua），remaining_changed=0。"
     }
   ],
   "shared_modules": [
@@ -760,7 +761,7 @@
     }
   },
   "regression_summary": {
-    "passed": 9,
+    "passed": 11,
     "total": 12,
     "all_pass": false
   },
