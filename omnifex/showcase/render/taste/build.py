@@ -50,22 +50,32 @@ assert len(rules)==74
 
 def picture(p, key):
     v = p[key]
-    score = f"{v['credit']*100:.2f}".rstrip('0').rstrip('.')
-    if p['id']=='cb19':
-        score = str(round(v['breakdown']['c_ed'] * 100))
-    marker = '低分' if key=='low' else '高分'
-    value = f'<strong>{score}<small> / 100</small></strong>'
-    if p['id'] in descriptive:
-        marker = '方案 A' if key=='low' else '方案 B'
-        value = ''
+    marker = '方案 A' if key=='low' else '方案 B'
     model = ' · '+e(v['model']) if v.get('model') else ''
     src = e(v['image'])
     return f'''<figure class="td-{key}">
-  <div class="td-score"><span>{marker}{model}</span>{value}</div>
+  <div class="td-score"><span>{marker}{model}</span></div>
   <a href="{src}" class="td-art" aria-label="放大查看{marker}样例"><img loading="lazy" width="1200" height="720" src="{src}" alt="{e(v['alt'])}"></a>
   <figcaption><div>{e(p['metric'])} <b>{e(v['value'])}</b></div>{e(v['caption'])}</figcaption>
 </figure>'''
 
+measurements={
+ 'cb19':'在板厚中间沿 12 个方向测量，取最短孔心边距。除以孔径后得到无量纲的边距比。两种设计都给工具留足了空间。',
+ 'cb21':'从三维几何提取修圆的内角长度。能承受多大的力还要做载荷分析。',
+ 'pb31':'沿同一层的两条铜线采样，测量间隙和线宽。实际干扰电压还取决于信号和回流路径。',
+ 'pb32':'量相邻零件焊盘边缘之间最窄的间隙。图中都是三脚器件。',
+ 'fb07':'提示来自两段程序的实际输出。检查程序是否处理了写入操作返回的错误。',
+ 'fb13':'统计源码中没有名字的数字，排除常用常量。',
+ 'fb14':'根据源码估计栈空间，两种做法除图像数据外各有 40 字节开销。',
+ 'jb03':'开口居中时左边留 0.50 毫米。向左挪 0.45 毫米后，左侧间隙只剩 0.05 毫米。',
+ 'pb01':'两块板都只连两个点，中间没有障碍，也没有等长绕线需求。',
+ 'ab01':'用工作电压除以额定电压，比较同工况下的电压余量。',
+ 'ab02':'用纹波峰峰值除以 5 V。两组分别为 4% 和 0.2%，图中用正弦波示意。',
+ 'ab03':'用反射波与入射波的电压振幅之比比较反射大小。',
+ 'clock':'两份历史交卷对照每分钟的工作占比和估算电流，未测试实物电池寿命。',
+ 'window':'副本只改了窗口位置。左移 1.90 毫米后不再遮挡屏幕，原交卷的结果保持不变。',
+ 'ports':'图中灰框是插座的装配边界。按三维剖面测量最小净空。',
+ 'light':'在同一位置改变射线方向。每束光是否到达芯片由原几何决定。'}
 def slide(k):
     p=byid[k]
     c=p['code']
@@ -82,14 +92,14 @@ def slide(k):
     if k in ('pb30','pb07'):
         other='pb07' if k=='pb30' else 'pb30'
         ref=f'<a href="#pair-{other}">对比{byid[other]["short"]} →</a>'
-    extra+=f'''<details><summary>测量说明与数据</summary><p>{e(p['detail'])}{note}</p>
+    extra+=f'''<details><summary>测量说明与数据</summary><p>{e(measurements.get(k,p['detail']))}{note}</p>
         <p class="td-source">{e(p['source'])}　<a href="assets/taste-{origins[k]}.json">单项数据 ↗</a>　<a href="render/taste/{origins[k]}.py">生成脚本 ↗</a></p></details>'''
     return f'''<article class="td-slide" id="pair-{k}" aria-labelledby="q-{k}">
    <div class="td-info"><span>{e(c)}　{kind}</span>{ref}</div>
    <h3 id="q-{k}">{e(p['title'])}</h3>
    <p class="td-context">{e(p['context'])}</p>
    <div class="td-pair">{picture(p,'low')}{picture(p,'high')}</div>
-   <p class="td-why">{e(p['why'])}</p>{extra}
+   <p class="td-why">{e(p['why'] if k not in ('light','ports') else ('两台车都能看清赛道。再从侧面照进 36 束斜光，看有多少束被挡住。' if k=='light' else '两只护罩都能直插。插座一旦装偏，净空更小的一侧会先碰到壳体。'))}</p>{extra}
    </article>'''
 
 def demo():
@@ -103,7 +113,7 @@ def demo():
         nav+=f'<button type="button" data-group="{i}">{group}</button>'
         for k in domain:
             options+=f'<a href="#pair-{k}" data-topic="{i}">{e(byid[k]["short"])}</a>'
-    intro='''<p class="td-note">前五类是教学样件，最后一类来自案例记录。分数只对应图中单项。散热孔和镂空底板只展示几何差异。</p>'''
+    intro='''<p class="td-note">前五类是教学样件，最后一类来自案例记录。每次只看一个细节和它带来的后果。</p>'''
     slides='\n'.join(slide(k) for k in ids)
     return f'''<div id="demo" class="td-demo">
       {intro}<div class="td-nav" aria-label="选择示例类别" role="group">{nav}</div>
@@ -123,7 +133,7 @@ def directory():
             link=f'<a href="#pair-{k}">看图 ↗</a>' if k in byid else ''
             role='疏漏检查' if r['role']=='hygiene' else '基础工程'
             low,high=r['low'],r['high']
-            left,right='低分','高分'
+            left,right='需留意','可改进为'
             if k in descriptive:
                 left,right='方案 A','方案 B'
                 low,high=byid[k]['low']['caption'],byid[k]['high']['caption']
@@ -148,8 +158,7 @@ def write(path,content):
     else:
         path.write_text(content)
 
-products.diagrams(write)
-images.update({'assets/img/taste/'+k:v for k,v in products.files().items()})
+images.update(products.files())
 for page in ('index.html','taste.html'):
     f=ROOT/page
     s=f.read_text()

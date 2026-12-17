@@ -13,7 +13,7 @@ const labels={
   slot:'对齐蓝色长槽，看金色销上下滑动'
 };
 const isGear=name=>name.startsWith('rack_')||name.startsWith('sector_');
-function cameraFor(view){
+export function cameraFor(view){
   const [yaw,pitch]=viewAngles[view];
   const filter=n=>{
     if(view==='slot')return n.startsWith('slot_');
@@ -108,6 +108,25 @@ function sections(data){
   new IntersectionObserver(([entry])=>{if(!entry.isIntersecting&&id)stop()}).observe(host);
 }
 
+export function astraPose(data,amount,blocked=0){
+  const fingerAngle=i=>blocked===i+1?0:amount;
+  const at=(samples,f)=>between(samples[Math.floor(f)],samples[Math.ceil(f)],f%1);
+  const path=data.paths[blocked],lo=path[Math.floor(amount)],hi=path[Math.ceil(amount)],frac=amount%1;
+  const put=(group,m)=>{for(const name of data.groups[group])transforms[name]=m};
+  const transforms={};
+  for(const group of ['servo','bar','first','second'])put(group,between(lo[group],hi[group],frac));
+  transforms.slot_pin=transforms.pin_horn;transforms.slot_fork=transforms.fork;
+  const angles=data.angles.map((name,i)=>{
+    const f=fingerAngle(i);
+    for(const role of ['phal','cover','tip']){
+      const key=name+'_'+role;put(key,at(data.fingers[key],f));
+    }
+    put(name+'_rack',at(data.rack,f));
+    return f;
+  });
+  return {angles,transforms,lo,hi,frac};
+}
+
 async function setup(host){
   const data=await request('assets/hb-astra-live.json','json');
   sections(data.profile);
@@ -125,25 +144,11 @@ async function setup(host){
   let pending=0,anim=0,plan=null,started=false;
   const select=(buttons,k,v)=>buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===String(v)));
   const updateText=(el,v)=>{if(el.textContent!==v)el.textContent=v};
-  const fingerAngle=i=>blocked===i+1?0:amount;
-  const at=(samples,f)=>between(samples[Math.floor(f)],samples[Math.ceil(f)],f%1);
 
   function render(){
     pending=0;
     if(!active)return;
-    const path=data.paths[blocked],lo=path[Math.floor(amount)],hi=path[Math.ceil(amount)],frac=amount%1;
-    const put=(group,m)=>{for(const name of data.groups[group])transforms[name]=m};
-    const transforms={};
-    for(const group of ['servo','bar','first','second'])put(group,between(lo[group],hi[group],frac));
-    transforms.slot_pin=transforms.pin_horn;transforms.slot_fork=transforms.fork;
-    const angles=data.angles.map((name,i)=>{
-      const f=fingerAngle(i);
-      for(const role of ['phal','cover','tip']){
-        const key=name+'_'+role;put(key,at(data.fingers[key],f));
-      }
-      put(name+'_rack',at(data.rack,f));
-      return f;
-    });
+    const {angles,transforms,lo,hi,frac}=astraPose(data,amount,blocked);
     // The fork supplies the local reference frame in the cutaway.
     if(camera.view==='slot'){
       camera.origin=data.pin.map((v,i)=>v+transforms.fork[i+4]+[0,.16,.32][i]);

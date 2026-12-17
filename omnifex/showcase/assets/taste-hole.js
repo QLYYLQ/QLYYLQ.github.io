@@ -33,7 +33,7 @@
         <div class="hl-row"><label for="hl-distance">孔心到左边缘</label><strong class="hl-value"></strong></div>
         <input id="hl-distance" type="range" min="${first}" max="${last}" step="${step}" value="${first}">
         <div class="hl-ends"><span>${first} mm</span><span>${last} mm</span></div>
-        <div class="hl-row hl-score"><span>螺孔边距 · CB19</span><output for="hl-distance"></output></div>
+        <div class="hl-row hl-score"><span>边距与孔径之比</span><output for="hl-distance"></output></div>
         <div class="hl-track" aria-hidden="true"><b></b></div>
         <p class="hl-caption"></p>
       </div>`;
@@ -53,9 +53,9 @@
       get('.hl-tag').textContent = label;
       get('.hl-value').textContent = label;
       slider.setAttribute('aria-valuetext', format(x) + ' 毫米');
-      get('output').textContent = format(score) + ' / 100';
-      get('.hl-track b').style.width = format(score) + '%';
-      get('.hl-caption').textContent = `孔壁到板边还剩 ${format(wall)} 毫米，边距得 ${format(score)} 分。工具始终能伸进去。`;
+      get('output').textContent = format(x / holeDiameter) + ' 倍';
+      get('.hl-track b').style.width = format(100 * x / last) + '%';
+      get('.hl-caption').textContent = `孔壁到板边还剩 ${format(wall)} 毫米。工具始终能伸进去。`;
     }
     slider.addEventListener('input', update);
     update();

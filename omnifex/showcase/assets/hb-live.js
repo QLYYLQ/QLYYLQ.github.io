@@ -15,7 +15,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 
 // Carry each part's hinge into world space before blending. An interpolated
 // translation about the assembly's global origin would pull the pins apart.
-function mechanism(data){
+export function mechanism(data){
   const lookup=new Map([...data.poses,...data.extra].map(row=>[row.deg.join(),row]));
 
   const phalanges=Object.keys(data.motion).map(k=>[k,data.fingers.indexOf(k.split('_')[0])]);

@@ -214,7 +214,7 @@ def main(project):
         assert score == (0.0 if low else 0.396838)
         filename = output / f"clock-{side}.svg"
         caption = (f"每分钟工作 {awake:.2f} 秒，没过 C4。电流也超过了 45 微安。"
-                   if low else f"每分钟工作 {awake:.2f} 秒，过了 C4。电流仍高于满分要求。")
+                   if low else f"每分钟工作 {awake:.2f} 秒，通过了待机与测温检查。")
         alt = f"计步表示意图。使用{' Neon ' if low else label}程序时，估算平均电流为 {current:.2f} 微安，指针在 45 微安刻度{'右' if low else '左'}侧。"
         pair[side] = {
             "model": label,

@@ -144,27 +144,18 @@ C2 的 14 条短射线从实体内部出发，长度不能当作完整壁厚。C
 - Quiver PT3 用 `"$PY" -B render/chassis_quiver.py "$QUIVER" "$NEON_TRIAL"` 从题包和 Neon 的试做目录重建三张底板图。同一视角依次展示上游零件、参考解、Neon 交卷。输入校验值见 `assets/chassis-quiver.json`。
 - Corne 用 `"$PY" -B render/corne.py "$CORNE"` 从 hp_corne_v4 题包的三份 KiCad 工程重画双侧板图和时钟线。坐标和统计见 `assets/corne-routing.json`。
 
-## Taste · 四组设计对照
+## Taste · 四道题，九份交卷
 
-首页和 Taste 详情共用 `render/taste/products.py`。两套方案均为题目验证时的可行设计。每组使用相同的名义测试条件。读数和报告摘要见 `assets/taste-measurements.json`。表格从每一项原始得分率计算小计与总分，显示时才四舍五入。原案例分数保留在各自的交卷记录中。
+首页和详情共用 `render/taste/products.py`，分组保留在 `assets/taste-measurements.json`。报告摘要按原始字节计算。试做条件不同，仅比较交付设计。雷达图每条轴独立以本题的最大观测值为外圈，未测量项不画。折线和标记用来对应模型，面积不参与判断。
 
-- 掌机的底壳、扩散板、顶盖分别取自两套 STEP。分解图沿高度方向移开零件，开盖图保留底壳与扩散板的位置。热源共 8 W，环境 25 °C。
-- 夹爪用两套 STEP 和姿势求解器的第 4、11 个开口。每对图使用共同的相机和缩放比例。100 N 侧向载荷的位移取固定工况的有限元读数。
-- 计步表和踏板沿用案例中自绘的产品外形，表盘和踏板上的标注取两份固件报告。点击切换示意图，读数不随点击重新计算。
-- 21 组细节图和目录保留独立来源。螺孔滑块按 29 个实际建模孔位的边距分量显示，工具可达性另列。焊盘孔数与镂空样件只比较形状。
+- HACKberry 使用上文两套 STEP 网格和关节约束。同步弯曲、挡住小指和传动特写共用同一角度。拉绳力矩比取最近的 10° 记录，齿轮缺值保留。同步操作代码在 `assets/taste-hands.js`，两套模型仍沿用原项目许可。
+- 存储机箱和 JXY1 的 DeepSeek 交卷取自 12 月 16 日归档，Sonnet 支撑板取自本题工作区。Neon 的两份 CAD 按当次文件写入和编辑记录隔离重建。每个 STEP 的体积、面数与当次报告逐件核对。俯视图的橙圈标示原生几何识别出的底面孔。
+- 支撑板在同一几何和网格下各算两次，分别固定全部孔和仅侧孔。图中坐标按实际有限元节点位移放大六倍，三角面按顶点位移幅值的均值着色，三件共用视角和色标。雷达和表格仍列原判。存储机箱的展开图检查针对整套交付。
+- moteus 用两份完成验收的固件报告逐个故障显示停机响应时间，空白区是余下的周期。时线不推断任何模拟信号波形。
 
-在展示目录中运行以下命令。日常文案与数据检查无需 CAD 环境。
+四组对照和 21 组单项说明、74 种规则来自不同记录。更新后在展示目录运行以下检查。
 
 ```sh
 python3 -B render/taste/build.py --check
 python3 -B render/case_images.py
-```
-
-在具备工程与 CAD 环境时可用以下命令重绘。图像索引会记录每个输出的 SHA-256。
-
-```sh
-"$PROJECT/.venv/bin/python" -B render/taste/assemblies.py \
-    "$PROJECT/data/new_tasks_20261210/mech_ssg48_adaptive_gripper" \
-    "$PROJECT/data/new_tasks_20261210/joint_pocketreform_clamshell_thermal"
-python3 -B render/taste/build.py
 ```
