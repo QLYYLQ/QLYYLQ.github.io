@@ -34,15 +34,15 @@
         <input id="hl-distance" type="range" min="${first}" max="${last}" step="${step}" value="${first}">
         <div class="hl-ends"><span>${first} mm</span><span>${last} mm</span></div>
         <div class="hl-row hl-score"><span>螺孔边距 · CB19</span><output for="hl-distance"></output></div>
-        <div class="hl-track" aria-hidden="true"><i></i><b></b></div>
+        <div class="hl-track" aria-hidden="true"><b></b></div>
         <p class="hl-caption"></p>
       </div>`;
     const get = selector => lab.querySelector(selector);
     const slider = get('#hl-distance');
     const format = number => String(Number(number.toFixed(2)));
     function update() {
-      const {distance: x, credit} = byDistance.get(slider.valueAsNumber);
-      const score = credit * 100;
+      const {distance: x, edge} = byDistance.get(slider.valueAsNumber);
+      const score = edge * 100;
       const wall = x - r;
       const label = format(x) + ' mm';
       lab.style.setProperty('--hl-accent', score >= 100 ? '#126344' : score <= 30 ? '#a6390c' : '#284e63');
@@ -54,8 +54,8 @@
       get('.hl-value').textContent = label;
       slider.setAttribute('aria-valuetext', format(x) + ' 毫米');
       get('output').textContent = format(score) + ' / 100';
-      get('.hl-track b').style.width = format(score - 30) + '%';
-      get('.hl-caption').textContent = `孔壁到板边还剩 ${format(wall)} 毫米，边距得 ${format(score-30)} 分。工具都能伸进去，这 30 分不变。`;
+      get('.hl-track b').style.width = format(score) + '%';
+      get('.hl-caption').textContent = `孔壁到板边还剩 ${format(wall)} 毫米，边距得 ${format(score)} 分。工具始终能伸进去。`;
     }
     slider.addEventListener('input', update);
     update();

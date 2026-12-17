@@ -70,7 +70,7 @@ def sample_text():
             "id": "cb19", "code": "CB19", "title": "螺丝孔旁还剩多少材料？",
             "short": "螺孔边距", "context": "只把直径 6 毫米的圆孔往里挪 14 毫米。",
             "why": "螺丝朝板边挤压孔壁时，挡在它前面的材料越薄，就越容易撕开。",
-            "detail": "程序在板厚的一半处向外量 12 个方向，取孔心到边缘的最短距离。这个距离除以孔径，所得的比值从 0.67 增到 3，边距得分从 0 升到 70。余下 30 分看工具能否伸进去，两种设计都拿满了。",
+            "detail": "程序在板厚的一半处向外量 12 个方向，取孔心到边缘的最短距离。这个距离除以孔径，所得的比值从 0.67 增到 3，边距一项从 0 分升到 100 分。两种设计都给工具留足了空间，工具能否伸入单独检查。",
             "metric": "孔心到板边",
             "low": {"value": "4 mm", "caption": "扣掉 3 毫米的半径，孔壁到板边只剩 1 毫米。",
                     "alt": "圆孔紧挨左边，孔心离板边 4 毫米。"},
@@ -81,7 +81,7 @@ def sample_text():
             "id": "cb20", "code": "CB20", "title": "四个安装孔不动，能少用多少料？",
             "short": "镂空减重", "context": "两块底板的外形尺寸都是 76 × 38 × 14 毫米。",
             "why": "挖去中间的材料，留下两根交叉的筋。如果用同一种金属，镂空这块能减重 54%。",
-            "detail": "把底板装进刚好容下它的盒子，材料占盒内体积的比例从 95% 降到 44%，这项占 55 分。另 45 分看底板和同体积正方体的表面积之比，做得太薄也会扣分。这里只比较形状，没做承重测试。",
+            "detail": "把底板装进刚好容下它的盒子，材料占盒内体积的比例从 95% 降到 44%。图里只比较用料。还需要在相同载荷下验证刚度，才能决定能否采用镂空方案。",
             "metric": "材料体积",
             "low": {"value": "38.4 cm³", "caption": "四角钻了孔，中间还是实心的。",
                     "alt": "整块金属底板，四个安装孔分布在角上。"},
@@ -352,7 +352,7 @@ def prepare(root, work, check):
         sample = grade(plate(distance), 'CB19', judge)
         measured = sample['breakdown']
         assert measured['e_min_mm'] == distance and measured['w_min_mm'] == distance-3
-        bore['series'].append(dict(distance=distance, credit=sample['credit']))
+        bore['series'].append(dict(distance=distance, credit=sample['credit'], edge=measured['c_ed']))
     assert bore['series'][0]['credit'] == bore['low']['credit'] == .30
     assert bore['series'][-1]['credit'] == bore['high']['credit'] == 1
     credits = [p['credit'] for p in bore['series']]

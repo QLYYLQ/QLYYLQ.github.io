@@ -2,7 +2,7 @@
  "meta": {
   "title": "Omnifex",
   "subtitle": "在真实开源硬件工程上「改需求」的 agent 基准",
-  "description": "归档题目、难度和案例见 assets/mix.json 与 cases.list。案例中的品味分统一按 Taste 3.5 计算。"
+  "description": "Taste 以四组通过验收的设计说明工程取舍。案例保留交卷时的评分，归档题目、难度和案例见 assets/mix.json 与 cases.list。"
  },
  "hero": {
   "headline": "硬件工程的 SWE-bench",
@@ -761,14 +761,14 @@
   {
    "n": 3,
    "title": "必过 + 品味两层",
-   "body": "必过项判能不能用：装得上、不干涉、电气成立、安全，区间宽；20 分品味项判“有品味的工程师会怎么做”，每个优选值可追溯。",
-   "evidence": "tools/taste/taste_rows.py#TASTE_POOL；CLAUDE.md「判分器的设计思路（qly 11-22）」"
+   "body": "必过检查决定交付是否满足需求。工程品味按参与计分的各项取平均，分别展示设计表现和疏漏检查。",
+   "evidence": "taste.html#formula"
   },
   {
    "n": 4,
    "title": "无上限 RSI",
    "body": "做对参考解不封顶：USD 成本、°C 温升、W 损耗、g 质量、MPa 应力、Flash/RAM 字节、周期数都作为连续量记录，判分时只量确定性物理量。",
-   "evidence": "tools/taste/taste_rows.py#Taste 3.0 Architecture §4；data/deck_20261211/research/status.json#rsi"
+   "evidence": "taste.html#rsi"
   },
   {
    "n": 5,
@@ -778,438 +778,19 @@
   }
  ],
  "novelty": {
-  "standards": [
-   {
-    "standard": "IPC-7093A / IPC-2221A / IPC-2152 / TI SLMA002G",
-    "clause": "§5.3.2；§6.2",
-    "applies_to": "PCB",
-    "checker": "tools/taste/pcb_horizontal.py PB30",
-    "weight": 1,
-    "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#PB30_THERMAL_HEADROOM"
-   },
-   {
-    "standard": "Ott, EMC Engineering (2009) / IPC-2221B",
-    "clause": "Ch.16；§6.4.4",
-    "applies_to": "PCB",
-    "checker": "tools/taste/pcb_horizontal.py PB31",
-    "weight": 1,
-    "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#PB31_CROSSTALK_3W_SPLIT"
-   },
-   {
-    "standard": "IPC-7351B / IPC-A-610",
-    "clause": "Generic Requirements / Acceptability",
-    "applies_to": "PCB",
-    "checker": "tools/taste/pcb_horizontal.py PB32",
-    "weight": 1,
-    "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#PB32_PCBA_YIELD_DFT"
-   },
-   {
-    "standard": "EN 1993-1-8 / VDI 2230 / ISO 4762",
-    "clause": "§3.5 Table 3.3",
-    "applies_to": "CAD",
-    "checker": "tools/taste/cad_horizontal.py CB19",
-    "weight": 1,
-    "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#CB19_FASTENER_EDGE_ACCESS"
-   },
-   {
-    "standard": "Ashby, Materials Selection in Mechanical Design",
-    "clause": "Ch.11",
-    "applies_to": "CAD",
-    "checker": "tools/taste/cad_horizontal.py CB20",
-    "weight": 1,
-    "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#CB20_LIGHTWEIGHT_ASHBY"
-   },
-   {
-    "standard": "Boothroyd–Dewhurst–Knight DFMA / Peterson",
-    "clause": "Ch.3 / 应力集中系数",
-    "applies_to": "CAD",
-    "checker": "tools/taste/cad_horizontal.py CB21",
-    "weight": 1,
-    "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#CB21_LEADIN_STRESS_RELIEF"
-   },
-   {
-    "standard": "MISRA-C:2012 / BARR-C:2018",
-    "clause": "Rule 8.13 / Dir.4.1；§4.2",
-    "applies_to": "Firmware",
-    "checker": "tools/taste/fw_horizontal.py FB13",
-    "weight": 1,
-    "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#FB13_MAGIC_CONST_MODULARITY"
-   },
-   {
-    "standard": "AAPCS / SEI CERT C / ELF32 TIS",
-    "clause": "IHI 0042F/G §5.1–5.2；MEM05-C；v1.2",
-    "applies_to": "Firmware",
-    "checker": "tools/taste/fw_horizontal.py FB14",
-    "weight": 1,
-    "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#FB14_STATIC_STACK_ELF_BUDGET"
-   },
-   {
-    "standard": "MIL-HDBK-217F / IPC-9592B",
-    "clause": "Notice 2；§5.2",
-    "applies_to": "SPICE/RF",
-    "checker": "tools/taste/analog_rf_horizontal.py AB01",
-    "weight": 1,
-    "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#AB01_SOA_DERATING_PARETO"
-   },
-   {
-    "standard": "Erickson & Maksimovic, Fundamentals of Power Electronics",
-    "clause": "Ch.2–3",
-    "applies_to": "SPICE/RF",
-    "checker": "tools/taste/analog_rf_horizontal.py AB02",
-    "weight": 1,
-    "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#AB02_POWER_EFF_RIPPLE_PARETO"
-   },
-   {
-    "standard": "Pozar, Microwave Engineering / Razavi, RF Microelectronics",
-    "clause": "Ch.2/4/10；Ch.4",
-    "applies_to": "SPICE/RF",
-    "checker": "tools/taste/analog_rf_horizontal.py AB03",
-    "weight": 1,
-    "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#AB03_RF_MATCH_LOSS_PARETO"
-   }
-  ],
   "counts": {
    "tasks": 227,
    "generic_items_defined": 74,
    "generic_items_counted": 71,
    "basic_eng_items": 44,
    "hygiene_items": 30,
-   "horizontal_items_taste_35": 11,
    "basic_rows": 3639,
    "special_rows": 1334,
    "taste_rows_total": 4973,
    "source": "assets/taste-audit.json",
-   "scope": "227 份参考解，按编号统计规则种数，按实际计分行统计次数。"
+   "scope": "227 份参考解，按编号统计规则种数，按实际计分行统计次数。",
+   "horizontal_examples": 11
   }
- },
- "taste35": {
-  "formula": "taste_pct = M_hygiene × (0.35 × Basic_Eng + 0.65 × Special)；M_hygiene = max(0.40, exp(−Σ αᵢ·(1−hᵢ)))，只向下稀释",
-  "hygiene": [
-   {
-    "id": "PB04",
-    "name": "铜皮卫生和其他新增警告",
-    "alpha": 0.35,
-    "category": "HYGIENE_CRITICAL"
-   },
-   {
-    "id": "PB05",
-    "name": "丝印",
-    "alpha": 0.12,
-    "category": "HYGIENE_COSMETIC"
-   },
-   {
-    "id": "PB06",
-    "name": "ERC",
-    "alpha": 0.35,
-    "category": "HYGIENE_CRITICAL"
-   },
-   {
-    "id": "PB07",
-    "name": "盘中孔",
-    "alpha": 0.22,
-    "category": "HYGIENE_STD"
-   },
-   {
-    "id": "PB09",
-    "name": "锐角",
-    "alpha": 0.22,
-    "category": "HYGIENE_STD"
-   },
-   {
-    "id": "PB10",
-    "name": "热焊盘辐条",
-    "alpha": 0.22,
-    "category": "HYGIENE_STD"
-   },
-   {
-    "id": "PB11",
-    "name": "钻孔间距",
-    "alpha": 0.22,
-    "category": "HYGIENE_STD"
-   },
-   {
-    "id": "PB12",
-    "name": "过孔类型",
-    "alpha": 0.22,
-    "category": "HYGIENE_STD"
-   },
-   {
-    "id": "PB13",
-    "name": "铜到板边",
-    "alpha": 0.22,
-    "category": "HYGIENE_STD"
-   },
-   {
-    "id": "PB17",
-    "name": "平面层",
-    "alpha": 0.22,
-    "category": "HYGIENE_STD"
-   },
-   {
-    "id": "PB20",
-    "name": "BOM 字段",
-    "alpha": 0.22,
-    "category": "HYGIENE_STD"
-   },
-   {
-    "id": "PB22",
-    "name": "装配",
-    "alpha": 0.22,
-    "category": "HYGIENE_STD"
-   },
-   {
-    "id": "PB23",
-    "name": "多余拐弯和小台阶",
-    "alpha": 0.22,
-    "category": "HYGIENE_STD"
-   },
-   {
-    "id": "PB26",
-    "name": "adjacent pins of one part not joined pad to pad",
-    "alpha": 0.22,
-    "category": "HYGIENE_STD"
-   },
-   {
-    "id": "PB27",
-    "name": "tracks meet two-pad chips at the pad middle",
-    "alpha": 0.22,
-    "category": "HYGIENE_STD"
-   },
-   {
-    "id": "CB06",
-    "name": "几何卫生",
-    "alpha": 0.35,
-    "category": "HYGIENE_CRITICAL"
-   },
-   {
-    "id": "CB07",
-    "name": "具名参数",
-    "alpha": 0.22,
-    "category": "HYGIENE_STD"
-   },
-   {
-    "id": "CB08",
-    "name": "改动克制",
-    "alpha": 0.22,
-    "category": "HYGIENE_STD"
-   },
-   {
-    "id": "CB10",
-    "name": "clean curves",
-    "alpha": 0.22,
-    "category": "HYGIENE_STD"
-   },
-   {
-    "id": "CB16",
-    "name": "CNC 可达性",
-    "alpha": 0.22,
-    "category": "HYGIENE_STD"
-   },
-   {
-    "id": "FB01",
-    "name": "新增编译警告",
-    "alpha": 0.35,
-    "category": "HYGIENE_CRITICAL"
-   },
-   {
-    "id": "FB04",
-    "name": "改值跟着改注释和第二份拷贝",
-    "alpha": 0.22,
-    "category": "HYGIENE_STD"
-   },
-   {
-    "id": "FB05",
-    "name": "不留未用函数",
-    "alpha": 0.22,
-    "category": "HYGIENE_STD"
-   },
-   {
-    "id": "FB06",
-    "name": "ISR 不阻塞",
-    "alpha": 0.35,
-    "category": "HYGIENE_CRITICAL"
-   },
-   {
-    "id": "FB07",
-    "name": "错误返回值被检查",
-    "alpha": 0.35,
-    "category": "HYGIENE_CRITICAL"
-   },
-   {
-    "id": "FB08",
-    "name": "等待循环带超时",
-    "alpha": 0.35,
-    "category": "HYGIENE_CRITICAL"
-   },
-   {
-    "id": "FB09",
-    "name": "栈/堆安全",
-    "alpha": 0.35,
-    "category": "HYGIENE_CRITICAL"
-   },
-   {
-    "id": "JB01",
-    "name": "新铜皮避开螺钉头和螺柱",
-    "alpha": 0.22,
-    "category": "HYGIENE_STD"
-   },
-   {
-    "id": "JB02",
-    "name": "丝印跟着移动的连接器",
-    "alpha": 0.22,
-    "category": "HYGIENE_STD"
-   },
-   {
-    "id": "JB06",
-    "name": "当面板用的 PCB 保住接地铜",
-    "alpha": 0.22,
-    "category": "HYGIENE_STD"
-   }
-  ],
-  "pool": [
-   {
-    "id": "PB30",
-    "name": "PB30_thermal_headroom",
-    "domain": "PCB",
-    "standard": "IPC-7093A §5.3.2；TI SLMA002G §3.2；IPC-2221A §6.2；IPC-2152",
-    "what_it_checks": "芯片下方的散热孔、估算热阻和电源线上最窄的地方",
-    "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#PB30_THERMAL_HEADROOM"
-   },
-   {
-    "id": "PB31",
-    "name": "PB31_crosstalk_3w_split",
-    "domain": "PCB",
-    "standard": "Ott, EMC Engineering (2009) Ch.16；IPC-2221B §6.4.4",
-    "what_it_checks": "相邻信号线的间距，以及下方的参考平面是否连续",
-    "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#PB31_CROSSTALK_3W_SPLIT"
-   },
-   {
-    "id": "PB32",
-    "name": "PB32_pcba_yield_dft",
-    "domain": "PCB",
-    "standard": "IPC-7351B；IPC-A-610",
-    "what_it_checks": "两个焊盘的散热条件是否接近，焊点旁是否留出返修空间",
-    "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#PB32_PCBA_YIELD_DFT"
-   },
-   {
-    "id": "CB19",
-    "name": "CB19_fastener_edge_access",
-    "domain": "CAD",
-    "standard": "EN 1993-1-8 §3.5 Table 3.3；VDI 2230 Part 1；ISO 4762",
-    "what_it_checks": "螺孔离板边的距离和工具沿孔轴进出的空间",
-    "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#CB19_FASTENER_EDGE_ACCESS"
-   },
-   {
-    "id": "CB20",
-    "name": "CB20_lightweight_ashby",
-    "domain": "CAD",
-    "standard": "Ashby, Materials Selection in Mechanical Design, Ch.11",
-    "what_it_checks": "零件在外包盒中占多少体积，表面积相对体积是否过大",
-    "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#CB20_LIGHTWEIGHT_ASHBY"
-   },
-   {
-    "id": "CB21",
-    "name": "CB21_leadin_stress_relief",
-    "domain": "CAD",
-    "standard": "Boothroyd–Dewhurst–Knight, DFMA Ch.3；Peterson 应力集中系数",
-    "what_it_checks": "孔口是否有导向斜面，支架内角是否做成圆弧",
-    "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#CB21_LEADIN_STRESS_RELIEF"
-   },
-   {
-    "id": "FB13",
-    "name": "FB13_magic_const_modularity",
-    "domain": "Firmware",
-    "standard": "MISRA-C:2012 Rule 8.13 / Dir. 4.1；BARR-C:2018 §4.2",
-    "what_it_checks": "代码中没说明用途的数字、重复片段和可以标为只读的参数",
-    "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#FB13_MAGIC_CONST_MODULARITY"
-   },
-   {
-    "id": "FB14",
-    "name": "FB14_static_stack_elf_budget",
-    "domain": "Firmware",
-    "standard": "AAPCS (IHI 0042F/G) §5.1–5.2；SEI CERT C MEM05-C；MISRA-C:2012 Rule 17.2；ELF32 TIS v1.2",
-    "what_it_checks": "函数逐层调用时需要的临时内存，以及程序和数据占用的空间",
-    "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#FB14_STATIC_STACK_ELF_BUDGET"
-   },
-   {
-    "id": "AB01",
-    "name": "AB01_soa_derating",
-    "domain": "SPICE/RF",
-    "standard": "MIL-HDBK-217F Notice 2；IPC-9592B §5.2",
-    "what_it_checks": "元件的工作电压、电流、功率和温度离额定上限还有多远",
-    "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#AB01_SOA_DERATING_PARETO"
-   },
-   {
-    "id": "AB02",
-    "name": "AB02_power_eff_ripple",
-    "domain": "SPICE/RF",
-    "standard": "Erickson & Maksimovic, Fundamentals of Power Electronics, Ch.2–3",
-    "what_it_checks": "电源效率、损耗和输出电压的波动",
-    "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#AB02_POWER_EFF_RIPPLE_PARETO"
-   },
-   {
-    "id": "AB03",
-    "name": "AB03_rf_match_loss",
-    "domain": "SPICE/RF",
-    "standard": "Pozar, Microwave Engineering Ch.2/4/10；Razavi, RF Microelectronics Ch.4",
-    "what_it_checks": "信号在接口处的反射、传输损耗、噪声和两路信号的偏差",
-    "source": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json#AB03_RF_MATCH_LOSS_PARETO"
-   }
-  ],
-  "rsi": {
-   "coverage": "130/130 份参考解",
-   "mean": 14.2,
-   "max": 29,
-   "examples": [
-    "USD 制造成本（PB29 / CB18）",
-    "°C 温升（PB30）",
-    "W / mW 损耗（AB02）",
-    "g 质量（CB18）",
-    "MPa 应力（S5 / 结构题）",
-    "Flash / RAM 字节（FB14）",
-    "周期数 / 延迟（FB12）"
-   ],
-   "source": "data/deck_20261211/research/status.json#rsi；tools/taste/taste_rows.py#Taste 3.0 Architecture §4"
-  },
-  "separation": [
-   {
-    "group": "参考解（130 题）",
-    "n": 130,
-    "score": 54.85,
-    "note": "按 Taste 3.5 复核参考解，中位数 54.99，最高 79.82。"
-   },
-   {
-    "group": "Sonnet 5.5 一次通过",
-    "n": 4,
-    "score": 48.17,
-    "note": "真实模型首过解"
-   },
-   {
-    "group": "Neon 视觉一次通过",
-    "n": 3,
-    "score": 46.21,
-    "note": "Gemini 4 Neon XHigh"
-   },
-   {
-    "group": "朴素自动布线",
-    "n": 18,
-    "score": 30.96,
-    "note": "naive_greedy_freerouting（PCB）"
-   },
-   {
-    "group": "Sonnet 5.5 未通过",
-    "n": 26,
-    "score": 20.86,
-    "note": "必过没全过"
-   }
-  ],
-  "method": [
-   "出现过的 74 种通用规则中，44 种算基础工程分，30 种影响卫生系数。",
-   "同一领域内各项取平均，再取各领域的平均分。基础工程和专项都适用时分别占 35% 和 65%。",
-   "卫生系数按疏漏程度降低，范围为 0.40 到 1。",
-   "五组分数的比较沿用当时的 130 份参考解。"
-  ],
-  "source": "data/deck_20261211/research/status.json#taste_35；tools/taste/taste_rows.py#Taste 3.0 Architecture"
  },
  "taxonomy": {
   "total": 231,
@@ -1677,17 +1258,7 @@
   {
    "id": "status",
    "path": "data/deck_20261211/research/status.json",
-   "what": "130 份参考解的检查项、Taste 3.5 和 RSI"
-  },
-  {
-   "id": "taste_sources",
-   "path": "tools/taste/THRESHOLD_SOURCES_taste_3_5.json",
-   "what": "11 项 Taste 3.5 横向条的数值与标准出处"
-  },
-  {
-   "id": "taste_rows",
-   "path": "tools/taste/taste_rows.py",
-   "what": "卫生门、Basic/Special 权重、RSI 定义"
+   "what": "130 份参考解的检查项、品味分 和 RSI"
   },
   {
    "id": "basic_items",
@@ -1723,11 +1294,6 @@
    "id": "epaper_pkg",
    "path": "data/diversity_hard_20261207/tasks/epaper_logger_213_18650",
    "what": "mid 案例题面、阈值表、Sonnet 判卷"
-  },
-  {
-   "id": "hackberry_t35",
-   "path": "data/continuation_20261210/taste_3_0/summary_130_t35.json",
-   "what": "参考解在 Taste 3.5 下的分数与 RSI 项数"
   },
   {
    "id": "pub_page",
@@ -1778,6 +1344,23 @@
    "id": "scholar_yan",
    "path": "https://scholar.google.com/citations?user=ga230VoAAAAJ&hl=en",
    "what": "Junchi Yan 的 Google Scholar 主页"
+  },
+  {
+   "id": "taste",
+   "path": "assets/taste-measurements.json",
+   "what": "四组同题方案的实测读数、评分分项和报告校验值"
   }
- ]
+ ],
+ "taste": {
+  "method": "同题的两套可行设计按同一工况比较。设计项和疏漏检查逐项取平均，物理量单列。",
+  "source": "assets/taste-measurements.json",
+  "examples": [
+   "pocket",
+   "jaws",
+   "watch",
+   "pedal"
+  ],
+  "examples_source": "assets/taste-images.json",
+  "archive": "taste.html#archive"
+ }
 }

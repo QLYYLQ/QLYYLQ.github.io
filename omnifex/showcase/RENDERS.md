@@ -143,3 +143,28 @@ C2 的 14 条短射线从实体内部出发，长度不能当作完整壁厚。C
 
 - Quiver PT3 用 `"$PY" -B render/chassis_quiver.py "$QUIVER" "$NEON_TRIAL"` 从题包和 Neon 的试做目录重建三张底板图。同一视角依次展示上游零件、参考解、Neon 交卷。输入校验值见 `assets/chassis-quiver.json`。
 - Corne 用 `"$PY" -B render/corne.py "$CORNE"` 从 hp_corne_v4 题包的三份 KiCad 工程重画双侧板图和时钟线。坐标和统计见 `assets/corne-routing.json`。
+
+## Taste · 四组设计对照
+
+首页和 Taste 详情共用 `render/taste/products.py`。两套方案均为题目验证时的可行设计。每组使用相同的名义测试条件。读数和报告摘要见 `assets/taste-measurements.json`。表格从每一项原始得分率计算小计与总分，显示时才四舍五入。原案例分数保留在各自的交卷记录中。
+
+- 掌机的底壳、扩散板、顶盖分别取自两套 STEP。分解图沿高度方向移开零件，开盖图保留底壳与扩散板的位置。热源共 8 W，环境 25 °C。
+- 夹爪用两套 STEP 和姿势求解器的第 4、11 个开口。每对图使用共同的相机和缩放比例。100 N 侧向载荷的位移取固定工况的有限元读数。
+- 计步表和踏板沿用案例中自绘的产品外形，表盘和踏板上的标注取两份固件报告。点击切换示意图，读数不随点击重新计算。
+- 21 组细节图和目录保留独立来源。螺孔滑块按 29 个实际建模孔位的边距分量显示，工具可达性另列。焊盘孔数与镂空样件只比较形状。
+
+在展示目录中运行以下命令。日常文案与数据检查无需 CAD 环境。
+
+```sh
+python3 -B render/taste/build.py --check
+python3 -B render/case_images.py
+```
+
+在具备工程与 CAD 环境时可用以下命令重绘。图像索引会记录每个输出的 SHA-256。
+
+```sh
+"$PROJECT/.venv/bin/python" -B render/taste/assemblies.py \
+    "$PROJECT/data/new_tasks_20261210/mech_ssg48_adaptive_gripper" \
+    "$PROJECT/data/new_tasks_20261210/joint_pocketreform_clamshell_thermal"
+python3 -B render/taste/build.py
+```

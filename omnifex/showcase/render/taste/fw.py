@@ -356,7 +356,7 @@ def make_pairs():
         id='fb13', code='FB13', title='自拍想少等几秒，该改哪个 10？', short='数字的含义',
         context='两段程序都让相机等 10 秒，再连拍 10 张。',
         why='判分器会数没有名字的数字。把两个 10 分开命名，只调小 DELAY_S，连拍张数就不会变。',
-        detail='FB13 按每百条语句中未命名数字的个数打分，0、1、2 等常用数字除外。这里一条语句就写了两个 10。两版都没有指针参数，数字这一项占 53%，代码重复情况占 47%。',
+        detail='FB13 按每百条语句中未命名数字的个数打分，0、1、2 等常用数字除外。这里一条语句就写了两个 10。代码重复情况也会影响这组样件的读数。',
         source='tools/taste/fw_horizontal.py · evaluate_texts', metric='未命名的数字')
     fb14 = dict(
         id='fb14', code='FB14', title='显示照片，要先存下整张图吗？', short='临时内存',
@@ -368,7 +368,7 @@ def make_pairs():
         id='fb07', code='FB07', title='照片没存上，屏幕会怎么提示？', short='保存失败',
         context='两段程序都收到写入失败的回复。红叉表示存储卡报错。',
         why='程序得先看写入结果，才能报成功。相机误报「已保存」，就可能让人错过补拍的机会。',
-        detail='屏幕提示来自两段程序的实际输出。FB07 只查程序有没有忽略返回值，不评提示文字。这里漏查一次，单项得分乘 0.75。若其余卫生项都满分，加权后的 Taste 分数乘约 0.916。',
+        detail='屏幕提示来自两段程序的实际输出。FB07 只查程序有没有忽略返回值，不评提示文字。这里漏查一次，单项得分乘 0.75。这项和其他疏漏检查分别记录。',
         source='tools/taste/fw_static.py · evaluate_texts', metric='漏查保存结果')
     pixels = landscape()
     for better, key, color in [(False, 'low', LOW), (True, 'high', HIGH)]:
