@@ -148,7 +148,7 @@ footer{margin-top:46px;padding-top:16px;border-top:1px solid var(--line);font-si
     <div class="right">
       <span id="updatedBadge">加载中…</span>
       <a class="btn" href="../taste5-overview/">升级内容与改动说明 ↗</a>
-      <a class="btn" href="../requirement_report/">缺失标准清单 (r19) ↗</a>
+      <a class="btn" href="../requirement_report/">缺失标准清单 (r20) ↗</a>
       <a class="btn" href="../taste5/">前序审计 (RC4) ↗</a>
       <button class="btn" id="themeBtn" type="button">切换深/浅色</button>
     </div>
@@ -161,7 +161,7 @@ footer{margin-top:46px;padding-top:16px;border-top:1px solid var(--line);font-si
     <div class="nav-pills">
       <a href="#stages">8 阶段路线</a>
       <a href="#shared">共享验证器不变量 (8)</a>
-      <a href="#standards">标准缺失暂缓 &amp; r19</a>
+      <a href="#standards">标准缺失暂缓 &amp; r20</a>
       <a href="#batch1">Batch 1 端到端闭环 (16 题)</a>
       <a href="#step4">全库专项深审</a>
       <a href="#ledger227">227 题实时逐题台账</a>
@@ -198,7 +198,7 @@ footer{margin-top:46px;padding-top:16px;border-top:1px solid var(--line);font-si
   </section>
 
   <section id="standards">
-    <h2><span class="badge warn">标准缺口联动</span>标准缺失暂缓项（已同步至 <a href="../requirement_report/">requirement_report r19</a>）</h2>
+    <h2><span class="badge ok">标准缺口联动</span>标准缺失暂缓项（已同步至 <a href="../requirement_report/">requirement_report r20</a> · 直接暂缓已清零）</h2>
     <div class="table-wrap">
       <table>
         <thead>
@@ -256,7 +256,7 @@ footer{margin-top:46px;padding-top:16px;border-top:1px solid var(--line);font-si
 
   <footer>
     <div id="footerInfo">Omnifex Taste 5.0 Upgrade Dashboard · 数据驱动自 <code>data.json</code></div>
-    <div><a href="../">Omnifex 首页</a> · <a href="../requirement_report/">缺失标准清单 (r19)</a> · <a href="../taste5/">Taste 5 RC4 审计</a> · <a href="../taste-4-0-results-20261215/">Taste 4.0 历史基线</a></div>
+    <div><a href="../">Omnifex 首页</a> · <a href="../requirement_report/">缺失标准清单 (r20)</a> · <a href="../taste5/">Taste 5 RC4 审计</a> · <a href="../taste-4-0-results-20261215/">Taste 4.0 历史基线</a></div>
   </footer>
 </div>
 
@@ -299,7 +299,7 @@ footer{margin-top:46px;padding-top:16px;border-top:1px solid var(--line);font-si
       {cls:'ok', k:'盘上已有可行对资产', v:`${c.assets_feasible_pair_on_disk} / 227`, s:`较 RC4 仅收录 110 题新增发掘 ${c.assets_feasible_pair_on_disk - 110} 题；故障样本 ${c.assets_fault_on_disk} / 227`},
       {cls:'ok', k:'Batch 1 端到端闭环', v:`${p.batch1_verified} 题`, s:`覆盖全部 8 类失效机制 + 共享库 8/8 单测 + 几何 38/38 + 旋转 218/218`},
       {cls: p.full_227_completed === 227 ? 'ok' : 'purple', k:'227 题全量逐题记录', v:`${p.full_227_completed} / 227`, s: p.full_227_completed === 227 ? '全部 227 题已完成新版逐题审核与处置登记' : 'Step 4 四路专项深审并发推进中，合流后批量生成 227 份终审记录'},
-      {cls:'warn', k:'标准缺失暂缓项（r19）', v:`${holdN} 题 / ${D.missing_standards.length} 项标准`, s:`r15–r19 累计解除 48 题暂缓（64→16），结项 7/14 项，P0 仅余 1 项（R30）`},
+      {cls: holdN === 0 ? 'ok' : 'warn', k:'标准缺失暂缓项（r20）', v:`${holdN} 题 / ${D.missing_standards.length} 项可选 P2`, s:`r15–r20 累计解除 64/64 题直接暂缓（64→0），结项 12/14 项，P0:0 / P1:0，0 新购付费标准`},
       {cls: D.disk_free_gib >= D.disk_guard_threshold_gib ? 'ok' : 'warn', k:'工作机磁盘余量监控', v:`${D.disk_free_gib} GiB`, s:`自动监控阈值 ${D.disk_guard_threshold_gib} GiB；低于阈值自动经雷电口归档至个人 Mac SSD`},
     ];
     document.getElementById('kpiGrid').innerHTML = kpis.map(x =>
@@ -367,7 +367,7 @@ footer{margin-top:46px;padding-top:16px;border-top:1px solid var(--line);font-si
     const s4Cards = [
       {k:'166 条待核依赖行（59 失败卷）', v:s4.dependencies, desc:'逐行核验 checks/*.py 物理因果：区分 retain / restore / verifier_fix_needed / 需微扰实验。'},
       {k:'52 题 99 处题内非等权 + 43 题参考缺口', v:s4.weights_and_gaps, desc:'逐行区分真实物理公式（保留）与人工混合系数（拆正交/去权）以及 55 条参考缺口修复方案。'},
-      {k:'227 题 THRESHOLD_SOURCES 标准 OCR 全扫', v:s4.standards, desc:'交叉比对本机 350 份 PDF 检索库（v10，45,405 页）：区分缺失标准（暂缓并入 r19）与库内可纠错引。'},
+      {k:'227 题 THRESHOLD_SOURCES 标准 OCR 与 DeepSeek 复查', v:s4.standards, desc:'交叉比对本机 359 份 PDF 检索库（v13，45,780 页，含 ISO-273 重 OCR 与 R37 MuMETAL TDS）：一期标准 124/124 批（1,570 簇）+ 二期扩页与随题手册 354/354 批（246+2,331 簇）；r20 直接暂缓 64→0 清零。'},
       {k:'35 题历史资产找回与跨项目族留出切分', v:s4.asset_recovery, desc:'扫描公司 Mac 与个人 Mac SSD 归档，定位历史交付与矩阵，规划独立留出项目族。'},
     ];
     document.getElementById('step4Grid').innerHTML = s4Cards.map(card => {

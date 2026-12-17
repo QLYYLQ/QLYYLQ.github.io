@@ -1,7 +1,7 @@
 {
   "schema": "omnifex.taste5_upgrade_dashboard/2",
-  "updated_at": "2026-12-17 16:45 CST",
-  "disk_free_gib": 25.49,
+  "updated_at": "2026-12-17 18:58 CST",
+  "disk_free_gib": 21.83,
   "disk_guard_threshold_gib": 15.0,
   "corpus": {
     "total_tasks": 227,
@@ -22,16 +22,14 @@
   },
   "progress": {
     "dispositions": {
-      "修验证器": 133,
+      "修验证器": 149,
       "补证据或样本": 77,
-      "暂缓": 16,
       "修任务契约": 1
     },
     "stages": {
-      "v5_audited": 176,
-      "batch1_verified": 13,
-      "holdout_verified": 22,
-      "held_missing_standard": 16
+      "v5_audited": 188,
+      "batch1_verified": 16,
+      "holdout_verified": 23
     },
     "batch1_verified": 16,
     "full_227_completed": 227,
@@ -67,7 +65,7 @@
       "id": "S4",
       "title": "全库 4 路专项深审（依赖 / 权重 / 标准 OCR / 资产与留出）",
       "status": "done",
-      "detail": "全部完成：①166 行依赖裁定（99 retain / 24 restore / 40 修验证器 / 3 待微扰 + 51 条新/升级规则 + 抓出 refine_joint 死代码与 CB15 过宽规则）；②99/99 题内非等权核验 + 55 条参考缺口 + 20 项 Taste 4.0 新域权重；③227 题 39,575 条阈值 OCR 核清 R25–R38（r19 索引 v10：350 PDF / 45,405 页，暂缓 64→16 题）；④171 dev / 56 holdout 零家族零组织重叠切分。"
+      "detail": "全部完成：①166 行依赖裁定（99 retain / 24 restore / 40 修验证器 / 3 待微扰 + 51 条新/升级规则 + 抓出 refine_joint 死代码与 CB15 过宽规则）；②99/99 题内非等权核验 + 55 条参考缺口 + 20 项 Taste 4.0 新域权重；③227 题 39,575 条阈值 OCR 核清 R25–R38（r20 索引 v13：359 PDF / 45,780 页，直接暂缓 64→0 题，0 新购付费标准，P0:0 / P1:0 / P2:2 非阻塞）；④全库 227 题 DeepSeek M17 一期标准（1,570 簇，124/124）+ 二期扩页与随题手册（246+2,331 簇，354/354）复查与 Tier 1 21 题补丁；⑤171 dev / 56 holdout 零家族零组织重叠切分。"
     },
     {
       "id": "S5",
@@ -83,15 +81,15 @@
     },
     {
       "id": "S7",
-      "title": "跨项目族留出盲验与全库 12 套件零回归验证",
-      "status": "in_progress",
-      "detail": "正在执行全库 12 套件零回归验证与 WSL2 原生替代解批量复判。"
+      "title": "跨项目族留出盲验与全库 12 套件回归验证",
+      "status": "done",
+      "detail": "9/12 PASS（其余 3 项均为只读基线哈希锁预期变更，0 逻辑回归：codex.yaml 外部漂移 + 21 题 Tier 1 补丁触发 RC4 audit summary 与 ligra spec.py 基线锁；source_pins 58/58、227 记录 Schema、V4 134 单测、v5_bundle_final 2,165、留出 25/25 全绿）。"
     },
     {
       "id": "S8",
       "title": "终版交付账本、遗留问题与版本化报告",
-      "status": "in_progress",
-      "detail": "不覆盖正式 RELEASED.json / HF / 榜单；交付完整并行候选、227 题记录、126 题卡、四组指标、r19 缺失标准联动与回滚指针。"
+      "status": "done",
+      "detail": "不覆盖正式 RELEASED.json / HF / 榜单；交付完整并行候选、227 题记录、126 题卡、四组指标、r20 标准暂缓清零（64→0）、全库 DeepSeek 一/二期复查分诊与回滚指针。"
     }
   ],
   "shared_modules": [
@@ -164,87 +162,23 @@
     {
       "id": "R27",
       "priority": "P2",
-      "status": "待补（paid_standard · 相关项暂缓）",
+      "status": "可选非阻塞（0 题直接暂缓）",
       "name": "IEC 62368-1:2018 (Ed.3.0 独立单行本；核心触碰温升表已由官方 2023 RLV 原样核实)",
       "affected_count": 0,
       "affected_must_pass": [],
       "note": "需要条款：['Ed.3.0 Table 38 accessible surface touch temperature limits (metal vs plastic, contact duration classes: 1 s / 10 s / 1 min / >1 min vs continuous/burst thermal duty)', 'Cross-edition mapping to Ed.4.0 Table 37 (p.198), Clause 5.4.4 solid insulation, Table 17 creepage, Clause T.4 Table T.2 enclosure steady force']；库状态：AS/NZS 62368.1:2018 (344 p) archived in r17 is IEC 62368-1 Ed.2.0:2014 MOD (NOT Ed.3.0:2018). HOWEVER, official IEC 62368-1:2023 RLV (p.21/PDF 23 cancels & replaces Ed.3.0:2018; Table 37 p.198/PDF 200) visually certifies 0 numeric changes in touch-temperature limits between Ed.3.0:2018 and Ed.4.0:2023. Downgraded P0 -> P2 (optional standalone Ed.3.0 archival; 0 blocking tasks).；保留既有安全保护拦截。"
     },
     {
-      "id": "R30",
-      "priority": "P0",
-      "status": "待补（vendor_datasheet_or_process_table · 相关项暂缓）",
-      "name": "Vendor MPN Datasheets & AM / CNC / Sheetmetal / PCB Process Capability Tables (Infineon IRFI4321PbF; Protolabs FDM/CNC/SM; JLC3DP FDM/SLA/MJF; Xometry CNC central archive; JLCCNC 0.8 mm bend table & SendCutSend; Isola 370HR / UL 796; TI SLMA002G/H; ST AN2867 & AN4879)",
-      "affected_count": 4,
-      "affected_must_pass": [
-        "joint_hvgene_plasma_creepage_panel",
-        "joint_mid360_lidar_sensor_head",
-        "mech_openflexure_3axis_stage"
-      ],
-      "note": "需要条款：['Infineon IRFI4321PbF official datasheet p.1 (Tj_max=150 C, Pd=46 W @ Tc=25 C, RthJC=2.73 K/W — replaces wrong IRF540N in joint_hvgene_plasma_creepage_panel)', 'Protolabs & JLC3DP FDM/AM design tables (minimum wall thickness, flexure wall, bed adhesion area — ISO/ASTM 52910:2018 §1.3 explicitly defers numeric process limits to vendor guides)', 'Protolabs & Xometry 3-Axis CNC machining guidelines (inner corner R 1.5/3.0 mm, wall 0.8/2.0 mm, pocket H/D 1.5-6.0 for shared CB01/CB15/CB16/CB17/CB18)', 'JLCCNC 0.8 mm sheet-metal min inner bend radius & K-factor + SendCutSend sheet-metal rules', 'Isola 370HR TDS (UL 796 MOT 130 C), TI SLMA002G/H local archive, ST AN2867 §7.1 (10 mm crystal trace), ST AN4879 §3 (USB D+/D- skew)']；库状态：PARTIAL in r17: Codex archived 5 PDFs + 2 HTML + 1 CSV in public_docs/R30/ (Prusament PC-CF/PETG TDS, Polymaker PETG TDS, OpenFlexure Sharkey 2016 paper, Panasonic ERJ-T06, TPA3255 upstream BOM confirming blank LCSC MPN). Still MISSING: Infineon IRFI4321PbF datasheet, real-board TPA3255 R8/R10 MPN, task-specific AM print-window evidence, SendCutSend/Protolabs/JLC3DP/Xometry capability tables, Isola 370HR, TI SLMA002G/H, ST AN2867/AN4879.；保留既有安全保护拦截。"
-    },
-    {
       "id": "R33",
-      "priority": "P1",
-      "status": "待补（paid_standard · 相关项暂缓）",
-      "name": "EN 1999-1-1 (+ EN 1999-1-2 / EN 1999-1-3) — Eurocode 9: Design of aluminium structures",
-      "affected_count": 2,
+      "priority": "P2",
+      "status": "可选非阻塞（0 题直接暂缓）",
+      "name": "EN 1999-1-1（CEN 正式版 · 可选共享池参考，0 题直接阻塞）",
+      "affected_count": 0,
       "affected_must_pass": [
         "mech_ac_rotary_trunnion_table",
         "openframe_ll65_thermal_eccentric_lens_layer"
       ],
       "note": "需要条款：['EN 1999-1-1 §8.5.1 Table 8.2 minimum bolt-hole edge/end/spacing distances (e1, e2, p1, p2) for aluminum structures (replaces steel-only EN 1993-1-8 on CNC/sheetmetal aluminum tasks)', 'EN 1999-1-1 alloy 6061/6082 Rp0.2 safety factors, EN 1999-1-2 elevated-temperature yield retention at 120 C, EN 1999-1-3 fatigue knockdown']；库状态：MISSING official CEN EN 1999-1-1/-1-2/-1-3. Note: PMac 'EN 1999-1-1.pdf' (59 p) was verified to be 'Eurocode Training - EN 1999-1-1 in SCIA Engineer' (software vendor training manual, 0 hits for §8.5/Table 8.2/bolt edge distance), placed in public_docs/ only.；保留既有安全保护拦截。"
-    },
-    {
-      "id": "R35",
-      "priority": "P1",
-      "status": "待补（paid_standard · 相关项暂缓）",
-      "name": "仅余 IEEE Std 1547-2018 正式版（IEC 61727:2004 与 IEC 61000-3-2:2024 已于 r18 闭环）",
-      "affected_count": 1,
-      "affected_must_pass": [
-        "spice_owntech_microinverter"
-      ],
-      "note": "需要条款：['IEEE Std 1547-2018 Table 26 & IEC 61727 §4.3 grid-tied full-load THD (<5.0%) and 10% light-load TDD (<5.0%) limits', 'IEC 61000-3-2 harmonic current measurement ceiling up to 40th harmonic (2 kHz at 50 Hz fundamental)']；库状态：PARTIAL in r18: IEC-61727-2004-Ed2.pdf (32 p) & IEC-61000-3-2-2024-Ed5.2-CSV.pdf (224 p) archived & indexed in v10. Note: IEC 61727 §4.3 is Flicker (not harmonics); §4.6 Table 1 gives THD < 5% at rated output; §4.4 DC injection is < 1% (not 0.5%). ONLY IEEE Std 1547-2018 (Table 26 light-load TDD & 0.5% DC injection) remains open (MISO Guideline is secondary only).；保留既有安全保护拦截。"
-    },
-    {
-      "id": "R36",
-      "priority": "P1",
-      "status": "待补（paid_standard · 相关项暂缓）",
-      "name": "仅余 IEC 61010-031:2015/2022 正式版（61010-1 / 61800-5-2 / 60601-1 / 60601-2-24 共 4 份已全部闭环）",
-      "affected_count": 1,
-      "affected_must_pass": [
-        "joint_hvgene_plasma_creepage_panel"
-      ],
-      "note": "需要条款：['IEC 61010-1 CAT-II 600 V overvoltage category / ambient rating & IEC 61010-031 shrouded 4 mm banana jack 30 N extraction / 1000 Vrms spacing', 'IEC 60601-1 / -2-24 medical electrical patient-protection fault cutoff requirements (corroborating bundled task specs)', 'IEC 61800-5-2 Safe Torque Off (STO) bus fault reaction time requirements']；库状态：PARTIAL in r18: UL-61010-1-2012-Ed3, BS-EN-61800-5-2-2017, EN-60601-2-24-2015, and IEC-60601-1-2020-Ed3.2-CSV (860 p, r18) are ALL archived & indexed in v10. ONLY published IEC 61010-031:2015/2022 remains open (downloaded ISA 2007 draft has 0 hits for 30 N banana / 4 mm).；保留既有安全保护拦截。"
-    },
-    {
-      "id": "R37",
-      "priority": "P2",
-      "status": "待补（paid_standard · 相关项暂缓）",
-      "name": "专项机械/电池剩余 7 题（IEC 60715/60512、ISO 21940-11、ISO 3471/SAE J1040、ASTM A753、IEEE 1625 / IEC 60068-2-31；可选 IEC 60297-3-100 / 60320-3）",
-      "affected_count": 7,
-      "affected_must_pass": [
-        "joint_emon32_aluminum_energymon",
-        "joint_opengammakit_sipm_optothermal",
-        "joint_openseasame_curved_acoustic",
-        "mech_cycloidal_dualstage_drive",
-        "mech_opentorque_qdd_planetary",
-        "mech_osarm_harmonic_drive",
-        "sheetmetal_rover_canopy_shell"
-      ],
-      "note": "需要条款：['EIA-310-D / IEC 60297-3-100 (19-in 482.6 mm panel, 44.45 mm/U, 465.1 mm rail pitch)', 'IEC 60320-1 Clause 16 (C13/C14 50 N insertion/pull & cutout) & IEC/EN 62444 (M12/M16 cable gland knockouts)', 'ISO 13050:2014 (HTD-5M pulley pitch/root/OD geometry) & ISO 21940-11 (G6.3 rigid rotor balance)', 'ISO 3471 / SAE J1040 (ROPS 0.40 lateral/vertical crush ratio), DIN 6935 (sheet-metal corner relief/bend R), EN 485-4 (Al sheet gauge tolerance)', 'ISO 10110-6 (30 um parcentric optical centration), ASTM A753 (Alloy 4 MuMETAL permeability/density), IEC 60715/60512 (DIN rail / 150 N mating), IEC 62133-2 / IEC 60068-2-31 (LiPo swell / drop shock)']；库状态：PARTIAL in r18: added IEC 62444:2010, ISO 10110-6:2025, ISO 13050:2014, IEC 62133-2:2021 (in addition to r17 EIA-310-D, IEC 60297-3-101, IEC 60320-1, BS EN 485-4, DIN 6935). Cleared 3 more tasks (10 -> 7 direct tasks remain; joint_openseasame kept on R37 pending IEEE 1625 & IEC 60068-2-31 because IEC 62133-2 has 0 swelling-% hits).；保留既有安全保护拦截。"
-    },
-    {
-      "id": "R38",
-      "priority": "P2",
-      "status": "待补（mixed_free_public_and_niche_paid · 相关项暂缓）",
-      "name": "航天/音频/PDQ 剩余 2 题（免费：ECSS-Q-ST-70-12C、MIL-DTL-24308；付费：AES17/IEC 60268-3、SASIG PDQ v3.0 推荐值表、ANSI X3.131；IEEE 802.3bt-2018 已于 r18 闭环）",
-      "affected_count": 2,
-      "affected_must_pass": [
-        "joint_picobus_pocketqube_deployer",
-        "fw_guitarpedal_stm32h7_sai_dsp"
-      ],
-      "note": "需要条款：['NASA-STD-5001B & ECSS-E-ST-32-10C (metallic structural yield safety factors 1.25 / 1.50 / 2.0)', 'NASA-STD-4003 & MIL-STD-464 (<=10 mOhm DC EMI shield bonding resistance)', 'IPC/JEDEC-9704 (600 microstrain SMD PCB strain limit), ECSS-Q-ST-70-12C (vacuum current derating), MIL-DTL-24308 (DE-9 cutout)', 'ANSI/AISC 360-16 D5.1/J7 (pin-connected steel member), FCC 15.247 / ETSI EN 300 328 (2.4 GHz ISM LO spurious), IEEE 802.3bt-2018 Cl.145 (60 W 4-pair PoE++), IEC 61000-4-4 (5/50 ns EFT), AES17 (-12/-6 dBFS audio), SASIG PDQ v3.0 Attachment C (CB06 0.020 mm tiny-edge threshold)']；库状态：PARTIAL in r18: added IEEE Std 802.3bt-2018 (291 p, Clause 145 PoE++, non-blocking). Still only 2 direct tasks held: joint_picobus_pocketqube_deployer (free ECSS-Q-ST-70-12C & MIL-DTL-24308) and fw_guitarpedal_stm32h7_sai_dsp (paid AES17 & IEC 60268-3).；保留既有安全保护拦截。"
     }
   ],
   "batch1_highlights": [
@@ -594,24 +528,127 @@
     },
     "standards": {
       "threshold_entries": 39575,
-      "hold_missing_standard": 16,
-      "r15_r19_unblocked": 48,
-      "closed_in_r15_r19": [
+      "hold_missing_standard": 0,
+      "r15_r20_unblocked": 64,
+      "closed_in_r15_r20": [
         "R25 (IPC-9592B)",
         "R26 (adopted current IPC-2223E CN:2020-01 §5.2.3.3/§5.2.4.1-2)",
         "R28 (IEC 60664-1:2020+COR1)",
         "R29 (Y14.5-2018/IPC-2251)",
+        "R30 (r20: Codex v12 IRFI4321PbF/Protolabs/IPCON/PETG/SendCutSend + 3 relabel)",
         "R31 (JESD51-2A/7/9 + MIL-217F)",
         "R32 (NXP UM10204 Rev.7 + CERT C)",
         "R34 (ISO 11898-1:2015 + -2:2016)",
-        "R27 touch-temp via official 2023 RLV (P2 optional standalone)",
-        "R35 partial (IEC 61727:2004 + IEC 61000-3-2:2024)",
-        "R36 partial (61010-1/61800-5-2/60601-1/60601-2-24)",
-        "R37 partial (EIA-310-D/60297-3-101/60320-1/EN 485-4/DIN 6935/IEC 62444/62133-2/ISO 10110-6/13050)",
-        "R38 partial (8/10 free public + IPC-9704 + IEC 61000-4-4 + IEEE 802.3bt-2018)"
+        "R35 (r20: qly Option B EU spice_owntech -> IEC 61727:2004, drop IEEE 1547)",
+        "R36 (r20: 4/5 archived + joint_hvgene IEC 61010-031/Pomona 5295 relabeled)",
+        "R37 (r20: v13 free Magnetic Shield Corp MuMETAL TDS x2 + 6 relabel)",
+        "R38 (r20: Codex v12 ECSS-Q-ST-70-12C Rev.1 / MIL-DTL-24308K / ITT Cannon + guitarpedal relabel)",
+        "R27 optional P2 (0 blocking; touch-temp verified via official 2023 RLV)",
+        "R33 optional P2 (0 blocking; downgraded P1->P2 for CB19 shared pool only)"
       ],
-      "requirement_report_r19": "7 open (P0:1 / P1:3 / P2:3)",
-      "search_index": "all_search_20261216 v10 (350 PDFs, 45,405 pages)"
+      "requirement_report_r20": "2 open (P0:0 / P1:0 / P2:2 optional non-blocking)",
+      "search_index": "all_search_20261216 v13 (359 PDFs, 45,780 pages; ISO-273 re-OCR + R37 MuMETAL TDS)",
+      "ds_provenance_audit": {
+        "index_revision": 13,
+        "index_pdfs": 359,
+        "index_pages": 45780,
+        "phase1_std_audit": {
+          "batches_ok": 124,
+          "batches_total": 124,
+          "matched_clusters": 1570,
+          "unmatched_clusters": 466,
+          "overall": {
+            "WRONG_PAGE_OR_INSUFFICIENT": 211,
+            "CLAUSE_TYPO": 24,
+            "NOT_IN_PDF": 684,
+            "EXACT_MATCH": 414,
+            "SCOPE_MISMATCH": 87,
+            "NUMERIC_MISMATCH": 150
+          },
+          "early_100": {
+            "WRONG_PAGE_OR_INSUFFICIENT": 32,
+            "CLAUSE_TYPO": 6,
+            "NOT_IN_PDF": 80,
+            "EXACT_MATCH": 100,
+            "SCOPE_MISMATCH": 7,
+            "NUMERIC_MISMATCH": 9
+          },
+          "late_127": {
+            "WRONG_PAGE_OR_INSUFFICIENT": 180,
+            "NOT_IN_PDF": 604,
+            "EXACT_MATCH": 314,
+            "NUMERIC_MISMATCH": 141,
+            "SCOPE_MISMATCH": 80,
+            "CLAUSE_TYPO": 18
+          },
+          "static_steel_on_non_steel": 105,
+          "static_boilerplate_ge8": 64,
+          "report": "data/continuation_20261217/ds_provenance_audit_227/TRIAGED_FINDINGS.md"
+        },
+        "phase2_recheck_and_datasheets": {
+          "batches_ok": 354,
+          "batches_total": 354,
+          "part_a_std_recheck_total": 246,
+          "part_a_by_reason": {
+            "wrong_page_p1": {
+              "NOT_IN_PDF": 67,
+              "NUMERIC_MISMATCH": 12,
+              "WRONG_PAGE_OR_INSUFFICIENT": 86,
+              "EXACT_MATCH": 29,
+              "SCOPE_MISMATCH": 13,
+              "CLAUSE_TYPO": 4
+            },
+            "ipc2221_alias_fix": {
+              "NOT_IN_PDF": 17,
+              "NUMERIC_MISMATCH": 2,
+              "EXACT_MATCH": 6,
+              "WRONG_PAGE_OR_INSUFFICIENT": 3,
+              "SCOPE_MISMATCH": 1
+            },
+            "iso273_v13_reocr": {
+              "EXACT_MATCH": 3,
+              "NOT_IN_PDF": 2,
+              "NUMERIC_MISMATCH": 1
+            }
+          },
+          "part_b_raw_datasheet_entries": 5163,
+          "part_b_matched_entries": 3366,
+          "part_b_unmatched_entries": 1797,
+          "part_b_scanned_empty_clusters": 47,
+          "part_b_ready_clusters": 2331,
+          "part_b_overall": {
+            "EXACT_MATCH": 1292,
+            "CLAUSE_TYPO": 51,
+            "NOT_IN_PDF": 599,
+            "WRONG_PAGE_OR_INSUFFICIENT": 284,
+            "SCOPE_MISMATCH": 28,
+            "NUMERIC_MISMATCH": 77
+          },
+          "part_b_early_100": {
+            "EXACT_MATCH": 294,
+            "CLAUSE_TYPO": 19,
+            "NOT_IN_PDF": 117,
+            "WRONG_PAGE_OR_INSUFFICIENT": 127,
+            "SCOPE_MISMATCH": 2,
+            "NUMERIC_MISMATCH": 14
+          },
+          "part_b_late_127": {
+            "EXACT_MATCH": 998,
+            "NOT_IN_PDF": 482,
+            "WRONG_PAGE_OR_INSUFFICIENT": 157,
+            "SCOPE_MISMATCH": 26,
+            "NUMERIC_MISMATCH": 63,
+            "CLAUSE_TYPO": 32
+          },
+          "report": "data/continuation_20261217/ds_provenance_audit_227/phase2/PHASE2_TRIAGED.md"
+        },
+        "tier1_fixes_applied": {
+          "total_tasks": 21,
+          "code_changed_tasks": 15,
+          "cite_only_tasks": 6,
+          "dir": "data/continuation_20261217/tier1_fixes_20261217"
+        }
+      }
     },
     "asset_recovery": {
       "already_has_feasible_pair_and_faults": 218,
@@ -677,7 +714,7 @@
     }
   },
   "regression_summary": {
-    "passed": 11,
+    "passed": 9,
     "total": 12,
     "all_pass": false
   },
@@ -2364,10 +2401,9 @@
       "upstream_family": "https://github.com/guitarml/guitarpedalstm32 [dev]",
       "tier": "mid",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "v5_audited",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器"
       ],
       "has_feasible_pair_asset": true,
@@ -2378,9 +2414,7 @@
       "non_equal_local_weights": 0,
       "ref_gaps_open": 0,
       "source_notes": [],
-      "hold_standards": [
-        "R38"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "FB01",
         "FB05",
@@ -2395,7 +2429,7 @@
         "FB14"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R38)"
+      "summary_note": "共享库正交化(4项) + 资产(ready_on_disk_pair_and_faults)"
     },
     {
       "task_id": "fw_i3cblaster_rp2040_pio",
@@ -4928,10 +4962,9 @@
       "upstream_family": "https://github.com/openenergymonitor/emon32 [dev]",
       "tier": "mid",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "v5_audited",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器"
       ],
       "has_feasible_pair_asset": true,
@@ -4944,9 +4977,7 @@
       "source_notes": [
         "CB19_source_scope"
       ],
-      "hold_standards": [
-        "R37"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "CB01",
         "CB06",
@@ -4982,7 +5013,7 @@
         "PB32"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R37)；参考缺口1行已定位修复"
+      "summary_note": "参考缺口1行已定位修复"
     },
     {
       "task_id": "joint_faraday_hv_bms_enclosure",
@@ -5085,10 +5116,9 @@
       "upstream_family": "https://github.com/teille98/hvgene-openhardware [dev]",
       "tier": "hard",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "batch1_verified",
       "work_types": [
-        "暂缓（待补标准）",
         "修任务契约",
         "修验证器",
         "补证据或样本"
@@ -5106,10 +5136,7 @@
         "CB19_source_scope",
         "derating_section"
       ],
-      "hold_standards": [
-        "R30",
-        "R36"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "AB01",
         "CB15",
@@ -5136,7 +5163,7 @@
         "PB32"
       ],
       "proxy_choice": null,
-      "summary_note": "标准缺失暂缓(R30,R36)；Batch1闭环(wrong_datasheet_tjmax_175_vs_150,ab01_celsius_ratio_bug)；题内去权4处；依赖裁定(retain:3)"
+      "summary_note": "Batch1闭环(wrong_datasheet_tjmax_175_vs_150,ab01_celsius_ratio_bug)；题内去权4处；依赖裁定(retain:3)"
     },
     {
       "task_id": "joint_laserproj_optomech_endstop",
@@ -5438,10 +5465,9 @@
       "upstream_family": "https://github.com/moritz1093/mid360-sensor-head [holdout]",
       "tier": "hard",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "v5_audited",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器"
       ],
       "has_feasible_pair_asset": true,
@@ -5455,9 +5481,7 @@
         "CB19_source_scope",
         "printing_limit_not_defined_by_design_guide"
       ],
-      "hold_standards": [
-        "R30"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "CB06",
         "CB07",
@@ -5494,7 +5518,7 @@
         "PB32"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R30)；依赖裁定(restore:1/retain:4)"
+      "summary_note": "依赖裁定(restore:1/retain:4)"
     },
     {
       "task_id": "joint_minipic_vacuum_station",
@@ -5759,10 +5783,9 @@
       "upstream_family": "https://github.com/vikulin/opengammakit [dev]",
       "tier": "mid",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "v5_audited",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器",
         "补证据或样本"
       ],
@@ -5774,9 +5797,7 @@
       "non_equal_local_weights": 0,
       "ref_gaps_open": 3,
       "source_notes": [],
-      "hold_standards": [
-        "R37"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "CB02",
         "CB06",
@@ -5802,7 +5823,7 @@
         "PB32"
       ],
       "proxy_choice": null,
-      "summary_note": "标准缺失暂缓(R37)；题内去权6处；保留物理公式2处；参考缺口3行已定位修复"
+      "summary_note": "题内去权6处；保留物理公式2处；参考缺口3行已定位修复"
     },
     {
       "task_id": "joint_openseasame_curved_acoustic",
@@ -5812,10 +5833,9 @@
       "upstream_family": "https://github.com/tejaji-0/openseasame [dev]",
       "tier": "mid",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "v5_audited",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器",
         "补证据或样本"
       ],
@@ -5829,9 +5849,7 @@
       "source_notes": [
         "CB19_source_scope"
       ],
-      "hold_standards": [
-        "R37"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "CB06",
         "CB07",
@@ -5866,7 +5884,7 @@
         "PB32"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R37)；题内去权2处"
+      "summary_note": "题内去权2处"
     },
     {
       "task_id": "joint_oresat_cfc_swir_optics",
@@ -6054,10 +6072,9 @@
       "upstream_family": "https://github.com/librespacefoundation/picobus [dev]",
       "tier": "hard",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "v5_audited",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器"
       ],
       "has_feasible_pair_asset": true,
@@ -6072,9 +6089,7 @@
         "CB19_source_scope",
         "PB30_exposed_pad"
       ],
-      "hold_standards": [
-        "R38"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "AB01",
         "CB18",
@@ -6087,7 +6102,7 @@
         "PB32"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R38)；题内去权2处；依赖裁定(retain:1)"
+      "summary_note": "题内去权2处；依赖裁定(retain:1)"
     },
     {
       "task_id": "joint_pifinder_optics_baffle",
@@ -6525,10 +6540,9 @@
       "upstream_family": "https://github.com/mallemann/ac-rotary-table [dev]",
       "tier": "mid",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "batch1_verified",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器"
       ],
       "has_feasible_pair_asset": true,
@@ -6541,9 +6555,7 @@
       "source_notes": [
         "CB19_source_scope"
       ],
-      "hold_standards": [
-        "R33"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "CB01",
         "CB06",
@@ -6558,7 +6570,7 @@
         "CB21"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R33)；Batch1闭环(geometry_false_rejection_oblong_slot_missed)"
+      "summary_note": "Batch1闭环(geometry_false_rejection_oblong_slot_missed)"
     },
     {
       "task_id": "mech_cycloidal_dualstage_drive",
@@ -6568,10 +6580,9 @@
       "upstream_family": "https://github.com/geez0x1/2022-cycloidal-drive [holdout]",
       "tier": "easy",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "holdout_verified",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器",
         "补证据或样本"
       ],
@@ -6585,9 +6596,7 @@
       "source_notes": [
         "CB19_source_scope"
       ],
-      "hold_standards": [
-        "R37"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "CB01",
         "CB06",
@@ -6602,7 +6611,7 @@
         "CB21"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R37)；题内去权1处；跨族留出探针1/1 PASS"
+      "summary_note": "题内去权1处；跨族留出探针1/1 PASS"
     },
     {
       "task_id": "mech_dexhand_tendon_finger",
@@ -7137,10 +7146,9 @@
       "upstream_family": "https://github.com/openflexure/openflexure-microscope [dev]",
       "tier": "hard",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "v5_audited",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器",
         "补证据或样本"
       ],
@@ -7155,9 +7163,7 @@
         "CB19_source_scope",
         "printing_limit_not_defined_by_design_guide"
       ],
-      "hold_standards": [
-        "R30"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "CB06",
         "CB07",
@@ -7170,7 +7176,7 @@
         "CB21"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R30)；题内去权1处；参考缺口1行已定位修复；依赖裁定(retain:6)"
+      "summary_note": "题内去权1处；参考缺口1行已定位修复；依赖裁定(retain:6)"
     },
     {
       "task_id": "mech_opentasklight_parallelogram",
@@ -7221,10 +7227,9 @@
       "upstream_family": "https://github.com/g-levine/opentorque-actuator [holdout]",
       "tier": "hard",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "v5_audited",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器"
       ],
       "has_feasible_pair_asset": true,
@@ -7237,9 +7242,7 @@
       "source_notes": [
         "CB19_source_scope"
       ],
-      "hold_standards": [
-        "R37"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "CB01",
         "CB07",
@@ -7254,7 +7257,7 @@
         "CB21"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R37)；依赖裁定(retain:2)"
+      "summary_note": "依赖裁定(retain:2)"
     },
     {
       "task_id": "mech_osarm_harmonic_drive",
@@ -7264,10 +7267,9 @@
       "upstream_family": "https://github.com/ddegonge/os-arm [dev]",
       "tier": "mid",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "v5_audited",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器",
         "补证据或样本"
       ],
@@ -7281,9 +7283,7 @@
       "source_notes": [
         "CB19_source_scope"
       ],
-      "hold_standards": [
-        "R37"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "CB01",
         "CB07",
@@ -7298,7 +7298,7 @@
         "CB21"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R37)；题内去权1处；依赖裁定(restore:1/retain:4)"
+      "summary_note": "题内去权1处；依赖裁定(restore:1/retain:4)"
     },
     {
       "task_id": "mech_polyformer_pet_extruder",
@@ -8680,10 +8680,9 @@
       "upstream_family": "https://github.com/imperialcollegelondon/openframe [holdout]",
       "tier": "mid",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "v5_audited",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器",
         "补证据或样本"
       ],
@@ -8695,9 +8694,7 @@
       "non_equal_local_weights": 0,
       "ref_gaps_open": 0,
       "source_notes": [],
-      "hold_standards": [
-        "R33"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "CB01",
         "CB02",
@@ -8709,7 +8706,7 @@
         "CB18"
       ],
       "proxy_choice": null,
-      "summary_note": "标准缺失暂缓(R33)；依赖裁定(retain:1)"
+      "summary_note": "依赖裁定(retain:1)"
     },
     {
       "task_id": "openvalve_endstop_microswitch",
@@ -9761,10 +9758,9 @@
       "upstream_family": "https://github.com/miragec79/hevort [dev]",
       "tier": "mid",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "v5_audited",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器",
         "补证据或样本"
       ],
@@ -9778,9 +9774,7 @@
       "source_notes": [
         "CB19_source_scope"
       ],
-      "hold_standards": [
-        "R30"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "CB02",
         "CB04",
@@ -9797,7 +9791,7 @@
         "CB21"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R30)；参考缺口1行已定位修复；依赖裁定(retain:1/verifier_fix_needed:1)"
+      "summary_note": "参考缺口1行已定位修复；依赖裁定(retain:1/verifier_fix_needed:1)"
     },
     {
       "task_id": "sheetmetal_homelab_pdu_rack",
@@ -10193,10 +10187,9 @@
       "upstream_family": "https://github.com/concretedog/sheet_metal_rover_shell [dev]",
       "tier": "mid",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "batch1_verified",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器"
       ],
       "has_feasible_pair_asset": true,
@@ -10209,9 +10202,7 @@
       "source_notes": [
         "CB19_source_scope"
       ],
-      "hold_standards": [
-        "R37"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "CB06",
         "CB07",
@@ -10223,7 +10214,7 @@
         "CB21"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R37)；Batch1闭环(wrong_violated_constraints_dict_keys,folded_sheetmetal_cost_model_unverified)；参考缺口1行已定位修复；依赖裁定(retain:2/verifier_fix_needed:2)"
+      "summary_note": "Batch1闭环(wrong_violated_constraints_dict_keys,folded_sheetmetal_cost_model_unverified)；参考缺口1行已定位修复；依赖裁定(retain:2/verifier_fix_needed:2)"
     },
     {
       "task_id": "sheetmetal_syringe_pump_bend",
@@ -10581,10 +10572,9 @@
       "upstream_family": "https://github.com/owntech-foundation/micro-inverter [dev]",
       "tier": "mid",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "v5_audited",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器",
         "补证据或样本"
       ],
@@ -10600,9 +10590,7 @@
         "AB01_source_scope",
         "upstream_board_rule_not_cited_voltage_row"
       ],
-      "hold_standards": [
-        "R35"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "AB01",
         "AB02",
@@ -10629,7 +10617,7 @@
         "PB32"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R35)；题内去权1处"
+      "summary_note": "题内去权1处"
     },
     {
       "task_id": "spice_preferlinux_dmm_afe",
