@@ -1,0 +1,120 @@
+name: Deploy Omnifex Showcase to Cloudflare Pages
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - "omnifex/showcase/**"
+      - "omnifex/glider-routing/**"
+      - "scripts/build_showcase_cf.py"
+      - ".github/workflows/deploy-omnifex-showcase.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: deploy-omnifex-showcase
+  cancel-in-progress: true
+
+env:
+  CF_PAGES_PROJECT: omnifex-showcase
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build and verify standalone showcase bundle
+        run: python3 -B scripts/build_showcase_cf.py --out _cf_dist
+
+      - name: Ensure Cloudflare Pages project exists and read production branch
+        id: cf-project
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          import urllib.error
+          import urllib.request
+
+          token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+          account_id = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+          project = os.environ["CF_PAGES_PROJECT"]
+
+          missing = [
+              name
+              for name, val in (
+                  ("CLOUDFLARE_API_TOKEN", token),
+                  ("CLOUDFLARE_ACCOUNT_ID", account_id),
+              )
+              if not val
+          ]
+          if missing:
+              print(
+                  "error: missing GitHub Actions secret(s): "
+                  + ", ".join(missing)
+                  + " (add them under Settings -> Secrets and variables -> Actions)",
+                  file=sys.stderr,
+              )
+              sys.exit(1)
+
+          headers = {
+              "Authorization": f"Bearer {token}",
+              "Content-Type": "application/json",
+              "User-Agent": "omnifex-showcase-deploy",
+          }
+          base = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/pages/projects"
+
+          def request_json(method: str, url: str, body: dict | None = None):
+              data = json.dumps(body).encode("utf-8") if body is not None else None
+              req = urllib.request.Request(url, data=data, headers=headers, method=method)
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as resp:
+                      return resp.status, json.loads(resp.read().decode("utf-8"))
+              except urllib.error.HTTPError as exc:
+                  payload = exc.read().decode("utf-8", errors="replace")
+                  return exc.code, payload
+
+          status, payload = request_json("GET", f"{base}/{project}")
+          if status == 200:
+              branch = payload["result"]["production_branch"]
+              print(f"Found project {project!r} (production_branch={branch!r})")
+          elif status == 404:
+              print(f"Creating project {project!r} with production_branch='master'...")
+              c_status, c_payload = request_json(
+                  "POST", base, {"name": project, "production_branch": "master"}
+              )
+              if c_status not in (200, 201):
+                  print(f"error: create project failed (HTTP {c_status}): {c_payload}", file=sys.stderr)
+                  sys.exit(1)
+              branch = c_payload["result"]["production_branch"]
+              print(f"Created project {project!r} (production_branch={branch!r})")
+          else:
+              print(f"error: get project failed (HTTP {status}): {payload}", file=sys.stderr)
+              sys.exit(1)
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"branch={branch}\n")
+          PY
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy _cf_dist --project-name=${{ env.CF_PAGES_PROJECT }} --branch=${{ steps.cf-project.outputs.branch }} --commit-dirty=true
