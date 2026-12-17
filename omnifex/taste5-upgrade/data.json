@@ -1,7 +1,7 @@
 {
   "schema": "omnifex.taste5_upgrade_dashboard/2",
-  "updated_at": "2026-12-17 16:26 CST",
-  "disk_free_gib": 25.47,
+  "updated_at": "2026-12-17 16:45 CST",
+  "disk_free_gib": 25.49,
   "disk_guard_threshold_gib": 15.0,
   "corpus": {
     "total_tasks": 227,
@@ -22,16 +22,16 @@
   },
   "progress": {
     "dispositions": {
-      "修验证器": 132,
+      "修验证器": 133,
       "补证据或样本": 77,
-      "暂缓": 17,
+      "暂缓": 16,
       "修任务契约": 1
     },
     "stages": {
       "v5_audited": 176,
-      "held_missing_standard": 17,
+      "batch1_verified": 13,
       "holdout_verified": 22,
-      "batch1_verified": 12
+      "held_missing_standard": 16
     },
     "batch1_verified": 16,
     "full_227_completed": 227,
@@ -67,7 +67,7 @@
       "id": "S4",
       "title": "全库 4 路专项深审（依赖 / 权重 / 标准 OCR / 资产与留出）",
       "status": "done",
-      "detail": "全部完成：①166 行依赖裁定（99 retain / 24 restore / 40 修验证器 / 3 待微扰 + 51 条新/升级规则 + 抓出 refine_joint 死代码与 CB15 过宽规则）；②99/99 题内非等权核验 + 55 条参考缺口 + 20 项 Taste 4.0 新域权重；③227 题 39,575 条阈值 OCR 核清 R25–R38（r18 索引升至 v10：350 PDF / 45,405 页，暂缓 64→17 题）；④171 dev / 56 holdout 零家族零组织重叠切分。"
+      "detail": "全部完成：①166 行依赖裁定（99 retain / 24 restore / 40 修验证器 / 3 待微扰 + 51 条新/升级规则 + 抓出 refine_joint 死代码与 CB15 过宽规则）；②99/99 题内非等权核验 + 55 条参考缺口 + 20 项 Taste 4.0 新域权重；③227 题 39,575 条阈值 OCR 核清 R25–R38（r19 索引 v10：350 PDF / 45,405 页，暂缓 64→16 题）；④171 dev / 56 holdout 零家族零组织重叠切分。"
     },
     {
       "id": "S5",
@@ -91,7 +91,7 @@
       "id": "S8",
       "title": "终版交付账本、遗留问题与版本化报告",
       "status": "in_progress",
-      "detail": "不覆盖正式 RELEASED.json / HF / 榜单；交付完整并行候选、227 题记录、126 题卡、四组指标、r18 缺失标准联动与回滚指针。"
+      "detail": "不覆盖正式 RELEASED.json / HF / 榜单；交付完整并行候选、227 题记录、126 题卡、四组指标、r19 缺失标准联动与回滚指针。"
     }
   ],
   "shared_modules": [
@@ -161,17 +161,6 @@
     }
   ],
   "missing_standards": [
-    {
-      "id": "R26",
-      "priority": "P0",
-      "status": "待补（paid_standard · 相关项暂缓）",
-      "name": "IPC-2223C (2011) — Sectional Design Standard for Flexible/Rigid-Flexible Printed Boards",
-      "affected_count": 1,
-      "affected_must_pass": [
-        "epaper_logger_213_18650"
-      ],
-      "note": "需要条款：['Table 5-1 / §5.2.3 Static (bend-to-install) minimum bend radius multiplier (6x vs 10x) for single/double-sided FPC under 180-degree fold', 'Definition of bend-region thickness excluding connector stiffener reinforcement']；库状态：MISSING IPC-2223C (2011). Note: r18 added local ipc/IPC-2223E-2020-CN.pdf (60 p, same edition as archive 846465b3, indexed in v10); visually confirmed §5.2.3.3 p.16 (PDF 26) covers 90-deg static only (10:1 single/double, 20:1 multilayer; NO 180-deg / 6:1).；保留既有安全保护拦截。"
-    },
     {
       "id": "R27",
       "priority": "P2",
@@ -605,10 +594,11 @@
     },
     "standards": {
       "threshold_entries": 39575,
-      "hold_missing_standard": 17,
-      "r15_r18_unblocked": 47,
-      "closed_in_r15_r18": [
+      "hold_missing_standard": 16,
+      "r15_r19_unblocked": 48,
+      "closed_in_r15_r19": [
         "R25 (IPC-9592B)",
+        "R26 (adopted current IPC-2223E CN:2020-01 §5.2.3.3/§5.2.4.1-2)",
         "R28 (IEC 60664-1:2020+COR1)",
         "R29 (Y14.5-2018/IPC-2251)",
         "R31 (JESD51-2A/7/9 + MIL-217F)",
@@ -620,7 +610,7 @@
         "R37 partial (EIA-310-D/60297-3-101/60320-1/EN 485-4/DIN 6935/IEC 62444/62133-2/ISO 10110-6/13050)",
         "R38 partial (8/10 free public + IPC-9704 + IEC 61000-4-4 + IEEE 802.3bt-2018)"
       ],
-      "requirement_report_r18": "8 open (P0:2 / P1:3 / P2:3)",
+      "requirement_report_r19": "7 open (P0:1 / P1:3 / P2:3)",
       "search_index": "all_search_20261216 v10 (350 PDFs, 45,405 pages)"
     },
     "asset_recovery": {
@@ -1624,10 +1614,9 @@
       "upstream_family": "https://github.com/michael-manning/e-paper-climate-logger [dev]",
       "tier": "mid",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "batch1_verified",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器",
         "补证据或样本"
       ],
@@ -1641,9 +1630,7 @@
       "source_notes": [
         "fpc_stiffener_vs_bending_region"
       ],
-      "hold_standards": [
-        "R26"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "CB02",
         "CB03",
@@ -1655,7 +1642,7 @@
         "PB29"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R26)；Batch1闭环(fpc_stiffener_vs_bending_region,missing_ipc_2223c_180deg)；题内去权1处"
+      "summary_note": "Batch1闭环(fpc_stiffener_vs_bending_region,missing_ipc_2223c_180deg)；题内去权1处"
     },
     {
       "task_id": "f85aa8d6",
