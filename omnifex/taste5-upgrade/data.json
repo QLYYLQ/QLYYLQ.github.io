@@ -1,7 +1,7 @@
 {
   "schema": "omnifex.taste5_upgrade_dashboard/2",
-  "updated_at": "2026-12-17 14:40 CST",
-  "disk_free_gib": 20.82,
+  "updated_at": "2026-12-17 16:26 CST",
+  "disk_free_gib": 25.47,
   "disk_guard_threshold_gib": 15.0,
   "corpus": {
     "total_tasks": 227,
@@ -22,16 +22,16 @@
   },
   "progress": {
     "dispositions": {
-      "修验证器": 129,
+      "修验证器": 132,
       "补证据或样本": 77,
-      "暂缓": 20,
+      "暂缓": 17,
       "修任务契约": 1
     },
     "stages": {
-      "v5_audited": 174,
-      "held_missing_standard": 20,
+      "v5_audited": 176,
+      "held_missing_standard": 17,
       "holdout_verified": 22,
-      "batch1_verified": 11
+      "batch1_verified": 12
     },
     "batch1_verified": 16,
     "full_227_completed": 227,
@@ -42,7 +42,7 @@
     "asset_recovery_done": true,
     "v5_bundle_ready": true,
     "holdout_verified": true,
-    "regression_all_pass": true
+    "regression_all_pass": false
   },
   "pipeline_steps": [
     {
@@ -67,7 +67,7 @@
       "id": "S4",
       "title": "全库 4 路专项深审（依赖 / 权重 / 标准 OCR / 资产与留出）",
       "status": "done",
-      "detail": "全部完成：①166 行依赖裁定（99 retain / 24 restore / 40 修验证器 / 3 待微扰 + 51 条新/升级规则 + 抓出 refine_joint 死代码与 CB15 过宽规则）；②99/99 题内非等权核验 + 55 条参考缺口 + 20 项 Taste 4.0 新域权重；③227 题 39,575 条阈值 OCR 核清 R25–R38（r17 索引升至 v9：340 PDF / 43,596 页，暂缓 64→20 题）；④171 dev / 56 holdout 零家族零组织重叠切分。"
+      "detail": "全部完成：①166 行依赖裁定（99 retain / 24 restore / 40 修验证器 / 3 待微扰 + 51 条新/升级规则 + 抓出 refine_joint 死代码与 CB15 过宽规则）；②99/99 题内非等权核验 + 55 条参考缺口 + 20 项 Taste 4.0 新域权重；③227 题 39,575 条阈值 OCR 核清 R25–R38（r18 索引升至 v10：350 PDF / 45,405 页，暂缓 64→17 题）；④171 dev / 56 holdout 零家族零组织重叠切分。"
     },
     {
       "id": "S5",
@@ -84,14 +84,14 @@
     {
       "id": "S7",
       "title": "跨项目族留出盲验与全库 12 套件零回归验证",
-      "status": "done",
-      "detail": "12/12 回归套件全绿（含 source_pins 58/58、227 记录 Schema、历史 210 项测试、RC4 2,165、V4 134 单测、几何 38、taste5_lib 8、taste5_v2 2、v5_bundle_final 2,165、Batch1 16 题、跨族留出 25/25 PASS）。"
+      "status": "in_progress",
+      "detail": "正在执行全库 12 套件零回归验证与 WSL2 原生替代解批量复判。"
     },
     {
       "id": "S8",
       "title": "终版交付账本、遗留问题与版本化报告",
-      "status": "done",
-      "detail": "不覆盖正式 RELEASED.json / HF / 榜单；交付完整并行候选、227 题记录、126 题卡、四组指标、r17 缺失标准联动与回滚指针。"
+      "status": "in_progress",
+      "detail": "不覆盖正式 RELEASED.json / HF / 榜单；交付完整并行候选、227 题记录、126 题卡、四组指标、r18 缺失标准联动与回滚指针。"
     }
   ],
   "shared_modules": [
@@ -170,7 +170,7 @@
       "affected_must_pass": [
         "epaper_logger_213_18650"
       ],
-      "note": "需要条款：['Table 5-1 / §5.2.3 Static (bend-to-install) minimum bend radius multiplier (6x vs 10x) for single/double-sided FPC under 180-degree fold', 'Definition of bend-region thickness excluding connector stiffener reinforcement']；库状态：MISSING from ~/.local/share/omnifex_refs/all_search_20261216/ (0 copies; library only contains IPC-2223(L):1998 EN and IPC-2223E:2020 CN where §5.2.3.3 p.26 covers static 90-degree bends only and merely lists 2223C in revision history).；保留既有安全保护拦截。"
+      "note": "需要条款：['Table 5-1 / §5.2.3 Static (bend-to-install) minimum bend radius multiplier (6x vs 10x) for single/double-sided FPC under 180-degree fold', 'Definition of bend-region thickness excluding connector stiffener reinforcement']；库状态：MISSING IPC-2223C (2011). Note: r18 added local ipc/IPC-2223E-2020-CN.pdf (60 p, same edition as archive 846465b3, indexed in v10); visually confirmed §5.2.3.3 p.16 (PDF 26) covers 90-deg static only (10:1 single/double, 20:1 multilayer; NO 180-deg / 6:1).；保留既有安全保护拦截。"
     },
     {
       "id": "R27",
@@ -180,19 +180,6 @@
       "affected_count": 0,
       "affected_must_pass": [],
       "note": "需要条款：['Ed.3.0 Table 38 accessible surface touch temperature limits (metal vs plastic, contact duration classes: 1 s / 10 s / 1 min / >1 min vs continuous/burst thermal duty)', 'Cross-edition mapping to Ed.4.0 Table 37 (p.198), Clause 5.4.4 solid insulation, Table 17 creepage, Clause T.4 Table T.2 enclosure steady force']；库状态：AS/NZS 62368.1:2018 (344 p) archived in r17 is IEC 62368-1 Ed.2.0:2014 MOD (NOT Ed.3.0:2018). HOWEVER, official IEC 62368-1:2023 RLV (p.21/PDF 23 cancels & replaces Ed.3.0:2018; Table 37 p.198/PDF 200) visually certifies 0 numeric changes in touch-temperature limits between Ed.3.0:2018 and Ed.4.0:2023. Downgraded P0 -> P2 (optional standalone Ed.3.0 archival; 0 blocking tasks).；保留既有安全保护拦截。"
-    },
-    {
-      "id": "R28",
-      "priority": "P1",
-      "status": "待补（paid_standard · 相关项暂缓）",
-      "name": "IEC 60664-1:2020 (Edition 3.0) — Insulation coordination for equipment within low-voltage supply systems — Part 1: Principles, requirements and tests",
-      "affected_count": 4,
-      "affected_must_pass": [
-        "joint_hvgene_plasma_creepage_panel",
-        "spice_owntech_microinverter",
-        "spice_preferlinux_dmm_afe"
-      ],
-      "note": "需要条款：['High-frequency (>30 kHz) clearance, creepage, and partial-discharge reduction rules (Ed.3.0 Clauses 5/6 & Annex F)', 'Updated Table F.2 (clearance), Table F.4 (creepage), Clause 6.2 solid insulation barrier gap rules, Table A.2 altitude correction']；库状态：OUTDATED EDITION in ~/.local/share/omnifex_refs/all_search_20261216/ — library contains only IEC-60664-1-2007.pdf (Ed.2.0, valid <=30 kHz; lacks 2020 Ed.3.0 merged high-frequency >30 kHz insulation coordination rules formerly in IEC 60664-4).；保留既有安全保护拦截。"
     },
     {
       "id": "R30",
@@ -223,53 +210,52 @@
       "id": "R35",
       "priority": "P1",
       "status": "待补（paid_standard · 相关项暂缓）",
-      "name": "IEEE Std 1547-2018, IEC 61727:2004 & IEC 61000-3-2 — Grid-Tied Distributed Energy Resource Interconnection & Harmonic Current Limits",
+      "name": "仅余 IEEE Std 1547-2018 正式版（IEC 61727:2004 与 IEC 61000-3-2:2024 已于 r18 闭环）",
       "affected_count": 1,
       "affected_must_pass": [
         "spice_owntech_microinverter"
       ],
-      "note": "需要条款：['IEEE Std 1547-2018 Table 26 & IEC 61727 §4.3 grid-tied full-load THD (<5.0%) and 10% light-load TDD (<5.0%) limits', 'IEC 61000-3-2 harmonic current measurement ceiling up to 40th harmonic (2 kHz at 50 Hz fundamental)']；库状态：MISSING official IEEE Std 1547-2018, IEC 61727:2004, IEC 61000-3-2. Note: PMac 'MISO Guideline for IEEE Std 1547-2018 Implementation.pdf' (42 p, Nov 2019) is a secondary transmission-system guideline (0 hits for Table 26/THD/TDD/harmonics), placed in public_docs/ only.；保留既有安全保护拦截。"
+      "note": "需要条款：['IEEE Std 1547-2018 Table 26 & IEC 61727 §4.3 grid-tied full-load THD (<5.0%) and 10% light-load TDD (<5.0%) limits', 'IEC 61000-3-2 harmonic current measurement ceiling up to 40th harmonic (2 kHz at 50 Hz fundamental)']；库状态：PARTIAL in r18: IEC-61727-2004-Ed2.pdf (32 p) & IEC-61000-3-2-2024-Ed5.2-CSV.pdf (224 p) archived & indexed in v10. Note: IEC 61727 §4.3 is Flicker (not harmonics); §4.6 Table 1 gives THD < 5% at rated output; §4.4 DC injection is < 1% (not 0.5%). ONLY IEEE Std 1547-2018 (Table 26 light-load TDD & 0.5% DC injection) remains open (MISO Guideline is secondary only).；保留既有安全保护拦截。"
     },
     {
       "id": "R36",
       "priority": "P1",
       "status": "待补（paid_standard · 相关项暂缓）",
-      "name": "IEC 61010-031:2015/2022 正式版（+ 可选非阻塞 IEC 60601-1）；61010-1 / 61800-5-2 / 60601-2-24 已闭环",
+      "name": "仅余 IEC 61010-031:2015/2022 正式版（61010-1 / 61800-5-2 / 60601-1 / 60601-2-24 共 4 份已全部闭环）",
       "affected_count": 1,
       "affected_must_pass": [
         "joint_hvgene_plasma_creepage_panel"
       ],
-      "note": "需要条款：['IEC 61010-1 CAT-II 600 V overvoltage category / ambient rating & IEC 61010-031 shrouded 4 mm banana jack 30 N extraction / 1000 Vrms spacing', 'IEC 60601-1 / -2-24 medical electrical patient-protection fault cutoff requirements (corroborating bundled task specs)', 'IEC 61800-5-2 Safe Torque Off (STO) bus fault reaction time requirements']；库状态：PARTIAL in r17: UL-61010-1-2012-Ed3 (= IEC 61010-1:2010 Ed.3), BS-EN-61800-5-2-2017 (= IEC 61800-5-2:2016 Ed.2), and EN-60601-2-24-2015 (= IEC 60601-2-24:2012) are archived & indexed in v9. Still MISSING: published IEC 61010-031:2015/2022 (downloaded ISA-61010-031-2007-Draft of 2002 Mod has 0 hits for 30 N banana/4 mm jack) and optional non-blocking IEC 60601-1 (fw_openemg corroborated by bundled spec).；保留既有安全保护拦截。"
+      "note": "需要条款：['IEC 61010-1 CAT-II 600 V overvoltage category / ambient rating & IEC 61010-031 shrouded 4 mm banana jack 30 N extraction / 1000 Vrms spacing', 'IEC 60601-1 / -2-24 medical electrical patient-protection fault cutoff requirements (corroborating bundled task specs)', 'IEC 61800-5-2 Safe Torque Off (STO) bus fault reaction time requirements']；库状态：PARTIAL in r18: UL-61010-1-2012-Ed3, BS-EN-61800-5-2-2017, EN-60601-2-24-2015, and IEC-60601-1-2020-Ed3.2-CSV (860 p, r18) are ALL archived & indexed in v10. ONLY published IEC 61010-031:2015/2022 remains open (downloaded ISA 2007 draft has 0 hits for 30 N banana / 4 mm).；保留既有安全保护拦截。"
     },
     {
       "id": "R37",
       "priority": "P2",
       "status": "待补（paid_standard · 相关项暂缓）",
-      "name": "专项机械/机箱/光学剩余项（IEC 60715/60512、IEC/EN 62444、ISO 13050:2014、ISO 21940-11、ISO 3471/SAE J1040、ISO 10110-6、ASTM A753、IEC 62133-2/60068-2-31；可选 IEC 60297-3-100 / 60320-3）",
-      "affected_count": 10,
+      "name": "专项机械/电池剩余 7 题（IEC 60715/60512、ISO 21940-11、ISO 3471/SAE J1040、ASTM A753、IEEE 1625 / IEC 60068-2-31；可选 IEC 60297-3-100 / 60320-3）",
+      "affected_count": 7,
       "affected_must_pass": [
         "joint_emon32_aluminum_energymon",
         "joint_opengammakit_sipm_optothermal",
         "joint_openseasame_curved_acoustic",
-        "joint_welld_ip67_pressure_node",
-        "mech_ac_rotary_trunnion_table",
         "mech_cycloidal_dualstage_drive",
         "mech_opentorque_qdd_planetary",
-        "mech_osarm_harmonic_drive"
+        "mech_osarm_harmonic_drive",
+        "sheetmetal_rover_canopy_shell"
       ],
-      "note": "需要条款：['EIA-310-D / IEC 60297-3-100 (19-in 482.6 mm panel, 44.45 mm/U, 465.1 mm rail pitch)', 'IEC 60320-1 Clause 16 (C13/C14 50 N insertion/pull & cutout) & IEC/EN 62444 (M12/M16 cable gland knockouts)', 'ISO 13050:2014 (HTD-5M pulley pitch/root/OD geometry) & ISO 21940-11 (G6.3 rigid rotor balance)', 'ISO 3471 / SAE J1040 (ROPS 0.40 lateral/vertical crush ratio), DIN 6935 (sheet-metal corner relief/bend R), EN 485-4 (Al sheet gauge tolerance)', 'ISO 10110-6 (30 um parcentric optical centration), ASTM A753 (Alloy 4 MuMETAL permeability/density), IEC 60715/60512 (DIN rail / 150 N mating), IEC 62133-2 / IEC 60068-2-31 (LiPo swell / drop shock)']；库状态：PARTIAL in r17: ANSI/EIA-310-D-1992, IEC 60297-3-101:2004 (subracks, not -3-100), IEC 60320-1:2015 (Cl.16 50 N; cutout sheets moved to -3), BS EN 485-4:1994 (18 p official BSI; skipped 6 p excerpt), and DIN 6935:2011-10 EN (flat steel only, 0 relief hits) archived & indexed in v9. Cleared 6 tasks (16 -> 10 direct tasks remain).；保留既有安全保护拦截。"
+      "note": "需要条款：['EIA-310-D / IEC 60297-3-100 (19-in 482.6 mm panel, 44.45 mm/U, 465.1 mm rail pitch)', 'IEC 60320-1 Clause 16 (C13/C14 50 N insertion/pull & cutout) & IEC/EN 62444 (M12/M16 cable gland knockouts)', 'ISO 13050:2014 (HTD-5M pulley pitch/root/OD geometry) & ISO 21940-11 (G6.3 rigid rotor balance)', 'ISO 3471 / SAE J1040 (ROPS 0.40 lateral/vertical crush ratio), DIN 6935 (sheet-metal corner relief/bend R), EN 485-4 (Al sheet gauge tolerance)', 'ISO 10110-6 (30 um parcentric optical centration), ASTM A753 (Alloy 4 MuMETAL permeability/density), IEC 60715/60512 (DIN rail / 150 N mating), IEC 62133-2 / IEC 60068-2-31 (LiPo swell / drop shock)']；库状态：PARTIAL in r18: added IEC 62444:2010, ISO 10110-6:2025, ISO 13050:2014, IEC 62133-2:2021 (in addition to r17 EIA-310-D, IEC 60297-3-101, IEC 60320-1, BS EN 485-4, DIN 6935). Cleared 3 more tasks (10 -> 7 direct tasks remain; joint_openseasame kept on R37 pending IEEE 1625 & IEC 60068-2-31 because IEC 62133-2 has 0 swelling-% hits).；保留既有安全保护拦截。"
     },
     {
       "id": "R38",
       "priority": "P2",
       "status": "待补（mixed_free_public_and_niche_paid · 相关项暂缓）",
-      "name": "航天/音频/PoE++/PDQ 剩余项（免费：ECSS-Q-ST-70-12C、MIL-DTL-24308；付费：AES17/IEC 60268-3、IEEE 802.3bt Cl.145、SASIG PDQ v3.0 推荐值表、ANSI X3.131）",
+      "name": "航天/音频/PDQ 剩余 2 题（免费：ECSS-Q-ST-70-12C、MIL-DTL-24308；付费：AES17/IEC 60268-3、SASIG PDQ v3.0 推荐值表、ANSI X3.131；IEEE 802.3bt-2018 已于 r18 闭环）",
       "affected_count": 2,
       "affected_must_pass": [
         "joint_picobus_pocketqube_deployer",
         "fw_guitarpedal_stm32h7_sai_dsp"
       ],
-      "note": "需要条款：['NASA-STD-5001B & ECSS-E-ST-32-10C (metallic structural yield safety factors 1.25 / 1.50 / 2.0)', 'NASA-STD-4003 & MIL-STD-464 (<=10 mOhm DC EMI shield bonding resistance)', 'IPC/JEDEC-9704 (600 microstrain SMD PCB strain limit), ECSS-Q-ST-70-12C (vacuum current derating), MIL-DTL-24308 (DE-9 cutout)', 'ANSI/AISC 360-16 D5.1/J7 (pin-connected steel member), FCC 15.247 / ETSI EN 300 328 (2.4 GHz ISM LO spurious), IEEE 802.3bt-2018 Cl.145 (60 W 4-pair PoE++), IEC 61000-4-4 (5/50 ns EFT), AES17 (-12/-6 dBFS audio), SASIG PDQ v3.0 Attachment C (CB06 0.020 mm tiny-edge threshold)']；库状态：PARTIAL in r17: Codex archived 8/10 free public PDFs in public_docs/R38/ (NASA-STD-5001B/4003A, ECSS-E-ST-32-10C, MIL-STD-464D/810H, ANSI/AISC 360-16, FCC 47 CFR §15.247, ETSI EN 300 328 V2.2.2); IPC/JEDEC-9704 (June 2005 final, 28 p) verified in index; IEC 61000-4-4:2004 Ed.2 (note superseded by Ed.3 2012) archived; SASIG PDQ v2.1 (2005, filename said v3, Attachment C table removed — does NOT verify CB06 0.020 mm) archived. Only 2 direct tasks remain held.；保留既有安全保护拦截。"
+      "note": "需要条款：['NASA-STD-5001B & ECSS-E-ST-32-10C (metallic structural yield safety factors 1.25 / 1.50 / 2.0)', 'NASA-STD-4003 & MIL-STD-464 (<=10 mOhm DC EMI shield bonding resistance)', 'IPC/JEDEC-9704 (600 microstrain SMD PCB strain limit), ECSS-Q-ST-70-12C (vacuum current derating), MIL-DTL-24308 (DE-9 cutout)', 'ANSI/AISC 360-16 D5.1/J7 (pin-connected steel member), FCC 15.247 / ETSI EN 300 328 (2.4 GHz ISM LO spurious), IEEE 802.3bt-2018 Cl.145 (60 W 4-pair PoE++), IEC 61000-4-4 (5/50 ns EFT), AES17 (-12/-6 dBFS audio), SASIG PDQ v3.0 Attachment C (CB06 0.020 mm tiny-edge threshold)']；库状态：PARTIAL in r18: added IEEE Std 802.3bt-2018 (291 p, Clause 145 PoE++, non-blocking). Still only 2 direct tasks held: joint_picobus_pocketqube_deployer (free ECSS-Q-ST-70-12C & MIL-DTL-24308) and fw_guitarpedal_stm32h7_sai_dsp (paid AES17 & IEC 60268-3).；保留既有安全保护拦截。"
     }
   ],
   "batch1_highlights": [
@@ -619,21 +605,23 @@
     },
     "standards": {
       "threshold_entries": 39575,
-      "hold_missing_standard": 20,
-      "r15_r17_unblocked": 44,
-      "closed_in_r15_r17": [
+      "hold_missing_standard": 17,
+      "r15_r18_unblocked": 47,
+      "closed_in_r15_r18": [
         "R25 (IPC-9592B)",
+        "R28 (IEC 60664-1:2020+COR1)",
         "R29 (Y14.5-2018/IPC-2251)",
         "R31 (JESD51-2A/7/9 + MIL-217F)",
         "R32 (NXP UM10204 Rev.7 + CERT C)",
         "R34 (ISO 11898-1:2015 + -2:2016)",
         "R27 touch-temp via official 2023 RLV (P2 optional standalone)",
-        "R36 partial (61010-1/61800-5-2/60601-2-24)",
-        "R37 partial (EIA-310-D/60297-3-101/60320-1/EN 485-4/DIN 6935)",
-        "R38 partial (8/10 free public + IPC-9704 + IEC 61000-4-4)"
+        "R35 partial (IEC 61727:2004 + IEC 61000-3-2:2024)",
+        "R36 partial (61010-1/61800-5-2/60601-1/60601-2-24)",
+        "R37 partial (EIA-310-D/60297-3-101/60320-1/EN 485-4/DIN 6935/IEC 62444/62133-2/ISO 10110-6/13050)",
+        "R38 partial (8/10 free public + IPC-9704 + IEC 61000-4-4 + IEEE 802.3bt-2018)"
       ],
-      "requirement_report_r17": "9 open (P0:2 / P1:4 / P2:3)",
-      "search_index": "all_search_20261216 v9 (340 PDFs, 43,596 pages)"
+      "requirement_report_r18": "8 open (P0:2 / P1:3 / P2:3)",
+      "search_index": "all_search_20261216 v10 (350 PDFs, 45,405 pages)"
     },
     "asset_recovery": {
       "already_has_feasible_pair_and_faults": 218,
@@ -699,9 +687,9 @@
     }
   },
   "regression_summary": {
-    "passed": 12,
+    "passed": 11,
     "total": 12,
-    "all_pass": true
+    "all_pass": false
   },
   "tasks": [
     {
@@ -5132,7 +5120,6 @@
         "derating_section"
       ],
       "hold_standards": [
-        "R28",
         "R30",
         "R36"
       ],
@@ -5162,7 +5149,7 @@
         "PB32"
       ],
       "proxy_choice": null,
-      "summary_note": "标准缺失暂缓(R28,R30,R36)；Batch1闭环(wrong_datasheet_tjmax_175_vs_150,ab01_celsius_ratio_bug)；题内去权4处；依赖裁定(retain:3)"
+      "summary_note": "标准缺失暂缓(R30,R36)；Batch1闭环(wrong_datasheet_tjmax_175_vs_150,ab01_celsius_ratio_bug)；题内去权4处；依赖裁定(retain:3)"
     },
     {
       "task_id": "joint_laserproj_optomech_endstop",
@@ -6440,10 +6427,9 @@
       "upstream_family": "https://github.com/kinggh0stee/welld [holdout]",
       "tier": "mid",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "v5_audited",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器",
         "补证据或样本"
       ],
@@ -6455,9 +6441,7 @@
       "non_equal_local_weights": 0,
       "ref_gaps_open": 0,
       "source_notes": [],
-      "hold_standards": [
-        "R37"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "CB06",
         "CB07",
@@ -6483,7 +6467,7 @@
         "PB32"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R37)"
+      "summary_note": "共享库正交化(6项) + 资产(ready_on_disk_pair_and_faults)"
     },
     {
       "task_id": "joint_zendeck_hall_gimbal",
@@ -6571,8 +6555,7 @@
         "CB19_source_scope"
       ],
       "hold_standards": [
-        "R33",
-        "R37"
+        "R33"
       ],
       "basic_items": [
         "CB01",
@@ -6588,7 +6571,7 @@
         "CB21"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R33,R37)；Batch1闭环(geometry_false_rejection_oblong_slot_missed)"
+      "summary_note": "标准缺失暂缓(R33)；Batch1闭环(geometry_false_rejection_oblong_slot_missed)"
     },
     {
       "task_id": "mech_cycloidal_dualstage_drive",
@@ -8726,8 +8709,7 @@
       "ref_gaps_open": 0,
       "source_notes": [],
       "hold_standards": [
-        "R33",
-        "R37"
+        "R33"
       ],
       "basic_items": [
         "CB01",
@@ -8740,7 +8722,7 @@
         "CB18"
       ],
       "proxy_choice": null,
-      "summary_note": "标准缺失暂缓(R33,R37)；依赖裁定(retain:1)"
+      "summary_note": "标准缺失暂缓(R33)；依赖裁定(retain:1)"
     },
     {
       "task_id": "openvalve_endstop_microswitch",
@@ -10632,7 +10614,6 @@
         "upstream_board_rule_not_cited_voltage_row"
       ],
       "hold_standards": [
-        "R28",
         "R35"
       ],
       "basic_items": [
@@ -10661,7 +10642,7 @@
         "PB32"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R28,R35)；题内去权1处"
+      "summary_note": "标准缺失暂缓(R35)；题内去权1处"
     },
     {
       "task_id": "spice_preferlinux_dmm_afe",
@@ -10671,10 +10652,9 @@
       "upstream_family": "https://github.com/preferlinux/open-source-multimeter [dev]",
       "tier": "mid",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "v5_audited",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器"
       ],
       "has_feasible_pair_asset": true,
@@ -10687,9 +10667,7 @@
       "source_notes": [
         "AB01_source_scope"
       ],
-      "hold_standards": [
-        "R28"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "AB01",
         "PB01",
@@ -10714,7 +10692,7 @@
         "PB32"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R28)；依赖裁定(retain:1)"
+      "summary_note": "依赖裁定(retain:1)"
     },
     {
       "task_id": "spice_rootthecause_600v_llc",
@@ -10821,10 +10799,9 @@
       "upstream_family": "https://github.com/elimattingly22/tpa3255_classd_pbtl [dev]",
       "tier": "hard",
       "release_status": "ok",
-      "disposition": "暂缓",
-      "stage": "held_missing_standard",
+      "disposition": "修验证器",
+      "stage": "batch1_verified",
       "work_types": [
-        "暂缓（待补标准）",
         "修验证器"
       ],
       "has_feasible_pair_asset": true,
@@ -10839,9 +10816,7 @@
         "AB01_source_scope",
         "derating_section"
       ],
-      "hold_standards": [
-        "R28"
-      ],
+      "hold_standards": [],
       "basic_items": [
         "AB01",
         "AB02",
@@ -10855,7 +10830,7 @@
         "PB32"
       ],
       "proxy_choice": "tradeoff",
-      "summary_note": "标准缺失暂缓(R28)；Batch1闭环(ipc9592b_table_a2_60pct_vs_claimed_50pct,missing_resistor_part_rating_R30)；题内去权1处"
+      "summary_note": "Batch1闭环(ipc9592b_table_a2_60pct_vs_claimed_50pct,missing_resistor_part_rating_R30)；题内去权1处"
     },
     {
       "task_id": "spice_twisted_bldc_snubber",
