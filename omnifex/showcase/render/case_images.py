@@ -70,6 +70,8 @@ def build():
         evidence = ['assets/'+f+'.json' for f in data.split()]
         if key in cases:
             evidence.insert(0,cases[key]['evidence'])
+            if 'archive' in cases[key]:
+                evidence.append(cases[key]['archive'])
         for f in scripts+evidence:
             assert (ROOT/f).is_file(), f
         files = {}

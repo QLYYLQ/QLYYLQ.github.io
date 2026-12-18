@@ -9,6 +9,8 @@
       if(i===n)links[i].setAttribute('aria-current','true');
       else links[i].removeAttribute('aria-current');
     });
+    // Prepare the other camera views only once a product has been selected.
+    panels[n].querySelectorAll('.tc-art img[loading="lazy"]').forEach(img=>img.loading='eager');
     panels[n].dispatchEvent(new Event('viewchange'));
   }
   function jump(init) {
@@ -30,7 +32,7 @@
   }));
   for(const panel of panels) {
     const all=s=>[...panel.querySelectorAll(s)];
-    const hand=panel.id==='design-hand';
+    const hand=panel.id==='design-hand',wrist=panel.id==='design-wrist';
     const views=all('.tc-views button');
     const art=all('.tc-art');
     function change(i) {
@@ -38,7 +40,7 @@
       views.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
       for(const box of art){
         [...box.querySelectorAll('img,.tc-time')].forEach((el,j)=>el.hidden=i!==j);
-        if (!hand) box.setAttribute('aria-label',box.closest('figure').querySelector('.tc-key').textContent+
+        if (!hand && !wrist) box.setAttribute('aria-label',box.closest('figure').querySelector('.tc-key').textContent+
           ' · '+views[i].textContent+'，切换至'+views[(i+1)%views.length].textContent);
       }
       all('[data-view]').forEach(el=>el.hidden=Number(el.dataset.view)!==i);
@@ -49,7 +51,7 @@
     views.forEach((b,i)=>b.onclick=()=>change(i));
     if(!hand)panel.querySelector('.tc-views').hidden=false;
     for(const box of art){
-      if (hand) continue;
+      if (hand || wrist) continue;
       box.setAttribute('role','button');box.tabIndex=0;
       box.onclick=()=>change((Number(panel.dataset.view)+1)%views.length);
       box.onkeydown=e=>{
@@ -97,11 +99,13 @@
     all('[data-ray]').forEach((node,i)=>node.onclick=()=>focus(i));
     const initial=metrics.findIndex(b=>b.hasAttribute('data-initial'));
     focus(initial<0?0:initial);
-    if(hand){
+    if(hand || wrist){
       const lazy=new IntersectionObserver(([e])=>{
         if(!e.isIntersecting)return;
         lazy.disconnect();
-        import('./taste-hands.js').then(mod=>mod.pair(panel)).catch(()=>{});
+        const setup=hand ? import('./taste-hands.js?poses').then(mod=>mod.pair(panel))
+                         : import('./taste-wrist.js').then(mod=>mod.wrists(panel));
+        setup.catch(()=>{}); // Keep the static STEP views on unsupported devices.
       },{rootMargin:'280px'});
       lazy.observe(panel);
     }

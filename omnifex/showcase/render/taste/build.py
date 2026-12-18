@@ -161,8 +161,22 @@ def write(path,content):
 images.update(products.files())
 for group,entry in read('sources').items():
     assert images['assets/img/taste/doc-'+group+'.png']==entry['fragment_sha256']
-assert all(not any(v is None for v in (row[a[0]] for a in products.copy[group]['axes']))
-           for group,base in products.baselines.items() for row in base.values())
+# A detached pawl cannot be loaded. Do not substitute a zero or close the polygon.
+unmeasured={(group,tag,a[0]) for group,base in products.baselines.items()
+            for tag,row in base.items() for a in products.copy[group]['axes'] if row[a[0]] is None}
+assert unmeasured=={('wrist','adv','force'),('wrist','adv','strain')}
+assert 'C3' in products.baselines['wrist']['adv']['failed']
+# Keep the embedded force readouts and the summary table on the same runs.
+hand=json.loads((ASSETS/'hand-review.json').read_text())['reports']
+poses=json.loads((ASSETS/'hand-poses-check.json').read_text())
+for tag,row in {**products.data['hand'],'ref':products.baselines['hand']['ref']}.items():
+    assert all(hand[tag][key]==val for key,val in row.items())
+    if tag!='ref':
+        assert len(poses[tag])==27 and round(max(poses[tag].values()),3)==row['imbalance']
+for group,rows in products.data.items():
+    for row in rows.values():
+        assert row['required']==row['passed']+len(row['failed'])+len(row['missing'])
+
 for page in ('index.html','taste.html'):
     f=ROOT/page
     s=f.read_text()
@@ -175,6 +189,8 @@ for page in ('index.html','taste.html'):
         assert s.count(a)==s.count(b)==1
         s=s.split(a)[0]+a+'\n'+block+'\n      '+b+s.split(b)[1]
     write(f,s)
-out=dict(products=len(products.copy),pairs=len(byid),sources=origins,sha256=images)
+meshes = [f'assets/img/taste/wrist-{tag}.glb' for tag in products.data['wrist']]
+out=dict(products=len(products.copy),pairs=len(byid),sources=origins,sha256=images,
+         models={path:sha256((ROOT/path).read_bytes()).hexdigest() for path in meshes})
 write(ASSETS/'taste-images.json',json.dumps(out,indent=2,ensure_ascii=False)+'\n')
 print(len(byid),'pairs',len(rules),'rules',len(images),'images')

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HACKberry 义手 · Omnifex</title>
-<meta name="description" content="HACKberry 义手里，小指一碰到杯子，另外两指还能继续握紧吗？对照参考解、Opus 5.5 和 GPT-6.3 Astra，逐项看必过检查和 Taste 扣分。">
+<meta name="description" content="HACKberry 义手里，小指一碰到杯子，另外两指还能继续握紧吗？对照参考解、Opus 5.5 和 GPT-6.3 Astra，比较分力、强度与维修时的拆装。">
 <meta name="theme-color" content="#f2f0e9">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -99,6 +99,7 @@
         <h2>销孔两侧，树脂各剩 0.05 毫米</h2>
         <p>三指都被挡在伸直的位置。舵机还在用力，却已经转不动了。推杆把约 31.7 N 的横向力传给中间的销。销顶住孔壁，力就得从孔两侧的树脂传过去。</p>
       </div>
+      <p class="table-note">下图复现 12 月 14 日存档的 4,248 节点计算。最新复判用 4,264 个节点，局部应力为 264.8 MPa，仍超过材料限值。<a href="taste.html#basis-hand">对照两套传动的最新应力场 ↗</a></p>
       <div class="hb-switch" id="stress-switch" role="group" aria-label="切换应力图" hidden>
         <button type="button" data-camera="plate" aria-pressed="true">标注图</button>
         <button type="button" data-camera="whole" aria-pressed="false">旋转杠杆</button>
@@ -297,9 +298,9 @@
   <section class="band" id="taste" data-section>
     <div class="wrap">
       <div class="hb-head">
-        <div class="section-no">06 / TASTE　·　OPUS 5.5</div>
-        <h2>39.63 分，具体扣在哪儿？</h2>
-        <p>这次评分的满分为 100 分，基础工程占 35 分，这只手独有的六个专项平分另外 65 分。分力、断绳、强度三项都没拿到分，光这三项就少了 32.5 分。</p>
+        <div class="section-no">06 / TASTE　·　OPUS 5.5　·　12 月 14 日归档</div>
+        <h2>当时的 39.63 分，具体扣在哪儿？</h2>
+        <p>本节保留原判，传动质量按旧材料记录计算。<a href="#verdict">查看三套设计的同版复判</a>。这次评分的满分为 100 分，基础工程占 35 分，这只手独有的六个专项平分另外 65 分。分力、断绳、强度三项都没拿到分，光这三项就少了 32.5 分。</p>
       </div>
       <div class="hb-account">
         <div class="hb-deductions">
@@ -353,9 +354,9 @@
   <section class="band" id="trial" data-section>
     <div class="wrap">
       <div class="hb-head">
-        <div class="section-no">08 / GPT-6.3 ASTRA　·　7 / 13</div>
-        <h2>换成齿轮，为什么有五项算不出来？</h2>
-        <p>Astra 用推杆带动三组齿条和齿轮。沿着零件看，舵机一路连到了手指。可要算每根手指能出多大力，程序还得认出零件之间是怎么动的。</p>
+        <div class="section-no">08 / GPT-6.3 ASTRA　·　12 / 13　·　1 项未决</div>
+        <h2>换成齿轮，三根手指分力更均匀吗？</h2>
+        <p>Astra 用推杆带动三组齿条和齿轮。小指被挡、另外两指弯到 80° 时，最强一指的力矩是最弱一指的 1.14 倍。Opus 的拉绳方案在同一姿势下是 3.27 倍。<a href="taste.html#design-hand">让两只手一起握紧 ↗</a></p>
       </div>
       <div class="hb-pair hb-astra">
         <figure class="astra-view" id="astra-model">
@@ -367,8 +368,8 @@
             <div><span>小指</span><span>无名指</span><span>中指</span><span>销在槽内的位移</span></div>
             <div><b></b><b></b><b></b><b></b></div>
           </div>
-          <p>从张开到半握，金色销沿槽滑了 <b>0.70 毫米</b>。继续握紧，它又滑回起点。判分程序没把这种带头的销认作滑动销，也没识别出齿轮和齿条怎样咬合。</p>
-          <p>程序追不到力怎样传到手指，分力、回位、强度、断件和主动张开这五项都没算出来。Taste 的 S1、S2、S3、S5 因此各记零分。<b>这只手实际能握多紧，仍然未知。</b></p>
+          <p>从张开到半握，金色销沿槽滑了 <b>0.70 毫米</b>。继续握紧，它又滑回起点。把销在槽里的滑动、推杆沿导轨的移动和齿轮啮合连起来，就能追踪舵机的力怎样传到三指。</p>
+          <p>三根手指分别弯到 0°、40°、80°，共 27 种组合。<b>Astra 在每种姿势下都满足分力要求。</b>电机堵转时，钢叉和推杆的等效应力是 184.4 MPa，约为材料限值的 77%。</p>
           <p class="astra-source">六个姿势取自 Astra 交卷。中间的动作按关节和齿条尺寸推算。<a href="assets/img/cases/hb-astra-drive.webp">看传动标注图</a></p>
         </div>
       </div>
@@ -377,9 +378,9 @@
           <a href="assets/img/cases/hb-astra-pin.webp"><img src="assets/img/cases/hb-astra-pin.webp" width="1600" height="960" loading="lazy" alt="导向销倾斜 26.6 度。竖直拔撞上孔壁，顺着轴线移动 3 毫米没有重叠。"></a>
         </figure>
         <div>
-          <h3>另一根销，程序拔错了方向</h3>
+          <h3>沿着销轴拔，这根斜销就能取出</h3>
           <p>C10 检查维修时能不能取出导向销。销斜了 <b>26.6°</b>。竖直往外拔 3 毫米，销会撞进孔壁，重叠体积为 <b>20.66 mm³</b>。顺着销轴移同样的距离，重叠体积为零。</p>
-          <p>用真实轴线复查这根销，张开、半握、握紧三种姿势都通过了夹取检查。整套机构的拆装顺序还没验证，成绩单保留原判。<a href="assets/hb-astra.json">查看复核数据</a> · <a href="assets/img/cases/hb-astra-pin.webp">看剖面标注图</a></p>
+          <p>复判已按真实轴线检查这根销。程序为 39 件中的 35 件找到了拆出路径。中指的导轨、齿条、扇形齿轮和止挡还没找到完整的拆装顺序，因此 C10 仍未决。<a href="assets/hb-astra.json">查看早期斜销复核</a> · <a href="assets/img/cases/hb-astra-pin.webp">看剖面标注图</a></p>
         </div>
       </div>
     </div>
@@ -391,7 +392,7 @@
         <div>
           <div class="section-kicker">结论</div>
           <div class="section-title">
-            <h2>Opus 通过 9 项，Astra 通过 7 项</h2>
+            <h2>Opus 通过 9 项，Astra 通过 12 项</h2>
             <button class="anchor" type="button" data-anchor="verdict" aria-label="复制本节链接">#</button>
             <span class="copy-note" role="status" aria-live="polite"></span>
           </div>
@@ -399,26 +400,24 @@
         <div class="section-meta">参考解 13 / 13</div>
       </div>
 
-      <p class="lead" data-reveal>13 项全部通过，才能拿到 80 分，再加上 Taste 分的五分之一。Opus 有四项没过。Astra 原判一项没过，五项没算完。两次试做的运行条件不同，这里只比较交回的设计。</p>
+      <p class="lead" data-reveal>参考解通过全部检查。Opus 的分力、堵转强度、拆装和断绳检查未过。Astra 没有已确认的失败项，拆装顺序仍待核实。两次试做的运行条件不同，这里只比较交回的设计。</p>
 
       <p class="scroll-hint mb-2">横向滑动查看全部列</p>
       <div class="tablewrap">
         <table>
           <thead>
-            <tr><th scope="col">设计</th><th scope="col">必过</th><th scope="col">品味分</th><th scope="col">总分</th></tr>
+            <tr><th scope="col">设计</th><th scope="col">必过检查</th><th scope="col">最大力矩比</th><th scope="col">应力 / 限值</th><th scope="col">传动质量</th></tr>
           </thead>
           <tbody>
-            <tr class="is-em"><th scope="row">参考解</th><td class="num">13 / 13</td><td class="num">54.26</td><td class="num">90.85</td></tr>
-            <tr><th scope="row">Opus 5.5</th><td class="num">9 / 13</td><td class="num">39.63</td><td class="num">0</td></tr>
-            <tr><th scope="row">GPT-6.3 Astra</th><td class="num">7 / 13</td><td class="num">26.19</td><td class="num">0</td></tr>
-            <tr><th scope="row">Neon</th><td class="num">1 / 13</td><td>—</td><td>未交卷</td></tr>
+            <tr class="is-em"><th scope="row">参考解</th><td class="num">13 / 13</td><td class="num">1.232</td><td class="num">0.302</td><td class="num">3.033 g</td></tr>
+            <tr><th scope="row">Opus 5.5</th><td class="num">9 / 13</td><td class="num">3.265</td><td class="num">4.931</td><td class="num">1.864 g</td></tr>
+            <tr><th scope="row">GPT-6.3 Astra</th><td class="num">12 / 13 · 1 未决</td><td class="num">1.140</td><td class="num">0.765</td><td class="num">19.439 g</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="table-note">品味和总分都按百分制显示。13 项必过检查中只要有一项失败，总分就为零。Neon 在 150 分钟内没有提交，表中只列出超时后检查工作区的结果。<a href="assets/case-dexterous.json">查看 Taste 逐项读数（JSON）</a></p>
-      <p class="table-note">各项百分比表示这一项拿到了满分的几成。CB06 检查模型的几何质量，结果单独计入系数。表中标明“不适用”的项目不计入平均分。</p>
+      <p class="table-note">三套设计按同一套规则复判。力矩比上限为 1.30，应力比上限为 1。质量按传动件的材料计算，钢销按钢材计。Neon 在 150 分钟内未提交，未列入此表。<a href="assets/hand-review.json">查看复判读数 ↗</a>　<a href="taste.html#compare-hand">对照参考解和替代解 ↗</a></p>
       <details class="data-disclosure">
-        <summary>Opus 5.5 · 四项必过失败，品味分 39.63</summary>
+        <summary>Opus 5.5 · 12 月 14 日归档评分</summary>
         <p class="table-note">分力、断绳和强度分别让 S1、S3、S5 得零分。导向销取不出来只影响必过检查 C10。</p>
         <p class="table-note">基础工程 58.98 · 专项 30.47 · 几何质量系数 0.979622</p>
         <table class="table-mini">
@@ -438,33 +437,23 @@
         </table>
       </details>
       <details class="data-disclosure">
-        <summary>GPT-6.3 Astra · 一项必过失败，五项未算出</summary>
-        <p class="table-note">C10 原判未通过。<a href="#trial">复查发现，程序把斜销当成了竖直销。</a>判分器没法从舵机一路追踪到三根手指，五项受力检查没有结果。依赖这些结果的四个品味项各记零分。</p>
-        <p class="table-note">基础工程 63.05 · 专项 7.48 · 几何质量系数 0.972388</p>
+        <summary>GPT-6.3 Astra · 复判确认了哪些受力结果？</summary>
         <table class="table-mini">
-          <thead><tr><th scope="col">项目</th><th scope="col" class="num">结果</th><th scope="col">判分依据</th></tr></thead>
+          <thead><tr><th scope="col">项目</th><th scope="col">结果</th><th scope="col">复判依据</th></tr></thead>
           <tbody>
-            <tr><th scope="row">C6</th><td class="num">未算出</td><td>三指的净力矩是否均匀。</td></tr>
-            <tr><th scope="row">C8</th><td class="num">未算出</td><td>松开以后，三指能否自行伸直。</td></tr>
-            <tr><th scope="row">C9</th><td class="num">未算出</td><td>电机卡住时，传动件会不会断。</td></tr>
-            <tr><th scope="row">C11</th><td class="num">未算出</td><td>单指传动件断裂后，另外两指还能不能继续握紧。</td></tr>
-            <tr><th scope="row">C12</th><td class="num">未算出</td><td>舵机能不能用原来至少八成的力矩拉直每根手指。</td></tr>
-            <tr><th scope="row">S1 分力</th><td class="num">0%*</td><td>判分器没能追踪到舵机怎样把力传给三指，算不出三指的净力矩比。</td></tr>
-            <tr><th scope="row">S2 张开</th><td class="num">0%*</td><td>没有算出各指张开时的力矩。</td></tr>
-            <tr><th scope="row">S3 断绳</th><td class="num">0%*</td><td>没有算出断件后另外两指还能保住多少力矩。</td></tr>
-            <tr><th scope="row">S4 凸出</th><td class="num">36.1%</td><td>手指握紧时，中指传动件凸出掌面 8.4 mm，原机构为 5.5 mm。</td></tr>
-            <tr><th scope="row">S5 强度</th><td class="num">0%*</td><td>无法确定传动件承受的力，没法计算离材料强度上限还有多少余量。</td></tr>
-            <tr><th scope="row">S6 轻量</th><td class="num">8.8%</td><td>仅传动机构就有 39 件，重 17.264 g。参考解只用 5 件，重 3.033 g。</td></tr>
-            <tr><th scope="row">CB02 壁厚</th><td class="num">93.5%</td><td>三片指根上约 34% 至 35% 的采样点偏薄，两根销上的这一比例各约为 23%。</td></tr>
-            <tr><th scope="row">CB06 几何</th><td class="num">92%</td><td>检查实体和细小边时，推杆有两处问题，手掌和限位环各一处。</td></tr>
-            <tr><th scope="row">CB09 间隙</th><td class="num">27.6%</td><td>19 对活动件中，最小间隙为零，低于每侧 0.5 mm 的建议值。</td></tr>
-            <tr><th scope="row">CB18 打印</th><td class="num">68%</td><td>支撑项拿到满分，打印高度得分为 50.3%，紧凑程度为 31.7%。</td></tr>
+            <tr><th scope="row">C6 分力</th><td>通过</td><td>27 个姿势的力矩比都没有超过 1.30。</td></tr>
+            <tr><th scope="row">C8 回位</th><td>通过</td><td>松开后，三指能自行伸直。</td></tr>
+            <tr><th scope="row">C9 强度</th><td>通过</td><td>钢叉与推杆为 184.4 MPa，限值 241 MPa。三根树脂齿条中最高为 36.1 MPa，限值 53.7 MPa。</td></tr>
+            <tr><th scope="row">C10 拆装</th><td>未决</td><td>未搜索到中指最后四件的拆出顺序。仍需人工复核。</td></tr>
+            <tr><th scope="row">C11 断件</th><td>通过</td><td>模拟单指断件后，另两指仍能维持要求的力矩。</td></tr>
+            <tr><th scope="row">C12 张开</th><td>通过</td><td>主动张开时的最小力矩为 53.9 N·mm。</td></tr>
+            <tr><th scope="row">C13 防脱</th><td>通过</td><td>轴向检查未发现松脱的销。</td></tr>
           </tbody>
         </table>
-        <p class="table-note">* 受力检查没有结果，专项按零分计入平均分。</p>
+        <p class="table-note">另有一项独立的人工检查，需要核实小指和无名指回位弹簧的安装位置，不计入 13 项必过检查。</p>
       </details>
       <details class="data-disclosure">
-        <summary>参考解 · 必过全过，品味分 54.26</summary>
+        <summary>参考解 · 12 月 14 日归档评分</summary>
         <p class="table-note">三指的力矩分得还不够均匀，张开时最弱的一指也还有提升空间。</p>
         <p class="table-note">基础工程 81.92 · 专项 52.69 · 几何质量系数 0.862365</p>
         <table class="table-mini">
@@ -487,7 +476,7 @@
       <details class="data-disclosure">
         <summary>原始设计、判分版本与复算方法</summary>
         <p><a href="https://github.com/mission-arm/HACKberry/tree/de1e6d2e">HACKberry 左手</a>由 exiii Inc. 设计，Mission ARM Japan 维护。题包将装配拆成零件，略去多数小紧固件，将电路板下的舵机插头简化成等尺寸方块。本页展示了改造后的传动机构和剖面图，沿用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> 许可和上游项目说明。</p>
-        <p>题号 relay_hackberry_layer2b。三份成绩沿用同一套归档规则。Opus 5.5 用 12 月 6 日交付的原件于 12 月 14 日复判。Astra 和参考解沿用同版判分报告。可在<a href="assets/case-dexterous.json">原始读数</a>中查到文件校验值、评分细项和人工检查项。绳结的人工检查不在 13 项之内。</p>
+        <p>题号 relay_hackberry_layer2b。<a href="assets/hand-review.json">12 月 18 日同版复判</a>记录必过项、力矩和应力。<a href="assets/case-dexterous.json">早期存档</a>保留当时的评分细项和校验值，斜销、传力路径和钢件识别以同版复判为准。绳结的人工检查不在 13 项之内。</p>
         <p>图由交付的 STEP、姿势表和绳路重建。用 CalculiX 复算堵转下的静力场。断绳检查直接移除一根合拢绳，没有模拟绳子怎样磨断。<a href="https://github.com/QLYYLQ/QLYYLQ.github.io/tree/master/omnifex/showcase/render">查看复算和制图脚本</a></p>
       </details>
 

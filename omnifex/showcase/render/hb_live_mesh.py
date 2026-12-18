@@ -56,12 +56,12 @@ def shape(f,body=None):
     return p,n,np.asarray(indices)
 
 
-def export(src, fixed, out, poses, hashes, colors=COLORS, cuts=None, credit=CREDIT):
+def export(src, fixed, out, poses, hashes, colors=COLORS, cuts=None, credit=CREDIT, assembly="HACKberry"):
     raw = bytearray()
     docs = dict(asset=dict(version='2.0',generator='Omnifex · hb_live_mesh.py',copyright=credit),
                 extensionsUsed=['KHR_mesh_quantization'],extensionsRequired=['KHR_mesh_quantization'],
                 scenes=[dict(nodes=[0])],scene=0,materials=[],meshes=[],accessors=[],bufferViews=[],
-                nodes=[dict(name='HACKberry',children=[],rotation=[-2**-.5,0,0,2**-.5],scale=[.001]*3)])
+                nodes=[dict(name=assembly,children=[],rotation=[-2**-.5,0,0,2**-.5],scale=[.001]*3)])
     def entry(key,data):
         docs[key].append(data)
         return len(docs[key])-1
@@ -96,7 +96,8 @@ def export(src, fixed, out, poses, hashes, colors=COLORS, cuts=None, credit=CRED
         na = buffer(norm,'VEC3',5120,4,normalized=True)
         ia = buffer(idx.astype('<u2' if len(p)<=65535 else '<u4'),'SCALAR',5123 if len(p)<=65535 else 5125,0)
         finger = name.split('_')[0]
-        metal = f.stem in poses['steel']
+        steel = f.stem in poses['steel']
+        metal = steel or f.stem in poses.get('aluminum',())
         color = colors.get(name, colors.get(finger,'607c8c' if metal else 'a7bcc1'))
         mat = dict(baseColorFactor=[(x/255)**2.2 for x in bytes.fromhex(color)]+[1],
                    metallicFactor=.44 if metal else .04,roughnessFactor=.46 if metal else .64)
@@ -107,7 +108,9 @@ def export(src, fixed, out, poses, hashes, colors=COLORS, cuts=None, credit=CRED
         loc[:3,:3] *= scale
         loc[:3,3] = center
         matrix = np.asarray(poses['open'].get(f.stem,np.eye(4)))@loc
-        meta = dict(center=center.tolist(),scale=scale,color=color,steel=metal,source_sha256=digest)
+        meta = dict(center=center.tolist(),scale=scale,color=color,steel=steel,source_sha256=digest)
+        if metal and not steel:
+            meta["aluminum"] = True
         ni = entry('nodes',dict(name=name,mesh=mesh,matrix=matrix.T.flatten().tolist(),extras=meta))
         if body is None:
             docs['nodes'][0]['children'].append(ni)

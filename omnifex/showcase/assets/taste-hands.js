@@ -14,9 +14,9 @@ export async function pair(panel) {
   const canvases = [...panel.querySelectorAll('canvas')];
   const contexts = canvases.map(c=>c.getContext('webgl2',{alpha:false,antialias:false,depth:false}));
   if (!contexts.every(Boolean)) return;
-  const [o,a,om,am]=await Promise.all([
+  const [o,a,om,am,poses]=await Promise.all([
     read('hb-live-poses.json'),read('hb-astra-live.json'),
-    read('img/cases/hb-live.glb'),read('img/cases/hb-astra-live.glb')
+    read('img/cases/hb-live.glb'),read('img/cases/hb-astra-live.glb'),read('hand-poses-check.json')
   ]);
   const op=renderer(canvases[0],contexts[0],om,t=>paths(o,t));
   const as=renderer(canvases[1],contexts[1],am);
@@ -42,10 +42,12 @@ export async function pair(panel) {
     op.draw(angles,solve.transforms(angles),{...camera,view:view==='inside'?'drive':view,filter:undefined});
     as.draw(angles,pose.transforms,camera);
     const text=panel.querySelectorAll('.tc-readout');
-    const rounded=angles.map(n=>10*Math.round(n/10));
-    const torque=solve.lookup.get(rounded.join()).ratio;
-    text[0].textContent='三指力矩比 '+torque.toFixed(2)+' 倍'+(torque>1.305?' · 超过上限':' · 此姿势合格');
-    text[1].textContent='三指力矩比未算出 · 传力路径未识别';
+    const sample=angles.map(n=>40*Math.round(n/40));
+    ['opus','astra'].forEach((tag,i)=>{
+      const ratio=poses[tag][sample.join()];
+      text[i].textContent=sample.join('° / ')+'° · 力矩比 '+ratio.toFixed(2)+' 倍'+
+        (ratio>1.30?' · 超过上限':' · 达标');
+    });
     bar.querySelector('output').value=Math.round(amount)+'°';
   }
   function schedule() {if(!frame)frame=requestAnimationFrame(paint)}

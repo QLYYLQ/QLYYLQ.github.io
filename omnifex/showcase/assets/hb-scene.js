@@ -164,7 +164,7 @@ export function renderer(canvas,gl,bytes,makeCords){
     elementSize+=(view.byteLength+3)&~3;
     const info=node.extras;
     const digit=['little','ring','middle'].indexOf(node.name.split('_')[0]);
-    return {name:node.name,array,box:[...info.center,info.scale],metal:info.steel?1:0,
+    return {name:node.name,array,box:[...info.center,info.scale],metal:(info.steel||info.aluminum)?1:0,
             count:idx.count,type:idx.componentType,start,view,tint:rgb(info.color),digit};
   });
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,elementSize,gl.STATIC_DRAW);
