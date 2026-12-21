@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>验收流程 · Omnifex</title>
+<style>
+:root{--bg:#0f1115;--fg:#e6e8eb;--dim:#8b939e;--line:#242831;--acc:#5aa9e6;--ok:#4caf7d;--warn:#d9a441}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:15px/1.65 -apple-system,"PingFang SC","Helvetica Neue",sans-serif}
+.wrap{max-width:1060px;margin:0 auto;padding:44px 24px 90px}
+h1{font-size:27px;margin:0 0 8px;font-weight:600}
+h2{font-size:19px;margin:46px 0 10px;font-weight:600}
+.lede{color:var(--dim);margin:0 0 6px;max-width:74ch}
+.rule{background:#161920;border-left:3px solid var(--acc);padding:14px 18px;margin:22px 0;
+border-radius:0 6px 6px 0;font-size:14px;max-width:80ch}
+.flow{margin-top:24px}
+.step{display:flex;gap:18px;position:relative;padding-bottom:26px}
+.step:not(:last-child)::before{content:"";position:absolute;left:17px;top:38px;bottom:0;
+width:2px;background:var(--line)}
+.num{flex:0 0 36px;height:36px;border-radius:50%;background:#161920;border:1px solid var(--line);
+display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--acc);z-index:1}
+.body{flex:1;background:#161920;border:1px solid var(--line);border-radius:10px;padding:15px 18px}
+.body h3{margin:0 0 5px;font-size:16px;font-weight:600}
+.what{margin:0 0 10px;font-size:13.5px;color:#c3c9d1}
+.cmds code{display:block;font:12px ui-monospace,Menlo,monospace;color:var(--acc);
+background:#0f1115;border:1px solid var(--line);border-radius:5px;padding:6px 9px;margin-bottom:5px;
+white-space:pre-wrap;word-break:break-all}
+.crit{margin-top:9px;font-size:13px;color:var(--ok);border-top:1px solid var(--line);padding-top:9px}
+.crit b{color:var(--dim);font-weight:500;margin-right:8px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th{text-align:left;color:var(--dim);font-weight:500;font-size:12px;
+border-bottom:1px solid var(--line);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
+.sub{color:var(--dim);font-size:12px}
+code{font:12px ui-monospace,Menlo,monospace;color:var(--acc)}
+.bad{color:#d9534f}.warnc{color:var(--warn)}
+.foot{margin-top:52px;color:var(--dim);font-size:12px;border-top:1px solid var(--line);padding-top:16px}
+</style></head><body><div class=wrap>
+<h1>验收流程</h1>
+<p class=lede>这套流程的唯一目的，是让「这一轮做没做好」不再取决于谁写的报告好看。</p>
+
+<div class=rule><b>唯一原则</b>：验收结论由
+<code>tools/acceptance/verify_round.py</code> 对盘上状态算出，
+<b>不由编排者、子 agent 或任何模型产出</b>。模型能触发它，不能撰写它的输出。
+qly 用同一个 challenge 独立重跑，比对收据哈希——对不上就是不符，报告写什么都不算。</div>
+
+<h2>五个阶段</h2>
+<div class=flow><div class=step><div class=num>0</div><div class=body><h3>立约</h3><p class=what>开工前生成断言与范围锁基线，编排者不得修改</p><div class=cmds><code>gen_claims.py --stage ... --out CLAIMS.json</code><code>make_baseline.py --exclude &lt;本轮可改前缀&gt; --out BASELINE.json</code></div><div class=crit><b>验收指标</b>CLAIMS.json 与 BASELINE.json 存在，且其 sha256 被后续收据记录；断言里含哨兵条目</div></div></div>
+<div class=step><div class=num>1</div><div class=body><h3>派活</h3><p class=what>按 SUBAGENT_PROMPT.md 分发，断言原样转给每个子 agent</p><div class=cmds><code>子 agent 只写隔离目录，产出带 before_sha256</code><code>做不到的写 blocked.json，不绕开断言</code></div><div class=crit><b>验收指标</b>每个子 agent 的交付目录存在 overlay_map.json；blocked.json 可为空但必须存在</div></div></div>
+<div class=step><div class=num>2</div><div class=body><h3>执行</h3><p class=what>子 agent 做事；自测只是参考，不构成验收</p><div class=cmds><code>子 agent 自跑本阶段门禁，确认退出码</code><code>编排者合入前自己复算一遍</code></div><div class=crit><b>验收指标</b>本阶段绑定门禁 rc=0，且报告 summary.totals.FAIL = 0</div></div></div>
+<div class=step><div class=num>3</div><div class=body><h3>收口</h3><p class=what>编排者用 qly 当场给的 challenge 跑验收程序</p><div class=cmds><code>verify_round.py --claims CLAIMS.json --challenge &lt;qly 给的串&gt;</code></div><div class=crit><b>验收指标</b>收据 verdict = ACCEPT；canaries_blunted = 0；退出码 0</div></div></div>
+<div class=step><div class=num>4</div><div class=body><h3>复算</h3><p class=what>qly 用同一 challenge 自己重跑，比对收据哈希</p><div class=cmds><code>verify_round.py --claims CLAIMS.json --challenge &lt;同一串&gt;</code></div><div class=crit><b>验收指标</b>两次 receipt_sha256 一致。不一致即收据与盘上状态不符，本轮不通过</div></div></div></div>
+
+<h2>四条防糊弄的机制</h2>
+<table><thead><tr><th>机制</th><th>防的是什么</th></tr></thead><tbody>
+<tr><td><b>封闭谓词集</b></td><td>断言只能是七种确定性谓词之一，
+没有「agent 报告称……」这种谓词，散文进不了判定</td></tr>
+<tr><td><b>Challenge 绑定</b></td><td>收据绑 qly 当场给的随机串，
+事先做好的收据无法重放</td></tr>
+<tr><td><b>自绑定哈希</b></td><td>收据里写着验收程序和断言文件各自的 sha256。
+改动任意一个，收据就对不上</td></tr>
+<tr><td><b class=warnc>哨兵断言</b></td><td><b>必须失败</b>的断言。
+靠删证据让检测器「通过」时，哨兵会亮——因为坏输入不再被检出。
+收据里 <code>canaries_blunted</code> 非 0 即判 REJECT</td></tr>
+</tbody></table>
+
+<h2>WF 各关：做什么、怎么算过</h2>
+<table><thead><tr><th>阶段</th><th>要完成的内容</th><th>验收指标</th><th>绑定门禁</th></tr></thead>
+<tbody><tr><td><b>WF2</b><div class=sub>PDF 总库与索引</div></td><td>清掉残本/错件/文本层损坏件，重建索引，两份元数据对齐</td><td class=sub>G06 的 V01–V05 与 G01 的 R04 全 0；check_vault_consistency.py rc=0</td><td><code>G06,G01</code></td></tr>
+<tr><td><b>WF4</b><div class=sub>判分器代码与负样本</div></td><td>判分器代码无死常量/数值漂移/轴向颠倒；负样本矩阵可重跑</td><td class=sub>G04 的 D01–D06 全 0；G07 的 W4 全 0；题包内存在 fault_*/f_*/adv_* 负样本</td><td><code>G04,G07</code></td></tr>
+<tr><td><b>WF3</b><div class=sub>标签本体与页锚</div></td><td>9 标签本体干净；页锚指向正文而非目录或参考文献</td><td class=sub>G01 R01–R03、G02 T00–T07、G03 P01–P08 全 0</td><td><code>G01,G02,G03</code></td></tr>
+<tr><td><b>WF1</b><div class=sub>题面 x-for-y 与双语</div></td><td>题面给足最小上游输入 x，不泄露导出值 y；中英原子对齐</td><td class=sub>G05 的 M01–M03 全 0；G07 的 W1 全 0；taste_hints rc=0</td><td><code>G05,G07</code></td></tr>
+<tr><td><b>WF6</b><div class=sub>清单、ENV975 与 Phase C</div></td><td>单遍清单刷新；串行 ENV 975；Phase C 清洗导出</td><td class=sub>G01 R01–R05 全 0；release.py check 无漂移；G07 的 W6 全 0</td><td><code>G01,G07</code></td></tr>
+<tr><td><b>WF7</b><div class=sub>Harness 与 Docker 金丝雀</div></td><td>Harness、磁盘、多斜杠 slug 与 x86_64 Docker 金丝雀</td><td class=sub>G07 的 W7 全 0（需 --include-harness）</td><td><code>G07</code></td></tr></tbody></table>
+<p class=sub>顺序锁死为 WF2 → WF4 → WF3 → WF1 → WF5(可选) → WF6 → WF7，
+由 <code>tools/pipeline_v4/dag_runner.py</code> 强制：上游未绿时
+<code>check &lt;阶段&gt;</code> 返回 rc=1，且上游指纹一变，下游全部失效。</p>
+
+<h2>收据长什么样</h2>
+<table><thead><tr><th>字段</th><th>含义</th></tr></thead><tbody>
+<tr><td><code>verdict</code></td><td><code>ACCEPT</code> / <code>REJECT</code>，唯一结论</td></tr>
+<tr><td><code>claims_failed</code></td><td>不成立的断言数，非 0 即 REJECT</td></tr>
+<tr><td><code class=warnc>canaries_blunted</code></td><td>被钝化的哨兵数，非 0 即 REJECT</td></tr>
+<tr><td><code>verifier_sha256</code> / <code>claims_sha256</code></td><td>自绑定：改程序或改断言都会暴露</td></tr>
+<tr><td><code>challenge</code></td><td>qly 当场给的串</td></tr>
+<tr><td><code>receipt_sha256</code></td><td>qly 复算时比对的就是它</td></tr>
+</tbody></table>
+<p class=sub>收据里<b>没有任何散文字段</b>。编排者无处填写「已完成」。</p>
+
+<div class=foot>生成于 2026-12-21 16:29 ·
+提示词 <code>tools/acceptance/ORCHESTRATOR_PROMPT.md</code> ·
+<code>tools/acceptance/SUBAGENT_PROMPT.md</code> ·
+重新生成本页：<code>python3 -I -B tools/acceptance/build_flow_page.py</code></div>
+</div></body></html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>本轮纵览 · Omnifex 2026-12-21</title>
+<style>
+:root{--bg:#0f1115;--fg:#e6e8eb;--dim:#8b939e;--line:#242831;--acc:#5aa9e6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:15px/1.65 -apple-system,"PingFang SC","Helvetica Neue",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:44px 24px 90px}
+h1{font-size:28px;margin:0 0 8px;font-weight:600}
+h2{font-size:19px;margin:48px 0 6px;font-weight:600}
+.lede{color:var(--dim);margin:0 0 10px;max-width:72ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:18px}
+.card{background:#161920;border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.card h3{margin:0 0 8px;font-size:14px;color:var(--dim);font-weight:500}
+.big{font-size:21px;font-variant-numeric:tabular-nums;margin-bottom:8px}
+.card p{margin:0;font-size:13px;color:#c3c9d1}
+.ev{margin-top:10px;font:11px/1.5 ui-monospace,Menlo,monospace;color:#6c7681}
+.tool{background:#161920;border:1px solid var(--line);border-radius:10px;padding:16px 20px}
+.tool h3{margin:0 0 4px;font-size:15px;font-weight:600}
+.tool code{font:12px ui-monospace,Menlo,monospace;color:var(--acc)}
+.tool p{margin:8px 0 0;font-size:13px;color:#c3c9d1}
+.note{background:#161920;border-left:3px solid var(--acc);padding:13px 17px;margin:20px 0;
+border-radius:0 6px 6px 0;color:var(--dim);font-size:13px;max-width:78ch}
+.foot{margin-top:54px;color:var(--dim);font-size:12px;border-top:1px solid var(--line);padding-top:16px}
+a{color:var(--acc)}
+</style></head><body><div class=wrap>
+<h1>本轮做了什么</h1>
+<p class=lede>2026-12-21。目标是把参考库弄干净、让检索可信，并查清题包有没有跨不过去的缺陷。
+下面每个数字都从产生它的那份产物里读出来，没有手写。</p>
+
+<h2>修好的</h2>
+<div class=grid><div class=card><h3>参考库去脏</h3><div class=big>17 份移出</div><p>残本、身份冒名件与文本层损坏件移入隔离区，内容未删，可按回执原样放回。</p><div class=ev>QUARANTINE_RECEIPT.json</div></div>
+<div class=card><h3>文件名规范化</h3><div class=big>643 份改名</div><p>身份取自多页页眉页脚重复出现的编号，而非文件名；另有 9 条自查出的回归已改回。</p><div class=ev>RENAME_RECEIPT.json · RENAME_REGRESSION_FIX.json</div></div>
+<div class=card><h3>两份元数据对齐</h3><div class=big>1,380 份 / 110,207 页</div><p>index.sqlite 与 CATALOG.json 此前相差 635 条路径；现已对齐，并由一致性检查器守护。</p><div class=ev>tools/pipeline_v4/check_vault_consistency.py</div></div>
+<div class=card><h3>检索去毒</h3><div class=big>3 条老毒源切除</div><p>参考文献码冒充身份、std_codes 前缀模糊、前三页全文兜底。ISO 8536-4 / DIN 13 / DIN 7500 由返回错件改为返回 0 命中，正常检索未受影响。</p><div class=ev>lookup.py.before-deposion-20261221（备份）</div></div>
+<div class=card><h3>没有文字层的页</h3><div class=big>2,310 页变得可检索</div><p>Vision 与 DeepSeek OCR 各读一遍后取并集——两者互补方向相反：标准表格靠后者还原行列，机械图纸的尺寸标注靠前者读出。另有 324 页由视觉模型给可检索描述。仅剩 11 页仍近乎空白。</p><div class=ev>ocr.sqlite · calibrated 表</div></div>
+<div class=card><h3>RAG 建成</h3><div class=big>— 份 / — chunk</div><p>身份改为从内容推、文件名排最后；参考文献页不再当正文；扫描件与矢量图的分流真正接上。</p><div class=ev>rag_build/BUILD_RESULT.json</div></div></div>
+
+<h2>验证过的</h2>
+<p class=lede>包括推翻自己的：下面几条里有三条是先有结论、后被证据改掉的。</p>
+<div class=grid><div class=card><h3>锚点核验</h3><div class=big>4,486 条逐条核过</div><p>值在所指页上 2,518 条；页码指错 1,162 条；值根本不在该文档 657 条。主要毛病不是页码错，而是「页找对了、数不是从那页读的」。</p><div class=ev>anchor_page_audit/ANCHOR_AUDIT.json</div></div>
+<div class=card><h3>题包材料缺口</h3><div class=big>227 题中 2 道坏题</div><p>mech_yudx_kinematic_dock（13 个写死摆位常量未给）与 639ef570（指向的 PDF 未打进导出包）。翻遍所有试做记录，没有一例解题者说「缺材料做不出来」——真实形态是照常交卷、末尾写一句「这个值是我估的」。</p><div class=ev>material_gap_audit/</div></div>
+<div class=card><h3>取不出文字的 PDF</h3><div class=big>32 题中 0 道被挡住</div><p>模型自己会调 view 按页看图，一次试做里用了 23 次、还会裁区域放大。有没有文字层不是能不能读的分界线。</p><div class=ev>material_gap_audit/TEXTLESS_PDF_BLOCKING.json</div></div>
+<div class=card><h3>建题批次轨迹</h3><div class=big>流程不是同一水平</div><p>早期批次「返工 20+ 次」是标准中途变了，不是题差：3136 条登记事件里 93.6% 是全库批量刷新。轨迹也没丢——914 个试做包在外置 SSD 上。</p><div class=ev>trajectory_audit/</div></div>
+<div class=card><h3>提高分辨率救不了 OCR</h3><div class=big>一致度 150 DPI 0.714 · 300 DPI 0.789 · 600 DPI 0.798</div><p>同一页同一分辨率读两遍，中位一致度 0.72–0.79，且分辨率越高略降。不是图糊，是模型对同一张图就读不稳。因此 OCR 数值只能当检索线索，不能当判分出处。</p><div class=ev>OCR_DPI_EXPERIMENT.json</div></div>
+<div class=card><h3>多次自洽能不能替代 OCR</h3><div class=big>自洽中正确 7/7</div><p>另测两个对照：给错页仍答对 0 条、完全不给图仍答对 0 条——后者说明答案来自参数记忆而非本页，而锚点的意义正是证明「这个数在这一页上」。</p><div class=ev>VLM_CONSISTENCY_PROBE.json</div></div>
+<div class=card><h3>已知错标标准验收集</h3><div class=big>33 条用例</div><p>旧 lookup.py 基线 18 条实判只过 4 条。含 4 条正向对照——否则一个「永远返回空」的检索器会在所有 expect_empty 用例上拿满分。</p><div class=ev>rag_eval/MISLABEL_CASES.json</div></div></div>
+
+<h2>新建的工具</h2>
+<div class=grid><div class=tool><h3>DAG 顺序强制器</h3><code>tools/pipeline_v4/dag_runner.py</code><p>WF2→WF4→WF3→WF1→WF5→WF6→WF7 以前只是文档文字。现在每次调用都从盘上重算指纹，状态文件不是权威、改它骗不过去；上游指纹一变，下游全部失效。7/7 测试、86 条断言。</p></div>
+<div class=tool><h3>库一致性检查器</h3><code>tools/pipeline_v4/check_vault_consistency.py</code><p>两份元数据与盘上内容三方交叉。不派生、不合并——互查正是这次发现 635 条漂移的办法。</p></div>
+<div class=tool><h3>锚点校准台账</h3><code>tools/pipeline_v4/anchor_calibration.py</code><p>键是 (sha256, value, task)，不是路径：批量改名动了 643 个文件名，路径型记录会全废。只追加，重建索引或 RAG 都冲不掉已有判定；判分器核出处时先查它。</p></div>
+<div class=tool><h3>校准复核页</h3><code>omnifex/anchor-calibration/</code><p>按「可判性 × 影响」排序——取值太常见（同一文档出现在十几页上）的单独剔出，不混进待办。人工与自动判定在页面上分开标注。</p></div></div>
+
+<div class=note>有两件事本轮查清了但<b>没有修</b>：那 2 道坏题（改动题包会触发台账漂移，须按 DAG 重走 WF6），
+以及 467 条待校准锚点（需要人工判定，页面已按可判性排序）。</div>
+
+<div class=foot>生成于 2026-12-21 17:05 ·
+重新生成：<code>python3 -I -B tools/pipeline_v4/build_round_overview.py</code> ·
+<a href="../anchor-calibration/">锚点校准页</a></div>
+</div></body></html>
