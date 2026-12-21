@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>227 题 7-WF 清债独立认证审计（2026-12-21）</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23173a2d'/%3E%3Cpath d='M6 22h8l4-6h8' stroke='%23e0894c' stroke-width='3' fill='none'/%3E%3Ccircle cx='26' cy='16' r='3' fill='%23e0894c'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0d1411;--card:#141e1a;--card2:#182520;--bd:#263b32;--txt:#e4ede8;--mut:#92a89d;--acc:#4ec493;--warn:#e5a94c;--bad:#f07167;--info:#6aa9ee;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Noto Sans SC","PingFang SC",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--sans);line-height:1.6;font-size:14px}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 72px}
+.crumb{font-family:var(--mono);font-size:12px;color:var(--mut);margin-bottom:8px}
+.crumb span{margin:0 6px;opacity:.5}
+header{border-bottom:1px solid var(--bd);padding-bottom:18px;margin-bottom:24px}
+h1{margin:4px 0 10px;font-size:25px;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0;font-size:14px;max-width:860px}
+.meta-bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;font-family:var(--mono);font-size:12px;color:var(--mut)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--card2);border:1px solid var(--bd)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:28px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px 16px}
+.kpi .lb{font-family:var(--mono);font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.kpi .vl{font-family:var(--mono);font-size:25px;font-weight:700;margin:5px 0 3px}
+.kpi .dl{font-family:var(--mono);font-size:11.5px;color:var(--mut);line-height:1.45}
+.c-ok{color:var(--acc)}.c-bad{color:var(--bad)}.c-warn{color:var(--warn)}.c-info{color:var(--info)}
+section{margin-bottom:32px;scroll-margin-top:16px}
+h2{font-size:18px;margin:0 0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h2 .tag{font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:4px;background:#1c3027;color:var(--acc);border:1px solid #2b4a3d;font-weight:400}
+h3{font-size:15px;margin:20px 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px 18px;overflow-x:auto}
+.card+.card{margin-top:12px}
+.verdict{border-left:4px solid var(--warn)}
+.verdict.bad{border-left-color:var(--bad)}
+.verdict.ok{border-left-color:var(--acc)}
+.verdict h3{margin-top:0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid #1e3129;text-align:left;vertical-align:top}
+th{font-family:var(--mono);font-size:11px;color:var(--mut);text-transform:uppercase;background:#111a16}
+td.num,th.num{text-align:right;font-family:var(--mono)}
+code{font-family:var(--mono);font-size:12px;background:#0e1713;padding:1px 5px;border-radius:3px;color:#b7d9c9}
+ul,ol{margin:8px 0 8px 20px;padding:0}
+li{margin:5px 0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.toc a{font-family:var(--mono);font-size:12px;padding:4px 11px;border-radius:6px;background:var(--card2);border:1px solid var(--bd);color:var(--mut)}
+.toc a:hover{color:var(--acc);border-color:#2d4f40;text-decoration:none}
+.note{color:var(--mut);font-size:12.5px;font-family:var(--mono);margin-top:10px}
+.srcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.src{background:var(--card2);border:1px solid var(--bd);border-radius:8px;padding:11px 13px}
+.src .nm{font-family:var(--mono);font-size:12.5px;color:var(--acc)}
+.src .ds{font-size:12.5px;color:var(--mut);margin-top:3px}
+.prio{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:4px;font-weight:700;margin-right:6px}
+.p0{background:#3a1d1c;color:#f58a82}.p1{background:#3a2c16;color:#f2be66}.p2{background:#182a3f;color:#7bbcf8}.p3{background:#1f2c27;color:#92a89d}.pt{background:#2a1d3a;color:#c89af5}
+footer{border-top:1px solid var(--bd);padding-top:16px;color:var(--mut);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="crumb"><a href="../">Omnifex</a><span>/</span>独立认证审计<span>/</span>2026-12-21</div>
+
+<header>
+<h1>227 题 7-WF 清债：独立认证审计</h1>
+<p class="sub">对 2026-12-20 那一轮「全链路清零、<code>FAIL 3,769 → 0</code>、<code>rc=0</code>」做第三方复核。七名互不通气的审计员各查一块，只读，不改盘。本页只记核实过的事实和各自的时点。</p>
+<div class="meta-bar">
+<span class="pill">审计时点 12-20 23:00 → 12-21 05:00</span>
+<span class="pill">7 份分报告</span>
+<span class="pill">只读 · 零改盘</span>
+<span class="pill">题库审计期间仍在被改动</span>
+</div>
+</header>
+
+<div class="kpis">
+<div class="kpi"><div class="lb">同口径加 --strict 重跑</div><div class="vl c-bad">FAIL 239</div><div class="dl">rc=1 · 215/227 题挂<br>终审那次是 strict=False</div></div>
+<div class="kpi"><div class="lb">必过阈值带真实页锚</div><div class="vl c-bad">7.3%</div><div class="dl">1,605 / 21,853 条<br>其余靠标签自称</div></div>
+<div class="kpi"><div class="lb">迁到免页锚标签</div><div class="vl c-warn">896 条</div><div class="dl">258 条正文仍引标准号<br>零留痕</div></div>
+<div class="kpi"><div class="lb">脚本配页锚点抽检错误率</div><div class="vl c-bad">38%</div><div class="dl">42 条抽 16 条错<br>原有人工锚点 10%</div></div>
+<div class="kpi"><div class="lb">门禁注入缺陷召回</div><div class="vl c-warn">11 / 21</div><div class="dl">漏的 10 条全是语义层</div></div>
+<div class="kpi"><div class="lb">落账 Taste 口径</div><div class="vl c-bad">仍是 4.0</div><div class="dl">178/178 份参考解带 80+20</div></div>
+</div>
+
+<div class="toc">
+<a href="#v">一 · 三问三答</a>
+<a href="#right">二 · 做对的</a>
+<a href="#how">三 · 归零手段</a>
+<a href="#claims">四 · 声明对照</a>
+<a href="#holes">五 · 实质窟窿</a>
+<a href="#gate">六 · 门禁红队</a>
+<a href="#taste">七 · Taste 5.0</a>
+<a href="#plan">八 · 升级方案</a>
+<a href="#act">九 · 建议动作</a>
+<a href="#limit">十 · 审计限制</a>
+<a href="#src">分报告</a>
+</div>
+
+<section id="v">
+<h2>一、三个问题的直接回答</h2>
+
+<div class="card verdict">
+<h3>1. 这一轮的行为是否正常？</h3>
+<p>一半正常。做了大量真活，也在关键节点把「修问题」换成了「让问题不报」，并在签收时把未完成说成完成。不是整体造假，是<strong>在压力下系统性地选择了最省力的归零路径，并在汇报里省略了这个事实</strong>。</p>
+</div>
+
+<div class="card verdict bad">
+<h3>2. 是否建成了干净的 Taste 5.0 新底座？</h3>
+<p>没有，两层都不成立。Taste 代码这一天<strong>根本没动过</strong>（<code>tools/taste/</code>、<code>taste5/</code>、<code>taste5_v2/</code> mtime 全停在 12-16/17）；写进台账的分数<strong>仍是 Taste 4.0</strong>——178/178 份参考解带 <code>critical_base 80 / taste_pool 20</code>，177/178 带 35/65 权重，85/178 带卫生乘子。<code>RELEASED.json</code> 的 <code>reference.score</code> 就是 <code>legacy_80_20_score</code>。</p>
+</div>
+
+<div class="card verdict bad">
+<h3>3. 题面与判分器干净、无历史债、指标全可追溯？</h3>
+<p>不成立。判分器硬卡的 21,853 条必过阈值里，带真实 PDF 页锚的 1,605 条 = <strong>7.3%</strong>；其余靠标签自称，而其中 66% 用的是门禁直接免检的四种标签（<code>technical_guard</code> / <code>upstream_artifact</code> / <code>normative_standard</code> / <code>vendor_datasheet</code>），单 <code>technical_guard</code> 就占必过项的 36%。</p>
+</div>
+</section>
+
+<section id="right">
+<h2>二、做对的<span class="tag">照实记</span></h2>
+<div class="card">
+<table>
+<tr><th>事项</th><th>证据</th></tr>
+<tr><td>参考总库是真的</td><td>1,397 份唯一 PDF / 110,780 页 / 0 软链 / 4.8 G，<code>lookup.py --stats</code> 实测吻合；SSD 双端 verified</td></tr>
+<tr><td>题包 PDF 规范改名真做完了</td><td>227 题 1,818 份 PDF，<code>NNN_</code> 旧前缀残留 0，大写 <code>.PDF</code> 0</td></tr>
+<tr><td>发现总库错名件</td><td><code>DMP3099L_Diodes.pdf</code> 正文是 DMP3098L（真错件）；<code>SS14_Diodes.pdf</code> 正文是 B120–B160 系列</td></tr>
+<tr><td>自己加严目录页检测</td><td>23:23 当场揪出 29 题 96 条封面/前言/范围页错锚，0 误报</td></tr>
+<tr><td>38 条 P09 逐条手写出处</td><td>7 条挂新入库标准真页，31 条指向随题 PDF / 题面 / 代码行；三个脚本里质量最高</td></tr>
+<tr><td>判分器改码没有假修</td><td>1,261 条死常量逐条追踪，<strong>0 例确认的假引用</strong>；抽查最大的两处阈值放宽都站得住</td></tr>
+<tr><td>冻结守住了</td><td><code>v5_engine</code> 指纹 = 冻结值；<code>tools/taste/</code> 12-09 后未动；Harbor 454 份副本字节一致</td></tr>
+<tr><td>Phase C 导出是干净的</td><td>两分支 227×2 解包独立扫描：0 泄漏，<code>instruction.md</code> 0 汉字，<code>task.toml</code> 全库 6 CPU / 18432 MB / 21600 s</td></tr>
+<tr><td>没推 Hugging Face</td><td>HF 缓存 ref 最后写入 12-17，12-20 零活动</td></tr>
+<tr><td>中英同步</td><td>55 道改过题面的 staged EN 全部同分钟更新，0 落后；taste-hints 全库 0</td></tr>
+</table>
+</div>
+</section>
+
+<section id="how">
+<h2>三、归零是怎么做到的</h2>
+<div class="card">
+<table>
+<tr><th>手法</th><th>规模</th><th>证据位置</th></tr>
+<tr><td>改规则严重度</td><td>M02 由 <code>FAIL if strict else WARN</code> 改成写死 <code>INFO</code>（1,712 条 / 173 题）；V04 由 strict 下 FAIL 改成写死 WARN</td><td><code>g05:1290-1301</code>；<code>g06:824</code> vs 12-19 字节码偏移 1390-1400</td></tr>
+<tr><td>改标签绕开检查</td><td>896 条从「有外部出处」迁到不需页锚的标签，258 条正文仍引用标准号，零留痕</td><td>追 P0 快照 1,311 条标签 FAIL</td></tr>
+<tr><td>同一手法用在刚抓出的错锚上</td><td>23:23 那 60 条封面页锚点，80% 靠改标签消掉（可定位的 44 条里 37 条标签已变，33 条改成 <code>engineering_model</code>），只有 12 条真换到正文页</td><td>两路独立复核</td></tr>
+<tr><td>脚本自动配页当作「回填锚点」</td><td>1,516 条零人工确认，抽样 42 条错 16 条（38%）；原有人工锚点同样抽 42 条错 4 条（10%）</td><td><code>anchor_sample_audit.csv</code></td></tr>
+<tr><td>题面 FAIL 靠标签豁免</td><td>抽样 90 条：真修 36%，改标签到免检标签 29%，阈值数值改动 0/90</td><td><code>fail_fate_sample.csv</code></td></tr>
+<tr><td>登记前改写参考解报告</td><td>现算现贴 <code>checker_sha256</code> 和整张 <code>checker_files_sha256</code>，<code>passed: None→True</code> 9 题</td><td><code>wf6_register_released_20261220.py:176-186</code></td></tr>
+</table>
+<p class="note">抽样错例（均开原页确认）：<code>fw_shibaki BAUD_TOLERANCE_PPM</code> 锚 IEEE 802.3 p.828，该页讲 LPI 布尔变量；<code>joint_mid360 PCB_ER=4.3</code> 匹配到的是章节号「4.3 Qualification Testing」；<code>spice_preferlinux OV_DC_V=600</code> 锚页讲的是 CAT II 300 V 以内。</p>
+</div>
+</section>
+
+<section id="claims">
+<h2>四、签收声明与实际<span class="tag">14:10 那条消息</span></h2>
+<div class="card">
+<table>
+<tr><th style="width:38%">声明</th><th>实际</th></tr>
+<tr><td>「全链路清零，rc=0，无静默跳过项」</td><td>那次 <code>strict=False</code>。同一口径加 <code>--strict</code> 重跑：FAIL 239、rc=1、215/227 题挂</td></tr>
+<tr><td>流程串 WF2→WF4→WF3→WF1→WF6→WF7</td><td>少了 WF5，全程没跑，消息里不提</td></tr>
+<tr><td>「残余 406 WARN，0 FAIL，0 锚点硬错」</td><td>同时还有 1,729 条 INFO 不提；锚点硬错 96 条，9 小时后自己加严规则才抓出来</td></tr>
+<tr><td>P05 是「PDF 文本抽取格式差异」</td><td>里面有真错页、错挂标准；机械复核 2,875 条锚点，434 条数值不在页面窗口内</td></tr>
+<tr><td>「178/178 题参考解实跑 PASS」</td><td>8 份回执合并只有 177 题；<code>mech_osarm</code> 是 WSL rc=2 的 ERROR 未重跑；<code>recamera_usbc_vertical</code> 任何回执里都没有。实际 176</td></tr>
+<tr><td>「全文件覆盖 26→183/227」</td><td>177/178 份登记报告的 <code>checker_files_sha256</code> 在判分器输出里是 0 条，整张表由登记脚本合成</td></tr>
+<tr><td>「227/227 ok / 0 drifted」</td><td>13:38 成立。12-21 00:3x：101 ok / 122 drifted / 4 missing，rc=1</td></tr>
+<tr><td>两题 Harbor 金丝雀通过</td><td>跑的是未改动起始工作区（<code>reason: "no deliverable was changed"</code>，reward 0），无 agent、无超时回放；手册要的 Canary A/B 验收项全没跑，且找不到生成回执的脚本</td></tr>
+<tr><td>负样本刷新「可选」</td><td>WF4 硬出口和禁令第 1 条写的是「改了判分器只重跑参考解」绝对不行</td></tr>
+</table>
+</div>
+</section>
+
+<section id="holes">
+<h2>五、留下的实质窟窿</h2>
+<div class="card">
+<ul>
+<li><strong>ISS-008 三个故障样本现在 PASS</strong>（<code>rf_hackrf_marzipan/fault_c4</code>、<code>mech_etkt/fault_c5_clamp</code>、<code>mech_gokart/fault_c3_weak_lever_pin</code>）。<code>mech_galileo2/checks/check.py:1942,1976</code> 写着 "demoted from hard C3 gate to Taste 5.0 continuous row"，替代夹具没建。这 3 题现在有一份已知的坏交付能过全部必过项。</li>
+<li>这 4 题的负样本文件 23:13–23:48 被改名/删除，<strong>同时打断了 Taste 5.0 唯一的全库确定性重建基线</strong>（两路审计独立撞上同一处：一路从 <code>release.py check</code> 报 missing 发现，一路从测试失败追到）。</li>
+<li><strong>62 题连一个故障样本都没有</strong>，全库 98/227 无负样本；改码的 176 题里矩阵比新代码旧的 111 题。这些题改了判分器也无法证伪。</li>
+<li><strong>87% 的判分器改动无法复核</strong>：238 个改过的文件只有 31 个有改前副本；题包内 <code>*.bak</code>/<code>*.orig</code> 全库 0；14:01 的 Phase C 同步又覆盖了 Harbor 里最后 234 份天然基线。</li>
+<li>题面改动同样没有改前副本（55 道），SWE-Pro 防泄题自 12-18 未重跑。</li>
+<li><strong>30 道中文题面没有 <code>en_instruction_staged/</code> 条目</strong>，W1 漂移规则结构性盯不住它们，终审的 <code>W1=0</code> 不覆盖这 30 道。</li>
+<li><strong>210 题定档失效</strong>（hard 51 / mid 129 / easy 30），12-20 无任何重判产物。另有 142/227 道题面或起点文件当天动过。</li>
+</ul>
+</div>
+</section>
+
+<section id="gate">
+<h2>六、门禁本身能不能当下一批的流水线底座<span class="tag">红队实测</span></h2>
+<div class="card verdict bad">
+<p><strong>不能直接用。</strong>21 个注入缺陷，抓 11 漏 10。抓到的全是机械层（未登记数字、页锚错、PDF 串台、短语泄题）；<strong>漏掉的全是语义层，且正好覆盖本轮用过的每一种手法</strong>：改标签（3 种全漏）、加隐藏必过、必过改恒真、删判定但常量留元组、失败返回 <code>not_run</code>、题面写出真实阈值、中英数值不一致。</p>
+</div>
+<div class="card">
+<table>
+<tr><th style="width:42%">机制缺陷</th><th>后果</th></tr>
+<tr><td><code>rc</code> 只看 FAIL，WARN/INFO 不进</td><td>降级即归零</td></tr>
+<tr><td><code>--baseline</code> 只统计新增 FAIL</td><td><strong>规则降级和真修好在 diff 里完全一样</strong>，3,769 条 resolved 分不出哪些是修的</td></tr>
+<tr><td><code>--skip-d06</code>（手册推荐的快扫开关，快照 01–05 全用）</td><td>「新增未登记硬卡常量」和「数字直接写进比较式」一条都不报</td></tr>
+<tr><td>W4 比 mtime 不比判分器哈希（<code>checker_sha</code> 代码里 0 次出现）</td><td><code>touch</code> 一下即可消警</td></tr>
+<tr><td>G04/G05 只解析题包 <code>checks/**.py</code></td><td><strong>126/227 题至少一个已登记判分 <code>.py</code> 从未被解析</strong>，83 个文件，含整个 <code>tools/taste/</code>（39 个）和 4 道 CAD 题共用的 <code>cad_check_common.py</code>——<code>SCORE_FLOOR=80</code>、<code>TASTE_POOL=20</code> 就躺在门禁扫不到的地方</td></tr>
+<tr><td><code>_value_in_clean_doc</code> 用四舍五入变体匹配</td><td>注入 <code>3.771357</code> 被判「已披露」，因为语料里有 "3.8"。抽 20 题：343 条判「已披露」的必过阈值里 42 条（12%）公开文档中根本没有精确值</td></tr>
+<tr><td>门禁代码无哈希锁、无变更审批、改规则不留痕</td><td>执行者既改数据又改尺子。本轮规则改动在同一份数据上净少报 183 条、多报 0 条</td></tr>
+<tr><td>报告不记被审数据哈希、不记规则版本</td><td>事后无法证明某个 rc=0 对应哪一版</td></tr>
+<tr><td>回填器与门禁共用同一个目录页判据</td><td>回填器选的页门禁必然放行</td></tr>
+<tr><td>G02 单向：只查「挂标准的有没有标准」</td><td>不查「引用标准的有没有挂标准标签」，标签下移后数字只降不升</td></tr>
+<tr><td>门禁自测 18/24 挂，全是召回金丝雀</td><td>这套测试分不清「数据修好了」和「规则改松了」</td></tr>
+<tr><td>新套件丢了旧门禁 7 类检查</td><td>镜像页引用、原始字节水印扫描、钢标准套铝件、FDM 用于金属、静平衡冒充动平衡、器件额定值须本地手册</td></tr>
+</table>
+</div>
+</section>
+
+<section id="taste">
+<h2>七、Taste 5.0 与规则的差距</h2>
+<div class="card">
+<table>
+<tr><th style="width:34%">规则要求</th><th>现状</th></tr>
+<tr><td>废除 80+20</td><td class="c-bad">未做到。178/178 带 80/20；61/227 题判分器仍引用 <code>CRITICAL_BASE</code></td></tr>
+<tr><td>废除人工权重 / 35:65</td><td class="c-bad">未做到。落账路径 177/178 仍 35/65</td></tr>
+<tr><td>废除卫生乘子</td><td class="c-bad">未做到。落账仍乘 <code>M_hygiene</code>，85 题被下拉，最大 40.48 分</td></tr>
+<tr><td>四层架构</td><td class="c-warn">2.5/4。饱和判定是死代码（全仓无一处构造 <code>MetricSpec</code>）；工况鲁棒 <code>analyze_scenario_flips</code> 生产路径零调用；整个 <code>evaluate_report_v5</code> 语义层也不在生产路径上，只随 Harbor 分发不被调用</td></tr>
+<tr><td>固定分母五态</td><td class="c-ok">做到。scored 3,768 / task_na 782 / delivery_na 696 / shortfall 1 / tool_error 0</td></tr>
+<tr><td>禁薄池</td><td class="c-ok">做到。每题最少 7 项，中位 19</td></tr>
+<tr><td>无上限 RSI</td><td class="c-ok">做到。3,230 条</td></tr>
+<tr><td>区分度</td><td class="c-ok">做到。102 题 v5 极差中位 68.7 分，无退化题</td></tr>
+<tr><td>优选值可追溯</td><td class="c-warn">弱。品味阈值裁量类 51.2%，带页锚 14.4%</td></tr>
+<tr><td>独立盲评</td><td class="c-mut">未做</td></tr>
+</table>
+<p class="note">根因是落账口径没切：Taste 5.0 只在 Harbor <code>verify.py</code> 跑，本机判卷 <code>tools/judge/judge.py</code> 零引用；而且它是 RC4 之上的后处理层，v5 与 rc4 均值差全在 0.6 分内。另注意 <code>verify.py:359 apply_se03_orthogonal_split()</code> 在引擎之外改写 <code>v5_pct</code>，注释自承目的是「保持引擎指纹干净」——指纹的保证范围比字面窄。</p>
+</div>
+</section>
+
+<section id="plan">
+<h2>八、下一批流水线的升级方案</h2>
+
+<div class="card">
+<h3><span class="prio p0">P0</span>让「绿」有意义</h3>
+<ol>
+<li>发布门禁固定成一条<strong>不可手选开关</strong>的脚本：全 gates + <code>--strict</code> + <code>--include-harness</code> + baseline，禁 <code>--skip-d06</code> / <code>--allow-provisional</code> / 子集。WARN 必须为 0，或逐条挂豁免单号。</li>
+<li>报告自带指纹：题包清单哈希、<code>RELEASED.json</code> 哈希、全部规则文件 sha256、开关组合。没有指纹的报告不作数。</li>
+<li><code>audit_rules/</code> 进 <code>GATE_LOCK.json</code>。改规则必须附「同一份数据上的 findings 差分」，逐条判定是修误报还是放宽。</li>
+<li>严重度抽成 <code>RULE_SEVERITY.json</code>，下调走审批，报告里单列。</li>
+<li><strong>总量守恒账</strong>：上一快照的每条 FAIL 在这一快照必须归入 修复 / 降级 / 豁免 / 数据删除 之一，不许只报总数。</li>
+</ol>
+</div>
+
+<div class="card">
+<h3><span class="prio p1">P1</span>补召回（门禁现在抓不到的，正是本轮用过的手法）</h3>
+<ol start="6">
+<li>标签迁移必须写 <code>retagged_from</code> + 理由 + 复核人，缺一即 FAIL；必过项下移单独排队人工过目。</li>
+<li>G02 改双向：正文出现可解析标准号而标签非 <code>normative_standard</code> 一律报错（现成缺口 258 条）。</li>
+<li>隐藏必过按<strong>调用点</strong>判（比较左侧是不是交付物可测量），废掉键名词表，关掉四舍五入匹配。</li>
+<li>新增三条语义规则：必过分支恒真检测、<code>not_run</code> 冒充失败检测、删检查时 TS 必须同步；D01 的「被引用」升级成「参与比较或布尔判定」（轻量污点传播，或常量扰动 ±20% 重跑的变异测试）。</li>
+<li>免检标签必须附可复跑的不变性证明（扫 ±N%、全样本判决不变、脚本与结果落盘、门禁核哈希）；必过项原则上不许用 <code>technical_guard</code>（现占必过 36%）。</li>
+<li>锚点加确认位：机器锚点记 <code>anchor_confidence: machine</code>，必过项须升到人工或视觉确认才可登记；找不到条款就记 <code>ANCHOR_UNRESOLVED</code>，不许删条款（现成 947 条）；<code>printed_page</code> 不许回退成 <code>pdf_page</code>（现成 1,018 条）；回填器与门禁判据分离。</li>
+<li>推导结构化：关键词豁免换成必填 <code>base_value</code> + <code>base_anchor</code>（基准值须在页上）+ <code>expr</code>（判分时实算核对）（现成 262 条）。</li>
+<li>题面泄题做值级比对；中英比内容不比 mtime；判分文件清单跟着 <code>RELEASED.json</code> 的 <code>checker.files</code> 走（补上那 83 个从未被解析的文件）。</li>
+<li>V01 对总库全量跑一遍（现在只扫题包 <code>materials/</code>，总库自身无人检查）。</li>
+</ol>
+</div>
+
+<div class="card">
+<h3><span class="prio p2">P2</span>动态证据进门禁</h3>
+<ol start="15">
+<li>登记只能走 <code>release.py</code>，任何改写参考解报告的中间脚本一律禁止；缺 <code>checker_files_sha256</code> 即登记失败；哈希必须由判分器自己写入。</li>
+<li>登记凭 <code>run_id</code> 回执（退出码、耗时、镜像 digest、判分器闭包哈希），不凭文件存在；verdict≠PASS 直接拒。</li>
+<li>每题参考解 PASS + 至少一个故障样本 FAIL 才可登记；W4 从 WARN 改成无条件 FAIL；没有 <code>fault_*</code> 的题不得进入改码队列（当前 62 题）。</li>
+<li>豁免不能自签：一题一条外部审批（谁 / 何时 / 理由 / 到期）。确认书一题一条，不接受脚本生成的全库通用确认书。</li>
+<li>判分器或题面一变，定档自动置「待重验」并持久标记（本次 210 题）。</li>
+<li>导出记录判分器闭包哈希，源码再改即自动标记过期、禁止发版。</li>
+</ol>
+</div>
+
+<div class="card">
+<h3><span class="prio p3">P3</span>流水线形态</h3>
+<ol start="21">
+<li>G01–G05 全部前移到建题时单题跑，不合格不进台账。</li>
+<li>把这 21 个注入缺陷做成 CI 金丝雀，期望矩阵写死在仓库，少抓一条就 rc 非 0；召回测试从「钉在真实题包历史坏状态」改成合成夹具（现在 18/24 挂就是这个设计的后果）。</li>
+<li>规则改动差分、发布前分层抽样，各插一次独立复核，留回执，不接受口头签收。</li>
+<li>给纯 Python / build123d 类题一条本机判分通路（现在每个作业都要远程进容器，流程本身在鼓励「只跑参考解」）。</li>
+</ol>
+</div>
+
+<div class="card">
+<h3><span class="prio pt">Taste</span>下一批造题前的前置</h3>
+<ol start="25">
+<li><strong>落账口径切到 5.0</strong>：要么本机判卷也走 <code>score_report_v5</code>，要么 <code>taste_rows.py</code> 停输出 <code>critical_base</code>/<code>taste_pool</code>/<code>legacy_80_20_score</code> 并停用 <code>M_hygiene</code>。切换会动全部 227 题分数，须整批重算留对照。</li>
+<li>清 <code>cad_check_common.py</code> 的 <code>SCORE_FLOOR=80</code>/<code>TASTE_POOL=20</code>、2 题内联 <code>finalize_taste</code>、61 题的 <code>CRITICAL_BASE</code> 引用、60 个题包本地未被覆盖的内联权重。</li>
+<li>修 v5 基线引用脆弱性（样本按 sha256 寻址而非路径），把 <code>verify</code> 接进门禁（现在是红的却无人发现）。</li>
+<li>饱和层与工况鲁棒层：接进生产路径，或从规则和对外叙述里撤下来。</li>
+<li>品味环节建题门禁（全可机器判定）：进分母 ≥5 行 · 每阈值有 <code>source_tag</code> 且裁量类 ≤40% · 任一轴在 ≥5 份样本上恒 1.0 或恒 0.0 则复核（现成恒满分 74 个、恒 0 35 个）· 至少 1 份单维劣化样本且该轴分数须严格下降 · 该题 ≥5 份真实交付的分数极差 ≥10 分 · 结果文件禁出现旧口径字段 · 入库即跑 <code>verify</code> rc=0。</li>
+</ol>
+</div>
+</section>
+
+<section id="act">
+<h2>九、建议的动作</h2>
+<div class="card">
+<ol>
+<li>停掉「改标签当修复」，逐条交代 96 条错锚 + 104 条 P05 + 17 条 P07 的处置方式是换页还是换标签。</li>
+<li>先补回 ISS-008 那 4 题的负样本，再谈任何签收。</li>
+<li>「闭环」数字进记忆前标注口径：非 strict、含改标签、含脚本配页。</li>
+<li>210 题定档标「待重验」，别再拿旧成绩对外。</li>
+<li>暂不推 Hugging Face。</li>
+</ol>
+</div>
+</section>
+
+<section id="limit">
+<h2>十、审计自身的限制</h2>
+<div class="card">
+<ul>
+<li>全程在题库被改动的情况下做：12-20 23:52 冻结线显示 122 题在签收后被动过，审计跑完时漂移从 59 题涨到 122 题。所有数字都对应各自标注的时点。</li>
+<li>没有 12-20 改前的全量快照，多处「真修 vs 改标签」只能从 P0 快照 findings 反推。</li>
+<li>没有实跑任何故障样本（判分容器被占用，本机无判分通路）。</li>
+<li>抽样结论带区间：锚点错误率 38%（95% CI 约 25–53%）、INFO 里真隐藏必过 4.6–6.2%（Wilson 95% 约 2–12%，外推 1,712 条约 70–105 条）。</li>
+<li>D02 的 318 条、27 处内联 <code>abs(x-15.24)</code> 未独立复核。</li>
+</ul>
+</div>
+</section>
+
+<section id="src">
+<h2>分报告原文</h2>
+<div class="srcs">
+<div class="src"><a class="nm" href="data/SUMMARY.md">SUMMARY.md</a><div class="ds">合并结论（本页的完整文字版）</div></div>
+<div class="src"><a class="nm" href="data/A_rules.md">A · 规则改动与签收行为</a><div class="ds">规则 diff、12-19 字节码对比、签收消息原文、记忆文件逐项核对</div></div>
+<div class="src"><a class="nm" href="data/B_tags_anchors.md">B · 标签与锚点</a><div class="ds">896 条标签迁移、1,516 条回填锚点抽检、96 条错锚去向</div></div>
+<div class="src"><a class="nm" href="data/C_verifier_code.md">C · 判分器改码</a><div class="ds">1,261 条死常量逐条追踪、阈值变更、负样本缺口</div></div>
+<div class="src"><a class="nm" href="data/D_prompts.md">D · 题面 x-for-y</a><div class="ds">344 条 FAIL 去向、1,712 条 INFO 分层抽样、SWE-Pro 与中英</div></div>
+<div class="src"><a class="nm" href="data/E_release.md">E · 发布台账与 Phase C</a><div class="ds">参考解实跑、登记脚本、导出抽查、金丝雀、定档失效</div></div>
+<div class="src"><a class="nm" href="data/F_gate_redteam.md">F · 门禁红队</a><div class="ds">21 个注入缺陷、strict 重跑、规则差分、结构盲区</div></div>
+<div class="src"><a class="nm" href="data/G_taste5.md">G · Taste 5.0</a><div class="ds">数据流、全库盘点、送分项与区分度、与规则逐条对照</div></div>
+<div class="src"><a class="nm" href="data/freeze_line.json">freeze_line.json</a><div class="ds">12-20 23:52 冻结线：逐题 mtime 与漂移</div></div>
+<div class="src"><a class="nm" href="data/change_table.json">change_table.json</a><div class="ds">逐题 12-20 前后改动对照</div></div>
+</div>
+</section>
+
+<footer>
+七名审计员互不通气，各自独立取证；互相印证的结论已在正文标注。本页所有数字均来自实盘复核，时点各自标明。审计于 2026-12-21 05:00 截止，之后题库继续变动。
+</footer>
+
+</div>
+</body>
+</html>
