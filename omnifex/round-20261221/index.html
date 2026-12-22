@@ -31,21 +31,21 @@ a{color:var(--acc)}
 下面每个数字都从产生它的那份产物里读出来，没有手写。</p>
 
 <h2>修好的</h2>
-<div class=grid><div class=card><h3>参考库去脏</h3><div class=big>17 份移出</div><p>残本、身份冒名件与文本层损坏件移入隔离区，内容未删，可按回执原样放回。</p><div class=ev>QUARANTINE_RECEIPT.json</div></div>
+<div class=grid><div class=card><h3>参考库去脏</h3><div class=big>17 份移出，现存 16 份</div><p>残本、身份冒名件与文本层损坏件移入隔离区，内容未删，可按回执原样放回。复核后取回 1 份：IPC-SM-817A_CN 是全库唯一一份 IPC-SM-817，移出等于这份标准不可得；它确是 4 页残本（目录列到第 9 页），已标「仅可检索，不可作阈值出处」放回。其余 16 份对应的标准库内都另有正本，逐条核过。</p><div class=ev>QUARANTINE_RECEIPT.json · moved / restored</div></div>
 <div class=card><h3>文件名规范化</h3><div class=big>643 份改名</div><p>身份取自多页页眉页脚重复出现的编号，而非文件名；另有 9 条自查出的回归已改回。</p><div class=ev>RENAME_RECEIPT.json · RENAME_REGRESSION_FIX.json</div></div>
 <div class=card><h3>两份元数据对齐</h3><div class=big>1,380 份 / 110,207 页</div><p>index.sqlite 与 CATALOG.json 此前相差 635 条路径；现已对齐，并由一致性检查器守护。</p><div class=ev>tools/pipeline_v4/check_vault_consistency.py</div></div>
 <div class=card><h3>检索去毒</h3><div class=big>3 条老毒源切除</div><p>参考文献码冒充身份、std_codes 前缀模糊、前三页全文兜底。ISO 8536-4 / DIN 13 / DIN 7500 由返回错件改为返回 0 命中，正常检索未受影响。</p><div class=ev>lookup.py.before-deposion-20261221（备份）</div></div>
 <div class=card><h3>没有文字层的页</h3><div class=big>2,310 页变得可检索</div><p>Vision 与 DeepSeek OCR 各读一遍后取并集——两者互补方向相反：标准表格靠后者还原行列，机械图纸的尺寸标注靠前者读出。另有 324 页由视觉模型给可检索描述。仅剩 11 页仍近乎空白。</p><div class=ev>ocr.sqlite · calibrated 表</div></div>
-<div class=card><h3>RAG 建成</h3><div class=big>— 份 / — chunk</div><p>身份改为从内容推、文件名排最后；参考文献页不再当正文；扫描件与矢量图的分流真正接上。</p><div class=ev>rag_build/BUILD_RESULT.json</div></div></div>
+<div class=card><h3>RAG 建成（未放行）</h3><div class=big>1,195 份 / 97,868 页 / 136,083 chunk</div><p>身份改为从内容推、文件名排最后；参考文献页不再当正文；扫描件与矢量图的分流真正接上。另有 185 份按报关清单和 wave3c 规则拒收、没有进库（其中判为中文的 37 份）；20 条红队用例还挂着 4 条。所以这是「建成」，不是「可放行」。</p><div class=ev>rag_build/BUILD_RESULT.json · rag_local/omx_rag_meta.sqlite</div></div></div>
 
 <h2>验证过的</h2>
 <p class=lede>包括推翻自己的：下面几条里有三条是先有结论、后被证据改掉的。</p>
 <div class=grid><div class=card><h3>锚点核验</h3><div class=big>4,486 条逐条核过</div><p>值在所指页上 2,518 条；页码指错 1,162 条；值根本不在该文档 657 条。主要毛病不是页码错，而是「页找对了、数不是从那页读的」。</p><div class=ev>anchor_page_audit/ANCHOR_AUDIT.json</div></div>
-<div class=card><h3>题包材料缺口</h3><div class=big>227 题中 2 道坏题</div><p>mech_yudx_kinematic_dock（13 个写死摆位常量未给）与 639ef570（指向的 PDF 未打进导出包）。翻遍所有试做记录，没有一例解题者说「缺材料做不出来」——真实形态是照常交卷、末尾写一句「这个值是我估的」。</p><div class=ev>material_gap_audit/</div></div>
+<div class=card><h3>题包材料缺口</h3><div class=big>227 题中 2 道缺料坏题</div><p>mech_yudx_kinematic_dock（13 个写死摆位常量未给）与 639ef570（指向的 PDF 未打进导出包）。翻遍所有试做记录，没有一例解题者说「缺材料做不出来」——真实形态是照常交卷、末尾写一句「这个值是我估的」。「坏题」本轮有三个口径，这里是缺料口径；另两个是可达性坏题 4 道（含三道 fw_* 发包缺锁文件）与发包缺锁文件坏题 3 道，三者并集 5 道题，定义见 tools/acceptance/ANTIPATTERNS.md 第 5 节。</p><div class=ev>material_gap_audit/ · reachability_audit/REACHABILITY.json</div></div>
 <div class=card><h3>取不出文字的 PDF</h3><div class=big>32 题中 0 道被挡住</div><p>模型自己会调 view 按页看图，一次试做里用了 23 次、还会裁区域放大。有没有文字层不是能不能读的分界线。</p><div class=ev>material_gap_audit/TEXTLESS_PDF_BLOCKING.json</div></div>
 <div class=card><h3>建题批次轨迹</h3><div class=big>流程不是同一水平</div><p>早期批次「返工 20+ 次」是标准中途变了，不是题差：3136 条登记事件里 93.6% 是全库批量刷新。轨迹也没丢——914 个试做包在外置 SSD 上。</p><div class=ev>trajectory_audit/</div></div>
-<div class=card><h3>提高分辨率救不了 OCR</h3><div class=big>一致度 150 DPI 0.714 · 300 DPI 0.789 · 600 DPI 0.798</div><p>同一页同一分辨率读两遍，中位一致度 0.72–0.79，且分辨率越高略降。不是图糊，是模型对同一张图就读不稳。因此 OCR 数值只能当检索线索，不能当判分出处。</p><div class=ev>OCR_DPI_EXPERIMENT.json</div></div>
-<div class=card><h3>多次自洽能不能替代 OCR</h3><div class=big>自洽中正确 7/7</div><p>另测两个对照：给错页仍答对 0 条、完全不给图仍答对 0 条——后者说明答案来自参数记忆而非本页，而锚点的意义正是证明「这个数在这一页上」。</p><div class=ev>VLM_CONSISTENCY_PROBE.json</div></div>
+<div class=card><h3>渲染分辨率确实影响 OCR 稳定性</h3><div class=big>一致度 150 DPI 0.714 · 300 DPI 0.789 · 600 DPI 0.798</div><p>拿 DeepSeek OCR 同页同分辨率读两遍：分辨率越高自洽度越高（150→600 DPI 单调递增）。qly 的判断「低 DPI 图糊了」成立。本页此前写成「越高越差」并误挂在 macOS Vision 名下，源于读了一次被中断的跑留下的中间结果且重跑后未重读，现已更正。</p><div class=ev>OCR_DPI_EXPERIMENT.json</div></div>
+<div class=card><h3>多次自洽能不能替代 OCR</h3><div class=big>自洽中正确 19/19</div><p>累计 53 条、每条滚 5 次（13 条首轮加 40 条扩样，两份产物合计）。另测两个对照：给错页仍答对 0 条、完全不给图仍答对 0 条——后者说明答案来自参数记忆而非本页，而锚点的意义正是证明「这个数在这一页上」。逐条原图与原话见锚点页旁的视觉探针页。</p><div class=ev>VLM_CONSISTENCY_PROBE.json + _BIG.json</div></div>
 <div class=card><h3>已知错标标准验收集</h3><div class=big>33 条用例</div><p>旧 lookup.py 基线 18 条实判只过 4 条。含 4 条正向对照——否则一个「永远返回空」的检索器会在所有 expect_empty 用例上拿满分。</p><div class=ev>rag_eval/MISLABEL_CASES.json</div></div></div>
 
 <h2>新建的工具</h2>
@@ -54,10 +54,13 @@ a{color:var(--acc)}
 <div class=tool><h3>锚点校准台账</h3><code>tools/pipeline_v4/anchor_calibration.py</code><p>键是 (sha256, value, task)，不是路径：批量改名动了 643 个文件名，路径型记录会全废。只追加，重建索引或 RAG 都冲不掉已有判定；判分器核出处时先查它。</p></div>
 <div class=tool><h3>校准复核页</h3><code>omnifex/anchor-calibration/</code><p>按「可判性 × 影响」排序——取值太常见（同一文档出现在十几页上）的单独剔出，不混进待办。人工与自动判定在页面上分开标注。</p></div></div>
 
-<div class=note>有两件事本轮查清了但<b>没有修</b>：那 2 道坏题（改动题包会触发台账漂移，须按 DAG 重走 WF6），
+<div class=note>有两件事本轮查清了但<b>没有修</b>：那 2 道缺料坏题（改动题包会触发台账漂移，须按 DAG 重走 WF6），
 以及 467 条待校准锚点（需要人工判定，页面已按可判性排序）。</div>
 
-<div class=foot>生成于 2026-12-21 17:05 ·
+<div class=foot>生成于 2026-12-22 03:00 ·
 重新生成：<code>python3 -I -B tools/pipeline_v4/build_round_overview.py</code> ·
-<a href="../anchor-calibration/">锚点校准页</a></div>
+<a href="../">Omnifex 首页</a> ·
+<a href="../acceptance-protocol/">验收流程</a> ·
+<a href="../anchor-calibration/">锚点校准</a> ·
+<a href="../vlm-probe/">视觉探针</a></div>
 </div></body></html>
