@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Omnifex R6 · 新干净基线逐题手动重建作战台</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --border: #dde3ec;
+    --text: #1a2233;
+    --muted: #5a667a;
+    --primary: #1d4ed8;
+    --primary-bg: #eff6ff;
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+    --red-bd: #fecaca;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --amber-bd: #fde68a;
+    --green: #15803d;
+    --green-bg: #f0fdf4;
+    --green-bd: #bbf7d0;
+    --purple: #6d28d9;
+    --purple-bg: #f5f3ff;
+    --slate-bg: #f8fafc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    font-size: 14px;
+  }
+  header {
+    background: #0f172a;
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .brand-title { font-size: 17px; font-weight: 700; }
+  .brand-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+  .brand-sub a { color: #93c5fd; text-decoration: none; }
+  .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab-btn {
+    background: rgba(255,255,255,0.1);
+    color: #e2e8f0;
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 8px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .tab-btn:hover { background: rgba(255,255,255,0.2); }
+  .tab-btn.active { background: #3b82f6; color: #fff; border-color: #60a5fa; }
+  .status-pill {
+    background: #065f46;
+    color: #d1fae5;
+    border: 1px solid #10b981;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .container { max-width: 1480px; margin: 0 auto; padding: 20px 24px 48px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+  }
+  .card h2 { margin: 0 0 12px; font-size: 16.5px; }
+  .card h3 { margin: 0 0 8px; font-size: 14.5px; }
+  .hero-banner {
+    background: linear-gradient(135deg, #fef2f2 0%, #fffbeb 50%, #eff6ff 100%);
+    border: 1px solid #bfdbfe;
+    border-left: 5px solid var(--red);
+  }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 14px; }
+  .timeline-box {
+    background: var(--slate-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+    margin: 12px 0;
+  }
+  .kpi {
+    background: var(--slate-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .kpi .num { font-size: 22px; font-weight: 800; line-height: 1.2; }
+  .kpi .lbl { font-size: 12.3px; color: var(--muted); margin-top: 4px; }
+  .batch-card {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+    background: #fff;
+  }
+  .batch-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(29,78,216,0.12);
+    border-color: #93c5fd;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .b-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
+  .b-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }
+  .b-green { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bd); }
+  .b-blue { background: var(--primary-bg); color: var(--primary); border: 1px solid #bfdbfe; }
+  .b-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid #ddd6fe; }
+  .b-gray { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+  .filter-bar {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .search-input {
+    padding: 7px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13.5px;
+    min-width: 260px;
+    flex: 1;
+  }
+  .chip-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .chip {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .split-pane {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 1024px) { .split-pane { grid-template-columns: 1fr; } }
+  .task-list-panel {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    max-height: calc(100vh - 180px);
+    overflow-y: auto;
+    position: sticky;
+    top: 76px;
+  }
+  .task-list-hdr {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 13px;
+    background: var(--slate-bg);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .task-item {
+    padding: 10px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+  }
+  .task-item:hover { background: #f8fafc; }
+  .task-item.selected {
+    background: #eff6ff;
+    border-left: 4px solid var(--primary);
+    padding-left: 10px;
+  }
+  .task-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 13px;
+    word-break: break-all;
+  }
+  .task-item-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .step-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .step-card {
+    background: var(--slate-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .step-card .step-title {
+    font-weight: 700;
+    font-size: 13.5px;
+    margin-bottom: 6px;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .alert-box { border-radius: 8px; padding: 12px 15px; margin-bottom: 12px; }
+  .alert-red { background: var(--red-bg); border: 1px solid var(--red-bd); }
+  .alert-amber { background: var(--amber-bg); border: 1px solid var(--amber-bd); }
+  .alert-blue { background: var(--primary-bg); border: 1px solid #bfdbfe; }
+  .alert-box ul { margin: 6px 0 0; padding-left: 20px; }
+  .alert-box li { margin-bottom: 4px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--slate-bg); font-weight: 700; color: #334155; }
+  tr:hover td { background: #fafcff; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; word-break: break-all; }
+  details {
+    background: var(--slate-bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 12px;
+    margin-top: 10px;
+  }
+  summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="brand-title">Omnifex R6 · 新干净基线逐题手动重建作战台</div>
+    <div class="brand-sub"><a href="../">← 返回 Omnifex 内部总览</a> · 不盲信 12-21 / Stage 4 / 现盘任何一版脚本标签 · 全库 227 题按需秒加载</div>
+  </div>
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('overview', this)">1. 全局说明 & 前提资料（一页看懂）</button>
+    <button class="tab-btn" onclick="switchTab('tasks', this)">2. 227 题逐题操作单（查每题怎么改）</button>
+    <button class="tab-btn" onclick="switchTab('archive', this)">3. ~58 GiB 历史旧账归档清单</button>
+  </div>
+  <div class="status-pill">当前生产代码与题包：0 改动（待命）</div>
+</header>
+
+<div class="container">
+
+  <!-- ==================== TAB 1: OVERVIEW ==================== -->
+  <div id="tab-overview" class="tab-panel active">
+
+    <div class="card hero-banner">
+      <h2>核心前提：<code>12-21</code>、<code>R6 第一轮 (Stage 0–4)</code>、<code>现盘工作树</code> 三版都不是干净基线！</h2>
+      <p style="margin:0; font-size:14.5px;">
+        <strong>为什么绝对不能简单“退回 Stage 4”或“照抄 12-21”？</strong><br>
+        1. <strong><code>12-21</code> 和 <code>R6 第一轮 (Stage 0–4)</code> 本身就有大量早期脚本硬刷出来的错位标签与错页锚点</strong>：比如 <code>02a62b6d</code> 把从起始 3D 模型 <code>motor.step</code> 量出来的法兰坐标 <code>307.60393</code> 硬标成“物理公式推导（却无任何公式）”（全库仅 <code>N9</code> 就抓出 <strong>4,350 条</strong>这种从 12-21 一路继承下来的必过标签错配！另有把人体大拇指伸展表当成中指指节长度表、把目录页当标准正文页等 <strong>1,763 处</strong>原页冲突/无据）；<br>
+        2. <strong><code>12-28/29 现盘未提交改动</code> 又叠了一层新脚本坏账</strong>：单向删掉 1,534 个旧页锚、把重力加速度 <code>9.81</code> 乱挂到首个 <code>.step</code> 文件、在 7 个 <code>spec.py</code> 里误套线性公差。<br>
+        <strong>所以这次合并的真正做法</strong>：<strong>把三版历史记录仅仅当作“参考线索”，绝不把任何一版当标准答案</strong>；以<strong>实时判分代码 <code>checks/*.py</code> + 题面起始件实物 + 原件 PDF 真实页面</strong>为唯一准绳，<strong>1 题 1 题人工核对，一次性立出第一版真正干净的 R6 Baseline！</strong>（<code>12-21</code> 仅用来核查判分代码有没有偷偷放宽通过区间或删必过项）。
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>一、这次逐题建新基线，每道题一次性清掉哪几笔账？（全库实测底数）</h2>
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="num" style="color:var(--red)" id="kpi-chk-def">-</div>
+          <div class="lbl">① 判分代码检查点缺陷<br>（<code>r6_audit</code> 审完 3,531 个检查点）</div>
+        </div>
+        <div class="kpi">
+          <div class="num" style="color:var(--red)" id="kpi-pg-mm">-</div>
+          <div class="lbl">② 标准/手册原页数值冲突<br>（代码数字与书上原页矛盾）</div>
+        </div>
+        <div class="kpi">
+          <div class="num" style="color:var(--amber)" id="kpi-n9">-</div>
+          <div class="lbl">③ 12-21 遗留必过标签错配<br>（<code>N9</code> 无公式硬标推导/缺模型名等）</div>
+        </div>
+        <div class="kpi">
+          <div class="num" style="color:var(--amber)" id="kpi-pg-ins">-</div>
+          <div class="lbl">④ 所挂 PDF 页无此数值<br>（指偏页码/图表未标/贴错标签）</div>
+        </div>
+        <div class="kpi">
+          <div class="num" style="color:var(--primary)" id="kpi-diff-tot">-</div>
+          <div class="lbl">⑤ 近期未提交 Diff 已逐条甄别<br>（DeepSeek 读完整代码+原文审完）</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>二、我们手头已备齐的 4 份前提资料与硬规则（点开 Tab 2 每道题都已自动聚齐）</h2>
+      <div class="grid-2">
+        <div class="timeline-box">
+          <h3>前提资料 1：<code>r6_audit</code> 三轮只读盲审全库数据库（<code>review.sqlite</code>）</h3>
+          <ul style="margin:6px 0 0; padding-left:18px; font-size:13.3px;">
+            <li><strong>3,531 个代码检查点逐函数核查（<code>merged_check</code>）</strong>：每个 <code>C0/C1/...</code> 怎么测量的、有没有几何旋转/相位/语法漏判，已全部定位到具体 Python 函数；</li>
+            <li><strong>3,825 条 PDF 页码断言逐页核对（<code>merged_page</code>）</strong>：哪一页真有该数（1,015 条）、哪一页在图里（446 条）、哪一页跟代码冲突（181 条）、哪一页根本没这数（1,582 条），每条都有原文引证；</li>
+            <li><strong>34 题 56 处题面点名芯片缺手册清单（<code>named_component</code>）</strong>与公开题包泄题文件清单。</li>
+          </ul>
+        </div>
+        <div class="timeline-box">
+          <h3>前提资料 2：<code>N9</code> 存量必过标签错配全清单 + DeepSeek 未提交 Diff 全文裁定</h3>
+          <ul style="margin:6px 0 0; padding-left:18px; font-size:13.3px;">
+            <li><strong><code>N9</code>（4,350 条跨 207 题）</strong>：专门抓从 <code>12-21 / R6 第一轮</code> 就一直错着没改过的存量错位标签（如 1,664 条“公式算不出该值却标物理推导”、914 条“标工程模型却没写模型出处”、517 条“标起始文件却没指明具体文件”）；</li>
+            <li><strong>DeepSeek 全上下文 Diff 裁定（312 包 0 失败）</strong>：读完每题完整题面 + 完整 <code>checks/*.py</code> + PDF 连续 3 页原文，把 <code>Stage 4 vs 现盘</code> 的 3,163 条 TS 变动和 4,113 个文件变动逐条甄别清楚（哪条旧线索可用、哪条现盘修改可用、哪条两版都错必须重做）。</li>
+          </ul>
+        </div>
+        <div class="timeline-box">
+          <h3>前提规则 3：v1.0 Search API（1,107 份）与 G1 + G2-A 双轨材料规范</h3>
+          <ul style="margin:6px 0 0; padding-left:18px; font-size:13.3px;">
+            <li><strong>G1 题包防泄题与去版权原件</strong>：撤出选手压缩包里的上游成品答案图纸、反爬假 PDF、<code>_work/</code> 脏目录及 <strong>38 份带版权付费标准原件</strong>，只留最小不可猜配合接口；</li>
+            <li><strong>G2-A 双轨发手册</strong>：题面点名型号完整官方手册<strong>既随包、又进 Search API</strong>；通用芯片手册（647）、通用技术文档（208）、免费军标协议（67）及 <strong>英文转写标准（185）</strong>走 Search API（彻底废除旧版“什么是 domain know-how”伪命题）；</li>
+            <li><strong>标准页码绑定防返工</strong>：题包引用的付费标准已转写完 42 份、剩 ~56 份待转写，转写收口后一次性把标准锚点绑到干净统一英文转写版 PDF 上。</li>
+          </ul>
+        </div>
+        <div class="timeline-box">
+          <h3>前提规则 4：qly 单题 4 准则、零无出处红线与 100% 手工纪律</h3>
+          <ul style="margin:6px 0 0; padding-left:18px; font-size:13.3px;">
+            <li>① 题面严代码松→收紧代码；② 未声明隐形死卡→剔除（合理余量转品味须带物理依据走 D2）；③ 标量代理漏测相位/转角→修物理测量；④ FEA 尖角保留去毛刺（<code>sim_engine_calibration</code>），制造公差按标称必过、公差带进品味。</li>
+            <li><strong>必过项与品味项均严禁无依据裸数字</strong>；合理的必过项绝不因旧页码指偏就乱降品味。</li>
+            <li><strong>严禁任何批量合并/批量刷标签脚本</strong>：严格一题一核、一题一改、逐字段核对官方 10 类 Schema、保留运行时兼容键、字节同步孪生文件、跑过单题 <code>--strict</code> 门禁。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>三、227 题分四批逐题手动重建顺序（点击任意卡片直接查看该批每道题的操作单）</h2>
+      <div class="grid-4">
+        <div class="batch-card" onclick="jumpBatch('B1_POLICY')">
+          <span class="badge b-purple">第 1 批 · 优先请你拍板</span>
+          <h3 style="margin-top:8px;">策略与边界裁定题（<span id="cnt-b1">-</span> 题）</h3>
+          <div style="font-size:13px; color:var(--muted);">
+            题面与判分器口径存在边界冲突（如机箱内外宽 450 vs 446）或涉及潜在 D2 放宽/删必过。每次给你呈报 1–3 题拍板后手工落盘。
+          </div>
+        </div>
+        <div class="batch-card" onclick="jumpBatch('B2_LIGHT_AUDIT')">
+          <span class="badge b-green">第 2 批 · 轻量手工精核</span>
+          <h3 style="margin-top:8px;">代码无大改 + 少量存量错标清理题（<span id="cnt-b2">-</span> 题）</h3>
+          <div style="font-size:13px; color:var(--muted);">
+            主判分代码无需改、未提交 Diff 无坏账，仅需手工清掉少量 12-21 遗留的 N9 标签错配并核验 Schema 与材料卫生。
+          </div>
+        </div>
+        <div class="batch-card" onclick="jumpBatch('B3_PROVENANCE_REBUILD')">
+          <span class="badge b-amber">第 3 批 · 出处与材料重整</span>
+          <h3 style="margin-top:8px;">主算法保留 + 出处/材料全面归正题（<span id="cnt-b3">-</span> 题）</h3>
+          <div style="font-size:13px; color:var(--muted);">
+            <code>checks/*.py</code> 主算法保留；集中手工清理该题的 12-21/Stage4 历史错位标签、近期批量洗标坏账、<code>_work/</code> 脏文件与缺册补件。
+          </div>
+        </div>
+        <div class="batch-card" onclick="jumpBatch('B4_CODE_AND_PROVENANCE')">
+          <span class="badge b-red">第 4 批 · 核心精修攻坚</span>
+          <h3 style="margin-top:8px;">判分代码测量修复 + 出处全面归正题（<span id="cnt-b4">-</span> 题）</h3>
+          <div style="font-size:13px; color:var(--muted);">
+            同时修复 <code>checks/*.py</code> 测量逻辑误差（含 181 处原页冲突、三维几何/相位/公差套用 bug）并手工重建全套干净出处。
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== TAB 2: 227 TASKS EXPLORER ==================== -->
+  <div id="tab-tasks" class="tab-panel">
+    <div class="filter-bar">
+      <input type="text" id="search-box" class="search-input" placeholder="搜题号、标题、芯片型号或文件名（如 02a62b6d / beepy / BMP388）..." oninput="renderTaskList()">
+      <div class="chip-group" id="batch-chips">
+        <span class="chip active" data-val="ALL" onclick="setFilter('batch','ALL',this)">全部 (227)</span>
+        <span class="chip" data-val="B1_POLICY" onclick="setFilter('batch','B1_POLICY',this)">第1批: 需拍板边界</span>
+        <span class="chip" data-val="B2_LIGHT_AUDIT" onclick="setFilter('batch','B2_LIGHT_AUDIT',this)">第2批: 轻量精核</span>
+        <span class="chip" data-val="B3_PROVENANCE_REBUILD" onclick="setFilter('batch','B3_PROVENANCE_REBUILD',this)">第3批: 出处与材料归正</span>
+        <span class="chip" data-val="B4_CODE_AND_PROVENANCE" onclick="setFilter('batch','B4_CODE_AND_PROVENANCE',this)">第4批: 修代码+出处归正</span>
+      </div>
+      <div class="chip-group" id="tier-chips">
+        <span class="chip active" data-val="ALL" onclick="setFilter('tier','ALL',this)">全档位</span>
+        <span class="chip" data-val="hard" onclick="setFilter('tier','hard',this)">Hard (54)</span>
+        <span class="chip" data-val="mid" onclick="setFilter('tier','mid',this)">Mid (137)</span>
+        <span class="chip" data-val="easy" onclick="setFilter('tier','easy',this)">Easy (36)</span>
+      </div>
+      <div class="chip-group" id="flag-chips">
+        <span class="chip active" data-val="ALL" onclick="setFilter('flag','ALL',this)">不限问题类型</span>
+        <span class="chip" data-val="MISMATCH" onclick="setFilter('flag','MISMATCH',this)">有原页数值冲突</span>
+        <span class="chip" data-val="N9" onclick="setFilter('flag','N9',this)">有12-21遗留错标(N9)</span>
+        <span class="chip" data-val="MPN" onclick="setFilter('flag','MPN',this)">缺/待核点名手册</span>
+        <span class="chip" data-val="FILE_ATTN" onclick="setFilter('flag','FILE_ATTN',this)">文件需撤回/修补</span>
+      </div>
+    </div>
+
+    <div class="split-pane">
+      <div class="task-list-panel">
+        <div class="task-list-hdr" id="list-count-hdr">正在加载 227 题目录...</div>
+        <div id="task-list-body"></div>
+      </div>
+      <div id="task-detail-panel"><div class="card">正在加载题目详情...</div></div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 3: ARCHIVE ==================== -->
+  <div id="tab-archive" class="tab-panel">
+    <div class="card hero-banner">
+      <h2>本机 <code>data/continuation_*</code> 历史中间目录盘点与 Windows 冷归档方案（共 36 个目录 · ~58 GiB）</h2>
+      <p style="margin:0;">
+        实测远端 Windows 归档盘剩余可用空间 <strong><code>97.91 GB</code></strong>（本机外置盘现为只读挂载）。这 58 GiB 主要是历史 JSON/日志/文本目录，打成 <code>.tar.gz</code> 压缩后仅约 <strong>15–20 GiB</strong>，双端校验 SHA-256 完全一致并经你确认后再删除本机目录。
+      </p>
+    </div>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:240px;">目录名</th>
+            <th style="width:120px;">本机实测体积</th>
+            <th style="width:210px;">分档与处置类别</th>
+            <th>具体说明与保护边界</th>
+          </tr>
+        </thead>
+        <tbody id="archive-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let OVERVIEW = null;
+const TASK_CACHE = {};
+
+const TAG_CN = {
+  normative_standard: '标准规范条款 (normative_standard)',
+  vendor_datasheet: '厂商器件手册 (vendor_datasheet)',
+  engineering_model: '工程经验模型 (engineering_model)',
+  physics_derivation: '物理公式推导 (physics_derivation)',
+  upstream_artifact: '起始工程文件 (upstream_artifact)',
+  task_contract: '题面公开要求 (task_contract)',
+  project_budget: '项目取舍预算 (project_budget)',
+  feasibility_scan: '可行包络扫描 (feasibility_scan)',
+  technical_guard: '数值/护栏参数 (technical_guard)',
+  sim_engine_calibration: '仿真引擎校准 (sim_engine_calibration)',
+  provisional_standard_proxy: '临时标准代理 (provisional_proxy)'
+};
+
+const BATCH_INFO = {
+  B1_POLICY: { label: '第1批 · 需拍板边界', cls: 'b-purple' },
+  B2_LIGHT_AUDIT: { label: '第2批 · 轻量精核', cls: 'b-green' },
+  B3_PROVENANCE_REBUILD: { label: '第3批 · 出处与材料归正', cls: 'b-amber' },
+  B4_CODE_AND_PROVENANCE: { label: '第4批 · 修代码+出处归正', cls: 'b-red' }
+};
+
+const TIER_CLS = { hard: 'b-red', mid: 'b-blue', easy: 'b-green' };
+
+let state = { batch: 'ALL', tier: 'ALL', flag: 'ALL', selectedId: '', tsFilter: 'ATTN' };
+
+function esc(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function tagLabel(t) { return TAG_CN[t] || t || '无'; }
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+function jumpBatch(batchId) {
+  const btns = document.querySelectorAll('.tab-btn');
+  switchTab('tasks', btns[1]);
+  const chip = document.querySelector(`#batch-chips .chip[data-val="${batchId}"]`);
+  setFilter('batch', batchId, chip);
+}
+
+function setFilter(kind, val, el) {
+  state[kind] = val;
+  const grpId = kind === 'batch' ? '#batch-chips' : (kind === 'tier' ? '#tier-chips' : '#flag-chips');
+  document.querySelectorAll(grpId + ' .chip').forEach(c => c.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderTaskList();
+}
+
+function verdictBadge(v) {
+  if (v === 'REVERT_TO_STAGE4') return '<span class="badge b-blue">Stage 4 旧线索更准（核实原页后采纳）</span>';
+  if (v === 'KEEP_LIVE_EDIT') return '<span class="badge b-green">现盘修改方向合理（核实Schema后采纳）</span>';
+  return '<span class="badge b-red">两版历史均错位 → 按实物重新定标</span>';
+}
+
+function fileVerdictBadge(v) {
+  if (v === 'REVERT_TO_STAGE4') return '<span class="badge b-red">撤回现盘脏改动</span>';
+  if (v === 'KEEP_LIVE_EDIT') return '<span class="badge b-green">保留现盘文件</span>';
+  return '<span class="badge b-amber">需人工清理/替换</span>';
+}
+
+function checkMeasureBadge(m) {
+  if (m === 'defect') return '<span class="badge b-red">测量缺陷 (defect)</span>';
+  if (m === 'risk') return '<span class="badge b-amber">潜在风险 (risk)</span>';
+  if (m === 'supported') return '<span class="badge b-green">核准成立 (supported)</span>';
+  return `<span class="badge b-gray">${esc(m || '待核')}</span>`;
+}
+
+async function boot() {
+  const resp = await fetch('data/overview.json');
+  OVERVIEW = await resp.json();
+  state.selectedId = OVERVIEW.tasks[0]?.id || '';
+
+  const g = OVERVIEW.global_stats;
+  document.getElementById('kpi-chk-def').textContent = (g.chk_defect_total || 0).toLocaleString() + ' 处';
+  document.getElementById('kpi-pg-mm').textContent = (g.pg_mismatch_total || 0).toLocaleString() + ' 处';
+  document.getElementById('kpi-n9').textContent = (g.n9_total || 0).toLocaleString() + ' 条';
+  document.getElementById('kpi-pg-ins').textContent = (g.pg_insuff_total || 0).toLocaleString() + ' 处';
+  document.getElementById('kpi-diff-tot').textContent = ((g.ts_keep || 0) + (g.ts_rev || 0) + (g.ts_man || 0)).toLocaleString() + ' 条';
+
+  const bc = OVERVIEW.batch_counts;
+  document.getElementById('cnt-b1').textContent = bc.B1_POLICY || 0;
+  document.getElementById('cnt-b2').textContent = bc.B2_LIGHT_AUDIT || 0;
+  document.getElementById('cnt-b3').textContent = bc.B3_PROVENANCE_REBUILD || 0;
+  document.getElementById('cnt-b4').textContent = bc.B4_CODE_AND_PROVENANCE || 0;
+
+  const catBadge = {
+    A: '<span class="badge b-green">A类 · 可立即归档清理</span>',
+    B: '<span class="badge b-amber">B类 · 新基线建完后归档</span>',
+    C: '<span class="badge b-blue">C类 · 当前活跃保留</span>'
+  };
+  document.getElementById('archive-tbody').innerHTML = OVERVIEW.continuation_dirs.map(r => `
+    <tr>
+      <td class="mono"><strong>data/${esc(r.name)}</strong></td>
+      <td><strong>${esc(r.human)}</strong></td>
+      <td>${catBadge[r.category] || esc(r.category)}</td>
+      <td>${esc(r.note)}</td>
+    </tr>
+  `).join('');
+
+  renderTaskList();
+}
+
+function renderTaskList() {
+  if (!OVERVIEW) return;
+  const q = (document.getElementById('search-box').value || '').trim().toLowerCase();
+  const filtered = OVERVIEW.tasks.filter(t => {
+    if (state.batch !== 'ALL' && t.batch !== state.batch) return false;
+    if (state.tier !== 'ALL' && t.tier !== state.tier) return false;
+    if (state.flag === 'MISMATCH' && t.mm_cnt === 0) return false;
+    if (state.flag === 'N9' && t.n9_cnt === 0) return false;
+    if (state.flag === 'MPN' && t.mpn_cnt === 0) return false;
+    if (state.flag === 'FILE_ATTN' && t.f_attn_cnt === 0) return false;
+    if (!q) return true;
+    return (t.id + ' ' + t.title + ' ' + t.code_badge + ' ' + t.kw).toLowerCase().includes(q);
+  });
+
+  document.getElementById('list-count-hdr').textContent = `匹配题目：${filtered.length} / 227 题`;
+  if (filtered.length > 0 && !filtered.some(t => t.id === state.selectedId)) {
+    state.selectedId = filtered[0].id;
+  }
+
+  const listEl = document.getElementById('task-list-body');
+  if (filtered.length === 0) {
+    listEl.innerHTML = '<div style="padding:20px; color:var(--muted);">无匹配题目，请放宽筛选条件。</div>';
+    document.getElementById('task-detail-panel').innerHTML = '<div class="card">未选中题目</div>';
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(t => {
+    const binfo = BATCH_INFO[t.batch] || { label: t.batch, cls: 'b-gray' };
+    const sel = t.id === state.selectedId ? 'selected' : '';
+    return `
+      <div class="task-item ${sel}" onclick="selectTask('${esc(t.id)}')">
+        <div class="task-item-top">
+          <span>${esc(t.id)}</span>
+          <span class="badge ${TIER_CLS[t.tier] || 'b-gray'}">${esc(t.tier.toUpperCase())}</span>
+        </div>
+        <div style="font-size:12px; color:#334155; margin-top:2px;">${esc(t.title)}</div>
+        <div class="task-item-sub">
+          <span class="badge ${binfo.cls}">${esc(binfo.label)}</span>
+          <span class="badge b-gray">${esc(t.code_badge)}</span>
+          ${t.mm_cnt > 0 ? `<span class="badge b-red">原页冲突 ${t.mm_cnt}</span>` : ''}
+          ${t.n9_cnt > 0 ? `<span class="badge b-amber">存量错标 ${t.n9_cnt}</span>` : ''}
+          ${t.mpn_cnt > 0 ? `<span class="badge b-red">手册 ${t.mpn_cnt}</span>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  loadAndRenderTaskDetail(state.selectedId);
+}
+
+function selectTask(id) {
+  state.selectedId = id;
+  renderTaskList();
+}
+
+function setTsFilter(mode) {
+  state.tsFilter = mode;
+  loadAndRenderTaskDetail(state.selectedId);
+}
+
+async function loadAndRenderTaskDetail(id) {
+  const panel = document.getElementById('task-detail-panel');
+  if (!id) {
+    panel.innerHTML = '<div class="card">请在左侧点击选择一道题目</div>';
+    return;
+  }
+  if (!TASK_CACHE[id]) {
+    panel.innerHTML = `<div class="card">正在加载 <code>${esc(id)}</code> 操作单...</div>`;
+    const r = await fetch(`data/tasks/${encodeURIComponent(id)}.json`);
+    TASK_CACHE[id] = await r.json();
+  }
+  if (state.selectedId !== id) return;
+  const t = TASK_CACHE[id];
+  const binfo = BATCH_INFO[t.batch] || { label: t.batch, cls: 'b-gray' };
+
+  let html = `
+    <div class="card">
+      <div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:19px; font-weight:800;">${esc(t.id)}</span>
+          <span class="badge ${TIER_CLS[t.tier] || 'b-gray'}">${esc(t.tier.toUpperCase())}</span>
+          <span class="badge b-gray">领域: ${esc(t.domain || '综合')}</span>
+          <span class="badge ${binfo.cls}">${esc(binfo.label)}</span>
+          ${t.d2_flag ? '<span class="badge b-purple">涉及边界/潜在放宽需报 qly 确认</span>' : ''}
+        </div>
+        <div style="font-size:14.5px; color:#334155; margin-top:5px; font-weight:600;">${esc(t.title)}</div>
+        <div class="mono" style="color:var(--muted); margin-top:3px;">题包路径：${esc(t.pkg)}</div>
+      </div>
+
+      <h3 style="margin-top:16px; border-top:1px solid var(--border); padding-top:12px;">这道题打算怎么操作？（不盲信任何旧版，4 步立出干净基线）</h3>
+      <div class="step-grid">
+        <div class="step-card">
+          <div class="step-title"><span class="badge b-blue">第 1 步</span> 判分代码（<code>checks/*.py</code>）</div>
+          <div>${esc(t.steps.code)}</div>
+        </div>
+        <div class="step-card">
+          <div class="step-title"><span class="badge b-blue">第 2 步</span> 题面与随包材料（<code>task.md & materials/</code>）</div>
+          <div>${esc(t.steps.materials)}</div>
+        </div>
+        <div class="step-card">
+          <div class="step-title"><span class="badge b-blue">第 3 步</span> 阈值出处全清（存量错标 + 近期 Diff 一次归正）</div>
+          <div>${esc(t.steps.ts)}</div>
+        </div>
+        <div class="step-card">
+          <div class="step-title"><span class="badge b-blue">第 4 步</span> 单题验收与 D2 签批</div>
+          <div>${esc(t.steps.verify)}</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const defectChecks = (t.checks || []).filter(c => c.measure === 'defect' || c.basis === 'defect');
+  const otherChecks = (t.checks || []).filter(c => !(c.measure === 'defect' || c.basis === 'defect'));
+
+  html += `<div class="card"><h2>一、判分器代码与题面边界核查依据（<code>r6_audit</code> 逐检查点实测 · 共 ${(t.checks || []).length} 个检查点）</h2>`;
+  if (t.disp_reason || t.frev_observed) {
+    html += `
+      <div class="alert-box alert-blue">
+        <strong>整题主核查结论：</strong>
+        <ul style="margin-top:6px;">
+          ${t.frev_role ? `<li><strong>关键测量点：</strong>${esc(t.frev_role)}（状态：<code>${esc(t.frev_status)}</code>）</li>` : ''}
+          ${t.frev_observed ? `<li><strong>实测证据：</strong>${esc(t.frev_observed)}</li>` : ''}
+          ${t.disp_reason ? `<li><strong>二轮核定依据：</strong>${esc(t.disp_reason)}</li>` : ''}
+          ${t.disp_limits ? `<li><strong>修改禁区：</strong>${esc(t.disp_limits)}</li>` : ''}
+        </ul>
+      </div>
+    `;
+  }
+  if (t.r6_must_fix && t.r6_must_fix.length > 0) {
+    html += `
+      <div class="alert-box alert-amber">
+        <strong>建新基线时必须同步闭环的工程问题（共 ${t.r6_must_fix.length} 项）：</strong>
+        <ul>${t.r6_must_fix.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      </div>
+    `;
+  }
+  if (defectChecks.length > 0) {
+    html += `
+      <h3>检出测量或依据缺陷的检查点（${defectChecks.length} 项，修代码时逐个对表闭环）</h3>
+      <table>
+        <thead><tr><th style="width:80px;">检查号</th><th style="width:140px;">代码测量判定</th><th style="width:200px;">对应 Python 函数</th><th>具体缺陷说明</th></tr></thead>
+        <tbody>
+          ${defectChecks.map(c => `
+            <tr>
+              <td><strong>${esc(c.ref)}</strong></td>
+              <td>${checkMeasureBadge(c.measure)}</td>
+              <td class="mono">${esc(c.consumer)}</td>
+              <td>${esc(c.observation)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+  if (otherChecks.length > 0) {
+    html += `
+      <details>
+        <summary>点击展开查看其余 ${otherChecks.length} 个检查点（潜在风险 / 已核准成立）明细</summary>
+        <table style="margin-top:8px;">
+          <thead><tr><th style="width:80px;">检查号</th><th style="width:140px;">判定</th><th style="width:200px;">对应 Python 函数</th><th>核查观察</th></tr></thead>
+          <tbody>
+            ${otherChecks.map(c => `
+              <tr>
+                <td><strong>${esc(c.ref)}</strong></td>
+                <td>${checkMeasureBadge(c.measure)}</td>
+                <td class="mono">${esc(c.consumer)}</td>
+                <td>${esc(c.observation)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </details>
+    `;
+  }
+  if (t.mpn_issues && t.mpn_issues.length > 0) {
+    html += `
+      <h3 style="margin-top:14px;">题面点名芯片/器件手册核查单（G2-A 双轨配册依据）</h3>
+      <table>
+        <thead><tr><th style="width:180px;">点名型号</th><th style="width:110px;">角色</th><th style="width:140px;">状态</th><th>具体说明与补件要求</th></tr></thead>
+        <tbody>
+          ${t.mpn_issues.map(m => `
+            <tr>
+              <td class="mono"><strong>${esc(m.model)}</strong></td>
+              <td>${esc(m.role)}</td>
+              <td><span class="badge ${m.verdict === 'missing_pack' ? 'b-red' : 'b-amber'}">${esc(m.verdict === 'missing_pack' ? '随包缺完整手册' : m.verdict)}</span></td>
+              <td>${esc(m.review)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+  html += `</div>`;
+
+  html += `
+    <div class="card">
+      <h2>二、跨 <code>12-21 / R6 第一轮 / 现盘</code> 一直存在的历史脚本错位旧账（存量错标 ${t.n9_cnt} 条 · 原页冲突/无此数 ${t.pg_cnt} 处）</h2>
+      <div style="font-size:13px; color:var(--muted); margin-bottom:10px;">
+        注：这一块专门列出<strong>就算退回 12-21 或 Stage 4 也依然是错的</strong>历史脚本遗留问题——手工重建本题 <code>THRESHOLD_SOURCES.json</code> 时必须一并改正！
+      </div>
+  `;
+  if (t.page_issues && t.page_issues.length > 0) {
+    html += `
+      <h3>1. 标准/手册原页核对失配项（共 ${t.page_issues.length} 处，含 ${t.mm_cnt} 处直接数值冲突）</h3>
+      <table>
+        <thead><tr><th style="width:220px;">阈值字段名</th><th style="width:150px;">原页核对结论</th><th style="width:170px;">当时所挂 PDF 页</th><th>审查员翻开该页看到的真实情况</th></tr></thead>
+        <tbody>
+          ${t.page_issues.map(p => `
+            <tr>
+              <td class="mono"><strong>${esc(p.item_id)}</strong></td>
+              <td>${p.relation === 'mismatch' ? '<span class="badge b-red">原页冲突 (mismatch)</span>' : '<span class="badge b-amber">该页无此数 (insufficient)</span>'}</td>
+              <td class="mono">${esc(p.locators)}</td>
+              <td>${esc(p.why || '所挂页面文本未见该阈值依据，须核实真页码/图表或归回真实物理/配合类别。')}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+  if (t.n9_items && t.n9_items.length > 0) {
+    html += `
+      <h3 style="margin-top:14px;">2. <code>N9</code> 检出的 12-21 存量必过标签错位（共 ${t.n9_items.length} 条）</h3>
+      <table>
+        <thead><tr><th style="width:210px;">必过阈值名 & 值</th><th style="width:200px;">当前错位标签</th><th style="width:190px;">为什么这个标签不成立</th><th>原登记 source 线索（据此人工归回真标签）</th></tr></thead>
+        <tbody>
+          ${t.n9_items.map(n => `
+            <tr>
+              <td class="mono"><strong>${esc(n.item_id)}</strong><div style="color:var(--muted); margin-top:2px;">值: ${esc(n.value)}</div></td>
+              <td><span class="badge b-amber">${esc(tagLabel(n.tag))}</span></td>
+              <td style="color:var(--red); font-weight:600;">${esc(n.problems)}</td>
+              <td>${esc(n.source)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+  if ((!t.page_issues || t.page_issues.length === 0) && (!t.n9_items || t.n9_items.length === 0)) {
+    html += `<div style="color:var(--green); font-weight:600;">本题无 N9 必过标签错配或原页冲突记录。</div>`;
+  }
+  html += `</div>`;
+
+  html += `<div class="card"><h2>三、近期未提交文件变动甄别（<code>Stage 4 → 现盘</code>：需清理/修正 ${t.files_attn.length} 项 · 合理可留 ${t.files_keep.length} 项）</h2>`;
+  if (t.bad_bulk && t.bad_bulk.length > 0) {
+    html += `
+      <div class="alert-box alert-red">
+        <strong>12-28/29 未提交脚本引入的新坏账（共 ${t.bad_bulk.length} 项，合入时剔除）：</strong>
+        <ul>${t.bad_bulk.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      </div>
+    `;
+  }
+  if (t.files_attn.length > 0) {
+    html += `
+      <table>
+        <thead><tr><th style="width:270px;">变动文件路径</th><th style="width:180px;">处置决定</th><th>工程依据与打算怎么处理</th></tr></thead>
+        <tbody>
+          ${t.files_attn.map(f => `
+            <tr>
+              <td class="mono"><strong>${esc(f.rel_path)}</strong></td>
+              <td>${fileVerdictBadge(f.verdict)}</td>
+              <td>${esc(f.reason)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  } else {
+    html += `<div style="color:var(--green); font-weight:600;">现盘无需要撤回或额外清理的非 TS 脏文件。</div>`;
+  }
+  if (t.files_keep.length > 0) {
+    html += `
+      <details>
+        <summary>点击展开查看经核验合理的 ${t.files_keep.length} 项现盘文件修改（冻结输入/补齐手册等）</summary>
+        <table style="margin-top:8px;">
+          <thead><tr><th style="width:270px;">文件路径</th><th style="width:150px;">决定</th><th>保留依据</th></tr></thead>
+          <tbody>
+            ${t.files_keep.map(f => `
+              <tr>
+                <td class="mono">${esc(f.rel_path)}</td>
+                <td>${fileVerdictBadge(f.verdict)}</td>
+                <td>${esc(f.reason)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </details>
+    `;
+  }
+  html += `</div>`;
+
+  const allTs = t.ts_entries || [];
+  const attnTs = allTs.filter(x => x.verdict !== 'KEEP_LIVE_EDIT');
+  const shownTs = state.tsFilter === 'ATTN' && attnTs.length > 0 ? attnTs : allTs;
+
+  html += `
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <h2 style="margin:0;">四、近期 <code>Stage 4 vs 现盘</code> 出处变动逐条甄别参考（共变动 ${allTs.length} 条）</h2>
+        <div class="chip-group">
+          <span class="chip ${state.tsFilter === 'ATTN' ? 'active' : ''}" onclick="setTsFilter('ATTN')">优先看需重定 / 旧线索更准 (${attnTs.length})</span>
+          <span class="chip ${state.tsFilter === 'ALL' ? 'active' : ''}" onclick="setTsFilter('ALL')">看全部变动条目 (${allTs.length})</span>
+        </div>
+      </div>
+  `;
+  if (allTs.length === 0) {
+    html += `<div style="color:var(--muted);">Stage 4 与现盘之间无 THRESHOLD_SOURCES 未提交差异（请重点按上方模块二清理 12-21 存量错位标签）。</div>`;
+  } else {
+    html += `
+      <table>
+        <thead>
+          <tr>
+            <th style="width:210px;">阈值字段名</th>
+            <th style="width:230px;">历史标签对比 → 真正目标标签</th>
+            <th style="width:200px;">线索甄别结论</th>
+            <th>原页/代码核查依据 & 手工重建具体操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${shownTs.map(e => `
+            <tr>
+              <td class="mono"><strong>${esc(e.ts_path)}</strong><div style="color:var(--muted); font-size:11px; margin-top:3px;">${esc(e.ts_file)}</div></td>
+              <td style="font-size:12.2px;">
+                <div><strong>Stage 4 旧标:</strong> ${esc(tagLabel(e.stage4_tag))}</div>
+                <div><strong>现盘旧标:</strong> ${esc(tagLabel(e.live_tag))}</div>
+                <div style="color:var(--primary); margin-top:3px;"><strong>拟定真标签: ${esc(tagLabel(e.recommended_tag))}</strong></div>
+              </td>
+              <td>${verdictBadge(e.verdict)}</td>
+              <td>
+                <div><strong>【依据】</strong>${esc(e.anchor_assessment)}</div>
+                <div style="margin-top:5px; color:#0f172a; background:#f8fafc; border-left:3px solid var(--primary); padding:4px 8px;">
+                  <strong>【操作】</strong>${esc(e.manual_action)}
+                </div>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+  html += `</div>`;
+
+  panel.innerHTML = html;
+}
+
+boot();
+</script>
+</body>
+</html>
