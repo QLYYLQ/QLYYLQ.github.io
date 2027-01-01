@@ -3,924 +3,2318 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Omnifex R6 · 新干净基线逐题手动重建作战台</title>
+<title>Omnifex R6 · 重点速览与三版本对照看板</title>
 <style>
   :root {
-    --bg: #f4f6f9;
+    --bg: #f3f5f9;
     --card: #ffffff;
-    --border: #dde3ec;
-    --text: #1a2233;
-    --muted: #5a667a;
-    --primary: #1d4ed8;
-    --primary-bg: #eff6ff;
+    --border: #dce3ee;
+    --border-strong: #c4cfdf;
+    --text: #0f172a;
+    --text-sec: #334155;
+    --muted: #64748b;
+    --subtle-bg: #f8fafc;
+
+    --blue: #1d4ed8;
+    --blue-bg: #eff6ff;
+    --blue-bd: #bfdbfe;
+
+    --purple: #6d28d9;
+    --purple-bg: #f5f3ff;
+    --purple-bd: #ddd6fe;
+
     --red: #b91c1c;
     --red-bg: #fef2f2;
     --red-bd: #fecaca;
+
     --amber: #b45309;
     --amber-bg: #fffbeb;
     --amber-bd: #fde68a;
+
     --green: #15803d;
     --green-bg: #f0fdf4;
     --green-bd: #bbf7d0;
-    --purple: #6d28d9;
-    --purple-bg: #f5f3ff;
-    --slate-bg: #f8fafc;
+
+    --gray-pill-bg: #f1f5f9;
+    --gray-pill-fg: #475569;
+    --gray-pill-bd: #cbd5e1;
   }
+
   * { box-sizing: border-box; }
+
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
     background: var(--bg);
     color: var(--text);
-    line-height: 1.55;
+    line-height: 1.6;
     font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
   }
-  header {
+
+  /* ===== Top Header & Large Navigation Tabs ===== */
+  .top-shell {
     background: #0f172a;
-    color: #fff;
-    padding: 14px 24px;
+    color: #f8fafc;
+    position: sticky;
+    top: 0;
+    z-index: 120;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.16);
+  }
+  .top-bar {
+    max-width: 1540px;
+    margin: 0 auto;
+    padding: 12px 24px 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 12px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    gap: 10px;
   }
-  .brand-title { font-size: 17px; font-weight: 700; }
-  .brand-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
-  .brand-sub a { color: #93c5fd; text-decoration: none; }
-  .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-  .tab-btn {
-    background: rgba(255,255,255,0.1);
-    color: #e2e8f0;
-    border: 1px solid rgba(255,255,255,0.18);
-    padding: 8px 15px;
-    border-radius: 7px;
-    cursor: pointer;
-    font-size: 13.5px;
-    font-weight: 600;
+  .brand-title {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
   }
-  .tab-btn:hover { background: rgba(255,255,255,0.2); }
-  .tab-btn.active { background: #3b82f6; color: #fff; border-color: #60a5fa; }
+  .brand-sub {
+    font-size: 12.5px;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+  .brand-sub a {
+    color: #93c5fd;
+    text-decoration: none;
+  }
+  .brand-sub a:hover { text-decoration: underline; }
+
+  .status-cluster {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
   .status-pill {
-    background: #065f46;
-    color: #d1fae5;
-    border: 1px solid #10b981;
-    padding: 5px 12px;
+    background: rgba(16, 185, 129, 0.16);
+    color: #a7f3d0;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    padding: 4px 12px;
     border-radius: 999px;
     font-size: 12px;
     font-weight: 600;
   }
-  .container { max-width: 1480px; margin: 0 auto; padding: 20px 24px 48px; }
+  .gen-time {
+    color: #94a3b8;
+    font-size: 12px;
+  }
+
+  .main-tabs-wrap {
+    max-width: 1540px;
+    margin: 0 auto;
+    padding: 4px 24px 12px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 1080px) {
+    .main-tabs-wrap { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .main-tabs-wrap { grid-template-columns: 1fr; }
+  }
+
+  .nav-tab {
+    appearance: none;
+    background: rgba(255, 255, 255, 0.07);
+    color: #cbd5e1;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 9px;
+    padding: 10px 14px;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.14s, border-color 0.14s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: inherit;
+  }
+  .nav-tab:hover {
+    background: rgba(255, 255, 255, 0.13);
+    color: #ffffff;
+  }
+  .nav-tab.active {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #60a5fa;
+    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+  }
+  .nav-tab-label {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .nav-tab-sub {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 400;
+    opacity: 0.82;
+    margin-top: 2px;
+  }
+  .nav-tab-count {
+    background: rgba(15, 23, 42, 0.45);
+    color: #f8fafc;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .nav-tab.active .nav-tab-count {
+    background: #ffffff;
+    color: #1e40af;
+  }
+
+  /* ===== Layout Container ===== */
+  .container {
+    max-width: 1540px;
+    margin: 0 auto;
+    padding: 20px 24px 56px;
+  }
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
 
   .card {
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 18px 20px;
+    border-radius: 12px;
+    padding: 18px 22px;
     margin-bottom: 16px;
-    box-shadow: 0 1px 3px rgba(15,23,42,0.04);
-  }
-  .card h2 { margin: 0 0 12px; font-size: 16.5px; }
-  .card h3 { margin: 0 0 8px; font-size: 14.5px; }
-  .hero-banner {
-    background: linear-gradient(135deg, #fef2f2 0%, #fffbeb 50%, #eff6ff 100%);
-    border: 1px solid #bfdbfe;
-    border-left: 5px solid var(--red);
-  }
-  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 14px; }
-  .timeline-box {
-    background: var(--slate-bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 14px 16px;
-  }
-  .kpi-row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-    gap: 12px;
-    margin: 12px 0;
-  }
-  .kpi {
-    background: var(--slate-bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 12px 14px;
-  }
-  .kpi .num { font-size: 22px; font-weight: 800; line-height: 1.2; }
-  .kpi .lbl { font-size: 12.3px; color: var(--muted); margin-top: 4px; }
-  .batch-card {
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 14px 16px;
-    cursor: pointer;
-    transition: transform 0.12s, box-shadow 0.12s;
-    background: #fff;
-  }
-  .batch-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(29,78,216,0.12);
-    border-color: #93c5fd;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
   }
 
+  /* ===== Badges & Utilities ===== */
   .badge {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: 6px;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
+    line-height: 1.45;
     white-space: nowrap;
   }
+  .b-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-bd); }
   .b-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
   .b-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }
   .b-green { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bd); }
-  .b-blue { background: var(--primary-bg); color: var(--primary); border: 1px solid #bfdbfe; }
-  .b-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid #ddd6fe; }
-  .b-gray { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+  .b-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-bd); }
+  .b-gray { background: var(--gray-pill-bg); color: var(--gray-pill-fg); border: 1px solid var(--gray-pill-bd); }
 
-  .filter-bar {
-    background: #fff;
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12.5px;
+    word-break: break-word;
+  }
+  .link-btn {
+    appearance: none;
+    background: var(--blue-bg);
+    color: var(--blue);
+    border: 1px solid var(--blue-bd);
+    border-radius: 7px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.12s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .link-btn:hover {
+    background: #dbeafe;
+    transform: translateY(-1px);
+  }
+  .link-btn-primary {
+    background: var(--blue);
+    color: #ffffff;
+    border-color: var(--blue);
+  }
+  .link-btn-primary:hover {
+    background: #1e40af;
+  }
+  .inline-jump {
+    color: var(--blue);
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    border-bottom: 1px dashed var(--blue);
+  }
+  .inline-jump:hover {
+    border-bottom-style: solid;
+  }
+
+  /* ===== Tab 1: 3-Sentence Briefing & Focus Cards ===== */
+  .brief-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 1024px) {
+    .brief-grid { grid-template-columns: 1fr; }
+  }
+  .brief-box {
+    background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px 16px;
-    margin-bottom: 14px;
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  .brief-box.b-do { border-top: 4px solid var(--blue); }
+  .brief-box.b-defer { border-top: 4px solid #64748b; background: #fafbfd; }
+  .brief-box.b-3ver { border-top: 4px solid #d97706; }
+
+  .brief-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .brief-body {
+    margin: 0;
+    font-size: 13.8px;
+    color: var(--text-sec);
+    line-height: 1.65;
+  }
+  .brief-stats {
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px dashed var(--border);
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 6px;
+    font-size: 12.2px;
+    color: var(--muted);
+  }
+
+  .section-hdr {
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .section-hdr h2 {
+    margin: 0;
+    font-size: 17.5px;
+    font-weight: 800;
+  }
+
+  .toolbar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 15px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .chip-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .chip {
+    appearance: none;
+    background: var(--gray-pill-bg);
+    border: 1px solid var(--gray-pill-bd);
+    color: var(--text-sec);
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.12s;
+  }
+  .chip:hover {
+    background: #e2e8f0;
+  }
+  .chip.active {
+    background: var(--blue);
+    color: #ffffff;
+    border-color: var(--blue);
   }
   .search-input {
     padding: 7px 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
+    border: 1px solid var(--gray-pill-bd);
+    border-radius: 7px;
     font-size: 13.5px;
-    min-width: 260px;
-    flex: 1;
+    min-width: 250px;
+    font-family: inherit;
+    background: #ffffff;
+    color: var(--text);
   }
-  .chip-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-  .chip {
-    background: #f1f5f9;
-    border: 1px solid #cbd5e1;
-    color: #334155;
-    padding: 5px 10px;
-    border-radius: 6px;
-    font-size: 12.5px;
-    font-weight: 600;
+  .search-input:focus {
+    outline: 2px solid #93c5fd;
+    border-color: var(--blue);
+  }
+
+  .focus-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .focus-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--purple);
+    border-radius: 11px;
+    padding: 16px 20px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+  }
+  .focus-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eef2f7;
+    margin-bottom: 12px;
+  }
+  .focus-card-title-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .focus-task-id {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
     cursor: pointer;
   }
-  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .focus-task-id:hover { color: var(--blue); text-decoration: underline; }
+  .focus-task-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-sec);
+  }
+
+  .focus-3cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 980px) {
+    .focus-3cols { grid-template-columns: 1fr; }
+  }
+  .focus-col {
+    background: var(--subtle-bg);
+    border: 1px solid #e5ebf3;
+    border-radius: 9px;
+    padding: 12px 14px;
+  }
+  .focus-col.col-problem { background: #fffafa; border-color: #fde2e2; }
+  .focus-col.col-3ver { background: #f8fafc; border-color: #dde5f0; }
+  .focus-col.col-plan { background: #f7f5ff; border-color: #e4ddfe; }
+
+  .focus-col-hdr {
+    font-size: 12.5px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .col-problem .focus-col-hdr { color: var(--red); }
+  .col-3ver .focus-col-hdr { color: #1e3a8a; }
+  .col-plan .focus-col-hdr { color: var(--purple); }
+
+  .focus-col-text {
+    font-size: 13.5px;
+    color: var(--text);
+    line-height: 1.6;
+    white-space: pre-line;
+  }
+  .ver-line {
+    margin: 4px 0;
+    padding-left: 2px;
+  }
+
+  /* ===== Tables & 3-Version Comparison Cells ===== */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.2px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: #f1f5f9;
+    font-weight: 800;
+    color: #1e293b;
+    font-size: 12.8px;
+  }
+  .sticky-tbl th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  tr:hover td { background: #fafcff; }
+
+  .same-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12.2px;
+    font-weight: 600;
+  }
+  .ver-box {
+    border-radius: 8px;
+    padding: 8px 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 12.8px;
+  }
+  .ver-box-diff-s4 {
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+  }
+  .ver-box-diff-live {
+    background: #fffbeb;
+    border: 1px solid #fbbf24;
+    box-shadow: inset 3px 0 0 #f59e0b;
+  }
+  .ver-kv {
+    margin-bottom: 4px;
+    line-height: 1.48;
+  }
+  .ver-kv:last-child { margin-bottom: 0; }
+  .ver-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 800;
+    font-size: 13px;
+    color: #0f172a;
+    background: rgba(15, 23, 42, 0.06);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .ver-val-changed {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+  }
+  .ver-doc {
+    font-size: 12px;
+    color: #334155;
+    word-break: break-word;
+  }
+  .ver-src {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.45;
+    word-break: break-word;
+  }
+
+  /* ===== Tab 3: Split Pane Explorer ===== */
+  .checkbox-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+  }
+  .checkbox-pill.checked {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #92400e;
+  }
+  .checkbox-pill input {
+    margin: 0;
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
 
   .split-pane {
     display: grid;
-    grid-template-columns: 380px 1fr;
+    grid-template-columns: 390px 1fr;
     gap: 16px;
     align-items: start;
   }
-  @media (max-width: 1024px) { .split-pane { grid-template-columns: 1fr; } }
-  .task-list-panel {
-    background: #fff;
+  @media (max-width: 1100px) {
+    .split-pane { grid-template-columns: 1fr; }
+  }
+
+  .task-sidebar {
+    background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    max-height: calc(100vh - 180px);
-    overflow-y: auto;
+    border-radius: 12px;
+    max-height: calc(100vh - 150px);
+    display: flex;
+    flex-direction: column;
     position: sticky;
-    top: 76px;
+    top: 128px;
+    overflow: hidden;
   }
-  .task-list-hdr {
-    padding: 10px 14px;
+  @media (max-width: 1100px) {
+    .task-sidebar {
+      position: static;
+      max-height: 420px;
+    }
+  }
+  .task-sidebar-hdr {
+    padding: 11px 15px;
+    background: #f8fafc;
     border-bottom: 1px solid var(--border);
-    font-weight: 700;
     font-size: 13px;
-    background: var(--slate-bg);
-    position: sticky;
-    top: 0;
-    z-index: 2;
+    font-weight: 800;
+    color: var(--text-sec);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
   }
-  .task-item {
-    padding: 10px 14px;
+  .task-list-scroll {
+    overflow-y: auto;
+    flex: 1;
+  }
+  .task-row {
+    padding: 11px 14px;
     border-bottom: 1px solid #f1f5f9;
     cursor: pointer;
+    transition: background 0.1s;
   }
-  .task-item:hover { background: #f8fafc; }
-  .task-item.selected {
+  .task-row:hover { background: #f8fafc; }
+  .task-row.selected {
     background: #eff6ff;
-    border-left: 4px solid var(--primary);
-    padding-left: 10px;
+    box-shadow: inset 4px 0 0 var(--blue);
   }
-  .task-item-top {
+  .task-row-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 6px;
-    font-weight: 700;
-    font-size: 13px;
+  }
+  .task-row-id {
+    font-weight: 800;
+    font-size: 13.5px;
+    color: var(--text);
     word-break: break-all;
   }
-  .task-item-sub {
+  .task-row-title {
+    font-size: 12.3px;
+    color: var(--text-sec);
+    margin-top: 2px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .task-row-one-line {
     font-size: 12px;
-    color: var(--muted);
-    margin-top: 4px;
+    color: #475569;
+    margin-top: 5px;
+    line-height: 1.45;
+  }
+  .task-row-badges {
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
+    margin-top: 6px;
   }
 
-  .step-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-    gap: 12px;
-    margin-top: 12px;
+  /* ===== Task Detail View Blocks ===== */
+  .conclusion-box {
+    background: var(--card);
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
   }
-  .step-card {
-    background: var(--slate-bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 12px 14px;
+  .conclusion-box.bucket-QLY_DECIDE { border-color: #a78bfa; }
+  .conclusion-box.bucket-NOW_CODE_FIX { border-color: #fca5a5; }
+  .conclusion-box.bucket-NOW_CLEANUP { border-color: #fcd34d; }
+  .conclusion-box.bucket-DEFERRED_ONLY { border-color: #cbd5e1; }
+
+  .detail-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
   }
-  .step-card .step-title {
+  .detail-id {
+    font-size: 21px;
+    font-weight: 800;
+  }
+  .detail-title {
+    font-size: 15px;
     font-weight: 700;
-    font-size: 13.5px;
-    margin-bottom: 6px;
-    color: #0f172a;
+    color: var(--text-sec);
+    margin-top: 4px;
+  }
+  .detail-pkg {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .qly-know-banner {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 9px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .qly-know-banner.need-decide {
+    background: var(--purple-bg);
+    border: 1px solid #c4b5fd;
+    border-left: 5px solid var(--purple);
+    color: #3b0764;
+  }
+  .qly-know-banner.no-decide {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--blue);
+    color: var(--text);
+  }
+
+  .now-actions-box {
+    margin-top: 14px;
+    background: #fffdf7;
+    border: 1px solid #fde68a;
+    border-radius: 9px;
+    padding: 13px 16px;
+  }
+  .now-actions-box.empty-actions {
+    background: var(--green-bg);
+    border-color: var(--green-bd);
+  }
+  .now-actions-hdr {
+    font-size: 14px;
+    font-weight: 800;
+    color: #92400e;
+    margin-bottom: 8px;
+  }
+  .empty-actions .now-actions-hdr {
+    color: var(--green);
+    margin-bottom: 0;
+  }
+  .action-ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .action-ol li {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 13.8px;
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .action-num {
+    flex: 0 0 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #d97706;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+
+  .deferred-hint-bar {
+    margin-top: 12px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 13px;
     display: flex;
     align-items: center;
-    gap: 6px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
   }
-  .alert-box { border-radius: 8px; padding: 12px 15px; margin-bottom: 12px; }
-  .alert-red { background: var(--red-bg); border: 1px solid var(--red-bd); }
-  .alert-amber { background: var(--amber-bg); border: 1px solid var(--amber-bd); }
-  .alert-blue { background: var(--primary-bg); border: 1px solid #bfdbfe; }
-  .alert-box ul { margin: 6px 0 0; padding-left: 20px; }
-  .alert-box li { margin-bottom: 4px; }
 
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
-  th { background: var(--slate-bg); font-weight: 700; color: #334155; }
-  tr:hover td { background: #fafcff; }
-  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; word-break: break-all; }
-  details {
-    background: var(--slate-bg);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 8px 12px;
-    margin-top: 10px;
+  .block-title {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
   }
-  summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+  .clean-ok-line {
+    color: var(--green);
+    background: var(--green-bg);
+    border: 1px solid var(--green-bd);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13.5px;
+  }
+
+  /* ===== Unified Diff Viewer ===== */
+  .file-diff-card {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    background: #fafbfd;
+  }
+  .file-diff-card:last-child { margin-bottom: 0; }
+  .file-diff-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .stage-chain {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 12.5px;
+  }
+  .stage-step {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+  }
+  .stage-step.changed {
+    background: #fffbeb;
+    border-color: #fbbf24;
+    font-weight: 700;
+  }
+
+  details.diff-details {
+    margin-top: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    overflow: hidden;
+  }
+  details.diff-details > summary {
+    padding: 8px 12px;
+    background: #f1f5f9;
+    cursor: pointer;
+    font-size: 12.8px;
+    font-weight: 700;
+    color: var(--blue);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    user-select: none;
+  }
+  .diff-stat-add {
+    color: #15803d;
+    background: #dcfce7;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+  }
+  .diff-stat-del {
+    color: #b91c1c;
+    background: #fee2e2;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+  }
+  .diff-pre {
+    margin: 0;
+    padding: 8px 0;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    background: #ffffff;
+    max-height: 460px;
+    overflow-y: auto;
+  }
+  .dl {
+    padding: 1px 14px;
+    white-space: pre;
+    min-width: max-content;
+  }
+  .dl-add { background: #dcfce7; color: #14532d; }
+  .dl-del { background: #fee2e2; color: #7f1d1d; }
+  .dl-hunk { background: #eff6ff; color: #1d4ed8; font-weight: 700; }
+  .dl-hdr { background: #f1f5f9; color: #334155; font-weight: 700; }
+  .dl-ctx { color: #334155; }
+
+  /* ===== Block D: Deferred Collapsible ===== */
+  details.deferred-card {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+  }
+  details.deferred-card > summary {
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    color: #475569;
+    user-select: none;
+  }
+  details.deferred-card[open] > summary {
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ===== Tab 4 KPI Strip ===== */
+  .archive-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .archive-kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .archive-kpi .k-num {
+    font-size: 21px;
+    font-weight: 800;
+  }
+  .archive-kpi .k-lbl {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .empty-state {
+    padding: 28px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
 </style>
 </head>
 <body>
 
-<header>
-  <div>
-    <div class="brand-title">Omnifex R6 · 新干净基线逐题手动重建作战台</div>
-    <div class="brand-sub"><a href="../">← 返回 Omnifex 内部总览</a> · 不盲信 12-21 / Stage 4 / 现盘任何一版脚本标签 · 全库 227 题按需秒加载</div>
-  </div>
-  <div class="nav-tabs">
-    <button class="tab-btn active" onclick="switchTab('overview', this)">1. 全局说明 & 前提资料（一页看懂）</button>
-    <button class="tab-btn" onclick="switchTab('tasks', this)">2. 227 题逐题操作单（查每题怎么改）</button>
-    <button class="tab-btn" onclick="switchTab('archive', this)">3. ~58 GiB 历史旧账归档清单</button>
-  </div>
-  <div class="status-pill">当前生产代码与题包：0 改动（待命）</div>
-</header>
-
-<div class="container">
-
-  <!-- ==================== TAB 1: OVERVIEW ==================== -->
-  <div id="tab-overview" class="tab-panel active">
-
-    <div class="card hero-banner">
-      <h2>核心前提：<code>12-21</code>、<code>R6 第一轮 (Stage 0–4)</code>、<code>现盘工作树</code> 三版都不是干净基线！</h2>
-      <p style="margin:0; font-size:14.5px;">
-        <strong>为什么绝对不能简单“退回 Stage 4”或“照抄 12-21”？</strong><br>
-        1. <strong><code>12-21</code> 和 <code>R6 第一轮 (Stage 0–4)</code> 本身就有大量早期脚本硬刷出来的错位标签与错页锚点</strong>：比如 <code>02a62b6d</code> 把从起始 3D 模型 <code>motor.step</code> 量出来的法兰坐标 <code>307.60393</code> 硬标成“物理公式推导（却无任何公式）”（全库仅 <code>N9</code> 就抓出 <strong>4,350 条</strong>这种从 12-21 一路继承下来的必过标签错配！另有把人体大拇指伸展表当成中指指节长度表、把目录页当标准正文页等 <strong>1,763 处</strong>原页冲突/无据）；<br>
-        2. <strong><code>12-28/29 现盘未提交改动</code> 又叠了一层新脚本坏账</strong>：单向删掉 1,534 个旧页锚、把重力加速度 <code>9.81</code> 乱挂到首个 <code>.step</code> 文件、在 7 个 <code>spec.py</code> 里误套线性公差。<br>
-        <strong>所以这次合并的真正做法</strong>：<strong>把三版历史记录仅仅当作“参考线索”，绝不把任何一版当标准答案</strong>；以<strong>实时判分代码 <code>checks/*.py</code> + 题面起始件实物 + 原件 PDF 真实页面</strong>为唯一准绳，<strong>1 题 1 题人工核对，一次性立出第一版真正干净的 R6 Baseline！</strong>（<code>12-21</code> 仅用来核查判分代码有没有偷偷放宽通过区间或删必过项）。
-      </p>
-    </div>
-
-    <div class="card">
-      <h2>一、这次逐题建新基线，每道题一次性清掉哪几笔账？（全库实测底数）</h2>
-      <div class="kpi-row">
-        <div class="kpi">
-          <div class="num" style="color:var(--red)" id="kpi-chk-def">-</div>
-          <div class="lbl">① 判分代码检查点缺陷<br>（<code>r6_audit</code> 审完 3,531 个检查点）</div>
-        </div>
-        <div class="kpi">
-          <div class="num" style="color:var(--red)" id="kpi-pg-mm">-</div>
-          <div class="lbl">② 标准/手册原页数值冲突<br>（代码数字与书上原页矛盾）</div>
-        </div>
-        <div class="kpi">
-          <div class="num" style="color:var(--amber)" id="kpi-n9">-</div>
-          <div class="lbl">③ 12-21 遗留必过标签错配<br>（<code>N9</code> 无公式硬标推导/缺模型名等）</div>
-        </div>
-        <div class="kpi">
-          <div class="num" style="color:var(--amber)" id="kpi-pg-ins">-</div>
-          <div class="lbl">④ 所挂 PDF 页无此数值<br>（指偏页码/图表未标/贴错标签）</div>
-        </div>
-        <div class="kpi">
-          <div class="num" style="color:var(--primary)" id="kpi-diff-tot">-</div>
-          <div class="lbl">⑤ 近期未提交 Diff 已逐条甄别<br>（DeepSeek 读完整代码+原文审完）</div>
-        </div>
+<div class="top-shell">
+  <div class="top-bar">
+    <div>
+      <div class="brand-title">
+        <span>Omnifex R6 · 重点速览与三版本对照看板</span>
+      </div>
+      <div class="brand-sub">
+        <a href="../">← 返回 Omnifex 总览</a> · 并排摊开 <strong>12-21 基线</strong> / <strong>R6 Stage 4 已提交版</strong> / <strong>现盘未提交版</strong> · 剥离待新主库 PDF 页锚干扰
       </div>
     </div>
-
-    <div class="card">
-      <h2>二、我们手头已备齐的 4 份前提资料与硬规则（点开 Tab 2 每道题都已自动聚齐）</h2>
-      <div class="grid-2">
-        <div class="timeline-box">
-          <h3>前提资料 1：<code>r6_audit</code> 三轮只读盲审全库数据库（<code>review.sqlite</code>）</h3>
-          <ul style="margin:6px 0 0; padding-left:18px; font-size:13.3px;">
-            <li><strong>3,531 个代码检查点逐函数核查（<code>merged_check</code>）</strong>：每个 <code>C0/C1/...</code> 怎么测量的、有没有几何旋转/相位/语法漏判，已全部定位到具体 Python 函数；</li>
-            <li><strong>3,825 条 PDF 页码断言逐页核对（<code>merged_page</code>）</strong>：哪一页真有该数（1,015 条）、哪一页在图里（446 条）、哪一页跟代码冲突（181 条）、哪一页根本没这数（1,582 条），每条都有原文引证；</li>
-            <li><strong>34 题 56 处题面点名芯片缺手册清单（<code>named_component</code>）</strong>与公开题包泄题文件清单。</li>
-          </ul>
-        </div>
-        <div class="timeline-box">
-          <h3>前提资料 2：<code>N9</code> 存量必过标签错配全清单 + DeepSeek 未提交 Diff 全文裁定</h3>
-          <ul style="margin:6px 0 0; padding-left:18px; font-size:13.3px;">
-            <li><strong><code>N9</code>（4,350 条跨 207 题）</strong>：专门抓从 <code>12-21 / R6 第一轮</code> 就一直错着没改过的存量错位标签（如 1,664 条“公式算不出该值却标物理推导”、914 条“标工程模型却没写模型出处”、517 条“标起始文件却没指明具体文件”）；</li>
-            <li><strong>DeepSeek 全上下文 Diff 裁定（312 包 0 失败）</strong>：读完每题完整题面 + 完整 <code>checks/*.py</code> + PDF 连续 3 页原文，把 <code>Stage 4 vs 现盘</code> 的 3,163 条 TS 变动和 4,113 个文件变动逐条甄别清楚（哪条旧线索可用、哪条现盘修改可用、哪条两版都错必须重做）。</li>
-          </ul>
-        </div>
-        <div class="timeline-box">
-          <h3>前提规则 3：v1.0 Search API（1,107 份）与 G1 + G2-A 双轨材料规范</h3>
-          <ul style="margin:6px 0 0; padding-left:18px; font-size:13.3px;">
-            <li><strong>G1 题包防泄题与去版权原件</strong>：撤出选手压缩包里的上游成品答案图纸、反爬假 PDF、<code>_work/</code> 脏目录及 <strong>38 份带版权付费标准原件</strong>，只留最小不可猜配合接口；</li>
-            <li><strong>G2-A 双轨发手册</strong>：题面点名型号完整官方手册<strong>既随包、又进 Search API</strong>；通用芯片手册（647）、通用技术文档（208）、免费军标协议（67）及 <strong>英文转写标准（185）</strong>走 Search API（彻底废除旧版“什么是 domain know-how”伪命题）；</li>
-            <li><strong>标准页码绑定防返工</strong>：题包引用的付费标准已转写完 42 份、剩 ~56 份待转写，转写收口后一次性把标准锚点绑到干净统一英文转写版 PDF 上。</li>
-          </ul>
-        </div>
-        <div class="timeline-box">
-          <h3>前提规则 4：qly 单题 4 准则、零无出处红线与 100% 手工纪律</h3>
-          <ul style="margin:6px 0 0; padding-left:18px; font-size:13.3px;">
-            <li>① 题面严代码松→收紧代码；② 未声明隐形死卡→剔除（合理余量转品味须带物理依据走 D2）；③ 标量代理漏测相位/转角→修物理测量；④ FEA 尖角保留去毛刺（<code>sim_engine_calibration</code>），制造公差按标称必过、公差带进品味。</li>
-            <li><strong>必过项与品味项均严禁无依据裸数字</strong>；合理的必过项绝不因旧页码指偏就乱降品味。</li>
-            <li><strong>严禁任何批量合并/批量刷标签脚本</strong>：严格一题一核、一题一改、逐字段核对官方 10 类 Schema、保留运行时兼容键、字节同步孪生文件、跑过单题 <code>--strict</code> 门禁。</li>
-          </ul>
-        </div>
-      </div>
+    <div class="status-cluster">
+      <span class="gen-time" id="hdr-gen-time">数据读取中...</span>
+      <span class="status-pill">当前生产题包：0 改动（待 qly 审阅）</span>
     </div>
-
-    <div class="card">
-      <h2>三、227 题分四批逐题手动重建顺序（点击任意卡片直接查看该批每道题的操作单）</h2>
-      <div class="grid-4">
-        <div class="batch-card" onclick="jumpBatch('B1_POLICY')">
-          <span class="badge b-purple">第 1 批 · 优先请你拍板</span>
-          <h3 style="margin-top:8px;">策略与边界裁定题（<span id="cnt-b1">-</span> 题）</h3>
-          <div style="font-size:13px; color:var(--muted);">
-            题面与判分器口径存在边界冲突（如机箱内外宽 450 vs 446）或涉及潜在 D2 放宽/删必过。每次给你呈报 1–3 题拍板后手工落盘。
-          </div>
-        </div>
-        <div class="batch-card" onclick="jumpBatch('B2_LIGHT_AUDIT')">
-          <span class="badge b-green">第 2 批 · 轻量手工精核</span>
-          <h3 style="margin-top:8px;">代码无大改 + 少量存量错标清理题（<span id="cnt-b2">-</span> 题）</h3>
-          <div style="font-size:13px; color:var(--muted);">
-            主判分代码无需改、未提交 Diff 无坏账，仅需手工清掉少量 12-21 遗留的 N9 标签错配并核验 Schema 与材料卫生。
-          </div>
-        </div>
-        <div class="batch-card" onclick="jumpBatch('B3_PROVENANCE_REBUILD')">
-          <span class="badge b-amber">第 3 批 · 出处与材料重整</span>
-          <h3 style="margin-top:8px;">主算法保留 + 出处/材料全面归正题（<span id="cnt-b3">-</span> 题）</h3>
-          <div style="font-size:13px; color:var(--muted);">
-            <code>checks/*.py</code> 主算法保留；集中手工清理该题的 12-21/Stage4 历史错位标签、近期批量洗标坏账、<code>_work/</code> 脏文件与缺册补件。
-          </div>
-        </div>
-        <div class="batch-card" onclick="jumpBatch('B4_CODE_AND_PROVENANCE')">
-          <span class="badge b-red">第 4 批 · 核心精修攻坚</span>
-          <h3 style="margin-top:8px;">判分代码测量修复 + 出处全面归正题（<span id="cnt-b4">-</span> 题）</h3>
-          <div style="font-size:13px; color:var(--muted);">
-            同时修复 <code>checks/*.py</code> 测量逻辑误差（含 181 处原页冲突、三维几何/相位/公差套用 bug）并手工重建全套干净出处。
-          </div>
-        </div>
-      </div>
-    </div>
-
   </div>
 
-  <!-- ==================== TAB 2: 227 TASKS EXPLORER ==================== -->
-  <div id="tab-tasks" class="tab-panel">
-    <div class="filter-bar">
-      <input type="text" id="search-box" class="search-input" placeholder="搜题号、标题、芯片型号或文件名（如 02a62b6d / beepy / BMP388）..." oninput="renderTaskList()">
-      <div class="chip-group" id="batch-chips">
-        <span class="chip active" data-val="ALL" onclick="setFilter('batch','ALL',this)">全部 (227)</span>
-        <span class="chip" data-val="B1_POLICY" onclick="setFilter('batch','B1_POLICY',this)">第1批: 需拍板边界</span>
-        <span class="chip" data-val="B2_LIGHT_AUDIT" onclick="setFilter('batch','B2_LIGHT_AUDIT',this)">第2批: 轻量精核</span>
-        <span class="chip" data-val="B3_PROVENANCE_REBUILD" onclick="setFilter('batch','B3_PROVENANCE_REBUILD',this)">第3批: 出处与材料归正</span>
-        <span class="chip" data-val="B4_CODE_AND_PROVENANCE" onclick="setFilter('batch','B4_CODE_AND_PROVENANCE',this)">第4批: 修代码+出处归正</span>
+  <nav class="main-tabs-wrap" aria-label="主视图切换">
+    <button type="button" class="nav-tab active" id="tabbtn-focus" onclick="switchTab('focus')">
+      <span>
+        <span class="nav-tab-label">1. 重点速览 · 需 qly 拍板</span>
+        <span class="nav-tab-sub">3 句话全局边界 + 待拍板重点题卡片</span>
+      </span>
+      <span class="nav-tab-count" id="tabcnt-focus">-</span>
+    </button>
+    <button type="button" class="nav-tab" id="tabbtn-changes" onclick="switchTab('changes')">
+      <span>
+        <span class="nav-tab-label">2. 三版本实质改动总表</span>
+        <span class="nav-tab-sub">12-21 vs Stage 4 vs 现盘 数值/代码/题面</span>
+      </span>
+      <span class="nav-tab-count" id="tabcnt-changes">-</span>
+    </button>
+    <button type="button" class="nav-tab" id="tabbtn-tasks" onclick="switchTab('tasks')">
+      <span>
+        <span class="nav-tab-label">3. 227 题逐题三版本详情</span>
+        <span class="nav-tab-sub">每题本轮具体动作 vs 已挂起 PDF 项</span>
+      </span>
+      <span class="nav-tab-count" id="tabcnt-tasks">227</span>
+    </button>
+    <button type="button" class="nav-tab" id="tabbtn-archive" onclick="switchTab('archive')">
+      <span>
+        <span class="nav-tab-label">4. ~58 GiB 历史目录冷归档</span>
+        <span class="nav-tab-sub">本机中间目录分档与清理边界</span>
+      </span>
+      <span class="nav-tab-count" id="tabcnt-archive">-</span>
+    </button>
+  </nav>
+</div>
+
+<main class="container">
+
+  <!-- ==================== TAB 1: 重点速览 · 需要 qly 关注/拍板的清单 ==================== -->
+  <section id="panel-focus" class="tab-panel active">
+    <div class="brief-grid">
+      <div class="brief-box b-do">
+        <h2 class="brief-title">🔥 1. 现在合入只干什么</h2>
+        <p class="brief-body">
+          只修<strong>判分代码的物理测量漏洞</strong>、清掉<strong>未提交脏文件与乱挂 <code>.step</code> 的假引用</strong>、定清<strong>题面与代码打架的边界</strong>——严格逐题手工核改，零批量刷写脚本。
+        </p>
+        <div class="brief-stats" id="brief-stats-do">
+          <span>加载统计中...</span>
+        </div>
       </div>
-      <div class="chip-group" id="tier-chips">
-        <span class="chip active" data-val="ALL" onclick="setFilter('tier','ALL',this)">全档位</span>
-        <span class="chip" data-val="hard" onclick="setFilter('tier','hard',this)">Hard (54)</span>
-        <span class="chip" data-val="mid" onclick="setFilter('tier','mid',this)">Mid (137)</span>
-        <span class="chip" data-val="easy" onclick="setFilter('tier','easy',this)">Easy (36)</span>
+
+      <div class="brief-box b-defer">
+        <h2 class="brief-title">⏸ 2. 明确暂缓什么（按 qly 指示挂起）</h2>
+        <p class="brief-body">
+          所有涉及<strong>旧 PDF 图片/图表文字层抽不出数字</strong>、<strong>付费标准重绑新转写页码</strong>的条目（共 <strong id="brief-defer-count">-</strong> 条），已<strong>全部剥离挂起</strong>，等新主库建成后再统一绑定，本轮绝不提前瞎改！
+        </p>
+        <div class="brief-stats" id="brief-stats-defer">
+          <span>加载统计中...</span>
+        </div>
       </div>
-      <div class="chip-group" id="flag-chips">
-        <span class="chip active" data-val="ALL" onclick="setFilter('flag','ALL',this)">不限问题类型</span>
-        <span class="chip" data-val="MISMATCH" onclick="setFilter('flag','MISMATCH',this)">有原页数值冲突</span>
-        <span class="chip" data-val="N9" onclick="setFilter('flag','N9',this)">有12-21遗留错标(N9)</span>
-        <span class="chip" data-val="MPN" onclick="setFilter('flag','MPN',this)">缺/待核点名手册</span>
-        <span class="chip" data-val="FILE_ATTN" onclick="setFilter('flag','FILE_ATTN',this)">文件需撤回/修补</span>
+
+      <div class="brief-box b-3ver">
+        <h2 class="brief-title">⚖️ 3. 三个历史版本的关系</h2>
+        <p class="brief-body">
+          <strong>12-21 基线</strong>、<strong>R6 Stage 4 已提交版</strong>、<strong>现盘未提交版</strong>三版都有以前批量脚本留下的错标，所以不无脑退回任何一版，而是把三版并排摊开对照修对。
+        </p>
+        <div class="brief-stats" id="brief-stats-3ver">
+          <span>加载统计中...</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-hdr">
+      <h2>🟣 需要 qly 过目拍板的重点题清单</h2>
+      <div style="font-size:13px; color:var(--muted);" id="focus-sub-caption">点任意卡片右侧按钮可直接查看该题完整三版本并排对照</div>
+    </div>
+
+    <div class="toolbar">
+      <div class="chip-row" id="focus-cat-chips"></div>
+      <input type="search" id="focus-search" class="search-input" placeholder="在重点题中搜题号、标题或关键词..." oninput="renderFocusCards()">
+    </div>
+
+    <div id="focus-cards-container" class="focus-list">
+      <div class="card">正在加载重点拍板清单...</div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: 三版本实质改动总表 ==================== -->
+  <section id="panel-changes" class="tab-panel">
+    <div class="card" style="padding:14px 20px;">
+      <div class="section-hdr" style="margin-bottom:6px;">
+        <h2>⚖️ 三版本实质改动总表（12-21 基线 vs R6 Stage 4 已提交版 vs 现盘未提交版）</h2>
+        <span style="font-size:13px; color:var(--muted);" id="changes-showing-count"></span>
+      </div>
+      <div style="font-size:13.2px; color:var(--muted);">
+        这里专门提取跨三个版本的<strong>阈值数字变动</strong>、<strong>Python 判分代码未提交改动</strong>与<strong>题面 Markdown 未提交改动</strong>。若某版本与左侧上一版相同会自动灰字弱化，一眼锁定真正变了哪里。点击任意题号直接跳到该题完整详情。
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="chip-row" id="changes-kind-chips"></div>
+      <input type="search" id="changes-search" class="search-input" placeholder="搜题号、常量/文件名、数值或原因..." oninput="renderChangesTable()">
+    </div>
+
+    <div class="card" style="padding:0; overflow:hidden;">
+      <div class="table-wrap" style="max-height: calc(100vh - 250px); overflow-y: auto;">
+        <table class="sticky-tbl">
+          <thead>
+            <tr>
+              <th style="width:170px;">题号（点击跳详情）</th>
+              <th style="width:220px;">变动类型 &amp; 对象</th>
+              <th style="width:210px;">12-21 基线版</th>
+              <th style="width:210px;">R6 Stage 4 已提交版</th>
+              <th style="width:230px;">现盘未提交版</th>
+              <th>判断结论 &amp; 大白话原因</th>
+            </tr>
+          </thead>
+          <tbody id="changes-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: 227 题逐题详情 ==================== -->
+  <section id="panel-tasks" class="tab-panel">
+    <div class="toolbar">
+      <div class="chip-row" id="task-bucket-chips">
+        <button type="button" class="chip active" data-bucket="ALL" onclick="setTaskBucket('ALL')">全部 (227)</button>
+        <button type="button" class="chip" data-bucket="QLY_DECIDE" onclick="setTaskBucket('QLY_DECIDE')">🟣 需 qly 拍板边界</button>
+        <button type="button" class="chip" data-bucket="NOW_CODE_FIX" onclick="setTaskBucket('NOW_CODE_FIX')">🔴 本轮修判分代码/数值</button>
+        <button type="button" class="chip" data-bucket="NOW_CLEANUP" onclick="setTaskBucket('NOW_CLEANUP')">🟠 本轮只清非PDF错标与脏文件</button>
+        <button type="button" class="chip" data-bucket="DEFERRED_ONLY" onclick="setTaskBucket('DEFERRED_ONLY')">⏸ 本轮无需动（仅剩待新主库PDF项）</button>
+      </div>
+
+      <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
+        <label class="checkbox-pill" id="lbl-only-3ver">
+          <input type="checkbox" id="chk-only-3ver" onchange="toggleOnly3Ver(this.checked)">
+          <span id="txt-only-3ver">只看三版本有数值或代码差异的题</span>
+        </label>
+        <input type="search" id="task-search" class="search-input" placeholder="搜题号、标题、领域或型号..." oninput="renderTaskSidebar()">
       </div>
     </div>
 
     <div class="split-pane">
-      <div class="task-list-panel">
-        <div class="task-list-hdr" id="list-count-hdr">正在加载 227 题目录...</div>
-        <div id="task-list-body"></div>
+      <aside class="task-sidebar">
+        <div class="task-sidebar-hdr">
+          <span id="task-list-count">匹配题目：- / 227</span>
+          <span id="task-tier-mini" style="font-weight:600; font-size:12px; color:var(--muted);"></span>
+        </div>
+        <div class="task-list-scroll" id="task-sidebar-list"></div>
+      </aside>
+
+      <div id="task-detail-pane">
+        <div class="card">正在加载题目详情...</div>
       </div>
-      <div id="task-detail-panel"><div class="card">正在加载题目详情...</div></div>
     </div>
-  </div>
+  </section>
 
-  <!-- ==================== TAB 3: ARCHIVE ==================== -->
-  <div id="tab-archive" class="tab-panel">
-    <div class="card hero-banner">
-      <h2>本机 <code>data/continuation_*</code> 历史中间目录盘点与 Windows 冷归档方案（共 36 个目录 · ~58 GiB）</h2>
-      <p style="margin:0;">
-        实测远端 Windows 归档盘剩余可用空间 <strong><code>97.91 GB</code></strong>（本机外置盘现为只读挂载）。这 58 GiB 主要是历史 JSON/日志/文本目录，打成 <code>.tar.gz</code> 压缩后仅约 <strong>15–20 GiB</strong>，双端校验 SHA-256 完全一致并经你确认后再删除本机目录。
-      </p>
-    </div>
+  <!-- ==================== TAB 4: ~58 GiB 历史目录冷归档清单 ==================== -->
+  <section id="panel-archive" class="tab-panel">
     <div class="card">
-      <table>
-        <thead>
-          <tr>
-            <th style="width:240px;">目录名</th>
-            <th style="width:120px;">本机实测体积</th>
-            <th style="width:210px;">分档与处置类别</th>
-            <th>具体说明与保护边界</th>
-          </tr>
-        </thead>
-        <tbody id="archive-tbody"></tbody>
-      </table>
+      <h2 style="margin:0 0 6px; font-size:17.5px;">🗄️ 本机历史中间目录盘点与冷归档清单</h2>
+      <div style="font-size:13.5px; color:var(--text-sec);">
+        本机外置归档卷当前为只读挂载。待 R6 手工合入与验收收口后，可按下方分档将早期历史中间目录打包压缩并经双端 SHA-256 校验冷归档至远端大容量归档盘，经确认无误后再回收本机空间。
+      </div>
     </div>
-  </div>
 
-</div>
+    <div class="archive-kpis" id="archive-kpi-row"></div>
+
+    <div class="toolbar">
+      <div class="chip-row" id="archive-cat-chips"></div>
+      <input type="search" id="archive-search" class="search-input" placeholder="搜目录名或说明..." oninput="renderArchiveTable()">
+    </div>
+
+    <div class="card" style="padding:0; overflow:hidden;">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:240px;">历史目录名</th>
+              <th style="width:130px;">实测体积</th>
+              <th style="width:220px;">归档分档</th>
+              <th>具体用途说明与保护边界</th>
+            </tr>
+          </thead>
+          <tbody id="archive-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
 
 <script>
 let OVERVIEW = null;
-const TASK_CACHE = {};
+const TASK_MAP = {};
+const TASK_DETAIL_CACHE = {};
 
-const TAG_CN = {
-  normative_standard: '标准规范条款 (normative_standard)',
-  vendor_datasheet: '厂商器件手册 (vendor_datasheet)',
-  engineering_model: '工程经验模型 (engineering_model)',
-  physics_derivation: '物理公式推导 (physics_derivation)',
-  upstream_artifact: '起始工程文件 (upstream_artifact)',
-  task_contract: '题面公开要求 (task_contract)',
-  project_budget: '项目取舍预算 (project_budget)',
-  feasibility_scan: '可行包络扫描 (feasibility_scan)',
-  technical_guard: '数值/护栏参数 (technical_guard)',
-  sim_engine_calibration: '仿真引擎校准 (sim_engine_calibration)',
-  provisional_standard_proxy: '临时标准代理 (provisional_proxy)'
+const state = {
+  activeTab: 'focus',
+  focusCategory: 'ALL',
+  changesKind: 'ALL',
+  taskBucket: 'ALL',
+  only3VerDiff: false,
+  selectedTaskId: '',
+  filteredTaskIds: [],
+  archiveCategory: 'ALL'
 };
 
-const BATCH_INFO = {
-  B1_POLICY: { label: '第1批 · 需拍板边界', cls: 'b-purple' },
-  B2_LIGHT_AUDIT: { label: '第2批 · 轻量精核', cls: 'b-green' },
-  B3_PROVENANCE_REBUILD: { label: '第3批 · 出处与材料归正', cls: 'b-amber' },
-  B4_CODE_AND_PROVENANCE: { label: '第4批 · 修代码+出处归正', cls: 'b-red' }
+const BUCKET_META = {
+  QLY_DECIDE: {
+    label: '🟣 需 qly 拍板边界',
+    shortLabel: '🟣 需拍板边界',
+    badgeCls: 'b-purple'
+  },
+  NOW_CODE_FIX: {
+    label: '🔴 本轮修判分代码/数值',
+    shortLabel: '🔴 修代码/数值',
+    badgeCls: 'b-red'
+  },
+  NOW_CLEANUP: {
+    label: '🟠 本轮只清非PDF错标与脏文件',
+    shortLabel: '🟠 清非PDF错标/脏文件',
+    badgeCls: 'b-amber'
+  },
+  DEFERRED_ONLY: {
+    label: '⏸ 本轮无需动（仅剩待新主库PDF项）',
+    shortLabel: '⏸ 本轮无需动',
+    badgeCls: 'b-gray'
+  }
 };
 
-const TIER_CLS = { hard: 'b-red', mid: 'b-blue', easy: 'b-green' };
+const TIER_BADGE = {
+  hard: { label: 'HARD', cls: 'b-red' },
+  mid: { label: 'MID', cls: 'b-blue' },
+  easy: { label: 'EASY', cls: 'b-green' }
+};
 
-let state = { batch: 'ALL', tier: 'ALL', flag: 'ALL', selectedId: '', tsFilter: 'ATTN' };
-
-function esc(s) {
-  return String(s || '')
+function esc(val) {
+  if (val === null || val === undefined) return '';
+  return String(val)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
-function tagLabel(t) { return TAG_CN[t] || t || '无'; }
-
-function switchTab(name, btn) {
-  document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
-  document.getElementById('tab-' + name).classList.add('active');
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
+function fmtVal(val) {
+  if (val === null || val === undefined || val === '') return '—';
+  if (typeof val === 'number' || typeof val === 'boolean') return String(val);
+  if (typeof val === 'string') return val;
+  try {
+    return JSON.stringify(val);
+  } catch (_) {
+    return String(val);
+  }
 }
 
-function jumpBatch(batchId) {
-  const btns = document.querySelectorAll('.tab-btn');
-  switchTab('tasks', btns[1]);
-  const chip = document.querySelector(`#batch-chips .chip[data-val="${batchId}"]`);
-  setFilter('batch', batchId, chip);
+function normComp(val) {
+  if (val === null || val === undefined) return '';
+  if (typeof val === 'number' || typeof val === 'boolean') return String(val);
+  if (typeof val === 'string') return val.trim();
+  try {
+    return JSON.stringify(val);
+  } catch (_) {
+    return String(val);
+  }
 }
 
-function setFilter(kind, val, el) {
-  state[kind] = val;
-  const grpId = kind === 'batch' ? '#batch-chips' : (kind === 'tier' ? '#tier-chips' : '#flag-chips');
-  document.querySelectorAll(grpId + ' .chip').forEach(c => c.classList.remove('active'));
-  if (el) el.classList.add('active');
-  renderTaskList();
+function tierPill(tier) {
+  const key = String(tier || '').toLowerCase();
+  const info = TIER_BADGE[key] || { label: (tier || '—').toUpperCase(), cls: 'b-gray' };
+  return `<span class="badge ${info.cls}">${esc(info.label)}</span>`;
 }
 
-function verdictBadge(v) {
-  if (v === 'REVERT_TO_STAGE4') return '<span class="badge b-blue">Stage 4 旧线索更准（核实原页后采纳）</span>';
-  if (v === 'KEEP_LIVE_EDIT') return '<span class="badge b-green">现盘修改方向合理（核实Schema后采纳）</span>';
-  return '<span class="badge b-red">两版历史均错位 → 按实物重新定标</span>';
+function bucketPill(bucket, useShort) {
+  const info = BUCKET_META[bucket] || { label: bucket || '待分类', shortLabel: bucket || '待分类', badgeCls: 'b-gray' };
+  return `<span class="badge ${info.badgeCls}">${esc(useShort ? info.shortLabel : info.label)}</span>`;
 }
 
-function fileVerdictBadge(v) {
-  if (v === 'REVERT_TO_STAGE4') return '<span class="badge b-red">撤回现盘脏改动</span>';
-  if (v === 'KEEP_LIVE_EDIT') return '<span class="badge b-green">保留现盘文件</span>';
-  return '<span class="badge b-amber">需人工清理/替换</span>';
+function semanticVerdictBadge(text) {
+  const s = String(text || '').trim();
+  if (!s) return '<span class="badge b-gray">待核</span>';
+  const low = s.toLowerCase();
+  if (s.includes('拍板') || low.includes('qly') || s.includes('待确认') || s.includes('裁定')) {
+    return `<span class="badge b-purple">${esc(s)}</span>`;
+  }
+  if (s.includes('撤回') || s.includes('回退') || s.includes('漏洞') || s.includes('错') || s.includes('删') || s.includes('剔除') || low.includes('revert') || low.includes('bug') || low.includes('defect')) {
+    return `<span class="badge b-red">${esc(s)}</span>`;
+  }
+  if (s.includes('保留') || s.includes('合理') || s.includes('一致') || s.includes('正常') || low.includes('keep') || low.includes('ok')) {
+    return `<span class="badge b-green">${esc(s)}</span>`;
+  }
+  if (s.includes('修') || s.includes('收紧') || s.includes('重定') || s.includes('改') || s.includes('补')) {
+    return `<span class="badge b-amber">${esc(s)}</span>`;
+  }
+  return `<span class="badge b-blue">${esc(s)}</span>`;
 }
 
-function checkMeasureBadge(m) {
-  if (m === 'defect') return '<span class="badge b-red">测量缺陷 (defect)</span>';
-  if (m === 'risk') return '<span class="badge b-amber">潜在风险 (risk)</span>';
-  if (m === 'supported') return '<span class="badge b-green">核准成立 (supported)</span>';
-  return `<span class="badge b-gray">${esc(m || '待核')}</span>`;
+function softenShaInText(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/\/Users\/[A-Za-z0-9._-]+\//g, '~/')
+    .replace(/\b([0-9a-f]{10})[0-9a-f]{30,54}\b/gi, '$1…');
 }
 
-async function boot() {
-  const resp = await fetch('data/overview.json');
-  OVERVIEW = await resp.json();
-  state.selectedId = OVERVIEW.tasks[0]?.id || '';
-
-  const g = OVERVIEW.global_stats;
-  document.getElementById('kpi-chk-def').textContent = (g.chk_defect_total || 0).toLocaleString() + ' 处';
-  document.getElementById('kpi-pg-mm').textContent = (g.pg_mismatch_total || 0).toLocaleString() + ' 处';
-  document.getElementById('kpi-n9').textContent = (g.n9_total || 0).toLocaleString() + ' 条';
-  document.getElementById('kpi-pg-ins').textContent = (g.pg_insuff_total || 0).toLocaleString() + ' 处';
-  document.getElementById('kpi-diff-tot').textContent = ((g.ts_keep || 0) + (g.ts_rev || 0) + (g.ts_man || 0)).toLocaleString() + ' 条';
-
-  const bc = OVERVIEW.batch_counts;
-  document.getElementById('cnt-b1').textContent = bc.B1_POLICY || 0;
-  document.getElementById('cnt-b2').textContent = bc.B2_LIGHT_AUDIT || 0;
-  document.getElementById('cnt-b3').textContent = bc.B3_PROVENANCE_REBUILD || 0;
-  document.getElementById('cnt-b4').textContent = bc.B4_CODE_AND_PROVENANCE || 0;
-
-  const catBadge = {
-    A: '<span class="badge b-green">A类 · 可立即归档清理</span>',
-    B: '<span class="badge b-amber">B类 · 新基线建完后归档</span>',
-    C: '<span class="badge b-blue">C类 · 当前活跃保留</span>'
-  };
-  document.getElementById('archive-tbody').innerHTML = OVERVIEW.continuation_dirs.map(r => `
-    <tr>
-      <td class="mono"><strong>data/${esc(r.name)}</strong></td>
-      <td><strong>${esc(r.human)}</strong></td>
-      <td>${catBadge[r.category] || esc(r.category)}</td>
-      <td>${esc(r.note)}</td>
-    </tr>
-  `).join('');
-
-  renderTaskList();
+function formatKbToGiB(totalKb) {
+  const kb = Number(totalKb) || 0;
+  if (kb >= 1048576) return (kb / 1048576).toFixed(2) + ' GiB';
+  if (kb >= 1024) return (kb / 1024).toFixed(1) + ' MiB';
+  return kb + ' KiB';
 }
 
-function renderTaskList() {
-  if (!OVERVIEW) return;
-  const q = (document.getElementById('search-box').value || '').trim().toLowerCase();
-  const filtered = OVERVIEW.tasks.filter(t => {
-    if (state.batch !== 'ALL' && t.batch !== state.batch) return false;
-    if (state.tier !== 'ALL' && t.tier !== state.tier) return false;
-    if (state.flag === 'MISMATCH' && t.mm_cnt === 0) return false;
-    if (state.flag === 'N9' && t.n9_cnt === 0) return false;
-    if (state.flag === 'MPN' && t.mpn_cnt === 0) return false;
-    if (state.flag === 'FILE_ATTN' && t.f_attn_cnt === 0) return false;
-    if (!q) return true;
-    return (t.id + ' ' + t.title + ' ' + t.code_badge + ' ' + t.kw).toLowerCase().includes(q);
+/* ===== Tab Navigation & Deep Linking ===== */
+function switchTab(tabName, skipHash) {
+  const valid = ['focus', 'changes', 'tasks', 'archive'];
+  if (!valid.includes(tabName)) tabName = 'focus';
+  state.activeTab = tabName;
+
+  valid.forEach(name => {
+    const panel = document.getElementById('panel-' + name);
+    const btn = document.getElementById('tabbtn-' + name);
+    if (panel) panel.classList.toggle('active', name === tabName);
+    if (btn) btn.classList.toggle('active', name === tabName);
   });
 
-  document.getElementById('list-count-hdr').textContent = `匹配题目：${filtered.length} / 227 题`;
-  if (filtered.length > 0 && !filtered.some(t => t.id === state.selectedId)) {
-    state.selectedId = filtered[0].id;
+  if (tabName === 'tasks' && OVERVIEW) {
+    renderTaskSidebar();
+  }
+  if (!skipHash) {
+    if (tabName === 'tasks' && state.selectedTaskId) {
+      history.replaceState(null, '', '#task=' + encodeURIComponent(state.selectedTaskId));
+    } else {
+      history.replaceState(null, '', '#' + tabName);
+    }
+  }
+}
+
+function jumpToTaskDetail(taskId) {
+  if (!taskId) return;
+  state.selectedTaskId = taskId;
+
+  // Ensure the target task is visible in Tab 3 sidebar filters
+  if (OVERVIEW && Array.isArray(OVERVIEW.tasks)) {
+    const matching = filterTasksList();
+    if (!matching.some(t => t.id === taskId)) {
+      state.taskBucket = 'ALL';
+      state.only3VerDiff = false;
+      const chk = document.getElementById('chk-only-3ver');
+      const lbl = document.getElementById('lbl-only-3ver');
+      const inp = document.getElementById('task-search');
+      if (chk) chk.checked = false;
+      if (lbl) lbl.classList.remove('checked');
+      if (inp) inp.value = '';
+      syncBucketChipActive();
+    }
   }
 
-  const listEl = document.getElementById('task-list-body');
-  if (filtered.length === 0) {
-    listEl.innerHTML = '<div style="padding:20px; color:var(--muted);">无匹配题目，请放宽筛选条件。</div>';
-    document.getElementById('task-detail-panel').innerHTML = '<div class="card">未选中题目</div>';
+  switchTab('tasks');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  setTimeout(() => {
+    const activeRow = document.querySelector('.task-row.selected');
+    if (activeRow) activeRow.scrollIntoView({ block: 'nearest' });
+  }, 40);
+}
+
+function jumpToBucketInTab3(bucket) {
+  state.taskBucket = bucket || 'ALL';
+  syncBucketChipActive();
+  switchTab('tasks');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ===== Boot & Overview Initialization ===== */
+async function boot() {
+  try {
+    const resp = await fetch('data/overview.json');
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    OVERVIEW = await resp.json();
+  } catch (err) {
+    document.getElementById('focus-cards-container').innerHTML =
+      `<div class="card" style="color:var(--red);">读取 <code>data/overview.json</code> 失败：${esc(err.message)}。请通过本地 HTTP 服务打开本页并确认数据已生成。</div>`;
     return;
   }
 
-  listEl.innerHTML = filtered.map(t => {
-    const binfo = BATCH_INFO[t.batch] || { label: t.batch, cls: 'b-gray' };
-    const sel = t.id === state.selectedId ? 'selected' : '';
+  const sc = OVERVIEW.summary_counts || {};
+  const tasks = Array.isArray(OVERVIEW.tasks) ? OVERVIEW.tasks : [];
+  const focusCards = Array.isArray(OVERVIEW.qly_focus_cards) ? OVERVIEW.qly_focus_cards : [];
+  const changes = Array.isArray(OVERVIEW.value_and_code_changes_across_3_versions)
+    ? OVERVIEW.value_and_code_changes_across_3_versions : [];
+  const cdirs = Array.isArray(OVERVIEW.continuation_dirs) ? OVERVIEW.continuation_dirs : [];
+
+  tasks.forEach(t => { if (t && t.id) TASK_MAP[t.id] = t; });
+
+  if (!state.selectedTaskId && tasks.length > 0) {
+    const firstDecide = tasks.find(t => t.now_bucket === 'QLY_DECIDE');
+    state.selectedTaskId = firstDecide ? firstDecide.id : tasks[0].id;
+  }
+
+  // Header & Tab badges
+  document.getElementById('hdr-gen-time').textContent =
+    OVERVIEW.generated_at ? ('生成时间：' + OVERVIEW.generated_at) : '全库 227 题最新快照';
+  document.getElementById('tabcnt-focus').textContent =
+    (focusCards.length || sc.qly_decision_tasks || 0) + ' 项';
+  document.getElementById('tabcnt-changes').textContent = changes.length + ' 处';
+  document.getElementById('tabcnt-tasks').textContent = (sc.total_tasks || tasks.length || 227) + ' 题';
+  document.getElementById('tabcnt-archive').textContent = cdirs.length + ' 目录';
+
+  // Tab 1 Top 3-sentence briefing numbers
+  const qlyCnt = sc.qly_decision_tasks ?? tasks.filter(t => t.now_bucket === 'QLY_DECIDE').length;
+  const fixCnt = sc.now_code_or_prompt_fix_tasks ?? tasks.filter(t => t.now_bucket === 'NOW_CODE_FIX').length;
+  const cleanCnt = sc.now_non_pdf_tag_or_file_cleanup_tasks ?? tasks.filter(t => t.now_bucket === 'NOW_CLEANUP').length;
+  const deferTaskCnt = sc.only_deferred_pdf_rebind_tasks ?? tasks.filter(t => t.now_bucket === 'DEFERRED_ONLY').length;
+  const deferItemCnt = sc.deferred_new_master_db_count ?? 0;
+  const nowTsCnt = sc.now_ts_fixes_count ?? 0;
+  const valChgCnt = sc.value_changed_entries_count ?? 0;
+  const pyModCnt = sc.py_modified_tasks_count ?? 0;
+  const mdModCnt = sc.md_modified_tasks_count ?? 0;
+
+  document.getElementById('brief-defer-count').textContent = Number(deferItemCnt).toLocaleString();
+
+  document.getElementById('brief-stats-do').innerHTML = `
+    <a class="inline-jump" onclick="jumpToBucketInTab3('QLY_DECIDE')">需拍板 ${qlyCnt} 题</a> ·
+    <a class="inline-jump" onclick="jumpToBucketInTab3('NOW_CODE_FIX')">修代码/数值 ${fixCnt} 题</a> ·
+    <a class="inline-jump" onclick="jumpToBucketInTab3('NOW_CLEANUP')">清非PDF错标/脏文件 ${cleanCnt} 题</a>
+    ${nowTsCnt ? ` · <span>本轮改非PDF出处 ${Number(nowTsCnt).toLocaleString()} 条</span>` : ''}
+  `;
+
+  document.getElementById('brief-stats-defer').innerHTML = `
+    <span>已挂起 PDF 页锚 <strong>${Number(deferItemCnt).toLocaleString()}</strong> 条</span> ·
+    <a class="inline-jump" onclick="jumpToBucketInTab3('DEFERRED_ONLY')">${deferTaskCnt} 道题本轮完全不用动 →</a>
+  `;
+
+  document.getElementById('brief-stats-3ver').innerHTML = `
+    <span>阈值数字变动 <strong>${Number(valChgCnt).toLocaleString()}</strong> 项</span> ·
+    <span>Python 未提交改动 <strong>${Number(pyModCnt).toLocaleString()}</strong> 题</span> ·
+    <span>题面未提交改动 <strong>${Number(mdModCnt).toLocaleString()}</strong> 题</span> ·
+    <a class="inline-jump" onclick="switchTab('changes')">看三版本对比总表 →</a>
+  `;
+
+  // Update Tab 3 bucket filter chip counts
+  updateTab3FilterLabels(tasks, sc);
+
+  // Build Tab 1, Tab 2, Tab 4
+  initFocusCategoryChips(focusCards);
+  renderFocusCards();
+
+  initChangesKindChips(changes, sc);
+  renderChangesTable();
+
+  initArchiveTab(cdirs);
+  renderArchiveTable();
+
+  // Apply URL hash if present
+  applyInitialHash();
+}
+
+function applyInitialHash() {
+  const h = (location.hash || '').replace(/^#/, '');
+  if (!h) return;
+  if (h.startsWith('task=')) {
+    const tid = decodeURIComponent(h.slice(5));
+    if (tid) {
+      jumpToTaskDetail(tid);
+      return;
+    }
+  }
+  if (['focus', 'changes', 'tasks', 'archive'].includes(h)) {
+    switchTab(h, true);
+  }
+}
+
+/* ===== TAB 1: Focus Cards ===== */
+function initFocusCategoryChips(cards) {
+  const counts = {};
+  cards.forEach(c => {
+    const cat = (c.category || '待拍板事项').trim();
+    counts[cat] = (counts[cat] || 0) + 1;
+  });
+  const cats = Object.keys(counts);
+  let html = `<button type="button" class="chip ${state.focusCategory === 'ALL' ? 'active' : ''}" onclick="setFocusCat('ALL')">全部重点项 (${cards.length})</button>`;
+  cats.forEach(cat => {
+    const act = state.focusCategory === cat ? 'active' : '';
+    html += `<button type="button" class="chip ${act}" data-cat="${esc(cat)}" onclick="setFocusCat(this.getAttribute('data-cat'))">${esc(cat)} (${counts[cat]})</button>`;
+  });
+  document.getElementById('focus-cat-chips').innerHTML = html;
+}
+
+function setFocusCat(cat) {
+  state.focusCategory = cat;
+  initFocusCategoryChips(Array.isArray(OVERVIEW?.qly_focus_cards) ? OVERVIEW.qly_focus_cards : []);
+  renderFocusCards();
+}
+
+function formatThreeVersionsText(summary) {
+  if (!summary) return '<span style="color:var(--muted);">详见该题三版本完整对照</span>';
+  if (typeof summary === 'object' && !Array.isArray(summary)) {
+    const rows = [
+      ['12-21 基线', summary.v_1221 ?? summary['12-21'] ?? '—'],
+      ['R6 Stage 4', summary.v_stage4 ?? summary.stage4 ?? '—'],
+      ['现盘未提交', summary.v_live ?? summary.live ?? '—']
+    ];
+    return rows.map(([k, v]) => `<div class="ver-line"><strong>${esc(k)}：</strong>${esc(fmtVal(v))}</div>`).join('');
+  }
+  const lines = Array.isArray(summary) ? summary : String(summary).split(/\r?\n/).filter(Boolean);
+  if (lines.length <= 1) {
+    return esc(softenShaInText(String(summary)));
+  }
+  return lines.map(line => {
+    const clean = softenShaInText(line.trim());
+    const m = clean.match(/^((?:12-21|Stage\s*4|R6\s*Stage\s*4|现盘)[^:：]*[:：])(.*)$/i);
+    if (m) {
+      return `<div class="ver-line"><strong>${esc(m[1])}</strong>${esc(m[2])}</div>`;
+    }
+    return `<div class="ver-line">${esc(clean)}</div>`;
+  }).join('');
+}
+
+function renderFocusCards() {
+  const cards = Array.isArray(OVERVIEW?.qly_focus_cards) ? OVERVIEW.qly_focus_cards : [];
+  const q = (document.getElementById('focus-search')?.value || '').trim().toLowerCase();
+
+  const filtered = cards.filter(c => {
+    const cat = (c.category || '待拍板事项').trim();
+    if (state.focusCategory !== 'ALL' && cat !== state.focusCategory) return false;
+    if (!q) return true;
+    const hay = [
+      c.task_id, c.title, c.category, c.plain_problem,
+      typeof c.three_versions_summary === 'string' ? c.three_versions_summary : JSON.stringify(c.three_versions_summary || ''),
+      c.proposed_resolution
+    ].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+
+  document.getElementById('focus-sub-caption').textContent =
+    `当前显示 ${filtered.length} / ${cards.length} 张重点卡片（点击卡片按钮直达该题三版本对照）`;
+
+  const container = document.getElementById('focus-cards-container');
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="card empty-state">没有匹配的重点拍板卡片，请切换上方分类或清空搜索词。</div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(c => {
+    const tid = c.task_id || '';
+    const tMeta = TASK_MAP[tid] || {};
+    const tier = c.tier || tMeta.tier || '';
+    const title = c.title || tMeta.title || '';
+    const cat = (c.category || '需关注/拍板').trim();
+
     return `
-      <div class="task-item ${sel}" onclick="selectTask('${esc(t.id)}')">
-        <div class="task-item-top">
-          <span>${esc(t.id)}</span>
-          <span class="badge ${TIER_CLS[t.tier] || 'b-gray'}">${esc(t.tier.toUpperCase())}</span>
+      <article class="focus-card">
+        <div class="focus-card-top">
+          <div class="focus-card-title-group">
+            <span class="focus-task-id mono" data-tid="${esc(tid)}" onclick="jumpToTaskDetail(this.getAttribute('data-tid'))">${esc(tid)}</span>
+            ${tier ? tierPill(tier) : ''}
+            <span class="badge b-purple">${esc(cat)}</span>
+            <span class="focus-task-name">${esc(title)}</span>
+          </div>
+          <button type="button" class="link-btn link-btn-primary" data-tid="${esc(tid)}" onclick="jumpToTaskDetail(this.getAttribute('data-tid'))">
+            查看该题完整三版本对照 →
+          </button>
         </div>
-        <div style="font-size:12px; color:#334155; margin-top:2px;">${esc(t.title)}</div>
-        <div class="task-item-sub">
-          <span class="badge ${binfo.cls}">${esc(binfo.label)}</span>
-          <span class="badge b-gray">${esc(t.code_badge)}</span>
-          ${t.mm_cnt > 0 ? `<span class="badge b-red">原页冲突 ${t.mm_cnt}</span>` : ''}
-          ${t.n9_cnt > 0 ? `<span class="badge b-amber">存量错标 ${t.n9_cnt}</span>` : ''}
-          ${t.mpn_cnt > 0 ? `<span class="badge b-red">手册 ${t.mpn_cnt}</span>` : ''}
+
+        <div class="focus-3cols">
+          <div class="focus-col col-problem">
+            <div class="focus-col-hdr">① 冲突 / 注意点在哪</div>
+            <div class="focus-col-text">${esc(softenShaInText(c.plain_problem || '—'))}</div>
+          </div>
+          <div class="focus-col col-3ver">
+            <div class="focus-col-hdr">② 三个版本各自是什么样</div>
+            <div class="focus-col-text">${formatThreeVersionsText(c.three_versions_summary)}</div>
+          </div>
+          <div class="focus-col col-plan">
+            <div class="focus-col-hdr">③ 拟定怎么处理</div>
+            <div class="focus-col-text">${esc(softenShaInText(c.proposed_resolution || '—'))}</div>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+/* ===== TAB 2: 3-Version Substantive Changes Table ===== */
+function classifyChangeRow(row) {
+  const k = String(row.kind || '').trim().toLowerCase();
+  const tgt = String(row.target || '').trim().toLowerCase();
+  if (k.includes('val') || k.includes('num') || k.includes('thresh') || k === 'ts' || k.startsWith('ts_') ||
+      k.includes('阈值') || k.includes('数值') || k.includes('数字') || k.includes('常量')) {
+    return 'VALUE';
+  }
+  if (k.includes('md') || k.includes('markdown') || k.includes('prompt') || k.includes('题面') || k.includes('instruction')) {
+    return 'MD';
+  }
+  if (k.includes('py') || k.includes('code') || k.includes('代码') || k.includes('判分')) {
+    return 'PY';
+  }
+  if (tgt.endsWith('.md')) return 'MD';
+  if (tgt.endsWith('.py')) return 'PY';
+  if (k.includes('check')) return 'PY';
+  return 'OTHER';
+}
+
+function kindDisplayBadge(row) {
+  const bucket = classifyChangeRow(row);
+  const label = row.kind || (bucket === 'VALUE' ? '阈值数字变动' : bucket === 'PY' ? 'Python 判分代码' : bucket === 'MD' ? '题面 Markdown' : '其他变动');
+  if (bucket === 'VALUE') return `<span class="badge b-red">${esc(label)}</span>`;
+  if (bucket === 'PY') return `<span class="badge b-amber">${esc(label)}</span>`;
+  if (bucket === 'MD') return `<span class="badge b-purple">${esc(label)}</span>`;
+  return `<span class="badge b-blue">${esc(label)}</span>`;
+}
+
+function initChangesKindChips(rows, sc) {
+  let cVal = 0, cPy = 0, cMd = 0, cOther = 0;
+  rows.forEach(r => {
+    const b = classifyChangeRow(r);
+    if (b === 'VALUE') cVal++;
+    else if (b === 'PY') cPy++;
+    else if (b === 'MD') cMd++;
+    else cOther++;
+  });
+
+  const chips = [
+    { key: 'ALL', label: `全部实质变动 (${rows.length})` },
+    { key: 'VALUE', label: `阈值数字变了 (${cVal || sc.value_changed_entries_count || 0}项)` },
+    { key: 'PY', label: `Python判分代码未提交改动 (${cPy})` },
+    { key: 'MD', label: `题面Markdown未提交改动 (${cMd})` }
+  ];
+  if (cOther > 0) {
+    chips.push({ key: 'OTHER', label: `其他实质变动 (${cOther})` });
+  }
+
+  document.getElementById('changes-kind-chips').innerHTML = chips.map(ch => `
+    <button type="button" class="chip ${state.changesKind === ch.key ? 'active' : ''}" onclick="setChangesKind('${ch.key}')">${esc(ch.label)}</button>
+  `).join('');
+}
+
+function setChangesKind(kind) {
+  state.changesKind = kind;
+  const rows = Array.isArray(OVERVIEW?.value_and_code_changes_across_3_versions)
+    ? OVERVIEW.value_and_code_changes_across_3_versions : [];
+  initChangesKindChips(rows, OVERVIEW?.summary_counts || {});
+  renderChangesTable();
+}
+
+function isSameTextMarker(val, prevVal, markerRegex) {
+  const s = normComp(val);
+  const p = normComp(prevVal);
+  if (!s) return false;
+  if (s === p && p !== '') return true;
+  return markerRegex.test(s);
+}
+
+function renderChangesTable() {
+  const rows = Array.isArray(OVERVIEW?.value_and_code_changes_across_3_versions)
+    ? OVERVIEW.value_and_code_changes_across_3_versions : [];
+  const q = (document.getElementById('changes-search')?.value || '').trim().toLowerCase();
+
+  const filtered = rows.filter(r => {
+    if (state.changesKind !== 'ALL' && classifyChangeRow(r) !== state.changesKind) return false;
+    if (!q) return true;
+    const tMeta = TASK_MAP[r.task_id] || {};
+    const hay = [
+      r.task_id, tMeta.title, r.kind, r.target,
+      fmtVal(r.v_1221), fmtVal(r.v_stage4), fmtVal(r.v_live),
+      r.verdict_badge, r.plain_why
+    ].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+
+  document.getElementById('changes-showing-count').textContent =
+    `当前显示 ${filtered.length} / ${rows.length} 条`;
+
+  const tbody = document.getElementById('changes-tbody');
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty-state">无匹配的变动记录，请切换筛选按钮或清空搜索词。</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(r => {
+    const tid = r.task_id || '';
+    const tMeta = TASK_MAP[tid] || {};
+    const s4Same = isSameTextMarker(r.v_stage4, r.v_1221, /^(同左|同\s*12-?21|与\s*12-?21\s*(完全)?一致|unchanged|same_as_1221)$/i);
+    const effS4 = s4Same ? r.v_1221 : r.v_stage4;
+    const liveSame = isSameTextMarker(r.v_live, effS4, /^(同左|同\s*stage\s*4|与\s*stage\s*4\s*(完全)?一致|unchanged|same_as_stage4)$/i);
+
+    const cell1221 = `<div class="ver-box"><span class="mono">${esc(softenShaInText(fmtVal(r.v_1221)))}</span></div>`;
+    const cellS4 = s4Same
+      ? `<span class="same-pill">＝ 与 12-21 一致</span>`
+      : `<div class="ver-box ver-box-diff-s4"><span class="mono" style="font-weight:700;">${esc(softenShaInText(fmtVal(r.v_stage4)))}</span></div>`;
+    const cellLive = liveSame
+      ? `<span class="same-pill">＝ 与 Stage 4 一致</span>`
+      : `<div class="ver-box ver-box-diff-live"><span class="mono" style="font-weight:800; color:#7c2d12;">${esc(softenShaInText(fmtVal(r.v_live)))}</span></div>`;
+
+    return `
+      <tr>
+        <td>
+          <a class="inline-jump mono" style="font-size:13.2px;" data-tid="${esc(tid)}" onclick="jumpToTaskDetail(this.getAttribute('data-tid'))">${esc(tid)} →</a>
+          <div style="margin-top:4px; display:flex; gap:4px; flex-wrap:wrap;">
+            ${tMeta.tier ? tierPill(tMeta.tier) : ''}
+          </div>
+          ${tMeta.title ? `<div style="font-size:11.8px; color:var(--muted); margin-top:3px; line-height:1.35;">${esc(tMeta.title)}</div>` : ''}
+        </td>
+        <td>
+          <div>${kindDisplayBadge(r)}</div>
+          <div class="mono" style="margin-top:5px; font-weight:700; color:var(--text);">${esc(r.target || '—')}</div>
+        </td>
+        <td>${cell1221}</td>
+        <td>${cellS4}</td>
+        <td>${cellLive}</td>
+        <td>
+          <div style="margin-bottom:5px;">${semanticVerdictBadge(r.verdict_badge)}</div>
+          <div style="font-size:13px; color:var(--text-sec); line-height:1.55;">${esc(softenShaInText(r.plain_why || '—'))}</div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+/* ===== TAB 3: 227 Tasks Split-Pane Explorer ===== */
+function updateTab3FilterLabels(tasks, sc) {
+  const cAll = tasks.length || sc.total_tasks || 227;
+  const cDecide = tasks.filter(t => t.now_bucket === 'QLY_DECIDE').length || sc.qly_decision_tasks || 0;
+  const cFix = tasks.filter(t => t.now_bucket === 'NOW_CODE_FIX').length || sc.now_code_or_prompt_fix_tasks || 0;
+  const cClean = tasks.filter(t => t.now_bucket === 'NOW_CLEANUP').length || sc.now_non_pdf_tag_or_file_cleanup_tasks || 0;
+  const cDefer = tasks.filter(t => t.now_bucket === 'DEFERRED_ONLY').length || sc.only_deferred_pdf_rebind_tasks || 0;
+  const c3Ver = tasks.filter(t => Boolean(t.has_3ver_value_or_py_diff)).length;
+
+  const labelMap = {
+    ALL: `全部 (${cAll})`,
+    QLY_DECIDE: `🟣 需 qly 拍板边界 (${cDecide})`,
+    NOW_CODE_FIX: `🔴 本轮修判分代码/数值 (${cFix})`,
+    NOW_CLEANUP: `🟠 本轮只清非PDF错标与脏文件 (${cClean})`,
+    DEFERRED_ONLY: `⏸ 本轮无需动（仅剩待新主库PDF项） (${cDefer})`
+  };
+
+  document.querySelectorAll('#task-bucket-chips .chip').forEach(btn => {
+    const b = btn.getAttribute('data-bucket');
+    if (labelMap[b]) btn.textContent = labelMap[b];
+  });
+
+  const txt3v = document.getElementById('txt-only-3ver');
+  if (txt3v) txt3v.textContent = `只看三版本有数值或代码差异的题 (${c3Ver})`;
+}
+
+function syncBucketChipActive() {
+  document.querySelectorAll('#task-bucket-chips .chip').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-bucket') === state.taskBucket);
+  });
+}
+
+function setTaskBucket(bucket) {
+  state.taskBucket = bucket;
+  syncBucketChipActive();
+  renderTaskSidebar();
+}
+
+function toggleOnly3Ver(checked) {
+  state.only3VerDiff = Boolean(checked);
+  const lbl = document.getElementById('lbl-only-3ver');
+  if (lbl) lbl.classList.toggle('checked', state.only3VerDiff);
+  renderTaskSidebar();
+}
+
+function filterTasksList() {
+  const tasks = Array.isArray(OVERVIEW?.tasks) ? OVERVIEW.tasks : [];
+  const q = (document.getElementById('task-search')?.value || '').trim().toLowerCase();
+  return tasks.filter(t => {
+    if (state.taskBucket !== 'ALL' && t.now_bucket !== state.taskBucket) return false;
+    if (state.only3VerDiff && !t.has_3ver_value_or_py_diff) return false;
+    if (!q) return true;
+    const hay = [t.id, t.title, t.domain, t.now_summary_one_line, t.kw].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+}
+
+function renderTaskSidebar() {
+  if (!OVERVIEW) return;
+  const total = (OVERVIEW.tasks || []).length;
+  const filtered = filterTasksList();
+  state.filteredTaskIds = filtered.map(t => t.id);
+
+  document.getElementById('task-list-count').textContent = `匹配题目：${filtered.length} / ${total}`;
+
+  const hCnt = filtered.filter(t => String(t.tier).toLowerCase() === 'hard').length;
+  const mCnt = filtered.filter(t => String(t.tier).toLowerCase() === 'mid').length;
+  const eCnt = filtered.filter(t => String(t.tier).toLowerCase() === 'easy').length;
+  document.getElementById('task-tier-mini').textContent = `H:${hCnt} · M:${mCnt} · E:${eCnt}`;
+
+  const listEl = document.getElementById('task-sidebar-list');
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div class="empty-state">无匹配题目，请放宽筛选或取消勾选过滤项。</div>`;
+    document.getElementById('task-detail-pane').innerHTML = `<div class="card empty-state">请在上方放宽筛选条件以选择题目。</div>`;
+    return;
+  }
+
+  if (!filtered.some(t => t.id === state.selectedTaskId)) {
+    state.selectedTaskId = filtered[0].id;
+  }
+
+  listEl.innerHTML = filtered.map(t => {
+    const sel = t.id === state.selectedTaskId ? 'selected' : '';
+    return `
+      <div class="task-row ${sel}" data-tid="${esc(t.id)}" onclick="selectTaskFromSidebar(this.getAttribute('data-tid'))">
+        <div class="task-row-top">
+          <span class="task-row-id mono">${esc(t.id)}</span>
+          <span style="display:flex; gap:4px; align-items:center;">
+            ${t.domain ? `<span class="badge b-gray" style="font-weight:600; font-size:11px;">${esc(t.domain)}</span>` : ''}
+            ${tierPill(t.tier)}
+          </span>
+        </div>
+        <div class="task-row-title">${esc(t.title || '')}</div>
+        ${t.now_summary_one_line ? `<div class="task-row-one-line">${esc(t.now_summary_one_line)}</div>` : ''}
+        <div class="task-row-badges">
+          ${bucketPill(t.now_bucket, true)}
+          ${t.has_3ver_value_or_py_diff ? `<span class="badge b-blue">三版数值/代码有异</span>` : ''}
+          ${t.now_code_cnt > 0 ? `<span class="badge b-red">代码/漏洞 ${t.now_code_cnt}</span>` : ''}
+          ${t.now_file_cnt > 0 ? `<span class="badge b-amber">清文件/补册 ${t.now_file_cnt}</span>` : ''}
+          ${t.now_ts_cnt > 0 ? `<span class="badge b-amber">改非PDF出处 ${t.now_ts_cnt}</span>` : ''}
+          ${t.deferred_pdf_cnt > 0 ? `<span class="badge b-gray">⏸ 挂起PDF ${t.deferred_pdf_cnt}</span>` : ''}
         </div>
       </div>
     `;
   }).join('');
 
-  loadAndRenderTaskDetail(state.selectedId);
+  loadAndRenderTask(state.selectedTaskId);
 }
 
-function selectTask(id) {
-  state.selectedId = id;
-  renderTaskList();
+function selectTaskFromSidebar(taskId) {
+  if (!taskId) return;
+  state.selectedTaskId = taskId;
+  history.replaceState(null, '', '#task=' + encodeURIComponent(taskId));
+  document.querySelectorAll('#task-sidebar-list .task-row').forEach(el => {
+    el.classList.toggle('selected', el.getAttribute('data-tid') === taskId);
+  });
+  loadAndRenderTask(taskId);
 }
 
-function setTsFilter(mode) {
-  state.tsFilter = mode;
-  loadAndRenderTaskDetail(state.selectedId);
+function stepNeighborTask(delta) {
+  const list = state.filteredTaskIds || [];
+  const idx = list.indexOf(state.selectedTaskId);
+  if (idx < 0) return;
+  const nextIdx = idx + delta;
+  if (nextIdx >= 0 && nextIdx < list.length) {
+    selectTaskFromSidebar(list[nextIdx]);
+    const activeRow = document.querySelector('#task-sidebar-list .task-row.selected');
+    if (activeRow) activeRow.scrollIntoView({ block: 'nearest' });
+  }
 }
 
-async function loadAndRenderTaskDetail(id) {
-  const panel = document.getElementById('task-detail-panel');
-  if (!id) {
-    panel.innerHTML = '<div class="card">请在左侧点击选择一道题目</div>';
+/* ===== Unified Diff Highlighter ===== */
+function renderUnifiedDiffDetails(diffText) {
+  if (!diffText || !String(diffText).trim()) return '';
+  const lines = String(diffText).split(/\r?\n/);
+  let addCnt = 0;
+  let delCnt = 0;
+
+  const htmlLines = lines.map(line => {
+    let cls = 'dl-ctx';
+    if (line.startsWith('+++') || line.startsWith('---') || line.startsWith('diff ')) {
+      cls = 'dl-hdr';
+    } else if (line.startsWith('@@')) {
+      cls = 'dl-hunk';
+    } else if (line.startsWith('+')) {
+      cls = 'dl-add';
+      addCnt++;
+    } else if (line.startsWith('-')) {
+      cls = 'dl-del';
+      delCnt++;
+    }
+    return `<div class="dl ${cls}">${esc(line) || ' '}</div>`;
+  }).join('');
+
+  return `
+    <details class="diff-details">
+      <summary>
+        <span>点击展开 Unified Diff 代码 / 题面逐行对照</span>
+        <span class="diff-stat-add">+${addCnt} 新增</span>
+        <span class="diff-stat-del">-${delCnt} 删除</span>
+      </summary>
+      <div class="diff-pre">${htmlLines}</div>
+    </details>
+  `;
+}
+
+/* ===== 3-Version TS Entry Cell Renderer ===== */
+function renderTsVersionCell(verObj, prevObj, isSameFlag, sameLabel, diffBoxCls) {
+  if (isSameFlag) {
+    return `<span class="same-pill">＝ ${esc(sameLabel)}</span>`;
+  }
+  const v = verObj || {};
+  const valStr = fmtVal(v.val);
+  const prevValStr = prevObj ? fmtVal(prevObj.val) : valStr;
+  const valChanged = prevObj && normComp(v.val) !== normComp(prevObj.val);
+  const tagChanged = prevObj && normComp(v.tag_cn) !== normComp(prevObj.tag_cn);
+  const docChanged = prevObj && normComp(v.doc_page) !== normComp(prevObj.doc_page);
+
+  const srcClean = softenShaInText(v.src || '');
+  let srcHtml = '';
+  if (srcClean) {
+    if (srcClean.length > 150) {
+      srcHtml = `
+        <div class="ver-src">
+          ${esc(srcClean.slice(0, 145))}…
+          <details style="margin-top:4px;">
+            <summary style="cursor:pointer; color:var(--blue); font-weight:600;">展开完整原说明</summary>
+            <div style="margin-top:4px;">${esc(srcClean)}</div>
+          </details>
+        </div>
+      `;
+    } else {
+      srcHtml = `<div class="ver-src">说明：${esc(srcClean)}</div>`;
+    }
+  }
+
+  return `
+    <div class="ver-box ${diffBoxCls || ''}">
+      <div class="ver-kv">
+        <span style="color:var(--muted); font-size:12px;">值：</span>
+        <span class="ver-val ${valChanged ? 'ver-val-changed' : ''}">${esc(valStr)}</span>
+        ${valChanged ? `<span class="badge b-red" style="font-size:11px; padding:1px 5px;">原 ${esc(prevValStr)}</span>` : ''}
+      </div>
+      <div class="ver-kv">
+        <span class="badge ${tagChanged ? 'b-amber' : 'b-gray'}" style="font-size:11.5px;">${esc(v.tag_cn || '未标类别')}</span>
+      </div>
+      ${v.doc_page ? `<div class="ver-kv ver-doc ${docChanged ? 'mono' : 'mono'}" style="${docChanged ? 'color:#9a3412; font-weight:700;' : ''}">挂接：${esc(softenShaInText(v.doc_page))}</div>` : ''}
+      ${srcHtml}
+    </div>
+  `;
+}
+
+function openDeferredDetails() {
+  const det = document.getElementById('task-deferred-details');
+  if (det) {
+    det.open = true;
+    det.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+async function loadAndRenderTask(taskId) {
+  const pane = document.getElementById('task-detail-pane');
+  if (!taskId) {
+    pane.innerHTML = `<div class="card empty-state">请从左侧列表选择一道题目。</div>`;
     return;
   }
-  if (!TASK_CACHE[id]) {
-    panel.innerHTML = `<div class="card">正在加载 <code>${esc(id)}</code> 操作单...</div>`;
-    const r = await fetch(`data/tasks/${encodeURIComponent(id)}.json`);
-    TASK_CACHE[id] = await r.json();
+
+  if (!TASK_DETAIL_CACHE[taskId]) {
+    pane.innerHTML = `<div class="card">正在加载 <code class="mono">${esc(taskId)}</code> 的三版本对照详情...</div>`;
+    try {
+      const resp = await fetch('data/tasks/' + encodeURIComponent(taskId) + '.json');
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      TASK_DETAIL_CACHE[taskId] = await resp.json();
+    } catch (err) {
+      if (state.selectedTaskId === taskId) {
+        pane.innerHTML = `<div class="card" style="color:var(--red);">加载 <code>data/tasks/${esc(taskId)}.json</code> 失败：${esc(err.message)}</div>`;
+      }
+      return;
+    }
   }
-  if (state.selectedId !== id) return;
-  const t = TASK_CACHE[id];
-  const binfo = BATCH_INFO[t.batch] || { label: t.batch, cls: 'b-gray' };
+
+  if (state.selectedTaskId !== taskId) return;
+  const t = TASK_DETAIL_CACHE[taskId] || {};
+  const po = t.plain_overview || {};
+  const nowActions = Array.isArray(po.now_actions) ? po.now_actions : [];
+  const diffs = Array.isArray(t.three_version_code_and_md_diffs) ? t.three_version_code_and_md_diffs : [];
+  const bugs = Array.isArray(t.now_checker_bugs) ? t.now_checker_bugs : [];
+  const cleanups = Array.isArray(t.now_file_and_mpn_cleanup) ? t.now_file_and_mpn_cleanup : [];
+  const tsNow = Array.isArray(t.three_version_ts_now) ? t.three_version_ts_now : [];
+  const deferredItems = Array.isArray(t.deferred_new_master_db_items) ? t.deferred_new_master_db_items : [];
+
+  const list = state.filteredTaskIds || [];
+  const curIdx = list.indexOf(taskId);
+  const hasPrev = curIdx > 0;
+  const hasNext = curIdx >= 0 && curIdx < list.length - 1;
+
+  const needDecide = t.now_bucket === 'QLY_DECIDE';
+  const knowText = po.what_qly_needs_to_know || (needDecide ? '本题存在题面与判分口径边界，请确认下方拟定处理方案。' : '本题无边界争议，无需 qly 额外拍板。');
 
   let html = `
-    <div class="card">
-      <div>
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span style="font-size:19px; font-weight:800;">${esc(t.id)}</span>
-          <span class="badge ${TIER_CLS[t.tier] || 'b-gray'}">${esc(t.tier.toUpperCase())}</span>
-          <span class="badge b-gray">领域: ${esc(t.domain || '综合')}</span>
-          <span class="badge ${binfo.cls}">${esc(binfo.label)}</span>
-          ${t.d2_flag ? '<span class="badge b-purple">涉及边界/潜在放宽需报 qly 确认</span>' : ''}
+    <!-- 顶部：大白话结论盒 -->
+    <div class="conclusion-box bucket-${esc(t.now_bucket || '')}">
+      <div class="detail-top-row">
+        <div>
+          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span class="detail-id mono">${esc(t.id || taskId)}</span>
+            ${tierPill(t.tier)}
+            ${t.domain ? `<span class="badge b-gray">领域：${esc(t.domain)}</span>` : ''}
+            ${bucketPill(t.now_bucket, false)}
+          </div>
+          <div class="detail-title">${esc(t.title || '')}</div>
+          ${t.pkg ? `<div class="detail-pkg mono">题包位置：${esc(t.pkg)}</div>` : ''}
         </div>
-        <div style="font-size:14.5px; color:#334155; margin-top:5px; font-weight:600;">${esc(t.title)}</div>
-        <div class="mono" style="color:var(--muted); margin-top:3px;">题包路径：${esc(t.pkg)}</div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="link-btn" title="快捷键: [" ${hasPrev ? '' : 'disabled style="opacity:0.45;cursor:not-allowed;"'} onclick="stepNeighborTask(-1)">← 上一题</button>
+          <button type="button" class="link-btn" title="快捷键: ]" ${hasNext ? '' : 'disabled style="opacity:0.45;cursor:not-allowed;"'} onclick="stepNeighborTask(1)">下一题 →</button>
+        </div>
       </div>
 
-      <h3 style="margin-top:16px; border-top:1px solid var(--border); padding-top:12px;">这道题打算怎么操作？（不盲信任何旧版，4 步立出干净基线）</h3>
-      <div class="step-grid">
-        <div class="step-card">
-          <div class="step-title"><span class="badge b-blue">第 1 步</span> 判分代码（<code>checks/*.py</code>）</div>
-          <div>${esc(t.steps.code)}</div>
-        </div>
-        <div class="step-card">
-          <div class="step-title"><span class="badge b-blue">第 2 步</span> 题面与随包材料（<code>task.md & materials/</code>）</div>
-          <div>${esc(t.steps.materials)}</div>
-        </div>
-        <div class="step-card">
-          <div class="step-title"><span class="badge b-blue">第 3 步</span> 阈值出处全清（存量错标 + 近期 Diff 一次归正）</div>
-          <div>${esc(t.steps.ts)}</div>
-        </div>
-        <div class="step-card">
-          <div class="step-title"><span class="badge b-blue">第 4 步</span> 单题验收与 D2 签批</div>
-          <div>${esc(t.steps.verify)}</div>
-        </div>
+      <div class="qly-know-banner ${needDecide ? 'need-decide' : 'no-decide'}">
+        <strong>${needDecide ? '🟣 需要 qly 拍板 / 关注：' : '💡 结论速览（无需额外拍板）：'}</strong>
+        ${esc(softenShaInText(knowText))}
       </div>
+
+      ${nowActions.length > 0 ? `
+        <div class="now-actions-box">
+          <div class="now-actions-hdr">🔥 本轮合并要做的具体动作（共 ${nowActions.length} 步）</div>
+          <ol class="action-ol">
+            ${nowActions.map((act, i) => `
+              <li>
+                <span class="action-num">${i + 1}</span>
+                <span>${esc(softenShaInText(act))}</span>
+              </li>
+            `).join('')}
+          </ol>
+        </div>
+      ` : `
+        <div class="now-actions-box empty-actions">
+          <div class="now-actions-hdr">✅ 本轮合并无需改动本题任何代码、题面、文件或非 PDF 标签</div>
+        </div>
+      `}
+
+      ${(po.deferred_summary || deferredItems.length > 0) ? `
+        <div class="deferred-hint-bar">
+          <span>⏸ ${esc(po.deferred_summary || `另有 ${deferredItems.length} 条涉及旧 PDF 图表文字层或待转写标准的页锚项已按指示挂起，等新主库建成后再绑，本轮不动。`)}</span>
+          ${deferredItems.length > 0 ? `<a class="inline-jump" style="color:#475569; border-color:#64748b;" onclick="openDeferredDetails()">查看底部挂起明细 (${deferredItems.length}) ↓</a>` : ''}
+        </div>
+      ` : ''}
     </div>
   `;
 
-  const defectChecks = (t.checks || []).filter(c => c.measure === 'defect' || c.basis === 'defect');
-  const otherChecks = (t.checks || []).filter(c => !(c.measure === 'defect' || c.basis === 'defect'));
-
-  html += `<div class="card"><h2>一、判分器代码与题面边界核查依据（<code>r6_audit</code> 逐检查点实测 · 共 ${(t.checks || []).length} 个检查点）</h2>`;
-  if (t.disp_reason || t.frev_observed) {
-    html += `
-      <div class="alert-box alert-blue">
-        <strong>整题主核查结论：</strong>
-        <ul style="margin-top:6px;">
-          ${t.frev_role ? `<li><strong>关键测量点：</strong>${esc(t.frev_role)}（状态：<code>${esc(t.frev_status)}</code>）</li>` : ''}
-          ${t.frev_observed ? `<li><strong>实测证据：</strong>${esc(t.frev_observed)}</li>` : ''}
-          ${t.disp_reason ? `<li><strong>二轮核定依据：</strong>${esc(t.disp_reason)}</li>` : ''}
-          ${t.disp_limits ? `<li><strong>修改禁区：</strong>${esc(t.disp_limits)}</li>` : ''}
-        </ul>
-      </div>
-    `;
-  }
-  if (t.r6_must_fix && t.r6_must_fix.length > 0) {
-    html += `
-      <div class="alert-box alert-amber">
-        <strong>建新基线时必须同步闭环的工程问题（共 ${t.r6_must_fix.length} 项）：</strong>
-        <ul>${t.r6_must_fix.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-      </div>
-    `;
-  }
-  if (defectChecks.length > 0) {
-    html += `
-      <h3>检出测量或依据缺陷的检查点（${defectChecks.length} 项，修代码时逐个对表闭环）</h3>
-      <table>
-        <thead><tr><th style="width:80px;">检查号</th><th style="width:140px;">代码测量判定</th><th style="width:200px;">对应 Python 函数</th><th>具体缺陷说明</th></tr></thead>
-        <tbody>
-          ${defectChecks.map(c => `
-            <tr>
-              <td><strong>${esc(c.ref)}</strong></td>
-              <td>${checkMeasureBadge(c.measure)}</td>
-              <td class="mono">${esc(c.consumer)}</td>
-              <td>${esc(c.observation)}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    `;
-  }
-  if (otherChecks.length > 0) {
-    html += `
-      <details>
-        <summary>点击展开查看其余 ${otherChecks.length} 个检查点（潜在风险 / 已核准成立）明细</summary>
-        <table style="margin-top:8px;">
-          <thead><tr><th style="width:80px;">检查号</th><th style="width:140px;">判定</th><th style="width:200px;">对应 Python 函数</th><th>核查观察</th></tr></thead>
-          <tbody>
-            ${otherChecks.map(c => `
-              <tr>
-                <td><strong>${esc(c.ref)}</strong></td>
-                <td>${checkMeasureBadge(c.measure)}</td>
-                <td class="mono">${esc(c.consumer)}</td>
-                <td>${esc(c.observation)}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      </details>
-    `;
-  }
-  if (t.mpn_issues && t.mpn_issues.length > 0) {
-    html += `
-      <h3 style="margin-top:14px;">题面点名芯片/器件手册核查单（G2-A 双轨配册依据）</h3>
-      <table>
-        <thead><tr><th style="width:180px;">点名型号</th><th style="width:110px;">角色</th><th style="width:140px;">状态</th><th>具体说明与补件要求</th></tr></thead>
-        <tbody>
-          ${t.mpn_issues.map(m => `
-            <tr>
-              <td class="mono"><strong>${esc(m.model)}</strong></td>
-              <td>${esc(m.role)}</td>
-              <td><span class="badge ${m.verdict === 'missing_pack' ? 'b-red' : 'b-amber'}">${esc(m.verdict === 'missing_pack' ? '随包缺完整手册' : m.verdict)}</span></td>
-              <td>${esc(m.review)}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    `;
-  }
-  html += `</div>`;
-
+  /* 区块 A：代码与题面三版本对比 */
+  html += `<div class="card">`;
   html += `
-    <div class="card">
-      <h2>二、跨 <code>12-21 / R6 第一轮 / 现盘</code> 一直存在的历史脚本错位旧账（存量错标 ${t.n9_cnt} 条 · 原页冲突/无此数 ${t.pg_cnt} 处）</h2>
-      <div style="font-size:13px; color:var(--muted); margin-bottom:10px;">
-        注：这一块专门列出<strong>就算退回 12-21 或 Stage 4 也依然是错的</strong>历史脚本遗留问题——手工重建本题 <code>THRESHOLD_SOURCES.json</code> 时必须一并改正！
-      </div>
+    <h3 class="block-title">
+      <span>区块 A · 代码与题面三版本对比（12-21 → Stage 4 → 现盘）&amp; 待修判分漏洞</span>
+      <span style="display:flex; gap:6px; flex-wrap:wrap;">
+        <span class="badge ${bugs.length > 0 ? 'b-red' : 'b-green'}">待修判分漏洞 ${bugs.length}</span>
+        <span class="badge ${diffs.length > 0 ? 'b-amber' : 'b-gray'}">代码/题面版本变动 ${diffs.length}</span>
+      </span>
+    </h3>
   `;
-  if (t.page_issues && t.page_issues.length > 0) {
-    html += `
-      <h3>1. 标准/手册原页核对失配项（共 ${t.page_issues.length} 处，含 ${t.mm_cnt} 处直接数值冲突）</h3>
-      <table>
-        <thead><tr><th style="width:220px;">阈值字段名</th><th style="width:150px;">原页核对结论</th><th style="width:170px;">当时所挂 PDF 页</th><th>审查员翻开该页看到的真实情况</th></tr></thead>
-        <tbody>
-          ${t.page_issues.map(p => `
-            <tr>
-              <td class="mono"><strong>${esc(p.item_id)}</strong></td>
-              <td>${p.relation === 'mismatch' ? '<span class="badge b-red">原页冲突 (mismatch)</span>' : '<span class="badge b-amber">该页无此数 (insufficient)</span>'}</td>
-              <td class="mono">${esc(p.locators)}</td>
-              <td>${esc(p.why || '所挂页面文本未见该阈值依据，须核实真页码/图表或归回真实物理/配合类别。')}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    `;
-  }
-  if (t.n9_items && t.n9_items.length > 0) {
-    html += `
-      <h3 style="margin-top:14px;">2. <code>N9</code> 检出的 12-21 存量必过标签错位（共 ${t.n9_items.length} 条）</h3>
-      <table>
-        <thead><tr><th style="width:210px;">必过阈值名 & 值</th><th style="width:200px;">当前错位标签</th><th style="width:190px;">为什么这个标签不成立</th><th>原登记 source 线索（据此人工归回真标签）</th></tr></thead>
-        <tbody>
-          ${t.n9_items.map(n => `
-            <tr>
-              <td class="mono"><strong>${esc(n.item_id)}</strong><div style="color:var(--muted); margin-top:2px;">值: ${esc(n.value)}</div></td>
-              <td><span class="badge b-amber">${esc(tagLabel(n.tag))}</span></td>
-              <td style="color:var(--red); font-weight:600;">${esc(n.problems)}</td>
-              <td>${esc(n.source)}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    `;
-  }
-  if ((!t.page_issues || t.page_issues.length === 0) && (!t.n9_items || t.n9_items.length === 0)) {
-    html += `<div style="color:var(--green); font-weight:600;">本题无 N9 必过标签错配或原页冲突记录。</div>`;
-  }
-  html += `</div>`;
 
-  html += `<div class="card"><h2>三、近期未提交文件变动甄别（<code>Stage 4 → 现盘</code>：需清理/修正 ${t.files_attn.length} 项 · 合理可留 ${t.files_keep.length} 项）</h2>`;
-  if (t.bad_bulk && t.bad_bulk.length > 0) {
-    html += `
-      <div class="alert-box alert-red">
-        <strong>12-28/29 未提交脚本引入的新坏账（共 ${t.bad_bulk.length} 项，合入时剔除）：</strong>
-        <ul>${t.bad_bulk.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-      </div>
-    `;
-  }
-  if (t.files_attn.length > 0) {
-    html += `
-      <table>
-        <thead><tr><th style="width:270px;">变动文件路径</th><th style="width:180px;">处置决定</th><th>工程依据与打算怎么处理</th></tr></thead>
-        <tbody>
-          ${t.files_attn.map(f => `
-            <tr>
-              <td class="mono"><strong>${esc(f.rel_path)}</strong></td>
-              <td>${fileVerdictBadge(f.verdict)}</td>
-              <td>${esc(f.reason)}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    `;
+  if (bugs.length === 0 && diffs.length === 0) {
+    html += `<div class="clean-ok-line">✅ 三个版本（12-21 / Stage 4 / 现盘）的判分代码与题面均无实质改动，且无待修判分代码漏洞。</div>`;
   } else {
-    html += `<div style="color:var(--green); font-weight:600;">现盘无需要撤回或额外清理的非 TS 脏文件。</div>`;
-  }
-  if (t.files_keep.length > 0) {
-    html += `
-      <details>
-        <summary>点击展开查看经核验合理的 ${t.files_keep.length} 项现盘文件修改（冻结输入/补齐手册等）</summary>
-        <table style="margin-top:8px;">
-          <thead><tr><th style="width:270px;">文件路径</th><th style="width:150px;">决定</th><th>保留依据</th></tr></thead>
-          <tbody>
-            ${t.files_keep.map(f => `
-              <tr>
-                <td class="mono">${esc(f.rel_path)}</td>
-                <td>${fileVerdictBadge(f.verdict)}</td>
-                <td>${esc(f.reason)}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      </details>
-    `;
-  }
-  html += `</div>`;
-
-  const allTs = t.ts_entries || [];
-  const attnTs = allTs.filter(x => x.verdict !== 'KEEP_LIVE_EDIT');
-  const shownTs = state.tsFilter === 'ATTN' && attnTs.length > 0 ? attnTs : allTs;
-
-  html += `
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-        <h2 style="margin:0;">四、近期 <code>Stage 4 vs 现盘</code> 出处变动逐条甄别参考（共变动 ${allTs.length} 条）</h2>
-        <div class="chip-group">
-          <span class="chip ${state.tsFilter === 'ATTN' ? 'active' : ''}" onclick="setTsFilter('ATTN')">优先看需重定 / 旧线索更准 (${attnTs.length})</span>
-          <span class="chip ${state.tsFilter === 'ALL' ? 'active' : ''}" onclick="setTsFilter('ALL')">看全部变动条目 (${allTs.length})</span>
+    if (bugs.length > 0) {
+      html += `
+        <div style="margin-bottom:${diffs.length > 0 ? '16px' : '0'};">
+          <div style="font-weight:800; font-size:13.8px; color:var(--red); margin-bottom:8px;">🔧 本轮需修的判分器物理 / 测量漏洞（共 ${bugs.length} 处）</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:110px;">检查项</th>
+                  <th style="width:120px;">严重度</th>
+                  <th style="width:220px;">所在函数 / 模块</th>
+                  <th>大白话问题说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${bugs.map(b => `
+                  <tr>
+                    <td class="mono"><strong>${esc(b.check_id || '—')}</strong></td>
+                    <td>${semanticVerdictBadge(b.severity || '需修复')}</td>
+                    <td class="mono">${esc(b.func || '—')}</td>
+                    <td>${esc(softenShaInText(b.plain_issue || '—'))}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      `;
+    }
+
+    if (diffs.length > 0) {
+      html += `
+        <div>
+          <div style="font-weight:800; font-size:13.8px; color:var(--text); margin-bottom:8px;">📄 代码与题面文件三版本变动对照（共 ${diffs.length} 个文件）</div>
+          ${diffs.map(d => {
+            const s1 = d.status_1221_to_stage4 || '无改动';
+            const s2 = d.status_stage4_to_live || '无改动';
+            const s1Changed = !/^(无改动|一致|相同|unchanged|same)/i.test(s1.trim());
+            const s2Changed = !/^(无改动|一致|相同|unchanged|same)/i.test(s2.trim());
+            return `
+              <div class="file-diff-card">
+                <div class="file-diff-hdr">
+                  <span class="mono" style="font-weight:800; font-size:13.5px;">${esc(d.rel_path || '—')}</span>
+                  ${semanticVerdictBadge(d.verdict)}
+                </div>
+                <div class="stage-chain">
+                  <span class="stage-step ${s1Changed ? 'changed' : ''}">12-21 → Stage 4：${esc(s1)}</span>
+                  <span style="color:var(--muted);">→</span>
+                  <span class="stage-step ${s2Changed ? 'changed' : ''}">Stage 4 → 现盘未提交：${esc(s2)}</span>
+                </div>
+                ${d.plain_reason ? `<div style="margin-top:8px; font-size:13.3px; color:var(--text-sec);">${esc(softenShaInText(d.plain_reason))}</div>` : ''}
+                ${renderUnifiedDiffDetails(d.diff_text)}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+  }
+  html += `</div>`;
+
+  /* 区块 B：文件与点名芯片手册本轮清理 */
+  html += `<div class="card">`;
+  html += `
+    <h3 class="block-title">
+      <span>区块 B · 文件与点名芯片手册本轮清理</span>
+      <span class="badge ${cleanups.length > 0 ? 'b-amber' : 'b-green'}">${cleanups.length > 0 ? `需处理 ${cleanups.length} 项` : '0 项待清理'}</span>
+    </h3>
   `;
-  if (allTs.length === 0) {
-    html += `<div style="color:var(--muted);">Stage 4 与现盘之间无 THRESHOLD_SOURCES 未提交差异（请重点按上方模块二清理 12-21 存量错位标签）。</div>`;
+  if (cleanups.length === 0) {
+    html += `<div class="clean-ok-line">✅ 无脏文件或缺册</div>`;
   } else {
     html += `
-      <table>
-        <thead>
-          <tr>
-            <th style="width:210px;">阈值字段名</th>
-            <th style="width:230px;">历史标签对比 → 真正目标标签</th>
-            <th style="width:200px;">线索甄别结论</th>
-            <th>原页/代码核查依据 & 手工重建具体操作</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${shownTs.map(e => `
+      <div class="table-wrap">
+        <table>
+          <thead>
             <tr>
-              <td class="mono"><strong>${esc(e.ts_path)}</strong><div style="color:var(--muted); font-size:11px; margin-top:3px;">${esc(e.ts_file)}</div></td>
-              <td style="font-size:12.2px;">
-                <div><strong>Stage 4 旧标:</strong> ${esc(tagLabel(e.stage4_tag))}</div>
-                <div><strong>现盘旧标:</strong> ${esc(tagLabel(e.live_tag))}</div>
-                <div style="color:var(--primary); margin-top:3px;"><strong>拟定真标签: ${esc(tagLabel(e.recommended_tag))}</strong></div>
-              </td>
-              <td>${verdictBadge(e.verdict)}</td>
-              <td>
-                <div><strong>【依据】</strong>${esc(e.anchor_assessment)}</div>
-                <div style="margin-top:5px; color:#0f172a; background:#f8fafc; border-left:3px solid var(--primary); padding:4px 8px;">
-                  <strong>【操作】</strong>${esc(e.manual_action)}
-                </div>
-              </td>
+              <th style="width:150px;">清理类型</th>
+              <th style="width:270px;">目标文件 / 点名芯片型号</th>
+              <th style="width:180px;">本轮动作</th>
+              <th>大白话原因</th>
             </tr>
-          `).join('')}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            ${cleanups.map(item => `
+              <tr>
+                <td><span class="badge b-gray">${esc(item.kind || '文件/手册')}</span></td>
+                <td class="mono"><strong>${esc(item.target || '—')}</strong></td>
+                <td>${semanticVerdictBadge(item.action_badge)}</td>
+                <td>${esc(softenShaInText(item.plain_reason || '—'))}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
     `;
   }
   html += `</div>`;
 
-  panel.innerHTML = html;
+  /* 区块 C：本轮要改的非 PDF 出处 · 三版本并排对照表 */
+  html += `<div class="card">`;
+  html += `
+    <h3 class="block-title">
+      <span>区块 C · 本轮要改的非 PDF 出处 · 三版本并排对照表</span>
+      <span class="badge ${tsNow.length > 0 ? 'b-amber' : 'b-green'}">${tsNow.length > 0 ? `本轮修正 ${tsNow.length} 条` : '0 条需改'}</span>
+    </h3>
+  `;
+  if (tsNow.length === 0) {
+    html += `<div class="clean-ok-line">✅ 本轮无需要修改的非 PDF 出处标签（物理推导、工程模型与起始工程引用均无待修错标）。</div>`;
+  } else {
+    html += `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:190px;">常量 / 阈值名</th>
+              <th style="width:230px;">12-21 基线版</th>
+              <th style="width:210px;">R6 Stage 4 已提交版</th>
+              <th style="width:230px;">现盘未提交版</th>
+              <th>🔥 本轮怎么改 &amp; 大白话原因</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${tsNow.map(row => {
+              const v1221 = row.v_1221 || {};
+              const rawS4 = row.v_stage4 || {};
+              const isS4Same = rawS4.same_as_1221 === true || (
+                rawS4.same_as_1221 === undefined &&
+                Object.keys(rawS4).length > 0 &&
+                normComp(rawS4.val) === normComp(v1221.val) &&
+                normComp(rawS4.tag_cn) === normComp(v1221.tag_cn) &&
+                normComp(rawS4.doc_page) === normComp(v1221.doc_page) &&
+                normComp(rawS4.src) === normComp(v1221.src)
+              );
+              const effS4 = isS4Same ? v1221 : rawS4;
+
+              const rawLive = row.v_live || {};
+              const isLiveSame = rawLive.same_as_stage4 === true || (
+                rawLive.same_as_stage4 === undefined &&
+                Object.keys(rawLive).length > 0 &&
+                normComp(rawLive.val) === normComp(effS4.val) &&
+                normComp(rawLive.tag_cn) === normComp(effS4.tag_cn) &&
+                normComp(rawLive.doc_page) === normComp(effS4.doc_page) &&
+                normComp(rawLive.src) === normComp(effS4.src)
+              );
+
+              return `
+                <tr>
+                  <td class="mono"><strong>${esc(row.ts_path || '—')}</strong></td>
+                  <td>${renderTsVersionCell(v1221, null, false, '', '')}</td>
+                  <td>${renderTsVersionCell(rawS4, v1221, isS4Same, '与 12-21 完全一致', 'ver-box-diff-s4')}</td>
+                  <td>${renderTsVersionCell(rawLive, effS4, isLiveSame, '与 Stage 4 完全一致', 'ver-box-diff-live')}</td>
+                  <td>
+                    <div style="margin-bottom:6px;">${semanticVerdictBadge(row.now_decision || '本轮归正')}</div>
+                    <div style="font-size:13px; color:var(--text-sec); line-height:1.55;">${esc(softenShaInText(row.plain_why || '—'))}</div>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+  html += `</div>`;
+
+  /* 区块 D：默认折叠 <details>，已挂起待新主库 PDF 页锚项 */
+  html += `
+    <details class="deferred-card" id="task-deferred-details">
+      <summary>
+        ⏸ 已挂起：等新主库 &amp; 转写图片文字层完成后再绑定的 PDF 页锚项（共 ${deferredItems.length} 条，本轮不动）
+      </summary>
+      ${deferredItems.length === 0 ? `
+        <div style="font-size:13px; color:var(--muted);">本题没有挂起待新主库绑定的 PDF 页锚项。</div>
+      ` : `
+        <div style="font-size:12.8px; color:var(--muted); margin-bottom:10px;">
+          说明：以下条目因旧 PDF 曲线图/扫描图缺少文字层或付费标准正待英文转写重排页码，按 qly 指示全部挂起，待新主库建成后一次性绑定，本轮绝不提前改动。
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:200px;">常量 / 阈值名</th>
+                <th style="width:120px;">当前阈值</th>
+                <th style="width:190px;">12-21 所挂 PDF/页</th>
+                <th style="width:190px;">Stage 4 所挂 PDF/页</th>
+                <th style="width:190px;">现盘所挂 PDF/页</th>
+                <th>挂起等新主库原因</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${deferredItems.map(item => {
+                const d1221 = item.v_1221_doc_page || '—';
+                const dS4 = item.v_stage4_doc_page || '—';
+                const dLive = item.v_live_doc_page || '—';
+                const s4Same = normComp(dS4) === normComp(d1221);
+                const liveSame = normComp(dLive) === normComp(dS4);
+                return `
+                  <tr>
+                    <td class="mono"><strong>${esc(item.ts_path || '—')}</strong></td>
+                    <td class="mono">${esc(fmtVal(item.current_val))}</td>
+                    <td class="mono" style="font-size:12px;">${esc(softenShaInText(d1221))}</td>
+                    <td>${s4Same ? `<span class="same-pill">＝ 同 12-21</span>` : `<span class="mono" style="font-size:12px;">${esc(softenShaInText(dS4))}</span>`}</td>
+                    <td>${liveSame ? `<span class="same-pill">＝ 同 Stage 4</span>` : `<span class="mono" style="font-size:12px; color:#9a3412;">${esc(softenShaInText(dLive))}</span>`}</td>
+                    <td style="font-size:12.8px; color:var(--text-sec);">${esc(softenShaInText(item.defer_reason || '待新主库与转写版建成后统一绑定'))}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `}
+    </details>
+  `;
+
+  pane.innerHTML = html;
 }
+
+/* ===== TAB 4: ~58 GiB Cold Archive List ===== */
+const ARCHIVE_CAT_META = {
+  A: { label: 'A类 · 可立即归档清理', cls: 'b-green' },
+  B: { label: 'B类 · 新基线建完后归档', cls: 'b-amber' },
+  C: { label: 'C类 · 当前活跃保留', cls: 'b-blue' }
+};
+
+function archiveCatBadge(cat) {
+  const info = ARCHIVE_CAT_META[cat];
+  if (info) return `<span class="badge ${info.cls}">${esc(info.label)}</span>`;
+  return `<span class="badge b-gray">${esc(cat || '未分类')}</span>`;
+}
+
+function initArchiveTab(dirs) {
+  let totKb = 0;
+  const byCat = {};
+  dirs.forEach(d => {
+    const kb = Number(d.kb) || 0;
+    totKb += kb;
+    const c = d.category || '其他';
+    if (!byCat[c]) byCat[c] = { count: 0, kb: 0 };
+    byCat[c].count++;
+    byCat[c].kb += kb;
+  });
+
+  const kpiHtml = [
+    `<div class="archive-kpi"><div class="k-num">${dirs.length} 个 · ${esc(formatKbToGiB(totKb))}</div><div class="k-lbl">全部 <code>data/continuation_*</code> 目录总计</div></div>`
+  ];
+  Object.keys(byCat).sort().forEach(c => {
+    const meta = ARCHIVE_CAT_META[c] || { label: c };
+    kpiHtml.push(`
+      <div class="archive-kpi">
+        <div class="k-num">${byCat[c].count} 个 · ${esc(formatKbToGiB(byCat[c].kb))}</div>
+        <div class="k-lbl">${esc(meta.label)}</div>
+      </div>
+    `);
+  });
+  document.getElementById('archive-kpi-row').innerHTML = kpiHtml.join('');
+
+  let chips = `<button type="button" class="chip ${state.archiveCategory === 'ALL' ? 'active' : ''}" onclick="setArchiveCat('ALL')">全部目录 (${dirs.length})</button>`;
+  Object.keys(byCat).sort().forEach(c => {
+    const meta = ARCHIVE_CAT_META[c] || { label: c };
+    const act = state.archiveCategory === c ? 'active' : '';
+    chips += `<button type="button" class="chip ${act}" data-acat="${esc(c)}" onclick="setArchiveCat(this.getAttribute('data-acat'))">${esc(meta.label)} (${byCat[c].count})</button>`;
+  });
+  document.getElementById('archive-cat-chips').innerHTML = chips;
+}
+
+function setArchiveCat(cat) {
+  state.archiveCategory = cat;
+  initArchiveTab(Array.isArray(OVERVIEW?.continuation_dirs) ? OVERVIEW.continuation_dirs : []);
+  renderArchiveTable();
+}
+
+function renderArchiveTable() {
+  const dirs = Array.isArray(OVERVIEW?.continuation_dirs) ? OVERVIEW.continuation_dirs : [];
+  const q = (document.getElementById('archive-search')?.value || '').trim().toLowerCase();
+
+  const filtered = dirs.filter(d => {
+    if (state.archiveCategory !== 'ALL' && d.category !== state.archiveCategory) return false;
+    if (!q) return true;
+    return [d.name, d.human, d.category, d.note].join(' ').toLowerCase().includes(q);
+  });
+
+  const tbody = document.getElementById('archive-tbody');
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" class="empty-state">无匹配的历史目录。</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(d => {
+    const dirName = String(d.name || '').startsWith('data/') ? d.name : ('data/' + (d.name || ''));
+    return `
+      <tr>
+        <td class="mono"><strong>${esc(dirName)}</strong></td>
+        <td><strong>${esc(d.human || formatKbToGiB(d.kb))}</strong></td>
+        <td>${archiveCatBadge(d.category)}</td>
+        <td>${esc(d.note || '—')}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+document.addEventListener('keydown', e => {
+  if (state.activeTab !== 'tasks') return;
+  const tag = (e.target && e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === '[') stepNeighborTask(-1);
+  else if (e.key === ']') stepNeighborTask(1);
+});
 
 boot();
 </script>
